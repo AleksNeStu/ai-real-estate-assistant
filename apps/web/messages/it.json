@@ -1904,17 +1904,6 @@
       "notifications": "Notifiche",
       "models": "Modelli"
     },
-    "identity": {
-      "title": "Identità",
-      "description": "Imposta l’indirizzo email che collega le impostazioni al tuo account.",
-      "emailLabel": "Email",
-      "emailPlaceholder": "Inserisci la tua email",
-      "save": "Salva",
-      "saved": "Email salvata.",
-      "cleared": "Email rimossa.",
-      "invalidEmail": "Inserisci un indirizzo email valido.",
-      "hint": "Salvato localmente nel browser e inviato come {header}."
-    },
     "notifications": {
       "title": "Notifiche",
       "description": "Configura come ricevi le notifiche.",

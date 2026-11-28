@@ -1186,17 +1186,6 @@
       "notifications": "Notifications",
       "models": "Models"
     },
-    "identity": {
-      "title": "Identity",
-      "description": "Set the email address used to scope settings to your account.",
-      "emailLabel": "Email",
-      "emailPlaceholder": "Enter your email",
-      "save": "Save",
-      "saved": "Email saved.",
-      "cleared": "Email cleared.",
-      "invalidEmail": "Please enter a valid email address.",
-      "hint": "Stored locally in your browser and sent as {header}."
-    },
     "notifications": {
       "title": "Notifications",
       "description": "Configure how you receive notifications.",

@@ -1987,17 +1987,6 @@
       "notifications": "Powiadomienia",
       "models": "Modele"
     },
-    "identity": {
-      "title": "Tożsamość",
-      "description": "Ustaw adres email powiązany z kontem.",
-      "emailLabel": "E-mail",
-      "emailPlaceholder": "Wprowadź swój email",
-      "save": "Zapisz",
-      "saved": "Email zapisany.",
-      "cleared": "Email usunięty.",
-      "invalidEmail": "Wprowadź prawidłowy adres email.",
-      "hint": "Przechowywany lokalnie w przeglądarce i wysyłany jako {header}."
-    },
     "notifications": {
       "title": "Powiadomienia",
       "description": "Skonfiguruj sposób otrzymywania powiadomień.",

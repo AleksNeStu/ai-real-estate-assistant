@@ -1987,17 +1987,6 @@
       "notifications": "Уведомления",
       "models": "Модели"
     },
-    "identity": {
-      "title": "Идентификация",
-      "description": "Установите email для привязки настроек к аккаунту.",
-      "emailLabel": "E-mail",
-      "emailPlaceholder": "Введите email",
-      "save": "Сохранить",
-      "saved": "Email сохранён.",
-      "cleared": "Email удалён.",
-      "invalidEmail": "Введите корректный email.",
-      "hint": "Хранится локально в браузере и отправляется как {header}."
-    },
     "notifications": {
       "title": "Уведомления",
       "description": "Настройте способ получения уведомлений.",
