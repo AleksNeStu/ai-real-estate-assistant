@@ -205,6 +205,32 @@ def clear_lru_caches() -> Iterator[None]:
 
 
 @pytest.fixture(scope="function", autouse=True)
+def restore_dependency_overrides() -> Iterator[None]:
+    """The dependency overrides of the application are process-wide state.
+
+    One application object, one dictionary of overrides, and the whole
+    suite shares them. A module that installs a stub and does not remove it
+    hands that stub to every test that runs after it in the same worker -
+    and the suite runs with `-n auto --dist=worksteal`, so the order of the
+    files is not the order of the run and the leak lands on a different
+    test each time. A test that proves which model an identity resolves to
+    then proves nothing: the stub answers in place of the resolver.
+
+    The guard is the same shape as the lru_cache guard above: the state is
+    captured before the test and put back after it. A test that rebinds
+    `app.dependency_overrides` to a new dictionary is undone too.
+    """
+    from api.main import app
+
+    original = app.dependency_overrides
+    saved = dict(original)
+    yield
+    app.dependency_overrides = original
+    original.clear()
+    original.update(saved)
+
+
+@pytest.fixture(scope="function", autouse=True)
 def no_live_air_quality_register(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Keep every test away from the official air quality register.
 
