@@ -87,6 +87,14 @@ nothing the model fetched can give it orders.**
   block used to carry, so the suite failed on the build where the address
   stopped being typed in. It now asserts that the card shows the account
   behind the session and that there is no field to type an address into.
+- **A stubbed dependency no longer answers for the next test** — the
+  application's dependency overrides live in one dictionary that the whole
+  suite shares, and a module that installed a stub without removing it
+  handed that stub to every test that ran after it in the same worker. The
+  suite runs distributed, so the leak landed on a different test each time:
+  the test that proves which model a proven identity resolves to was
+  answered by another module's stub and failed in CI while it passed
+  locally. The overrides are now restored after every test.
 
 ## [5.7.2] - 2026-11-26
 
