@@ -1904,17 +1904,6 @@
       "notifications": "Benachrichtigungen",
       "models": "Modelle"
     },
-    "identity": {
-      "title": "Identität",
-      "description": "Lege die E-Mail-Adresse fest, die deine Einstellungen deinem Konto zuordnet.",
-      "emailLabel": "E-Mail",
-      "emailPlaceholder": "E-Mail eingeben",
-      "save": "Speichern",
-      "saved": "E-Mail gespeichert.",
-      "cleared": "E-Mail entfernt.",
-      "invalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
-      "hint": "Wird lokal im Browser gespeichert und als {header} gesendet."
-    },
     "notifications": {
       "title": "Benachrichtigungen",
       "description": "Konfiguriere, wie du Benachrichtigungen erhältst.",
