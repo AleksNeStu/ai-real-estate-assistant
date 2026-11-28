@@ -82,6 +82,11 @@ nothing the model fetched can give it orders.**
   loop crossed the deadline half a clock step early and the suite failed at
   99.46 ms. It now proves the delay the stub asked for and floors the
   measured wait at the latency minus the platform clock step.
+- **The end-to-end suite asserts the identity the sign-in proved** — the
+  settings test still looked for the editable address field the identity
+  block used to carry, so the suite failed on the build where the address
+  stopped being typed in. It now asserts that the card shows the account
+  behind the session and that there is no field to type an address into.
 
 ## [5.7.2] - 2026-11-26
 
