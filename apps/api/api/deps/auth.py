@@ -3,19 +3,30 @@
 from typing import Optional, Set
 
 import jwt
-from fastapi import Cookie, Depends, HTTPException, Request, status
+from fastapi import Cookie, Depends, HTTPException, Request, Security, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.auth import api_key_header as api_key_header_param
+from api.auth import get_api_key
 from api.rbac import ROLE_PERMISSIONS, Permission, Role
 from config.settings import get_settings
 from core.jwt import verify_access_token
 from db.database import get_db
+from db.lead_repos import AgentAssignmentRepository
 from db.models import User
 from db.repositories import UserRepository
 
 # Optional Bearer token security (for API clients)
 bearer_security = HTTPBearer(auto_error=False)
+
+# The header the web frontend sets on every request it forwards. The frontend
+# injects the deployment's API key into those requests, so a request that
+# carries this marker is a visitor's request - not the deployment's own
+# client. The marker is not in the list of headers the proxy forwards, so a
+# browser cannot put one there.
+PROXY_MARKER_HEADER = "x-aire-proxy"
 
 
 def _get_demo_user() -> User:
@@ -210,10 +221,17 @@ async def get_current_user(
     # Check session-based demo mode first
     from api.routers.settings import _DEMO_MODE_SESSIONS
 
-    is_demo_session = _DEMO_MODE_SESSIONS.get(session_id, False)
-
     # Check environment-based demo mode
     is_demo_env = settings.demo_user_bypass
+
+    # The session flag is honoured only on a deployment that serves the demo
+    # user at all. It looks per-session, and it is not: the web proxy does
+    # not forward the session header, so every anonymous request of a
+    # deployment lands on the same session - and the flag hands that session
+    # the demo account, which carries the admin role. A deployment that does
+    # not serve the demo user therefore serves no demo session either, so a
+    # single request cannot turn the whole deployment into an administrator.
+    is_demo_session = is_demo_env and _DEMO_MODE_SESSIONS.get(session_id, False)
 
     # A real session always wins. The token is read first, so a visitor who
     # signed in is that account even on a demo deployment: the synthetic demo
@@ -347,6 +365,33 @@ async def get_optional_user(
         return None
 
 
+async def get_proven_user_email(
+    request: Request,
+    user: Optional[User] = Depends(get_optional_user),
+) -> Optional[str]:
+    """
+    The e-mail the request proved - never the e-mail it claimed.
+
+    A request may carry an ``X-User-Email`` header, and a browser may put
+    any address in it. The header is an assertion, so it is not read here at
+    all: the identity is the row behind a verified token.
+
+    Returns None for an anonymous request - and for a request whose token is
+    expired or invalid, which proves nothing either. A caller that wants an
+    account (a settings route, say) turns that into a 401; a caller that
+    only wants a preference falls back to the deployment default, and a stale
+    cookie must not turn a public route into an error.
+
+    The address is also written to ``request.state.user_email``, which is
+    where the audit middleware reads the actor from.
+    """
+    if user is None:
+        return None
+
+    request.state.user_email = user.email
+    return user.email
+
+
 async def get_auth_credentials(
     request: Request,
     access_token: Optional[str] = Cookie(default=None, alias="access_token"),
@@ -431,6 +476,137 @@ def require_roles(required_roles: list[str]):
         return credentials
 
     return roles_checker
+
+
+async def ensure_lead_access(user: User, session: AsyncSession, lead_id: str) -> None:
+    """Raise 403 unless the caller may act on this lead.
+
+    Admins and superusers may act on every lead. Everybody else may act only
+    on a lead whose primary active assignment names them - the rule the lead
+    endpoints enforce, kept in one place so that the copies of it cannot drift
+    apart again.
+
+    The check is about ownership, not existence: a caller who does not own
+    the lead is refused whether or not the lead is there, so the refusal does
+    not tell them which lead ids exist.
+    """
+    if user.role in ("admin", "superuser"):
+        return
+
+    assignment = await AgentAssignmentRepository(session).get_primary_for_lead(lead_id)
+    if not assignment or assignment.agent_id != user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to access this lead",
+        )
+
+
+def _is_admin_identity(user: User) -> bool:
+    """Is this account an administrator of the deployment?
+
+    Two answers count: the account carries the admin role in the database,
+    or the deployment lists its e-mail in ADMIN_EMAILS. The second one is
+    what lets a Google sign-in reach the admin panel without anyone
+    editing the database by hand.
+    """
+    if (user.role or "").strip().lower() == "admin":
+        return True
+    admin_emails = {part.lower() for part in get_settings().admin_emails}
+    return bool(admin_emails) and (user.email or "").strip().lower() in admin_emails
+
+
+async def _has_admin_account(session: AsyncSession) -> bool:
+    """Does the database hold an account with the admin role?"""
+    result = await session.execute(
+        select(func.count()).select_from(User).where(func.lower(User.role) == "admin")
+    )
+    return int(result.scalar() or 0) > 0
+
+
+async def require_admin_access(
+    request: Request,
+    access_token: Optional[str] = Cookie(default=None, alias="access_token"),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_security),
+    api_key: Optional[str] = Security(api_key_header_param),
+    session: AsyncSession = Depends(get_db),
+) -> Optional[User]:
+    """Gate the operator's own endpoints - the admin panel, the ingestion
+    routes, the audit log.
+
+    The admin API used to be reachable by anybody who knew the API key,
+    and the key is injected by the frontend proxy for every path. On a
+    deployment that runs in demo mode the key was not even checked. The
+    gate is therefore an identity, not a key:
+
+    - a signed-in account with the admin role, or an account whose e-mail
+      is in ADMIN_EMAILS, is an administrator;
+    - a signed-in account without that role is refused, and is not offered
+      the key as a way in;
+    - a request without any identity is refused as soon as the deployment
+      HAS an administrator - one account with the admin role in the
+      database, or one e-mail in ADMIN_EMAILS;
+    - only a deployment that has no administrator at all keeps the old
+      behaviour, where the API key is the way in. That is the self-hoster
+      who has not created an admin account yet.
+
+    The synthetic demo user is deliberately NOT consulted here: on a demo
+    deployment it stands in for every anonymous visitor, and it carries the
+    admin role.
+    """
+    settings = get_settings()
+
+    token = await _extract_token(request, access_token, credentials)
+    if token:
+        try:
+            user, _ = await _get_user_from_token(token, session)
+        except HTTPException as exc:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid credentials",
+            ) from exc
+        if not user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="User account is deactivated",
+            )
+        if _is_admin_identity(user):
+            return user
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator role required",
+        )
+
+    if settings.demo_api_key_bypass:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator role required",
+        )
+
+    if settings.admin_emails or await _has_admin_account(session):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator role required",
+        )
+
+    # No administrator exists on this deployment yet: the API key stays
+    # the way in, so a self-hoster can still work with the admin panel.
+    #
+    # The web frontend, though, injects that key into every path it
+    # forwards, so a key that reaches the backend through the frontend is
+    # not a credential the caller holds - it is one the deployment lends to
+    # every visitor of the page. A request that came through the frontend
+    # therefore never opens the admin API on the key alone: until an
+    # administrator exists, the panel is reached with the deployment's own
+    # client, not from the page. The marker header is set by the proxy
+    # itself and is not forwarded from the browser, so it cannot be forged.
+    if request.headers.get(PROXY_MARKER_HEADER):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator role required",
+        )
+
+    await get_api_key(request, api_key or "")
+    return None
 
 
 def require_permission(required_permission: Permission):

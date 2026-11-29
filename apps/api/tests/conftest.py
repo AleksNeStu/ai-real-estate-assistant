@@ -205,6 +205,73 @@ def clear_lru_caches() -> Iterator[None]:
 
 
 @pytest.fixture(scope="function", autouse=True)
+def restore_dependency_overrides() -> Iterator[None]:
+    """The dependency overrides of the application are process-wide state.
+
+    One application object, one dictionary of overrides, and the whole
+    suite shares them. A module that installs a stub and does not remove it
+    hands that stub to every test that runs after it in the same worker -
+    and the suite runs with `-n auto --dist=worksteal`, so the order of the
+    files is not the order of the run and the leak lands on a different
+    test each time. A test that proves which model an identity resolves to
+    then proves nothing: the stub answers in place of the resolver.
+
+    The guard is the same shape as the lru_cache guard above: the state is
+    captured before the test and put back after it. A test that rebinds
+    `app.dependency_overrides` to a new dictionary is undone too.
+    """
+    from api.main import app
+
+    original = app.dependency_overrides
+    saved = dict(original)
+    yield
+    app.dependency_overrides = original
+    original.clear()
+    original.update(saved)
+
+
+@pytest.fixture(scope="function", autouse=True)
+def no_live_air_quality_register(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Keep every test away from the official air quality register.
+
+    The register is the default source of the air quality adapter, so any
+    test that asks for a measurement would otherwise read the network: three
+    requests to the state, a station list of three hundred entries, and an
+    answer that differs from one hour to the next. The suite tests the
+    adapter's own behaviour against recorded answers instead; the file that
+    exercises the client undoes this stub for itself.
+    """
+    from data.adapters import gios_air_quality
+
+    monkeypatch.setattr(
+        gios_air_quality.GiosAirQualityClient,
+        "_get",
+        lambda self, path, params=None: None,
+    )
+    yield
+
+
+@pytest.fixture(scope="function", autouse=True)
+def no_live_noise_register(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Keep every test away from the official noise register.
+
+    The register is the first source of the noise adapter, so a test that
+    asks for a level would otherwise read the network — a dozen pages of the
+    state's own measurements. The suite tests the adapter's own behaviour
+    against recorded answers instead; the file that exercises the client
+    undoes this stub for itself.
+    """
+    from data.adapters import gios_noise
+
+    monkeypatch.setattr(
+        gios_noise.GiosNoiseClient,
+        "_get",
+        lambda self, path, params=None: None,
+    )
+    yield
+
+
+@pytest.fixture(scope="function", autouse=True)
 def reset_free_tier_rate_limiter() -> Iterator[None]:
     """Start every test with an empty free-tier counter.
 
@@ -333,6 +400,24 @@ def auth_headers() -> dict[str, str]:
     """Create authentication headers for testing."""
     token = create_access_token(subject="test-user-123", roles=["user"])
     return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def open_admin_gate():
+    """Open the gate that protects the operator's own routes.
+
+    `/api/v1/admin/*`, `/api/v1/data-sources/*`, `/api/v1/bulk-jobs/*` and
+    the MCP admin routes need an administrator identity - the gate has its
+    own tests (tests/integration/api/test_admin_access_gate.py). The tests
+    that exercise the handlers behind it are not about the gate, so the
+    gate is opened for them.
+    """
+    from api.deps.auth import require_admin_access
+    from api.main import app
+
+    app.dependency_overrides[require_admin_access] = lambda: None
+    yield
+    app.dependency_overrides.pop(require_admin_access, None)
 
 
 @pytest.fixture(scope="function")

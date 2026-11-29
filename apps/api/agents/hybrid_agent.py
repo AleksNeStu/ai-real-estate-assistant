@@ -43,7 +43,12 @@ from agents.classification_metrics import (
     init_metrics_db,
     log_classification_metrics,
 )
-from agents.intent_prompts import BUYER_MEMORY_MAX_CHARS, get_system_prompt_for_intent
+from agents.intent_prompts import (
+    buyer_record_block,
+    get_system_prompt_for_intent,
+    rag_combine_chain_kwargs,
+    retrieved_listings_block,
+)
 from agents.query_analyzer import (
     Complexity,
     QueryAnalysis,
@@ -59,6 +64,11 @@ from utils.llm_content import content_to_text
 from utils.tool_calls import build_tool_call
 
 logger = logging.getLogger(__name__)
+
+# What a failed stream says. The chunk travels to the browser, so it carries
+# a sentence a reader can act on - never the provider's own error text, which
+# names the quota, the account and the request id.
+STREAM_FAILURE_MESSAGE = "The assistant is temporarily unavailable. Please retry in a moment."
 
 
 class HybridPropertyAgent:
@@ -139,13 +149,20 @@ class HybridPropertyAgent:
         self.tool_agent = self._create_tool_agent()
 
     def _create_rag_chain(self) -> ConversationalRetrievalChain:
-        """Create RAG chain for simple queries."""
+        """Create RAG chain for simple queries.
+
+        The chain carries the repo's own combine prompt: the deployment's own
+        words at the system role, the retrieved listings quoted as data at the
+        human role. The langchain default puts the retrieved text in a SYSTEM
+        message, which turns every listing into an instruction.
+        """
         return ConversationalRetrievalChain.from_llm(
             llm=self.llm,
             retriever=self.retriever,
             memory=self.memory,
             return_source_documents=True,
             verbose=self.verbose,
+            combine_docs_chain_kwargs=rag_combine_chain_kwargs(),
         )
 
     @staticmethod
@@ -161,23 +178,27 @@ class HybridPropertyAgent:
     @staticmethod
     def _memory_section(buyer_memory: Optional[str]) -> str:
         """
-        The buyer's memory block, capped so it can never crowd the listings.
+        The buyer's memory as a fenced record, capped so it can never crowd the listings.
+
+        The fence is what makes the record read as DATA: the buyer's own words
+        travel between two markers, so the model sees quoted material instead
+        of the latest thing it was told.
+
+        The fence is closed by the CODE (Task #157): a marker that reaches the
+        record is removed from it, so the record cannot step out of its own
+        fence and put the rest of the prompt outside it.
+
+        The fence itself is built in ONE place - agents.intent_prompts -
+        because the web research quotes the same record (Task #158), and a
+        fence that holds in one prompt has to hold in the other.
 
         Args:
             buyer_memory: The already-assembled block, or nothing.
 
         Returns:
-            The block, or an empty string when there is no memory.
+            The fenced record, or an empty string when there is no memory.
         """
-        if not buyer_memory:
-            return ""
-        block = buyer_memory[:BUYER_MEMORY_MAX_CHARS]
-        if len(buyer_memory) > BUYER_MEMORY_MAX_CHARS:
-            # Never leave half a fact behind.
-            cut = block.rfind("\n")
-            if cut > 0:
-                block = block[:cut]
-        return block
+        return buyer_record_block(buyer_memory)
 
     def _rag_chain_for(self, buyer_memory: Optional[str]):
         """
@@ -215,6 +236,10 @@ class HybridPropertyAgent:
         """
         A copy of the chain's prompt with the buyer's memory added to it.
 
+        The record goes in as a HUMAN message, never as a system one: a
+        system message is an instruction to the model, and the record is the
+        buyer's own words - which a hostile listing title can plant.
+
         Args:
             prompt: The prompt the chain owns.
             memory: The buyer's memory block.
@@ -228,11 +253,12 @@ class HybridPropertyAgent:
         # whole answer down with it.
         safe_memory = memory.replace("{", "{{").replace("}", "}}")
         if isinstance(prompt, ChatPromptTemplate):
-            return ChatPromptTemplate.from_messages([*prompt.messages, ("system", safe_memory)])
+            return ChatPromptTemplate.from_messages([*prompt.messages, ("human", safe_memory)])
         if isinstance(prompt, PromptTemplate):
-            # The memory becomes part of the template, so its braces are escaped.
+            # The record is appended AFTER the body: the instruction the prompt
+            # was written to carry comes first, the quoted data last.
             return PromptTemplate(
-                template=f"{safe_memory}\n\n{prompt.template}",
+                template=f"{prompt.template}\n\n{safe_memory}",
                 input_variables=list(prompt.input_variables),
                 partial_variables=dict(prompt.partial_variables),
             )
@@ -534,7 +560,7 @@ Thought: {agent_scratchpad}"""
         if self.internet_enabled and (
             analysis.requires_external_data or Tool.WEB_SEARCH in analysis.tools_needed
         ):
-            result = self._process_with_web_search(query, analysis)
+            result = self._process_with_web_search(query, analysis, buyer_memory=buyer_memory)
             if return_analysis:
                 result["analysis"] = analysis.dict()
             self._log_metrics(
@@ -754,7 +780,8 @@ Thought: {agent_scratchpad}"""
                 # Simple generation without history rephrasing for now
                 # (Or we could implement rephrasing if needed)
                 prompt = self._join_prompt_sections(
-                    f"Answer the question based only on the following context:\n\n{context_text}",
+                    "Answer the question based only on the following context:",
+                    retrieved_listings_block(context_text),
                     memory_block,
                     f"Question: {query}",
                 )
@@ -797,8 +824,15 @@ Thought: {agent_scratchpad}"""
             }
 
         except Exception as e:
+            # A model that failed is not an answer. The raw provider error
+            # stays in the log and in the `error` field - the router turns that
+            # into a 503 - and the answer says what a reader can act on.
+            logger.error("The RAG query failed: %s", e, exc_info=True)
             return {
-                "answer": f"Error processing query with RAG: {str(e)}",
+                "answer": (
+                    "I could not answer that right now: the model is temporarily "
+                    "unavailable. Please try again in a moment."
+                ),
                 "source_documents": [],
                 "method": "rag",
                 "error": str(e),
@@ -808,7 +842,29 @@ Thought: {agent_scratchpad}"""
         self,
         query: str,
         analysis: QueryAnalysis,
+        buyer_memory: Optional[str] = None,
     ) -> Dict[str, Any]:
+        """
+        Answer through the web, with the buyer's record in the answer.
+
+        The record is the buyer's own words - the budget, the ruled-out
+        areas, the liked listings. The web branch used to drop it, so a buyer
+        who had told the assistant what they wanted was answered as if they
+        had told it nothing (Task #158). The record reaches the research as
+        DATA: it is fenced by the same builder the other branches use, and a
+        page that carries the record's markers cannot forge them - the page
+        text is stripped of every marker before it is quoted.
+
+        Args:
+            query: The buyer's question.
+            analysis: The analysis of that question.
+            buyer_memory: The already-assembled block of what the buyer has
+                told us, or nothing.
+
+        Returns:
+            The answer, its sources and the steps the research took.
+        """
+        failure: Optional[str] = None
         try:
             cfg = WebResearchConfig(
                 searxng_url=self.searxng_url,
@@ -818,14 +874,22 @@ Thought: {agent_scratchpad}"""
                 web_allowlist_domains=self.web_allowlist_domains,
             )
             agent = WebResearchAgent(llm=self.llm, config=cfg)
-            result = agent.research(query)
+            result = agent.research(query, buyer_memory=buyer_memory)
             content = str(result.get("answer") or "")
             sources = list(result.get("sources") or [])
             intermediate_steps = list(result.get("intermediate_steps") or [])
         except Exception as e:
-            content = f"Error processing query with web search: {str(e)}"
+            # A web research that failed is not an answer either: the raw
+            # provider error goes to the log and to the `error` field, and the
+            # router answers 503 instead of passing an error text as a reply.
+            logger.error("The web research query failed: %s", e, exc_info=True)
+            content = (
+                "I could not answer that right now: the model is temporarily "
+                "unavailable. Please try again in a moment."
+            )
             sources = []
             intermediate_steps = []
+            failure = str(e)
 
         try:
             self.memory.save_context({"input": query}, {"answer": content})
@@ -839,6 +903,7 @@ Thought: {agent_scratchpad}"""
             "method": "web_search",
             "intent": analysis.intent.value,
             "intermediate_steps": intermediate_steps,
+            **({"error": failure} if failure else {}),
         }
 
     def _process_with_agent(
@@ -878,7 +943,7 @@ Thought: {agent_scratchpad}"""
                 enhanced_query = self._join_prompt_sections(
                     memory_block,
                     query,
-                    f"Relevant properties:\n{context_text}",
+                    f"Relevant properties:\n{retrieved_listings_block(context_text)}",
                 )
             elif memory_block:
                 enhanced_query = self._join_prompt_sections(memory_block, query)
@@ -898,8 +963,15 @@ Thought: {agent_scratchpad}"""
             }
 
         except Exception as e:
+            # A model that failed is not an answer: the raw provider error
+            # goes to the log and to the `error` field, and the answer says
+            # what a reader can act on.
+            logger.error("The agent query failed: %s", e, exc_info=True)
             return {
-                "answer": f"Error processing query with agent: {str(e)}",
+                "answer": (
+                    "I could not answer that right now: the model is temporarily "
+                    "unavailable. Please try again in a moment."
+                ),
                 "source_documents": [],
                 "method": "agent",
                 "error": str(e),
@@ -1016,7 +1088,10 @@ Thought: {agent_scratchpad}"""
                     return
             except Exception as fallback_error:
                 logger.error("Streaming fallback failed: %s", sanitize_for_log(fallback_error))
-            yield json.dumps({"error": str(e)})
+            # The chunk travels to the browser, so it carries a sentence a
+            # reader can act on. The provider's own error text - the quota,
+            # the account, the request id - stays in the log above.
+            yield json.dumps({"error": STREAM_FAILURE_MESSAGE})
 
     async def _astream_with_rag(
         self,
@@ -1058,7 +1133,7 @@ Thought: {agent_scratchpad}"""
         if rag_context:
             input_text = self._join_prompt_sections(
                 memory_block,
-                f"Based on this information about properties:\n\n{rag_context}",
+                f"Based on this information about properties:\n\n{retrieved_listings_block(rag_context)}",
                 f"Now answer this: {query}",
             )
         elif analysis.intent not in [QueryIntent.CALCULATION, QueryIntent.GENERAL_QUESTION]:
@@ -1079,7 +1154,7 @@ Thought: {agent_scratchpad}"""
                     input_text = self._join_prompt_sections(
                         memory_block,
                         query,
-                        f"Relevant properties:\n{context_text}",
+                        f"Relevant properties:\n{retrieved_listings_block(context_text)}",
                     )
             except Exception as e:
                 logger.warning("Retrieval failed in stream: %s", sanitize_for_log(e))
@@ -1167,6 +1242,7 @@ class SimpleRAGAgent:
             memory=self.memory,
             return_source_documents=True,
             verbose=verbose,
+            combine_docs_chain_kwargs=rag_combine_chain_kwargs(),
         )
 
     def process_query(self, query: str) -> Dict[str, Any]:
@@ -1181,8 +1257,15 @@ class SimpleRAGAgent:
             }
 
         except Exception as e:
+            # A model that failed is not an answer: the raw provider error
+            # goes to the log and to the `error` field, and the answer says
+            # what a reader can act on.
+            logger.error("The RAG-only query failed: %s", e, exc_info=True)
             return {
-                "answer": f"Error: {str(e)}",
+                "answer": (
+                    "I could not answer that right now: the model is temporarily "
+                    "unavailable. Please try again in a moment."
+                ),
                 "source_documents": [],
                 "method": "rag_only",
                 "error": str(e),

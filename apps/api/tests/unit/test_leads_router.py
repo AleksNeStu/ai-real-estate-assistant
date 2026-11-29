@@ -548,3 +548,242 @@ class TestDeleteLead:
                 resp = await c.delete("/leads/lead-1")
                 assert resp.status_code == 200
                 assert "deleted" in resp.json()["message"].lower()
+
+
+# ---------------------------------------------------------------------------
+# Object-level authorization
+# ---------------------------------------------------------------------------
+
+
+def _make_lead_with_agent(lead_id="lead-1", status="new"):
+    """A lead mock that satisfies LeadResponse (the agent fields included)."""
+    lead = _make_lead(lead_id=lead_id, status=status)
+    lead.assigned_agent_id = None
+    lead.assigned_agent_name = None
+    return lead
+
+
+def _make_score_breakdown():
+    return {
+        "latest_score": {
+            "total_score": 85,
+            "search_activity_score": 80,
+            "engagement_score": 90,
+            "intent_score": 85,
+            "score_factors": {"high_budget": 30},
+            "recommendations": ["Follow up immediately"],
+        }
+    }
+
+
+@pytest.fixture
+def auth_unassigned_user():
+    """An authenticated account that owns no lead at all."""
+
+    async def _user():
+        return _make_user(role="user", user_id="user-1")
+
+    _test_app.dependency_overrides[get_current_active_user] = _user
+    yield
+    _test_app.dependency_overrides.pop(get_current_active_user, None)
+
+
+@pytest.fixture
+def auth_assigned_agent():
+    """An authenticated agent that owns the lead under test."""
+
+    async def _agent():
+        return _make_user(role="agent", user_id="agent-1")
+
+    _test_app.dependency_overrides[get_current_active_user] = _agent
+    yield
+    _test_app.dependency_overrides.pop(get_current_active_user, None)
+
+
+class TestLeadObjectLevelAuthorization:
+    """A lead may only be read or changed by the agent it is assigned to.
+
+    Reported against PATCH /leads/{id}/status and GET /leads/{id}/score: both
+    authenticated the caller and then acted on an arbitrary lead id, so any
+    signed-in account could move any lead, read any lead's score breakdown,
+    and read the lead's contact details out of the status response.
+    """
+
+    @pytest.mark.asyncio
+    async def test_status_update_forbidden_for_unassigned_user(self, auth_unassigned_user, mock_db):
+        with (
+            patch("api.deps.auth.AgentAssignmentRepository") as mock_assign_cls,
+            patch("api.routers.leads.LeadTrackingService") as mock_tracking_cls,
+        ):
+            mock_assign = MagicMock()
+            mock_assign.get_primary_for_lead = AsyncMock(return_value=None)
+            mock_assign_cls.return_value = mock_assign
+
+            mock_tracking = MagicMock()
+            mock_tracking.update_lead_status = AsyncMock()
+            mock_tracking_cls.return_value = mock_tracking
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.patch(
+                    "/leads/lead-1/status",
+                    params={"status": "lost", "notes": "unauthorized_change"},
+                )
+                assert resp.status_code == 403
+                assert resp.json()["detail"] == "Not authorized to access this lead"
+
+            # The lead was neither moved nor annotated by a caller who does
+            # not own it, and no status_change interaction was written.
+            mock_tracking.update_lead_status.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_status_update_allowed_for_assigned_agent(self, auth_assigned_agent, mock_db):
+        with (
+            patch("api.deps.auth.AgentAssignmentRepository") as mock_assign_cls,
+            patch("api.routers.leads.LeadTrackingService") as mock_tracking_cls,
+        ):
+            mock_assign = MagicMock()
+            assignment = MagicMock()
+            assignment.agent_id = "agent-1"
+            mock_assign.get_primary_for_lead = AsyncMock(return_value=assignment)
+            mock_assign_cls.return_value = mock_assign
+
+            mock_tracking = MagicMock()
+            mock_tracking.update_lead_status = AsyncMock(
+                return_value=_make_lead_with_agent(status="lost")
+            )
+            mock_tracking_cls.return_value = mock_tracking
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.patch("/leads/lead-1/status", params={"status": "lost"})
+                assert resp.status_code == 200
+                assert resp.json()["status"] == "lost"
+
+            mock_tracking.update_lead_status.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_status_update_allowed_for_admin(self, auth_admin, mock_db):
+        with (
+            patch("api.deps.auth.AgentAssignmentRepository") as mock_assign_cls,
+            patch("api.routers.leads.LeadTrackingService") as mock_tracking_cls,
+        ):
+            mock_assign = MagicMock()
+            mock_assign.get_primary_for_lead = AsyncMock(return_value=None)
+            mock_assign_cls.return_value = mock_assign
+
+            mock_tracking = MagicMock()
+            mock_tracking.update_lead_status = AsyncMock(
+                return_value=_make_lead_with_agent(status="lost")
+            )
+            mock_tracking_cls.return_value = mock_tracking
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.patch("/leads/lead-1/status", params={"status": "lost"})
+                assert resp.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_score_forbidden_for_unassigned_user(self, auth_unassigned_user, mock_db):
+        with (
+            patch("api.deps.auth.AgentAssignmentRepository") as mock_assign_cls,
+            patch("api.routers.leads.LeadScoringService") as mock_scoring_cls,
+        ):
+            mock_assign = MagicMock()
+            mock_assign.get_primary_for_lead = AsyncMock(return_value=None)
+            mock_assign_cls.return_value = mock_assign
+
+            mock_scoring = MagicMock()
+            mock_scoring.get_lead_score_breakdown = AsyncMock(return_value=_make_score_breakdown())
+            mock_scoring_cls.return_value = mock_scoring
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/leads/lead-1/score")
+                assert resp.status_code == 403
+                assert resp.json()["detail"] == "Not authorized to access this lead"
+
+            mock_scoring.get_lead_score_breakdown.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_score_allowed_for_assigned_agent(self, auth_assigned_agent, mock_db):
+        with (
+            patch("api.deps.auth.AgentAssignmentRepository") as mock_assign_cls,
+            patch("api.routers.leads.LeadScoringService") as mock_scoring_cls,
+        ):
+            mock_assign = MagicMock()
+            assignment = MagicMock()
+            assignment.agent_id = "agent-1"
+            mock_assign.get_primary_for_lead = AsyncMock(return_value=assignment)
+            mock_assign_cls.return_value = mock_assign
+
+            mock_scoring = MagicMock()
+            mock_scoring.get_lead_score_breakdown = AsyncMock(return_value=_make_score_breakdown())
+            mock_scoring_cls.return_value = mock_scoring
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/leads/lead-1/score")
+                assert resp.status_code == 200
+                assert resp.json()["total_score"] == 85
+
+    @pytest.mark.asyncio
+    async def test_score_allowed_for_admin(self, auth_admin, mock_db):
+        with (
+            patch("api.deps.auth.AgentAssignmentRepository") as mock_assign_cls,
+            patch("api.routers.leads.LeadScoringService") as mock_scoring_cls,
+        ):
+            mock_assign = MagicMock()
+            mock_assign.get_primary_for_lead = AsyncMock(return_value=None)
+            mock_assign_cls.return_value = mock_assign
+
+            mock_scoring = MagicMock()
+            mock_scoring.get_lead_score_breakdown = AsyncMock(return_value=_make_score_breakdown())
+            mock_scoring_cls.return_value = mock_scoring
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/leads/lead-1/score")
+                assert resp.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_get_lead_forbidden_for_unassigned_user(self, auth_unassigned_user, mock_db):
+        with (
+            patch("api.deps.auth.AgentAssignmentRepository") as mock_assign_cls,
+            patch("api.routers.leads.LeadRepository") as mock_repo_cls,
+        ):
+            mock_assign = MagicMock()
+            mock_assign.get_primary_for_lead = AsyncMock(return_value=None)
+            mock_assign_cls.return_value = mock_assign
+
+            mock_repo = MagicMock()
+            mock_repo.get_by_id = AsyncMock(return_value=_make_lead_with_agent())
+            mock_repo_cls.return_value = mock_repo
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/leads/lead-1")
+                assert resp.status_code == 403
+                assert resp.json()["detail"] == "Not authorized to access this lead"
+
+    @pytest.mark.asyncio
+    async def test_assign_lead_forbidden_for_agent_role(self, auth_assigned_agent, mock_db):
+        with (
+            patch("api.routers.leads.LeadRepository") as mock_repo_cls,
+            patch("api.routers.leads.AgentAssignmentRepository") as mock_assign_cls,
+        ):
+            mock_repo = MagicMock()
+            mock_repo.get_by_id = AsyncMock(return_value=_make_lead_with_agent())
+            mock_repo_cls.return_value = mock_repo
+
+            mock_assign = MagicMock()
+            mock_assign.assign_lead_to_agent = AsyncMock()
+            mock_assign_cls.return_value = mock_assign
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.post("/leads/lead-1/assign", json={"agent_id": "agent-2"})
+                assert resp.status_code == 403
+                assert resp.json()["detail"] == "Only admins can assign leads"
+
+            mock_assign.assign_lead_to_agent.assert_not_called()

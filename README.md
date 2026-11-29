@@ -36,6 +36,7 @@ it runs on your own server as happily as it runs on a managed platform.
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
 - [Quick start](#quick-start)
+- [The sample sheet](#the-sample-sheet)
 - [The hosted version, and what comes next](#the-hosted-version-and-what-comes-next)
 - [Questions people actually ask](#questions-people-actually-ask)
 - [Documentation](#documentation)
@@ -202,14 +203,154 @@ Every release publishes both images to GitHub Container Registry, multi-arch
 (amd64 and arm64):
 
 ```bash
-docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.1.10
-docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:5.1.10
+docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.7.4
+docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:5.7.4
 ```
 
 The full guide — the memory footprint per setup, the published tags and the
 Kubernetes variant — is in the [deployment guide](docs/deployment/DEPLOYMENT.md).
 
 ## What's new
+
+**`v5.7.4`** — a lead is only the caller's to read and change. Reported by
+[@Atto-t](https://github.com/Atto-t) and fixed here.
+
+- **The lead's own routes check who is asking** — changing a lead's status and
+  reading a lead's score took any signed-in account, so one account could read
+  another person's lead and write into it. Both now require the caller to be
+  the lead's assigned agent (or an administrator).
+- **A public capture does not reach another person's lead** — the waitlist form
+  is public, and an address on its own was enough to find the lead that
+  carries it, write the consent on it and read it back. An address now only
+  names a lead when the request proved it, and the tracking id the browser
+  holds is what finds the visitor's own lead.
+- **The demo switch cannot hand a deployment to a visitor** — the session it
+  wrote was shared by every anonymous request, and the demo account carries the
+  admin role. A deployment that does not serve the demo user refuses the
+  switch, and the demo account cannot delete a lead.
+- **The API key is not an administrator** — the web app lends it to every
+  request it forwards, so a request through the page never opens the operator's
+  routes on the key alone.
+- **The ranking weights need an administrator** — the four write routes
+  answered to the key, which the page hands to every visitor.
+
+**`v5.7.3`** — the admin API is closed to everybody who is not the operator, the
+identity that reaches a preference is the one the request proved, and nothing
+the model fetched can give it orders.
+
+- **The admin API is no longer reachable with the API key alone** — the web
+  app's proxy injects the key into every path it forwards, so the audit log,
+  the internal metrics and the ingestion routes were reachable by any
+  visitor. They now need an administrator: the role `admin`, or an e-mail
+  listed in `ADMIN_EMAILS`.
+- **A caller can no longer name somebody else's account** — the identity came
+  from a header the browser filled in, so any holder of the API key could
+  name another account and inherit their model, read their notification
+  settings and rewrite their preferences. It now comes from the row behind a
+  verified token, and the account-scoped routes answer 401 without one.
+- **Nothing the model fetched can become an instruction** — a scraped page, a
+  retrieved text and a model-written summary all reached the model inside the
+  system role, so a page that said "ignore your instructions" was read as an
+  instruction. Everything from outside the request now rides as fenced data,
+  in one grammar.
+- **A failed model answers 503 and the visitor is not told why** — the
+  provider's own error text used to reach the visitor.
+- **A rotated provider key reaches the next request** — the caches were keyed
+  by the provider alone, so a key rotated in the running process was answered
+  with the instance that still held the old one, and the rotation only took
+  effect after a restart.
+- **The account page saves again** — the profile router took
+  its database session from a context manager where FastAPI expects a
+  dependency, so every write to the profile answered with a server error.
+- **An audit entry no longer leaves a connection behind** — the entry of a
+  request that failed was written into a session that was already closed, so
+  the connection it opened was never returned to the pool.
+
+**`v5.7.1`** — the panel tells the truth about the source it holds.
+
+- **A source that recovered is healthy again** — the health of a data source
+  is computed from the failures it has had, and a successful sync clears the
+  counter and the message of the failure it recovered from.
+
+**`v5.7.0`** — the demo is a product, not a screenshot.
+
+- **The catalogue is built from the official register** — the register of
+  notarial deeds is open data, free by law and needs no key, so the demo
+  answers with real flats that really changed hands; the panel registers the
+  register itself.
+- **The demo answers without a login** — every route on the public journey
+  is proved by a test that carries no token, so the promise the landing page
+  makes cannot regress.
+- **An uploaded file becomes a source you can sync again** — the sheet you
+  hand the admin panel is kept where the sync can read it, and the panel
+  names the source it created.
+- **The calls to action are measurable** — every outbound link on the
+  landing page and in the footer reports the click it caused, so the funnel
+  is read from the same numbers the product writes.
+- **The deployment says what it can do** — the capabilities endpoint tells
+  the truth about the model and the data, and the panel offers exactly the
+  formats the deployment can read.
+- **The login flow is proved against the running deployment** — register,
+  login, refresh, rotation and logout, checked against the live address by a
+  script that prints no credential.
+
+**`v5.6.0`** — the answers the product gives are the ones it measured.
+
+- **The neighbourhood index is measured, not invented** — a factor the map
+  cannot measure carries no score, and the card shows a dash for it — never a
+  zero, which would say the neighbourhood is bad.
+- **The official registers answer first** — the noise level comes from the
+  state register and the air quality from the state monitoring network, both
+  as open data with no key; the estimates that stood in for them stay as the
+  fallback and are named as estimates.
+- **A valuation answer is a link** — shareable and indexable, with the
+  comparable sales, the period they cover and the JSON-LD on the page itself.
+- **The Russian interface is complete** — English, Polish and Russian are the
+  three languages the product is written for, and the key-parity test holds
+  them to it.
+- **The app can be installed** — the install is offered exactly where the
+  browser can perform it, and an update is announced rather than applied
+  silently.
+- **One command from nothing to a running demo**, and **an open command for
+  the public API** — a command-line client for the three public operations,
+  with the types generated from the published contract.
+
+**`v5.5.0`** — the demo keeps the promises it makes about itself.
+
+- **The waitlist form reaches the operator** — a capture used to end at a row
+  in a table only the operator could open, so a launch had to be followed by a
+  human reading the board. The row now renders the high-value-lead template
+  and the mail goes to the address the deployment names
+  (`LEAD_ALERT_EMAIL_TO`) — never to one written in the source. The row is
+  written first and the mail is best-effort, so a mail failure cannot show a
+  visitor a failure for an address that was in fact saved.
+- **The flat is valued from the register of notarial prices** — "what is my
+  flat worth" was answered from one seeded listing's asking price. It is
+  answered now from the prices people actually paid: the Rejestr Cen
+  Nieruchomości, free by law since February 2026, read from the weekly
+  export and kept in a table of its own. The comparables are the street first
+  and the city when the street is thin, and the forecast degrades to the
+  measured movement of the transactions instead of a flat 3 %.
+- **The launch drafts name the build the demo actually runs** — five of them
+  named a build that is not the one the demo serves.
+- **The site's first click is recorded** — the weekly snapshot carries it now,
+  and four records the earlier snapshots got wrong are corrected.
+
+**`v5.4.0`** — the demo measures itself, and the pipeline holds the line.
+
+- **The demo's real-model answer is proven by a test** — the headline claim
+  of this README is checked by the suite instead of asserted.
+- **The backend suites run in the pipeline, and a breaking change to the
+  public API fails it** — the pipeline runs the backend suites and the
+  contract diff, so a change that breaks the committed baseline cannot reach
+  a release.
+- **The site measures itself** — Cloudflare Web Analytics, cookieless, and
+  the tracked interaction carries the locale it happened on.
+- **The buyer memory can be seen and deleted in the account** — the memory
+  the buyer builds is readable and removable, which is what the legal wording
+  promises.
+- **The demo is indexed, and the documents say so** — the deployment stopped
+  answering `noindex`, and the documents follow the state.
 
 **`v5.3.4`** — the demo can be signed into, and the pages say what they are.
 
@@ -313,7 +454,7 @@ Kubernetes variant — is in the [deployment guide](docs/deployment/DEPLOYMENT.m
 - **335 dependency alerts closed** — every critical and high advisory resolved,
   the floors pinned in both the lock file and the project file.
 
-Full notes: [v5.3.1 release](https://github.com/AleksNeStu/ai-real-estate-assistant/releases/tag/v5.3.1) ·
+Full notes: [v5.7.4 release](https://github.com/AleksNeStu/ai-real-estate-assistant/releases/tag/v5.7.4) ·
 [changelog](CHANGELOG.md).
 
 ## What it does
@@ -371,6 +512,26 @@ Full system design: [docs/architecture/large-saas-overview.md](docs/architecture
 
 ## Quick start
 
+One command, no API key:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/AleksNeStu/ai-real-estate-assistant/main/scripts/install/install.sh | sh
+```
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/AleksNeStu/ai-real-estate-assistant/main/scripts/install/install.ps1 | iex
+```
+
+The installer clones the repository, writes the `.env` with a generated API key
+and database password, creates the state directories, starts the stack, waits
+for the health check and prints the URL it started. The assistant answers with
+the built-in demo model; put a provider key in `deploy/compose/.env` and set
+`DEMO_LLM_MODE=false` to use a real one.
+
+Doing it by hand is eight lines:
+
 ```bash
 git clone https://github.com/AleksNeStu/ai-real-estate-assistant.git
 cd ai-real-estate-assistant
@@ -390,6 +551,72 @@ On Windows, `.\scripts\docker\start.ps1` does the same thing with the ports
 assigned for you. For the manual path (uv + npm), the API reference and the
 verification scripts, see the [5-minute quickstart](docs/development/QUICKSTART_5MIN.md).
 
+## The sample sheet
+
+Fourteen invented listings — Polish cities, prices in PLN, addresses on a
+street that does not exist — ship with the repository, so the import chain has
+something to read before you have a feed of your own.
+
+| File | What it is |
+|---|---|
+| [`samples/properties-sample.xlsx`](samples/properties-sample.xlsx) | the workbook, one sheet named `Listings` |
+| [`samples/properties-sample.csv`](samples/properties-sample.csv) | the same fourteen rows as text |
+
+Import it through the admin panel: **Admin → Data sources → Import Data →
+Upload File**, pick the file, and the panel names the source. On a deployment
+that has accounts, the admin screen asks for one first. The backend reads
+`.xlsx`, `.xls`, `.ods` and `.csv`; a deployment that can read fewer of them
+says so on the same panel.
+
+Or over the API:
+
+```bash
+curl -X POST "http://localhost:8082/api/v1/admin/ingest/upload" \
+  -H "X-API-Key: $API_ACCESS_KEY" \
+  -F "file=@samples/properties-sample.xlsx" \
+  -F "sheet_name=Listings" \
+  -F "source_name=sample sheet"
+```
+
+The upload is the creation of a data source: the deployment keeps the file it
+read under `uploads/sources/`, and the ledger carries a source that reads it —
+so the same sheet can be synced again later. A second upload of the same name
+replaces that source's file rather than piling up another one. A deployment
+whose uploads directory does not outlive its container loses the file, and the
+source says so instead of failing quietly.
+
+The header names the schema fields, so the loader maps them without guessing:
+
+| Column | Meaning |
+|---|---|
+| `title`, `description` | the headline and the text the listing carries |
+| `city`, `district`, `neighborhood` | where it is — `city` is the one that has to be there |
+| `address` | the street line |
+| `latitude`, `longitude` | the map pin; without them the loader derives it from the city |
+| `property_type` | `apartment`, `house`, `studio`, `loft`, `townhouse`, `other` |
+| `listing_type` | `rent`, `sale`, `room`, `sublease` |
+| `rooms`, `bathrooms` | how many |
+| `area_sqm` | the area in square meters |
+| `floor`, `total_floors` | the floor, and the number of floors |
+| `year_built` | the year of construction |
+| `energy_rating` | `A` to `G` |
+| `price`, `currency` | the rent per month or the asking price, and its currency |
+| `deposit` | the deposit on a rental; `0` where there is none |
+| `has_parking`, `has_garage`, `has_garden`, `has_pool`, `has_bike_room`, `is_furnished`, `pets_allowed`, `has_balcony`, `has_elevator` | the amenities, `yes` or `no` |
+| `distance_to_school`, `distance_to_transport` | distances in meters |
+
+Two rules the loader does not make obvious. A cell left empty arrives as a
+missing number, and a missing number in a money field drops the listing —
+write `0` where there is no deposit. And a column the schema does not know is
+kept as an extra field and ignored, so a sheet with a column of your own still
+loads.
+
+The file is regenerated by one command:
+
+```bash
+python scripts/utils/generate_sample_spreadsheet.py
+```
+
 <!-- HOSTED-FUNNEL-START -->
 ## The hosted version, and what comes next
 
@@ -399,19 +626,36 @@ it stays that way.
 
 The paid version is being built right now on top of the same engine, as
 **PropVector AI**. The split is deliberate and it does not change with the
-roadmap:
+roadmap. The left column is what this repository does **today** — every row is
+a thing in the tree you can run today, not a promise; the right column is what
+the hosted tier adds on top:
 
 | Capability | Open source (this repo) | Hosted (PropVector AI) |
 |---|---|---|
-| Conversational property Q&A, demo catalogue | Free | Included |
-| Bring your own LLM keys, local Ollama | Free | Included |
-| Vector search (ChromaDB) over your own data | Free | Included |
-| Live data feeds and the enrichment pipeline | — | Pro |
+| Conversational property Q&A over your own data | Free | Included |
+| **Official notarial transaction prices** (Rejestr Cen Nieruchomości) | Free | Included |
+| Valuation with its evidence — comparables, sample size, period | Free | Included |
+| Bring your own LLM keys (`17` providers), local Ollama | Free | Included |
+| Hybrid vector + keyword search (ChromaDB) with MMR reranking | Free | Included |
+| Buyer memory — budget, ruled-out areas, liked listings | Free | Included |
 | Accounts, favourites, saved searches | Free | Included |
-| Live feeds, alerts, drip campaigns | — | Pro |
-| AI CRM (lead scoring, drip campaigns, pipeline) | — | Pro / Enterprise |
-| CRM connectors (HubSpot, Pipedrive), SSO, MFA | — | Enterprise |
-| White-label / self-host support contract | — | Enterprise (custom) |
+| Price-drop and new-match alerts on saved searches | Free | Included |
+| Neighbourhood index measured from OpenStreetMap features | Free | Included |
+| Lead scoring, agent board and funnel | Free | Included |
+| Enrichment pipeline and data adapters | Free | Included |
+| Live listing feeds (a real feed, not the register) | — | Pro |
+| More countries | — | Pro |
+| Alerts against the live feeds, at scale | — | Pro |
+| AI CRM with bi-directional sync | — | Pro / Enterprise |
+| CRM connectors (HubSpot, Pipedrive) | — | Enterprise |
+| SSO, MFA | — | Enterprise |
+| White-label, self-host support contract, SLAs | — | Enterprise (custom) |
+
+The register is the free tier's substance: it is published weekly by the state
+mapping office and, since 13 February 2026, it is free of charge for everyone —
+so charging for it would be selling a public record behind a paywall. What the
+hosted tier sells is what the register is not: live listing feeds, in more
+countries, with the CRM around them.
 
 **Free `$0`** · **Pro `$29/mo`** · **Enterprise (custom)** — the tiers reflect the
 public roadmap and may move before launch.
@@ -466,8 +710,9 @@ unreachable. For real answers you bring your own key — any of `17` providers, 
 a local Ollama — and the app falls back to the next one when a provider fails.
 
 **What is the difference to the hosted version?**
-The engine is the same. The hosted tier adds live data feeds, accounts, saved
-searches, alerts and an AI CRM — see [PropVector AI](https://propvectorai.com).
+The engine is the same. The hosted tier adds live listing feeds, in more
+countries, and the CRM around them — bi-directional sync, connectors, SSO/MFA,
+white-label and SLAs — see [PropVector AI](https://propvectorai.com).
 
 **Which languages?**
 Nine in the interface: English, Polish, Russian, German, Spanish, Italian,

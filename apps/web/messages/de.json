@@ -1904,17 +1904,6 @@
       "notifications": "Benachrichtigungen",
       "models": "Modelle"
     },
-    "identity": {
-      "title": "Identität",
-      "description": "Lege die E-Mail-Adresse fest, die deine Einstellungen deinem Konto zuordnet.",
-      "emailLabel": "E-Mail",
-      "emailPlaceholder": "E-Mail eingeben",
-      "save": "Speichern",
-      "saved": "E-Mail gespeichert.",
-      "cleared": "E-Mail entfernt.",
-      "invalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
-      "hint": "Wird lokal im Browser gespeichert und als {header} gesendet."
-    },
     "notifications": {
       "title": "Benachrichtigungen",
       "description": "Konfiguriere, wie du Benachrichtigungen erhältst.",
@@ -2026,7 +2015,7 @@
       "loadFailed": "Der Modellkatalog konnte nicht geladen werden. Bitte erneut versuchen.",
       "defaultModelDescription": "Wähle Anbieter und Modell für die Antworten des Assistenten. Die Einstellungen werden je E-Mail-Adresse gespeichert.",
       "loading": "Modelleinstellungen werden geladen...",
-      "needsEmail": "Lege eine E-Mail in den Identitätseinstellungen fest, um Modelleinstellungen pro Nutzer zu aktivieren.",
+      "needsEmail": "Melden Sie sich an, um ein Standardmodell zu wählen. Die Wahl gehört zu Ihrem Konto.",
       "noCatalog": "Der Modellkatalog ist nicht verfügbar. Lade die Seite neu, um es erneut zu versuchen.",
       "selectProvider": "Anbieter auswählen",
       "selectModel": "Modell auswählen",
@@ -2044,7 +2033,7 @@
     },
     "saved": "Einstellungen erfolgreich gespeichert.",
     "error": "Einstellungen konnten nicht gespeichert werden.",
-    "emailRequired": "Lege oben eine E-Mail in den Identitätseinstellungen fest, um auf diesen Abschnitt zuzugreifen.",
+    "emailRequired": "Dieser Abschnitt gehört zu einem Konto. Melden Sie sich an, um ihn zu verwalten.",
     "profile": {
       "loadingProfile": "Profil wird geladen...",
       "email": "E-Mail",
@@ -3041,9 +3030,10 @@
         "import": {
           "title": "Daten importieren",
           "fileUrl": "Datei-URL",
-          "fileUrlHint": "Unterstützt CSV (.csv) und Excel (.xlsx, .xls, .ods)",
+          "fileUrlHint": "Unterstützt {formats} Dateien",
           "selectFile": "Datei auswählen",
-          "fileHint": "Maximale Dateigröße: 25 MB. Unterstützt: .xlsx, .xls, .ods, .csv",
+          "fileHint": "Maximale Dateigröße: 25 MB.",
+          "fileFormats": "Unterstützt: {formats}",
           "selected": "Ausgewählt:",
           "fileSize": "{size} MB",
           "sourceName": "Quellenname (optional)",
@@ -3388,21 +3378,14 @@
   },
   "landing": {
     "hero": {
-      "title": "Frag in normaler Sprache. Bekomme passende Angebote.",
-      "body": "Ein Open-Source-Assistent für Immobiliensuche, Finanzanalyse und Marktkenntnis. Beschreibe die Wohnung, die du willst; er extrahiert die Filter, durchsucht den Katalog nach Bedeutung, zeigt die Treffer auf einer Karte und rechnet im Chat die Zahlen.",
       "placeholder": "Beschreibe die Immobilie, die du suchst",
       "ctaSearch": "Live-Demo durchsuchen",
       "ctaAssistant": "Den Assistenten fragen",
-      "ctaGithub": "Auf GitHub einen Stern vergeben",
       "demoNote": "Die Demo antwortet mit einem Modell, für das wir zahlen, das Herumprobieren kostet nichts — keine Anmeldung, keine Schlüssel.",
-      "statLicence": "MIT",
-      "statLicenceLabel": "Lizenz",
       "statLanguages": "9",
       "statLanguagesLabel": "Oberflächensprachen",
       "statProviders": "17 + Ollama",
       "statProvidersLabel": "LLM-Anbieter",
-      "statDeploy": "1 Datei",
-      "statDeployLabel": "docker compose up",
       "instrumentParsed": "ausgewertet",
       "instrumentOpenAll": "Alle {count} öffnen",
       "instrumentNote": "Geseedeter Demo-Katalog, keine echten Angebote · ein Modell, für das wir zahlen, keine Schlüssel",
@@ -3494,8 +3477,6 @@
       }
     },
     "exits": {
-      "title": "Selbst betreiben, auf die gehostete Stufe wechseln oder etwas Ähnliches mit uns bauen.",
-      "body": "Das ist Open Source — Zusammenarbeit, keine verschlossene Tür. Das Repository bleibt vollständig genug, um es zu betreiben, zu lesen, zu erweitern und deinen eigenen Nutzern vorzustellen. Jeder Weg unten startet vom selben MIT-Code.",
       "run": {
         "badge": "MIT · kostenlos",
         "title": "Selbst betreiben",

@@ -63,8 +63,11 @@ describe("API v1 proxy route", () => {
 
     const headers = init.headers as Headers;
     expect(headers.get("X-API-Key")).toBe("server-secret-key");
-    expect(headers.get("X-User-Email")).toBe("user@example.com");
     expect(headers.get("Content-Type")).toBe("application/json");
+    // An asserted identity never reaches the backend: a browser can put any
+    // address in the header, so the proxy drops it and the backend resolves
+    // the account behind the session token instead.
+    expect(headers.get("X-User-Email")).toBeNull();
 
     expect(response.status).toBe(200);
     expect(response.headers.get("X-Request-ID")).toBe("req-1");
@@ -236,6 +239,40 @@ describe("API v1 proxy route", () => {
     ];
     const headers = init.headers as Headers;
     expect(headers.get("X-API-Key")).toBe("rotated-key-1");
+  });
+
+  it("marks every forwarded request as a request through the page", async () => {
+    (global.fetch as unknown as jest.Mock).mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+    );
+
+    const request = makeRequest({
+      url: "http://localhost/api/v1/admin/version",
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        // A browser may send the marker itself - it must not survive.
+        "X-Aire-Proxy": "forged",
+      },
+    });
+
+    await GET(request, { params: Promise.resolve({ path: ["admin", "version"] }) });
+
+    const [, init] = (global.fetch as unknown as jest.Mock).mock.calls[0] as [
+      string,
+      RequestInit & { headers?: Headers },
+    ];
+    const headers = init.headers as Headers;
+    // The proxy lends the deployment's API key to every visitor of the page,
+    // so the backend needs to know that the key it just received belongs to
+    // the deployment and not to the caller. The marker is set here and is not
+    // forwarded from the browser, so it cannot be forged.
+    expect(headers.get("x-aire-proxy")).toBe("web-frontend");
   });
 
   it("exposes method wrappers for PUT/PATCH/DELETE/OPTIONS", async () => {

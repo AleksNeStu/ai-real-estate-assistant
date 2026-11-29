@@ -7,6 +7,573 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.7.4] - 2026-11-29
+
+Since v5.7.3: **a lead is only the caller's to read and change — the fix a
+researcher reported privately, and the neighbours of the same hole that the
+report led to.**
+
+### Security
+- **A lead is only the caller's to read and change** — the status route and
+  the score route authenticated the caller and then acted on whatever lead
+  id the request named, so any signed-in account could move a lead that
+  belonged to another agent, write a note into it, read its score
+  breakdown, and read the lead's contact details out of the response. Both
+  now apply the same assignment check the rest of the lead API already
+  enforced, and the check that was written out twice in that router is
+  one function now, so the copies cannot drift apart again. Two neighbours
+  of the same hole are closed with it: any agent could reassign any lead to
+  any other agent, and any agent could open a deal against any lead id in
+  the database. Reported privately by **@Atto-t**.
+- **A public capture does not reach another person's lead** — the waitlist
+  form is public, and it named a lead by the address it carried: an address
+  alone was enough to find the lead that holds it, to write the GDPR
+  consent on it and to read it back. An address now names a lead only when
+  the request proved that very address, and an account id is carried onto a
+  lead only when the request proved that account. The tracking id the
+  browser holds still finds the visitor's own lead, so the form itself does
+  not change.
+- **The demo switch cannot hand a deployment to a visitor** — the session it
+  wrote looked per-session and was not: the web frontend does not forward
+  the session header, so every anonymous request of a deployment landed on
+  the same session, and the demo account carries the admin role. A
+  deployment that does not serve the demo user now refuses the switch, the
+  demo account can no longer delete a lead, and the flag is inert on a
+  deployment without the demo user.
+- **The API key is not an administrator** — the web frontend lends the
+  deployment's key to every request it forwards, so on a deployment that
+  has no administrator yet the key opened the operator's routes for every
+  visitor of the page. A request that came through the frontend carries a
+  marker the proxy sets and the browser cannot forge, and it never opens
+  the operator's routes on the key alone. The deployment's own client still
+  does.
+- **The ranking weights need an administrator** — the four write routes of
+  the ranking configuration answered to the key alone, which the page hands
+  to every visitor. They now need an administrator.
+
+### Fixed
+- **The deployment's pin keeps a restore point** — the roll of 5.7.3 wrote
+  the pin and lost the backup: its own log says "the previous .env could
+  not be backed up", and the write went through anyway. The copy was placed
+  in the deployment directory, which usually belongs to another account —
+  the deploy user reads the compose file and the `.env` next to it, but
+  cannot write into the directory, so the copy never landed. The copy is
+  now tried in the directory, then as root, and in the deploy user's own
+  home last, and the copy that was placed is verified by its size. The
+  `.env` the pin lives in holds the deployment's own secrets, so a pin
+  that moves without a restore point is a change nobody can undo.
+
+## [5.7.3] - 2026-11-28
+
+Since v5.7.2: **the admin API is closed to everybody who is not the operator,
+the identity that reaches a preference is the one the request proved, and
+nothing the model fetched can give it orders.**
+
+### Security
+- **The admin API is no longer reachable with the API key alone** — the web
+  app's proxy injects `X-API-Key` into every path it forwards, and a demo
+  deployment did not check the key at all, so any visitor could read the
+  audit log (with the e-mail addresses and the user agents of the
+  registered accounts), the internal metrics and the dashboard, and could
+  reach the ingestion routes. The operator's own routes — `/api/v1/admin/*`,
+  `/api/v1/data-sources/*`, `/api/v1/bulk-jobs/*` and the MCP admin routes —
+  now require an administrator: an account with the role `admin`, or an
+  e-mail on the deployment's admin list (the variable is named in the
+  authentication guide). A deployment that has no administrator at all keeps
+  the old way in, so a self-hoster is not locked out of their own panel.
+- **A caller can no longer name somebody else's account** — the web app read
+  the identity from `localStorage` and sent it as the `X-User-Email` header,
+  and the backend took it at face value, so any holder of the API key could
+  name another account and inherit their model, read their notification
+  settings and rewrite their model preferences. The identity now comes from
+  the row behind a verified token and the header is not read at all: a
+  request that proves nothing gets the deployment default, and the
+  account-scoped settings routes answer 401 without a proven identity.
+- **Nothing the model fetched can become an instruction** — a scraped page, a
+  retrieved text and a model-written summary all reached the model inside the
+  system role, where a page that said "ignore your instructions" was read as
+  an instruction. Everything that arrives from outside the request now rides
+  as fenced data, in one grammar, and the buyer's own memory is fenced the
+  same way.
+- **The buyer's record reaches the web research too** — the chat route's web
+  branch dropped the record of what the buyer had said, so a buyer who had
+  given a budget and ruled out areas was answered by the web research as if
+  they had said nothing. The record travels as data, through one fence
+  builder that every branch quotes it through, and a scraped page cannot
+  forge its markers.
+- **The guard that keeps untrusted data out of the system role now runs where
+  it runs** — semgrep matches a rule's scope against the path relative to
+  the project root, and a scan over file targets collapses that root to the
+  file's own directory, so the rule the operator believed ran at push time
+  could never fire on this machine. The scope now holds in every shape and
+  on every platform, and the rule reads the whole backend instead of one
+  directory of it.
+
+### Fixed
+- **A failed model answers 503 and the visitor is not told why** — the
+  provider's own error text reached the visitor, which carried the provider,
+  the model and the reason onto the public surface.
+- **A rotated provider key reaches the next request** — the provider-instance
+  cache was keyed by the provider name alone and the chat-model cache by the
+  provider and the model id, so a key rotated in the running process was
+  answered with the instance that still held the old one and the rotation
+  only took effect after a restart. Both caches now carry the fingerprint of
+  the key the object was built with.
+- **The release chain moves the deployment's own pin** — the tag-driven roll
+  put the new image up but left `AIRE_IMAGE_TAG` naming the previous version,
+  and compose reads that file on every start, so the next manual restart
+  rolled the deployment back to the version before the release.
+- **A secret-bearing env backup can never be committed** — the backup of an
+  environment file holds the secrets it protects, and it is now excluded from
+  the repository by the tooling that writes it.
+- **The onboarding tour's body text is legible again** — the tour painted its
+  body text in a colour that failed the contrast floor.
+- **The frontend API tests mock the contract the API answers** — the tests
+  for favourites, collections, market trends and price history carried a
+  pre-refactor response shape, so their assertions read fields the response
+  never carries and the suite was green while guarding nothing.
+- **The latency test measures the wait with a clock that can be trusted** —
+  the web-scraper stub test read the elapsed time from the wall clock and
+  demanded the full 100 ms with no margin, so on a loaded machine the event
+  loop crossed the deadline half a clock step early and the suite failed at
+  99.46 ms. It now proves the delay the stub asked for and floors the
+  measured wait at the latency minus the platform clock step.
+- **The end-to-end suite asserts the identity the sign-in proved** — the
+  settings test still looked for the editable address field the identity
+  block used to carry, so the suite failed on the build where the address
+  stopped being typed in. It now asserts that the card shows the account
+  behind the session and that there is no field to type an address into.
+- **A stubbed dependency no longer answers for the next test** — the
+  application's dependency overrides live in one dictionary that the whole
+  suite shares, and a module that installed a stub without removing it
+  handed that stub to every test that ran after it in the same worker. The
+  suite runs distributed, so the leak landed on a different test each time:
+  the test that proves which model a proven identity resolves to was
+  answered by another module's stub and failed in CI while it passed
+  locally. The overrides are now restored after every test.
+
+## [5.7.2] - 2026-11-26
+
+Since v5.7.1: **the account page saves again**, and an audit entry no longer
+leaves a connection behind.
+
+### Fixed
+- **The profile of an account can be saved again** — the profile router took
+  its database session from a context manager where FastAPI expects a
+  dependency, so the route was handed the context manager instead of a
+  session and every write to the profile answered with a server error. The
+  router takes its session from the dependency the rest of the application
+  uses, and a test proves the write without the dependency being faked — the
+  tests that faked it are what hid the defect.
+- **An audit entry no longer leaves a connection behind** — a request that
+  failed rolled its transaction back and closed its session before the entry
+  was written, and the entry went into that closed session: the write opened
+  a connection that nothing returned to the pool, and the garbage collector
+  had to terminate it. The session is published only while it is open, the
+  entry of a failed request goes on a session of its own, and the request's
+  own session waits for its entry before it commits.
+
+## [5.7.1] - 2026-11-26
+
+Since v5.7.0: **the panel tells the truth about the source it holds**, the
+login flow is proved against the build that is running, and a background sync
+stops leaking the connection it holds.
+
+### Fixed
+- **A data source that recovered is healthy again** — the panel computed the
+  health of a source from the counter of its failures before the counter was
+  reset, so a source that had failed once and had synced since still read as
+  half healthy, and it carried the message of a failure that no longer
+  described it. The error of the failed run is cleared by the successful one
+  and the health is computed from the counter that was just reset.
+- **A sync disposes its engine after it closes its session** — the engine of
+  a background sync was disposed while the session still held a connection,
+  so the connection was terminated instead of returned to the pool. The
+  garbage collector warned about it in the log of the deployment, once per
+  sync. The session is closed first now, and the engine goes away second.
+
+### Verified
+- **The login flow against the released build** — the walk of the
+  authentication flow was run again against `5.7.0` and passed every step:
+  the refresh issues a new access token, rotates the refresh token, and the
+  old refresh token is refused. The run and its result are in
+  `docs/operations/2026-11-25-live-auth-flow-verification.md`.
+
+## [5.7.0] - 2026-11-25
+
+Twenty-nine commits since v5.6.0. The theme: **the demo is a product, not a
+screenshot**. It answers without a login, its catalogue is built from the
+register of notarial deeds, its calls to action are measured, its
+capabilities tell the truth about what the deployment can do, and the sheet
+you hand it stays a source you can sync again.
+
+### Added
+- **The ledger has a next page** — the search asked for ten rows and showed
+  ten rows, while the catalogue held hundreds of them and the visitor had no
+  way to reach the rest. The page holds twenty rows to a page and offers the
+  next one: the same ranking, asked for longer.
+- **The catalogue can be built from the official register** — the register of
+  notarial deeds (RCN) is open data, free by law and needs no key, so the
+  demo can answer with real flats that really changed hands instead of the
+  seeded ones. The panel registers the register itself: a source of type
+  `register`, with the city and the window it reads.
+- **A deed the register corrects replaces the listing** — a source of record
+  refreshes the listings it already published, so a corrected deed reaches
+  the catalogue instead of living beside the listing it corrects.
+- **An uploaded file becomes a data source that can be synced again** — the
+  upload keeps the sheet it read under `uploads/sources/` and creates the
+  source that names it, so the same sheet can be synced later. A second
+  upload of the same name replaces that source's file rather than piling up
+  another one. The answer names the source, or says why there is none.
+- **A spreadsheet ships with the repository** — fourteen invented listings in
+  Polish cities, as a workbook and as CSV, generated by one command, with the
+  README saying how to use them.
+- **The demo answers every anonymous route without a login** — a test walks
+  the public journey with no token at all, so the promise the landing page
+  makes cannot regress. The account routes stay gated: they are the account's,
+  not the demo's.
+- **The deployment says what it can do** — the capabilities endpoint
+  publishes the split flags (`llm.demo_llm_mode`, `data.demo_data_mode`)
+  instead of the ambiguous master one, and the ingestion capability keys, so
+  the panel can offer exactly the formats the deployment can read.
+- **Every outbound link reports the click it caused** — the exit cards, the
+  hero, the FAQ and the site footer carry the UTM tags and report the click
+  through the same path the studio strip already used. The call to action is
+  measurable now, not only visible.
+
+### Changed
+- **The hosted tier leads the landing page** — the page names the hosted
+  version and what it adds over this one, next to the version it is.
+- **The quality gate is vendored and baselined** — the AI-code quality gate
+  runs in the local CI and in the workflow, with a baseline that only ever
+  shrinks. The frontend suite no longer depends on the order the tests run
+  in.
+- **The lint and the type check run where their configuration is** — both
+  read the configuration of the project they belong to, and the product gate
+  is written down.
+
+### Fixed
+- **A sync wrote the properties it counted** — the count was the number of
+  lines in a file, and nothing was written: the catalogue stayed as it was
+  while the source claimed a different number of records. The sync now loads
+  through the same chain the upload uses and writes into the catalogue and
+  the cache.
+- **A catalogue that could not be written is not a catalogue that holds
+  nothing** — a failed batch was logged and the run carried on, and a
+  collection that could not be read answered an empty list. Both answers are
+  the answer of an empty collection, so a caller could not tell a full
+  catalogue from a broken one. The failure is the answer now.
+- **A config the product cannot use is refused with the reason** — a source
+  naming a city the site does not know, or a url that is not a url, was
+  refused with "Internal server error" and the operator was left guessing.
+  The request is refused with 422 and the reason in it.
+- **A stored expiry without a zone is read as UTC** — SQLite keeps no time
+  zone, so comparing a stored expiry with an aware "now" raised a
+  `TypeError` and the refresh endpoint answered 500. A signed-in visitor
+  could not renew their session.
+- **The login flow is verified against the running deployment** — the whole
+  path (register, login, an authenticated call, the refresh and its
+  rotation, the logout, and the token that must stop working) is checked
+  against the live address by a script that takes its credentials from the
+  environment and prints none of them.
+- **The bulk-job import loads the spreadsheet instead of raising
+  `ImportError`** — the route imported a module that did not exist and called
+  the loaders with keyword arguments they do not accept. The test that
+  proved it passed stubbed the missing module into `sys.modules`; it now
+  proves the real path with a real workbook.
+- **The map's tiles come from this origin, not from the CDN** — the browser
+  asked the tile host itself and the host answered a share of the requests
+  with a timeout, so the visitor got a grey rectangle where the map was. The
+  application asks the tile host now and serves the tile itself, and the
+  answer says in its header whether it was a real tile, a cached one or the
+  transparent fallback. A map that cannot draw says so instead of pretending
+  to be empty.
+- **The map stands after the results at every width** — on a wide screen the
+  map stood beside the ledger and on a narrow one it stood above it, so the
+  same search read in two different orders. The order is the same everywhere
+  now: the filters, the rows, the map. A narrow screen opens on the rows,
+  because the map stands under them, and the visitor who asks for the map is
+  carried to it.
+- **The tab bars behave the same at every width** — some of them took the
+  full width of their container and some took only what their labels needed,
+  and the pill rows squeezed a label into a column too narrow for it. Every
+  tab bar is now the width of its container, scrolls sideways when the labels
+  do not fit and never squeezes a label. The two families — the pill row and
+  the underlined row — behave the same way at every width.
+- **The map says why it is empty** — a search that found rows but no rows it
+  could put on the map was shown the message for a search that found
+  nothing. The two are told apart now, and the map names what it is waiting
+  for.
+
+## [5.6.0] - 2026-11-24
+
+Forty-seven commits since v5.5.0. The theme: the answers the product gives
+are the ones it measured. A neighbourhood score is computed from the map or
+it is not given at all; a noise level is read from the state register or it
+is named an estimate; a price comes from the register of notarial deeds or
+the site says how few sales it rests on.
+
+### Added
+- **The neighbourhood index is measured, not invented** — the quality index
+  fell back to a pseudo-random score when the coordinates were missing, so an
+  answer that read like a measurement was fabricated. Every factor now
+  returns a measurement that either carries a score traceable to a named map
+  feature or says why there is none, and the overall score is the weighted
+  average of the measured factors only. A place the map says nothing about
+  gets no score.
+- **The official registers answer first** — GIOŚ publishes the noise
+  measurements of the roads, the railways, the industry and the airports, and
+  the State Environmental Monitoring publishes the air quality, both as open
+  data with no key and no licence. The noise adapter answers with the
+  register's own decibel level and period where the register covers the
+  place; the air-quality adapter reads the register first and the token-
+  bearing WAQI only as a fallback; every measurement names its source, as the
+  register's terms ask. The OpenStreetMap estimates stay as the fallback and
+  are named as estimates.
+- **A valuation answer is a link** — the valuation answered in the browser
+  and died with the tab: it could not be shared, not be indexed and carried
+  no structured data. `/<locale>/valuation/<slug>` is that answer with an
+  address. The slug names the place and is folded to ASCII on purpose, so a
+  canonical never competes with itself; the page is read on the server, so a
+  crawler that does not run the JavaScript receives the estimate, the sales
+  it rests on and the JSON-LD.
+- **The city and district pages carry the register's numbers** —
+  `/valuation/{city}` and `/valuation/{city}/{district}` render the median
+  price per square metre, the number of registered sales behind it, the
+  period they cover and the sales themselves. A place the register holds no
+  sale for has no page and stays out of the index. Poznań answers now too:
+  its export files the sales without a street, so the client keeps the rows
+  and reads the municipality code — 0 → 145 954 sales for the city.
+- **One command from nothing to a running demo** — the README quick start
+  was eight lines a person has to get right, and the two lines people get
+  wrong are the `.env` (the example carries literal placeholders, so a stack
+  started from it ships a public API key) and the waiting. The install
+  scripts generate the secrets, write the `.env` through a temporary file
+  that is moved into place, back up an existing one, and poll `/health`
+  instead of telling you to wait.
+- **An open command for the public API** — `packages/cli` is a Node 20 +
+  TypeScript client for the three public operations: valuation, search and
+  chat. The address comes from the environment, the key comes from the
+  environment and from nowhere else, and the types are generated from the
+  published contract — the suite regenerates them and fails on a drift, so
+  the client cannot call an endpoint the contract does not describe.
+- **The app can be installed, and an update is offered** — the web app was
+  already a PWA but never invited the install, so it stayed a bookmark. The
+  header button appears exactly when the browser fires
+  `beforeinstallprompt`, and the service worker keeps its promises: it
+  precaches the shell of the maintained languages, and it no longer takes
+  over on install — the new version is announced and the visitor accepts the
+  reload.
+
+### Changed
+- **The Russian catalogue joins the maintained set** — English, Polish and
+  Russian are the three languages the product is written for. The Russian
+  catalogue was missing 514 keys, and the merge rendered the English wording
+  for all of them, so the interface was half Russian with an English
+  settings page. The catalogue now carries every key of the English one, and
+  the key-parity test enforces it: a key that lands in English and Polish but
+  not in Russian now fails the build. The other six catalogues stay frozen.
+  The repository's own code, comments and documents stay English — this is
+  interface content for visitors.
+- **The free-tier cascade falls through when a provider fails at call time**
+  — the cascade ended at the first provider whose client could be *built*,
+  so a provider that builds and then fails — depleted prepaid credits, a
+  rate limit — ended the request instead of the next provider taking over.
+  That is what the demo's anonymous chat did on 2026-11-23: the Google key's
+  prepaid credits were depleted and every visitor got the raw 402. The
+  cascade is now walked at call time, and the router turns an exhausted
+  cascade into a 503 that names the providers — never the provider's raw
+  error, which stays in the server log.
+- **The three public surfaces stop contradicting reality** — the FAQ JSON-LD
+  still said the demo answers with simulated responses, and `llms.txt` still
+  named sixteen providers and claimed no live feeds. All three were false:
+  the demo answers with a real provider, the registry holds seventeen, and
+  the valuation reads the official register. The provider count is now checked
+  against the backend registry by a drift guard, so it cannot go stale again.
+- **The sitemap names a page once, not nine times** — the file listed every
+  locale version of every path as its own entry: 261 paths × 9 locales =
+  2 349 near-duplicate URLs. That is the shape that produced the 261 sitemap
+  warnings and no indexed page. The default locale's version is the entry,
+  the other eight are its hreflang alternates, and `x-default` names the
+  default locale's version of the same path. Measured: the rebuilt sitemap
+  carries 261 URLs for 261 paths.
+- **The arrival and the outbound click carry the visitor id** — both calls
+  omitted it, so the arrival rows were rejected by the API outright and every
+  outbound click was filed under the literal "anonymous". The id the visitor
+  tracking module already keeps is reused rather than invented a second
+  time.
+- **The compare table says what each tier ships today** — it described a
+  split the code had already left behind: it gave the free tier a "demo
+  catalogue" although the free tier answers from the official register, and
+  it gave the enrichment pipeline, the alerts and the lead scoring to the
+  hosted tier although all three are in this tree. The record behind it
+  states the boundary and the licence discipline: MIT engine, a proprietary
+  hosted tier that is not published, and source-available — never MIT — if a
+  server is ever published.
+- **The valuation answer needs a minimum sample** — `MIN_SAMPLE` was defined
+  and never enforced, so a place with a single registered sale got an
+  estimate computed from it. Below the minimum the service now produces no
+  estimate, no range and no median; the comparable sales are still returned,
+  because the evidence is worth having, and the note says why the number is
+  missing.
+
+### Fixed
+- **A factor nobody could measure carries no score** — the endpoint answered
+  400 when a provider could not measure one of the factors: the response
+  model asked for a number the map had not given, and a pydantic validation
+  error is a `ValueError`, so the router turned a response-validation
+  failure into a bad request. The scores are optional now, the answer names
+  the factors it could not measure and why, and the card shows a dash for
+  them — never a zero, which would say the neighbourhood is bad.
+- **A deed dated in the future is not a sale** — the register carries the
+  occasional deed dated in the future — a typo in the starosta's register,
+  and the demo's own register holds rows dated 3021. The read is now bounded
+  by today and the comparison leaves out the sales dated after the reference
+  date, so a typo no longer sits at the top of the comparables, where a
+  visitor reads its date and believes it.
+- **The mortgage rate comes from the National Bank of Poland** — the
+  calculator and the total-cost-of-ownership tools carried a hardcoded
+  4.5 percent, so every payment on the site was wrong by whatever the bank
+  publishes today. The rate is read from the bank's own base-rates file,
+  cached for a day, and every answer names the rate it used and the date
+  that rate was published.
+- **A capture that collides with a tracking call answers the visitor** — the
+  landing page tracks an interaction and the waitlist form captures the same
+  visitor, and two requests for one visitor can arrive at the same time. Both
+  read "no row yet", both write, and the loser of the race died on the
+  UNIQUE constraint — a 500 for a visitor who did nothing wrong. The loser
+  now reads back the row the winner wrote and returns it.
+- **Wielkopolskie is 30, not 28** — the voivodeship the demo's Poznań lives
+  in is 30; the code named 28, which is warmińsko-mazurskie. The mistake was
+  silent: the export downloaded, the rows stored, and the city that was asked
+  for was simply never in them. The test now pins the code of every
+  voivodeship, not only its name.
+- **The release section of the README tells the truth** — the notes stopped
+  at v5.3.4 while v5.5.0 was published, the link pointed at v5.3.1 and the
+  pull examples at 5.1.10. The two missing releases are written from the
+  changelog, and the root `package.json` says the version the release names.
+- **The neighbourhood tool and the GIOŚ adapters satisfy the type gate** — the
+  tool took the coordinates of a place in three places and each of them could
+  reach a `None`; the two GIOŚ clients returned whatever the JSON body was.
+  A place without coordinates is refused, a measurement without coordinates
+  falls back to the centre of the boundary, and a body that is not an object
+  is no body.
+- **The neighbourhood tool has integration coverage at all** — the tool had
+  none, so the diff gate read its changed lines as uncovered. Two suites
+  answer now: the unit suite reads the points a measurement is taken at, and
+  the integration suite reads the endpoint — the eight factors, the points of
+  interest they came from, and the factor the map cannot answer.
+- **The settings test gave the provider keys back** — `update_api_key`
+  writes into the global settings object as well as the environment, and the
+  settings object kept the fake key for the rest of the worker process, so a
+  later test in the same worker read "openai-key" where it expected the
+  machine's own value. The pollution was invisible in the test that caused
+  it and showed up somewhere else entirely.
+- **The circuit-breaker test is measured above the clock's tick** — the
+  Windows clock ticks every ~15.6 ms, so a 60 ms sleep can be measured as
+  44 ms and miss the 50 ms recovery timeout — the circuit stayed open and
+  the test failed about one run in twenty. The sleep is four times the
+  timeout now.
+
+## [5.5.0] - 2026-11-22
+
+Nine commits since v5.4.0. The theme: the promises the demo makes about
+itself are now the promises it keeps — the waitlist form says an e-mail is
+sent, and one is; the valuation answers from the prices people actually
+paid, not from one listing's asking price.
+
+### Added
+- **The waitlist keeps its promise — the capture reaches the operator** —
+  the waitlist form and the footer's form both post to
+  `POST /api/v1/leads/visitor`, and the row that lands there used to be the
+  END of the story: nothing told the operator that a capture had arrived, so
+  a launch had to be followed by a human reading the board. A new capture now
+  renders the high-value-lead template that already existed and sends it to
+  the operator, whose address comes from the environment
+  (`LEAD_ALERT_EMAIL_TO`) — never from the source, because an address in the
+  code is an address that cannot change without a release. The send is
+  best-effort and bounded: the row is written first and a mail failure cannot
+  turn a successful capture into an error, so a visitor is never shown a
+  failure for an address that was in fact saved. The endpoint is public, so an
+  hourly budget bounds the MAIL — every lead is still stored and still visible
+  on the board. The deployment's transport lives in the node's own `.env`
+  (`SMTP_PROVIDER`, `SMTP_USERNAME`, `SMTP_PASSWORD`,
+  `LEAD_ALERT_EMAIL_TO`): the values never enter the repository, a commit or
+  an argv, and the running container picks them up with the next roll, so the
+  capability flips and the producer arrives in the same moment.
+- **The flat is valued from the register of notarial prices** — "what is my
+  flat worth" was answered from one seeded listing's asking price. It is now
+  answered from the prices people actually paid: the Rejestr Cen
+  Nieruchomości, free by law since February 2026. The register is read from
+  the weekly GeoParquet export, per voivodeship and aware of the publisher's
+  `Last-Modified`, and stored in a new `property_transactions` table. The
+  comparables are the street first and the city when the street is thin, in
+  an area band, on the secondary market, compared by the median of the price
+  per square metre — with N, the period and the comparison area always
+  attached. `/tools/valuation` answers for an address as well as for a
+  catalogue entry, the catalogue price stays as the fallback, and the price
+  forecast degrades to the measured movement of the transactions instead of a
+  flat 3 %. The tracer bullet is proven end to end: a recorded export is
+  ingested and valued through the real boundaries, and one live test reads the
+  register itself and skips when the network is not there.
+
+### Changed
+- **The sitemap warning is re-read by a machine, not by a session to
+  remember** — the re-read of 2026-11-21T21:10Z moved nothing: the API still
+  answers warnings 261 / 1, both sitemaps are "Status: Success", the realty
+  drilldown is still "Sitemap processed successfully", and the Pages report
+  filtered by the realty sitemap is still "Processing data, please check
+  again in a day or so" with an empty exclusion table. The warning text does
+  not exist yet, so no claim about it is made. The detached collector now
+  reads both surfaces over CDP at every release-wave due point and polls every
+  15 minutes from that point until the data arrives, writing the structured
+  read and the verbatim UI text into the gitignored evidence directory.
+  TaskMaster #107 closes on the first file that carries `closed=true`, or on
+  the API counter falling to 0.
+- **The sitemap warning text was read in the Search Console UI** — the API
+  exposes the count and nothing else, so the UI was read on 2026-11-21 over
+  CDP: no warning at all, both sitemaps successful, both drilldowns
+  processed. What the UI gives is the one exclusion reason of the property —
+  "Page with redirect", 3 pages, all host variants of the studio landing
+  page, one of them listed in the kittray.com sitemap itself. The
+  full-scale probe answers the rest: 2349 URLs, 2349 x 200, zero redirects,
+  zero errors, the file structurally clean with correct hreflang clusters.
+  The diagnosis lands in `SEO_INDEXING_SETUP.md` section 1.7 with the
+  measurement, the two named candidates and a falsifiable prediction — not a
+  claim.
+- **The launch drafts name the build the demo actually runs** — the five
+  drafts still named the v5.3.11 build and the sha it was built from, so
+  every draft now names the live build and that sha. The bare root answers
+  301 now, so the drafts say "redirects" instead of naming a status code that
+  moved. The FutureTools entry records what the form actually accepts — the
+  field names and the values that stick — and the one step a person still has
+  to take: the page's Cloudflare challenge. Nothing was submitted.
+- **The site's first click is recorded** — the W49 snapshot recorded the
+  Search Console reading without the dataState it was taken with, and the
+  morning reading is not the last word: read again the same day, the same
+  window carries 24 impressions and the site's first click. The W49 block now
+  names `data_state=all` and the measurement time, and carries the re-read
+  with the click's page, date and position; the metric files follow; and the
+  Lighthouse SEO checklist item closes on a measurement — SEO 100 on `/en` and
+  on `/en/search`, Lighthouse 12.6.1, 2026-11-21.
+- **The weekly snapshot corrects four records** — the description was read
+  back naming 16 providers while the repository names 17; the open-issue
+  count was 0, and issue #418 opened on 2026-11-21; every fork was called a
+  passive clone, and five of the 122 hold a star or a fork of their own; and
+  the star baseline was carried as 284 since 2026-W45, while the stargazer
+  timeline says 281 stars precede 2026-07-20 and the 284th arrived on
+  2026-07-31. Each snapshot now records its `iso_week_of_collection` beside
+  it, because the file name has drifted one step behind since 2026-W47.
+
+### Fixed
+- **The first comment is 364 words, not 320** — the number the launch draft
+  counted was wrong, and the count is the thing a reader checks.
+- **The contributing list pointed at a closed issue** — issue 16 was closed
+  in the May 2026 pre-deployment cleanup. The link now points at issue 418,
+  which carries the draft written against the code as it is now: the four
+  abstract methods, the allowlist entry, the reference connector, and the
+  first slice a contributor can take without asking anyone a question.
+
 ## [5.4.0] - 2026-11-21
 
 Forty-five commits since v5.3.11. The theme is the same as the previous

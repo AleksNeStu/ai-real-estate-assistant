@@ -5,7 +5,7 @@ import os
 from functools import lru_cache
 from typing import TYPE_CHECKING, Annotated, Any, Optional
 
-from fastapi import Body, Depends, Header, HTTPException, Query, status
+from fastapi import Body, Depends, HTTPException, Query, status
 from langchain_core.language_models import BaseChatModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,12 +15,21 @@ from agents.hybrid_agent import HybridPropertyAgent, SimpleRAGAgent, create_hybr
 from agents.services.crm_connector import CRMConnector, WebhookCRMConnector
 from agents.services.data_enrichment import BasicDataEnrichmentService, DataEnrichmentService
 from agents.services.legal_check import BasicLegalCheckService, LegalCheckService
-from agents.services.valuation import SimpleValuationProvider, ValuationProvider
+from agents.services.valuation import (
+    RcnValuationProvider,
+    SimpleValuationProvider,
+    ValuationProvider,
+)
+from api.deps.auth import get_proven_user_email
 from api.models import RagQaRequest
 from config.settings import settings
 from db.database import get_db
 from db.models import User
-from models.provider_factory import ModelProviderFactory
+from models.provider_factory import (
+    PROVIDER_ENV_VARS,
+    ModelProviderFactory,
+    provider_key_fingerprint,
+)
 from services.buyer_memory_service import BuyerMemoryService
 from services.model_preference_service import SYSTEM_DEFAULTS, ModelPreferenceService
 from utils.circuit import get_circuit_breaker_manager
@@ -67,22 +76,11 @@ def get_vector_store() -> Optional[ChromaPropertyStore]:
         return None
 
 
-PROVIDER_ENV_VAR_MAP = {
-    "openai": "OPENAI_API_KEY",
-    "anthropic": "ANTHROPIC_API_KEY",
-    "google": "GOOGLE_API_KEY",
-    "grok": "XAI_API_KEY",
-    "deepseek": "DEEPSEEK_API_KEY",
-    "openrouter": "OPENROUTER_API_KEY",
-    "opencode": "OPENCODE_API_KEY",
-    "zai": "ZHIPUAI_API_KEY",
-    "moonshot": "MOONSHOT_API_KEY",
-    "groq": "GROQ_API_KEY",
-    "mistral": "MISTRAL_API_KEY",
-    "qwen": "DASHSCOPE_API_KEY",
-    "together": "TOGETHER_API_KEY",
-    "fireworks": "FIREWORKS_API_KEY",
-    "huggingface": "HUGGINGFACE_API_KEY",
+# The environment variable that carries a provider's key. Derived from the
+# factory's canonical map, so the failover writes the variable the factory
+# reads - one name for one thing.
+PROVIDER_ENV_VAR_MAP: dict[str, str] = {
+    provider: env_vars[0] for provider, env_vars in PROVIDER_ENV_VARS.items()
 }
 
 
@@ -94,9 +92,15 @@ def _create_llm(provider_name: str, model_id: Optional[str]) -> BaseChatModel:
 
 
 @lru_cache(maxsize=16)
-def _create_llm_with_resolved_model_id(
-    provider_name: str, model_id: Optional[str]
+def _create_llm_with_resolved_model_id_for_key(
+    provider_name: str, model_id: Optional[str], key_fingerprint: str
 ) -> tuple[BaseChatModel, str]:
+    """The model for this provider and model id, built with a given key.
+
+    `key_fingerprint` is part of the cache key and is not read here: the same
+    provider under a different key is a different model, so a rotated key
+    never reads the stale one.
+    """
     # The mock answer belongs to the LLM flag alone. DEMO_MODE still carries
     # the seeded catalogue and the API-key bypass, so a deployment that
     # answers with a real model runs with DEMO_MODE=true and
@@ -133,6 +137,21 @@ def _create_llm_with_resolved_model_id(
         max_tokens=settings.default_max_tokens,
     )
     return llm, resolved_model_id
+
+
+def _create_llm_with_resolved_model_id(
+    provider_name: str, model_id: Optional[str]
+) -> tuple[BaseChatModel, str]:
+    """The model for this provider and model id, built with the key the
+    provider carries right now.
+
+    The fingerprint of that key is part of the cache key, so a key rotated in
+    the running process produces a NEW model instead of the stale one - no
+    restart, no manual cache clear.
+    """
+    return _create_llm_with_resolved_model_id_for_key(
+        provider_name, model_id, provider_key_fingerprint(provider_name)
+    )
 
 
 async def _create_llm_with_api_key(
@@ -289,13 +308,18 @@ async def _create_llm_with_multi_key_fallback(
 
 
 async def get_llm(
-    x_user_email: Annotated[str | None, Header(alias="X-User-Email")] = None,
+    proven_email: Annotated[Optional[str], Depends(get_proven_user_email)] = None,
 ) -> BaseChatModel:
     """
     Get Language Model instance.
     Uses settings to determine provider and model.
     Supports multi-key and multi-provider fallback when enabled.
     Returns MockLLM when DEMO_MODE is enabled.
+
+    The preferences are read for the identity the request proved - the row
+    behind a verified token. An `X-User-Email` header is an assertion, not an
+    identity, so it is never read here: a request that proves nothing gets
+    the deployment default.
     """
     if settings.demo_llm_mode:
         from core.demo import get_demo_llm
@@ -307,9 +331,9 @@ async def get_llm(
 
     preferred_provider: Optional[str] = None
     preferred_model: Optional[str] = None
-    if x_user_email and x_user_email.strip():
+    if proven_email and proven_email.strip():
         try:
-            prefs = user_model_preferences.MODEL_PREFS_MANAGER.get_preferences(x_user_email.strip())
+            prefs = user_model_preferences.MODEL_PREFS_MANAGER.get_preferences(proven_email.strip())
             preferred_provider = prefs.preferred_provider
             preferred_model = prefs.preferred_model
         except Exception as e:
@@ -366,10 +390,10 @@ async def get_llm(
 
 
 async def get_optional_llm(
-    x_user_email: Annotated[str | None, Header(alias="X-User-Email")] = None,
+    proven_email: Annotated[Optional[str], Depends(get_proven_user_email)] = None,
 ) -> Optional[BaseChatModel]:
     try:
-        return await get_llm(x_user_email=x_user_email)
+        return await get_llm(proven_email=proven_email)
     except Exception as e:
         logger.warning("LLM unavailable: %s", e)
         return None
@@ -381,7 +405,7 @@ def clear_llm_cache() -> None:
     Useful for testing to ensure fresh state between tests.
     Clears both the LLM function cache and the ModelProviderFactory cache.
     """
-    _create_llm_with_resolved_model_id.cache_clear()
+    _create_llm_with_resolved_model_id_for_key.cache_clear()
     ModelProviderFactory.clear_cache()
 
 
@@ -409,7 +433,7 @@ def clear_knowledge_store_cache() -> None:
 
 async def get_llm_for_task(
     task_type: str,
-    x_user_email: str | None = None,
+    proven_email: str | None = None,
     session: AsyncSession | None = None,
 ) -> BaseChatModel:
     """
@@ -425,7 +449,8 @@ async def get_llm_for_task(
 
     Args:
         task_type: Task type (chat, search, tools, analysis, embedding)
-        x_user_email: User email for preference lookup
+        proven_email: The email of the identity the request proved. Never an
+            asserted one - the caller resolves it from a verified token.
         session: Database session for preference queries
 
     Returns:
@@ -440,9 +465,9 @@ async def get_llm_for_task(
     primary_model: Optional[str] = None
 
     # 1. Try task-specific preference from database
-    if x_user_email and x_user_email.strip() and session:
+    if proven_email and proven_email.strip() and session:
         try:
-            user_query = select(User.id).where(User.email == x_user_email.strip())
+            user_query = select(User.id).where(User.email == proven_email.strip())
             user_result = await session.execute(user_query)
             user_id = user_result.scalar_one_or_none()
 
@@ -462,9 +487,9 @@ async def get_llm_for_task(
             logger.warning("Failed to load task-specific model preferences: %s", e)
 
     # 2. Fall back to legacy global preferences
-    if not primary_provider and x_user_email and x_user_email.strip():
+    if not primary_provider and proven_email and proven_email.strip():
         try:
-            prefs = user_model_preferences.MODEL_PREFS_MANAGER.get_preferences(x_user_email.strip())
+            prefs = user_model_preferences.MODEL_PREFS_MANAGER.get_preferences(proven_email.strip())
             if prefs.preferred_provider:
                 primary_provider = prefs.preferred_provider
                 primary_model = prefs.preferred_model
@@ -525,12 +550,12 @@ async def get_llm_for_task(
 
 async def get_optional_llm_for_task(
     task_type: str,
-    x_user_email: str | None = None,
+    proven_email: str | None = None,
     session: AsyncSession | None = None,
 ) -> Optional[BaseChatModel]:
     """Get LLM for task, returning None if unavailable."""
     try:
-        return await get_llm_for_task(task_type, x_user_email, session)
+        return await get_llm_for_task(task_type, proven_email, session)
     except Exception as e:
         logger.warning("LLM unavailable for task %s: %s", task_type, e)
         return None
@@ -538,7 +563,7 @@ async def get_optional_llm_for_task(
 
 def get_optional_llm_with_details(
     *,
-    x_user_email: str | None,
+    proven_email: str | None,
     provider_override: str | None,
     model_override: str | None,
 ) -> tuple[Optional[BaseChatModel], Optional[str], Optional[str]]:
@@ -552,9 +577,9 @@ def get_optional_llm_with_details(
 
     preferred_provider: Optional[str] = None
     preferred_model: Optional[str] = None
-    if x_user_email and x_user_email.strip():
+    if proven_email and proven_email.strip():
         try:
-            prefs = user_model_preferences.MODEL_PREFS_MANAGER.get_preferences(x_user_email.strip())
+            prefs = user_model_preferences.MODEL_PREFS_MANAGER.get_preferences(proven_email.strip())
             preferred_provider = prefs.preferred_provider
             preferred_model = prefs.preferred_model
         except Exception as e:
@@ -643,19 +668,31 @@ def parse_rag_qa_request(
 
 def get_rag_qa_llm_details(
     rag_request: Annotated[RagQaRequest, Depends(parse_rag_qa_request)],
-    x_user_email: Annotated[str | None, Header(alias="X-User-Email")] = None,
+    proven_email: Annotated[Optional[str], Depends(get_proven_user_email)] = None,
 ) -> tuple[Optional[BaseChatModel], Optional[str], Optional[str]]:
     return get_optional_llm_with_details(
-        x_user_email=x_user_email,
+        proven_email=proven_email,
         provider_override=rag_request.provider,
         model_override=rag_request.model,
     )
 
 
 def get_valuation_provider() -> Optional[ValuationProvider]:
+    """The provider that values a flat from the catalogue's own prices.
+
+    The official register is the better price source, but it needs the
+    database, so it comes through :func:`get_rcn_valuation_provider`.
+    """
     if settings.valuation_mode != "simple":
         return None
     return SimpleValuationProvider()
+
+
+async def get_rcn_valuation_provider(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> RcnValuationProvider:
+    """The provider that values a flat from the prices people actually paid."""
+    return RcnValuationProvider(session)
 
 
 def get_crm_connector() -> Optional[CRMConnector]:

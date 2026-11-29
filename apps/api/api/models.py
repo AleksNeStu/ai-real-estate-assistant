@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
@@ -288,6 +288,13 @@ class IngestResponse(BaseModel):
     errors: List[str] = []
     source_type: Optional[str] = None
     source_name: Optional[str] = None
+    # The data source that reads the file of an upload. The id and the name
+    # are there when the file was kept; the error is there when it was not,
+    # because a source that names a file that is not there is worse than no
+    # source at all - so the failure is never silent.
+    data_source_id: Optional[str] = None
+    data_source_name: Optional[str] = None
+    data_source_error: Optional[str] = None
 
 
 class ExcelSheetsRequest(BaseModel):
@@ -512,12 +519,47 @@ class LocationAnalysisResponse(BaseModel):
 
 
 class ValuationRequest(BaseModel):
-    property_id: str
+    """A valuation, either of a catalogue property or of an address.
+
+    The address form is what the official register can answer: the city and
+    the street it compares, and the area it scales.
+    """
+
+    property_id: Optional[str] = None
+    city: Optional[str] = None
+    street: Optional[str] = None
+    area_sqm: Optional[float] = None
+    rooms: Optional[int] = None
+
+
+class ValuationComparable(BaseModel):
+    """One sale the valuation stands on."""
+
+    address: str
+    area_sqm: float
+    price: float
+    price_per_sqm: float
+    transaction_date: str
+    rooms: Optional[int] = None
+    floor: Optional[int] = None
+    deed_reference: Optional[str] = None
 
 
 class ValuationResponse(BaseModel):
-    property_id: str
+    property_id: Optional[str] = None
     estimated_value: float
+    currency: str = "PLN"
+    source: str = "simple"
+    confidence: Optional[str] = None
+    sample_size: Optional[int] = None
+    comparison_area: Optional[str] = None
+    period_start: Optional[date] = None
+    period_end: Optional[date] = None
+    price_per_sqm_median: Optional[float] = None
+    low: Optional[float] = None
+    high: Optional[float] = None
+    notes: List[str] = Field(default_factory=list)
+    comparables: List[ValuationComparable] = Field(default_factory=list)
 
 
 # ============================================================================
@@ -812,13 +854,19 @@ class CompareInvestmentsResponse(BaseModel):
 
 
 class FactorDetail(BaseModel):
-    """Detailed breakdown for a scoring factor."""
+    """Detailed breakdown for a scoring factor.
+
+    A factor nobody could measure carries no normalized score and no
+    weighted score - it has no score to normalize or to weigh.
+    """
 
     raw_value: Optional[float] = Field(None, description="Original measurement value")
     unit: str = Field(default="", description="Unit of measurement (e.g., 'count', 'AQI')")
-    normalized_score: float = Field(..., ge=0, le=100, description="Normalized score 0-100")
+    normalized_score: Optional[float] = Field(
+        None, ge=0, le=100, description="Normalized score 0-100"
+    )
     weight: float = Field(..., ge=0, le=1, description="Weight in overall score")
-    weighted_score: float = Field(..., description="Score × weight")
+    weighted_score: Optional[float] = Field(None, description="Score × weight")
     data_source: str = Field(default="", description="Source of the data")
     confidence: float = Field(default=0.5, ge=0, le=1, description="Data quality confidence 0-1")
 
@@ -885,18 +933,29 @@ class NeighborhoodQualityRequest(BaseModel):
 
 
 class NeighborhoodQualityResponse(BaseModel):
-    """Response model for neighborhood quality analysis."""
+    """Response model for neighborhood quality analysis.
+
+    A factor that could not be measured carries no score. The reason it
+    carries none is in `components_without_data` - the same answer the
+    tool gives, so a factor nobody measured is never reported as a zero.
+    """
 
     property_id: str
-    overall_score: float = Field(
-        ..., ge=0, le=100, description="Overall neighborhood quality score (0-100)"
+    overall_score: Optional[float] = Field(
+        None, ge=0, le=100, description="Overall neighborhood quality score (0-100)"
     )
     # Core factors (existing)
-    safety_score: float = Field(..., ge=0, le=100, description="Safety score (0-100)")
-    schools_score: float = Field(..., ge=0, le=100, description="Schools score (0-100)")
-    amenities_score: float = Field(..., ge=0, le=100, description="Amenities score (0-100)")
-    walkability_score: float = Field(..., ge=0, le=100, description="Walkability score (0-100)")
-    green_space_score: float = Field(..., ge=0, le=100, description="Green space score (0-100)")
+    safety_score: Optional[float] = Field(None, ge=0, le=100, description="Safety score (0-100)")
+    schools_score: Optional[float] = Field(None, ge=0, le=100, description="Schools score (0-100)")
+    amenities_score: Optional[float] = Field(
+        None, ge=0, le=100, description="Amenities score (0-100)"
+    )
+    walkability_score: Optional[float] = Field(
+        None, ge=0, le=100, description="Walkability score (0-100)"
+    )
+    green_space_score: Optional[float] = Field(
+        None, ge=0, le=100, description="Green space score (0-100)"
+    )
     # New factors (Task #40)
     air_quality_score: Optional[float] = Field(
         None, ge=0, le=100, description="Air quality score (0-100)"
@@ -913,6 +972,10 @@ class NeighborhoodQualityResponse(BaseModel):
     )
     factor_details: Optional[Dict[str, FactorDetail]] = Field(
         None, description="Detailed information for each factor"
+    )
+    # The factors that could not be measured, and why
+    components_without_data: Dict[str, str] = Field(
+        default_factory=dict, description="The factors that could not be measured, and the reason"
     )
     # City comparison
     city_comparison: Optional[CityComparison] = Field(
@@ -1027,6 +1090,7 @@ class DataSourceType(str, Enum):
     URL = "url"
     PORTAL_API = "portal_api"
     JSON = "json"
+    REGISTER = "register"
 
 
 class DataSourceStatus(str, Enum):
@@ -1057,9 +1121,11 @@ class DataSourceCreate(BaseModel):
     config: Dict[str, Any] = Field(
         ...,
         description=(
-            "Source configuration. For file_upload: {filename, size_bytes}. "
+            "Source configuration. For file_upload: {filename, size_bytes, file_path?} "
+            "- a file_path names a file of the uploads directory of the deployment. "
             "For url: {url, sheet_name?, header_row?}. "
-            "For portal_api: {portal, city, filters?}"
+            "For portal_api: {portal, city, filters?}. "
+            "For register: {city, since?, limit?} - the official price register of one city."
         ),
     )
     auto_sync_enabled: bool = Field(default=False, description="Enable automatic sync")
@@ -1328,3 +1394,58 @@ class NegotiationResponse(BaseModel):
     arguments: List[str] = []
     email_template: Optional[str] = None
     disclaimer: str
+
+
+# ============================================================================
+# Place pages (Task #117) - what the register holds for a city or a district
+# ============================================================================
+
+
+class PlaceDistrictResponse(BaseModel):
+    """One district of a city, and the link that names it."""
+
+    name: str
+    slug: str
+
+
+class PlaceSummaryResponse(BaseModel):
+    """One city the site knows, and the districts it stands on."""
+
+    name: str
+    slug: str
+    register_city: str
+    districts: List[PlaceDistrictResponse] = Field(default_factory=list)
+
+
+class PlaceCatalogueResponse(BaseModel):
+    """Every place the site knows."""
+
+    places: List[PlaceSummaryResponse] = Field(default_factory=list)
+
+
+class PlaceFiguresResponse(BaseModel):
+    """What the register says about a place, and on what evidence.
+
+    A place has no single flat to price, so there is no estimate here: the
+    price a square metre costs there, the sales the figure is measured on,
+    the period those sales cover and the sales themselves.
+    """
+
+    place: str
+    slug: str
+    district: str = ""
+    district_slug: str = ""
+    median_price_per_sqm: Optional[float] = None
+    first_quartile_price_per_sqm: Optional[float] = None
+    third_quartile_price_per_sqm: Optional[float] = None
+    currency: str = "PLN"
+    source: str = "rcn"
+    confidence: Optional[str] = None
+    sample_size: int = 0
+    registered_count: Optional[int] = None
+    comparison_area: Optional[str] = None
+    period_start: Optional[date] = None
+    period_end: Optional[date] = None
+    notes: List[str] = Field(default_factory=list)
+    comparables: List[ValuationComparable] = Field(default_factory=list)
+    districts: List[PlaceDistrictResponse] = Field(default_factory=list)

@@ -21,11 +21,18 @@ python scripts\docs\generate_api_reference.py
 
 Aggregated admin dashboard endpoint (Task #67). Combines health, cache, latency, vector store, and system stats into a single JSON response for frontend admin panel consumption.
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | object |
+| 422 | Validation Error | HTTPValidationError |
 
 ## POST /api/v1/admin/excel/sheets
 
@@ -34,6 +41,12 @@ Aggregated admin dashboard endpoint (Task #67). Combines health, cache, latency,
 **Tags**: Admin
 
 Get sheet names from an Excel file. Returns available sheets and their row counts for sheet selection UI.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -55,6 +68,12 @@ Get sheet names from an Excel file. Returns available sheets and their row count
 
 Get sheet names from an uploaded Excel file. Returns available sheets and their row counts for sheet selection UI. Supports: .xlsx, .xls, .ods files.
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Request Body**
 
 - Required: yes
@@ -75,11 +94,18 @@ Get sheet names from an uploaded Excel file. Returns available sheets and their 
 
 Detailed health check for admin.
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | HealthCheck |
+| 422 | Validation Error | HTTPValidationError |
 
 ## POST /api/v1/admin/ingest
 
@@ -88,6 +114,12 @@ Detailed health check for admin.
 **Tags**: Admin
 
 Trigger data ingestion from URLs. Downloads CSV/Excel files, processes them, and saves to local cache. Does NOT automatically reindex vector store (call /reindex for that). Enforces max_properties limit from settings.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -107,7 +139,13 @@ Trigger data ingestion from URLs. Downloads CSV/Excel files, processes them, and
 
 **Tags**: Admin
 
-Upload and ingest property data from Excel/CSV files. Supports: .xlsx, .xls, .ods, .csv files. Maximum file size: 25MB. Does NOT automatically reindex vector store (call /reindex for that).
+Upload and ingest property data from Excel/CSV files. Supports: .xlsx, .xls, .ods, .csv files. Maximum file size: 25MB. Does NOT automatically reindex vector store (call /reindex for that). The file is kept where a data source can read it again, and the source that names it is created: an upload is the creation of a source, not a side effect of one. The answer carries the id and the name of that source - or, when the file could not be kept, the reason why there is none.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -141,6 +179,7 @@ Query MCP audit logs with filters. Requires API key authentication. Returns pagi
 | end_date | query | string \| null | no | Filter by end date (ISO 8601) |
 | limit | query | integer | no | Maximum results to return |
 | offset | query | integer | no | Offset for pagination |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -156,6 +195,12 @@ Query MCP audit logs with filters. Requires API key authentication. Returns pagi
 **Tags**: MCP Audit
 
 Run cleanup of expired MCP audit logs. Requires API key authentication. By default, runs in dry-run mode (no files deleted). Set dry_run=false to actually delete files.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -184,6 +229,7 @@ Get audit entries for a specific connector. Requires API key authentication. Ret
 | connector_name | path | string | yes |  |
 | limit | query | integer | no |  |
 | offset | query | integer | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -205,6 +251,7 @@ Get all audit entries for a specific request ID. Requires API key authentication
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | request_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -221,11 +268,18 @@ Get all audit entries for a specific request ID. Requires API key authentication
 
 Get storage metrics for MCP audit logs. Requires API key authentication. Returns information about log file storage including: - Number of files - Total size - Date range - Expired files count
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | StorageMetricsResponse |
+| 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/admin/metrics
 
@@ -235,11 +289,18 @@ Get storage metrics for MCP audit logs. Requires API key authentication. Returns
 
 Return comprehensive API metrics for monitoring dashboard.
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | object |
+| 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/admin/metrics/latency
 
@@ -249,11 +310,18 @@ Return comprehensive API metrics for monitoring dashboard.
 
 Return p95 latency metrics for search and chat endpoints (Task #120). SLA targets: - search: p95 < 2000 ms - chat: p95 < 8000 ms
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | object |
+| 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/admin/notifications-stats
 
@@ -261,11 +329,18 @@ Return p95 latency metrics for search and chat endpoints (Task #120). SLA target
 
 **Tags**: Admin
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | NotificationsAdminStats |
+| 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/admin/portals
 
@@ -275,11 +350,18 @@ Return p95 latency metrics for search and chat endpoints (Task #120). SLA target
 
 List all available portal adapters. Returns information about each portal including: - Whether it's configured (has API key if required) - Rate limit information
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | PortalAdaptersResponse |
+| 422 | Validation Error | HTTPValidationError |
 
 ## POST /api/v1/admin/portals/fetch
 
@@ -288,6 +370,12 @@ List all available portal adapters. Returns information about each portal includ
 **Tags**: Admin
 
 Fetch property data from an external portal. Uses the specified portal adapter to fetch properties based on filters. The fetched data is automatically ingested into the property cache.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -309,6 +397,12 @@ Fetch property data from an external portal. Uses the specified portal adapter t
 
 Reindex data from cache to vector store.
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Request Body**
 
 - Required: yes
@@ -327,11 +421,18 @@ Reindex data from cache to vector store.
 
 **Tags**: Admin
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | AdminVersionInfo |
+| 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/agent-analytics/deals
 
@@ -1051,6 +1152,7 @@ Query audit log entries with filters and pagination.
 | end_time | query | string \| null | no |  |
 | limit | query | integer | no |  |
 | offset | query | integer | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -1072,6 +1174,7 @@ Verify hash-chain integrity of the audit log. Three verdicts: `valid` says the c
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | limit | query | integer | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -1093,6 +1196,7 @@ Get a single audit log entry by ID.
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | entry_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -1433,6 +1537,7 @@ List bulk jobs with pagination and filtering. Supports filtering by: - job_type:
 | job_type | query | string \| null | no |  |
 | status | query | string \| null | no |  |
 | source_type | query | string \| null | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -1448,6 +1553,12 @@ List bulk jobs with pagination and filtering. Supports filtering by: - job_type:
 **Tags**: Bulk Jobs
 
 Start a new bulk export job. The export runs in the background using FastAPI BackgroundTasks. Use GET /bulk-jobs/{job_id} to check progress and get download URL.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -1468,6 +1579,12 @@ Start a new bulk export job. The export runs in the background using FastAPI Bac
 **Tags**: Bulk Jobs
 
 Start a new bulk import job. The import runs in the background using FastAPI BackgroundTasks. Use GET /bulk-jobs/{job_id} to check progress.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -1494,6 +1611,7 @@ Get details and status of a specific bulk job.
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | job_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -1515,6 +1633,7 @@ Delete a bulk job record. Only completed, failed, or cancelled jobs can be delet
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | job_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -1536,6 +1655,7 @@ Cancel a running bulk job. Only jobs in 'pending' or 'running' status can be can
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | job_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -1550,7 +1670,7 @@ Cancel a running bulk job. Only jobs in 'pending' or 'running' status can be can
 
 **Tags**: Capabilities
 
-Reports the enabled authentication providers, whether e-mail is really sent, and whether error tracking is configured. The frontend uses it to hide features the deployment cannot serve. A caller on the deployment's privileged list also gets the build it is talking to.
+Reports the enabled authentication providers, whether e-mail is really sent, and whether error tracking is configured. The demo flags are published split - the canned model, the seeded catalogue - so a deployment that answers with a real model never reads as a demo. The ingestion keys say which file formats the deployment can read and whether it holds the official register - true when it holds it, false when it holds none, and null when the deployment could not be asked. The frontend uses it to hide features the deployment cannot serve. A caller on the deployment's privileged list also gets the build it is talking to.
 
 **Responses**
 
@@ -1584,7 +1704,6 @@ Process a chat message using the hybrid agent with session persistence. Requires
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| X-User-Email | header | string \| null | no |  |
 | access_token | cookie | string \| null | no |  |
 
 **Request Body**
@@ -1921,6 +2040,7 @@ List all data sources with pagination and filtering.
 | page_size | query | integer | no |  |
 | status | query | string \| null | no |  |
 | source_type | query | string \| null | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -1936,6 +2056,12 @@ List all data sources with pagination and filtering.
 **Tags**: Data Sources
 
 Create a new data source configuration.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -1956,6 +2082,12 @@ Create a new data source configuration.
 **Tags**: Data Sources
 
 Test a data source connection without saving.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -1982,6 +2114,7 @@ Get a specific data source by ID.
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | source_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -2003,6 +2136,7 @@ Update a data source configuration.
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | source_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -2030,6 +2164,7 @@ Delete a data source. Requires confirm=true to prevent accidental deletion.
 |---|---|---|---|---|
 | source_id | path | string | yes |  |
 | confirm | query | boolean | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -2053,6 +2188,7 @@ Get sync history for a data source.
 | source_id | path | string | yes |  |
 | page | query | integer | no |  |
 | page_size | query | integer | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -2074,6 +2210,7 @@ Trigger a manual sync for a data source.
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | source_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -2788,6 +2925,12 @@ Get paginated list of leads. Agents see their assigned leads, admins see all.
 
 Create a new lead and immediately calculate its priority score based on budget fit, urgency, and engagement signals.
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Request Body**
 
 - Required: yes
@@ -3026,6 +3169,12 @@ Record a visitor interaction for lead scoring. Uses visitor_id cookie.
 **Tags**: Lead Scoring
 
 Create a new visitor record or get existing one by visitor_id.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -3306,11 +3455,18 @@ Get average prices by city/district over time.
 
 Get current MCP connector allowlist configuration. Returns the full allowlist including: - Current edition - Allowlisted connectors (CE accessible) - Restricted connectors (PRO/Enterprise only)
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | MCPAllowlistResponse |
+| 422 | Validation Error | HTTPValidationError |
 
 ## POST /api/v1/mcp/allowlist
 
@@ -3319,6 +3475,12 @@ Get current MCP connector allowlist configuration. Returns the full allowlist in
 **Tags**: MCP Admin
 
 Add a connector to the allowlist at runtime. Note: This modifies the in-memory config only. For persistence, update the YAML file directly.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -3340,11 +3502,18 @@ Add a connector to the allowlist at runtime. Note: This modifies the in-memory c
 
 Reload allowlist configuration from YAML file. Use this after updating the YAML file to apply changes without restarting the application.
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | MCPReloadResponse |
+| 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/mcp/allowlist/violations
 
@@ -3354,11 +3523,18 @@ Reload allowlist configuration from YAML file. Use this after updating the YAML 
 
 Get all logged allowlist violations for audit. Returns violation records including: - Timestamp - Connector name - Operation attempted - Context and edition info
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | MCPViolationsListResponse |
+| 422 | Validation Error | HTTPValidationError |
 
 ## DELETE /api/v1/mcp/allowlist/violations
 
@@ -3368,11 +3544,18 @@ Get all logged allowlist violations for audit. Returns violation records includi
 
 Clear all logged allowlist violations. Use with caution - this removes audit trail.
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
 
 ## DELETE /api/v1/mcp/allowlist/{name}
 
@@ -3387,6 +3570,7 @@ Remove a connector from the allowlist. Note: This modifies the in-memory config 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | name | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -3403,11 +3587,18 @@ Remove a connector from the allowlist. Note: This modifies the in-memory config 
 
 List all connectors with status. Returns all registered connectors with their current status: - **active**: Connector is connected and healthy - **disabled**: Connector is configured but not enabled - **error**: Connector has connection/health issues - **not_instantiated**: Connector registered but no instance Combines information from: - Allowlist config (YAML) - Registry (registered connectors)
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | MCPConnectorsListResponse |
+| 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/mcp/connectors/{name}
 
@@ -3422,6 +3613,7 @@ Get detailed information about a specific connector. Returns comprehensive conne
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | name | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -3444,6 +3636,7 @@ Perform health check on a specific connector. Returns health status including: -
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | name | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -3462,11 +3655,18 @@ Perform health check on a specific connector. Returns health status including: -
 
 Health check for MCP connector system. Returns: - Overall status (healthy/degraded/unhealthy) - Health check results for each instantiated connector
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | MCPHealthResponse |
+| 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/me/buyer-memory
 
@@ -3671,6 +3871,63 @@ Get model preference for a specific task type (chat, search, tools, analysis, em
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | TaskModelPreferenceResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/places
+
+**Summary**: The places the site knows
+
+**Tags**: Places
+
+The cities the register covers, with the districts it covers of each.
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | PlaceCatalogueResponse |
+
+## GET /api/v1/places/{city}
+
+**Summary**: What the register holds for a city
+
+**Tags**: Places
+
+The price a square metre costs in a city, the registered sales that figure is measured on, the period those sales cover and the sales themselves.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| city | path | string | yes |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | PlaceFiguresResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/places/{city}/{district}
+
+**Summary**: What the register holds for a district
+
+**Tags**: Places
+
+The price a square metre costs in a district, measured on the sales registered on the streets that district stands on.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| city | path | string | yes |  |
+| district | path | string | yes |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | PlaceFiguresResponse |
 | 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/profile
@@ -4082,7 +4339,7 @@ Simple QA over uploaded knowledge with citations. If LLM is unavailable, returns
 | top_k | query | integer | no |  |
 | provider | query | string \| null | no |  |
 | model | query | string \| null | no |  |
-| X-User-Email | header | string \| null | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -4150,7 +4407,13 @@ List all ranking configurations. Requires API key authentication.
 
 **Tags**: Ranking Configuration
 
-Create a new ranking configuration. Requires API key authentication.
+Create a new ranking configuration. The weights are the deployment's own, so writing them needs an administrator: the API key alone opens this route on a deployment that has no administrator yet, and the web frontend lends that key to every visitor of the page.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -4219,13 +4482,14 @@ Get a specific ranking configuration by ID.
 
 **Tags**: Ranking Configuration
 
-Update a ranking configuration. Only provided fields will be updated. Requires API key authentication.
+Update a ranking configuration. Only provided fields will be updated. The weights are the deployment's own, so writing them needs an administrator: the API key alone opens this route on a deployment that has no administrator yet, and the web frontend lends that key to every visitor of the page.
 
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | config_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -4245,13 +4509,14 @@ Update a ranking configuration. Only provided fields will be updated. Requires A
 
 **Tags**: Ranking Configuration
 
-Delete a ranking configuration. Cannot delete the active or default configuration. Requires API key authentication.
+Delete a ranking configuration. Cannot delete the active or default configuration. The weights are the deployment's own, so writing them needs an administrator: the API key alone opens this route on a deployment that has no administrator yet, and the web frontend lends that key to every visitor of the page. Requires API key authentication.
 
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | config_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -4266,13 +4531,14 @@ Delete a ranking configuration. Cannot delete the active or default configuratio
 
 **Tags**: Ranking Configuration
 
-Activate a ranking configuration. This will deactivate any currently active configuration. Requires API key authentication.
+Activate a ranking configuration. This will deactivate any currently active configuration. The weights are the deployment's own, so writing them needs an administrator: the API key alone opens this route on a deployment that has no administrator yet, and the web frontend lends that key to every visitor of the page. Requires API key authentication.
 
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | config_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -4491,7 +4757,7 @@ Get current demo mode preference.
 
 **Tags**: Settings
 
-Set demo mode preference (stored in session for demo purposes). This endpoint allows toggling demo mode at runtime without requiring authentication. In a production environment, this would be a per-user setting stored in the database. For demo purposes, we use a simple in-memory session store.
+Set demo mode preference (stored in session for demo purposes). This endpoint allows toggling demo mode at runtime without requiring authentication. In a production environment, this would be a per-user setting stored in the database. For demo purposes, we use a simple in-memory session store. The switch is only honoured on a deployment that serves the demo user at all. The session it writes is not really per-session: the web proxy does not forward the session header, so every anonymous request of a deployment lands on the same session - and the demo account carries the admin role. On a deployment that does not serve the demo user, the switch would hand the whole deployment to whoever sent the request, so it is refused here.
 
 **Request Body**
 
@@ -4515,8 +4781,7 @@ Set demo mode preference (stored in session for demo purposes). This endpoint al
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| user_email | query | string \| null | no |  |
-| X-User-Email | header | string \| null | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -4535,8 +4800,7 @@ Set demo mode preference (stored in session for demo purposes). This endpoint al
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| user_email | query | string \| null | no |  |
-| X-User-Email | header | string \| null | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -4576,8 +4840,7 @@ Get notification settings for the current user (Task #86).
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| user_email | query | string \| null | no |  |
-| X-User-Email | header | string \| null | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -4598,8 +4861,7 @@ Update notification settings for the current user (Task #86).
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| user_email | query | string \| null | no |  |
-| X-User-Email | header | string \| null | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -4625,8 +4887,7 @@ Send a test notification to verify settings (Task #86).
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| user_email | query | string \| null | no |  |
-| X-User-Email | header | string \| null | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -5105,7 +5366,7 @@ Generate AI-powered listing content for a property. Generates: - Property descri
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| X-User-Email | header | string \| null | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -5247,7 +5508,7 @@ Return a 2-3 sentence AI summary of a neighborhood.
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| X-User-Email | header | string \| null | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -5311,7 +5572,7 @@ Estimate current value and project value at the requested horizons. Either `prop
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| X-User-Email | header | string \| null | no |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -5426,6 +5687,8 @@ Get location-based default cost estimates for TCO Calculator. Returns reasonable
 **Summary**: Valuation
 
 **Tags**: Tools, Tools
+
+What a flat is worth. An address can only be valued against the official register — the prices people actually paid for comparable flats, with the sales themselves listed — so a request that names a place is always answered from there. A request that names a catalogue property follows ``VALUATION_MODE``: the register when it says ``rcn``, the catalogue's own price per square metre otherwise, which is all the seeded listings can offer.
 
 **Request Body**
 

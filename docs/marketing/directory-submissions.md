@@ -14,7 +14,7 @@ which several of them answer with a bot-protection status):
 | Directory | URL in this file | Where it lands | State |
 |---|---|---|---|
 | There's An AI For That | `theresanaiforthat.com/submit` | `/launch/` — "Launch Your AI Tool" | open |
-| FutureTools | `futuretools.io/submit-a-tool` | the submission form | open |
+| FutureTools | `futuretools.io/submit-a-tool` | the submission form | open — it takes a submission without an account; the Cloudflare challenge on the submit button is the one human step (2026-11-21) |
 | BetaList | `betalist.com/submit` | `/submissions/new` | open |
 | AIcyclopedia | `aicyclopedia.com/submit` | `/submit-your-ai-tool/` | **403 from this network** — the site's own navigation links to exactly this path, so the URL is right and the block is on our side of the fence (IP or region). If it refuses the operator's browser too, the tier-3 entry goes through the site's contact form instead. |
 | Product Hunt | `producthunt.com/posts/new` | `/login?origin=/posts/new` | open, needs a signed-in maker account |
@@ -41,16 +41,18 @@ operator. The templates below are ready to paste.
 
 ```
 Name: AI Real Estate Assistant
-Tagline (≤ 100 chars): Conversational AI for property search —
-open-source, self-hostable, MIT
+Tagline (≤ 100 chars): Free property valuation on official notarial
+prices — open source
 Category: Real Estate
 Pricing: Free (open-source) | Paid hosted tier (propvectorai.com)
 URL: https://realty.kittray.com/en
 GitHub: https://github.com/AleksNeStu/ai-real-estate-assistant
-Description: Open-source conversational AI for property search. Ask in
-natural language ("2-bedroom apartment in Kraków under 500k") and get
-matched listings. It remembers your budget and what you ruled out.
-Built with FastAPI + Next.js 16 + ChromaDB. 17 LLM providers with
+Description: Open-source property search and valuation. Value any
+address against Poland's official register of notarial prices and see
+the comparable sales, the sample and the period behind the number.
+Ask in natural language ("2-bedroom apartment in Kraków under 500k")
+and get matched listings; the assistant remembers your budget and what
+you ruled out. FastAPI + Next.js 16 + ChromaDB. 17 LLM providers with
 automatic fallback chain. UI in 9 languages (en/pl maintained).
 MIT-licensed.
 ```
@@ -71,13 +73,33 @@ URL: https://realty.kittray.com/en
 GitHub: https://github.com/AleksNeStu/ai-real-estate-assistant
 Category: AI Agents / Real Estate
 Pricing: Free (open-source) | Paid (hosted tier)
-Description: Open-source conversational AI for property search, analytics,
-and market insights. Natural language queries with automatic filter
-extraction. It remembers your budget and what you ruled out, and applies
-both to the next search. Hybrid semantic + keyword retrieval.
-Multi-provider LLM fallback. UI in 9 languages (en/pl maintained).
-MIT-licensed.
+Description: Open-source property search and valuation. Value any address
+against Poland's official register of notarial prices — the answer names
+the sample size, the period and lists the comparable sales. Natural
+language queries with automatic filter extraction; it remembers your
+budget and what you ruled out, and applies both to the next search. Hybrid
+semantic + keyword retrieval. Multi-provider LLM fallback. UI in 9
+languages (en/pl maintained). MIT-licensed.
 ```
+
+**The form's own fields (measured 2026-11-21; the form is server-rendered, so
+the values below are the ones it accepts):**
+
+| Field | Value |
+|---|---|
+| Your Name | Aleksandr Nesterovich |
+| Tool Name * | AI Real Estate Assistant |
+| Tool URL * | https://realty.kittray.com/en |
+| Short Description * | the template's description with the GitHub line appended — the form has no GitHub field of its own |
+| Category * | `other` — the list has no real-estate bucket, so "Other" is the honest choice |
+| Pricing * | `freemium` — the README's own Free $0 / Pro $29 / Enterprise table |
+| Your Email * | a.v.nesterovich@gmail.com (the publishing account's primary address) |
+| newsletter_opt_in | leave unchecked |
+
+**One human step is left.** The submit button answers *"Please complete the
+captcha before submitting"* — the page carries a Cloudflare challenge, and the
+agent does not clear challenges (Rule 306 gate 3). Nothing was sent: the form
+was filled, not submitted.
 
 ### AIcyclopedia (aicyclopedia.com)
 
@@ -93,11 +115,12 @@ MIT-licensed.
 Tool: AI Real Estate Assistant
 URL: https://realty.kittray.com/en
 Category: Real Estate / Property Tech
-Short description: Conversational AI property search with natural
-language queries. It remembers your budget and what you ruled out.
-Open-source, MIT-licensed, self-hostable.
+Short description: Open-source property search and valuation. Value an
+address against Poland's official register of notarial prices, with the
+comparable sales listed. Natural-language queries; it remembers your
+budget and what you ruled out. MIT-licensed, self-hostable.
 Tags: real-estate, AI, open-source, FastAPI, Next.js, ChromaDB,
-  multi-language, property-search
+  multi-language, property-search, valuation
 ```
 
 ---
@@ -127,12 +150,13 @@ See `product-hunt.md` for full draft.
 ```
 Startup name: AI Real Estate Assistant
 URL: https://realty.kittray.com/en
-Tagline: Conversational AI property search — open-source, MIT-licensed
-Description: Open-source conversational AI platform for property
-search, analytics, and market insights. Built with FastAPI + Next.js
-16 + ChromaDB. Multi-provider LLM fallback chain. It remembers your
-budget and what you ruled out. UI in 9 languages (en/pl maintained).
-Founders: AleksNeStu (solo developer)
+Tagline: Property valuation on official notarial prices — open source, MIT
+Description: Open-source property search and valuation platform. Value any
+address against Poland's official register of notarial prices — the answer
+shows the sample size, the period and the comparable sales. Built with
+FastAPI + Next.js 16 + ChromaDB. Multi-provider LLM fallback chain. It
+remembers your budget and what you ruled out. UI in 9 languages (en/pl
+maintained). Founders: AleksNeStu (solo developer)
 ```
 
 ### Hacker News — Show HN (news.ycombinator.com)
@@ -162,8 +186,9 @@ See `show-hn.md` for full draft.
 ## AI Real Estate Assistant
 
 [AI Real Estate Assistant](https://github.com/AleksNeStu/ai-real-estate-assistant)
-is an open-source conversational AI platform for property search,
-analytics, and market insights. Built with FastAPI + Next.js 16 +
+is an open-source property search and valuation platform. It values any
+address against Poland's official register of notarial prices and lists the
+comparable sales behind the number. Built with FastAPI + Next.js 16 +
 ChromaDB. Multi-provider LLM routing with automatic fallback chain.
 It remembers your budget and what you ruled out. UI in 9 languages
 (en/pl maintained). MIT-licensed.
@@ -189,7 +214,7 @@ It remembers your budget and what you ruled out. UI in 9 languages
 | Directory | Submitted | Approved | Live URL | Notes |
 |---|---|---|---|---|
 | There's An AI For That | _ | _ | _ | |
-| FutureTools.io | _ | _ | _ | |
+| FutureTools.io | _ | _ | _ | The form is filled and the values stick; the Cloudflare challenge is the one human step |
 | AIcyclopedia | _ | _ | _ | |
 | Product Hunt | _ | _ | _ | See product-hunt.md |
 | BetaList | _ | _ | _ | |

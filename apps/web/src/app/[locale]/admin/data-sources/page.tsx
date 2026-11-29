@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   FileUp,
+  FileText,
   Loader2,
   Upload,
   X,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import { PortalLedger, SourceLedger } from '@/components/admin/source-ledger';
+import { useCapabilities } from '@/hooks/useCapabilities';
 import {
   DeleteConfirmDialog,
   EditDataSourceDialog,
@@ -27,6 +29,7 @@ import {
   syncDataSource,
   deleteDataSource,
   updateDataSource,
+  createDataSource,
   ingestData,
   getExcelSheets,
   listPortals,
@@ -55,10 +58,45 @@ interface SheetInfo {
  * below it - a portal that is not configured is a different thing from a
  * source, and the two are read separately.
  */
+// The formats the import chain accepts. Until the deployment has answered,
+// the picker filters to these: the deployment may read fewer of them, and
+// the server refuses what it cannot read - but the picker must not let
+// every file of the disk through.
+const CHAIN_SUFFIXES = ['.xlsx', '.xls', '.ods', '.csv'];
+
 export default function DataSourcesPage() {
   const t = useTranslations('pages.admin.dataSources');
   const tLedger = useTranslations('pages.admin.dataSources.ledger');
   const tCommon = useTranslations('common');
+
+  // What this deployment can read. The backend says it, so the panel never
+  // offers a file the deployment would refuse.
+  //
+  // Until the backend has answered, the panel promises no format at all:
+  // the import stays available, the formats are not named, and the server
+  // answers for the rest. A public endpoint that hiccups must not take the
+  // import away from the operator.
+  const { capabilities } = useCapabilities();
+  const readableFormats = capabilities?.ingest?.formats ?? [];
+  const formatsNamed = readableFormats.length > 0;
+  // The deployment answered about the formats. When it answered that it
+  // reads none at all, the import chain is broken in that deployment and
+  // the picker is not offered; when it did not answer, the import stays
+  // and the panel promises no format.
+  const formatsAnswered = capabilities?.ingest !== undefined;
+  const deploymentReadsNothing = formatsAnswered && !formatsNamed;
+  const fileImportOffered = !deploymentReadsNothing;
+  // What the deployment says about the register. The source is offered
+  // whatever the answer is - registering the source is how the register
+  // gets into the deployment - and the panel says what the deployment holds
+  // today, so the operator knows what a sync will find.
+  const registerAnswer = capabilities?.ingest?.register;
+  const registerAnswerKnown = typeof registerAnswer === 'boolean';
+  const registerNote = registerAnswerKnown
+    ? registerAnswer
+      ? 'holdsIt'
+      : 'holdsNone'
+    : 'unknownAnswer';
 
   const [sources, setSources] = useState<DataSource[]>([]);
   const [loadingSources, setLoadingSources] = useState(true);
@@ -74,10 +112,23 @@ export default function DataSourcesPage() {
   const [editSource, setEditSource] = useState<DataSource | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const [importMode, setImportMode] = useState<'url' | 'file' | 'portal'>('url');
+  const [importMode, setImportMode] = useState<'url' | 'file' | 'portal' | 'register'>('url');
+  // The mode that is open. The file import is not offered when the
+  // deployment reads no format at all, so the panel opens on the register
+  // - the source that is always offered - instead of on a mode that has
+  // no form.
+  const openMode: 'url' | 'file' | 'portal' | 'register' =
+    !fileImportOffered && (importMode === 'url' || importMode === 'file')
+      ? 'register'
+      : importMode;
   const [fileUrl, setFileUrl] = useState<string>('');
   const [sourceName, setSourceName] = useState<string>('');
   const [loading, setLoading] = useState(false);
+  const [registerCity, setRegisterCity] = useState<string>('');
+  const [registerSourceName, setRegisterSourceName] = useState<string>('');
+  // The name of the source the panel registered last, so the operator sees
+  // that the register took it.
+  const [registeredName, setRegisteredName] = useState<string>('');
 
   const [loadingSheets, setLoadingSheets] = useState(false);
   const [sheets, setSheets] = useState<SheetInfo[]>([]);
@@ -279,7 +330,7 @@ export default function DataSourcesPage() {
   };
 
   const onIngest = async () => {
-    if (importMode === 'file') {
+    if (openMode === 'file') {
       if (!uploadFile) {
         setError({ message: t('errors.fileToUpload') });
         return;
@@ -376,6 +427,43 @@ export default function DataSourcesPage() {
     }
   };
 
+  /**
+   * Register the official price register as a source.
+   *
+   * The register is not fetched here: the source is registered, and its sync
+   * reads the register for the city the source names. The name the operator
+   * typed is the name of the source; without one, the source is named after
+   * the city it reads.
+   */
+  const onRegisterSource = async () => {
+    const city = registerCity.trim();
+    if (!city) {
+      setError({ message: t('errors.cityRequired') });
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    const name = registerSourceName.trim() || t('register.defaultName', { city });
+
+    try {
+      await createDataSource({
+        name,
+        source_type: 'register',
+        config: { city },
+      });
+      await loadDataSources();
+      setRegisteredName(name);
+      setRegisterCity('');
+      setRegisterSourceName('');
+    } catch (e) {
+      setError(extractErrorState(e));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <>
       <SectionHeader
@@ -421,6 +509,16 @@ export default function DataSourcesPage() {
                 {t('result.sourceName', { name: result.source_name })}
               </MonoAnnotation>
             ) : null}
+            {result.data_source_name ? (
+              <MonoAnnotation className="mt-0.5 block">
+                {t('result.dataSourceCreated', { name: result.data_source_name })}
+              </MonoAnnotation>
+            ) : null}
+            {result.data_source_error ? (
+              <MonoAnnotation className="mt-0.5 block">
+                {t('result.dataSourceFailed', { reason: result.data_source_error })}
+              </MonoAnnotation>
+            ) : null}
           </div>
           <button
             type="button"
@@ -436,35 +534,56 @@ export default function DataSourcesPage() {
       {panelOpen ? (
         <section className="flex flex-col gap-4 rounded-lg border border-border p-4">
           <div className="flex flex-wrap gap-2">
-            {(['url', 'file', 'portal'] as const).map((mode) => (
-              <button
-                type="button"
-                key={mode}
-                onClick={() => {
-                  setImportMode(mode);
-                  setSheets([]);
-                  setSelectedSheet('');
-                }}
-                aria-pressed={importMode === mode}
-                className={`h-[34px] rounded-md border px-3 text-[13px] font-medium transition-colors ${
-                  importMode === mode
-                    ? 'border-foreground bg-foreground text-background'
-                    : 'border-border bg-transparent text-foreground hover:bg-muted'
-                }`}
-              >
-                {t(`importMode.${mode}`)}
-              </button>
-            ))}
+            {(['url', 'file', 'portal', 'register'] as const)
+              // The deployment decides what the panel offers: a deployment
+              // that reads no format at all has no file to offer. The
+              // register is always offered - registering the source is how
+              // the register gets into the deployment - and the panel says
+              // what the deployment holds today.
+              .filter((mode) => {
+                // The URL import reads the same formats through the same
+                // chain, so a deployment that reads no format at all is
+                // offered neither.
+                if (mode === 'file' || mode === 'url') return fileImportOffered;
+                return true;
+              })
+              .map((mode) => (
+                <button
+                  type="button"
+                  key={mode}
+                  onClick={() => {
+                    setImportMode(mode);
+                    setSheets([]);
+                    setSelectedSheet('');
+                    // The register keeps its own city and its own name: a name
+                    // typed for a file import is not the name of a register.
+                    // Clicking the mode that is already open changes nothing.
+                    if (mode !== openMode) {
+                      setRegisterCity('');
+                      setRegisterSourceName('');
+                      setRegisteredName('');
+                    }
+                  }}
+                  aria-pressed={openMode === mode}
+                  className={`h-[34px] rounded-md border px-3 text-[13px] font-medium transition-colors ${
+                    openMode === mode
+                      ? 'border-foreground bg-foreground text-background'
+                      : 'border-border bg-transparent text-foreground hover:bg-muted'
+                  }`}
+                >
+                  {t(`importMode.${mode}`)}
+                </button>
+              ))}
           </div>
 
-          {importMode === 'url' || importMode === 'file' ? (
+          {openMode === 'url' || openMode === 'file' ? (
             <div className="flex flex-col gap-4">
               <h2 className="m-0 flex items-center gap-2 text-app font-semibold text-foreground">
                 <FileUp className="size-4" aria-hidden="true" />
                 {t('import.title')}
               </h2>
 
-              {importMode === 'url' ? (
+              {openMode === 'url' ? (
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="fileUrl" className="text-app font-medium text-foreground">
                     {t('import.fileUrl')}
@@ -478,7 +597,11 @@ export default function DataSourcesPage() {
                     onChange={(e) => setFileUrl(e.target.value)}
                     disabled={loading}
                   />
-                  <MonoAnnotation>{t('import.fileUrlHint')}</MonoAnnotation>
+                  {formatsNamed ? (
+                    <MonoAnnotation>
+                      {t('import.fileUrlHint', { formats: readableFormats.join(', ') })}
+                    </MonoAnnotation>
+                  ) : null}
                 </div>
               ) : (
                 <div className="flex flex-col gap-1.5">
@@ -489,7 +612,7 @@ export default function DataSourcesPage() {
                     id="fileUpload"
                     className="rounded-md border border-border bg-background px-3 py-2 text-app"
                     type="file"
-                    accept=".xlsx,.xls,.ods,.csv"
+                    accept={(formatsNamed ? readableFormats : CHAIN_SUFFIXES).join(',')}
                     onChange={(e) => {
                       setUploadFile(e.target.files?.[0] || null);
                       setSheets([]);
@@ -498,6 +621,17 @@ export default function DataSourcesPage() {
                     disabled={loading}
                   />
                   <MonoAnnotation>{t('import.fileHint')}</MonoAnnotation>
+                  {formatsNamed ? (
+                    <MonoAnnotation>
+                      {t('import.fileFormats', { formats: readableFormats.join(', ') })}
+                    </MonoAnnotation>
+                  ) : null}
+                  {/* The sheet that ships with the repository. A path and
+                      nothing else: the panel has no catalogue of its own for
+                      it, and the README is where the sheet is explained. */}
+                  <MonoAnnotation className="mt-1 block">
+                    samples/properties-sample.xlsx
+                  </MonoAnnotation>
                   {uploadFile ? (
                     <MonoAnnotation className="mt-1 block">
                       {t('import.selected')} {uploadFile.name} (
@@ -525,8 +659,8 @@ export default function DataSourcesPage() {
                 />
               </div>
 
-              {((importMode === 'url' && isExcelFile(fileUrl)) ||
-                (importMode === 'file' && isExcelFileObj(uploadFile))) && (
+              {((openMode === 'url' && isExcelFile(fileUrl)) ||
+                (openMode === 'file' && isExcelFileObj(uploadFile))) && (
                 <div className="flex flex-col gap-4 border-t border-border pt-4">
                   <h3 className="m-0 flex items-center gap-2 text-app font-semibold text-foreground">
                     <Table className="size-4" aria-hidden="true" />
@@ -537,7 +671,7 @@ export default function DataSourcesPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={importMode === 'url' ? onLoadSheets : onLoadSheetsUpload}
+                      onClick={openMode === 'url' ? onLoadSheets : onLoadSheetsUpload}
                       disabled={loadingSheets || loading}
                     >
                       {loadingSheets ? (
@@ -610,7 +744,7 @@ export default function DataSourcesPage() {
             </div>
           ) : null}
 
-          {importMode === 'portal' ? (
+          {openMode === 'portal' ? (
             <div className="flex flex-col gap-4">
               <h2 className="m-0 flex items-center gap-2 text-app font-semibold text-foreground">
                 <Globe className="size-4" aria-hidden="true" />
@@ -819,6 +953,73 @@ export default function DataSourcesPage() {
                   </div>
                 </>
               )}
+            </div>
+          ) : null}
+
+          {openMode === 'register' ? (
+            <div className="flex flex-col gap-4">
+              <h2 className="m-0 flex items-center gap-2 text-app font-semibold text-foreground">
+                <FileText className="size-4" aria-hidden="true" />
+                {t('register.title')}
+              </h2>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="registerCity" className="text-app font-medium text-foreground">
+                  {t('register.city')}
+                </label>
+                <input
+                  id="registerCity"
+                  type="text"
+                  placeholder={t('register.cityPlaceholder')}
+                  value={registerCity}
+                  onChange={(e) => setRegisterCity(e.target.value)}
+                  disabled={loading}
+                  className="rounded-md border border-border bg-background px-3 py-2 text-app"
+                />
+                <MonoAnnotation>{t('register.cityHint')}</MonoAnnotation>
+              </div>
+
+              <MonoAnnotation>{t(`register.${registerNote}`)}</MonoAnnotation>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="registerSourceName" className="text-app font-medium text-foreground">
+                  {t('import.sourceName')}
+                </label>
+                <input
+                  id="registerSourceName"
+                  type="text"
+                  placeholder={t('register.sourceNamePlaceholder')}
+                  value={registerSourceName}
+                  onChange={(e) => setRegisterSourceName(e.target.value)}
+                  disabled={loading}
+                  className="rounded-md border border-border bg-background px-3 py-2 text-app"
+                />
+              </div>
+
+              <div>
+                <Button onClick={onRegisterSource} disabled={loading}>
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+                      {t('register.registering')}
+                    </>
+                  ) : (
+                    <>
+                      <FileText className="mr-2 size-4" aria-hidden="true" />
+                      {t('register.action')}
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              {registeredName ? (
+                <div className="flex items-start gap-3 border-t border-border pt-4">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                  <p className="m-0 min-w-0 flex-1 text-app text-foreground">
+                    {t('register.created', { name: registeredName })}
+                  </p>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </section>

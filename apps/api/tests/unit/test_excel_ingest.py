@@ -8,6 +8,7 @@ Covers:
 - ChromaPropertyStore delete_by_source_type
 """
 
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -15,7 +16,73 @@ import pandas as pd
 import pytest
 
 from data.csv_loader import DataLoaderExcel
+from data.excel_loader import reader_installed
 from data.schemas import Property, PropertyCollection
+
+
+@pytest.fixture(autouse=True)
+def _open_the_admin_gate(open_admin_gate):
+    """The upload endpoint sits behind the admin gate; these tests are about the upload."""
+
+
+class _EmptyResult:
+    """The answer of a database that holds no source of that name."""
+
+    def scalars(self):
+        return self
+
+    def first(self):
+        return None
+
+    def all(self):
+        return []
+
+    def scalar(self):
+        return 0
+
+
+class _StubSession:
+    """A session that stores nothing.
+
+    The upload endpoint creates the data source that reads the uploaded
+    file. These tests are about the upload itself, so the database is
+    answered with a stub - the endpoint's own behaviour is covered by
+    ``test_file_upload_source.py``.
+    """
+
+    def __init__(self) -> None:
+        self.added: list[object] = []
+
+    async def execute(self, *args, **kwargs):
+        return _EmptyResult()
+
+    def add(self, obj) -> None:
+        self.added.append(obj)
+
+    async def flush(self) -> None:
+        pass
+
+    async def commit(self) -> None:
+        pass
+
+
+@contextmanager
+def _stub_database():
+    """Answer the database of the upload endpoint with a stub.
+
+    The endpoint is served by the application itself, so the override is
+    put on that application and taken away again afterwards.
+    """
+    from api.main import app
+    from db.database import get_db
+
+    stub = _StubSession()
+    app.dependency_overrides[get_db] = lambda: stub
+    try:
+        yield stub
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
 
 # ============================================================================
 # DataLoaderExcel Edge Case Tests
@@ -148,6 +215,11 @@ class TestFileUploadEndpoint:
 
         mock_get_settings.return_value = MagicMock(api_access_key="test-key")
         mock_settings.max_properties = 1000
+        # The upload limit is a setting like the others: the mock carries it.
+        mock_settings.max_upload_bytes = 25 * 1024 * 1024
+        # The upload keeps the file it read, so the directory it keeps it
+        # in is a directory of this test.
+        mock_settings.uploads_dir = tmp_path / "uploads"
 
         # Create test Excel file
         p = tmp_path / "test.xlsx"
@@ -173,11 +245,12 @@ class TestFileUploadEndpoint:
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 )
             }
-            response = client.post(
-                "/api/v1/admin/ingest/upload",
-                files=files,
-                headers=headers,
-            )
+            with _stub_database():
+                response = client.post(
+                    "/api/v1/admin/ingest/upload",
+                    files=files,
+                    headers=headers,
+                )
 
         assert response.status_code == 200
         data = response.json()
@@ -197,6 +270,11 @@ class TestFileUploadEndpoint:
 
         mock_get_settings.return_value = MagicMock(api_access_key="test-key")
         mock_settings.max_properties = 1000
+        # The upload limit is a setting like the others: the mock carries it.
+        mock_settings.max_upload_bytes = 25 * 1024 * 1024
+        # The upload keeps the file it read, so the directory it keeps it
+        # in is a directory of this test.
+        mock_settings.uploads_dir = tmp_path / "uploads"
 
         p = tmp_path / "test.csv"
         df = pd.DataFrame(
@@ -214,11 +292,12 @@ class TestFileUploadEndpoint:
 
         with open(p, "rb") as f:
             files = {"file": ("test.csv", f, "text/csv")}
-            response = client.post(
-                "/api/v1/admin/ingest/upload",
-                files=files,
-                headers=headers,
-            )
+            with _stub_database():
+                response = client.post(
+                    "/api/v1/admin/ingest/upload",
+                    files=files,
+                    headers=headers,
+                )
 
         assert response.status_code == 200
         data = response.json()
@@ -402,3 +481,57 @@ class TestPropertyCollectionSourceTracking:
 
         assert len(filtered.properties) == 1
         assert filtered.properties[0].source_platform == "csv"
+
+
+class TestReaderInstalled:
+    """The loader has to be able to answer whether a reader is installed.
+
+    The capability endpoint publishes the formats the deployment can read, and
+    it asks this question - so a reader that cannot even be looked up is an
+    answer (no), and never a crash.
+    """
+
+    def test_an_installed_reader_is_found(self):
+        # The question is whether an installed module is found, so the
+        # module is one every Python carries: the machine that runs the
+        # test does not decide the answer.
+        assert reader_installed("json") is True
+
+    def test_a_reader_that_cannot_be_looked_up_is_not_installed(self):
+        # find_spec raises when the parent package is missing, and a missing
+        # reader must be an answer the endpoint can publish.
+        assert reader_installed("no_such_package.reader") is False
+
+
+class TestTheLoaderRefusesAFormatItCannotRead:
+    """The loader and the capability endpoint have to say the same thing.
+
+    The endpoint publishes the formats the deployment can read, so a file of
+    a format the deployment cannot read is refused by name - and not by a
+    failure of pandas that says nothing about the cause.
+    """
+
+    def test_a_format_whose_reader_is_missing_is_refused_by_name(self, tmp_path, monkeypatch):
+        from data.excel_loader import ExcelDataLoader
+
+        path = tmp_path / "catalogue.xls"
+        path.write_bytes(b"not really a spreadsheet")
+
+        # The deployment has no reader for the old binary format.
+        monkeypatch.setattr("data.excel_loader.reader_installed", lambda module: module != "xlrd")
+
+        loader = ExcelDataLoader(str(path))
+        with pytest.raises(ImportError, match="xlrd"):
+            loader.load()
+
+    def test_a_format_whose_reader_is_there_is_read(self, tmp_path, monkeypatch):
+        pytest.importorskip("openpyxl")
+        from data.excel_loader import ExcelDataLoader
+
+        path = tmp_path / "catalogue.xlsx"
+        pd.DataFrame({"city": ["Krakow"], "price": [1000]}).to_excel(path, index=False)
+
+        loader = ExcelDataLoader(str(path))
+        frame = loader.load()
+
+        assert len(frame) == 1

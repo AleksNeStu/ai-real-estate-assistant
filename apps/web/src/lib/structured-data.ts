@@ -51,8 +51,11 @@ const DEFAULT_COPY: StructuredDataCopy = {
     },
     {
       question: 'Is the live demo real?',
+      // The demo answers with a real model, and the valuation behind it comes
+      // from the official register of notarial prices — the seeded catalogue is
+      // the browse surface, not a feed of live listings. Say which is which.
       answer:
-        'The live demo uses simulated AI responses and curated mock data for instant exploration — no signup needed. A production deployment with real listings requires API keys and your own data source.',
+        'The live demo answers with a real language model — the deployed instance runs MiniMax — and its valuation comes from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every estimate shows the comparable sales, the period and the comparison area behind it. The 250-property seeded catalogue is the browse surface, not a live listing feed.',
     },
     {
       question: 'What is the difference from PropVector AI?',
@@ -66,8 +69,10 @@ const DEFAULT_COPY: StructuredDataCopy = {
     },
     {
       question: 'Which LLM providers are supported?',
+      // The registry carries seventeen, not the six the answer used to name.
+      // A count that is wrong here is the same lie the FAQ told about the demo.
       answer:
-        'OpenAI, Anthropic, Google, Grok, DeepSeek, and local Ollama. Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.',
+        '17 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, and local Ollama. Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.',
     },
     {
       question: 'Is there a hosted version with real data?',
@@ -292,6 +297,184 @@ export function buildPropertyStructuredData(
             '@type': 'ListItem',
             position: 3,
             name: property.title || property.id || 'Property',
+            item: url,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/**
+ * The structured data of ONE valuation.
+ *
+ * The listing page describes a flat that is for sale. A valuation page
+ * describes a place and what the people who bought there paid for it - and
+ * the graph says so in the form an answer engine can read:
+ *
+ *   - Residence — the place: its address, its size, its number of rooms
+ *   - Offer     — the estimate: the price, the currency, and the place it
+ *                 is an offer for
+ *   - BreadcrumbList — where the answer sits in the site
+ *
+ * The price comes from the register, so it is the register's number and not
+ * an asking price. When the register could not price the place there is no
+ * offer node at all - a page that carries a price it does not have is worse
+ * than a page that carries none.
+ */
+export function buildValuationStructuredData(
+  valuation: {
+    estimated_value?: number | null;
+    currency?: string | null;
+    comparison_area?: string | null;
+    sample_size?: number | null;
+    period_start?: string | null;
+    period_end?: string | null;
+  },
+  subject: { city: string; street?: string | null; area_sqm?: number | null; rooms?: number | null },
+  options: { url: string; locale: string; basis?: string },
+): Record<string, unknown> {
+  const { url, locale } = options;
+  const origin = SITE_URL.origin;
+  const street = subject.street?.trim();
+
+  const residenceNode: Record<string, unknown> = {
+    '@type': 'Residence',
+    '@id': `${url}#residence`,
+    name: [street, subject.city].filter(Boolean).join(', '),
+    url,
+    inLanguage: locale,
+  };
+
+  residenceNode.address = {
+    '@type': 'PostalAddress',
+    streetAddress: street || undefined,
+    addressLocality: subject.city,
+  };
+
+  if (typeof subject.area_sqm === 'number') {
+    residenceNode.floorSize = {
+      '@type': 'QuantitativeValue',
+      value: subject.area_sqm,
+      unitCode: 'MTK',
+    };
+  }
+
+  if (typeof subject.rooms === 'number') {
+    residenceNode.numberOfRooms = subject.rooms;
+  }
+
+  const graph: Record<string, unknown>[] = [residenceNode];
+
+  if (typeof valuation.estimated_value === 'number') {
+    graph.push({
+      '@type': 'Offer',
+      '@id': `${url}#offer`,
+      price: valuation.estimated_value,
+      priceCurrency: valuation.currency || 'PLN',
+      url,
+      itemOffered: { '@id': `${url}#residence` },
+      // The evidence the estimate rests on travels with it: how many sales,
+      // and over which period they were registered.
+      ...(options.basis ? { description: options.basis } : {}),
+    });
+  }
+
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${url}#breadcrumb`,
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Valuation',
+        item: `${origin}/${locale}/valuation`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: valuation.comparison_area || subject.city,
+        item: url,
+      },
+    ],
+  });
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+/**
+ * The structured data of ONE place.
+ *
+ * The listing page describes a flat that is for sale. The valuation page
+ * describes one address and what the people who bought there paid. A place
+ * page describes a city or a district and what a square metre costs there -
+ * so the graph says so in the form an answer engine can read:
+ *
+ *   - Place - the place: its name, its address, the numbers it carries
+ *   - BreadcrumbList - where the page sits in the site
+ *
+ * The numbers travel with the node: how many registered sales the figure is
+ * measured on and the period they cover. A price per square metre without
+ * the sales under it is a claim, and the graph is where a claim is read.
+ */
+export function buildPlaceStructuredData(
+  figures: {
+    place: string;
+    district?: string | null;
+    comparison_area?: string | null;
+    median_price_per_sqm?: number | null;
+    sample_size?: number | null;
+    period_start?: string | null;
+    period_end?: string | null;
+    currency?: string | null;
+  },
+  options: { url: string; locale: string; basis?: string },
+): Record<string, unknown> {
+  const { url, locale } = options;
+  const origin = SITE_URL.origin;
+  const name = [figures.district, figures.place].filter(Boolean).join(', ');
+
+  const placeNode: Record<string, unknown> = {
+    '@type': 'Place',
+    '@id': `${url}#place`,
+    name,
+    url,
+    inLanguage: locale,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: figures.place,
+    },
+  };
+
+  if (typeof figures.median_price_per_sqm === 'number') {
+    placeNode.priceRange = `${figures.currency || 'PLN'} ${figures.median_price_per_sqm} per m²`;
+  }
+
+  if (options.basis) {
+    placeNode.description = options.basis;
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      placeNode,
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Valuation',
+            item: `${origin}/${locale}/valuation`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name,
             item: url,
           },
         ],

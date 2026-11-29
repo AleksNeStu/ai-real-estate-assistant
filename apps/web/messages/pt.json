@@ -1904,17 +1904,6 @@
       "notifications": "Notificações",
       "models": "Modelos"
     },
-    "identity": {
-      "title": "Identidade",
-      "description": "Defina o e-mail usado para vincular as configurações à sua conta.",
-      "emailLabel": "E-mail",
-      "emailPlaceholder": "Digite seu e-mail",
-      "save": "Salvar",
-      "saved": "E-mail salvo.",
-      "cleared": "E-mail removido.",
-      "invalidEmail": "Digite um endereço de e-mail válido.",
-      "hint": "Guardado localmente no navegador e enviado como {header}."
-    },
     "notifications": {
       "title": "Notificações",
       "description": "Configure como você recebe as notificações.",
@@ -2025,7 +2014,7 @@
       "loadFailed": "Não foi possível carregar o catálogo de modelos. Tente novamente.",
       "defaultModelDescription": "Escolha o fornecedor e o modelo usados nas respostas do Assistente. As preferências são guardadas por endereço de e-mail.",
       "loading": "A carregar as preferências de modelo...",
-      "needsEmail": "Defina um e-mail nas definições de identidade para ativar as preferências de modelo por utilizador.",
+      "needsEmail": "Inicie sessão para escolher um modelo predefinido. A escolha pertence à sua conta.",
       "noCatalog": "O catálogo de modelos não está disponível. Atualize a página para tentar de novo.",
       "selectProvider": "Selecione um fornecedor",
       "selectModel": "Selecione um modelo",
@@ -2044,7 +2033,7 @@
     },
     "saved": "Configurações salvas com sucesso.",
     "error": "Falha ao salvar as configurações.",
-    "emailRequired": "Defina um e-mail nas definições de identidade acima para aceder a esta secção.",
+    "emailRequired": "Esta secção pertence a uma conta. Inicie sessão para a gerir.",
     "profile": {
       "loadingProfile": "A carregar o perfil...",
       "email": "E-mail",
@@ -3041,9 +3030,10 @@
         "import": {
           "title": "Importar dados",
           "fileUrl": "URL do ficheiro",
-          "fileUrlHint": "Suporta ficheiros CSV (.csv) e Excel (.xlsx, .xls, .ods)",
+          "fileUrlHint": "Suporta ficheiros {formats}",
           "selectFile": "Selecionar ficheiro",
-          "fileHint": "Tamanho máximo: 25 MB. Suporta: .xlsx, .xls, .ods, .csv",
+          "fileHint": "Tamanho máximo: 25 MB.",
+          "fileFormats": "Suporta: {formats}",
           "selected": "Selecionado:",
           "fileSize": "{size} MB",
           "sourceName": "Nome da fonte (opcional)",
@@ -3388,21 +3378,14 @@
   },
   "landing": {
     "hero": {
-      "title": "Pergunte em linguagem natural. Receba imóveis correspondentes.",
-      "body": "Um assistente de código aberto para busca de imóveis, análise financeira e inteligência de mercado. Escreva o imóvel que quer; ele extrai os filtros, pesquisa o catálogo por significado, coloca os resultados num mapa e faz as contas no chat.",
       "placeholder": "Descreva o imóvel que procura",
       "ctaSearch": "Pesquisar na demo ao vivo",
       "ctaAssistant": "Pergunte ao assistente",
-      "ctaGithub": "Dê uma estrela no GitHub",
       "demoNote": "A demo responde com um modelo que pagamos nós, por isso explorar não custa nada — sem cadastro, sem chaves.",
-      "statLicence": "MIT",
-      "statLicenceLabel": "licença",
       "statLanguages": "9",
       "statLanguagesLabel": "idiomas de interface",
       "statProviders": "17 + Ollama",
       "statProvidersLabel": "provedores de LLM",
-      "statDeploy": "1 ficheiro",
-      "statDeployLabel": "docker compose up",
       "instrumentParsed": "analisados",
       "instrumentOpenAll": "Abrir todos os {count}",
       "instrumentNote": "Catálogo de demonstração com dados semeados, não são imóveis reais · um modelo que pagamos nós, sem chaves",
@@ -3494,8 +3477,6 @@
       }
     },
     "exits": {
-      "title": "Execute-o você, mude para o nível alojado, ou construa algo assim connosco.",
-      "body": "Isto é código aberto — colaboração, não uma porta trancada. O repositório mantém-se completo o suficiente para executar, ler, estender e mostrar aos seus próprios utilizadores. Cada caminho abaixo parte do mesmo código MIT.",
       "run": {
         "badge": "MIT · gratuito",
         "title": "Execute-o você mesmo",

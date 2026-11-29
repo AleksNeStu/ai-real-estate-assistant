@@ -84,33 +84,58 @@ Day +30          → Product Hunt (after audiences warmed up)
       button, and the anonymous path is still open (`demo_user_bypass:
       false`, so an anonymous visitor is not handed a synthetic user).
 - [x] Live demo: the buyer memory is in the running build — the deployment
-      serves `111441521c4f73eaabc2bf638d2f6e25136742f9`, and that commit
+      serves `4491cb799a150e60fe59cfa54612069c363514b4` (the v5.5.0 tag), and
+      that commit
       carries the memory commits (`apps/api/services/buyer_memory_service.py`,
       the extractor, the steering and the filters). A signed-in buyer's
       budget, ruled-out areas and disliked listings survive a turn and shape
       the next one; an anonymous request reads and writes none.
-- [ ] **The demo sends no e-mail, and that is what the form says.**
-      `GET /api/v1/capabilities` answers `email.enabled: false`,
-      `lead_capture.waitlist_enabled: false` — the deployment has no mail
-      sender, so the waitlist form says "noted, no e-mail" instead of
-      promising a subscription it cannot keep. The interest is recorded in the
-      database and is visible on the board (`/[locale]/leads`, signed-in);
-      **nobody is notified when it arrives.** The alert type for it
-      (`HIGH_VALUE_LEAD`) and its template exist, but nothing produces them,
-      and SMTP is unset on the node. Until that is wired, a launch has to be
-      followed by a human reading the board — the email cannot be the
-      mechanism that tells you a launch worked.
+- [x] Live demo: the valuation answers from the official register — checked
+      2026-11-23. The register of notarial transactions was ingested on the
+      node (826,919 registered sales, six voivodeships, from the open GUGiK
+      GeoParquet exports) and `POST /api/v1/tools/valuation` with
+      `{"city": "Kraków", "street": "Myśliwska", "area_sqm": 60, "rooms": 3}`
+      answers **959,181.85 PLN** with `source: rcn`, `confidence: high`,
+      `sample_size: 24`, the comparison area `Myśliwska, Kraków`, the period
+      `2025-06-18 → 2026-10-12` and 20 comparables listed with their deed
+      references. Kraków, Warszawa, Wrocław and Gdańsk answer; **Poznań does
+      not** — the register's export carries no packed address for that
+      municipality, so the rows are dropped and the endpoint answers 404
+      (TaskMaster #127).
+- [x] Live demo: the anonymous chat answers with a real provider — checked
+      2026-11-23. `GET /api/v1/capabilities` answers `llm.provider: minimax`,
+      `llm.model: MiniMax-M3.1-Flash`, and `POST /api/v1/chat/free` returns an
+      answer with its sources. The node's free-tier cascade had Google Flash
+      first, and that key's prepaid credits are depleted (402), so the
+      cascade was reordered to MiniMax first (TaskMaster #129 carries the
+      code-level fallthrough).
+- [x] **The waitlist keeps its promise — a capture reaches the operator.**
+      Checked 2026-11-22 against the deployment
+      `4491cb799a150e60fe59cfa54612069c363514b4` (the v5.5.0 tag):
+      `GET /api/v1/capabilities` answers `email.enabled: true`,
+      `lead_capture.waitlist_enabled: true`, and the rendered `/en` page shows
+      the note "One e-mail at launch. Never sold, never shared." — the line
+      that used to say "no e-mail is sent from here" is gone from the
+      rendered page. A test capture (`POST /api/v1/leads/visitor`) stored the
+      row **and** left one message in the operator's mailbox — "🕥
+      High-Value Lead: Anonymous lead (Score: 0)", sent from the node itself.
+      The transport lives in the node's own `.env` (`SMTP_PROVIDER`,
+      `SMTP_USERNAME`, `SMTP_PASSWORD`, `LEAD_ALERT_EMAIL_TO`) and never
+      enters the repository, a commit or an argv. The send is best-effort: a
+      broken transport cannot fail the capture, and an hourly budget bounds
+      the mail — every lead is still stored and still on the board
+      (`/[locale]/leads`, signed-in).
 - [x] og:image renders in Twitter Card Validator — checked 2026-11-08:
       `https://realty.kittray.com/og-image.png` answers 200 with a PNG of
       1200×630.
-- [ ] Lighthouse SEO ≥ 95 on demo URL — **the block is gone; re-measure it**.
-      Measured 2026-11-08 with Lighthouse 12.6.1 against the live demo: SEO 63
-      on `/en` and on `/en/search`, and the only failing SEO audit was
-      `is-crawlable` ("Page is blocked from indexing") — the demo was `noindex`
-      then. It is indexable now (see the note below), so that audit passes and
-      the score should be re-measured against the live address. The CI gate on
-      the built application is stricter still (performance ≥ 0.9,
-      accessibility ≥ 0.9, LCP ≤ 2500 ms, TBT ≤ 300 ms).
+- [x] Lighthouse SEO ≥ 95 on demo URL — measured 2026-11-21 with Lighthouse
+      12.6.1 against the live demo: **SEO 100** on `/en` and on `/en/search`,
+      with no failing SEO audit. The reading of 2026-11-08 (SEO 63 on both)
+      failed on exactly one audit, `is-crawlable` ("Page is blocked from
+      indexing"), and the demo was `noindex` then; it has been indexable since
+      2026-11-16, and that audit now passes. The CI gate on the built
+      application is stricter still (performance ≥ 0.9, accessibility ≥ 0.9,
+      LCP ≤ 2500 ms, TBT ≤ 300 ms).
 - [x] Lighthouse Performance ≥ 85 on demo URL — measured 2026-11-08 against
       the live demo: 87 on `/en` (83 on `/en/search`). The remaining cost is
       total blocking time (440 ms on `/en`), which the demo pays for hosting
@@ -135,11 +160,11 @@ Day +30          → Product Hunt (after audiences warmed up)
       caller, and without it for anyone else. The demo runs that same
       commit, so the stamp is true of what the visitor is talking to.
 
-## What changed since the drafts were written (2026-11-09 → 2026-11-18)
+## What changed since the drafts were written (2026-11-09 → 2026-11-23)
 
 The five drafts were written against the deployment of 2026-11-09 and are
-re-verified against the deployment of 2026-11-18 (the v5.3.11 build, `sha
-1fe220d5d`). Three things moved, and every draft now carries the new truth:
+re-verified against the deployment of 2026-11-23 (the v5.5.0 build, `sha
+4491cb79`). Four things moved, and every draft now carries the new truth:
 
 1. **The demo can be signed into with Google** (`v5.3.4`). The drafts used
    to promise *"no signup"*; the honest claim is narrower — browsing needs
@@ -148,17 +173,28 @@ re-verified against the deployment of 2026-11-18 (the v5.3.11 build, `sha
    build). It was in none of the drafts. It is now the headline in all
    five, because it is the thing a competitor's demo cannot copy in a
    weekend.
-3. **The launch URL is `/en`.** The bare root 307-redirects to `/pl`, so an
+3. **The launch URL is `/en`.** The bare root redirects to `/pl`, so an
    English-language audience was landing on a Polish page. Every link in
    every draft now carries the English path.
+4. **The valuation answers from the official register** — the *Rejestr Cen
+   Nieruchomości*, the state's open weekly publication of notarial sales.
+   The register was ingested on the node on 2026-11-23 (826,919 registered
+   sales), and `POST /api/v1/tools/valuation` answers with a price, the
+   band, the median price per square metre, the sample size, the period and
+   the comparable sales themselves. This is now the lead of the Show HN
+   title, the Product Hunt tagline and the maker comment, the first Reddit
+   post and the YouTube money shot — it is the one thing the demo does that
+   a competitor's demo cannot fake, because the data is government open
+   data and the answer shows its evidence.
 
 Also corrected, because they would not survive a reader checking them:
-`v5.1.17` → the current `v5.3.11`; *"the demo uses simulated AI
-responses"* → the demo answers with a real provider; *"16 supported
-providers"* → 17; *"9 languages with EU AI Act compliance labels"* → nine
-locales ship, English and Polish are maintained, the rest fall back to
-English; and the *"~50k monthly demo visitors"* in the r/sideproject draft
-→ the measured 262 unique visitors in a fortnight.
+`v5.1.17` → the current `v5.5.0`; *"the demo uses simulated AI
+responses"* → the demo answers with a real provider (MiniMax
+`MiniMax-M3.1-Flash`); *"16 supported providers"* → 17; *"9 languages with
+EU AI Act compliance labels"* → nine locales ship, English and Polish are
+maintained, the rest fall back to English; and the *"~50k monthly demo
+visitors"* in the r/sideproject draft → the measured 262 unique visitors in
+a fortnight.
 
 ## The demo IS indexed (changed 2026-11-20)
 
@@ -238,8 +274,11 @@ publishing anything.
   `/submit-your-ai-tool`, which answers 403 from this network although the
   site's own navigation links there), and the per-directory copy is in
   [directory-submissions.md](./directory-submissions.md). FutureTools accepts a
-  submission without an account; the agent's pass did not get its React form to
-  accept the values, so that one is a human click.
+  submission without an account, and on 2026-11-21 the agent's pass filled the
+  whole form and every value stuck — the submit button then refused with the
+  page's own Cloudflare challenge ("Please complete the captcha before
+  submitting"), and the agent does not clear challenges (Rule 306 gate 3).
+  Nothing was sent: that one is a human click.
 - **Reddit** — the four posts are written. Each subreddit's own rule expects the
   account to have some history, and a brand-new account posting the project's own
   launch is what the moderators remove. The posts wait for the operator's account.

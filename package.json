@@ -1,6 +1,6 @@
 {
   "name": "ai-real-estate-assistant-monorepo",
-  "version": "5.3.4",
+  "version": "5.7.4",
   "description": "Open-source AI real estate assistant with RAG, vector search, multi-provider LLM routing, FastAPI, Next.js, and ChromaDB.",
   "private": true,
   "directories": {
@@ -16,6 +16,7 @@
     "test": "npm run test:api && npm run test:web",
     "test:api": "cd apps/api && set PYTHONPATH=%CD% && python -m pytest",
     "test:web": "cd apps/web && npm test",
+    "test:shuffle": "cd apps/web && npm test -- --randomize",
     "test:coverage": "cd apps/web && npm run test:coverage",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test --grep @smoke",
@@ -60,7 +61,7 @@
   "homepage": "https://realty.kittray.com/",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.1",
     "concurrently": "^10.0.7",
     "eslint": "^9.39.3",
     "lint-staged": "^15.4.3",

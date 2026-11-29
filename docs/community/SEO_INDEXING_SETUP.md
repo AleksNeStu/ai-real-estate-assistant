@@ -183,6 +183,187 @@ Paste any public URL from the site into the GSC search bar to see:
 
 Use this for any page you update and want recrawled faster than the next sitemap refresh cycle.
 
+### 1.7 The 261 sitemap warnings, and the `/tr/` canonical
+
+**The two findings this section answers** (read-only diagnosis, 2026-11-21):
+`https://realty.kittray.com/sitemap.xml` reports **261 warnings**, and the URL
+inspection of `https://realty.kittray.com/tr/` reports *"Google chose
+`…/tr/`, you declared `…/tr`"*.
+
+**The count.** The sitemap carries 2349 `<url>` entries = 261 paths × 9 locales.
+261 warnings is exactly one per **path-group** — and also exactly one per
+**path** (one locale each) — not one per URL. The Search Console API exposes the
+warning *count* per sitemap but not the warning *text*, so the API cannot say
+which of the two it is. That single fact is the whole limit of the API.
+
+**Everything the API can see is sound.** Each check was made against the live
+site and the live API:
+
+| Check | Result |
+|-------|--------|
+| All 2349 sitemap URLs | answer 200, `index, follow`, a self-referencing canonical |
+| The hreflang clusters | every cluster lists its 9 locales plus `x-default` → `/pl`; every alternate points at a URL that is itself in the file |
+| The locales | carry genuinely translated content — the `/ru` page renders Russian, and the per-locale content differs |
+| URL inspection, sampled across the locales | *"Submitted and indexed"*, `canonicalMatch: true`, `issues: []` |
+| A page Google has not crawled yet (`/ru/valuation`) | *"URL is unknown to Google"* — yet it answers 200 with the right canonical, and `robots.txt` allows `/` |
+| Googlebot, bingbot and a browser UA | the same 200, the same bytes and the same canonical — no bot-blocking, no challenge |
+
+**The one URL that differs.** `https://realty.kittray.com/tr/` — the
+trailing-slash variant. The site serves `/tr` with 200 and a self-referencing
+canonical and 308-redirects `/tr/` → `/tr`; the sitemap lists no trailing-slash
+locale root, and neither does the page: the homepage's hreflang cluster and its
+canonical are slashless (`https://realty.kittray.com/tr`), and the page carries
+no `"/xx/"` locale link at all. Google still indexed the redirecting variant
+and chose it as its own canonical. That is Google's choice, not a defect in the
+file: the redirect resolves and the canonical converges on the URL the site
+serves.
+
+### 1.7.1 The warning text, read in the Search Console UI (2026-11-21)
+
+The warning text was read in the Search Console UI — through the NestLab
+Automation Chrome over CDP, signed in as `nestlab.micro@gmail.com` (the
+account that owns `sc-domain:kittray.com`; the Automation Chrome's `Default`
+profile carries `auto.tester.py@gmail.com`, which answers *"Oops, you don't
+have access to this property"*). **The UI does not show a warning text, and it
+does not show a warning at all:**
+
+| Surface | What it says |
+|---|---|
+| Sitemaps list | both sitemaps **Status: Success** — realty 1,899 discovered pages (last read Nov 21), kittray.com 2 (last read Nov 19) |
+| realty drilldown | **"Sitemap processed successfully"** — no Warnings card, no Errors card |
+| kittray.com drilldown | the same — **"Sitemap processed successfully"** |
+| Pages report (whole property) | 3 indexed pages; **one** exclusion reason — **"Page with redirect", 3 pages**, Source: Website, Validation: Not Started, first detected 11/14/26, last update 11/16/26, trend 6 -> 4 -> 2 -> 0 |
+| Pages report **filtered by the realty sitemap** | **"Processing data, please check again in a day or so"** |
+
+The API's counter (`warnings: 261` and `warnings: 1`) therefore has **no
+counterpart in the UI today**, and the UI itself says the per-URL data is still
+being computed. The warning text cannot be read until that processing finishes
+— the re-check is TaskMaster **#107**, and the release numbers it waits on
+arrive with the +24h datapoint (TaskMaster #14).
+
+**The re-read, 2026-11-21T21:10Z — nothing moved.** The API still answers
+`warnings: 261` and `warnings: 1` (`errors: 0`; realty `lastDownloaded
+2026-11-21T06:42Z`), both sitemaps are still `Status: Success`, the realty
+drilldown still answers *"Sitemap processed successfully"*, and the Pages report
+filtered by the realty sitemap still answers *"Processing data, please check
+again in a day or so"* with an **empty** exclusion table — the header row and
+nothing else. The per-URL data is still being computed, so the warning text
+does not exist yet, and nothing is claimed about it.
+
+**And the re-read is now automatic.** The detached collector that takes the
+release-wave numbers also reads both surfaces over CDP at every due point and
+then polls every 15 minutes from that point until the data arrives, writing
+`sitemap-reread-<label>.json` (the structured read, with a `closed` flag) and
+`sitemap-reread-<label>.txt` (the verbatim UI text of both surfaces) into
+`docs/community/private-evidence/` — the gitignored evidence directory. TaskMaster
+#107 closes on the first file that carries `closed: true`, or on the API counter
+falling to 0.
+
+**The re-read, 2026-11-22T17:07Z — still open, and the false close is
+retracted.** The collector's first attempt on the +24h point wrote a file that
+carried `closed: true` **with every reading empty** (`drilldown_status_line:
+""`, `warning_text: null`, `pages_report_reason_rows: []`). That file was a
+false close and it is not evidence: the read had not happened. The Automation
+Chrome was signed in as `auto.tester.py@gmail.com`, whose account answers
+*"Oops, you don't have access to this property"* — and a page that says the
+account has no access is the **absence** of a reading, not a reading. The
+collector's close rule read *"the Pages report does not say 'Processing data'"*
+— which is also what an unreadable Pages report looks like — and closed the
+measurement on it. The file was removed (the copy is kept beside it as
+`*.false-read-*.bak`) and the rule was changed: **a close now requires a
+positive reading** — a non-empty exclusion table, a warning text, or the API
+counter falling to 0 — and a read that cannot run writes no file at all.
+
+The collector was also repaired where it actually failed to read: the
+Automation Chrome's `Default` profile carries the wrong Google account, and
+switching the profile was not enough, because the scratch tab is **reused** and
+the reused tab belongs to the profile that was active when it was created. The
+tab is now closed and opened again, which lands it in the now-active profile.
+The collector also reads the **API counter itself** (`sitemaps.list` through
+the nestlab.tech service account), so the closing criterion no longer depends on
+a browser being signed in.
+
+**The reading itself, 2026-11-22T17:07:57Z — nothing moved.** The realty
+drilldown answers *"Sitemap processed successfully"*; the Pages report filtered
+by the realty sitemap still answers *"Processing data, please check again in a
+day or so"* with an **empty** exclusion table; the API still answers
+`warnings: 261` for the realty sitemap and `warnings: 1` for kittray.com
+(`errors: 0`, `isPending: false`, realty `submitted: 1899`, `indexed: 0`,
+last submitted 2026-11-17T10:35Z). **The warning text still does not exist**,
+so nothing is claimed about it, and TaskMaster #107 stays open — its next due
+point is the weekly one, **2026-11-23T01:05Z**.
+
+**The three redirecting URLs, named.** The "Page with redirect" drilldown
+lists them: `https://kittray.com/` (crawled Nov 11), `http://www.kittray.com/`
+(Nov 11) and `https://www.kittray.com/` (Nov 10). All three are the studio
+landing page's host variants — and **`https://kittray.com/` is one of the two
+URLs in the kittray.com sitemap**. That is the whole content of that
+sitemap's single warning: a listed URL that was a redirect when Google last
+crawled it. It answers 200 today. The sitemap's other URL,
+`https://realty.kittray.com/pl`, is on a **second host** — a cross-domain
+entry in a sitemap submitted for `kittray.com` — which is the only other
+candidate for that warning, and the reason that sitemap carries two URLs at
+all.
+
+**The 261, measured at full scale.** Every one of the 2349 URLs in
+`realty.kittray.com/sitemap.xml` was probed for redirects: **2349 x 200, zero
+redirects, zero errors.** The file is also structurally clean — 2349 unique
+`<loc>` values, no duplicates, no trailing-slash variants, and every entry
+carrying exactly 10 hreflang links (9 locales + `x-default`) that all point at
+the **same path** in that locale, `x-default` at the same path in Polish.
+Every `lastmod` is the same valid W3C datetime shape. The generator
+(`apps/web/src/app/sitemap.ts` -> `languageAlternates(path)` in
+`apps/web/src/lib/metadata.ts`) is right, and its own test
+(`apps/web/src/app/__tests__/sitemap.test.ts`) asserts the `x-default` shape.
+
+**What that leaves.** By the same mechanism as the kittray.com warning, the
+261 are one per path-group of a URL that **was** a redirect when Google crawled
+it — the Pages report's trend (6 -> 4 -> 2 -> 0, last update 11/16/26) says
+the redirects were fixed on 2026-11-16, the day the demo was made indexable.
+The count fits: the URL every cluster points at as `x-default` is the `/pl`
+variant, and there are exactly 261 of those. **That is a hypothesis, not a
+measurement** — the Pages report for that sitemap says the data is still
+processing, and no crawl data exists for 261 of these URLs (Google has
+crawled 6 of the property's pages). The prediction is falsifiable: after the
+next processing, either the warning count drops to 0, or the drilldown names
+the type and the URLs, and either outcome belongs in this section.
+
+**What is left to close this.** The warning text, once Google finishes
+processing — the drilldown itself says *"check again in a day or so"*. Until
+then this section carries the measurement, the two named candidates and the
+falsifiable prediction, and nothing more.
+
+**The reading that closed the +24h point — 2026-11-23T02:16:03Z.** The Pages
+report stopped answering *"Processing data, please check again in a day or so"*:
+it rendered, and it lists exactly **one** exclusion row — **"Page with redirect"**,
+Source: Website, Validation: Not Started, **3 pages** — with 3 pages not indexed
+and 1 indexed (last update 11/16/26). That is the row the property-level reading
+named on 2026-11-21: the studio landing's three host variants —
+`https://kittray.com/`, `http://www.kittray.com/`, `https://www.kittray.com/` —
+which answer 301 to the canonical host today (`https://kittray.com/` answers
+200). So the warning type the UI names is **"Page with redirect"**, and it is the
+type of the **kittray.com** sitemap's single warning — the one whose listed URL
+was a redirect when Google last crawled it — and not a measurement of the 261.
+
+**The 261 are still unnamed.** At that reading the realty drilldown answered a
+malformed-request error ("400. That's an error."), so its status line is empty;
+at the weekly point, read 28 seconds later, it answers *"Sitemap processed
+successfully"* and names no warning. The API still answers `warnings: 261` for
+the realty sitemap and `warnings: 1` for kittray.com (`errors: 0`,
+`isPending: false`). The exclusion row the Pages report names counts **3**
+pages, not 261, and those three are the studio landing's host variants — so the
+261 keep the status the paragraph above gives them: a hypothesis, not a
+measurement. The collector keeps polling every 15 minutes; the next reading that
+names a type for the realty sitemap belongs here.
+
+**The collector had stopped, and was started again.** It logged its last attempt
+at 2026-11-22T17:38:54Z and the process was gone — the weekly point came due at
+2026-11-23T01:05Z with nobody reading it. The collector was started again at
+2026-11-23T02:15:19Z: it read the +24h point (closed, the row above) and the
+weekly point (`sitemap-reread-weekly-2026-W50.json`, `closed: false` — the
+drilldown says *"Sitemap processed successfully"*, the Pages report still says
+*"Processing data"*, the counter has not moved).
+
 ---
 
 ## 2. Bing Webmaster Tools

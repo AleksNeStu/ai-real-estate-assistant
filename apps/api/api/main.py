@@ -28,6 +28,7 @@ from fastapi.responses import JSONResponse
 
 from api.auth import get_api_key, get_optional_api_key
 from api.dependencies import get_vector_store
+from api.deps.auth import require_admin_access
 from api.health import HealthStatus, get_git_info, get_health_status
 from api.middleware.csrf import add_csrf_middleware
 from api.middleware.error_handler import add_error_handlers
@@ -66,6 +67,7 @@ from api.routers import (
     metrics,  # Task #62: Production Monitoring
     model_preferences,  # Task #87: Model Preferences Per-Task
     monitoring,  # Task #57: Production Monitoring Dashboard
+    places,  # Task #117: what the register holds for a city or a district
     profile,  # Task #88: User Profile Management
     prompt_templates,
     properties,  # One property, by its id - the data of the property page
@@ -353,6 +355,11 @@ async def startup_event():
     # and the frontend stops promising a subscription the demo cannot honour.
     app.state.email_enabled = email_service is not None
 
+    # The transport itself is handed to the request path: the waitlist capture
+    # notifies the operator through it (TaskMaster #108). `email_enabled` is the
+    # gate - the dummy service below would swallow a send and deliver nothing.
+    app.state.email_service = email_service
+
     if not email_service:
         logger.warning(
             "No email configuration found in environment. "
@@ -569,16 +576,24 @@ app.include_router(chat.free_router, prefix="/api/v1")
 app.include_router(rag_router.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
 app.include_router(settings_router.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
 app.include_router(tools.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
+# Task #117: the place pages read the official register
+app.include_router(places.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
 # v5.1: AI valuation endpoints (price forecast + neighborhood summary)
 app.include_router(valuation.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
 app.include_router(prompt_templates.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
-app.include_router(admin.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
+app.include_router(admin.router, prefix="/api/v1", dependencies=[Depends(require_admin_access)])
 # Task #79: Data Sources Dashboard
-app.include_router(data_sources.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
+app.include_router(
+    data_sources.router, prefix="/api/v1", dependencies=[Depends(require_admin_access)]
+)
 # Task #80: Import/Export Data API
-app.include_router(bulk_jobs.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
-app.include_router(mcp_admin.router, prefix="/api/v1")  # Task #68: MCP Admin (has own auth)
-app.include_router(mcp_audit.router, prefix="/api/v1")  # Task #69: MCP Audit (has own auth)
+app.include_router(bulk_jobs.router, prefix="/api/v1", dependencies=[Depends(require_admin_access)])
+app.include_router(
+    mcp_admin.router, prefix="/api/v1", dependencies=[Depends(require_admin_access)]
+)  # Task #68: MCP Admin (has own auth)
+app.include_router(
+    mcp_audit.router, prefix="/api/v1", dependencies=[Depends(require_admin_access)]
+)  # Task #69: MCP Audit (has own auth)
 app.include_router(exports.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
 app.include_router(auth.router, prefix="/api/v1")
 # Task #34: the frontend reads this to hide features the deployment cannot serve

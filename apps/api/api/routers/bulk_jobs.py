@@ -23,9 +23,17 @@ from api.models import (
     BulkJobStatus,
     BulkJobType,
 )
+from config.settings import get_settings
 from core.security_utils import sanitize_for_log
+from data.schemas import Property
 from db.database import create_engine, get_db
 from db.models import BulkJob
+from services.property_import import (
+    EXCEL_SUFFIXES,
+    load_properties,
+    save_imported_properties,
+    source_suffix,
+)
 from utils.exporters import ExportFormat, PropertyExporter
 
 logger = logging.getLogger(__name__)
@@ -139,15 +147,14 @@ async def _run_import_job(job_id: str, db_url: str) -> None:
 
 
 async def _process_url_import(job: BulkJob, config: dict[str, Any], db: AsyncSession) -> None:
-    """Process import from URL sources (CSV, Excel, JSON)."""
-    from data.loaders import DataLoaderCsv, DataLoaderExcel
-
+    """Process import from URL sources (CSV, Excel)."""
     file_urls = config.get("file_urls", [])
     sheet_name = config.get("sheet_name")
-    header_row = config.get("header_row", 0)
+    header_row = config.get("header_row") or 0
+    source_name = config.get("source_name")
+    max_properties = get_settings().max_properties
 
-    total_records = 0
-    processed_records = 0
+    imported: list[Property] = []
     failed_records = 0
 
     job.records_total = len(file_urls)
@@ -155,49 +162,77 @@ async def _process_url_import(job: BulkJob, config: dict[str, Any], db: AsyncSes
 
     for url in file_urls:
         try:
-            if url.endswith(".csv"):
-                loader = DataLoaderCsv(url, header_row=header_row)
-            elif url.endswith((".xlsx", ".xls")):
-                loader = DataLoaderExcel(url, sheet_name=sheet_name, header_row=header_row)
-            else:
-                failed_records += 1
-                continue
-
-            records = await loader.load()
-            total_records += len(records)
-            processed_records += len(records)
-
-            # Update progress
-            job.records_processed = processed_records
-            job.records_failed = failed_records
-            job.progress_percent = _calculate_progress_percent(processed_records, total_records)
-            await db.commit()
-
+            properties, errors = load_properties(
+                url,
+                sheet_name=sheet_name,
+                header_row=header_row,
+                max_rows=max(0, max_properties - len(imported)),
+                source_name=source_name or url,
+                source_type="url",
+            )
         except Exception as e:
-            logger.warning("Failed to process URL %s: %s", url, e)
+            logger.warning("Failed to process URL %s: %s", sanitize_for_log(url), e)
             failed_records += 1
+            continue
 
-    job.records_total = total_records
-    job.records_processed = processed_records
+        imported.extend(properties)
+        failed_records += len(errors)
+
+        # Update progress
+        job.records_processed = len(imported)
+        job.records_failed = failed_records
+        job.progress_percent = _calculate_progress_percent(len(imported), job.records_total)
+        await db.commit()
+
+    if imported:
+        save_imported_properties(imported, source_name, "url")
+
+    job.records_total = len(imported) + failed_records
+    job.records_processed = len(imported)
     job.records_failed = failed_records
+    job.progress_percent = _calculate_progress_percent(job.records_processed, job.records_total)
+    await db.commit()
 
 
 async def _process_file_import(job: BulkJob, config: dict[str, Any], db: AsyncSession) -> None:
-    """Process import from uploaded files."""
-    # File upload processing would integrate with the existing ingest endpoint
-    # For now, we just simulate the processing
+    """Process import from an uploaded file."""
     temp_file_path = config.get("temp_file_path")
     filename = config.get("filename")
 
     if not temp_file_path:
         raise ValueError("temp_file_path is required for file_upload source")
 
-    # Placeholder for actual file processing
-    # In production, this would use DataLoaderCsv/DataLoaderExcel
-    job.records_total = 1
-    job.records_processed = 1
-    job.progress_percent = 100.0
-    logger.info("Processed file upload: %s", filename)
+    source_name = config.get("source_name") or filename
+    suffix = source_suffix(temp_file_path)
+    source_type = "excel" if suffix in EXCEL_SUFFIXES else "csv"
+
+    properties, errors = load_properties(
+        temp_file_path,
+        sheet_name=config.get("sheet_name"),
+        header_row=config.get("header_row") or 0,
+        max_rows=get_settings().max_properties,
+        source_name=source_name,
+        source_type=source_type,
+    )
+
+    if not properties:
+        raise ValueError(
+            f"no valid properties could be read from {filename or temp_file_path}",
+        )
+
+    save_imported_properties(properties, source_name, source_type)
+
+    job.records_total = len(properties) + len(errors)
+    job.records_processed = len(properties)
+    job.records_failed = len(errors)
+    job.progress_percent = _calculate_progress_percent(job.records_processed, job.records_total)
+    await db.commit()
+    logger.info(
+        "Processed file upload: %s (%s properties, %s skipped)",
+        sanitize_for_log(filename or temp_file_path),
+        len(properties),
+        len(errors),
+    )
 
 
 async def _process_portal_import(job: BulkJob, config: dict[str, Any], db: AsyncSession) -> None:

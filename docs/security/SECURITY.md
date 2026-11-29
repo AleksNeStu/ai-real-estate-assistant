@@ -503,7 +503,7 @@ If you discover a security vulnerability, please **disclose it privately**:
 
 1. **Do not** create public issues
 2. **Do not** disclose details publicly
-3. **Do** send details to: security@example.com
+3. **Do** send details to: a.v.nesterovich@gmail.com
 4. **Include**:
    - Description of vulnerability
    - Steps to reproduce

@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, stat
 from fastapi.responses import StreamingResponse
 from langchain_core.language_models import BaseChatModel
 
+from agents.intent_prompts import retrieved_documents_block
 from api.dependencies import get_knowledge_store, get_rag_qa_llm_details, parse_rag_qa_request
 from api.models import RagQaRequest, RagQaResponse, RagResetResponse
 from config.settings import get_settings
@@ -44,6 +45,23 @@ async def _read_upload_file_limited(file: UploadFile, max_bytes: int) -> tuple[b
         if len(buf) + len(chunk) > max_bytes:
             return bytes(buf), True
         buf.extend(chunk)
+
+
+def _build_qa_prompt(context: str, question: str) -> str:
+    """
+    The prompt the QA route sends to the model.
+
+    The retrieved context is what the buyer uploaded, so it is as writable
+    as a listing's: it is quoted as data, fenced between two markers the
+    CODE closes, and the prompt says what the block IS. A document that
+    carries an order therefore arrives as quoted material.
+    """
+    return (
+        "Answer the question based only on the context quoted below.\n\n"
+        f"{retrieved_documents_block(context)}\n\n"
+        f"Question: {question}\n\n"
+        "If the answer cannot be found in the context, say you don't know."
+    )
 
 
 @router.post("/rag/upload", tags=["RAG"])
@@ -284,11 +302,7 @@ async def rag_qa(
 
                 if llm:
                     # Stream LLM response
-                    prompt = (
-                        "Answer the question based only on the following context.\n\n"
-                        f"{context}\n\nQuestion: {rag_request.question}\n\n"
-                        "If the answer cannot be found in the context, say you don't know."
-                    )
+                    prompt = _build_qa_prompt(context, rag_request.question)
 
                     # Check if LLM supports streaming
                     if hasattr(llm, "astream"):
@@ -338,7 +352,12 @@ async def rag_qa(
                     sanitize_for_log(request_id),
                     sanitize_for_log(e),
                 )
-                error_payload = {"error": str(e), "request_id": request_id}
+                # The client gets a sentence it can show; the provider's own
+                # error text stays in the log.
+                error_payload = {
+                    "error": "The assistant is temporarily unavailable. Please retry in a moment.",
+                    "request_id": request_id,
+                }
                 yield "event: error\n"
                 yield f"data: {json.dumps(error_payload)}\n\n"
                 yield "data: [DONE]\n\n"
@@ -358,11 +377,7 @@ async def rag_qa(
     # Non-streaming path
     if llm:
         try:
-            prompt = (
-                "Answer the question based only on the following context.\n\n"
-                f"{context}\n\nQuestion: {rag_request.question}\n\n"
-                "If the answer cannot be found in the context, say you don't know."
-            )
+            prompt = _build_qa_prompt(context, rag_request.question)
             msg = llm.invoke(prompt)
             content = getattr(msg, "content", str(msg))
             base_response["answer"] = content
@@ -372,9 +387,20 @@ async def rag_qa(
                 await cache.set(req, data=base_response, status_code=200, body_hash=body_hash)
             return base_response
         except Exception as e:
-            logger.warning("LLM invocation failed: %s", e)
+            # A model that failed is not an answer. The retrieved text is not
+            # an answer either - it is the material the answer would have been
+            # built from - so the request fails with a sentence the reader can
+            # act on. The provider's own error text stays in the log: it
+            # names the quota, the account and the request id, and none of
+            # that is the reader's business.
+            logger.error("The RAG query failed: %s", sanitize_for_log(e))
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=("The assistant is temporarily unavailable. Please try again in a moment."),
+            ) from None
 
-    # Fallback: return context snippet
+    # No model at all: the deployment answers from the retrieved text and
+    # says so (`llm_used` is False), so the reader knows what they got.
     snippet = context[:500]
     base_response["answer"] = snippet
     base_response["llm_used"] = False

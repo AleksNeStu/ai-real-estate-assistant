@@ -56,6 +56,7 @@ last.md
 .test_alerts/
 chroma_db/
 deploy/compose/data/audit/
+deploy/compose/uploads/
 
 # Local research and private materials (do not commit)
 docs/research/
@@ -213,6 +214,12 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+# Timestamped copies of an environment file (escape *.bak because of the
+# -<UTC>-<label> suffix the backups carry). The installer writes
+# .env.backup-<stamp>; an operator's rotation writes .env.bak-<stamp>-<label>.
+# Both hold the live secrets, so neither may ever be committed.
+*.bak-*
+*.backup-*
 
 # Spyder project settings
 .spyderproject
@@ -282,6 +289,7 @@ docs/community/private-evidence/
 node_modules/
 package-lock.json
 !apps/web/package-lock.json
+!packages/cli/package-lock.json
 yarn.lock
 apps/web/.next/
 apps/web/out/
@@ -318,6 +326,14 @@ desktop.ini
 # *.csv
 # *.parquet
 # *.feather
+
+# The official price register is downloaded, not committed: one export per
+# voivodeship is tens of megabytes and the register publishes them weekly.
+apps/api/cache/
+
+# The property cache: the imported properties, written at runtime by the
+# ingest endpoints and the bulk-job import.
+apps/api/.app_cache/
 
 # Assets cache (keep source files, ignore compiled/minified)
 # assets/**/*.min.*

@@ -1,7 +1,9 @@
 """Lead Scoring and Tracking API endpoints."""
 
+import asyncio
 import csv
 import io
+import logging
 from datetime import UTC, datetime
 from typing import Any, Optional
 
@@ -9,7 +11,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.deps.auth import get_current_active_user, get_current_user_optional
+from api.deps.auth import (
+    ensure_lead_access,
+    get_current_active_user,
+    get_current_user_optional,
+)
+from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.models import User
 from db.repositories import (
@@ -42,12 +49,15 @@ from db.schemas import (
     RecalculateScoresResponse,
     TrackInteractionRequest,
 )
+from notifications.lead_alerts import lead_alert_recipient, send_lead_alert
 from services.lead_scoring import (
     LeadScoringInput,
     LeadScoringService,
     PrioritizedLeadScoringService,
 )
 from services.lead_tracking import LeadTrackingService
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/leads", tags=["Lead Scoring"])
 
@@ -75,6 +85,39 @@ def _is_demo_actor(user: Optional[User]) -> bool:
     if getattr(user, "email", None) == DEMO_USER_EMAIL:
         return True
     return False
+
+
+def _capture_merge_keys(
+    user: Optional[User],
+    body_user_id: Optional[str],
+    body_email: Optional[str],
+) -> tuple[Optional[str], bool, bool]:
+    """Which keys a public capture request may use to name an existing lead.
+
+    A lead may be found by the visitor's own tracking id - always, because
+    that id is the one the browser holds for that visitor. An account id and
+    an address may only be used when the request proved that very identity:
+    a token behind the account id, or an address that is the address of the
+    account the token proved. An address on its own is not an identity, and
+    whoever knows an address could otherwise read that person's lead and
+    write the consent the GDPR record is made of.
+
+    Returns the account id that may be written onto the lead, and whether
+    the account id and the address may name an existing lead.
+    """
+    is_admin = user is not None and user.role in ("admin", "superuser") and not _is_demo_actor(user)
+    proven_user_id = user.id if user else None
+    proven_email = (user.email or "").strip().lower() if user else ""
+
+    merge_by_user = bool(is_admin or (proven_user_id and body_user_id == proven_user_id))
+    merge_by_email = bool(
+        is_admin or (proven_email and body_email and body_email.strip().lower() == proven_email)
+    )
+
+    # A user id the request did not prove is not carried into the lead: it
+    # would attach this lead to somebody else's account.
+    linked_user_id = body_user_id if merge_by_user else None
+    return linked_user_id, merge_by_user, merge_by_email
 
 
 def _mask_email(email: Optional[str]) -> Optional[str]:
@@ -196,6 +239,30 @@ async def track_interaction(
     )
 
 
+async def _notify_operator_of_new_lead(lead: Any, request: Request) -> None:
+    """Tell the operator that a capture arrived (TaskMaster #108).
+
+    Best-effort on purpose. The row is already written, and a mail failure
+    must not turn a successful capture into an error - the waitlist form would
+    show its error state to a visitor whose address was in fact saved. The
+    send runs in a worker thread: ``EmailService.send_email`` is synchronous
+    and retries with a backoff, which would otherwise hold the event loop.
+    """
+    if not getattr(request.app.state, "email_enabled", False):
+        # No real transport: the dummy service would swallow the send.
+        return
+
+    email_service = getattr(request.app.state, "email_service", None)
+    recipient = lead_alert_recipient()
+    if email_service is None or not recipient:
+        return
+
+    try:
+        await asyncio.to_thread(send_lead_alert, lead, email_service, recipient)
+    except Exception as exc:  # noqa: BLE001 - a mail failure is not a capture failure
+        logger.warning("Lead alert not sent: %s", sanitize_for_log(exc))
+
+
 @router.post(
     "/visitor",
     response_model=LeadResponse,
@@ -205,17 +272,29 @@ async def track_interaction(
 )
 async def get_or_create_visitor(
     body: LeadCreate,
+    request: Request,
     session: AsyncSession = Depends(get_db),
+    user: Optional[User] = Depends(get_current_user_optional),
 ) -> LeadResponse:
     """Get or create a visitor lead record."""
     tracking_service = LeadTrackingService(session)
+    linked_user_id, merge_by_user, merge_by_email = _capture_merge_keys(
+        user, body.user_id, body.email
+    )
     lead, is_new = await tracking_service.get_or_create_visitor(
         visitor_id=body.visitor_id,
-        user_id=body.user_id,
+        user_id=linked_user_id,
         email=body.email,
         source=body.source,
         consent_given=body.consent_given,
+        allow_user_merge=merge_by_user,
+        allow_email_merge=merge_by_email,
     )
+
+    # A capture that nobody is told about is a capture that did not happen
+    # (TaskMaster #108). The operator hears about it once, here.
+    if is_new and lead.email:
+        await _notify_operator_of_new_lead(lead, request)
 
     # The contact fields are redacted: this endpoint is public, so the caller
     # may not own the lead that was found by visitor_id.
@@ -243,15 +322,21 @@ async def get_or_create_visitor(
 async def create_and_score_lead(
     body: CreateAndScoreLeadRequest,
     session: AsyncSession = Depends(get_db),
+    user: Optional[User] = Depends(get_current_user_optional),
 ) -> LeadWithScoreResponse:
     """Create a lead and score it in one request."""
     tracking_service = LeadTrackingService(session)
+    linked_user_id, merge_by_user, merge_by_email = _capture_merge_keys(
+        user, body.user_id, body.email
+    )
     lead, is_new = await tracking_service.get_or_create_visitor(
         visitor_id=body.visitor_id,
-        user_id=body.user_id,
+        user_id=linked_user_id,
         email=body.email,
         source=body.source,
         consent_given=body.consent_given,
+        allow_user_merge=merge_by_user,
+        allow_email_merge=merge_by_email,
     )
 
     # Update budget if provided
@@ -669,13 +754,7 @@ async def get_lead(
         )
 
     # Check access (agents can only see their assigned leads)
-    if user.role not in ("admin", "superuser"):
-        assignment = await assignment_repo.get_primary_for_lead(lead_id)
-        if not assignment or assignment.agent_id != user.id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Not authorized to access this lead",
-            )
+    await ensure_lead_access(user, session, lead_id)
 
     # Get related data
     latest_score = await score_repo.get_latest_for_lead(lead_id)
@@ -752,6 +831,11 @@ async def get_lead_score(
     session: AsyncSession = Depends(get_db),
 ) -> LeadScoreBreakdown:
     """Get detailed lead score breakdown."""
+    # The breakdown belongs to the lead, so the caller must own the lead:
+    # a score factor set and its recommendations are the agent's view of
+    # their own pipeline, not a free read on every visitor in the database.
+    await ensure_lead_access(user, session, lead_id)
+
     scoring_service = LeadScoringService(session)
 
     breakdown = await scoring_service.get_lead_score_breakdown(lead_id)
@@ -800,7 +884,6 @@ async def update_lead(
 ) -> LeadResponse:
     """Update lead information."""
     lead_repo = LeadRepository(session)
-    assignment_repo = AgentAssignmentRepository(session)
 
     lead = await lead_repo.get_by_id(lead_id)
     if not lead:
@@ -810,13 +893,7 @@ async def update_lead(
         )
 
     # Check access
-    if user.role not in ("admin", "superuser"):
-        assignment = await assignment_repo.get_primary_for_lead(lead_id)
-        if not assignment or assignment.agent_id != user.id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Not authorized to update this lead",
-            )
+    await ensure_lead_access(user, session, lead_id)
 
     updated_lead = await lead_repo.update(lead, **body.model_dump(exclude_unset=True))
 
@@ -849,6 +926,11 @@ async def update_lead_status(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid status. Must be one of: {valid_statuses}",
         )
+
+    # The status of a lead, and the note that travels with it, belong to the
+    # lead. The check runs before the change, so a caller who does not own the
+    # lead neither moves it nor writes a status_change interaction into it.
+    await ensure_lead_access(user, session, lead_id)
 
     tracking_service = LeadTrackingService(session)
     lead = await tracking_service.update_lead_status(lead_id, new_status, notes)
@@ -935,10 +1017,14 @@ async def assign_agent(
     session: AsyncSession = Depends(get_db),
 ) -> AgentAssignmentResponse:
     """Assign an agent to a lead."""
-    if user.role not in ("admin", "superuser", "agent"):
+    # The endpoint has always been documented as admin-only. The role check
+    # used to let any agent move any lead to any other agent, which is the
+    # same object-level hole as the rest of this router: assignment decides
+    # who may read and change the lead afterwards.
+    if user.role not in ("admin", "superuser"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only admins and agents can assign leads",
+            detail="Only admins can assign leads",
         )
 
     lead_repo = LeadRepository(session)
@@ -1090,6 +1176,17 @@ async def delete_lead(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can delete leads",
+        )
+
+    # The demo account carries the admin role, and on a demo deployment it
+    # answers for every anonymous visitor - so the role check above is not a
+    # gate there. A deletion is the one write that cannot be undone, so it
+    # needs an administrator who really is one: an account of the deployment,
+    # reached through its own sign-in. The demo account is not one.
+    if _is_demo_actor(user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only a signed-in administrator can delete a lead",
         )
 
     lead_repo = LeadRepository(session)

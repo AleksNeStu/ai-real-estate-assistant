@@ -6,7 +6,7 @@ import { routing } from '@/i18n/routing';
 jest.mock('@/i18n/routing', () => ({
   routing: {
     locales: ['pl', 'en', 'ru', 'de', 'es', 'it', 'pt', 'tr', 'uk'],
-    defaultLocale: 'pl',
+    defaultLocale: 'en',
     localePrefix: 'always',
     alternateLinks: false,
   },
@@ -24,6 +24,18 @@ jest.mock('@/i18n/routing', () => ({
 
 jest.mock('@/lib/api/server', () => ({
   serverApiUrl: () => 'http://api.test/api/v1',
+  // The catalogue of the places the register covers: a city and one of its
+  // districts.
+  fetchServerPlaceCatalogue: jest.fn(async () => ({
+    places: [
+      {
+        name: 'Kraków',
+        slug: 'krakow',
+        register_city: 'KRAKÓW',
+        districts: [{ name: 'Old Town', slug: 'old-town' }],
+      },
+    ],
+  })),
 }));
 
 jest.mock('next-intl/server', () => ({
@@ -71,6 +83,19 @@ describe('the sitemap', () => {
     expect(urls).toContain(`${origin}/${locale}/property/prop-b`);
   });
 
+  it('lists the place pages the register covers', async () => {
+    mockCatalogue([]);
+    const entries = await sitemap();
+    const urls = entries.map((entry) => entry.url);
+
+    const origin = 'https://realty.kittray.com';
+    const locale = routing.defaultLocale;
+    // A city and a district of it: the pages that carry what the register
+    // holds for that place.
+    expect(urls).toContain(`${origin}/${locale}/valuation/krakow`);
+    expect(urls).toContain(`${origin}/${locale}/valuation/krakow/old-town`);
+  });
+
   it('does not ask a crawler for the account areas', async () => {
     mockCatalogue([]);
     const entries = await sitemap();
@@ -93,34 +118,32 @@ describe('the sitemap', () => {
   });
 
   /**
-   * The file used to name ONE url per page - the default locale's - and
-   * attach the other eight as hreflang alternates. That is a cluster whose
-   * members are not in the sitemap, and a file whose alternates are not
-   * listed is a file whose cluster cannot be verified. Google's own structure
-   * for a site in several languages lists EVERY version of a page, each one
-   * carrying the same set of alternates.
+   * The file used to name every locale version of every page as its own
+   * `<loc>` - 2,349 URLs for 261 paths, nine near-duplicates of each page.
+   * The shape now is one entry per path: the default locale's version is the
+   * entry, and the other eight are its hreflang alternates.
    */
-  it('lists every language version of a page, not only the default one', async () => {
+  it('names a page once, not once per language', async () => {
     mockCatalogue([]);
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
 
-    for (const locale of routing.locales) {
-      expect(urls).toContain(`${'https://realty.kittray.com'}/${locale}/search`);
-    }
+    expect(urls).toContain('https://realty.kittray.com/en/search');
+    expect(urls).not.toContain('https://realty.kittray.com/pl/search');
+    expect(new Set(urls).size).toBe(urls.length);
   });
 
   it('points the cluster of a page at that page in every language', async () => {
     mockCatalogue([]);
     const entries = await sitemap();
-    const search = entries.find((entry) => entry.url.endsWith('/pl/search'));
+    const search = entries.find((entry) => entry.url.endsWith('/en/search'));
 
     expect(search).toBeDefined();
     const languages = search?.alternates?.languages ?? {};
     // The home pages are NOT the translations of the search page.
     expect(languages.pl).toMatch(/\/pl\/search$/);
     expect(languages.en).toMatch(/\/en\/search$/);
-    expect(languages['x-default']).toMatch(/\/pl\/search$/);
+    expect(languages['x-default']).toMatch(/\/en\/search$/);
   });
 
   it('still answers with the routes when the catalogue is unreachable', async () => {

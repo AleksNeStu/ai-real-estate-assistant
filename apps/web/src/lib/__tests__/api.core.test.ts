@@ -88,7 +88,7 @@ describe('api.ts Core Utility Functions', () => {
       expect(headers).toHaveProperty('Content-Type', 'application/json');
     });
 
-    it('includes X-User-Email header when user email is set in localStorage', async () => {
+    it('never sends an asserted identity - the session names the account', async () => {
       window.localStorage.setItem('userEmail', 'test@example.com');
 
       (global.fetch as jest.Mock).mockResolvedValueOnce({
@@ -101,28 +101,12 @@ describe('api.ts Core Utility Functions', () => {
       const fetchCall = (global.fetch as jest.Mock).mock.calls[0];
       const headers = fetchCall[1]?.headers;
 
-      expect(headers).toHaveProperty('X-User-Email', 'test@example.com');
+      // The browser does not name the account: the backend resolves it from
+      // the session token, and a header would only ever be an assertion.
+      expect(headers).not.toHaveProperty('X-User-Email');
     });
 
-    it('trims whitespace from user email in localStorage', async () => {
-      window.localStorage.setItem('userEmail', '  test@example.com  ');
-
-      (global.fetch as jest.Mock).mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ results: [], count: 0 }),
-      });
-
-      await searchProperties({ query: 'test' });
-
-      const fetchCall = (global.fetch as jest.Mock).mock.calls[0];
-      const headers = fetchCall[1]?.headers;
-
-      expect(headers).toHaveProperty('X-User-Email', 'test@example.com');
-    });
-
-    it('omits X-User-Email header when email is empty string', async () => {
-      window.localStorage.setItem('userEmail', '   ');
-
+    it('sends no identity header at all when the browser holds no address', async () => {
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         ok: true,
         json: async () => ({ results: [], count: 0 }),
@@ -459,9 +443,10 @@ describe('Market Analytics API', () => {
   describe('getMarketTrends', () => {
     it('fetches market trends without parameters', async () => {
       const mockTrends: MarketTrends = {
-        period_start: '2024-01-01',
-        period_end: '2024-12-31',
+        interval: 'month',
         data_points: [],
+        trend_direction: 'insufficient_data',
+        confidence: 'low',
       };
 
       (global.fetch as jest.Mock).mockResolvedValueOnce({
@@ -479,7 +464,12 @@ describe('Market Analytics API', () => {
     it('includes city in query parameters', async () => {
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ period_start: '', period_end: '', data_points: [] }),
+        json: async () => ({
+          interval: 'month',
+          data_points: [],
+          trend_direction: 'stable',
+          confidence: 'medium',
+        }),
       });
 
       await getMarketTrends({ city: 'Berlin' });
@@ -491,7 +481,12 @@ describe('Market Analytics API', () => {
     it('includes multiple query parameters', async () => {
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ period_start: '', period_end: '', data_points: [] }),
+        json: async () => ({
+          interval: 'month',
+          data_points: [],
+          trend_direction: 'stable',
+          confidence: 'medium',
+        }),
       });
 
       await getMarketTrends({
@@ -510,12 +505,27 @@ describe('Market Analytics API', () => {
 
     it('returns market trends data', async () => {
       const mockTrends: MarketTrends = {
-        period_start: '2024-01-01',
-        period_end: '2024-12-31',
+        interval: 'month',
         data_points: [
-          { date: '2024-01', avg_price: 500000, count: 100 },
-          { date: '2024-02', avg_price: 510000, count: 95 },
+          {
+            period: '2024-01',
+            start_date: '2024-01-01',
+            end_date: '2024-01-31',
+            average_price: 500000,
+            median_price: 495000,
+            volume: 100,
+          },
+          {
+            period: '2024-02',
+            start_date: '2024-02-01',
+            end_date: '2024-02-29',
+            average_price: 510000,
+            median_price: 505000,
+            volume: 95,
+          },
         ],
+        trend_direction: 'increasing',
+        confidence: 'high',
       };
 
       (global.fetch as jest.Mock).mockResolvedValueOnce({
@@ -526,7 +536,7 @@ describe('Market Analytics API', () => {
       const result = await getMarketTrends({ city: 'Berlin' });
 
       expect(result.data_points).toHaveLength(2);
-      expect(result.data_points[0].avg_price).toBe(500000);
+      expect(result.data_points[0].average_price).toBe(500000);
     });
   });
 
@@ -534,7 +544,9 @@ describe('Market Analytics API', () => {
     it('fetches price history for a property', async () => {
       const mockHistory: PriceHistory = {
         property_id: 'prop-123',
-        history: [],
+        snapshots: [],
+        total: 0,
+        trend: 'insufficient_data',
       };
 
       (global.fetch as jest.Mock).mockResolvedValueOnce({
@@ -552,7 +564,12 @@ describe('Market Analytics API', () => {
     it('includes limit parameter', async () => {
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ property_id: 'prop-123', history: [] }),
+        json: async () => ({
+          property_id: 'prop-123',
+          snapshots: [],
+          total: 0,
+          trend: 'insufficient_data',
+        }),
       });
 
       await getPriceHistory('prop-123', 50);
@@ -564,11 +581,29 @@ describe('Market Analytics API', () => {
     it('returns price history data', async () => {
       const mockHistory: PriceHistory = {
         property_id: 'prop-123',
-        history: [
-          { date: '2024-01-01', price: 450000 },
-          { date: '2024-06-01', price: 475000 },
-          { date: '2024-12-01', price: 500000 },
+        snapshots: [
+          {
+            id: 'snap-1',
+            property_id: 'prop-123',
+            price: 450000,
+            recorded_at: '2024-01-01T00:00:00Z',
+          },
+          {
+            id: 'snap-2',
+            property_id: 'prop-123',
+            price: 475000,
+            recorded_at: '2024-06-01T00:00:00Z',
+          },
+          {
+            id: 'snap-3',
+            property_id: 'prop-123',
+            price: 500000,
+            recorded_at: '2024-12-01T00:00:00Z',
+          },
         ],
+        total: 3,
+        current_price: 500000,
+        trend: 'increasing',
       };
 
       (global.fetch as jest.Mock).mockResolvedValueOnce({
@@ -578,8 +613,8 @@ describe('Market Analytics API', () => {
 
       const result = await getPriceHistory('prop-123');
 
-      expect(result.history).toHaveLength(3);
-      expect(result.history[2].price).toBe(500000);
+      expect(result.snapshots).toHaveLength(3);
+      expect(result.snapshots[2].price).toBe(500000);
     });
   });
 });
@@ -742,8 +777,9 @@ describe('Favorites API', () => {
   describe('getFavorites', () => {
     it('fetches favorites without parameters', async () => {
       const mockResponse: FavoriteListResponse = {
-        favorites: [],
+        items: [],
         total: 0,
+        unavailable_count: 0,
       };
 
       (global.fetch as jest.Mock).mockResolvedValueOnce({
@@ -761,7 +797,7 @@ describe('Favorites API', () => {
     it('includes collection ID in query parameters', async () => {
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ favorites: [], total: 0 }),
+        json: async () => ({ items: [], total: 0, unavailable_count: 0 }),
       });
 
       await getFavorites('collection-123');
@@ -773,7 +809,7 @@ describe('Favorites API', () => {
     it('includes limit and offset parameters', async () => {
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ favorites: [], total: 0 }),
+        json: async () => ({ items: [], total: 0, unavailable_count: 0 }),
       });
 
       await getFavorites(undefined, 25, 50);
@@ -785,14 +821,18 @@ describe('Favorites API', () => {
 
     it('returns favorites with total count', async () => {
       const mockFavorites: FavoriteListResponse = {
-        favorites: [
+        items: [
           {
             id: 'fav-1',
+            user_id: 'user-1',
             property_id: 'prop-1',
             created_at: '2024-01-01T00:00:00Z',
+            updated_at: '2024-01-01T00:00:00Z',
+            is_available: true,
           },
         ],
         total: 1,
+        unavailable_count: 0,
       };
 
       (global.fetch as jest.Mock).mockResolvedValueOnce({
@@ -802,8 +842,9 @@ describe('Favorites API', () => {
 
       const result = await getFavorites();
 
-      expect(result.favorites).toHaveLength(1);
+      expect(result.items).toHaveLength(1);
       expect(result.total).toBe(1);
+      expect(result.unavailable_count).toBe(0);
     });
   });
 
@@ -896,7 +937,7 @@ describe('Favorites API', () => {
   describe('checkFavorite', () => {
     it('checks if property is favorited', async () => {
       const mockCheck: FavoriteCheckResponse = {
-        is_favorite: true,
+        is_favorited: true,
         favorite_id: 'fav-123',
       };
 
@@ -907,20 +948,20 @@ describe('Favorites API', () => {
 
       const result = await checkFavorite('prop-123');
 
-      expect(result.is_favorite).toBe(true);
+      expect(result.is_favorited).toBe(true);
       expect(result.favorite_id).toBe('fav-123');
     });
 
     it('returns false for non-favorited property', async () => {
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ is_favorite: false, favorite_id: null }),
+        json: async () => ({ is_favorited: false }),
       });
 
       const result = await checkFavorite('prop-456');
 
-      expect(result.is_favorite).toBe(false);
-      expect(result.favorite_id).toBeNull();
+      expect(result.is_favorited).toBe(false);
+      expect(result.favorite_id).toBeUndefined();
     });
 
     it('sends request to correct endpoint', async () => {
@@ -946,7 +987,7 @@ describe('Collections API', () => {
   describe('getCollections', () => {
     it('fetches all collections', async () => {
       const mockCollections: CollectionListResponse = {
-        collections: [],
+        items: [],
         total: 0,
       };
 
@@ -964,12 +1005,15 @@ describe('Collections API', () => {
 
     it('returns collections with total count', async () => {
       const mockCollections: CollectionListResponse = {
-        collections: [
+        items: [
           {
             id: 'col-1',
+            user_id: 'user-1',
             name: 'My Favorites',
             is_default: true,
             created_at: '2024-01-01T00:00:00Z',
+            updated_at: '2024-01-01T00:00:00Z',
+            favorite_count: 0,
           },
         ],
         total: 1,
@@ -982,8 +1026,8 @@ describe('Collections API', () => {
 
       const result = await getCollections();
 
-      expect(result.collections).toHaveLength(1);
-      expect(result.collections[0].name).toBe('My Favorites');
+      expect(result.items).toHaveLength(1);
+      expect(result.items[0].name).toBe('My Favorites');
       expect(result.total).toBe(1);
     });
   });

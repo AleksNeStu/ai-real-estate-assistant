@@ -4667,7 +4667,7 @@
           },
           "config": {
             "additionalProperties": true,
-            "description": "Source configuration. For file_upload: {filename, size_bytes}. For url: {url, sheet_name?, header_row?}. For portal_api: {portal, city, filters?}",
+            "description": "Source configuration. For file_upload: {filename, size_bytes, file_path?} - a file_path names a file of the uploads directory of the deployment. For url: {url, sheet_name?, header_row?}. For portal_api: {portal, city, filters?}. For register: {city, since?, limit?} - the official price register of one city.",
             "title": "Config",
             "type": "object"
           },
@@ -4997,7 +4997,8 @@
           "file_upload",
           "url",
           "portal_api",
-          "json"
+          "json",
+          "register"
         ],
         "title": "DataSourceType",
         "type": "string"
@@ -6268,6 +6269,30 @@
             "description": "Variable monthly costs (utilities, maintenance)",
             "title": "Variable Costs Monthly",
             "type": "number"
+          },
+          "interest_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate",
+            "description": "The annual rate the costs were computed with"
+          },
+          "interest_rate_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate Source",
+            "description": "Where that rate came from, with the date it was published"
           }
         },
         "required": [
@@ -6493,7 +6518,7 @@
         "type": "object"
       },
       "FactorDetail": {
-        "description": "Detailed breakdown for a scoring factor.",
+        "description": "Detailed breakdown for a scoring factor.\n\nA factor nobody could measure carries no normalized score and no\nweighted score - it has no score to normalize or to weigh.",
         "properties": {
           "confidence": {
             "default": 0.5,
@@ -6511,10 +6536,17 @@
           },
           "normalized_score": {
             "description": "Normalized score 0-100",
-            "maximum": 100.0,
-            "minimum": 0.0,
             "title": "Normalized Score",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "raw_value": {
             "anyOf": [
@@ -6544,13 +6576,18 @@
           "weighted_score": {
             "description": "Score \u00d7 weight",
             "title": "Weighted Score",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
-          "normalized_score",
-          "weight",
-          "weighted_score"
+          "weight"
         ],
         "title": "FactorDetail",
         "type": "object"
@@ -7363,6 +7400,39 @@
               }
             ],
             "title": "Source Type"
+          },
+          "data_source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Source Id"
+          },
+          "data_source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Source Name"
+          },
+          "data_source_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Source Error"
           }
         },
         "required": [
@@ -10448,11 +10518,17 @@
             "type": "number"
           },
           "interest_rate": {
-            "default": 4.5,
-            "description": "Annual interest rate as percentage (e.g., 4.5 for 4.5%)",
-            "minimum": 0.0,
+            "description": "Annual interest rate as percentage (e.g., 4.5 for 4.5%). Omit it to use the NBP reference rate, which is read at request time.",
             "title": "Interest Rate",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "loan_years": {
             "default": 30,
@@ -10504,6 +10580,30 @@
           "total_interest": {
             "title": "Total Interest",
             "type": "number"
+          },
+          "interest_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate",
+            "description": "The annual rate the payment was computed with"
+          },
+          "interest_rate_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate Source",
+            "description": "Where that rate came from, with the date it was published"
           }
         },
         "required": [
@@ -10932,7 +11032,7 @@
         "type": "object"
       },
       "NeighborhoodQualityResponse": {
-        "description": "Response model for neighborhood quality analysis.",
+        "description": "Response model for neighborhood quality analysis.\n\nA factor that could not be measured carries no score. The reason it\ncarries none is in `components_without_data` - the same answer the\ntool gives, so a factor nobody measured is never reported as a zero.",
         "properties": {
           "air_quality_score": {
             "anyOf": [
@@ -10950,10 +11050,17 @@
           },
           "amenities_score": {
             "description": "Amenities score (0-100)",
-            "maximum": 100.0,
-            "minimum": 0.0,
             "title": "Amenities Score",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "city": {
             "anyOf": [
@@ -11017,10 +11124,17 @@
           },
           "green_space_score": {
             "description": "Green space score (0-100)",
-            "maximum": 100.0,
-            "minimum": 0.0,
             "title": "Green Space Score",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "latitude": {
             "anyOf": [
@@ -11082,10 +11196,17 @@
           },
           "overall_score": {
             "description": "Overall neighborhood quality score (0-100)",
-            "maximum": 100.0,
-            "minimum": 0.0,
             "title": "Overall Score",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "property_id": {
             "title": "Property Id",
@@ -11107,17 +11228,31 @@
           },
           "safety_score": {
             "description": "Safety score (0-100)",
-            "maximum": 100.0,
-            "minimum": 0.0,
             "title": "Safety Score",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "schools_score": {
             "description": "Schools score (0-100)",
-            "maximum": 100.0,
-            "minimum": 0.0,
             "title": "Schools Score",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "score_breakdown": {
             "additionalProperties": {
@@ -11129,20 +11264,29 @@
           },
           "walkability_score": {
             "description": "Walkability score (0-100)",
-            "maximum": 100.0,
-            "minimum": 0.0,
             "title": "Walkability Score",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "components_without_data": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Components Without Data",
+            "description": "The factors that could not be measured, and the reason"
           }
         },
         "required": [
-          "property_id",
-          "overall_score",
-          "safety_score",
-          "schools_score",
-          "amenities_score",
-          "walkability_score",
-          "green_space_score"
+          "property_id"
         ],
         "title": "NeighborhoodQualityResponse",
         "type": "object"
@@ -16270,11 +16414,17 @@
             "type": "number"
           },
           "interest_rate": {
-            "default": 4.5,
-            "description": "Annual interest rate as percentage (e.g., 4.5 for 4.5%)",
-            "minimum": 0.0,
+            "description": "Annual interest rate as percentage (e.g., 4.5 for 4.5%). Omit it to use the NBP reference rate, which is read at request time.",
             "title": "Interest Rate",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "loan_years": {
             "default": 30,
@@ -16495,6 +16645,30 @@
           "total_ownership_cost": {
             "title": "Total Ownership Cost",
             "type": "number"
+          },
+          "interest_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate",
+            "description": "The annual rate the costs were computed with"
+          },
+          "interest_rate_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate Source",
+            "description": "Where that rate came from, with the date it was published"
           }
         },
         "required": [
@@ -17399,14 +17573,63 @@
         "properties": {
           "property_id": {
             "title": "Property Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Street"
+          },
+          "area_sqm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "rooms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rooms"
           }
         },
-        "required": [
-          "property_id"
-        ],
         "title": "ValuationRequest",
-        "type": "object"
+        "type": "object",
+        "description": "A valuation, either of a catalogue property or of an address.\n\nThe address form is what the official register can answer: the city and\nthe street it compares, and the area it scales."
       },
       "ValuationResponse": {
         "properties": {
@@ -17416,11 +17639,131 @@
           },
           "property_id": {
             "title": "Property Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "default": "PLN"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "default": "simple"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "sample_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Size"
+          },
+          "comparison_area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparison Area"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "price_per_sqm_median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per Sqm Median"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          },
+          "comparables": {
+            "items": {
+              "$ref": "#/components/schemas/ValuationComparable"
+            },
+            "type": "array",
+            "title": "Comparables"
           }
         },
         "required": [
-          "property_id",
           "estimated_value"
         ],
         "title": "ValuationResponse",
@@ -18148,6 +18491,292 @@
         ],
         "title": "ChainVerificationResponse",
         "description": "Schema for hash-chain verification result.\n\n`valid` says whether the checked entries are one unbroken line.\n`integrity_valid` says whether every entry's own hash still matches its\ncontent - the tamper-evidence claim, which stays true for a log that\nforked under concurrency. `fork_count` says where the chain branched."
+      },
+      "ValuationComparable": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "area_sqm": {
+            "type": "number",
+            "title": "Area Sqm"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price"
+          },
+          "price_per_sqm": {
+            "type": "number",
+            "title": "Price Per Sqm"
+          },
+          "transaction_date": {
+            "type": "string",
+            "title": "Transaction Date"
+          },
+          "rooms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rooms"
+          },
+          "floor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor"
+          },
+          "deed_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deed Reference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "address",
+          "area_sqm",
+          "price",
+          "price_per_sqm",
+          "transaction_date"
+        ],
+        "title": "ValuationComparable",
+        "description": "One sale the valuation stands on."
+      },
+      "PlaceCatalogueResponse": {
+        "properties": {
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceSummaryResponse"
+            },
+            "type": "array",
+            "title": "Places"
+          }
+        },
+        "type": "object",
+        "title": "PlaceCatalogueResponse",
+        "description": "Every place the site knows."
+      },
+      "PlaceDistrictResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "slug"
+        ],
+        "title": "PlaceDistrictResponse",
+        "description": "One district of a city, and the link that names it."
+      },
+      "PlaceFiguresResponse": {
+        "properties": {
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "district": {
+            "type": "string",
+            "title": "District",
+            "default": ""
+          },
+          "district_slug": {
+            "type": "string",
+            "title": "District Slug",
+            "default": ""
+          },
+          "median_price_per_sqm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Price Per Sqm"
+          },
+          "first_quartile_price_per_sqm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Quartile Price Per Sqm"
+          },
+          "third_quartile_price_per_sqm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Third Quartile Price Per Sqm"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "default": "PLN"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "default": "rcn"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "sample_size": {
+            "type": "integer",
+            "title": "Sample Size",
+            "default": 0
+          },
+          "registered_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registered Count"
+          },
+          "comparison_area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparison Area"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          },
+          "comparables": {
+            "items": {
+              "$ref": "#/components/schemas/ValuationComparable"
+            },
+            "type": "array",
+            "title": "Comparables"
+          },
+          "districts": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceDistrictResponse"
+            },
+            "type": "array",
+            "title": "Districts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "slug"
+        ],
+        "title": "PlaceFiguresResponse",
+        "description": "What the register says about a place, and on what evidence.\n\nA place has no single flat to price, so there is no estimate here: the\nprice a square metre costs there, the sales the figure is measured on,\nthe period those sales cover and the sales themselves."
+      },
+      "PlaceSummaryResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "register_city": {
+            "type": "string",
+            "title": "Register City"
+          },
+          "districts": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceDistrictResponse"
+            },
+            "type": "array",
+            "title": "Districts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "slug",
+          "register_city"
+        ],
+        "title": "PlaceSummaryResponse",
+        "description": "One city the site knows, and the districts it stands on."
       }
     },
     "securitySchemes": {
@@ -18185,9 +18814,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -18195,6 +18837,24 @@
         "summary": "Admin Dashboard",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18236,12 +18896,33 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Get Excel Sheets",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18283,12 +18964,33 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Get Excel Sheets Upload",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18306,9 +19008,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -18316,6 +19031,24 @@
         "summary": "Admin Health Check",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18357,18 +19090,39 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Ingest Data",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
     "/api/v1/admin/ingest/upload": {
       "post": {
-        "description": "Upload and ingest property data from Excel/CSV files.\n\nSupports: .xlsx, .xls, .ods, .csv files.\nMaximum file size: 25MB.\nDoes NOT automatically reindex vector store (call /reindex for that).",
+        "description": "Upload and ingest property data from Excel/CSV files.\n\nSupports: .xlsx, .xls, .ods, .csv files.\nMaximum file size: 25MB.\nDoes NOT automatically reindex vector store (call /reindex for that).\n\nThe file is kept where a data source can read it again, and the source\nthat names it is created: an upload is the creation of a source, not a\nside effect of one. The answer carries the id and the name of that\nsource - or, when the file could not be kept, the reason why there is\nnone.",
         "operationId": "ingest_file_upload_api_v1_admin_ingest_upload_post",
         "requestBody": {
           "content": {
@@ -18404,12 +19158,33 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Ingest File Upload",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18419,9 +19194,8 @@
         "operationId": "list_audit_entries_api_v1_admin_mcp_audit_get",
         "parameters": [
           {
-            "description": "Filter by connector name",
-            "in": "query",
             "name": "connector_name",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -18434,12 +19208,12 @@
               ],
               "description": "Filter by connector name",
               "title": "Connector Name"
-            }
+            },
+            "description": "Filter by connector name"
           },
           {
-            "description": "Filter by operation",
-            "in": "query",
             "name": "operation",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -18452,12 +19226,12 @@
               ],
               "description": "Filter by operation",
               "title": "Operation"
-            }
+            },
+            "description": "Filter by operation"
           },
           {
-            "description": "Filter by status (success, failure, error)",
-            "in": "query",
             "name": "status",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -18470,12 +19244,12 @@
               ],
               "description": "Filter by status (success, failure, error)",
               "title": "Status"
-            }
+            },
+            "description": "Filter by status (success, failure, error)"
           },
           {
-            "description": "Filter by request ID",
-            "in": "query",
             "name": "request_id",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -18488,18 +19262,18 @@
               ],
               "description": "Filter by request ID",
               "title": "Request Id"
-            }
+            },
+            "description": "Filter by request ID"
           },
           {
-            "description": "Filter by start date (ISO 8601)",
-            "in": "query",
             "name": "start_date",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "format": "date-time",
-                  "type": "string"
+                  "type": "string",
+                  "format": "date-time"
                 },
                 {
                   "type": "null"
@@ -18507,18 +19281,18 @@
               ],
               "description": "Filter by start date (ISO 8601)",
               "title": "Start Date"
-            }
+            },
+            "description": "Filter by start date (ISO 8601)"
           },
           {
-            "description": "Filter by end date (ISO 8601)",
-            "in": "query",
             "name": "end_date",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "format": "date-time",
-                  "type": "string"
+                  "type": "string",
+                  "format": "date-time"
                 },
                 {
                   "type": "null"
@@ -18526,33 +19300,50 @@
               ],
               "description": "Filter by end date (ISO 8601)",
               "title": "End Date"
-            }
+            },
+            "description": "Filter by end date (ISO 8601)"
           },
           {
-            "description": "Maximum results to return",
-            "in": "query",
             "name": "limit",
+            "in": "query",
             "required": false,
             "schema": {
-              "default": 100,
-              "description": "Maximum results to return",
+              "type": "integer",
               "maximum": 1000,
               "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
+              "description": "Maximum results to return",
+              "default": 100,
+              "title": "Limit"
+            },
+            "description": "Maximum results to return"
           },
           {
-            "description": "Offset for pagination",
-            "in": "query",
             "name": "offset",
+            "in": "query",
             "required": false,
             "schema": {
-              "default": 0,
-              "description": "Offset for pagination",
+              "type": "integer",
               "minimum": 0,
-              "title": "Offset",
-              "type": "integer"
+              "description": "Offset for pagination",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Offset for pagination"
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -18579,6 +19370,9 @@
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -18627,12 +19421,33 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Run Cleanup",
         "tags": [
           "MCP Audit"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18642,35 +19457,51 @@
         "operationId": "get_entries_by_connector_api_v1_admin_mcp_audit_connector__connector_name__get",
         "parameters": [
           {
-            "in": "path",
             "name": "connector_name",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Connector Name",
-              "type": "string"
+              "type": "string",
+              "title": "Connector Name"
             }
           },
           {
-            "in": "query",
             "name": "limit",
+            "in": "query",
             "required": false,
             "schema": {
-              "default": 100,
+              "type": "integer",
               "maximum": 1000,
               "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
+              "default": 100,
+              "title": "Limit"
             }
           },
           {
-            "in": "query",
             "name": "offset",
+            "in": "query",
             "required": false,
             "schema": {
-              "default": 0,
+              "type": "integer",
               "minimum": 0,
-              "title": "Offset",
-              "type": "integer"
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -18698,6 +19529,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -18713,12 +19547,28 @@
         "operationId": "get_entries_by_request_id_api_v1_admin_mcp_audit_request__request_id__get",
         "parameters": [
           {
-            "in": "path",
             "name": "request_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Request Id",
-              "type": "string"
+              "type": "string",
+              "title": "Request Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -18751,6 +19601,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -18774,9 +19627,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -18784,6 +19650,24 @@
         "summary": "Get Storage Metrics",
         "tags": [
           "MCP Audit"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18803,9 +19687,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -18813,6 +19710,24 @@
         "summary": "Admin Metrics",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18832,9 +19747,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -18842,6 +19770,24 @@
         "summary": "Admin Latency Metrics",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18858,9 +19804,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -18868,6 +19827,24 @@
         "summary": "Admin Notifications Stats",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18885,9 +19862,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -18895,6 +19885,24 @@
         "summary": "List Portals",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18936,12 +19944,33 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Fetch From Portal",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -18983,12 +20012,33 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Reindex Data",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -19005,9 +20055,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -19015,6 +20078,24 @@
         "summary": "Admin Version Info",
         "tags": [
           "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -21261,8 +22342,8 @@
         "operationId": "list_audit_logs_api_v1_audit_get",
         "parameters": [
           {
-            "in": "query",
             "name": "action",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -21277,8 +22358,8 @@
             }
           },
           {
-            "in": "query",
             "name": "actor_id",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -21293,8 +22374,8 @@
             }
           },
           {
-            "in": "query",
             "name": "resource",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -21309,8 +22390,8 @@
             }
           },
           {
-            "in": "query",
             "name": "request_id",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -21325,8 +22406,8 @@
             }
           },
           {
-            "in": "query",
             "name": "start_time",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -21341,8 +22422,8 @@
             }
           },
           {
-            "in": "query",
             "name": "end_time",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -21357,23 +22438,39 @@
             }
           },
           {
-            "in": "query",
             "name": "limit",
+            "in": "query",
             "required": false,
             "schema": {
+              "type": "integer",
               "default": 100,
-              "title": "Limit",
-              "type": "integer"
+              "title": "Limit"
             }
           },
           {
-            "in": "query",
             "name": "offset",
+            "in": "query",
             "required": false,
             "schema": {
+              "type": "integer",
               "default": 0,
-              "title": "Offset",
-              "type": "integer"
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -21399,6 +22496,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -21415,13 +22515,29 @@
         "operationId": "verify_audit_chain_api_v1_audit_verify_get",
         "parameters": [
           {
-            "in": "query",
             "name": "limit",
+            "in": "query",
             "required": false,
             "schema": {
+              "type": "integer",
               "default": 1000,
-              "title": "Limit",
-              "type": "integer"
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -21449,6 +22565,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -21465,12 +22584,28 @@
         "operationId": "get_audit_entry_api_v1_audit__entry_id__get",
         "parameters": [
           {
-            "in": "path",
             "name": "entry_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Entry Id",
-              "type": "string"
+              "type": "string",
+              "title": "Entry Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -21495,6 +22630,9 @@
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -22267,31 +23405,31 @@
         "operationId": "list_bulk_jobs_api_v1_bulk_jobs_get",
         "parameters": [
           {
-            "in": "query",
             "name": "page",
+            "in": "query",
             "required": false,
             "schema": {
-              "default": 1,
+              "type": "integer",
               "minimum": 1,
-              "title": "Page",
-              "type": "integer"
+              "default": 1,
+              "title": "Page"
             }
           },
           {
-            "in": "query",
             "name": "page_size",
+            "in": "query",
             "required": false,
             "schema": {
-              "default": 20,
+              "type": "integer",
               "maximum": 100,
               "minimum": 1,
-              "title": "Page Size",
-              "type": "integer"
+              "default": 20,
+              "title": "Page Size"
             }
           },
           {
-            "in": "query",
             "name": "job_type",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -22306,8 +23444,8 @@
             }
           },
           {
-            "in": "query",
             "name": "status",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -22322,8 +23460,8 @@
             }
           },
           {
-            "in": "query",
             "name": "source_type",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -22335,6 +23473,22 @@
                 }
               ],
               "title": "Source Type"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -22361,6 +23515,9 @@
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -22409,12 +23566,33 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Create Export Job",
         "tags": [
           "Bulk Jobs"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -22456,12 +23634,33 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Create Import Job",
         "tags": [
           "Bulk Jobs"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -22471,12 +23670,28 @@
         "operationId": "delete_bulk_job_api_v1_bulk_jobs__job_id__delete",
         "parameters": [
           {
-            "in": "path",
             "name": "job_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Job Id",
-              "type": "string"
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -22497,6 +23712,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -22510,12 +23728,28 @@
         "operationId": "get_bulk_job_api_v1_bulk_jobs__job_id__get",
         "parameters": [
           {
-            "in": "path",
             "name": "job_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Job Id",
-              "type": "string"
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -22542,6 +23776,9 @@
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -22558,12 +23795,28 @@
         "operationId": "cancel_bulk_job_api_v1_bulk_jobs__job_id__cancel_post",
         "parameters": [
           {
-            "in": "path",
             "name": "job_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Job Id",
-              "type": "string"
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -22591,6 +23844,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -22605,22 +23861,6 @@
         "description": "Process a chat message using the hybrid agent with session persistence.\nRequires API key authentication.",
         "operationId": "chat_endpoint_api_v1_chat_post",
         "parameters": [
-          {
-            "name": "X-User-Email",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Email"
-            }
-          },
           {
             "name": "access_token",
             "in": "cookie",
@@ -23571,31 +24811,31 @@
         "operationId": "list_data_sources_api_v1_data_sources_get",
         "parameters": [
           {
-            "in": "query",
             "name": "page",
+            "in": "query",
             "required": false,
             "schema": {
-              "default": 1,
+              "type": "integer",
               "minimum": 1,
-              "title": "Page",
-              "type": "integer"
+              "default": 1,
+              "title": "Page"
             }
           },
           {
-            "in": "query",
             "name": "page_size",
+            "in": "query",
             "required": false,
             "schema": {
-              "default": 20,
+              "type": "integer",
               "maximum": 100,
               "minimum": 1,
-              "title": "Page Size",
-              "type": "integer"
+              "default": 20,
+              "title": "Page Size"
             }
           },
           {
-            "in": "query",
             "name": "status",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -23610,8 +24850,8 @@
             }
           },
           {
-            "in": "query",
             "name": "source_type",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -23623,6 +24863,22 @@
                 }
               ],
               "title": "Source Type"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -23649,6 +24905,9 @@
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -23695,12 +24954,33 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Create Data Source",
         "tags": [
           "Data Sources"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -23742,12 +25022,33 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Test Data Source",
         "tags": [
           "Data Sources"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -23757,22 +25058,38 @@
         "operationId": "delete_data_source_api_v1_data_sources__source_id__delete",
         "parameters": [
           {
-            "in": "path",
             "name": "source_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Source Id",
-              "type": "string"
+              "type": "string",
+              "title": "Source Id"
             }
           },
           {
-            "in": "query",
             "name": "confirm",
+            "in": "query",
             "required": false,
             "schema": {
+              "type": "boolean",
               "default": false,
-              "title": "Confirm",
-              "type": "boolean"
+              "title": "Confirm"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -23793,6 +25110,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -23806,12 +25126,28 @@
         "operationId": "get_data_source_api_v1_data_sources__source_id__get",
         "parameters": [
           {
-            "in": "path",
             "name": "source_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Source Id",
-              "type": "string"
+              "type": "string",
+              "title": "Source Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -23839,6 +25175,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -23852,12 +25191,28 @@
         "operationId": "update_data_source_api_v1_data_sources__source_id__patch",
         "parameters": [
           {
-            "in": "path",
             "name": "source_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Source Id",
-              "type": "string"
+              "type": "string",
+              "title": "Source Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -23895,6 +25250,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -23910,35 +25268,51 @@
         "operationId": "get_sync_history_api_v1_data_sources__source_id__history_get",
         "parameters": [
           {
-            "in": "path",
             "name": "source_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Source Id",
-              "type": "string"
+              "type": "string",
+              "title": "Source Id"
             }
           },
           {
-            "in": "query",
             "name": "page",
+            "in": "query",
             "required": false,
             "schema": {
-              "default": 1,
+              "type": "integer",
               "minimum": 1,
-              "title": "Page",
-              "type": "integer"
+              "default": 1,
+              "title": "Page"
             }
           },
           {
-            "in": "query",
             "name": "page_size",
+            "in": "query",
             "required": false,
             "schema": {
-              "default": 20,
+              "type": "integer",
               "maximum": 100,
               "minimum": 1,
-              "title": "Page Size",
-              "type": "integer"
+              "default": 20,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -23966,6 +25340,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -23981,12 +25358,28 @@
         "operationId": "sync_data_source_api_v1_data_sources__source_id__sync_post",
         "parameters": [
           {
-            "in": "path",
             "name": "source_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Source Id",
-              "type": "string"
+              "type": "string",
+              "title": "Source Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -24013,6 +25406,9 @@
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -26212,6 +27608,29 @@
         "summary": "Create and score a lead",
         "tags": [
           "Lead Scoring"
+        ],
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -26885,6 +28304,29 @@
         "summary": "Create or get visitor",
         "tags": [
           "Lead Scoring"
+        ],
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -27745,9 +29187,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -27755,6 +29210,24 @@
         "summary": "Get Allowlist",
         "tags": [
           "MCP Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       },
       "post": {
@@ -27794,12 +29267,33 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
         "summary": "Add To Allowlist",
         "tags": [
           "MCP Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -27817,9 +29311,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -27827,6 +29334,24 @@
         "summary": "Reload Allowlist",
         "tags": [
           "MCP Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -27837,9 +29362,22 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -27847,6 +29385,24 @@
         "summary": "Clear Violations",
         "tags": [
           "MCP Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       },
       "get": {
@@ -27862,9 +29418,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -27872,6 +29441,24 @@
         "summary": "Get Violations",
         "tags": [
           "MCP Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -27881,12 +29468,28 @@
         "operationId": "remove_from_allowlist_api_v1_mcp_allowlist__name__delete",
         "parameters": [
           {
-            "in": "path",
             "name": "name",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Name",
-              "type": "string"
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -27906,6 +29509,9 @@
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -27930,9 +29536,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -27940,6 +29559,24 @@
         "summary": "List Connectors",
         "tags": [
           "MCP Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -27949,12 +29586,28 @@
         "operationId": "get_connector_details_api_v1_mcp_connectors__name__get",
         "parameters": [
           {
-            "in": "path",
             "name": "name",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Name",
-              "type": "string"
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -27985,6 +29638,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -28000,12 +29656,28 @@
         "operationId": "health_check_connector_api_v1_mcp_connectors__name__health_get",
         "parameters": [
           {
-            "in": "path",
             "name": "name",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Name",
-              "type": "string"
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -28039,6 +29711,9 @@
         },
         "security": [
           {
+            "HTTPBearer": []
+          },
+          {
             "APIKeyHeader": []
           }
         ],
@@ -28062,9 +29737,22 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
+          {
+            "HTTPBearer": []
+          },
           {
             "APIKeyHeader": []
           }
@@ -28072,6 +29760,24 @@
         "summary": "Health Check",
         "tags": [
           "MCP Admin"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -29388,8 +31094,8 @@
             }
           },
           {
-            "in": "header",
-            "name": "X-User-Email",
+            "in": "cookie",
+            "name": "access_token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -29400,7 +31106,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-User-Email"
+              "title": "Access Token"
             }
           }
         ],
@@ -29446,6 +31152,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Rag Qa",
@@ -29560,7 +31269,7 @@
         ]
       },
       "post": {
-        "description": "Create a new ranking configuration.\n\nRequires API key authentication.",
+        "description": "Create a new ranking configuration.\n\nThe weights are the deployment's own, so writing them needs an\nadministrator: the API key alone opens this route on a deployment that\nhas no administrator yet, and the web frontend lends that key to every\nvisitor of the page.",
         "operationId": "create_config_api_v1_ranking_configs_post",
         "requestBody": {
           "content": {
@@ -29597,11 +31306,32 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Create Config",
         "tags": [
           "Ranking Configuration"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -29661,16 +31391,32 @@
     },
     "/api/v1/ranking/configs/{config_id}": {
       "delete": {
-        "description": "Delete a ranking configuration.\n\nCannot delete the active or default configuration.\nRequires API key authentication.",
+        "description": "Delete a ranking configuration.\n\nCannot delete the active or default configuration.\n\nThe weights are the deployment's own, so writing them needs an\nadministrator: the API key alone opens this route on a deployment that\nhas no administrator yet, and the web frontend lends that key to every\nvisitor of the page.\nRequires API key authentication.",
         "operationId": "delete_config_api_v1_ranking_configs__config_id__delete",
         "parameters": [
           {
-            "in": "path",
             "name": "config_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Config Id",
-              "type": "string"
+              "type": "string",
+              "title": "Config Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -29692,6 +31438,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Delete Config",
@@ -29746,16 +31495,32 @@
         ]
       },
       "patch": {
-        "description": "Update a ranking configuration.\n\nOnly provided fields will be updated.\nRequires API key authentication.",
+        "description": "Update a ranking configuration.\n\nOnly provided fields will be updated.\nThe weights are the deployment's own, so writing them needs an\nadministrator: the API key alone opens this route on a deployment that\nhas no administrator yet, and the web frontend lends that key to every\nvisitor of the page.",
         "operationId": "update_config_api_v1_ranking_configs__config_id__patch",
         "parameters": [
           {
-            "in": "path",
             "name": "config_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Config Id",
-              "type": "string"
+              "type": "string",
+              "title": "Config Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -29794,6 +31559,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Update Config",
@@ -29804,16 +31572,32 @@
     },
     "/api/v1/ranking/configs/{config_id}/activate": {
       "post": {
-        "description": "Activate a ranking configuration.\n\nThis will deactivate any currently active configuration.\nRequires API key authentication.",
+        "description": "Activate a ranking configuration.\n\nThis will deactivate any currently active configuration.\n\nThe weights are the deployment's own, so writing them needs an\nadministrator: the API key alone opens this route on a deployment that\nhas no administrator yet, and the web frontend lends that key to every\nvisitor of the page.\nRequires API key authentication.",
         "operationId": "activate_config_api_v1_ranking_configs__config_id__activate_post",
         "parameters": [
           {
-            "in": "path",
             "name": "config_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Config Id",
-              "type": "string"
+              "type": "string",
+              "title": "Config Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -29842,6 +31626,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Activate Config",
@@ -30405,7 +32192,7 @@
         ]
       },
       "post": {
-        "description": "Set demo mode preference (stored in session for demo purposes).\n\nThis endpoint allows toggling demo mode at runtime without requiring authentication.\nIn a production environment, this would be a per-user setting stored in the database.\nFor demo purposes, we use a simple in-memory session store.",
+        "description": "Set demo mode preference (stored in session for demo purposes).\n\nThis endpoint allows toggling demo mode at runtime without requiring authentication.\nIn a production environment, this would be a per-user setting stored in the database.\nFor demo purposes, we use a simple in-memory session store.\n\nThe switch is only honoured on a deployment that serves the demo user at\nall. The session it writes is not really per-session: the web proxy does\nnot forward the session header, so every anonymous request of a\ndeployment lands on the same session - and the demo account carries the\nadmin role. On a deployment that does not serve the demo user, the\nswitch would hand the whole deployment to whoever sent the request, so\nit is refused here.",
         "operationId": "set_demo_mode_api_v1_settings_demo_post",
         "requestBody": {
           "content": {
@@ -30453,8 +32240,8 @@
         "operationId": "get_model_preferences_api_v1_settings_model_preferences_get",
         "parameters": [
           {
-            "in": "query",
-            "name": "user_email",
+            "name": "access_token",
+            "in": "cookie",
             "required": false,
             "schema": {
               "anyOf": [
@@ -30465,23 +32252,7 @@
                   "type": "null"
                 }
               ],
-              "title": "User Email"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-User-Email",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Email"
+              "title": "Access Token"
             }
           }
         ],
@@ -30510,6 +32281,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Get Model Preferences",
@@ -30521,8 +32295,8 @@
         "operationId": "update_model_preferences_api_v1_settings_model_preferences_put",
         "parameters": [
           {
-            "in": "query",
-            "name": "user_email",
+            "name": "access_token",
+            "in": "cookie",
             "required": false,
             "schema": {
               "anyOf": [
@@ -30533,23 +32307,7 @@
                   "type": "null"
                 }
               ],
-              "title": "User Email"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-User-Email",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Email"
+              "title": "Access Token"
             }
           }
         ],
@@ -30588,6 +32346,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Update Model Preferences",
@@ -30633,8 +32394,8 @@
         "operationId": "get_notification_settings_api_v1_settings_notifications_get",
         "parameters": [
           {
-            "in": "query",
-            "name": "user_email",
+            "name": "access_token",
+            "in": "cookie",
             "required": false,
             "schema": {
               "anyOf": [
@@ -30645,23 +32406,7 @@
                   "type": "null"
                 }
               ],
-              "title": "User Email"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-User-Email",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Email"
+              "title": "Access Token"
             }
           }
         ],
@@ -30690,6 +32435,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Get Notification Settings",
@@ -30702,8 +32450,8 @@
         "operationId": "update_notification_settings_api_v1_settings_notifications_put",
         "parameters": [
           {
-            "in": "query",
-            "name": "user_email",
+            "name": "access_token",
+            "in": "cookie",
             "required": false,
             "schema": {
               "anyOf": [
@@ -30714,23 +32462,7 @@
                   "type": "null"
                 }
               ],
-              "title": "User Email"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-User-Email",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Email"
+              "title": "Access Token"
             }
           }
         ],
@@ -30769,6 +32501,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Update Notification Settings",
@@ -30783,8 +32518,8 @@
         "operationId": "send_notification_preview_api_v1_settings_notifications_preview_post",
         "parameters": [
           {
-            "in": "query",
-            "name": "user_email",
+            "name": "access_token",
+            "in": "cookie",
             "required": false,
             "schema": {
               "anyOf": [
@@ -30795,23 +32530,7 @@
                   "type": "null"
                 }
               ],
-              "title": "User Email"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-User-Email",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Email"
+              "title": "Access Token"
             }
           }
         ],
@@ -30850,6 +32569,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Send Notification Preview",
@@ -32199,6 +33921,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Generate Listing",
@@ -32208,8 +33933,8 @@
         ],
         "parameters": [
           {
-            "name": "X-User-Email",
-            "in": "header",
+            "name": "access_token",
+            "in": "cookie",
             "required": false,
             "schema": {
               "anyOf": [
@@ -32220,7 +33945,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-User-Email"
+              "title": "Access Token"
             }
           }
         ]
@@ -32518,8 +34243,8 @@
         "operationId": "neighborhood_summary_api_v1_tools_neighborhood_summary_post",
         "parameters": [
           {
-            "in": "header",
-            "name": "X-User-Email",
+            "in": "cookie",
+            "name": "access_token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -32530,7 +34255,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-User-Email"
+              "title": "Access Token"
             }
           }
         ],
@@ -32569,6 +34294,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Neighborhood Summary",
@@ -32679,8 +34407,8 @@
         "operationId": "price_forecast_api_v1_tools_price_forecast_post",
         "parameters": [
           {
-            "in": "header",
-            "name": "X-User-Email",
+            "in": "cookie",
+            "name": "access_token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -32691,7 +34419,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-User-Email"
+              "title": "Access Token"
             }
           }
         ],
@@ -32730,6 +34458,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Price Forecast",
@@ -33020,7 +34751,8 @@
         "tags": [
           "Tools",
           "Tools"
-        ]
+        ],
+        "description": "What a flat is worth.\n\nAn address can only be valued against the official register \u2014 the prices\npeople actually paid for comparable flats, with the sales themselves\nlisted \u2014 so a request that names a place is always answered from there.\nA request that names a catalogue property follows ``VALUATION_MODE``: the\nregister when it says ``rcn``, the catalogue's own price per square metre\notherwise, which is all the seeded listings can offer."
       }
     },
     "/api/v1/user-activity/admin/summary": {
@@ -33849,7 +35581,7 @@
           "Capabilities"
         ],
         "summary": "What this deployment can actually do",
-        "description": "Reports the enabled authentication providers, whether e-mail is really sent, and whether error tracking is configured. The frontend uses it to hide features the deployment cannot serve. A caller on the deployment's privileged list also gets the build it is talking to.",
+        "description": "Reports the enabled authentication providers, whether e-mail is really sent, and whether error tracking is configured. The demo flags are published split - the canned model, the seeded catalogue - so a deployment that answers with a real model never reads as a demo. The ingestion keys say which file formats the deployment can read and whether it holds the official register - true when it holds it, false when it holds none, and null when the deployment could not be asked. The frontend uses it to hide features the deployment cannot serve. A caller on the deployment's privileged list also gets the build it is talking to.",
         "operationId": "capabilities_api_v1_capabilities_get",
         "responses": {
           "200": {
@@ -34249,6 +35981,138 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BuyerMemoryDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/places": {
+      "get": {
+        "tags": [
+          "Places"
+        ],
+        "summary": "The places the site knows",
+        "description": "The cities the register covers, with the districts it covers of each.",
+        "operationId": "place_catalogue_api_v1_places_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCatalogueResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/places/{city}": {
+      "get": {
+        "tags": [
+          "Places"
+        ],
+        "summary": "What the register holds for a city",
+        "description": "The price a square metre costs in a city, the registered sales that figure is measured on, the period those sales cover and the sales themselves.",
+        "operationId": "city_figures_api_v1_places__city__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "city",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "City"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceFiguresResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/places/{city}/{district}": {
+      "get": {
+        "tags": [
+          "Places"
+        ],
+        "summary": "What the register holds for a district",
+        "description": "The price a square metre costs in a district, measured on the sales registered on the streets that district stands on.",
+        "operationId": "district_figures_api_v1_places__city___district__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "city",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "City"
+            }
+          },
+          {
+            "name": "district",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "District"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceFiguresResponse"
                 }
               }
             }

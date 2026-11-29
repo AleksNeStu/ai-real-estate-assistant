@@ -1904,17 +1904,6 @@
       "notifications": "Notificaciones",
       "models": "Modelos"
     },
-    "identity": {
-      "title": "Identidad",
-      "description": "Define el correo electrónico que vincula los ajustes con tu cuenta.",
-      "emailLabel": "Correo electrónico",
-      "emailPlaceholder": "Introduce tu correo electrónico",
-      "save": "Guardar",
-      "saved": "Correo electrónico guardado.",
-      "cleared": "Correo electrónico eliminado.",
-      "invalidEmail": "Introduce un correo electrónico válido.",
-      "hint": "Se guarda localmente en tu navegador y se envía como {header}."
-    },
     "notifications": {
       "title": "Notificaciones",
       "description": "Configura cómo recibes las notificaciones.",
@@ -2025,7 +2014,7 @@
       "loadFailed": "No se pudo cargar el catálogo de modelos. Inténtalo de nuevo.",
       "defaultModelDescription": "Elige el proveedor y el modelo que usa el Asistente para responder. Las preferencias se guardan por dirección de correo.",
       "loading": "Cargando las preferencias de modelo...",
-      "needsEmail": "Indica un correo en los ajustes de identidad para activar las preferencias de modelo por usuario.",
+      "needsEmail": "Inicia sesión para elegir un modelo por defecto. La elección pertenece a tu cuenta.",
       "noCatalog": "El catálogo de modelos no está disponible. Recarga la página para reintentar.",
       "selectProvider": "Selecciona un proveedor",
       "selectModel": "Selecciona un modelo",
@@ -2044,7 +2033,7 @@
     },
     "saved": "Ajustes guardados correctamente.",
     "error": "No se han podido guardar los ajustes.",
-    "emailRequired": "Indica un correo en los ajustes de identidad de arriba para acceder a esta sección.",
+    "emailRequired": "Esta sección pertenece a una cuenta. Inicia sesión para gestionarla.",
     "profile": {
       "loadingProfile": "Cargando el perfil...",
       "email": "Correo electrónico",
@@ -3041,9 +3030,10 @@
         "import": {
           "title": "Importar datos",
           "fileUrl": "URL del archivo",
-          "fileUrlHint": "Admite archivos CSV (.csv) y Excel (.xlsx, .xls, .ods)",
+          "fileUrlHint": "Admite archivos {formats}",
           "selectFile": "Seleccionar archivo",
-          "fileHint": "Tamaño máximo: 25 MB. Admite: .xlsx, .xls, .ods, .csv",
+          "fileHint": "Tamaño máximo: 25 MB.",
+          "fileFormats": "Admite: {formats}",
           "selected": "Seleccionado:",
           "fileSize": "{size} MB",
           "sourceName": "Nombre de la fuente (opcional)",
@@ -3388,21 +3378,14 @@
   },
   "landing": {
     "hero": {
-      "title": "Pregunta en lenguaje natural. Obtén anuncios que encajan.",
-      "body": "Un asistente de código abierto para buscar inmuebles, analizar finanzas y entender el mercado. Escribe el piso que buscas: extrae los filtros, busca el catálogo por significado, coloca las coincidencias en un mapa y hace las cuentas en el chat.",
       "placeholder": "Describe el inmueble que buscas",
       "ctaSearch": "Buscar en la demo en vivo",
       "ctaAssistant": "Pregunta al asistente",
-      "ctaGithub": "Dale una estrella en GitHub",
       "demoNote": "La demo responde con un modelo que pagamos nosotros, así que explorar no cuesta nada: sin registro y sin claves.",
-      "statLicence": "MIT",
-      "statLicenceLabel": "licencia",
       "statLanguages": "9",
       "statLanguagesLabel": "idiomas de la interfaz",
       "statProviders": "17 + Ollama",
       "statProvidersLabel": "proveedores de LLM",
-      "statDeploy": "1 archivo",
-      "statDeployLabel": "docker compose up",
       "instrumentParsed": "analizado",
       "instrumentOpenAll": "Abrir los {count}",
       "instrumentNote": "Catálogo de demo con datos sembrados, no anuncios reales · un modelo que pagamos nosotros, sin claves",
@@ -3494,8 +3477,6 @@
       }
     },
     "exits": {
-      "title": "Ejecútalo tú, pasa al plan alojado o construye algo parecido con nosotros.",
-      "body": "Esto es código abierto: colaboración, no una puerta cerrada. El repositorio se mantiene lo bastante completo para ejecutarlo, leerlo, extenderlo y ponerlo delante de tus propios usuarios. Todos los caminos siguientes parten del mismo código MIT.",
       "run": {
         "badge": "MIT · gratis",
         "title": "Ejecútalo tú",

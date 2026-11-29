@@ -313,6 +313,7 @@
       "noResults": "No Results Found",
       "noResultsHint": "Try adjusting your search terms or filters.",
       "showingResults": "Showing {count} {count, plural, one {property} other {properties}}",
+      "loadMore": "Show more",
       "exportResults": "Export Results",
       "summarySort": "sorted by {sort}"
     },
@@ -376,6 +377,8 @@
     "map": {
       "noMappableResults": "No mappable results",
       "noMappableResultsHint": "These listings do not include latitude/longitude coordinates.",
+      "noResultsToMap": "Nothing to draw on the map",
+      "noResultsToMapHint": "The listings the search returns are drawn here, with the price on every pin.",
       "shown": "{shown} of {total} shown on the map",
       "filteredByArea": "(filtered by area)",
       "enhanced": "Enhanced Map",
@@ -1177,22 +1180,11 @@
   "settings": {
     "title": "Settings",
     "description": "Manage your account settings and preferences.",
-    "emailRequired": "Set an email in Identity settings above to access this section.",
+    "emailRequired": "This section belongs to an account. Sign in to manage it.",
     "tabs": {
       "identity": "Identity",
       "notifications": "Notifications",
       "models": "Models"
-    },
-    "identity": {
-      "title": "Identity",
-      "description": "Set the email address used to scope settings to your account.",
-      "emailLabel": "Email",
-      "emailPlaceholder": "Enter your email",
-      "save": "Save",
-      "saved": "Email saved.",
-      "cleared": "Email cleared.",
-      "invalidEmail": "Please enter a valid email address.",
-      "hint": "Stored locally in your browser and sent as {header}."
     },
     "notifications": {
       "title": "Notifications",
@@ -1305,7 +1297,7 @@
       "loadFailed": "Failed to load model catalog. Please try again.",
       "defaultModelDescription": "Choose the provider and model used for Assistant responses. Preferences are saved per email address.",
       "loading": "Loading model preferences...",
-      "needsEmail": "Set an email in Identity settings to enable per-user model preferences.",
+      "needsEmail": "Sign in to choose a default model. The choice belongs to your account.",
       "noCatalog": "Model catalog is not available. Refresh the page to retry.",
       "selectProvider": "Select a provider",
       "selectModel": "Select a model",
@@ -1905,7 +1897,8 @@
         "fileUpload": "File Upload",
         "url": "URL",
         "portalApi": "Portal API",
-        "json": "JSON"
+        "json": "JSON",
+        "register": "Official Price Register"
       },
       "health": {
         "error": "Error",
@@ -2742,13 +2735,10 @@
       },
       "identity": {
         "title": "Identity",
-        "description": "How you sign in, and the address this deployment scopes the account by.",
-        "emailLabel": "Email",
-        "hint": "Stored locally in your browser and sent as {header}.",
-        "save": "Save",
-        "saved": "Email saved.",
-        "cleared": "Email cleared.",
-        "invalidEmail": "Please enter a valid email address.",
+        "description": "The account this deployment scopes your settings by, and the ways it lets you in.",
+        "emailLabel": "Account",
+        "hint": "The account behind your session. It is read from the sign-in, not typed in.",
+        "notSignedIn": "You are not signed in.",
         "methodsLabel": "Sign-in methods",
         "methodsDesc": "The ways this deployment lets you in. The methods themselves live on the auth side.",
         "methodPassword": "E-mail + password"
@@ -2824,7 +2814,7 @@
         "perTask": {
           "title": "Model per task",
           "description": "Each task can run on a different model. The keys stay on the server.",
-          "needsEmail": "Set an email in Identity to enable per-task model preferences.",
+          "needsEmail": "Sign in to enable per-task model preferences.",
           "loading": "Loading preferences...",
           "loadFailed": "Failed to load preferences.",
           "selectBoth": "Please select both a provider and a model.",
@@ -3014,6 +3004,8 @@
       "errors": {
         "requiredFields": "Please fill in at least city, area (sqm), and price (or use a property id).",
         "propertyId": "Please enter a property id.",
+        "addressRequired": "Please enter the city and the street.",
+        "valuationFailed": "Valuation failed",
         "forecastFailed": "Forecast failed"
       },
       "propertyIdPlaceholder": "e.g. prop-12345",
@@ -3035,6 +3027,12 @@
         "yearBuilt": "Year built",
         "askingPrice": "Asking price",
         "currency": "Currency",
+        "street": "Street",
+        "cityPlaceholder": "Kraków",
+        "streetPlaceholder": "Topolowa",
+        "registerHint": "The official register of notarial prices — real transaction prices, not asking prices.",
+        "estimatingValuation": "Valuating…",
+        "getValuation": "Value from the register",
         "currencyPlaceholder": "EUR, USD, GBP…",
         "propertyId": "Property ID (optional)",
         "propertyIdHint": "The id the catalogue gave the property.",
@@ -3064,11 +3062,44 @@
       "source": "valuation_forecast · demo catalogue history",
       "mode": {
         "byId": "By property id",
-        "byFeatures": "Enter features"
+        "byFeatures": "Enter features",
+        "byAddress": "By address"
       },
       "empty": {
         "title": "No forecast yet",
-        "description": "Name the property by its catalogue id, or enter its facts, and the model returns today's value and the projection."
+        "description": "Name the property by its catalogue id, or enter its facts, and the model returns today's value and the projection.",
+        "titleAddress": "No valuation yet",
+        "descriptionAddress": "Name the city and the street, and the register answers with what people actually paid there — the estimate, the sales it rests on and their dates."
+      },
+      "register": {
+        "estimate": "Estimated value",
+        "medianPerSqm": "Median per m²",
+        "comparisonArea": "Comparison area",
+        "sample": "Sales used",
+        "sampleCount": "{count, plural, one {# registered sale} other {# registered sales}}",
+        "period": "Period",
+        "confidence": "Confidence",
+        "sales": "The sales behind the estimate"
+      },
+      "registerSource": "RCN · Rejestr Cen Nieruchomości — official notarial prices",
+      "page": {
+        "heading": "Valuation of {address}",
+        "title": "Valuation of {address} — AI Real Estate Assistant",
+        "description": "The estimate rests on {count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices.",
+        "basis": "{count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices.",
+        "noAnswerBody": "Fewer than five registered sales could be found for this address — too few to price it. The sales are listed; the estimate is withheld.",
+        "notFoundTitle": "Valuation not found",
+        "backToForm": "Value another address"
+      },
+      "link": {
+        "title": "A link to this answer",
+        "hint": "The same address always produces the same link, so the answer can be sent to somebody and read by a search engine."
+      },
+      "share": {
+        "copy": "Copy the link",
+        "copied": "Copied",
+        "share": "Share",
+        "open": "Open the answer"
       }
     },
     "usage": {
@@ -3518,7 +3549,8 @@
           "fileUpload": "File Upload",
           "url": "URL",
           "portalApi": "Portal API",
-          "json": "JSON"
+          "json": "JSON",
+          "register": "Official Price Register"
         },
         "health": {
           "error": "Error",
@@ -3544,14 +3576,16 @@
         "importMode": {
           "url": "From URL",
           "file": "Upload File",
-          "portal": "Portal API"
+          "portal": "Portal API",
+          "register": "Price Register"
         },
         "import": {
           "title": "Import Data",
           "fileUrl": "File URL",
-          "fileUrlHint": "Supports CSV (.csv) and Excel (.xlsx, .xls, .ods) files",
+          "fileUrlHint": "Supports {formats} files",
           "selectFile": "Select File",
-          "fileHint": "Max file size: 25MB. Supports: .xlsx, .xls, .ods, .csv",
+          "fileHint": "Max file size: 25MB.",
+          "fileFormats": "Supports: {formats}",
           "selected": "Selected:",
           "fileSize": "{size} MB",
           "sourceName": "Source Name (optional)",
@@ -3594,6 +3628,20 @@
           "fetching": "Fetching...",
           "action": "Fetch from Portal"
         },
+        "register": {
+          "title": "Add the Official Price Register",
+          "city": "City * (required)",
+          "cityPlaceholder": "e.g., Kraków",
+          "cityHint": "The city the register is read for. The prices it publishes are the prices that were paid.",
+          "unknownAnswer": "The deployment has not said whether it holds the register.",
+          "holdsIt": "The deployment holds sales of the register.",
+          "holdsNone": "The deployment holds no sale of the register yet - the ingest has to run first.",
+          "sourceNamePlaceholder": "e.g., Kraków price register",
+          "defaultName": "{city} price register",
+          "created": "The source {name} is registered. Sync it to read the register.",
+          "registering": "Registering...",
+          "action": "Register Source"
+        },
         "errors": {
           "unknown": "Unknown error",
           "urlRequired": "Please enter a file URL first.",
@@ -3610,6 +3658,8 @@
           "propertiesProcessed": "Properties processed: {count}",
           "sourceType": "Source type: {type}",
           "sourceName": "Source name: {name}",
+          "dataSourceCreated": "Data source: {name}",
+          "dataSourceFailed": "No data source was created: {reason}",
           "warnings": "Warnings ({count})"
         },
         "editDialog": {
@@ -3820,6 +3870,28 @@
     },
     "commuteExtra": {
       "emptyHint": "Add your work location or other frequent destinations to check commute times."
+    },
+    "place": {
+      "heading": "{place} — what the register holds",
+      "page": {
+        "title": "{place} — prices from the official register",
+        "description": "What a square metre costs in {place}, measured on {count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices.",
+        "notFoundTitle": "Place not found"
+      },
+      "basis": "{count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices.",
+      "medianPerSqm": "Median per m²",
+      "registered": "In the register",
+      "registeredCount": "{count, plural, one {# registered sale} other {# registered sales}}",
+      "sample": "Sales used",
+      "sampleCount": "{count, plural, one {# registered sale} other {# registered sales}}",
+      "period": "Period",
+      "comparisonArea": "Comparison area",
+      "confidence": "Confidence",
+      "sales": "The registered sales",
+      "districts": "Districts",
+      "wholeCity": "The whole of {place}",
+      "backToForm": "Value another address",
+      "registerSource": "RCN · Rejestr Cen Nieruchomości — official notarial prices"
     }
   },
   "states": {
@@ -3913,13 +3985,13 @@
         "q3": "Can I self-host it?",
         "a3": "Yes. MIT-licensed with Docker Compose, a 5-minute quickstart, and full source on GitHub. Add your own LLM API keys (OpenAI, Anthropic, Google, Grok, DeepSeek, or local Ollama) and ChromaDB-backed data.",
         "q4": "Is the live demo real?",
-        "a4": "The live demo uses simulated AI responses and curated mock data for instant exploration — no signup needed. A production deployment with real listings requires API keys and your own data source.",
+        "a4": "The live demo answers with a real language model — the deployed instance runs MiniMax — and its valuation comes from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every estimate shows the comparable sales, the period and the comparison area behind it. The 250-property seeded catalogue is the browse surface, not a live listing feed.",
         "q5": "What is the difference from PropVector AI?",
         "a5": "PropVector AI (propvectorai.com) is a hosted SaaS tier built on this open-source codebase, with managed accounts, live data feeds, AI CRM, and enterprise capabilities. The repository stays open-core: the engine remains free, while commercial features live in the hosted product.",
         "q6": "Which languages are supported?",
         "a6": "9 languages for the UI and chat: English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, and Ukrainian. EU AI Act compliance labels are included.",
         "q7": "Which LLM providers are supported?",
-        "a7": "OpenAI, Anthropic, Google, Grok, DeepSeek, and local Ollama. Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.",
+        "a7": "17 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, and local Ollama. Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.",
         "q8": "Is there a hosted version with real data?",
         "a8": "Yes — PropVector AI (propvectorai.com) offers hosted tiers with live data, managed accounts, and enterprise capabilities. The open-source repo stays focused on the core engine and a self-hostable demo experience."
       }
@@ -3959,27 +4031,29 @@
   },
   "landing": {
     "hero": {
-      "title": "Ask in natural language. Get matched listings.",
-      "body": "An open-source assistant for property search, financial analysis and market insight. Type the flat you want; it extracts the filters, searches the catalogue by meaning, puts the matches on a map and runs the numbers in the chat.",
+      "title": "Find the flat you want — and the numbers.",
+      "body": "A live assistant for property search, financial analysis and market insight. Describe the home you want — it reads the filters out of the sentence, searches the catalogue by meaning, puts the matches on a map and runs the numbers in the chat.",
       "placeholder": "Describe the property you are looking for",
       "ctaSearch": "Search the live demo",
       "ctaAssistant": "Ask the assistant",
-      "ctaGithub": "Star it on GitHub",
+      "ctaHosted": "Get the hosted version",
+      "ctaTalk": "Talk to us",
       "demoNote": "The demo answers with a model we pay for, so exploring costs nothing — no signup, no keys.",
-      "statLicence": "MIT",
-      "statLicenceLabel": "licence",
       "statLanguages": "9",
       "statLanguagesLabel": "interface languages",
       "statProviders": "17 + Ollama",
       "statProvidersLabel": "LLM providers",
-      "statDeploy": "1 file",
-      "statDeployLabel": "docker compose up",
+      "statLive": "live",
+      "statLiveLabel": "assistant, no signup",
+      "statNoKeys": "0",
+      "statNoKeysLabel": "keys to try it",
       "instrumentParsed": "parsed",
       "instrumentOpenAll": "Open all {count}",
       "instrumentNote": "Seeded demo catalogue, not real listings · a model we pay for, no keys",
       "instrumentPerMonth": "≈{amount}/mo",
       "instrumentPerSqm": "{amount} {currency}/m²",
-      "matches": "{count} matches"
+      "matches": "{count} matches",
+      "mapLabel": "The matches on the map"
     },
     "chips": {
       "label": "Try one of these:",
@@ -4072,12 +4146,10 @@
       }
     },
     "exits": {
-      "title": "Run it yourself, move to the hosted tier, or build something like it with us.",
-      "body": "This is open source — collaboration, not a locked door. The repository stays complete enough to run, read, extend and put in front of your own users. Every path below starts from the same MIT code.",
       "run": {
         "badge": "MIT · free",
         "title": "Run it yourself",
-        "body": "Your server, your keys, your data. Fork it, change it, ship it under your own name — you do not need to ask. The backlog is public; suggestions are read and used.",
+        "body": "Your server, your keys, your data. It ships the official notarial transaction prices from the Rejestr Cen Nieruchomości, the valuation with its evidence, the buyer memory, alerts on saved searches, and 17 LLM providers you bring the keys for — fork it, change it, ship it under your own name; you do not need to ask. The backlog is public; suggestions are read and used.",
         "ctaFork": "Fork it on GitHub",
         "ctaSuggest": "Suggest something",
         "code1": "git clone github.com/AleksNeStu/ai-real-estate-assistant",
@@ -4088,7 +4160,7 @@
       "hosted": {
         "badge": "launching soon",
         "title": "Move to the hosted tier",
-        "body": "PropVector AI runs the same engine for you: managed, live feeds across many countries, the enrichment pipeline, the AI CRM, connectors, SSO/MFA, white-label and a support contract.",
+        "body": "PropVector AI runs the same engine for you: managed, live listing feeds across many countries, alerts against them, the AI CRM with bi-directional sync, connectors, SSO/MFA, white-label and SLAs.",
         "priceFree": "Free",
         "pricePro": "Pro",
         "priceEnterprise": "Enterprise",
@@ -4113,6 +4185,10 @@
         "ctaTalk": "Talk to the studio",
         "ctaDiscussion": "Or open a [Commercial] Discussion"
       }
+    },
+    "opensource": {
+      "title": "Open source, and who is behind it.",
+      "body": "Collaboration, not a locked door. The repository stays complete enough to run, read, extend and put in front of your own users, and the backlog is public — suggestions are read and used."
     },
     "compare": {
       "title": "What is in this repository, and what the hosted tier adds.",
@@ -4278,6 +4354,7 @@
     },
     "github": "GitHub",
     "openApp": "Open the app",
+    "install": "Install app",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "menu": "Menu",

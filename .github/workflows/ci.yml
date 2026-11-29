@@ -118,7 +118,16 @@ jobs:
           # image, and the image does not need a type checker.
           dev-requirements-file: requirements-dev.txt
 
+      # The two steps below carry their own working-directory, even though the
+      # job default already names apps/api. The reason: a local gate that
+      # parses this workflow resolves a step-level working-directory, and a
+      # job-level default is invisible to it - so the command would run in the
+      # repository root, where there is no ruff configuration and no
+      # [tool.mypy], and lint a tree it was never meant to lint. The value is
+      # the same one the job default names, so what GitHub Actions runs does
+      # not change.
       - name: Lint (ruff)
+        working-directory: ./apps/api
         run: |
           python -m ruff check .
 
@@ -126,6 +135,7 @@ jobs:
       # apps/api/pyproject.toml (pydantic plugin included) and is the same
       # invocation the local CI-parity gate runs.
       - name: Type check (mypy)
+        working-directory: ./apps/api
         run: |
           python -m mypy .
 
@@ -234,6 +244,32 @@ jobs:
 
       - name: Check the API contract for breaking changes
         run: python scripts/api/openapi_diff.py --current docs/api/openapi.json
+
+  cli-tests:
+    # The open command-line client. Its types are generated from the
+    # published contract, and this job is what proves they still match it:
+    # the test regenerates them and fails when the committed copy differs.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/cli
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: packages/cli/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build and test the client
+        run: npm test
 
   backend-e2e:
     # The backend's own end-to-end suite: the real application, the real
@@ -874,7 +910,7 @@ jobs:
     runs-on: ubuntu-latest
     if: always()
     needs: [gitleaks, secret-validation, rule5-protected-paths, backend-lint, backend-tests,
-            api-contract, backend-e2e, backend-resilience,
+            api-contract, cli-tests, backend-e2e, backend-resilience,
             frontend-build, security-sast, frontend-tests,
             security-deps, codeql-python, codeql-javascript, container-scan,
             lighthouse, e2e, compose-stack]

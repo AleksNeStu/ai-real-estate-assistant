@@ -5,6 +5,7 @@ The invariant under test: a buyer with no facts gets EXACTLY the prompt they
 got before the memory existed - not nearly, not a prompt with an empty header.
 """
 
+import json
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -21,9 +22,16 @@ from agents.intent_prompts import (
     BUYER_MEMORY_HEADER,
     BUYER_MEMORY_MAX_CHARS,
     BUYER_MEMORY_MAX_FACTS,
+    BUYER_RECORD_CLOSE,
+    BUYER_RECORD_OPEN,
+    RETRIEVED_LISTINGS_CLOSE,
+    RETRIEVED_LISTINGS_LABEL,
+    RETRIEVED_LISTINGS_OPEN,
     build_buyer_memory_block,
+    rag_combine_chain_kwargs,
 )
 from agents.query_analyzer import Complexity, QueryAnalysis, QueryIntent
+from agents.web_research_agent import WebResearchAgent as RealWebResearchAgent
 
 try:
     from langchain.chains import ConversationalRetrievalChain
@@ -124,6 +132,7 @@ def chain_agent(recording_llm):
         retriever=retriever,
         memory=agent.memory,
         return_source_documents=True,
+        combine_docs_chain_kwargs=rag_combine_chain_kwargs(),
     )
     return agent
 
@@ -260,7 +269,9 @@ class TestTheEmptyMemoryChangesNothing:
         )
         expected = (
             "Answer the question based only on the following context:\n\n"
-            "Filtered Listing A\n\n"
+            f"{RETRIEVED_LISTINGS_LABEL}\n{RETRIEVED_LISTINGS_OPEN}\n"
+            "Filtered Listing A\n"
+            f"{RETRIEVED_LISTINGS_CLOSE}\n\n"
             "Question: apartment in Krakow under 500k"
         )
 
@@ -393,6 +404,53 @@ class TestTheMemoryIsDataNotATemplate:
         assert "KeyError" not in result["answer"]
 
 
+class TestTheRecordIsNeverAnInstruction:
+    """The buyer's record is data, so it never rides the system role (Task #151)."""
+
+    def test_the_record_reaches_the_prompt_in_a_human_message(self, chain_agent, memory_block):
+        analysis = QueryAnalysis(
+            query="q",
+            intent=QueryIntent.SIMPLE_RETRIEVAL,
+            complexity=Complexity.SIMPLE,
+            extracted_filters={},
+        )
+
+        chain_agent._process_with_rag("q", analysis, buyer_memory=memory_block)
+
+        messages = chain_agent.llm.recorded[-1]
+        system_text = "\n".join(str(m.content) for m in messages if m.type == "system")
+        human_text = "\n".join(str(m.content) for m in messages if m.type == "human")
+
+        # The system message is the chain's own instruction. The record is
+        # the buyer's own words, so it goes in as a human message - fenced,
+        # so the model reads it as quoted data.
+        assert "up to 500000 EUR" not in system_text
+        assert "up to 500000 EUR" in human_text
+        assert BUYER_RECORD_OPEN in human_text
+        assert BUYER_RECORD_CLOSE in human_text
+
+    def test_the_record_is_fenced_in_the_plain_prompt(self):
+        prompt = PromptTemplate(template="Context:\n{context}\n\nQuestion: {question}")
+
+        new_prompt = HybridPropertyAgent._prompt_with_memory(prompt, BRACED_MEMORY)
+
+        text = new_prompt.format(context="ctx", question="q")
+        assert "flat {2 bedrooms}" in text
+        # The body comes first, the quoted record last.
+        assert text.index("Question: q") < text.index("flat {2 bedrooms}")
+
+    def test_the_agent_fences_the_record_it_is_handed(self, agent):
+        record = agent._memory_section("What the buyer has already told us:\n- budget: 500000")
+
+        assert record.startswith(BUYER_RECORD_OPEN)
+        assert record.endswith(BUYER_RECORD_CLOSE)
+
+    def test_the_fence_is_not_added_twice(self, agent):
+        record = agent._memory_section("- budget: 500000")
+
+        assert agent._memory_section(record) == record
+
+
 class TestTheStreamingPathsChangeNothingWithoutMemory:
     """The empty-memory invariant, proven for the streaming paths too."""
 
@@ -421,7 +479,12 @@ class TestTheStreamingPathsChangeNothingWithoutMemory:
 
         assert len(captured) == 2
         assert captured[0] == captured[1]
-        assert captured[0] == "q\n\nRelevant properties:\nProperty 1: Listing A..."
+        assert captured[0] == (
+            "q\n\nRelevant properties:\n"
+            f"{RETRIEVED_LISTINGS_LABEL}\n{RETRIEVED_LISTINGS_OPEN}\n"
+            "Property 1: Listing A...\n"
+            f"{RETRIEVED_LISTINGS_CLOSE}"
+        )
 
     @pytest.mark.asyncio
     async def test_the_streaming_hybrid_prompt_is_byte_for_byte_the_same(self, chain_agent):
@@ -447,3 +510,111 @@ class TestTheStreamingPathsChangeNothingWithoutMemory:
         assert "What the buyer has already told us" not in "\n".join(
             str(m.content) for m in without_memory
         )
+
+
+class _StubSearch:
+    """A search engine that returns the one result it was given."""
+
+    def __init__(self, results):
+        self._results = results
+
+    def run(self, _query):
+        return json.dumps({"provider": "stub", "results": self._results})
+
+
+class _StubOpen:
+    """A fetcher that returns the page it was given for an address."""
+
+    def __init__(self, pages):
+        self._pages = pages
+
+    def run(self, url):
+        text = self._pages.get(url, "")
+        return json.dumps({"url": url, "ok": bool(text), "text": text})
+
+
+# The one result the stubbed engine returns, and the page it serves.
+WEB_RESULTS = [
+    {
+        "id": 1,
+        "title": "Flat on Orla",
+        "url": "https://example.com/orla",
+        "snippet": "65 m2 in Krakow",
+    }
+]
+WEB_PAGE = "Flat on Orla, Krakow: 65 m2, 3 rooms, 850000 PLN.\n"
+
+
+class TestTheWebBranchCarriesTheRecord:
+    """The web branch used to drop the buyer's record (Task #158).
+
+    `_process_with_web_search` took no buyer_memory, so the record the router
+    passed down never reached the research - a buyer who had told the
+    assistant what they wanted was answered as if they had told it nothing.
+
+    The test drives the REAL branch: the real web research agent, with the
+    two tools that reach the network stubbed. What it asserts is that the
+    record is in the prompt the model was asked to answer from.
+    """
+
+    @staticmethod
+    def _factory(pages, monkeypatch):
+        """Build the real web research agent, with its tools stubbed."""
+
+        def _make(*, llm, config):
+            agent = RealWebResearchAgent(llm=llm, config=config)
+            monkeypatch.setattr(agent, "web_search", _StubSearch(WEB_RESULTS))
+            monkeypatch.setattr(agent, "open_url", _StubOpen(pages))
+            return agent
+
+        return _make
+
+    def _prompts(self, mock_llm):
+        """Every prompt the model was given, as text."""
+        return [str(call.args[0]) for call in mock_llm.invoke.call_args_list if call.args]
+
+    def test_the_record_reaches_the_web_prompt(
+        self, agent, mock_llm, memory_block, filtered_analysis, monkeypatch
+    ):
+        monkeypatch.setattr(
+            "agents.hybrid_agent.WebResearchAgent",
+            self._factory({"https://example.com/orla": WEB_PAGE}, monkeypatch),
+        )
+
+        agent._process_with_web_search(
+            "What is on offer?", filtered_analysis, buyer_memory=memory_block
+        )
+
+        prompts = self._prompts(mock_llm)
+        assert prompts, "the model was never asked anything"
+        assert any(BUYER_RECORD_OPEN in prompt for prompt in prompts)
+        assert any("up to 500000 EUR" in prompt for prompt in prompts)
+
+    def test_the_record_travels_inside_its_own_fence(
+        self, agent, mock_llm, memory_block, filtered_analysis, monkeypatch
+    ):
+        monkeypatch.setattr(
+            "agents.hybrid_agent.WebResearchAgent",
+            self._factory({"https://example.com/orla": WEB_PAGE}, monkeypatch),
+        )
+
+        agent._process_with_web_search(
+            "What is on offer?", filtered_analysis, buyer_memory=memory_block
+        )
+
+        prompt = next(p for p in self._prompts(mock_llm) if BUYER_RECORD_OPEN in p)
+        body = prompt.split(BUYER_RECORD_OPEN, 1)[1].split(BUYER_RECORD_CLOSE, 1)[0]
+        assert "up to 500000 EUR" in body
+
+    def test_a_buyer_with_no_record_gets_the_prompt_it_got_before(
+        self, agent, mock_llm, filtered_analysis, monkeypatch
+    ):
+        monkeypatch.setattr(
+            "agents.hybrid_agent.WebResearchAgent",
+            self._factory({"https://example.com/orla": WEB_PAGE}, monkeypatch),
+        )
+
+        agent._process_with_web_search("What is on offer?", filtered_analysis)
+
+        for prompt in self._prompts(mock_llm):
+            assert BUYER_RECORD_OPEN not in prompt

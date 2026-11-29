@@ -73,12 +73,9 @@ const MOCK_MODEL_CATALOG = [
  * Setup auth and common settings mocks.
  */
 async function setupSettingsPage(page: import('@playwright/test').Page) {
-  // The settings of the notification section belong to a user and are read
-  // from the local storage - without the email the section only shows a hint
-  // that an email is required.
-  await page.addInitScript(() => {
-    window.localStorage.setItem('userEmail', 'test@example.com');
-  });
+  // The identity of the session comes from the sign-in and from nowhere else:
+  // the browser keeps no copy of the address, so there is nothing to seed
+  // into the local storage here. The auth mock below is what proves it.
 
   // Auth mock
   await page.route('**/api/v1/auth/me', async (route) => {
@@ -230,14 +227,16 @@ test.describe('Settings Page', () => {
     });
     await page.getByRole('tab', { name: /^identity$/i }).click();
 
-    // The IdentitySettings card should have the email input. Only the id is
-    // used: the footer of the site carries a newsletter field labelled
-    // "Email address" as well, and a loose label match collects both.
-    const emailInput = page.locator('#settings_user_email');
-    await expect(emailInput).toBeVisible({ timeout: 10000 });
+    // The IdentitySettings card shows the account the session proved. It is
+    // text and not a field: the address is read from the sign-in, so there is
+    // nothing to type into and no copy of it in the browser.
+    await expect(page.getByText('test@example.com', { exact: true })).toBeVisible({
+      timeout: 10000,
+    });
+    await expect(page.locator('#settings_user_email')).toHaveCount(0);
 
     // Should show the hint of the Identity card
-    await expect(page.getByText(/stored locally in your browser/i)).toBeVisible();
+    await expect(page.getByText(/read from the sign-in/i)).toBeVisible();
   });
 
   test('should toggle notification setting and save', async ({ page }) => {
