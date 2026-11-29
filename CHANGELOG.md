@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### CI
+- **The deploy pipeline waits for the build it triggered** — the deploy step
+  asked only whether the service URL answered, and the URL answers from the
+  previous build, so a build that never started was reported as a successful
+  deploy. The pipeline now waits for its own deploy to reach a terminal state
+  and fails when it is not live. The same pass fixed two reads of the deploy
+  list that the API answers wrapped, which left the rollback without a
+  deploy to roll back to and the mutex waiting for nothing.
+- **One build per push** — the platform's own auto-deploy built every commit
+  a second time, next to the build the workflow triggers. That is what spent
+  the workspace's 500 included build minutes in a few days; the workflow owns
+  the deploys now.
+
 ## [5.7.4] - 2026-11-29
 
 Since v5.7.3: **a lead is only the caller's to read and change — the fix a
