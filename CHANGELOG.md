@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.7.4] - 2026-11-29
+
+Since v5.7.3: **a lead is only the caller's to read and change — the fix a
+researcher reported privately, and the neighbours of the same hole that the
+report led to.**
+
 ### Security
 - **A lead is only the caller's to read and change** — the status route and
   the score route authenticated the caller and then acted on whatever lead
@@ -19,6 +25,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the same hole are closed with it: any agent could reassign any lead to
   any other agent, and any agent could open a deal against any lead id in
   the database. Reported privately by **@Atto-t**.
+- **A public capture does not reach another person's lead** — the waitlist
+  form is public, and it named a lead by the address it carried: an address
+  alone was enough to find the lead that holds it, to write the GDPR
+  consent on it and to read it back. An address now names a lead only when
+  the request proved that very address, and an account id is carried onto a
+  lead only when the request proved that account. The tracking id the
+  browser holds still finds the visitor's own lead, so the form itself does
+  not change.
+- **The demo switch cannot hand a deployment to a visitor** — the session it
+  wrote looked per-session and was not: the web frontend does not forward
+  the session header, so every anonymous request of a deployment landed on
+  the same session, and the demo account carries the admin role. A
+  deployment that does not serve the demo user now refuses the switch, the
+  demo account can no longer delete a lead, and the flag is inert on a
+  deployment without the demo user.
+- **The API key is not an administrator** — the web frontend lends the
+  deployment's key to every request it forwards, so on a deployment that
+  has no administrator yet the key opened the operator's routes for every
+  visitor of the page. A request that came through the frontend carries a
+  marker the proxy sets and the browser cannot forge, and it never opens
+  the operator's routes on the key alone. The deployment's own client still
+  does.
+- **The ranking weights need an administrator** — the four write routes of
+  the ranking configuration answered to the key alone, which the page hands
+  to every visitor. They now need an administrator.
 
 ### Fixed
 - **The deployment's pin keeps a restore point** — the roll of 5.7.3 wrote

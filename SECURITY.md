@@ -1,7 +1,7 @@
 # Security Policy — AI Real Estate Assistant
 
 **Last Updated:** 2026-11-29
-**Version:** 5.7.3
+**Version:** 5.7.4
 
 ## Reporting Security Issues
 
@@ -74,6 +74,15 @@ Key security measures include:
 - **Report, don't exploit** - If you find a vulnerability during development, report it privately
 
 ## Changelog
+
+### 2026-11-29 - Object-level access to a lead
+- Fixed the broken object-level authorization in the lead routes, reported privately
+  by [@Atto-t](https://github.com/Atto-t): changing a lead's status and reading a
+  lead's score took any signed-in account
+- Fixed the public capture endpoints, which could reach and write the lead of
+  another person from an address alone
+- The API key is no longer an administrator for a request that came through the
+  web frontend, and the demo switch can no longer hand a deployment to a visitor
 
 ### 2026-11-29 - Policy refresh
 - The version and the supported-versions table were three releases behind (5.1.6)
