@@ -468,11 +468,36 @@ jobs:
           # goes on - the operator is told the pin has to be corrected by hand.
           PIN_FILE="$DEPLOY_PATH/.env"
           if [ -f "$PIN_FILE" ]; then
-            PIN_BACKUP="$PIN_FILE.bak-$(date -u +%Y%m%dT%H%M%SZ)-pre-$IMAGE_TAG"
+            # The restore point comes FIRST: the write below changes the file
+            # that holds the deployment's own secrets, and a change nobody
+            # can undo is not a change worth making.
+            #
+            # The deployment directory usually belongs to another account -
+            # the deploy user reads the compose file and the .env next to
+            # it, but cannot write into the directory - so a copy placed
+            # there never lands. The roll of 5.7.3 proved it in its own log:
+            # "the previous .env could not be backed up". The copy is tried
+            # in the directory, then as root, and in the deploy user's own
+            # home last - the one place it is known to be able to write.
+            # The home copy is written with cat, so the last resort does not
+            # depend on the tool that has just failed. The copy that was
+            # placed is verified by its size: a backup that exists but is
+            # empty is no backup at all.
+            PIN_STAMP="$(date -u +%Y%m%dT%H%M%SZ)-pre-$IMAGE_TAG"
+            PIN_BACKUP="$PIN_FILE.bak-$PIN_STAMP"
+            PIN_BACKUP_HOME="$HOME/.aire-env-backup-$PIN_STAMP"
+            PIN_BACKUP_OK=""
             if cp -p "$PIN_FILE" "$PIN_BACKUP" 2>/dev/null; then
-              echo "the previous .env is backed up at $PIN_BACKUP"
+              PIN_BACKUP_OK="$PIN_BACKUP"
+            elif sudo -n cp -p "$PIN_FILE" "$PIN_BACKUP" 2>/dev/null; then
+              PIN_BACKUP_OK="$PIN_BACKUP"
+            elif (umask 077 && cat "$PIN_FILE" > "$PIN_BACKUP_HOME") 2>/dev/null; then
+              PIN_BACKUP_OK="$PIN_BACKUP_HOME"
+            fi
+            if [ -n "$PIN_BACKUP_OK" ] && [ -s "$PIN_BACKUP_OK" ]; then
+              echo "the previous .env is backed up at $PIN_BACKUP_OK"
             else
-              echo "WARNING: the previous .env could not be backed up" >&2
+              echo "WARNING: the previous .env could not be backed up - the pin write below has no restore point" >&2
             fi
             if grep -q '^AIRE_IMAGE_TAG=' "$PIN_FILE" 2>/dev/null; then
               sed -i "s|^AIRE_IMAGE_TAG=.*|AIRE_IMAGE_TAG=$IMAGE_TAG|" "$PIN_FILE" 2>/dev/null \
