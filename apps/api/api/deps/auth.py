@@ -21,6 +21,13 @@ from db.repositories import UserRepository
 # Optional Bearer token security (for API clients)
 bearer_security = HTTPBearer(auto_error=False)
 
+# The header the web frontend sets on every request it forwards. The frontend
+# injects the deployment's API key into those requests, so a request that
+# carries this marker is a visitor's request - not the deployment's own
+# client. The marker is not in the list of headers the proxy forwards, so a
+# browser cannot put one there.
+PROXY_MARKER_HEADER = "x-aire-proxy"
+
 
 def _get_demo_user() -> User:
     """
@@ -214,10 +221,17 @@ async def get_current_user(
     # Check session-based demo mode first
     from api.routers.settings import _DEMO_MODE_SESSIONS
 
-    is_demo_session = _DEMO_MODE_SESSIONS.get(session_id, False)
-
     # Check environment-based demo mode
     is_demo_env = settings.demo_user_bypass
+
+    # The session flag is honoured only on a deployment that serves the demo
+    # user at all. It looks per-session, and it is not: the web proxy does
+    # not forward the session header, so every anonymous request of a
+    # deployment lands on the same session - and the flag hands that session
+    # the demo account, which carries the admin role. A deployment that does
+    # not serve the demo user therefore serves no demo session either, so a
+    # single request cannot turn the whole deployment into an administrator.
+    is_demo_session = is_demo_env and _DEMO_MODE_SESSIONS.get(session_id, False)
 
     # A real session always wins. The token is read first, so a visitor who
     # signed in is that account even on a demo deployment: the synthetic demo
@@ -576,6 +590,21 @@ async def require_admin_access(
 
     # No administrator exists on this deployment yet: the API key stays
     # the way in, so a self-hoster can still work with the admin panel.
+    #
+    # The web frontend, though, injects that key into every path it
+    # forwards, so a key that reaches the backend through the frontend is
+    # not a credential the caller holds - it is one the deployment lends to
+    # every visitor of the page. A request that came through the frontend
+    # therefore never opens the admin API on the key alone: until an
+    # administrator exists, the panel is reached with the deployment's own
+    # client, not from the page. The marker header is set by the proxy
+    # itself and is not forwarded from the browser, so it cannot be forged.
+    if request.headers.get(PROXY_MARKER_HEADER):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator role required",
+        )
+
     await get_api_key(request, api_key or "")
     return None
 

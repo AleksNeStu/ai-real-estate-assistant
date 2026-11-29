@@ -3171,6 +3171,12 @@ Get paginated list of leads. Agents see their assigned leads, admins see all.
 
 Create a new lead and immediately calculate its priority score based on budget fit, urgency, and engagement signals.
 
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
 **Request Body**
 
 - Required: yes
@@ -3409,6 +3415,12 @@ Record a visitor interaction for lead scoring. Uses visitor_id cookie.
 **Tags**: Lead Scoring
 
 Create a new visitor record or get existing one by visitor_id.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -4641,7 +4653,13 @@ List all ranking configurations. Requires API key authentication.
 
 **Tags**: Ranking Configuration
 
-Create a new ranking configuration. Requires API key authentication.
+Create a new ranking configuration. The weights are the deployment's own, so writing them needs an administrator: the API key alone opens this route on a deployment that has no administrator yet, and the web frontend lends that key to every visitor of the page.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -4710,13 +4728,14 @@ Get a specific ranking configuration by ID.
 
 **Tags**: Ranking Configuration
 
-Update a ranking configuration. Only provided fields will be updated. Requires API key authentication.
+Update a ranking configuration. Only provided fields will be updated. The weights are the deployment's own, so writing them needs an administrator: the API key alone opens this route on a deployment that has no administrator yet, and the web frontend lends that key to every visitor of the page.
 
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | config_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -4736,13 +4755,14 @@ Update a ranking configuration. Only provided fields will be updated. Requires A
 
 **Tags**: Ranking Configuration
 
-Delete a ranking configuration. Cannot delete the active or default configuration. Requires API key authentication.
+Delete a ranking configuration. Cannot delete the active or default configuration. The weights are the deployment's own, so writing them needs an administrator: the API key alone opens this route on a deployment that has no administrator yet, and the web frontend lends that key to every visitor of the page. Requires API key authentication.
 
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | config_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -4757,13 +4777,14 @@ Delete a ranking configuration. Cannot delete the active or default configuratio
 
 **Tags**: Ranking Configuration
 
-Activate a ranking configuration. This will deactivate any currently active configuration. Requires API key authentication.
+Activate a ranking configuration. This will deactivate any currently active configuration. The weights are the deployment's own, so writing them needs an administrator: the API key alone opens this route on a deployment that has no administrator yet, and the web frontend lends that key to every visitor of the page. Requires API key authentication.
 
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | config_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
@@ -4982,7 +5003,7 @@ Get current demo mode preference.
 
 **Tags**: Settings
 
-Set demo mode preference (stored in session for demo purposes). This endpoint allows toggling demo mode at runtime without requiring authentication. In a production environment, this would be a per-user setting stored in the database. For demo purposes, we use a simple in-memory session store.
+Set demo mode preference (stored in session for demo purposes). This endpoint allows toggling demo mode at runtime without requiring authentication. In a production environment, this would be a per-user setting stored in the database. For demo purposes, we use a simple in-memory session store. The switch is only honoured on a deployment that serves the demo user at all. The session it writes is not really per-session: the web proxy does not forward the session header, so every anonymous request of a deployment lands on the same session - and the demo account carries the admin role. On a deployment that does not serve the demo user, the switch would hand the whole deployment to whoever sent the request, so it is refused here.
 
 **Request Body**
 

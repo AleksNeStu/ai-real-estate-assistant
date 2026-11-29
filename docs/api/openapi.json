@@ -27608,6 +27608,29 @@
         "summary": "Create and score a lead",
         "tags": [
           "Lead Scoring"
+        ],
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -28281,6 +28304,29 @@
         "summary": "Create or get visitor",
         "tags": [
           "Lead Scoring"
+        ],
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -31223,7 +31269,7 @@
         ]
       },
       "post": {
-        "description": "Create a new ranking configuration.\n\nRequires API key authentication.",
+        "description": "Create a new ranking configuration.\n\nThe weights are the deployment's own, so writing them needs an\nadministrator: the API key alone opens this route on a deployment that\nhas no administrator yet, and the web frontend lends that key to every\nvisitor of the page.",
         "operationId": "create_config_api_v1_ranking_configs_post",
         "requestBody": {
           "content": {
@@ -31260,11 +31306,32 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Create Config",
         "tags": [
           "Ranking Configuration"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
@@ -31324,16 +31391,32 @@
     },
     "/api/v1/ranking/configs/{config_id}": {
       "delete": {
-        "description": "Delete a ranking configuration.\n\nCannot delete the active or default configuration.\nRequires API key authentication.",
+        "description": "Delete a ranking configuration.\n\nCannot delete the active or default configuration.\n\nThe weights are the deployment's own, so writing them needs an\nadministrator: the API key alone opens this route on a deployment that\nhas no administrator yet, and the web frontend lends that key to every\nvisitor of the page.\nRequires API key authentication.",
         "operationId": "delete_config_api_v1_ranking_configs__config_id__delete",
         "parameters": [
           {
-            "in": "path",
             "name": "config_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Config Id",
-              "type": "string"
+              "type": "string",
+              "title": "Config Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -31355,6 +31438,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Delete Config",
@@ -31409,16 +31495,32 @@
         ]
       },
       "patch": {
-        "description": "Update a ranking configuration.\n\nOnly provided fields will be updated.\nRequires API key authentication.",
+        "description": "Update a ranking configuration.\n\nOnly provided fields will be updated.\nThe weights are the deployment's own, so writing them needs an\nadministrator: the API key alone opens this route on a deployment that\nhas no administrator yet, and the web frontend lends that key to every\nvisitor of the page.",
         "operationId": "update_config_api_v1_ranking_configs__config_id__patch",
         "parameters": [
           {
-            "in": "path",
             "name": "config_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Config Id",
-              "type": "string"
+              "type": "string",
+              "title": "Config Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -31457,6 +31559,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Update Config",
@@ -31467,16 +31572,32 @@
     },
     "/api/v1/ranking/configs/{config_id}/activate": {
       "post": {
-        "description": "Activate a ranking configuration.\n\nThis will deactivate any currently active configuration.\nRequires API key authentication.",
+        "description": "Activate a ranking configuration.\n\nThis will deactivate any currently active configuration.\n\nThe weights are the deployment's own, so writing them needs an\nadministrator: the API key alone opens this route on a deployment that\nhas no administrator yet, and the web frontend lends that key to every\nvisitor of the page.\nRequires API key authentication.",
         "operationId": "activate_config_api_v1_ranking_configs__config_id__activate_post",
         "parameters": [
           {
-            "in": "path",
             "name": "config_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Config Id",
-              "type": "string"
+              "type": "string",
+              "title": "Config Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -31505,6 +31626,9 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Activate Config",
@@ -32068,7 +32192,7 @@
         ]
       },
       "post": {
-        "description": "Set demo mode preference (stored in session for demo purposes).\n\nThis endpoint allows toggling demo mode at runtime without requiring authentication.\nIn a production environment, this would be a per-user setting stored in the database.\nFor demo purposes, we use a simple in-memory session store.",
+        "description": "Set demo mode preference (stored in session for demo purposes).\n\nThis endpoint allows toggling demo mode at runtime without requiring authentication.\nIn a production environment, this would be a per-user setting stored in the database.\nFor demo purposes, we use a simple in-memory session store.\n\nThe switch is only honoured on a deployment that serves the demo user at\nall. The session it writes is not really per-session: the web proxy does\nnot forward the session header, so every anonymous request of a\ndeployment lands on the same session - and the demo account carries the\nadmin role. On a deployment that does not serve the demo user, the\nswitch would hand the whole deployment to whoever sent the request, so\nit is refused here.",
         "operationId": "set_demo_mode_api_v1_settings_demo_post",
         "requestBody": {
           "content": {

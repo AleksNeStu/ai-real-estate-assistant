@@ -87,6 +87,39 @@ def _is_demo_actor(user: Optional[User]) -> bool:
     return False
 
 
+def _capture_merge_keys(
+    user: Optional[User],
+    body_user_id: Optional[str],
+    body_email: Optional[str],
+) -> tuple[Optional[str], bool, bool]:
+    """Which keys a public capture request may use to name an existing lead.
+
+    A lead may be found by the visitor's own tracking id - always, because
+    that id is the one the browser holds for that visitor. An account id and
+    an address may only be used when the request proved that very identity:
+    a token behind the account id, or an address that is the address of the
+    account the token proved. An address on its own is not an identity, and
+    whoever knows an address could otherwise read that person's lead and
+    write the consent the GDPR record is made of.
+
+    Returns the account id that may be written onto the lead, and whether
+    the account id and the address may name an existing lead.
+    """
+    is_admin = user is not None and user.role in ("admin", "superuser") and not _is_demo_actor(user)
+    proven_user_id = user.id if user else None
+    proven_email = (user.email or "").strip().lower() if user else ""
+
+    merge_by_user = bool(is_admin or (proven_user_id and body_user_id == proven_user_id))
+    merge_by_email = bool(
+        is_admin or (proven_email and body_email and body_email.strip().lower() == proven_email)
+    )
+
+    # A user id the request did not prove is not carried into the lead: it
+    # would attach this lead to somebody else's account.
+    linked_user_id = body_user_id if merge_by_user else None
+    return linked_user_id, merge_by_user, merge_by_email
+
+
 def _mask_email(email: Optional[str]) -> Optional[str]:
     """Reduce an email address to a non-identifying hint (e.g. ``a***@example.com``)."""
     if not email:
@@ -241,15 +274,21 @@ async def get_or_create_visitor(
     body: LeadCreate,
     request: Request,
     session: AsyncSession = Depends(get_db),
+    user: Optional[User] = Depends(get_current_user_optional),
 ) -> LeadResponse:
     """Get or create a visitor lead record."""
     tracking_service = LeadTrackingService(session)
+    linked_user_id, merge_by_user, merge_by_email = _capture_merge_keys(
+        user, body.user_id, body.email
+    )
     lead, is_new = await tracking_service.get_or_create_visitor(
         visitor_id=body.visitor_id,
-        user_id=body.user_id,
+        user_id=linked_user_id,
         email=body.email,
         source=body.source,
         consent_given=body.consent_given,
+        allow_user_merge=merge_by_user,
+        allow_email_merge=merge_by_email,
     )
 
     # A capture that nobody is told about is a capture that did not happen
@@ -283,15 +322,21 @@ async def get_or_create_visitor(
 async def create_and_score_lead(
     body: CreateAndScoreLeadRequest,
     session: AsyncSession = Depends(get_db),
+    user: Optional[User] = Depends(get_current_user_optional),
 ) -> LeadWithScoreResponse:
     """Create a lead and score it in one request."""
     tracking_service = LeadTrackingService(session)
+    linked_user_id, merge_by_user, merge_by_email = _capture_merge_keys(
+        user, body.user_id, body.email
+    )
     lead, is_new = await tracking_service.get_or_create_visitor(
         visitor_id=body.visitor_id,
-        user_id=body.user_id,
+        user_id=linked_user_id,
         email=body.email,
         source=body.source,
         consent_given=body.consent_given,
+        allow_user_merge=merge_by_user,
+        allow_email_merge=merge_by_email,
     )
 
     # Update budget if provided
@@ -1131,6 +1176,17 @@ async def delete_lead(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can delete leads",
+        )
+
+    # The demo account carries the admin role, and on a demo deployment it
+    # answers for every anonymous visitor - so the role check above is not a
+    # gate there. A deletion is the one write that cannot be undone, so it
+    # needs an administrator who really is one: an account of the deployment,
+    # reached through its own sign-in. The demo account is not one.
+    if _is_demo_actor(user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only a signed-in administrator can delete a lead",
         )
 
     lead_repo = LeadRepository(session)

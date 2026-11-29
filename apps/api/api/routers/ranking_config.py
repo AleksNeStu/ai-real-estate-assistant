@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.auth import get_api_key
+from api.deps.auth import require_admin_access
 from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.models import RankingConfig
@@ -257,12 +258,16 @@ async def get_config(
 async def create_config(
     request: RankingConfigCreate,
     _: None = Depends(get_api_key),
+    _admin: None = Depends(require_admin_access),
     service: RankingConfigService = Depends(get_ranking_config_service),
 ) -> RankingConfigResponse:
     """
     Create a new ranking configuration.
 
-    Requires API key authentication.
+    The weights are the deployment's own, so writing them needs an
+    administrator: the API key alone opens this route on a deployment that
+    has no administrator yet, and the web frontend lends that key to every
+    visitor of the page.
     """
     try:
         config = await service.create_config(
@@ -318,13 +323,17 @@ async def update_config(
     config_id: str,
     request: RankingConfigUpdate,
     _: None = Depends(get_api_key),
+    _admin: None = Depends(require_admin_access),
     service: RankingConfigService = Depends(get_ranking_config_service),
 ) -> RankingConfigResponse:
     """
     Update a ranking configuration.
 
     Only provided fields will be updated.
-    Requires API key authentication.
+    The weights are the deployment's own, so writing them needs an
+    administrator: the API key alone opens this route on a deployment that
+    has no administrator yet, and the web frontend lends that key to every
+    visitor of the page.
     """
     # Filter out None values
     updates = request.model_dump(exclude_unset=True)
@@ -380,12 +389,18 @@ async def update_config(
 async def activate_config(
     config_id: str,
     _: None = Depends(get_api_key),
+    _admin: None = Depends(require_admin_access),
     service: RankingConfigService = Depends(get_ranking_config_service),
 ) -> RankingConfigResponse:
     """
     Activate a ranking configuration.
 
     This will deactivate any currently active configuration.
+
+    The weights are the deployment's own, so writing them needs an
+    administrator: the API key alone opens this route on a deployment that
+    has no administrator yet, and the web frontend lends that key to every
+    visitor of the page.
     Requires API key authentication.
     """
     config = await service.activate_config(config_id)
@@ -427,12 +442,18 @@ async def activate_config(
 async def delete_config(
     config_id: str,
     _: None = Depends(get_api_key),
+    _admin: None = Depends(require_admin_access),
     service: RankingConfigService = Depends(get_ranking_config_service),
 ) -> None:
     """
     Delete a ranking configuration.
 
     Cannot delete the active or default configuration.
+
+    The weights are the deployment's own, so writing them needs an
+    administrator: the API key alone opens this route on a deployment that
+    has no administrator yet, and the web frontend lends that key to every
+    visitor of the page.
     Requires API key authentication.
     """
     try:

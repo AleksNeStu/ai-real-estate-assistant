@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from api.auth import get_api_key
+from api.deps.auth import require_admin_access
 from api.routers import ranking_config
 from db.database import get_db
 
@@ -21,8 +22,16 @@ def test_app(db_session):
     async def override_get_api_key():
         return "test-key"
 
+    # The write routes need an administrator. The gate itself is proved in
+    # tests/integration/api/test_public_surface_guards.py; here it is opened,
+    # so that these tests are about the routing and the service, not about
+    # the identity.
+    async def override_require_admin_access():
+        return None
+
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_api_key] = override_get_api_key
+    app.dependency_overrides[require_admin_access] = override_require_admin_access
     return app
 
 

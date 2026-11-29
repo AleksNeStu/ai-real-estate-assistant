@@ -514,6 +514,48 @@ class TestListModelCatalog:
                 assert resp.status_code == 200
 
 
+class TestTheDemoSwitch:
+    """The demo switch hands the admin role to whoever sends it.
+
+    The session it writes is not really per-session: the web proxy does not
+    forward the session header, so every anonymous request of a deployment
+    lands on the same session. A deployment that does not serve the demo user
+    therefore refuses the switch.
+    """
+
+    @pytest.mark.asyncio
+    async def test_the_switch_is_refused_on_a_deployment_that_serves_no_demo_user(self):
+        with patch("config.settings.get_settings") as mock_get_settings:
+            mock_get_settings.return_value = MagicMock(demo_user_bypass=False)
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.post("/settings/demo", json={"demo_mode": True})
+
+        assert resp.status_code == 403
+        assert "Demo mode" in resp.json()["detail"]
+
+    @pytest.mark.asyncio
+    async def test_the_switch_works_on_a_demo_deployment(self):
+        session_id = "test-demo-session"
+        with patch("config.settings.get_settings") as mock_get_settings:
+            mock_get_settings.return_value = MagicMock(demo_user_bypass=True)
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.post(
+                    "/settings/demo",
+                    json={"demo_mode": True},
+                    headers={"X-Session-ID": session_id},
+                )
+
+        assert resp.status_code == 200
+        assert resp.json()["demo_mode"] is True
+        # The session store is left as it was found: a test must not hand the
+        # next test a session that is already in demo mode.
+        settings_mod._DEMO_MODE_SESSIONS.pop(session_id, None)
+
+
 class TestTestRuntime:
     @pytest.mark.asyncio
     async def test_runtime_success(self):

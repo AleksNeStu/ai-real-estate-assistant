@@ -161,6 +161,25 @@ class TestAdminAccessGate:
         assert response.status_code == 403
 
     @pytest.mark.asyncio
+    async def test_a_request_through_the_page_does_not_open_the_admin_api_with_the_key(
+        self, client, db_session
+    ):
+        """The frontend lends the key to every visitor - so the key is not a gate there.
+
+        The marker header is set by the proxy itself and is not forwarded from
+        the browser, so a visitor cannot forge it.
+        """
+        await _make_user(db_session, user_id="user-1", email="visitor@example.com")
+
+        response = await client.get(
+            "/api/v1/admin/version",
+            headers={"X-API-Key": API_KEY, "X-Aire-Proxy": "web-frontend"},
+        )
+
+        assert response.status_code == 403
+        assert "Administrator" in response.json()["detail"]
+
+    @pytest.mark.asyncio
     async def test_the_demo_bypass_does_not_open_the_admin_api(
         self, client, db_session, clean_settings
     ):
