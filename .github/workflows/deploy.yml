@@ -384,7 +384,7 @@ jobs:
         id: prev-deploy
         run: |
           PREV=$(curl -s "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=1" \
-            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" | jq -r '.[0].id // empty')
+            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" | jq -r '.[0].deploy.id // empty')
           echo "id=$PREV" >> $GITHUB_OUTPUT
 
       - name: Wait for any prior deploy to finish (Render API mutex)
@@ -400,7 +400,7 @@ jobs:
               "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=1" \
               -H "Accept: application/json" \
               -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
-              | jq -r '.[0].status // empty')
+              | jq -r '.[0].deploy.status // empty')
             echo "  Attempt $i/20 - most recent deploy status: ${STATUS:-none}"
             case "$STATUS" in
               build_in_progress|pre_deploy_in_progress|queued)
@@ -453,6 +453,63 @@ jobs:
             exit 1
           done
           echo "ERROR: Trigger failed after 5 attempts"
+          exit 1
+
+      - name: Wait for the Render deploy to settle
+        if: steps.service.outputs.id != ''
+        run: |
+          # The service URL answers from the PREVIOUS build while the new one
+          # is still building - and it keeps answering even when the new build
+          # fails. Only the deploy's own status tells the two apart, so wait
+          # for THAT deploy to reach a terminal state.
+          #
+          # A build that never starts ends as 'build_failed' in under a second
+          # (Render stops starting builds when the workspace runs out of
+          # pipeline minutes and has no payment method). Until this step
+          # existed that failure was invisible: the health check below
+          # answered from the old build and the job went green.
+          DEPLOY_ID=$(jq -r '.id // empty' /tmp/render-deploy.json)
+          if [ -z "$DEPLOY_ID" ]; then
+            echo "ERROR: the trigger step left no deploy id in /tmp/render-deploy.json"
+            exit 1
+          fi
+          echo "Waiting for deploy $DEPLOY_ID to settle..."
+          for i in $(seq 1 60); do
+            STATUS=$(curl -s -m 10 \
+              "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys/$DEPLOY_ID" \
+              -H "Accept: application/json" \
+              -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+              | jq -r '.status // empty')
+            echo "  Attempt $i/60 - deploy status: ${STATUS:-unknown}"
+            case "$STATUS" in
+              live)
+                echo "The deploy is live."
+                exit 0
+                ;;
+              deactivated)
+                # A newer deploy took the slot. Accept only when the newest
+                # deploy is live - that is the build the service now serves.
+                LATEST=$(curl -s -m 10 \
+                  "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=1" \
+                  -H "Accept: application/json" \
+                  -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+                  | jq -r '.[0].deploy.status // empty')
+                echo "  This deploy was superseded; the newest deploy is '$LATEST'."
+                if [ "$LATEST" = "live" ]; then
+                  echo "The service serves a live deploy - accepting."
+                  exit 0
+                fi
+                echo "ERROR: this deploy was superseded by a '$LATEST' deploy."
+                exit 1
+                ;;
+              build_failed|update_failed|canceled)
+                echo "ERROR: the deploy ended as '$STATUS' - the service still serves the previous build."
+                exit 1
+                ;;
+            esac
+            sleep 15
+          done
+          echo "ERROR: the deploy did not settle within 15 minutes"
           exit 1
 
       - name: Warm-up ping (Render free-tier hibernate)
@@ -687,7 +744,7 @@ jobs:
         id: prev-deploy
         run: |
           PREV=$(curl -s "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=1" \
-            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" | jq -r '.[0].id // empty')
+            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" | jq -r '.[0].deploy.id // empty')
           echo "id=$PREV" >> $GITHUB_OUTPUT
 
       - name: Wait for any prior deploy to finish (Render API mutex)
@@ -703,7 +760,7 @@ jobs:
               "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=1" \
               -H "Accept: application/json" \
               -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
-              | jq -r '.[0].status // empty')
+              | jq -r '.[0].deploy.status // empty')
             echo "  Attempt $i/20 - most recent deploy status: ${STATUS:-none}"
             case "$STATUS" in
               build_in_progress|pre_deploy_in_progress|queued)
@@ -756,6 +813,63 @@ jobs:
             exit 1
           done
           echo "ERROR: Trigger failed after 5 attempts"
+          exit 1
+
+      - name: Wait for the Render deploy to settle
+        if: steps.service.outputs.id != ''
+        run: |
+          # The service URL answers from the PREVIOUS build while the new one
+          # is still building - and it keeps answering even when the new build
+          # fails. Only the deploy's own status tells the two apart, so wait
+          # for THAT deploy to reach a terminal state.
+          #
+          # A build that never starts ends as 'build_failed' in under a second
+          # (Render stops starting builds when the workspace runs out of
+          # pipeline minutes and has no payment method). Until this step
+          # existed that failure was invisible: the health check below
+          # answered from the old build and the job went green.
+          DEPLOY_ID=$(jq -r '.id // empty' /tmp/render-deploy.json)
+          if [ -z "$DEPLOY_ID" ]; then
+            echo "ERROR: the trigger step left no deploy id in /tmp/render-deploy.json"
+            exit 1
+          fi
+          echo "Waiting for deploy $DEPLOY_ID to settle..."
+          for i in $(seq 1 60); do
+            STATUS=$(curl -s -m 10 \
+              "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys/$DEPLOY_ID" \
+              -H "Accept: application/json" \
+              -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+              | jq -r '.status // empty')
+            echo "  Attempt $i/60 - deploy status: ${STATUS:-unknown}"
+            case "$STATUS" in
+              live)
+                echo "The deploy is live."
+                exit 0
+                ;;
+              deactivated)
+                # A newer deploy took the slot. Accept only when the newest
+                # deploy is live - that is the build the service now serves.
+                LATEST=$(curl -s -m 10 \
+                  "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=1" \
+                  -H "Accept: application/json" \
+                  -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+                  | jq -r '.[0].deploy.status // empty')
+                echo "  This deploy was superseded; the newest deploy is '$LATEST'."
+                if [ "$LATEST" = "live" ]; then
+                  echo "The service serves a live deploy - accepting."
+                  exit 0
+                fi
+                echo "ERROR: this deploy was superseded by a '$LATEST' deploy."
+                exit 1
+                ;;
+              build_failed|update_failed|canceled)
+                echo "ERROR: the deploy ended as '$STATUS' - the service still serves the previous build."
+                exit 1
+                ;;
+            esac
+            sleep 15
+          done
+          echo "ERROR: the deploy did not settle within 15 minutes"
           exit 1
 
       - name: Warm-up ping (Render free-tier hibernate)
