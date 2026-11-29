@@ -16,9 +16,10 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.deps.auth import get_current_active_user
+from api.deps.auth import ensure_lead_access, get_current_active_user
 from core.security_utils import sanitize_for_log
 from db.database import get_db
+from db.lead_repos import LeadRepository
 from db.models import Deal, User
 from db.schemas import (
     AgentMetricsResponse,
@@ -344,6 +345,19 @@ async def create_deal(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only agents can create deals",
+        )
+
+    # A deal is opened on a lead, so the lead has to be the caller's: without
+    # this an agent could open a deal on any lead id in the database and have
+    # it recorded against themselves.
+    await ensure_lead_access(user, session, body.lead_id)
+
+    lead_repo = LeadRepository(session)
+    lead = await lead_repo.get_by_id(body.lead_id)
+    if not lead:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Lead not found",
         )
 
     # Create deal

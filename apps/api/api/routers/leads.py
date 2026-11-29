@@ -11,7 +11,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.deps.auth import get_current_active_user, get_current_user_optional
+from api.deps.auth import (
+    ensure_lead_access,
+    get_current_active_user,
+    get_current_user_optional,
+)
 from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.models import User
@@ -705,13 +709,7 @@ async def get_lead(
         )
 
     # Check access (agents can only see their assigned leads)
-    if user.role not in ("admin", "superuser"):
-        assignment = await assignment_repo.get_primary_for_lead(lead_id)
-        if not assignment or assignment.agent_id != user.id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Not authorized to access this lead",
-            )
+    await ensure_lead_access(user, session, lead_id)
 
     # Get related data
     latest_score = await score_repo.get_latest_for_lead(lead_id)
@@ -788,6 +786,11 @@ async def get_lead_score(
     session: AsyncSession = Depends(get_db),
 ) -> LeadScoreBreakdown:
     """Get detailed lead score breakdown."""
+    # The breakdown belongs to the lead, so the caller must own the lead:
+    # a score factor set and its recommendations are the agent's view of
+    # their own pipeline, not a free read on every visitor in the database.
+    await ensure_lead_access(user, session, lead_id)
+
     scoring_service = LeadScoringService(session)
 
     breakdown = await scoring_service.get_lead_score_breakdown(lead_id)
@@ -836,7 +839,6 @@ async def update_lead(
 ) -> LeadResponse:
     """Update lead information."""
     lead_repo = LeadRepository(session)
-    assignment_repo = AgentAssignmentRepository(session)
 
     lead = await lead_repo.get_by_id(lead_id)
     if not lead:
@@ -846,13 +848,7 @@ async def update_lead(
         )
 
     # Check access
-    if user.role not in ("admin", "superuser"):
-        assignment = await assignment_repo.get_primary_for_lead(lead_id)
-        if not assignment or assignment.agent_id != user.id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Not authorized to update this lead",
-            )
+    await ensure_lead_access(user, session, lead_id)
 
     updated_lead = await lead_repo.update(lead, **body.model_dump(exclude_unset=True))
 
@@ -885,6 +881,11 @@ async def update_lead_status(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid status. Must be one of: {valid_statuses}",
         )
+
+    # The status of a lead, and the note that travels with it, belong to the
+    # lead. The check runs before the change, so a caller who does not own the
+    # lead neither moves it nor writes a status_change interaction into it.
+    await ensure_lead_access(user, session, lead_id)
 
     tracking_service = LeadTrackingService(session)
     lead = await tracking_service.update_lead_status(lead_id, new_status, notes)
@@ -971,10 +972,14 @@ async def assign_agent(
     session: AsyncSession = Depends(get_db),
 ) -> AgentAssignmentResponse:
     """Assign an agent to a lead."""
-    if user.role not in ("admin", "superuser", "agent"):
+    # The endpoint has always been documented as admin-only. The role check
+    # used to let any agent move any lead to any other agent, which is the
+    # same object-level hole as the rest of this router: assignment decides
+    # who may read and change the lead afterwards.
+    if user.role not in ("admin", "superuser"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only admins and agents can assign leads",
+            detail="Only admins can assign leads",
         )
 
     lead_repo = LeadRepository(session)

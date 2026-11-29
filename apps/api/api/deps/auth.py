@@ -14,6 +14,7 @@ from api.rbac import ROLE_PERMISSIONS, Permission, Role
 from config.settings import get_settings
 from core.jwt import verify_access_token
 from db.database import get_db
+from db.lead_repos import AgentAssignmentRepository
 from db.models import User
 from db.repositories import UserRepository
 
@@ -461,6 +462,29 @@ def require_roles(required_roles: list[str]):
         return credentials
 
     return roles_checker
+
+
+async def ensure_lead_access(user: User, session: AsyncSession, lead_id: str) -> None:
+    """Raise 403 unless the caller may act on this lead.
+
+    Admins and superusers may act on every lead. Everybody else may act only
+    on a lead whose primary active assignment names them - the rule the lead
+    endpoints enforce, kept in one place so that the copies of it cannot drift
+    apart again.
+
+    The check is about ownership, not existence: a caller who does not own
+    the lead is refused whether or not the lead is there, so the refusal does
+    not tell them which lead ids exist.
+    """
+    if user.role in ("admin", "superuser"):
+        return
+
+    assignment = await AgentAssignmentRepository(session).get_primary_for_lead(lead_id)
+    if not assignment or assignment.agent_id != user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to access this lead",
+        )
 
 
 def _is_admin_identity(user: User) -> bool:
