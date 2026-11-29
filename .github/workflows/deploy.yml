@@ -396,14 +396,14 @@ jobs:
           CURSOR=""
           for page in $(seq 1 5); do
             URL="https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=100"
-            [ -n "$CURSOR" ] && URL="$URL&cursor=$CURSOR"
+            if [ -n "$CURSOR" ]; then URL="$URL&cursor=$CURSOR"; fi
             PAGE=$(curl -s -m 20 "$URL" \
               -H "Accept: application/json" \
               -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}")
             PREV=$(echo "$PAGE" | jq -r '[.[] | (.deploy // .) | select(.status == "live" or .status == "deactivated")][0].id // empty')
             if [ -n "$PREV" ]; then break; fi
             CURSOR=$(echo "$PAGE" | jq -r '.[-1].cursor // empty')
-            [ -z "$CURSOR" ] && break
+            if [ -z "$CURSOR" ]; then break; fi
           done
           if [ -z "$PREV" ]; then
             echo "No shipped deploy to roll back to; the rollback step will be skipped."
@@ -800,14 +800,14 @@ jobs:
           CURSOR=""
           for page in $(seq 1 5); do
             URL="https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=100"
-            [ -n "$CURSOR" ] && URL="$URL&cursor=$CURSOR"
+            if [ -n "$CURSOR" ]; then URL="$URL&cursor=$CURSOR"; fi
             PAGE=$(curl -s -m 20 "$URL" \
               -H "Accept: application/json" \
               -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}")
             PREV=$(echo "$PAGE" | jq -r '[.[] | (.deploy // .) | select(.status == "live" or .status == "deactivated")][0].id // empty')
             if [ -n "$PREV" ]; then break; fi
             CURSOR=$(echo "$PAGE" | jq -r '.[-1].cursor // empty')
-            [ -z "$CURSOR" ] && break
+            if [ -z "$CURSOR" ]; then break; fi
           done
           if [ -z "$PREV" ]; then
             echo "No shipped deploy to roll back to; the rollback step will be skipped."
