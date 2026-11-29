@@ -236,6 +236,58 @@ class TestGetCurrentUser:
             assert result == user
 
 
+class TestTheDemoSession:
+    """The demo account is an administrator, so it must not appear by accident.
+
+    The session flag looks per-session and is not: the web proxy does not
+    forward the session header, so every anonymous request of a deployment
+    lands on the same session. A flag honoured on a deployment that does not
+    serve the demo user therefore hands the admin role to that deployment.
+    """
+
+    @pytest.mark.asyncio
+    async def test_the_flag_does_not_open_a_deployment_that_serves_no_demo_user(self):
+        request = _make_request()
+
+        with patch("api.deps.auth.get_settings") as mock_settings:
+            mock_settings.return_value = MagicMock(demo_user_bypass=False)
+            with patch("api.routers.settings._DEMO_MODE_SESSIONS", {"default": True}):
+                with pytest.raises(HTTPException) as exc_info:
+                    await get_current_user(request, None, None, AsyncMock())
+
+        assert exc_info.value.status_code == 401
+
+    @pytest.mark.asyncio
+    async def test_the_flag_answers_on_a_demo_deployment(self):
+        request = _make_request()
+
+        with patch("api.deps.auth.get_settings") as mock_settings:
+            mock_settings.return_value = MagicMock(demo_user_bypass=True)
+            with patch("api.routers.settings._DEMO_MODE_SESSIONS", {"default": True}):
+                result = await get_current_user(request, None, None, AsyncMock())
+
+        assert result.id == "demo-user-id"
+        assert result.role == "admin"
+
+    @pytest.mark.asyncio
+    async def test_a_token_wins_over_the_demo_account(self):
+        """A visitor who signed in is that account, even on a demo deployment."""
+        user = _make_user()
+        request = _make_request()
+        creds = MagicMock()
+        creds.credentials = "valid-token"
+        session = AsyncMock()
+
+        with patch("api.deps.auth.get_settings") as mock_settings:
+            mock_settings.return_value = MagicMock(demo_user_bypass=True)
+            with patch("api.routers.settings._DEMO_MODE_SESSIONS", {"default": True}):
+                with patch("api.deps.auth._get_user_from_token") as mock_get:
+                    mock_get.return_value = (user, {"sub": "user-1"})
+                    result = await get_current_user(request, None, creds, session)
+
+        assert result is user
+
+
 class TestGetCurrentUserOptional:
     @pytest.mark.asyncio
     async def test_no_token_returns_none(self):

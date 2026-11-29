@@ -126,6 +126,14 @@ function buildBackendRequestHeaders(original: Headers): Headers {
   const apiKey = getApiAccessKey();
   if (apiKey) headers.set('X-API-Key', apiKey);
 
+  // The marker that says "this request came through the page". The proxy
+  // lends the deployment's API key to every request it forwards, so the
+  // backend cannot treat that key as a credential the caller holds: the
+  // marker tells it that the key belongs to the deployment, not to the
+  // visitor. The header is not in the forwarded list above, so a browser
+  // cannot put one there - only this function sets it.
+  headers.set('X-Aire-Proxy', 'web-frontend');
+
   // Prevent backend gzip compression — the proxy streams raw bytes to the
   // browser, so decompressing gzip in the browser would require forwarding
   // the Content-Encoding header. Requesting identity avoids the issue.

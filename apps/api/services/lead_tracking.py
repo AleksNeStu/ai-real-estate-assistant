@@ -141,6 +141,8 @@ class LeadTrackingService:
         email: Optional[str] = None,
         source: Optional[str] = None,
         consent_given: bool = False,
+        allow_user_merge: bool = True,
+        allow_email_merge: bool = True,
     ) -> tuple[Lead, bool]:
         """Get existing lead or create new one.
 
@@ -150,6 +152,15 @@ class LeadTrackingService:
             email: Email address if provided
             source: Traffic source
             consent_given: GDPR consent status
+            allow_user_merge: May an existing lead be found by the user id
+            allow_email_merge: May an existing lead be found by the address
+
+        The two merge flags say which keys may name a lead that already
+        exists. The visitor's own tracking id always may: it is the id the
+        browser holds for that visitor. An account id and an address may only
+        when the request proved that very identity - an address on its own is
+        not an identity, and whoever knows an address could otherwise read
+        that person's lead and write the consent on it.
 
         Returns:
             Tuple of (Lead, is_new_lead)
@@ -158,9 +169,9 @@ class LeadTrackingService:
         lead = None
         if visitor_id:
             lead = await self.lead_repo.get_by_visitor_id(visitor_id)
-        if not lead and user_id:
+        if not lead and allow_user_merge and user_id:
             lead = await self.lead_repo.get_by_user_id(user_id)
-        if not lead and email:
+        if not lead and allow_email_merge and email:
             lead = await self.lead_repo.get_by_email(email)
 
         if lead:

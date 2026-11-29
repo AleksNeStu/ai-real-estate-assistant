@@ -425,7 +425,23 @@ async def set_demo_mode(
     This endpoint allows toggling demo mode at runtime without requiring authentication.
     In a production environment, this would be a per-user setting stored in the database.
     For demo purposes, we use a simple in-memory session store.
+
+    The switch is only honoured on a deployment that serves the demo user at
+    all. The session it writes is not really per-session: the web proxy does
+    not forward the session header, so every anonymous request of a
+    deployment lands on the same session - and the demo account carries the
+    admin role. On a deployment that does not serve the demo user, the
+    switch would hand the whole deployment to whoever sent the request, so
+    it is refused here.
     """
+    from config.settings import get_settings
+
+    if not get_settings().demo_user_bypass:
+        raise HTTPException(
+            status_code=403,
+            detail="Demo mode is not available on this deployment",
+        )
+
     try:
         # Get session ID from headers or generate one
         session_id = request.headers.get("X-Session-ID", "default")
