@@ -4,6 +4,12 @@ services:
     name: realestate-api
     plan: free
     branch: dev
+    # The pipeline owns the deploys. The platform's own auto-deploy built the
+    # same commit a second time on every push, and the Hobby plan includes
+    # only 500 build minutes per month - the staging spent them in days and
+    # then every build failed without starting. One build per push, from the
+    # workflow that waits for the CI to be green.
+    autoDeployTrigger: 'off'
     runtime: docker
     dockerfilePath: deploy/docker/Dockerfile.backend
     dockerContext: .
@@ -88,6 +94,8 @@ services:
     name: realestate-web
     plan: free
     branch: dev
+    # The pipeline owns the deploys - see the note on the backend above.
+    autoDeployTrigger: 'off'
     runtime: docker
     dockerfilePath: deploy/docker/Dockerfile.frontend
     dockerContext: .
