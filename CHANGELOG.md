@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **The deployment's pin keeps a restore point** — the roll of 5.7.3 wrote
+  the pin and lost the backup: its own log says "the previous .env could
+  not be backed up", and the write went through anyway. The copy was placed
+  in the deployment directory, which usually belongs to another account —
+  the deploy user reads the compose file and the `.env` next to it, but
+  cannot write into the directory, so the copy never landed. The copy is
+  now tried in the directory, then as root, and in the deploy user's own
+  home last, and the copy that was placed is verified by its size. The
+  `.env` the pin lives in holds the deployment's own secrets, so a pin
+  that moves without a restore point is a change nobody can undo.
+
 ## [5.7.3] - 2026-11-28
 
 Since v5.7.2: **the admin API is closed to everybody who is not the operator,
