@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a second time, next to the build the workflow triggers. That is what spent
   the workspace's 500 included build minutes in a few days; the workflow owns
   the deploys now.
+- **The rollback now knows where a rollback lives** — the safety net never
+  ran, because the deploy never failed before. It pointed at an endpoint the
+  API does not answer, and it aimed at whatever deploy came last in the list
+  — after a failure, that is the failed build itself, which restores nothing.
+  The target is now the newest deploy that actually shipped, and the call uses
+  the endpoint the API documents, with the target in the body.
 
 ## [5.7.4] - 2026-11-29
 

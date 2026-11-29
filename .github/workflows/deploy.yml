@@ -383,8 +383,33 @@ jobs:
       - name: Get previous deploy ID (for rollback)
         id: prev-deploy
         run: |
-          PREV=$(curl -s "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=1" \
-            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" | jq -r '.[0].deploy.id // empty')
+          # The rollback target must be a deploy that actually SHIPPED. The
+          # newest entry in the list is not necessarily one: after a failed
+          # build it is the failed build itself, and rolling back to a deploy
+          # that never produced an image has nothing to restore. A shipped
+          # deploy is 'live' (the one serving) or 'deactivated' (a previous
+          # one, superseded by a newer commit).
+          #
+          # The list is walked page by page, because a long run of failed
+          # builds pushes the last shipped deploy far down the first page.
+          PREV=""
+          CURSOR=""
+          for page in $(seq 1 5); do
+            URL="https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=100"
+            [ -n "$CURSOR" ] && URL="$URL&cursor=$CURSOR"
+            PAGE=$(curl -s -m 20 "$URL" \
+              -H "Accept: application/json" \
+              -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}")
+            PREV=$(echo "$PAGE" | jq -r '[.[] | (.deploy // .) | select(.status == "live" or .status == "deactivated")][0].id // empty')
+            if [ -n "$PREV" ]; then break; fi
+            CURSOR=$(echo "$PAGE" | jq -r '.[-1].cursor // empty')
+            [ -z "$CURSOR" ] && break
+          done
+          if [ -z "$PREV" ]; then
+            echo "No shipped deploy to roll back to; the rollback step will be skipped."
+          else
+            echo "Rollback target: $PREV"
+          fi
           echo "id=$PREV" >> $GITHUB_OUTPUT
 
       - name: Wait for any prior deploy to finish (Render API mutex)
@@ -642,10 +667,29 @@ jobs:
       - name: Rollback on failure
         if: failure() && steps.prev-deploy.outputs.id != ''
         run: |
+          # The rollback endpoint is POST /v1/services/{serviceId}/rollback
+          # with the target deploy in the BODY. The path form the workflow
+          # used - /services/{id}/deploys/{deployId}/rollback - does not
+          # exist: the API answered 404, and because the response body was
+          # piped straight into jq the step died on a parse error and hid
+          # the real cause.
           echo "Rolling back to previous deploy: ${{ steps.prev-deploy.outputs.id }}"
-          curl -s -X POST "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys/${{ steps.prev-deploy.outputs.id }}/rollback" \
-            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" | jq .
-          echo "Rollback initiated."
+          RESPONSE=$(curl -s -w '\n%{http_code}' -X POST \
+            "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/rollback" \
+            -H "Accept: application/json" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+            -d '{"deployId":"${{ steps.prev-deploy.outputs.id }}"}')
+          CODE=$(echo "$RESPONSE" | tail -n 1)
+          BODY=$(echo "$RESPONSE" | sed '$d')
+          if [ "$CODE" = "200" ] || [ "$CODE" = "201" ]; then
+            echo "Rollback initiated: $(echo "$BODY" | jq -r '.id // .status' 2>/dev/null || echo "$BODY")"
+          else
+            # The deploy has already failed. A rollback that could not be
+            # performed is a warning on top of that failure, not a second
+            # error that hides the first.
+            echo "::warning::the rollback was not accepted (HTTP $CODE): $BODY"
+          fi
 
   deploy-frontend:
     needs: validate
@@ -743,8 +787,33 @@ jobs:
       - name: Get previous deploy ID (for rollback)
         id: prev-deploy
         run: |
-          PREV=$(curl -s "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=1" \
-            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" | jq -r '.[0].deploy.id // empty')
+          # The rollback target must be a deploy that actually SHIPPED. The
+          # newest entry in the list is not necessarily one: after a failed
+          # build it is the failed build itself, and rolling back to a deploy
+          # that never produced an image has nothing to restore. A shipped
+          # deploy is 'live' (the one serving) or 'deactivated' (a previous
+          # one, superseded by a newer commit).
+          #
+          # The list is walked page by page, because a long run of failed
+          # builds pushes the last shipped deploy far down the first page.
+          PREV=""
+          CURSOR=""
+          for page in $(seq 1 5); do
+            URL="https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys?limit=100"
+            [ -n "$CURSOR" ] && URL="$URL&cursor=$CURSOR"
+            PAGE=$(curl -s -m 20 "$URL" \
+              -H "Accept: application/json" \
+              -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}")
+            PREV=$(echo "$PAGE" | jq -r '[.[] | (.deploy // .) | select(.status == "live" or .status == "deactivated")][0].id // empty')
+            if [ -n "$PREV" ]; then break; fi
+            CURSOR=$(echo "$PAGE" | jq -r '.[-1].cursor // empty')
+            [ -z "$CURSOR" ] && break
+          done
+          if [ -z "$PREV" ]; then
+            echo "No shipped deploy to roll back to; the rollback step will be skipped."
+          else
+            echo "Rollback target: $PREV"
+          fi
           echo "id=$PREV" >> $GITHUB_OUTPUT
 
       - name: Wait for any prior deploy to finish (Render API mutex)
@@ -994,10 +1063,29 @@ jobs:
       - name: Rollback on failure
         if: failure() && steps.prev-deploy.outputs.id != ''
         run: |
+          # The rollback endpoint is POST /v1/services/{serviceId}/rollback
+          # with the target deploy in the BODY. The path form the workflow
+          # used - /services/{id}/deploys/{deployId}/rollback - does not
+          # exist: the API answered 404, and because the response body was
+          # piped straight into jq the step died on a parse error and hid
+          # the real cause.
           echo "Rolling back to previous deploy: ${{ steps.prev-deploy.outputs.id }}"
-          curl -s -X POST "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/deploys/${{ steps.prev-deploy.outputs.id }}/rollback" \
-            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" | jq .
-          echo "Rollback initiated."
+          RESPONSE=$(curl -s -w '\n%{http_code}' -X POST \
+            "https://api.render.com/v1/services/${{ steps.service.outputs.id }}/rollback" \
+            -H "Accept: application/json" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+            -d '{"deployId":"${{ steps.prev-deploy.outputs.id }}"}')
+          CODE=$(echo "$RESPONSE" | tail -n 1)
+          BODY=$(echo "$RESPONSE" | sed '$d')
+          if [ "$CODE" = "200" ] || [ "$CODE" = "201" ]; then
+            echo "Rollback initiated: $(echo "$BODY" | jq -r '.id // .status' 2>/dev/null || echo "$BODY")"
+          else
+            # The deploy has already failed. A rollback that could not be
+            # performed is a warning on top of that failure, not a second
+            # error that hides the first.
+            echo "::warning::the rollback was not accepted (HTTP $CODE): $BODY"
+          fi
 
   smoke-test:
     needs: [deploy-backend, deploy-frontend]
