@@ -203,14 +203,36 @@ Every release publishes both images to GitHub Container Registry, multi-arch
 (amd64 and arm64):
 
 ```bash
-docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.7.3
-docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:5.7.3
+docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.7.4
+docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:5.7.4
 ```
 
 The full guide — the memory footprint per setup, the published tags and the
 Kubernetes variant — is in the [deployment guide](docs/deployment/DEPLOYMENT.md).
 
 ## What's new
+
+**`v5.7.4`** — a lead is only the caller's to read and change. Reported by
+[@Atto-t](https://github.com/Atto-t) and fixed here.
+
+- **The lead's own routes check who is asking** — changing a lead's status and
+  reading a lead's score took any signed-in account, so one account could read
+  another person's lead and write into it. Both now require the caller to be
+  the lead's assigned agent (or an administrator).
+- **A public capture does not reach another person's lead** — the waitlist form
+  is public, and an address on its own was enough to find the lead that
+  carries it, write the consent on it and read it back. An address now only
+  names a lead when the request proved it, and the tracking id the browser
+  holds is what finds the visitor's own lead.
+- **The demo switch cannot hand a deployment to a visitor** — the session it
+  wrote was shared by every anonymous request, and the demo account carries the
+  admin role. A deployment that does not serve the demo user refuses the
+  switch, and the demo account cannot delete a lead.
+- **The API key is not an administrator** — the web app lends it to every
+  request it forwards, so a request through the page never opens the operator's
+  routes on the key alone.
+- **The ranking weights need an administrator** — the four write routes
+  answered to the key, which the page hands to every visitor.
 
 **`v5.7.3`** — the admin API is closed to everybody who is not the operator, the
 identity that reaches a preference is the one the request proved, and nothing
@@ -432,7 +454,7 @@ the model fetched can give it orders.
 - **335 dependency alerts closed** — every critical and high advisory resolved,
   the floors pinned in both the lock file and the project file.
 
-Full notes: [v5.7.3 release](https://github.com/AleksNeStu/ai-real-estate-assistant/releases/tag/v5.7.3) ·
+Full notes: [v5.7.4 release](https://github.com/AleksNeStu/ai-real-estate-assistant/releases/tag/v5.7.4) ·
 [changelog](CHANGELOG.md).
 
 ## What it does
