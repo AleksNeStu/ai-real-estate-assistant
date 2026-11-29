@@ -1,7 +1,7 @@
 # Security Policy — AI Real Estate Assistant
 
-**Last Updated:** 2026-11-06
-**Version:** 5.1.6
+**Last Updated:** 2026-11-29
+**Version:** 5.7.3
 
 ## Reporting Security Issues
 
@@ -35,13 +35,18 @@ If you discover a security vulnerability, please **disclose it privately**:
 4. **Disclosure** - We will coordinate public disclosure with you after the fix is deployed
 5. **Credit** - Security researchers will be credited in advisories (if desired)
 
+### Rewards
+
+There is **no paid bug bounty** for this project. A good report is credited and answered
+like any other.
+
 ## Supported Versions
 
 | Version | Supported |
 |---------|-----------|
-| 5.1.x | Yes |
-| 5.0.x | Yes |
-| 4.x and earlier | No |
+| 5.7.x | Yes |
+| 5.6.x | Yes |
+| 5.5.x and earlier | No |
 
 ## Security Features
 
@@ -69,6 +74,12 @@ Key security measures include:
 - **Report, don't exploit** - If you find a vulnerability during development, report it privately
 
 ## Changelog
+
+### 2026-11-29 - Policy refresh
+- The version and the supported-versions table were three releases behind (5.1.6)
+- The reporting address in `docs/security/SECURITY.md` was a placeholder; both files
+  now name the same channel
+- Stated the position on rewards: no paid bug bounty
 
 ### 2026-03-29 - V5 Security Policy
 - Extracted SECURITY.md to project root for GitHub security policy detection

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **A lead is only the caller's to read and change** — the status route and
+  the score route authenticated the caller and then acted on whatever lead
+  id the request named, so any signed-in account could move a lead that
+  belonged to another agent, write a note into it, read its score
+  breakdown, and read the lead's contact details out of the response. Both
+  now apply the same assignment check the rest of the lead API already
+  enforced, and the check that was written out twice in that router is
+  one function now, so the copies cannot drift apart again. Two neighbours
+  of the same hole are closed with it: any agent could reassign any lead to
+  any other agent, and any agent could open a deal against any lead id in
+  the database. Reported privately by **@Atto-t**.
+
 ### Fixed
 - **The deployment's pin keeps a restore point** — the roll of 5.7.3 wrote
   the pin and lost the backup: its own log says "the previous .env could

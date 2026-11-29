@@ -14,6 +14,7 @@ Covers:
 - PATCH /agent-analytics/deals/{deal_id} — update deal
 """
 
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -31,6 +32,30 @@ from db.database import get_db as get_db_dep
 
 _test_app = FastAPI()
 _test_app.include_router(agent_analytics.router)
+
+
+@contextmanager
+def _patched_lead_access(agent_id="agent-1"):
+    """Patch the two repositories the deal creation reads.
+
+    The first is the primary assignment of the lead, which is what proves the
+    caller owns it; the second is the lead itself, which has to exist.
+    """
+    with (
+        patch("api.deps.auth.AgentAssignmentRepository") as mock_assign_cls,
+        patch("api.routers.agent_analytics.LeadRepository") as mock_repo_cls,
+    ):
+        mock_assign = MagicMock()
+        assignment = MagicMock()
+        assignment.agent_id = agent_id
+        mock_assign.get_primary_for_lead = AsyncMock(return_value=assignment)
+        mock_assign_cls.return_value = mock_assign
+
+        mock_repo = MagicMock()
+        mock_repo.get_by_id = AsyncMock(return_value=MagicMock())
+        mock_repo_cls.return_value = mock_repo
+
+        yield mock_assign, mock_repo
 
 
 # ---------------------------------------------------------------------------
@@ -693,7 +718,10 @@ class TestCreateDeal:
     async def test_create_deal_success(self, auth_agent, mock_db):
         deal = _make_deal(agent_id="agent-1")
 
-        with patch("api.routers.agent_analytics.Deal", return_value=deal):
+        with (
+            patch("api.routers.agent_analytics.Deal", return_value=deal),
+            _patched_lead_access(agent_id="agent-1"),
+        ):
             mock_db.add = MagicMock()
             mock_db.flush = AsyncMock()
             mock_db.refresh = AsyncMock()
@@ -722,7 +750,10 @@ class TestCreateDeal:
     async def test_create_deal_rent(self, auth_agent, mock_db):
         deal = _make_deal(deal_type="rent", deal_value=1500.0, agent_id="agent-1")
 
-        with patch("api.routers.agent_analytics.Deal", return_value=deal):
+        with (
+            patch("api.routers.agent_analytics.Deal", return_value=deal),
+            _patched_lead_access(agent_id="agent-1"),
+        ):
             mock_db.add = MagicMock()
             mock_db.flush = AsyncMock()
             mock_db.refresh = AsyncMock()
@@ -742,6 +773,57 @@ class TestCreateDeal:
         data = response.json()
         assert data["deal_type"] == "rent"
         assert data["deal_value"] == 1500.0
+
+    @pytest.mark.asyncio
+    async def test_create_deal_forbidden_for_another_agents_lead(self, auth_agent, mock_db):
+        """A deal may only be opened on a lead the caller owns.
+
+        Without this an agent could open a deal on any lead id in the
+        database and have it recorded against themselves.
+        """
+        with (
+            patch("api.routers.agent_analytics.Deal") as mock_deal_cls,
+            _patched_lead_access(agent_id="agent-2"),
+        ):
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                response = await client.post(
+                    "/agent-analytics/deals",
+                    json={
+                        "lead_id": "lead-1",
+                        "deal_type": "sale",
+                        "deal_value": 300000.0,
+                    },
+                )
+
+            assert response.status_code == 403
+            assert response.json()["detail"] == "Not authorized to access this lead"
+            mock_deal_cls.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_create_deal_lead_not_found(self, auth_admin, mock_db):
+        """An admin may open a deal on any lead, but the lead must exist."""
+        with (
+            patch("api.routers.agent_analytics.Deal") as mock_deal_cls,
+            patch("api.routers.agent_analytics.LeadRepository") as mock_repo_cls,
+        ):
+            mock_repo = MagicMock()
+            mock_repo.get_by_id = AsyncMock(return_value=None)
+            mock_repo_cls.return_value = mock_repo
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                response = await client.post(
+                    "/agent-analytics/deals",
+                    json={
+                        "lead_id": "lead-missing",
+                        "deal_type": "sale",
+                        "deal_value": 300000.0,
+                    },
+                )
+
+            assert response.status_code == 404
+            mock_deal_cls.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_unauthorized_role_rejected(self, auth_unauthorized, mock_db):
