@@ -626,7 +626,7 @@ rpds-py==2026.9.1
     #   -r requirements.txt
     #   jsonschema
     #   referencing
-sentry-sdk==2.75.0
+sentry-sdk==3.0.1
     # via -r requirements.txt
 shellingham==1.5.4
     # via typer
