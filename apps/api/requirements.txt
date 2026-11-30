@@ -89,7 +89,7 @@ protobuf==5.29.6
 aiohttp==3.14.5
 
 # Config / typing
-pydantic==2.14.3
+pydantic==2.14.4
 pydantic-core==2.50.4  # pydantic's own core - carries the runtime types mypy reads
 pydantic-settings==2.16.3
 typing-extensions==4.16.0

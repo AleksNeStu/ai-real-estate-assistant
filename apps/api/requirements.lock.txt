@@ -508,7 +508,7 @@ pybase64==1.5.2
     # via chromadb
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
-pydantic==2.14.3
+pydantic==2.14.4
     # via
     #   -r requirements.txt
     #   anthropic
