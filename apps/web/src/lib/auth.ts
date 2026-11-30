@@ -310,7 +310,9 @@ export async function resendVerificationEmail(email: string): Promise<MessageRes
  * @param provider - OAuth provider ('google' | 'apple')
  * @throws Error if OAuth is not configured or request fails
  */
-export async function oauthLogin(provider: 'google' | 'apple'): Promise<void> {
+export type OAuthProviderName = 'google' | 'microsoft' | 'github' | 'linkedin' | 'apple';
+
+export async function oauthLogin(provider: OAuthProviderName): Promise<void> {
   const baseUrl = getAuthApiUrl();
   const authUrl = `${baseUrl}/auth/oauth/${provider}`;
 

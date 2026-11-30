@@ -298,6 +298,48 @@ class AppSettings(BaseModel):
         description="Google OAuth redirect URI",
     )
 
+    # OAuth - the one callback every provider returns to. Each provider app
+    # registers this URI; Google's own setting stays as the fallback, because
+    # the deployments configured before the other providers carry only that.
+    oauth_redirect_uri: Optional[str] = Field(
+        default_factory=lambda: os.getenv("OAUTH_REDIRECT_URI"),
+        description="OAuth callback URI shared by every provider",
+    )
+
+    # OAuth - GitHub (the developer audience)
+    github_client_id: Optional[str] = Field(
+        default_factory=lambda: os.getenv("GITHUB_CLIENT_ID"),
+        description="GitHub OAuth App client ID",
+    )
+    github_client_secret: Optional[str] = Field(
+        default_factory=lambda: os.getenv("GITHUB_CLIENT_SECRET"),
+        description="GitHub OAuth App client secret",
+    )
+
+    # OAuth - Microsoft Entra ID (work and personal accounts)
+    microsoft_client_id: Optional[str] = Field(
+        default_factory=lambda: os.getenv("MICROSOFT_CLIENT_ID"),
+        description="Microsoft Entra app (client) ID",
+    )
+    microsoft_client_secret: Optional[str] = Field(
+        default_factory=lambda: os.getenv("MICROSOFT_CLIENT_SECRET"),
+        description="Microsoft Entra client secret",
+    )
+    microsoft_tenant: str = Field(
+        default_factory=lambda: os.getenv("MICROSOFT_TENANT") or "common",
+        description="Entra tenant: common, organizations, consumers or a tenant id",
+    )
+
+    # OAuth - LinkedIn (OpenID Connect; agents and brokers)
+    linkedin_client_id: Optional[str] = Field(
+        default_factory=lambda: os.getenv("LINKEDIN_CLIENT_ID"),
+        description="LinkedIn app client ID",
+    )
+    linkedin_client_secret: Optional[str] = Field(
+        default_factory=lambda: os.getenv("LINKEDIN_CLIENT_SECRET"),
+        description="LinkedIn app client secret",
+    )
+
     # OAuth - Apple (optional)
     apple_client_id: Optional[str] = Field(
         default_factory=lambda: os.getenv("APPLE_CLIENT_ID"),
@@ -389,6 +431,34 @@ class AppSettings(BaseModel):
             in {"1", "true", "yes", "on"}
         ),
         description="Enable Apple Sign-In",
+    )
+    auth_oauth_github_enabled: bool = Field(
+        default_factory=lambda: (
+            os.getenv("AUTH_OAUTH_GITHUB_ENABLED", "false").strip().lower()
+            in {"1", "true", "yes", "on"}
+        ),
+        description="Enable GitHub sign-in",
+    )
+    auth_oauth_microsoft_enabled: bool = Field(
+        default_factory=lambda: (
+            os.getenv("AUTH_OAUTH_MICROSOFT_ENABLED", "false").strip().lower()
+            in {"1", "true", "yes", "on"}
+        ),
+        description="Enable Microsoft sign-in",
+    )
+    auth_oauth_linkedin_enabled: bool = Field(
+        default_factory=lambda: (
+            os.getenv("AUTH_OAUTH_LINKEDIN_ENABLED", "false").strip().lower()
+            in {"1", "true", "yes", "on"}
+        ),
+        description="Enable LinkedIn sign-in",
+    )
+    auth_magic_link_enabled: bool = Field(
+        default_factory=lambda: (
+            os.getenv("AUTH_MAGIC_LINK_ENABLED", "false").strip().lower()
+            in {"1", "true", "yes", "on"}
+        ),
+        description="Enable passwordless sign-in by an e-mailed link",
     )
     admin_emails: list[str] = Field(
         default_factory=lambda: [

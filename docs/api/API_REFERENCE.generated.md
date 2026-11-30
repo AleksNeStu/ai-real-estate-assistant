@@ -1333,7 +1333,7 @@ Redirect to Apple for Sign In.
 
 **Tags**: JWT Auth
 
-Handle OAuth callback from providers. Sets the session cookies and redirects to the frontend's callback page; answers with the tokens as JSON when no frontend URL is configured.
+Handle the OAuth callback of every provider. Sets the session cookies and redirects to the frontend's callback page; answers with the tokens as JSON when no frontend URL is configured.
 
 **Parameters**
 
@@ -1363,6 +1363,27 @@ Redirect to Google for OAuth authentication.
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | object |
+
+## GET /api/v1/auth/oauth/{provider}
+
+**Summary**: Start an OAuth flow
+
+**Tags**: JWT Auth
+
+Start the sign-in with GitHub, Microsoft, LinkedIn or Google.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| provider | path | string | yes |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | object |
+| 422 | Validation Error | HTTPValidationError |
 
 ## POST /api/v1/auth/refresh
 
@@ -3709,6 +3730,20 @@ Remove every stored fact of the authenticated buyer, and only theirs.
 |---|---|---|
 | 200 | Successful Response | BuyerMemoryDeleteResponse |
 | 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/meta/repo
+
+**Summary**: Get Repo Meta
+
+**Tags**: Meta
+
+The repository, its stars and its forks - cached, never failing.
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | object |
 
 ## GET /api/v1/model-preferences
 
