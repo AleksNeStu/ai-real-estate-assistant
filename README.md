@@ -203,8 +203,8 @@ Every release publishes both images to GitHub Container Registry, multi-arch
 (amd64 and arm64):
 
 ```bash
-docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.8.0
-docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:5.8.0
+docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.8.1
+docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:5.8.1
 ```
 
 The full guide — the memory footprint per setup, the published tags and the
@@ -212,8 +212,8 @@ Kubernetes variant — is in the [deployment guide](docs/deployment/DEPLOYMENT.m
 
 ## What's new
 
-**`v5.8.0`** — one design on every screen, sign-in with the accounts people
-already have, and a cookie banner that asks before anything is tracked.
+**`v5.8.1`** — the 5.8.0 release, with its images actually published: one design on
+every screen, sign-in with the accounts people already have, and a cookie banner that asks before anything is tracked.
 
 - **One design, everywhere** — one type scale, three page widths, the same
   buttons, flat cards and spacing on every screen; no page stretches across a
@@ -227,7 +227,7 @@ already have, and a cookie banner that asks before anything is tracked.
 - **Star the repository** — a star button with the live count in the top bar,
   the hero and the open-source section.
 
-Full notes: [v5.8.0 release](https://github.com/AleksNeStu/ai-real-estate-assistant/releases/tag/v5.8.0) ·
+Full notes: [v5.8.1 release](https://github.com/AleksNeStu/ai-real-estate-assistant/releases/tag/v5.8.1) ·
 [changelog](CHANGELOG.md).
 
 **`v5.7.4`** — a lead is only the caller's to read and change. Reported by

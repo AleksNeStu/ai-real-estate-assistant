@@ -1,7 +1,7 @@
 # Security Policy — AI Real Estate Assistant
 
 **Last Updated:** 2026-11-30
-**Version:** 5.8.0
+**Version:** 5.8.1
 
 ## Reporting Security Issues
 
