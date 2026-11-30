@@ -116,7 +116,7 @@ async def _start(client: AsyncClient) -> str:
     assert query["redirect_uri"] == [CALLBACK]
     assert query["code_challenge_method"] == ["S256"]
     assert client.cookies.get("oauth_provider") == "github"
-    return query["state"][0]
+    return str(query["state"][0])
 
 
 @pytest.mark.asyncio
