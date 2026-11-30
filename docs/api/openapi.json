@@ -9095,7 +9095,9 @@
           "headline_count": {
             "default": 5,
             "title": "Headline Count",
-            "type": "integer"
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0
           },
           "headline_style": {
             "default": "catchy",
@@ -13906,7 +13908,8 @@
           "question": {
             "minLength": 1,
             "title": "Question",
-            "type": "string"
+            "type": "string",
+            "maxLength": 4000
           },
           "stream": {
             "default": false,

@@ -27,7 +27,8 @@ async def _get() -> dict:
     async with AsyncClient(transport=ASGITransport(app=_app()), base_url="http://t") as client:
         response = await client.get("/api/v1/meta/repo")
     assert response.status_code == 200
-    return response.json()
+    body: dict = response.json()
+    return body
 
 
 @pytest.mark.asyncio

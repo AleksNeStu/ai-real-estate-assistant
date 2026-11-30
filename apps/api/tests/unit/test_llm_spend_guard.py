@@ -161,6 +161,16 @@ class TestEveryModelEndpointIsGuarded:
     def test_route_has_the_guard(self, path):
         from api.main import app
 
-        route = next(r for r in app.routes if getattr(r, "path", "").endswith(path))
+        def every_route(routes):
+            # FastAPI 0.163 keeps an included router as one _IncludedRouter
+            # entry in app.routes; its own routes sit on original_router.
+            for r in routes:
+                inner = getattr(r, "original_router", None)
+                if inner is not None:
+                    yield from every_route(inner.routes)
+                else:
+                    yield r
+
+        route = next(r for r in every_route(app.routes) if getattr(r, "path", "").endswith(path))
         names = [getattr(d.call, "__qualname__", "") for d in route.dependant.dependencies]
         assert any("llm_spend_guard" in n for n in names), names
