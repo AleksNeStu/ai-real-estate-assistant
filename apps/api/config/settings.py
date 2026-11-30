@@ -497,6 +497,13 @@ class AppSettings(BaseModel):
         default_factory=lambda: int(os.getenv("FREE_TIER_DAILY_LIMIT", "200")),
         description="Max LLM requests per day for free tier users",
     )
+    demo_llm_daily_budget: int = Field(
+        default_factory=lambda: int(os.getenv("DEMO_LLM_DAILY_BUDGET", "300")),
+        description=(
+            "Max anonymous LLM requests per day across ALL visitors "
+            "(0 = unlimited). Over it the demo answers 429 instead of spending the key."
+        ),
+    )
     free_tier_provider_cascade: list[str] = Field(
         default_factory=lambda: _parse_csv_list(
             os.getenv("FREE_TIER_PROVIDER_CASCADE", "minimax,ollama,openrouter,google")

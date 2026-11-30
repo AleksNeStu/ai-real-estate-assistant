@@ -30,6 +30,7 @@ from tools.price_forecast_tools import (
     PriceForecastResult,
     PriceForecastTool,
 )
+from utils.free_tier import llm_spend_guard
 
 logger = logging.getLogger(__name__)
 
@@ -115,6 +116,7 @@ def _validate_request(req: PriceForecastRequest) -> List[int]:
     "/tools/price-forecast",
     response_model=PriceForecastResponse,
     tags=["Valuation"],
+    dependencies=[Depends(llm_spend_guard())],
 )
 async def price_forecast(
     request: PriceForecastRequest,
@@ -188,6 +190,7 @@ async def price_forecast(
     "/tools/neighborhood-summary",
     response_model=NeighborhoodSummaryResponse,
     tags=["Valuation"],
+    dependencies=[Depends(llm_spend_guard())],
 )
 async def neighborhood_summary(
     request: NeighborhoodSummaryRequest,
