@@ -280,7 +280,7 @@ langchain==1.5.0
     # via -r requirements.txt
 langchain-anthropic==1.7.10
     # via -r requirements.txt
-langchain-chroma==1.1.0
+langchain-chroma==1.2.0
     # via -r requirements.txt
 langchain-classic==1.0.8
     # via
