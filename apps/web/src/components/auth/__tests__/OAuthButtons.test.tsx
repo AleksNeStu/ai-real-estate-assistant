@@ -85,4 +85,32 @@ describe('OAuthButtons', () => {
     // The raw API string must never reach the visitor.
     expect(toast.error).not.toHaveBeenCalledWith('Google OAuth is not enabled');
   });
+
+  it('renders Microsoft, GitHub and LinkedIn when the backend reports them, in order', async () => {
+    (getCapabilities as jest.Mock).mockResolvedValue({
+      ...capabilities(true, false),
+      auth: {
+        jwt_enabled: true,
+        oauth: { google: true, apple: false, microsoft: true, github: true, linkedin: true },
+      },
+    });
+
+    render(<OAuthButtons />);
+
+    const buttons = await screen.findAllByRole('button');
+    expect(buttons.map((b) => b.textContent)).toEqual(['Google', 'Microsoft', 'GitHub', 'LinkedIn']);
+    expect(screen.getByTestId('microsoft-icon')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /github/i }));
+    await waitFor(() => expect(oauthLogin).toHaveBeenCalledWith('github'));
+  });
+
+  it('reads a provider the backend does not publish yet as off', async () => {
+    (getCapabilities as jest.Mock).mockResolvedValue(capabilities(true, false));
+
+    render(<OAuthButtons />);
+
+    await screen.findByRole('button', { name: /google/i });
+    expect(screen.queryByRole('button', { name: /microsoft/i })).not.toBeInTheDocument();
+  });
 });

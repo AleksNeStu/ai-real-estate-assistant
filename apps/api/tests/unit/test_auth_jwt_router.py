@@ -1200,6 +1200,7 @@ class TestOAuthCallback:
             patch("api.routers.auth_jwt.RefreshTokenRepository") as mock_refresh_cls,
         ):
             mock_settings_obj = MagicMock()
+            mock_settings_obj.auth_oauth_google_enabled = True
             mock_settings_obj.google_client_id = "test-id"
             mock_settings_obj.google_client_secret = "test-secret"
             mock_settings_obj.google_redirect_uri = "http://localhost/callback"
@@ -1266,6 +1267,7 @@ class TestOAuthCallback:
             patch("api.routers.auth_jwt.RefreshTokenRepository") as mock_refresh_cls,
         ):
             mock_settings_obj = MagicMock()
+            mock_settings_obj.auth_oauth_google_enabled = True
             mock_settings_obj.google_client_id = "test-id"
             mock_settings_obj.google_client_secret = "test-secret"
             mock_settings_obj.google_redirect_uri = "http://localhost/callback"
@@ -1337,6 +1339,7 @@ class TestOAuthCallback:
             patch("api.routers.auth_jwt.RefreshTokenRepository") as mock_refresh_cls,
         ):
             mock_settings_obj = MagicMock()
+            mock_settings_obj.auth_oauth_google_enabled = True
             mock_settings_obj.google_client_id = "test-id"
             mock_settings_obj.google_client_secret = "test-secret"
             mock_settings_obj.google_redirect_uri = "http://localhost/callback"
@@ -1402,6 +1405,7 @@ class TestOAuthCallback:
             patch("api.routers.auth_jwt.RefreshTokenRepository") as mock_refresh_cls,
         ):
             mock_settings_obj = MagicMock()
+            mock_settings_obj.auth_oauth_google_enabled = True
             mock_settings_obj.google_client_id = "test-id"
             mock_settings_obj.google_client_secret = "test-secret"
             mock_settings_obj.google_redirect_uri = "http://localhost/callback"
@@ -1463,6 +1467,7 @@ class TestOAuthCallback:
             patch("api.routers.auth_jwt.RefreshTokenRepository") as mock_refresh_cls,
         ):
             mock_settings_obj = MagicMock()
+            mock_settings_obj.auth_oauth_google_enabled = True
             mock_settings_obj.google_client_id = "test-id"
             mock_settings_obj.google_client_secret = "test-secret"
             mock_settings_obj.google_redirect_uri = "http://localhost/callback"
@@ -1502,6 +1507,7 @@ class TestOAuthCallback:
     async def test_callback_oauth_error(self, auth_client):
         """OAuth callback when provider raises OAuthError."""
         mock_settings_obj = MagicMock()
+        mock_settings_obj.auth_oauth_google_enabled = True
         mock_settings_obj.google_client_id = "test-id"
         mock_settings_obj.google_client_secret = "test-secret"
         mock_settings_obj.google_redirect_uri = "http://localhost/callback"
@@ -1554,6 +1560,7 @@ class TestOAuthCallback:
             patch("api.routers.auth_jwt.OAuthAccountRepository") as mock_oauth_cls,
         ):
             mock_settings_obj = MagicMock()
+            mock_settings_obj.auth_oauth_google_enabled = True
             mock_settings_obj.google_client_id = "test-id"
             mock_settings_obj.google_client_secret = "test-secret"
             mock_settings_obj.google_redirect_uri = "http://localhost/callback"
@@ -1605,6 +1612,7 @@ class TestOAuthCallback:
             patch("api.routers.auth_jwt.RefreshTokenRepository") as mock_refresh_cls,
         ):
             mock_settings_obj = MagicMock()
+            mock_settings_obj.auth_oauth_google_enabled = True
             mock_settings_obj.google_client_id = "test-id"
             mock_settings_obj.google_client_secret = "test-secret"
             mock_settings_obj.google_redirect_uri = "http://localhost/callback"

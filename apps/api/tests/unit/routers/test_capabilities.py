@@ -80,7 +80,13 @@ class TestBuildCapabilities:
         with patch.object(capabilities, "get_settings", return_value=_settings()):
             result = capabilities.build_capabilities(email_enabled=False)
 
-        assert result["auth"]["oauth"] == {"google": False, "apple": False}
+        assert result["auth"]["oauth"] == {
+            "google": False,
+            "apple": False,
+            "github": False,
+            "microsoft": False,
+            "linkedin": False,
+        }
 
     def test_a_provider_needs_both_the_flag_and_the_credentials(self):
         # The flag is on but no client id was configured: the endpoint would
