@@ -105,7 +105,7 @@ export function AnalyticsConsole() {
               aria-controls="analytics-tool"
               onClick={() => setActive(tool.id)}
               className={[
-                '-mb-px shrink-0 whitespace-nowrap border-b-2 py-2.5 text-[14px] font-medium transition-colors',
+                '-mb-px shrink-0 whitespace-nowrap border-b-2 py-2.5 text-app font-medium transition-colors',
                 isActive
                   ? 'border-foreground text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -124,7 +124,7 @@ export function AnalyticsConsole() {
         className="pt-6"
       >
         <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="text-[18px] font-semibold text-foreground">{current.label}</h2>
+          <h2 className="text-lede font-semibold text-foreground">{current.label}</h2>
           <MonoAnnotation>{t('note')}</MonoAnnotation>
         </div>
         <ToolComponent />

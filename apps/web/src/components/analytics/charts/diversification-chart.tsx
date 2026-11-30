@@ -55,7 +55,7 @@ export function DiversificationChart({ diversification, className }: Diversifica
         <div className="grid md:grid-cols-2 gap-6">
           {/* Geographic Distribution */}
           <div>
-            <h4 className="text-sm font-medium mb-2 text-center">{t('charts.diversification.byCity')}</h4>
+            <h4 className="text-app font-medium mb-2 text-center">{t('charts.diversification.byCity')}</h4>
             <div
               className="h-48"
               role="img"
@@ -81,14 +81,14 @@ export function DiversificationChart({ diversification, className }: Diversifica
               </ResponsiveContainer>
             </div>
             <div className="text-center mt-2">
-              <p className="text-sm text-muted-foreground">{t('charts.diversification.geographicScore')}</p>
-              <p className="text-lg font-semibold">{diversification.geographic_score}/100</p>
+              <p className="text-app text-muted-foreground">{t('charts.diversification.geographicScore')}</p>
+              <p className="text-lede font-semibold">{diversification.geographic_score}/100</p>
             </div>
           </div>
 
           {/* Property Type Distribution */}
           <div>
-            <h4 className="text-sm font-medium mb-2 text-center">{t('charts.diversification.byPropertyType')}</h4>
+            <h4 className="text-app font-medium mb-2 text-center">{t('charts.diversification.byPropertyType')}</h4>
             <div
               className="h-48"
               role="img"
@@ -114,8 +114,8 @@ export function DiversificationChart({ diversification, className }: Diversifica
               </ResponsiveContainer>
             </div>
             <div className="text-center mt-2">
-              <p className="text-sm text-muted-foreground">{t('charts.diversification.typeScore')}</p>
-              <p className="text-lg font-semibold">{diversification.property_type_score}/100</p>
+              <p className="text-app text-muted-foreground">{t('charts.diversification.typeScore')}</p>
+              <p className="text-lede font-semibold">{diversification.property_type_score}/100</p>
             </div>
           </div>
         </div>
@@ -123,9 +123,9 @@ export function DiversificationChart({ diversification, className }: Diversifica
         {/* Risk Summary */}
         <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t">
           <div className="text-center">
-            <p className="text-sm text-muted-foreground">{t('charts.diversification.concentrationRisk')}</p>
+            <p className="text-app text-muted-foreground">{t('charts.diversification.concentrationRisk')}</p>
             <p
-              className={`text-lg font-semibold ${
+              className={`text-lede font-semibold ${
                 diversification.concentration_risk > 70
                   ? 'text-destructive'
                   : diversification.concentration_risk > 40
@@ -137,8 +137,8 @@ export function DiversificationChart({ diversification, className }: Diversifica
             </p>
           </div>
           <div className="text-center">
-            <p className="text-sm text-muted-foreground">{t('charts.diversification.largestHolding')}</p>
-            <p className="text-lg font-semibold">
+            <p className="text-app text-muted-foreground">{t('charts.diversification.largestHolding')}</p>
+            <p className="text-lede font-semibold">
               {diversification.largest_holding_percent.toFixed(1)}%
             </p>
           </div>

@@ -169,7 +169,7 @@ function TaskRow({
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <select
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={provider}
             onChange={(e) => handleProviderChange(e.target.value)}
             disabled={loading || saving}
@@ -184,7 +184,7 @@ function TaskRow({
           </select>
 
           <select
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={modelName}
             onChange={(e) => setModelName(e.target.value)}
             disabled={loading || saving || !provider}

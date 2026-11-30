@@ -39,7 +39,7 @@ export function PassageLedger({ citations, topK, className }: PassageLedgerProps
   return (
     <section className={className} data-testid="knowledge-passages">
       <div className="flex items-baseline justify-between gap-3 border-b border-border px-3.5 py-2">
-        <span className="text-[12px] text-muted-foreground">{t('ask.passages')}</span>
+        <span className="text-annot text-muted-foreground">{t('ask.passages')}</span>
         <MonoAnnotation>
           {t('ask.passageCount', { shown: citations.length, total: topK })}
         </MonoAnnotation>
@@ -59,21 +59,21 @@ export function PassageLedger({ citations, topK, className }: PassageLedgerProps
               key={`${citation.citation_hash ?? source}-${index}`}
               className="grid grid-cols-[28px_minmax(0,1fr)_60px] items-start gap-x-3 gap-y-1 border-b border-border px-3.5 py-2.5"
             >
-              <span className="font-mono text-[12px] leading-5 text-muted-foreground">
+              <span className="font-mono text-annot leading-5 text-muted-foreground">
                 [{index + 1}]
               </span>
               <span className="flex min-w-0 flex-col gap-1">
-                <span className="truncate text-[13px] font-medium leading-5 text-foreground">
+                <span className="truncate text-label font-medium leading-5 text-foreground">
                   {source}
                   {location ? ` · ${location}` : ''}
                 </span>
                 {citation.content_snippet ? (
-                  <span className="text-[13px] leading-5 text-muted-foreground">
+                  <span className="text-label leading-5 text-muted-foreground">
                     “{citation.content_snippet}”
                   </span>
                 ) : null}
               </span>
-              <span className="text-right font-mono text-[12px] leading-5 text-foreground">
+              <span className="text-right font-mono text-annot leading-5 text-foreground">
                 {score}
               </span>
             </div>

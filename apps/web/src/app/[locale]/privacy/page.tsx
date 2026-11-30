@@ -38,7 +38,7 @@ export default async function PrivacyPage({
 
   return (
     <LegalDocumentView document={PRIVACY}>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-app text-muted-foreground">
         The terms of use are on the{' '}
         <a
           href={`/${locale}/terms`}

@@ -56,9 +56,9 @@ const SORT_LABEL_KEY: Record<string, string> = {
 };
 
 const CONTROL_CLASS =
-  'h-9 w-full rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground';
+  'h-9 w-full rounded-md border border-input bg-background px-2.5 text-label text-foreground';
 const MONO_CONTROL_CLASS = `${CONTROL_CLASS} font-mono`;
-const LABEL_CLASS = 'text-[12px] font-medium text-foreground';
+const LABEL_CLASS = 'text-annot font-medium text-foreground';
 
 /**
  * How many results one page of the ledger holds.
@@ -547,7 +547,7 @@ function SearchPageContent() {
               placeholder={t('placeholder')}
               className={[
                 'h-11 w-full rounded-lg border border-input bg-background',
-                'pl-9 pr-4 text-[15px]',
+                'pl-9 pr-4 text-body',
                 'placeholder:text-muted-foreground focus-visible:outline-none',
                 'focus-visible:outline-2 focus-visible:outline-ring/50',
                 'disabled:cursor-not-allowed disabled:opacity-50',
@@ -584,7 +584,7 @@ function SearchPageContent() {
             onClick={() => setFiltersOpen((open) => !open)}
             aria-expanded={filtersOpen}
             data-testid="search-filters-toggle"
-            className="h-7 rounded-full px-3 text-[12px] lg:hidden"
+            className="h-7 rounded-full px-3 text-annot lg:hidden"
           >
             {t('filters.title')}
           </Button>
@@ -610,14 +610,14 @@ function SearchPageContent() {
           ].join(' ')}
         >
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-[14px] font-semibold text-foreground">{t('filters.title')}</h2>
+            <h2 className="text-app font-semibold text-foreground">{t('filters.title')}</h2>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={resetFilters}
               disabled={loading}
-              className="h-7 px-2 text-[12px] font-normal text-muted-foreground"
+              className="h-7 px-2 text-annot font-normal text-muted-foreground"
             >
               {t('filters.reset')}
             </Button>
@@ -627,7 +627,7 @@ function SearchPageContent() {
             <div className="flex flex-col gap-1.5">
               <span className={LABEL_CLASS}>{t('filters.city')}</span>
               <div className="flex h-9 items-center justify-between gap-2 rounded-md border border-input bg-background px-2.5">
-                <span className="truncate font-mono text-[13px] text-foreground">
+                <span className="truncate font-mono text-label text-foreground">
                   {city ?? '—'}
                 </span>
                 {city ? (
@@ -831,7 +831,7 @@ function SearchPageContent() {
                     <option value=",">{t('export.decimalComma')}</option>
                   </select>
                 </div>
-                <label className="flex items-center gap-2 text-[13px] text-foreground">
+                <label className="flex items-center gap-2 text-label text-foreground">
                   <input
                     type="checkbox"
                     checked={exportIncludeHeader}
@@ -859,7 +859,7 @@ function SearchPageContent() {
             <MonoAnnotation>{t('export.hint')}</MonoAnnotation>
 
             {exportError ? (
-              <div className="text-[12px] text-destructive" role="alert">
+              <div className="text-annot text-destructive" role="alert">
                 {exportError}
               </div>
             ) : null}
@@ -873,7 +873,7 @@ function SearchPageContent() {
         >
           <div className="flex flex-col gap-2 border-b border-border px-6 py-2.5">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <p className="min-w-0 text-[14px]">
+              <p className="min-w-0 text-app">
                 {city ? (
                   <span className="font-semibold text-foreground">{city}</span>
                 ) : null}
@@ -895,7 +895,7 @@ function SearchPageContent() {
                     type="button"
                     onClick={() => setViewMode('list')}
                     className={[
-                      'rounded-sm px-2.5 py-1 text-[12px]',
+                      'rounded-sm px-2.5 py-1 text-annot',
                       viewMode === 'list' ? 'bg-muted font-medium' : 'text-muted-foreground',
                     ].join(' ')}
                     aria-pressed={viewMode === 'list'}
@@ -907,7 +907,7 @@ function SearchPageContent() {
                     type="button"
                     onClick={() => setViewMode('map')}
                     className={[
-                      'rounded-sm px-2.5 py-1 text-[12px]',
+                      'rounded-sm px-2.5 py-1 text-annot',
                       viewMode === 'map' ? 'bg-muted font-medium' : 'text-muted-foreground',
                     ].join(' ')}
                     aria-pressed={viewMode === 'map'}
@@ -967,7 +967,7 @@ function SearchPageContent() {
                 description={t('emptyState.description')}
                 action={
                   <div className="flex flex-col items-start gap-2">
-                    <p className="text-[14px] font-medium text-foreground">
+                    <p className="text-app font-medium text-foreground">
                       {t('emptyState.tryExamples')}
                     </p>
                     <div className="flex flex-col items-start gap-1">
@@ -976,7 +976,7 @@ function SearchPageContent() {
                           key={idx}
                           type="button"
                           onClick={() => handleExampleQuery(example)}
-                          className="text-left text-[14px] text-foreground hover:underline disabled:opacity-50"
+                          className="text-left text-app text-foreground hover:underline disabled:opacity-50"
                           disabled={loading}
                         >
                           &ldquo;{example}&rdquo;
@@ -1012,7 +1012,7 @@ function SearchPageContent() {
                 retryLabel={tCommon('retry')}
                 action={
                   requestId ? (
-                    <p className="font-mono text-xs text-muted-foreground">
+                    <p className="font-mono text-annot text-muted-foreground">
                       {t('page.requestId', { id: requestId })}
                     </p>
                   ) : null
@@ -1115,7 +1115,7 @@ function SearchPageContent() {
               {shownMapPoints.length ? (
                 <div className="absolute right-4 top-4 z-[1000] flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5">
                   {canUseMapbox ? (
-                    <label className="flex items-center gap-2 text-[12px] text-foreground">
+                    <label className="flex items-center gap-2 text-annot text-foreground">
                       <input
                         type="checkbox"
                         checked={useMapbox}
@@ -1140,7 +1140,7 @@ function SearchPageContent() {
                       aria-label={
                         enableDrawing ? t('map.disableDrawing') : t('map.enableDrawing')
                       }
-                      className="h-7 text-[12px]"
+                      className="h-7 text-annot"
                     >
                       <Pencil className="mr-1 size-3" aria-hidden="true" />
                       {enableDrawing ? t('map.drawing') : t('map.drawArea')}
@@ -1153,7 +1153,7 @@ function SearchPageContent() {
                       variant="ghost"
                       onClick={handlePolygonClear}
                       aria-label={t('map.clearArea')}
-                      className="h-7 text-[12px]"
+                      className="h-7 text-annot"
                     >
                       {t('map.clearArea')}
                     </Button>

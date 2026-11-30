@@ -31,12 +31,12 @@ export async function CompareTable() {
   ];
 
   return (
-    <section id="compare" className="mx-auto max-w-[1248px] scroll-mt-16 px-6 pt-24">
+    <section id="compare" className="mx-auto max-w-page scroll-mt-16 px-6 pt-24">
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <h2 className="text-section font-semibold">{t('compare.title')}</h2>
           <p className="text-muted-foreground">{t('compare.body')}</p>
-          <div className="mt-2 flex flex-col gap-1.5 text-[13px]">
+          <div className="mt-2 flex flex-col gap-1.5 text-label">
             {legend.map((entry) => (
               <span key={entry.label} className="flex items-center gap-2">
                 <span className={`h-2 w-2 rounded-full ${entry.dot}`} />
@@ -47,10 +47,10 @@ export async function CompareTable() {
         </div>
 
         <div>
-          <table className="w-full border-collapse text-[14px]">
+          <table className="w-full border-collapse text-app">
             <thead>
               <tr className="border-b border-foreground text-left">
-                <th className="py-2.5 text-[13px] font-medium text-muted-foreground">
+                <th className="py-2.5 text-label font-medium text-muted-foreground">
                   {t('compare.columnCapability')}
                 </th>
                 <th className="w-[260px] py-2.5 font-semibold">{t('compare.columnRepo')}</th>
@@ -67,15 +67,15 @@ export async function CompareTable() {
                       <span>{row.repo}</span>
                     </span>
                   </td>
-                  <td className="py-2.5 text-[13px]">{row.pv}</td>
+                  <td className="py-2.5 text-label">{row.pv}</td>
                 </tr>
               ))}
             </tbody>
           </table>
 
           <div className="mt-3.5 flex items-baseline justify-between gap-6">
-            <span className="font-mono text-[13px] font-medium">{t('compare.noteLeft')}</span>
-            <span className="text-[13px] text-muted-foreground">{t('compare.noteRight')}</span>
+            <span className="font-mono text-label font-medium">{t('compare.noteLeft')}</span>
+            <span className="text-label text-muted-foreground">{t('compare.noteRight')}</span>
           </div>
         </div>
       </div>

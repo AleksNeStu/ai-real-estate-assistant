@@ -38,7 +38,7 @@ export function DemoClip({ locale }: { locale: string }) {
 
   return (
     <figure className="m-0 flex flex-col gap-3">
-      <div className="relative overflow-hidden rounded-[10px] border border-border bg-muted/40">
+      <div className="relative overflow-hidden rounded-xl border border-border bg-muted/40">
         <div className="aspect-[8/5] w-full">
           {playing ? (
             <video
@@ -69,7 +69,7 @@ export function DemoClip({ locale }: { locale: string }) {
             type="button"
             onClick={() => setPlaying(true)}
             aria-label={t('demo.play')}
-            className="absolute inset-0 flex items-center justify-center rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="absolute inset-0 flex items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-action text-action-foreground shadow-[0_4px_16px_rgb(9_9_11/0.45)] transition-transform hover:scale-105">
               <Play className="ml-0.5 h-6 w-6" aria-hidden="true" />
@@ -79,7 +79,7 @@ export function DemoClip({ locale }: { locale: string }) {
       </div>
 
       {/* The routes are data, so they are in mono. */}
-      <figcaption className="font-mono text-[12px] text-muted-foreground">
+      <figcaption className="font-mono text-annot text-muted-foreground">
         /{locale}/search · /{locale}/chat
       </figcaption>
     </figure>

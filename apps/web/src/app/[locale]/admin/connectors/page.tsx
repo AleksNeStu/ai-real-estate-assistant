@@ -310,7 +310,7 @@ export default function ConnectorsPage() {
                     <h3 className="m-0 text-app font-semibold text-foreground">
                       {t('detail.instanceStatus')}
                     </h3>
-                    <pre className="m-0 overflow-auto rounded-md bg-muted p-2 font-mono text-[12px]">
+                    <pre className="m-0 overflow-auto rounded-md bg-muted p-2 font-mono text-annot">
                       {JSON.stringify(selectedConnector.instance_status, null, 2)}
                     </pre>
                   </div>
@@ -321,7 +321,7 @@ export default function ConnectorsPage() {
                     <h3 className="m-0 text-app font-semibold text-foreground">
                       {t('detail.configuration')}
                     </h3>
-                    <pre className="m-0 overflow-auto rounded-md bg-muted p-2 font-mono text-[12px]">
+                    <pre className="m-0 overflow-auto rounded-md bg-muted p-2 font-mono text-annot">
                       {JSON.stringify(selectedConnector.config, null, 2)}
                     </pre>
                   </div>

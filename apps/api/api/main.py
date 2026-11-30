@@ -64,6 +64,7 @@ from api.routers import (
     market,  # Task #38: Price History & Trends
     mcp_admin,  # Task #68: MCP Allowlist Governance
     mcp_audit,  # Task #69: MCP Audit Logging
+    meta,  # The repository behind the deployment: the star count
     metrics,  # Task #62: Production Monitoring
     model_preferences,  # Task #87: Model Preferences Per-Task
     monitoring,  # Task #57: Production Monitoring Dashboard
@@ -598,6 +599,8 @@ app.include_router(exports.router, prefix="/api/v1", dependencies=[Depends(get_a
 app.include_router(auth.router, prefix="/api/v1")
 # Task #34: the frontend reads this to hide features the deployment cannot serve
 app.include_router(capabilities.router, prefix="/api/v1")
+# The star button reads the repository's live count from here
+app.include_router(meta.router, prefix="/api/v1")
 # Task #62: Prometheus metrics endpoint (no auth required for monitoring)
 app.include_router(metrics.router)
 # Task #57: Production Monitoring Dashboard (health, readiness, metrics, overview)

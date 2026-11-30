@@ -28,14 +28,14 @@ function ErrorFallback({ error, onRetry }: { error: Error | null; onRetry: () =>
       role="alert"
     >
       <AlertTriangle className="h-12 w-12 text-destructive mb-4" aria-hidden="true" />
-      <h2 className="text-lg font-semibold mb-2">{t('generic')}</h2>
-      <p className="text-sm text-muted-foreground mb-4 max-w-md">
+      <h2 className="text-lede font-semibold mb-2">{t('generic')}</h2>
+      <p className="text-app text-muted-foreground mb-4 max-w-md">
         {error?.message || t('unexpectedError')}
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-app font-medium text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
       >
         <RefreshCw className="h-4 w-4" aria-hidden="true" />
         {t('tryAgain')}

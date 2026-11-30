@@ -148,7 +148,7 @@ export default function LeadsPage() {
 
   if (error) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-8">
         <ErrorState title={error} onRetry={loadLeads} retryLabel={tCommon('tryAgain')} />
       </div>
     );
@@ -167,14 +167,14 @@ export default function LeadsPage() {
                 type="button"
                 onClick={handleRecalculateScores}
                 disabled={recalculating}
-                className="inline-flex h-[34px] items-center rounded-md border border-border bg-transparent px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+                className="inline-flex h-[34px] items-center rounded-md border border-border bg-transparent px-3 text-label font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
               >
                 {recalculating ? tBoard('recalculating') : tBoard('recalculate')}
               </button>
               <button
                 type="button"
                 onClick={handleExport}
-                className="inline-flex h-[34px] items-center rounded-md border border-border bg-transparent px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
+                className="inline-flex h-[34px] items-center rounded-md border border-border bg-transparent px-3 text-label font-medium text-foreground transition-colors hover:bg-muted"
               >
                 {tBoard('export')}
               </button>

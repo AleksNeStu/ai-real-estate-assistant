@@ -33,12 +33,12 @@ export function RelevanceRating({ query, propertyId }: RelevanceRatingProps) {
   };
 
   if (submitted) {
-    return <p className="text-xs text-muted-foreground italic">{t('thanks')}</p>;
+    return <p className="text-annot text-muted-foreground italic">{t('thanks')}</p>;
   }
 
   return (
     <div className="flex items-center gap-1">
-      <span className="text-xs text-muted-foreground mr-1">{t('helpful')}</span>
+      <span className="text-annot text-muted-foreground mr-1">{t('helpful')}</span>
       <button
         type="button"
         onClick={() => handleRate(5)}
@@ -59,7 +59,7 @@ export function RelevanceRating({ query, propertyId }: RelevanceRatingProps) {
       >
         <ThumbsDown className="h-4 w-4 text-destructive dark:text-destructive" />
       </button>
-      {error && <span className="text-xs text-destructive ml-1">{t('error')}</span>}
+      {error && <span className="text-annot text-destructive ml-1">{t('error')}</span>}
     </div>
   );
 }

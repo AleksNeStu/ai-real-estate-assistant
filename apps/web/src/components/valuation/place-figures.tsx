@@ -58,7 +58,7 @@ export function PlaceFiguresView({ figures, locale, className }: PlaceFiguresPro
       <div className="grid grid-cols-1 gap-x-4 border-t border-foreground sm:grid-cols-2 lg:grid-cols-4">
         {figures.median_price_per_sqm != null ? (
           <div className="flex flex-col gap-0.5 border-b border-border py-3 pr-2">
-            <span className="text-[12px] leading-4 text-muted-foreground">
+            <span className="text-annot leading-4 text-muted-foreground">
               {t('medianPerSqm')}
             </span>
             <span className="font-mono text-h3 font-semibold leading-6 text-foreground">
@@ -66,7 +66,7 @@ export function PlaceFiguresView({ figures, locale, className }: PlaceFiguresPro
             </span>
             {figures.first_quartile_price_per_sqm != null &&
             figures.third_quartile_price_per_sqm != null ? (
-              <span className="font-mono text-[11px] leading-4 text-muted-foreground">
+              <span className="font-mono text-annot leading-4 text-muted-foreground">
                 {formatPrice(figures.first_quartile_price_per_sqm, currency, locale)} –{' '}
                 {formatPrice(figures.third_quartile_price_per_sqm, currency, locale)}/m²
               </span>
@@ -76,8 +76,8 @@ export function PlaceFiguresView({ figures, locale, className }: PlaceFiguresPro
 
         {facts.map((fact) => (
           <div key={fact.label} className="flex flex-col gap-0.5 border-b border-border py-3 pr-2">
-            <span className="text-[12px] leading-4 text-muted-foreground">{fact.label}</span>
-            <span className="text-[14px] leading-6 text-foreground">{fact.value}</span>
+            <span className="text-annot leading-4 text-muted-foreground">{fact.label}</span>
+            <span className="text-app leading-6 text-foreground">{fact.value}</span>
           </div>
         ))}
       </div>
@@ -85,7 +85,7 @@ export function PlaceFiguresView({ figures, locale, className }: PlaceFiguresPro
       {figures.notes.length ? (
         <ul className="flex flex-col gap-1">
           {figures.notes.map((note, index) => (
-            <li key={`${note}-${index}`} className="text-[12px] leading-5 text-muted-foreground">
+            <li key={`${note}-${index}`} className="text-annot leading-5 text-muted-foreground">
               {note}
             </li>
           ))}
@@ -94,17 +94,17 @@ export function PlaceFiguresView({ figures, locale, className }: PlaceFiguresPro
 
       {figures.comparables.length ? (
         <section className="flex flex-col gap-2">
-          <h2 className="text-[14px] font-semibold text-foreground">{t('sales')}</h2>
+          <h2 className="text-app font-semibold text-foreground">{t('sales')}</h2>
           <ul className="border-t border-foreground">
             {figures.comparables.map((comparable, index) => (
               <li
                 key={`${comparable.deed_reference ?? 'sale'}-${index}`}
                 className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border py-2.5"
               >
-                <span className="text-[14px] leading-5 text-foreground">
+                <span className="text-app leading-5 text-foreground">
                   {comparable.address}
                 </span>
-                <span className="font-mono text-[12px] leading-5 text-muted-foreground">
+                <span className="font-mono text-annot leading-5 text-muted-foreground">
                   {comparable.area_sqm.toFixed(1)} m² ·{' '}
                   {formatPrice(comparable.price, currency, locale)} (
                   {formatPrice(comparable.price_per_sqm, currency, locale)}/m²) ·{' '}
@@ -119,13 +119,13 @@ export function PlaceFiguresView({ figures, locale, className }: PlaceFiguresPro
 
       {figures.districts.length ? (
         <nav className="flex flex-col gap-2" aria-label={t('districts')}>
-          <h2 className="text-[14px] font-semibold text-foreground">{t('districts')}</h2>
+          <h2 className="text-app font-semibold text-foreground">{t('districts')}</h2>
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {figures.districts.map((district) => (
               <li key={district.slug}>
                 <Link
                   href={`/${locale}/valuation/${figures.slug}/${district.slug}`}
-                  className="text-[14px] font-medium text-foreground hover:underline"
+                  className="text-app font-medium text-foreground hover:underline"
                 >
                   {district.name}
                 </Link>

@@ -60,7 +60,7 @@ export function DocumentLedger({
   return (
     <div className={className}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[14px] font-semibold text-foreground">
+        <span className="text-app font-semibold text-foreground">
           {t('documents.title')}
         </span>
         <MonoAnnotation>{t('documents.fileCount', { count: files.length })}</MonoAnnotation>
@@ -68,7 +68,7 @@ export function DocumentLedger({
 
       <div className="mt-2 border-t border-border">
         {files.length === 0 ? (
-          <p className="py-3 text-[12px] leading-4 text-muted-foreground">
+          <p className="py-3 text-annot leading-4 text-muted-foreground">
             {t('documents.empty')}
           </p>
         ) : (
@@ -77,19 +77,19 @@ export function DocumentLedger({
               key={`${file.name}-${index}`}
               className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 border-b border-border py-2.5"
             >
-              <span className="truncate text-[14px] font-medium leading-5 text-foreground">
+              <span className="truncate text-app font-medium leading-5 text-foreground">
                 {file.name}
               </span>
               <MonoAnnotation className="shrink-0">
                 {fileKind(file.name)} · {formatSize(file.size)}
               </MonoAnnotation>
-              <span className="col-span-2 text-[12px] leading-4 text-muted-foreground">
+              <span className="col-span-2 text-annot leading-4 text-muted-foreground">
                 {t('documents.pending')}
               </span>
               <button
                 type="button"
                 onClick={() => onRemove(index)}
-                className="col-span-2 justify-self-start text-[12px] text-muted-foreground hover:text-foreground hover:underline"
+                className="col-span-2 justify-self-start text-annot text-muted-foreground hover:text-foreground hover:underline"
               >
                 {t('documents.remove')}
               </button>
@@ -100,13 +100,13 @@ export function DocumentLedger({
 
       <div className="mt-4 flex flex-col gap-1.5 border-t border-foreground pt-2.5">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-[12px] leading-4 text-muted-foreground">
+          <span className="text-annot leading-4 text-muted-foreground">
             {t('documents.chunksIndexed')}
           </span>
           <MonoAnnotation>{chunksIndexed}</MonoAnnotation>
         </div>
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-[12px] leading-4 text-muted-foreground">
+          <span className="text-annot leading-4 text-muted-foreground">
             {t('documents.remaining')}
           </span>
           <MonoAnnotation>

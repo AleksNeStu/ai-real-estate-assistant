@@ -113,7 +113,7 @@ export function ScheduleViewingDialog({
   };
 
   const fieldClass =
-    'flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-[14px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50';
+    'flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50';
 
   return (
     <div className="fixed inset-0 z-[2500] grid place-items-center bg-foreground/45 p-4">
@@ -124,14 +124,14 @@ export function ScheduleViewingDialog({
         className="flex max-h-[90vh] w-full max-w-[480px] flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-background p-5 shadow-[0_16px_48px_rgb(9_9_11/0.25)]"
       >
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-[17px] font-semibold text-foreground">
+          <span className="text-lede font-semibold text-foreground">
             {t('scheduleViewing.title')}
           </span>
           <button
             type="button"
             onClick={onCancel}
             aria-label={t('scheduleViewing.close')}
-            className="border-0 bg-transparent p-0 text-[20px] leading-none text-muted-foreground hover:text-foreground"
+            className="border-0 bg-transparent p-0 text-h3 leading-none text-muted-foreground hover:text-foreground"
           >
             &times;
           </button>
@@ -139,10 +139,10 @@ export function ScheduleViewingDialog({
 
         {success && booked ? (
           <div className="flex flex-col gap-1.5 py-2">
-            <span className="text-[15px] font-semibold text-success">
+            <span className="text-body font-semibold text-success">
               {t('scheduleViewing.successTitle')}
             </span>
-            <span className="text-[14px] leading-5 text-muted-foreground">
+            <span className="text-app leading-5 text-muted-foreground">
               {t('scheduleViewing.successDetail', {
                 date: booked.date,
                 time: booked.time,
@@ -153,19 +153,19 @@ export function ScheduleViewingDialog({
               type="button"
               variant="outline"
               onClick={onCancel}
-              className="mt-2 h-9 self-end px-3.5 text-[14px]"
+              className="mt-2 h-9 self-end px-3.5 text-app"
             >
               {t('scheduleViewing.close')}
             </Button>
           </div>
         ) : (
           <>
-            <span className="text-[14px] leading-5 text-muted-foreground">
+            <span className="text-app leading-5 text-muted-foreground">
               {t('scheduleViewing.requestWith', { name: displayName })}
             </span>
 
             {about ? (
-              <span className="rounded-md bg-muted px-2.5 py-2 text-[13px] text-foreground">
+              <span className="rounded-md bg-muted px-2.5 py-2 text-label text-foreground">
                 {about}
               </span>
             ) : null}
@@ -173,7 +173,7 @@ export function ScheduleViewingDialog({
             <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-medium text-foreground">
+                  <span className="text-annot font-medium text-foreground">
                     {t('scheduleViewing.nameLabel')}
                   </span>
                   <input
@@ -187,7 +187,7 @@ export function ScheduleViewingDialog({
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-medium text-foreground">
+                  <span className="text-annot font-medium text-foreground">
                     {t('scheduleViewing.emailLabel')}
                   </span>
                   <input
@@ -201,7 +201,7 @@ export function ScheduleViewingDialog({
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-medium text-foreground">
+                  <span className="text-annot font-medium text-foreground">
                     {t('scheduleViewing.dateLabel')}
                   </span>
                   <input
@@ -216,7 +216,7 @@ export function ScheduleViewingDialog({
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-medium text-foreground">
+                  <span className="text-annot font-medium text-foreground">
                     {t('scheduleViewing.timeLabel')}
                   </span>
                   <select
@@ -235,7 +235,7 @@ export function ScheduleViewingDialog({
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-medium text-foreground">
+                  <span className="text-annot font-medium text-foreground">
                     {t('scheduleViewing.phoneLabel')}
                   </span>
                   <input
@@ -248,7 +248,7 @@ export function ScheduleViewingDialog({
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-medium text-foreground">
+                  <span className="text-annot font-medium text-foreground">
                     {t('scheduleViewing.durationLabel')}
                   </span>
                   <input
@@ -270,7 +270,7 @@ export function ScheduleViewingDialog({
               </div>
 
               <label className="flex flex-col gap-1">
-                <span className="text-[12px] font-medium text-foreground">
+                <span className="text-annot font-medium text-foreground">
                   {t('scheduleViewing.notesLabel')}
                 </span>
                 <textarea
@@ -279,12 +279,12 @@ export function ScheduleViewingDialog({
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   placeholder={t('scheduleViewing.notesPlaceholder')}
                   rows={2}
-                  className="flex w-full resize-y rounded-md border border-input bg-background px-2.5 py-2 text-[14px] leading-5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                  className="flex w-full resize-y rounded-md border border-input bg-background px-2.5 py-2 text-app leading-5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 />
               </label>
 
               {error ? (
-                <span className="text-[13px] text-destructive" role="alert">
+                <span className="text-label text-destructive" role="alert">
                   {error}
                 </span>
               ) : null}

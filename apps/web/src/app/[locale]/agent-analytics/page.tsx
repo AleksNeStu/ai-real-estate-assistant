@@ -259,7 +259,7 @@ export default function AgentAnalyticsPage() {
 
   if (agentsOnly) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-8">
         <MonoAnnotation>{t('agentsOnly.eyebrow')}</MonoAnnotation>
         <EmptyState title={t('agentsOnly.title')} description={t('agentsOnly.description')} />
       </div>
@@ -268,7 +268,7 @@ export default function AgentAnalyticsPage() {
 
   if (error) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-8">
         <ErrorState
           title={tCommon('error')}
           description={error}
@@ -303,7 +303,7 @@ export default function AgentAnalyticsPage() {
                     onClick={() => setPeriodKey(entry.key)}
                     aria-pressed={active}
                     data-testid={`agent-period-${entry.key}`}
-                    className="h-8 border-0 border-r border-border px-3 text-[13px] font-medium transition-colors last:border-r-0"
+                    className="h-8 border-0 border-r border-border px-3 text-label font-medium transition-colors last:border-r-0"
                     style={{
                       backgroundColor: active ? 'hsl(var(--foreground))' : 'transparent',
                       color: active ? 'hsl(var(--background))' : 'hsl(var(--foreground))',
@@ -326,7 +326,7 @@ export default function AgentAnalyticsPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-5">
             <section className="flex flex-col gap-2">
-              <span className="text-[15px] font-semibold text-foreground">
+              <span className="text-body font-semibold text-foreground">
                 {t('team.title')}
               </span>
               <AgentTeamLedger rows={teamRows} goalLabel={tBoard('team.goal')} />

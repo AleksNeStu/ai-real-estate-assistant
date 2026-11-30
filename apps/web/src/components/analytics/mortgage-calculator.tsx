@@ -170,7 +170,7 @@ export function MortgageCalculator() {
           role="status"
           aria-live="polite"
         >
-          <p className="text-sm text-muted-foreground">{t('emptyHint')}</p>
+          <p className="text-app text-muted-foreground">{t('emptyHint')}</p>
         </div>
       )}
 
@@ -260,7 +260,7 @@ export function MortgageCalculator() {
             {/* TCO Input Fields */}
             {showTcoOptions && (
               <div className="space-y-4 pt-4">
-                <h4 className="text-sm font-semibold">{t('tcoOptionsTitle')}</h4>
+                <h4 className="text-app font-semibold">{t('tcoOptionsTitle')}</h4>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -347,7 +347,7 @@ export function MortgageCalculator() {
                       max="5"
                       step="0.1"
                     />
-                    <p className="text-xs text-muted-foreground">{t('tco.maintenanceHint')}</p>
+                    <p className="text-annot text-muted-foreground">{t('tco.maintenanceHint')}</p>
                   </div>
                 </div>
               </div>
@@ -371,13 +371,13 @@ export function MortgageCalculator() {
                     aria-hidden="true"
                   />
                   <div className="flex-1">
-                    <p className="text-sm text-destructive font-medium">{t('calculationFailed')}</p>
-                    <p className="text-sm text-destructive/90 mt-1">{errorState.message}</p>
+                    <p className="text-app text-destructive font-medium">{t('calculationFailed')}</p>
+                    <p className="text-app text-destructive/90 mt-1">{errorState.message}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 w-full">
                   {errorState.requestId && (
-                    <p className="text-xs text-muted-foreground font-mono">
+                    <p className="text-annot text-muted-foreground font-mono">
                       request_id={errorState.requestId}
                     </p>
                   )}
@@ -408,36 +408,36 @@ export function MortgageCalculator() {
           <CardContent className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">{t('results.monthlyPayment')}</p>
-                <p className="text-2xl font-bold">
+                <p className="text-app text-muted-foreground">{t('results.monthlyPayment')}</p>
+                <p className="text-title font-bold">
                   ${result.monthly_payment.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">{t('downPayment')}</p>
-                <p className="text-xl font-semibold">
+                <p className="text-app text-muted-foreground">{t('downPayment')}</p>
+                <p className="text-h3 font-semibold">
                   ${result.down_payment.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">{t('results.totalInterest')}</p>
-                <p className="text-lg">
+                <p className="text-app text-muted-foreground">{t('results.totalInterest')}</p>
+                <p className="text-lede">
                   ${result.total_interest.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">{t('results.totalCost')}</p>
-                <p className="text-lg">
+                <p className="text-app text-muted-foreground">{t('results.totalCost')}</p>
+                <p className="text-lede">
                   ${result.total_cost.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </p>
               </div>
             </div>
 
             <div className="border-t pt-4">
-              <h4 className="text-sm font-medium mb-2">{t('results.monthlyBreakdown')}</h4>
+              <h4 className="text-app font-medium mb-2">{t('results.monthlyBreakdown')}</h4>
               <div className="space-y-1">
                 {Object.entries(result.breakdown).map(([key, value]) => (
-                  <div key={key} className="flex justify-between text-sm">
+                  <div key={key} className="flex justify-between text-app">
                     <span className="capitalize">{key.replace(/_/g, ' ')}</span>
                     <span>${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                   </div>
@@ -458,22 +458,22 @@ export function MortgageCalculator() {
             {/* Monthly TCO Summary */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-primary/5 rounded-lg p-3">
-                <p className="text-xs text-muted-foreground">{t('tco.monthlyTco')}</p>
-                <p className="text-xl font-bold text-primary">
+                <p className="text-annot text-muted-foreground">{t('tco.monthlyTco')}</p>
+                <p className="text-h3 font-bold text-primary">
                   ${tcoResult.monthly_tco.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </p>
               </div>
               <div className="bg-muted rounded-lg p-3">
-                <p className="text-xs text-muted-foreground">{t('tco.annualTco')}</p>
-                <p className="text-lg font-semibold">
+                <p className="text-annot text-muted-foreground">{t('tco.annualTco')}</p>
+                <p className="text-lede font-semibold">
                   ${tcoResult.annual_tco.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </p>
               </div>
               <div className="bg-muted rounded-lg p-3">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-annot text-muted-foreground">
                   {t('tco.totalOverYears', { years: formData.loan_years })}
                 </p>
-                <p className="text-lg font-semibold">
+                <p className="text-lede font-semibold">
                   $
                   {tcoResult.total_ownership_cost.toLocaleString(undefined, {
                     maximumFractionDigits: 0,
@@ -481,8 +481,8 @@ export function MortgageCalculator() {
                 </p>
               </div>
               <div className="bg-muted rounded-lg p-3">
-                <p className="text-xs text-muted-foreground">{t('tco.allInCost')}</p>
-                <p className="text-lg font-semibold">
+                <p className="text-annot text-muted-foreground">{t('tco.allInCost')}</p>
+                <p className="text-lede font-semibold">
                   $
                   {tcoResult.total_all_costs.toLocaleString(undefined, {
                     maximumFractionDigits: 0,
@@ -493,9 +493,9 @@ export function MortgageCalculator() {
 
             {/* Monthly Breakdown */}
             <div className="border-t pt-4">
-              <h4 className="text-sm font-medium mb-3">{t('tco.monthlyCostBreakdown')}</h4>
+              <h4 className="text-app font-medium mb-3">{t('tco.monthlyCostBreakdown')}</h4>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div className="flex justify-between text-sm p-2 bg-muted/50 rounded">
+                <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.mortgage')}</span>
                   <span className="font-medium">
                     $
@@ -504,7 +504,7 @@ export function MortgageCalculator() {
                     })}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm p-2 bg-muted/50 rounded">
+                <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.propertyTax')}</span>
                   <span className="font-medium">
                     $
@@ -513,7 +513,7 @@ export function MortgageCalculator() {
                     })}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm p-2 bg-muted/50 rounded">
+                <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.insurance')}</span>
                   <span className="font-medium">
                     $
@@ -522,13 +522,13 @@ export function MortgageCalculator() {
                     })}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm p-2 bg-muted/50 rounded">
+                <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.hoa')}</span>
                   <span className="font-medium">
                     ${tcoResult.monthly_hoa.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm p-2 bg-muted/50 rounded">
+                <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.utilities')}</span>
                   <span className="font-medium">
                     $
@@ -537,7 +537,7 @@ export function MortgageCalculator() {
                     })}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm p-2 bg-muted/50 rounded">
+                <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.monthlyInternet')}</span>
                   <span className="font-medium">
                     $
@@ -546,7 +546,7 @@ export function MortgageCalculator() {
                     })}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm p-2 bg-muted/50 rounded">
+                <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.monthlyParking')}</span>
                   <span className="font-medium">
                     $
@@ -555,7 +555,7 @@ export function MortgageCalculator() {
                     })}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm p-2 bg-muted/50 rounded">
+                <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.maintenance')}</span>
                   <span className="font-medium">
                     $

@@ -17,6 +17,7 @@ import {
 } from '@/lib/api';
 import type { PromptTemplateInfo, NeighborhoodQualityResult } from '@/lib/types';
 
+import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { ToolOutput } from '@/components/tools/tool-output';
@@ -58,7 +59,7 @@ export default function ToolsPage({ initialTool }: { initialTool?: string }) {
   };
 
   return (
-    <div className="mx-auto flex max-w-[1248px] gap-8 px-6 py-8">
+    <div className="mx-auto flex max-w-page gap-8 px-6 py-8">
       <div className="hidden w-[280px] shrink-0 lg:block">
         <div className="sticky top-20">
           <ToolRail tools={rail} selected={selected} onSelect={setSelected} />
@@ -102,7 +103,7 @@ function MortgageSection() {
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-      <h2 className="text-xl font-medium">{t('mortgage.title')}</h2>
+      <h2 className="text-h3 font-medium">{t('mortgage.title')}</h2>
       <div className="grid grid-cols-2 gap-2 my-2">
         <input
           className="border p-2"
@@ -129,9 +130,9 @@ function MortgageSection() {
           onChange={(e) => setLoanYears(e.target.value)}
         />
       </div>
-      <button
+      <Button
         type="button"
-        className="bg-black text-white px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="self-start"
         onClick={async () => {
           setError(null);
           setLoading(true);
@@ -152,9 +153,9 @@ function MortgageSection() {
         }}
       >
         {loading ? t('mortgage.calculating') : t('mortgage.calculate')}
-      </button>
+      </Button>
       {error && <p className="text-destructive mt-2">{error}</p>}
-      {hint && <p className="text-sm text-muted-foreground mt-1">{hint}</p>}
+      {hint && <p className="text-app text-muted-foreground mt-1">{hint}</p>}
       </div>
       <div className="flex flex-col gap-3">
       {result && (
@@ -186,7 +187,7 @@ function CompareSection() {
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-      <h2 className="text-xl font-medium">{t('compare.title')}</h2>
+      <h2 className="text-h3 font-medium">{t('compare.title')}</h2>
       <input
         className="border p-2 w-full my-2"
         placeholder={t('compare.ids')}
@@ -194,9 +195,9 @@ function CompareSection() {
         onChange={(e) => setIds(e.target.value)}
       />
       <div className="flex flex-wrap gap-2">
-        <button
+        <Button
           type="button"
-          className="bg-black text-white px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="self-start"
           onClick={async () => {
             setError(null);
             setLoading(true);
@@ -217,7 +218,7 @@ function CompareSection() {
           }}
         >
           {loading ? t('compare.comparing') : t('compare.compare')}
-        </button>
+        </Button>
         <select
           className="border p-2 rounded"
           value={exportFormat}
@@ -230,9 +231,9 @@ function CompareSection() {
           <option value="md">Markdown</option>
           <option value="pdf">PDF</option>
         </select>
-        <button
+        <Button
           type="button"
-          className="bg-black text-white px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="self-start"
           disabled={exporting}
           onClick={async () => {
             setExportError(null);
@@ -277,7 +278,7 @@ function CompareSection() {
           }}
         >
           {exporting ? t('compare.exporting') : t('compare.export')}
-        </button>
+        </Button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 my-2">
         <input
@@ -307,7 +308,7 @@ function CompareSection() {
               <option value=".">{t('compare.dot')}</option>
               <option value=",">{t('compare.comma')}</option>
             </select>
-            <label className="flex items-center gap-2 text-sm col-span-2">
+            <label className="flex items-center gap-2 text-app col-span-2">
               <input
                 type="checkbox"
                 checked={exportIncludeHeader}
@@ -320,7 +321,7 @@ function CompareSection() {
         ) : null}
       </div>
       {error && <p className="text-destructive mt-2">{error}</p>}
-      {hint && <p className="text-sm text-muted-foreground mt-1">{hint}</p>}
+      {hint && <p className="text-app text-muted-foreground mt-1">{hint}</p>}
       {exportError && <p className="text-destructive mt-2">{exportError}</p>}
       </div>
       <div className="flex flex-col gap-3">
@@ -349,16 +350,16 @@ function PriceAnalysisSection() {
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-      <h2 className="text-xl font-medium">{t('price.title')}</h2>
+      <h2 className="text-h3 font-medium">{t('price.title')}</h2>
       <input
         className="border p-2 w-full my-2"
         placeholder={t('price.query')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <button
+      <Button
         type="button"
-        className="bg-black text-white px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="self-start"
         onClick={async () => {
           setError(null);
           setLoading(true);
@@ -374,9 +375,9 @@ function PriceAnalysisSection() {
         }}
       >
         {loading ? t('price.analyzing') : t('analyze')}
-      </button>
+      </Button>
       {error && <p className="text-destructive mt-2">{error}</p>}
-      {hint && <p className="text-sm text-muted-foreground mt-1">{hint}</p>}
+      {hint && <p className="text-app text-muted-foreground mt-1">{hint}</p>}
       </div>
       <div className="flex flex-col gap-3">
       {data && (
@@ -403,16 +404,16 @@ function LocationAnalysisSection() {
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-      <h2 className="text-xl font-medium">{t('location.title')}</h2>
+      <h2 className="text-h3 font-medium">{t('location.title')}</h2>
       <input
         className="border p-2 w-full my-2"
         placeholder={t('propertyId')}
         value={pid}
         onChange={(e) => setPid(e.target.value)}
       />
-      <button
+      <Button
         type="button"
-        className="bg-black text-white px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="self-start"
         onClick={async () => {
           setError(null);
           setLoading(true);
@@ -428,9 +429,9 @@ function LocationAnalysisSection() {
         }}
       >
         {loading ? t('location.analyzing') : t('analyze')}
-      </button>
+      </Button>
       {error && <p className="text-destructive mt-2">{error}</p>}
-      {hint && <p className="text-sm text-muted-foreground mt-1">{hint}</p>}
+      {hint && <p className="text-app text-muted-foreground mt-1">{hint}</p>}
       </div>
       <div className="flex flex-col gap-3">
       {data && (
@@ -483,7 +484,7 @@ function NeighborhoodQualitySection() {
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-      <h2 className="text-xl font-medium">{t('neighborhood.title')}</h2>
+      <h2 className="text-h3 font-medium">{t('neighborhood.title')}</h2>
       <div className="grid grid-cols-2 gap-2 my-2">
         <input
           className="border p-2"
@@ -516,9 +517,9 @@ function NeighborhoodQualitySection() {
           onChange={(e) => setNeighborhood(e.target.value)}
         />
       </div>
-      <button
+      <Button
         type="button"
-        className="bg-black text-white px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="self-start"
         onClick={async () => {
           setError(null);
           setLoading(true);
@@ -540,24 +541,24 @@ function NeighborhoodQualitySection() {
         }}
       >
         {loading ? t('neighborhood.analyzing') : t('analyze')}
-      </button>
+      </Button>
       {error && <p className="text-destructive mt-2">{error}</p>}
-      {hint && <p className="text-sm text-muted-foreground mt-1">{hint}</p>}
+      {hint && <p className="text-app text-muted-foreground mt-1">{hint}</p>}
       </div>
       <div className="flex flex-col gap-3">
       {data && (
         <ToolOutput name="neighborhood_quality" raw={data}>
         <div className="mt-4 space-y-3">
           <div className="flex items-center gap-4">
-            <h3 className="text-lg font-semibold">
+            <h3 className="text-lede font-semibold">
               {t('neighborhood.overallScore')}:{' '}
-              <span className={`${getScoreColor(data.overall_score)} text-2xl`}>
+              <span className={`${getScoreColor(data.overall_score)} text-title`}>
                 {data.overall_score === null ? '—' : data.overall_score.toFixed(1)}
               </span>
               /100
             </h3>
             <span
-              className={`px-2 py-1 rounded text-sm ${getScoreColor(data.overall_score)} bg-muted`}
+              className={`px-2 py-1 rounded text-app ${getScoreColor(data.overall_score)} bg-muted`}
             >
               {getRatingLabel(data.overall_score)}
             </span>
@@ -583,7 +584,7 @@ function NeighborhoodQualitySection() {
             />
           </div>
 
-          <div className="mt-4 p-3 bg-background rounded text-sm">
+          <div className="mt-4 p-3 bg-background rounded text-app">
             <p className="font-semibold">{t('neighborhood.location')}</p>
             <p>{t('fields.city', { value: data.city || '-' })}</p>
             <p>{t('fields.neighborhood', { value: data.neighborhood || '-' })}</p>
@@ -627,8 +628,8 @@ function ScoreBar({
   return (
     <div>
       <div className="flex justify-between mb-1">
-        <span className="text-sm font-medium">{label}</span>
-        <span className="text-sm text-muted-foreground">
+        <span className="text-app font-medium">{label}</span>
+        <span className="text-app text-muted-foreground">
           {t('neighborhood.scoreBar', {
             score: score === null ? '—' : score.toFixed(1),
             weight,
@@ -698,8 +699,8 @@ function PromptTemplatesSection() {
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-      <h2 className="text-xl font-medium">{t('templates.title')}</h2>
-      <p className="text-sm text-muted-foreground mt-1">{t('templates.description')}</p>
+      <h2 className="text-h3 font-medium">{t('templates.title')}</h2>
+      <p className="text-app text-muted-foreground mt-1">{t('templates.description')}</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 my-2">
         <select
           className="border p-2 rounded"
@@ -714,7 +715,7 @@ function PromptTemplatesSection() {
           ))}
         </select>
         {selected ? (
-          <div className="text-sm text-muted-foreground flex items-center">
+          <div className="text-app text-muted-foreground flex items-center">
             {selected.description}
           </div>
         ) : null}
@@ -724,7 +725,7 @@ function PromptTemplatesSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 my-2">
           {selected.variables.map((v) => (
             <div key={v.name} className="flex flex-col gap-1">
-              <label className="text-sm">
+              <label className="text-app">
                 {v.name}
                 {v.required ? ' *' : ''}
               </label>
@@ -740,16 +741,16 @@ function PromptTemplatesSection() {
                 }
                 aria-label={t('templates.variable', { name: v.name })}
               />
-              <span className="text-xs text-muted-foreground">{v.description}</span>
+              <span className="text-annot text-muted-foreground">{v.description}</span>
             </div>
           ))}
         </div>
       ) : null}
 
       <div className="flex flex-wrap gap-2 items-center">
-        <button
+        <Button
           type="button"
-          className="bg-black text-white px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="self-start"
           disabled={!selected || loading}
           onClick={async () => {
             if (!selected) return;
@@ -773,10 +774,11 @@ function PromptTemplatesSection() {
           }}
         >
           {loading ? t('templates.generating') : t('templates.generate')}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="border px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          variant="outline"
+          className="self-start"
           disabled={!result}
           onClick={async () => {
             if (!result) return;
@@ -786,7 +788,7 @@ function PromptTemplatesSection() {
           }}
         >
           {t('templates.copy')}
-        </button>
+        </Button>
       </div>
       {error && <p className="text-destructive mt-2">{error}</p>}
       </div>
@@ -817,16 +819,16 @@ function ValuationSection() {
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-      <h2 className="text-xl font-medium">{t('valuation.title')}</h2>
+      <h2 className="text-h3 font-medium">{t('valuation.title')}</h2>
       <input
         className="border p-2 w-full my-2"
         placeholder={t('propertyId')}
         value={pid}
         onChange={(e) => setPid(e.target.value)}
       />
-      <button
+      <Button
         type="button"
-        className="bg-black text-white px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="self-start"
         onClick={async () => {
           setError(null);
           setLoading(true);
@@ -842,9 +844,9 @@ function ValuationSection() {
         }}
       >
         {loading ? t('valuation.estimating') : t('valuation.estimate')}
-      </button>
+      </Button>
       {error && <p className="text-destructive mt-2">{error}</p>}
-      {hint && <p className="text-sm text-muted-foreground mt-1">{hint}</p>}
+      {hint && <p className="text-app text-muted-foreground mt-1">{hint}</p>}
       </div>
       <div className="flex flex-col gap-3">
       {value !== null && (
@@ -867,7 +869,7 @@ function LegalCheckSection() {
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-      <h2 className="text-xl font-medium">{t('legal.title')}</h2>
+      <h2 className="text-h3 font-medium">{t('legal.title')}</h2>
       <textarea
         className="border p-2 w-full my-2"
         placeholder={t('legal.contract')}
@@ -875,9 +877,9 @@ function LegalCheckSection() {
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      <button
+      <Button
         type="button"
-        className="bg-black text-white px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="self-start"
         onClick={async () => {
           setError(null);
           setLoading(true);
@@ -893,9 +895,9 @@ function LegalCheckSection() {
         }}
       >
         {loading ? t('legal.analyzing') : t('analyze')}
-      </button>
+      </Button>
       {error && <p className="text-destructive mt-2">{error}</p>}
-      {hint && <p className="text-sm text-muted-foreground mt-1">{hint}</p>}
+      {hint && <p className="text-app text-muted-foreground mt-1">{hint}</p>}
       </div>
       <div className="flex flex-col gap-3">
       {data && (
@@ -921,16 +923,16 @@ function EnrichAddressSection() {
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-      <h2 className="text-xl font-medium">{t('enrich.title')}</h2>
+      <h2 className="text-h3 font-medium">{t('enrich.title')}</h2>
       <input
         className="border p-2 w-full my-2"
         placeholder={t('enrich.address')}
         value={address}
         onChange={(e) => setAddress(e.target.value)}
       />
-      <button
+      <Button
         type="button"
-        className="bg-black text-white px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="self-start"
         onClick={async () => {
           setError(null);
           setLoading(true);
@@ -946,9 +948,9 @@ function EnrichAddressSection() {
         }}
       >
         {loading ? t('enrich.enriching') : t('enrich.enrich')}
-      </button>
+      </Button>
       {error && <p className="text-destructive mt-2">{error}</p>}
-      {hint && <p className="text-sm text-muted-foreground mt-1">{hint}</p>}
+      {hint && <p className="text-app text-muted-foreground mt-1">{hint}</p>}
       </div>
       <div className="flex flex-col gap-3">
       {data && (
@@ -975,7 +977,7 @@ function CrmSyncSection() {
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-      <h2 className="text-xl font-medium">{t('crm.title')}</h2>
+      <h2 className="text-h3 font-medium">{t('crm.title')}</h2>
       <div className="grid grid-cols-3 gap-2 my-2">
         <input
           className="border p-2"
@@ -996,9 +998,9 @@ function CrmSyncSection() {
           onChange={(e) => setEmail(e.target.value)}
         />
       </div>
-      <button
+      <Button
         type="button"
-        className="bg-black text-white px-3 py-2 rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="self-start"
         onClick={async () => {
           setError(null);
           setLoading(true);
@@ -1014,9 +1016,9 @@ function CrmSyncSection() {
         }}
       >
         {loading ? t('crm.syncing') : t('crm.sync')}
-      </button>
+      </Button>
       {error && <p className="text-destructive mt-2">{error}</p>}
-      {hint && <p className="text-sm text-muted-foreground mt-1">{hint}</p>}
+      {hint && <p className="text-app text-muted-foreground mt-1">{hint}</p>}
       </div>
       <div className="flex flex-col gap-3">
       {id && (

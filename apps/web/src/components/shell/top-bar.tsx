@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
+import { GitHubStarButton } from '@/components/shell/github-star-button';
+import { APP_SLOTS } from '@/lib/utm';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
 import { UserMenu } from '@/components/auth/UserMenu';
@@ -99,10 +101,10 @@ export function TopBar() {
 
   return (
     <header className="sticky top-0 z-40 h-14 border-b border-border bg-background">
-      <div className="mx-auto flex h-full max-w-[1248px] items-center gap-7 px-6">
+      <div className="mx-auto flex h-full max-w-page items-center gap-7 px-6">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 text-[15px] font-semibold text-foreground"
+          className="flex shrink-0 items-center gap-2.5 text-body font-semibold text-foreground"
         >
           <BrandMark className="text-foreground" />
           <span>{t('brand')}</span>
@@ -111,7 +113,7 @@ export function TopBar() {
         {isLanding ? (
           <nav
             aria-label={tNav('mainNavigation')}
-            className="hidden items-center gap-5 text-[14px] font-medium lg:flex"
+            className="hidden items-center gap-5 text-app font-medium lg:flex"
           >
             {landingLinks.map((link) => (
               <a
@@ -126,7 +128,7 @@ export function TopBar() {
         ) : (
           <nav
             aria-label={tNav('mainNavigation')}
-            className="hidden items-center gap-5 text-[14px] font-medium lg:flex"
+            className="hidden items-center gap-5 text-app font-medium lg:flex"
           >
             {appLinks.map((link) => (
               <Link
@@ -151,12 +153,19 @@ export function TopBar() {
           {!isLanding && (
             <span
               title={t('demoPill')}
-              className="mr-1 hidden h-7 items-center gap-2 rounded-full border border-border px-2.5 text-[12px] text-muted-foreground xl:inline-flex"
+              className="mr-1 hidden h-7 items-center gap-2 rounded-full border border-border px-2.5 text-annot text-muted-foreground xl:inline-flex"
             >
               <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
               {t('demoPill')}
             </span>
           )}
+
+          <GitHubStarButton
+            slot={APP_SLOTS.topbarStar}
+            medium="app"
+            size="compact"
+            className="mr-1 hidden md:inline-flex"
+          />
 
           <LanguageSwitcher />
 
@@ -178,7 +187,7 @@ export function TopBar() {
             <>
               <Link
                 href="/search"
-                className="hidden h-8 items-center rounded-md border border-border px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-accent sm:inline-flex"
+                className="hidden h-8 items-center rounded-md border border-border px-3 text-label font-medium text-foreground transition-colors hover:bg-accent sm:inline-flex"
               >
                 {t('openApp')}
               </Link>
@@ -206,14 +215,14 @@ export function TopBar() {
           data-testid="top-bar-menu"
           className="border-b border-border bg-background lg:hidden"
         >
-          <div className="mx-auto flex max-w-[1248px] flex-col px-6 py-4">
+          <div className="mx-auto flex max-w-page flex-col px-6 py-4">
             {isLanding
               ? landingLinks.map((link) => (
                   <a
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className="py-2 text-[14px] font-medium text-muted-foreground"
+                    className="py-2 text-app font-medium text-muted-foreground"
                   >
                     {link.label}
                   </a>
@@ -223,7 +232,7 @@ export function TopBar() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className="py-2 text-[14px] font-medium text-muted-foreground"
+                    className="py-2 text-app font-medium text-muted-foreground"
                   >
                     {link.label}
                   </Link>
@@ -237,10 +246,10 @@ export function TopBar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between gap-3 py-2 text-[14px] font-medium text-muted-foreground"
+                  className="flex items-center justify-between gap-3 py-2 text-app font-medium text-muted-foreground"
                 >
                   <span>{link.label}</span>
-                  <span className="font-mono text-[11px] text-muted-foreground">{link.route}</span>
+                  <span className="font-mono text-annot text-muted-foreground">{link.route}</span>
                 </Link>
               ))}
           </div>
@@ -273,7 +282,7 @@ function MoreMenu({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="true"
-        className="flex items-center gap-1 py-[17px] text-[14px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="flex items-center gap-1 py-[17px] text-app font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         {label}
         <ChevronIcon className={cn('size-3 transition-transform', open && 'rotate-180')} />
@@ -286,10 +295,10 @@ function MoreMenu({
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
-              className="flex items-center justify-between gap-3 rounded-md px-2.5 py-2 text-[14px] text-foreground transition-colors hover:bg-muted"
+              className="flex items-center justify-between gap-3 rounded-md px-2.5 py-2 text-app text-foreground transition-colors hover:bg-muted"
             >
               <span>{link.label}</span>
-              <span className="font-mono text-[11px] text-muted-foreground">{link.route}</span>
+              <span className="font-mono text-annot text-muted-foreground">{link.route}</span>
             </Link>
           ))}
         </div>

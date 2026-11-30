@@ -53,7 +53,7 @@ export function UsageEventLedger({
 
   return (
     <div className={className}>
-      <div className="grid grid-cols-[150px_120px_minmax(0,1fr)] gap-4 border-b border-foreground pb-2 text-[12px] text-muted-foreground">
+      <div className="grid grid-cols-[150px_120px_minmax(0,1fr)] gap-4 border-b border-foreground pb-2 text-annot text-muted-foreground">
         <span>{labels.when}</span>
         <span>{labels.event}</span>
         <span>{labels.detail}</span>
@@ -65,12 +65,12 @@ export function UsageEventLedger({
             className="grid grid-cols-[150px_120px_minmax(0,1fr)] gap-4 border-b border-border py-2"
           >
             <MonoAnnotation>{row.when}</MonoAnnotation>
-            <span className="font-mono text-[12px] font-medium text-foreground">{row.event}</span>
-            <span className="text-[13px] text-foreground">{row.detail}</span>
+            <span className="font-mono text-annot font-medium text-foreground">{row.event}</span>
+            <span className="text-label text-foreground">{row.detail}</span>
           </div>
         ))}
       </div>
-      {note ? <p className="mt-3 text-[12px] leading-4 text-muted-foreground">{note}</p> : null}
+      {note ? <p className="mt-3 text-annot leading-4 text-muted-foreground">{note}</p> : null}
     </div>
   );
 }

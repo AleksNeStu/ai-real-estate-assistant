@@ -43,13 +43,13 @@ export function DeleteConfirmDialog({
             <AlertCircle className="w-6 h-6 text-destructive" aria-hidden="true" />
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold mb-2" id="delete-dialog-title">
+            <h3 className="text-lede font-semibold mb-2" id="delete-dialog-title">
               {t('deleteTitle')}
             </h3>
-            <p className="text-sm text-muted-foreground mb-4">
+            <p className="text-app text-muted-foreground mb-4">
               {t('deleteConfirm', { name: source.name })}
             </p>
-            <p className="text-xs text-muted-foreground mb-4">{t('deleteNote')}</p>
+            <p className="text-annot text-muted-foreground mb-4">{t('deleteNote')}</p>
           </div>
         </div>
 

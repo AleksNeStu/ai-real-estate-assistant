@@ -53,7 +53,7 @@ export function WhatsNearbySection({
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center py-8 text-muted-foreground">
-            <p className="text-sm">{t('whatsNearby.dataNotAvailable')}</p>
+            <p className="text-app">{t('whatsNearby.dataNotAvailable')}</p>
           </div>
         </CardContent>
       </Card>
@@ -169,12 +169,12 @@ export function WhatsNearbySection({
                 <MapPin className="h-3 w-3" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium truncate">{poi.name}</p>
-                <p className="text-xs text-muted-foreground truncate">{poi.category}</p>
+                <p className="text-app font-medium truncate">{poi.name}</p>
+                <p className="text-annot text-muted-foreground truncate">{poi.category}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0 ml-2">
-              <span className={`text-sm font-semibold ${getDistanceColor(poi.distance_meters)}`}>
+              <span className={`text-app font-semibold ${getDistanceColor(poi.distance_meters)}`}>
                 {formatDistance(poi.distance_meters)}
               </span>
               {poi.latitude && poi.longitude && (
@@ -205,9 +205,9 @@ export function WhatsNearbySection({
           </div>
           {nearestPOI && (
             <div className="text-right">
-              <p className="text-xs text-muted-foreground">{t('whatsNearby.nearestPlace')}</p>
-              <p className="text-sm font-medium">{nearestPOI.name}</p>
-              <p className={`text-xs font-semibold ${getDistanceColor(nearestPOI.distance)}`}>
+              <p className="text-annot text-muted-foreground">{t('whatsNearby.nearestPlace')}</p>
+              <p className="text-app font-medium">{nearestPOI.name}</p>
+              <p className={`text-annot font-semibold ${getDistanceColor(nearestPOI.distance)}`}>
                 {formatDistance(nearestPOI.distance)}
               </p>
             </div>
@@ -219,7 +219,7 @@ export function WhatsNearbySection({
         <div className="flex flex-wrap items-center gap-4 mb-4 pb-4 border-b">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-            <span className="text-sm">
+            <span className="text-app">
               {t('whatsNearby.placesNearby', { count: getTotalCount() })}
             </span>
           </div>
@@ -228,8 +228,8 @@ export function WhatsNearbySection({
             if (count === 0) return null;
             return (
               <div key={cat.key} className="flex items-center gap-1">
-                <span className={`text-xs ${cat.color}`}>{cat.icon}</span>
-                <span className="text-xs text-muted-foreground">
+                <span className={`text-annot ${cat.color}`}>{cat.icon}</span>
+                <span className="text-annot text-muted-foreground">
                   {tExtra('categoryCount', { count, label: cat.label.toLowerCase() })}
                 </span>
               </div>
@@ -252,7 +252,7 @@ export function WhatsNearbySection({
                   {cat.icon}
                   <span>{cat.label}</span>
                   {count > 0 && (
-                    <span className="ml-1 text-xs bg-muted px-1.5 py-0.5 rounded-full">
+                    <span className="ml-1 text-annot bg-muted px-1.5 py-0.5 rounded-full">
                       {count}
                     </span>
                   )}
@@ -268,7 +268,7 @@ export function WhatsNearbySection({
                   <div className={`p-2 rounded-lg ${cat.bgColor} ${cat.color}`}>{cat.icon}</div>
                   <div>
                     <h4 className="font-semibold">{cat.label}</h4>
-                    <p className="text-xs text-muted-foreground">{cat.description}</p>
+                    <p className="text-annot text-muted-foreground">{cat.description}</p>
                   </div>
                 </div>
                 {renderPOIList(nearbyPois[cat.key] || [], cat)}
@@ -283,8 +283,8 @@ export function WhatsNearbySection({
             <div className="rounded-lg bg-muted h-48 flex items-center justify-center">
               <div className="text-center text-muted-foreground">
                 <MapPin className="h-8 w-8 mx-auto mb-2" aria-hidden="true" />
-                <p className="text-sm">{t('whatsNearby.mapUnavailable')}</p>
-                <p className="text-xs">
+                <p className="text-app">{t('whatsNearby.mapUnavailable')}</p>
+                <p className="text-annot">
                   {tExtra('coordinates', {
                     latitude: result.latitude.toFixed(4),
                     longitude: result.longitude.toFixed(4),

@@ -47,7 +47,7 @@ export function AgentCard({ agent, locale }: AgentCardProps) {
                 />
               ) : (
                 <div
-                  className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-info to-critical text-2xl font-bold text-info-foreground"
+                  className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-info to-critical text-title font-bold text-info-foreground"
                   aria-hidden="true"
                 >
                   {displayName.charAt(0).toUpperCase()}
@@ -68,14 +68,14 @@ export function AgentCard({ agent, locale }: AgentCardProps) {
           <div className="flex-1 p-4 sm:py-6 sm:pr-6">
             <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h3 className="text-lg font-semibold">
+                <h3 className="text-lede font-semibold">
                   {/* The card leads to the agent detail page, where the contact form lives */}
                   <Link href={profileHref} className="hover:text-primary transition-colors">
                     {displayName}
                   </Link>
                 </h3>
                 {agent.agency_name && (
-                  <p className="text-sm text-muted-foreground">{agent.agency_name}</p>
+                  <p className="text-app text-muted-foreground">{agent.agency_name}</p>
                 )}
               </div>
               {agent.is_verified && (
@@ -86,7 +86,7 @@ export function AgentCard({ agent, locale }: AgentCardProps) {
             </div>
 
             {/* Rating and Stats */}
-            <div className="mb-3 flex flex-wrap items-center gap-4 text-sm">
+            <div className="mb-3 flex flex-wrap items-center gap-4 text-app">
               {agent.average_rating > 0 && (
                 <div className="flex items-center gap-1">
                   <Star className="h-4 w-4 fill-warning text-warning" aria-hidden="true" />
@@ -108,12 +108,12 @@ export function AgentCard({ agent, locale }: AgentCardProps) {
             {agent.specialties && agent.specialties.length > 0 && (
               <div className="mb-3 flex flex-wrap gap-1.5">
                 {agent.specialties.slice(0, 3).map((specialty) => (
-                  <Badge key={specialty} variant="outline" className="text-xs">
+                  <Badge key={specialty} variant="outline" className="text-annot">
                     {specialty}
                   </Badge>
                 ))}
                 {agent.specialties.length > 3 && (
-                  <Badge variant="outline" className="text-xs">
+                  <Badge variant="outline" className="text-annot">
                     +{agent.specialties.length - 3}
                   </Badge>
                 )}
@@ -122,7 +122,7 @@ export function AgentCard({ agent, locale }: AgentCardProps) {
 
             {/* Service Areas */}
             {agent.service_areas && agent.service_areas.length > 0 && (
-              <div className="mb-3 flex items-center gap-1 text-sm text-muted-foreground">
+              <div className="mb-3 flex items-center gap-1 text-app text-muted-foreground">
                 <MapPin className="h-4 w-4" aria-hidden="true" />
                 <span>{agent.service_areas.slice(0, 2).join(', ')}</span>
                 {agent.service_areas.length > 2 && (

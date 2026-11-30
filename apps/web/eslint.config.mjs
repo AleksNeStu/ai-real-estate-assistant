@@ -49,6 +49,28 @@ const eslintConfig = [
           message:
             "A hex literal cannot follow the theme. Use a token - or lib/palette.ts when the consumer is the map engine.",
         },
+        // The type scale and the page measures (DESIGN.md §3, §5). A pixel
+        // font size or a page-wide max-width written in place is how the
+        // design drifted into a dozen widths and four hundred font sizes.
+        {
+          selector: "Literal[value=/\\btext-\\[[0-9.]+px\\]/]",
+          message:
+            "Use the type scale (text-micro/annot/label/app/body/lede/h3/title/section/hero), not a pixel size.",
+        },
+        {
+          selector: "TemplateElement[value.raw=/\\btext-\\[[0-9.]+px\\]/]",
+          message:
+            "Use the type scale (text-micro/annot/label/app/body/lede/h3/title/section/hero), not a pixel size.",
+        },
+        {
+          selector: "Literal[value=/\\bmax-w-\\[[0-9]{4}px\\]/]",
+          message:
+            "A page takes its width from max-w-page / max-w-app / max-w-read (DESIGN.md §5).",
+        },
+        {
+          selector: "Literal[value=/\\b(?:min-h|h)-\\[calc\\(100d?vh-(?:56px|4rem)\\)\\]/]",
+          message: "Use calc(100vh-var(--topbar-h)) - the header height has one token.",
+        },
       ],
     },
   },

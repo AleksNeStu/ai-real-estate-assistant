@@ -81,7 +81,7 @@ export function ForecastLedger({ result, className }: ForecastLedgerProps) {
       data-testid="valuation-forecast-ledger"
     >
       <div className="flex flex-col gap-0.5 border-b border-border py-3 pr-2">
-        <span className="text-[12px] leading-4 text-muted-foreground">
+        <span className="text-annot leading-4 text-muted-foreground">
           {t('result.today')}
         </span>
         <span className="font-mono text-h3 font-semibold leading-6 text-foreground">
@@ -94,13 +94,13 @@ export function ForecastLedger({ result, className }: ForecastLedgerProps) {
           key={point.years_ahead}
           className="flex flex-col gap-0.5 border-b border-border py-3 pr-2"
         >
-          <span className="text-[12px] leading-4 text-muted-foreground">
+          <span className="text-annot leading-4 text-muted-foreground">
             {t('result.yearsLabel', { years: point.years_ahead })}
           </span>
           <span className="font-mono text-lede font-semibold leading-6 text-foreground">
             {formatPrice(point.estimated_value, currency, locale)}
           </span>
-          <span className="font-mono text-[11px] leading-4 text-muted-foreground">
+          <span className="font-mono text-annot leading-4 text-muted-foreground">
             {formatBand(point, currency, locale)}
           </span>
         </div>

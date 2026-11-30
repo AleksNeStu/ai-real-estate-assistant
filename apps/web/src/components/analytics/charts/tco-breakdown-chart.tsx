@@ -79,10 +79,10 @@ export function TCOBreakdownChart({
       return (
         <div className="bg-background border rounded-lg p-3 shadow-lg">
           <p className="font-medium">{data.name}</p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-app text-muted-foreground">
             {t('charts.breakdown.perMonth', { value: formatCurrency(data.value) })}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-annot text-muted-foreground">
             {t('charts.breakdown.percentOfTotal', { percent: percent.toFixed(1) })}
           </p>
         </div>
@@ -121,7 +121,7 @@ export function TCOBreakdownChart({
                 ))}
               </Pie>
               <Tooltip content={renderTooltip} />
-              <Legend formatter={(value: string) => <span className="text-sm">{value}</span>} />
+              <Legend formatter={(value: string) => <span className="text-app">{value}</span>} />
             </PieChart>
           </ResponsiveContainer>
         </div>
@@ -129,8 +129,8 @@ export function TCOBreakdownChart({
         {/* Cost Category Summary */}
         <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t">
           <div className="text-center">
-            <p className="text-xs text-muted-foreground">{t('charts.breakdown.fixedCosts')}</p>
-            <p className="text-sm font-semibold">
+            <p className="text-annot text-muted-foreground">{t('charts.breakdown.fixedCosts')}</p>
+            <p className="text-app font-semibold">
               {formatCurrency(
                 tcoResult.monthly_mortgage +
                   tcoResult.monthly_property_tax +
@@ -140,14 +140,14 @@ export function TCOBreakdownChart({
             </p>
           </div>
           <div className="text-center">
-            <p className="text-xs text-muted-foreground">{t('charts.breakdown.variableCosts')}</p>
-            <p className="text-sm font-semibold">
+            <p className="text-annot text-muted-foreground">{t('charts.breakdown.variableCosts')}</p>
+            <p className="text-app font-semibold">
               {formatCurrency(tcoResult.monthly_utilities + tcoResult.monthly_maintenance)}
             </p>
           </div>
           <div className="text-center">
-            <p className="text-xs text-muted-foreground">{t('charts.breakdown.discretionary')}</p>
-            <p className="text-sm font-semibold">
+            <p className="text-annot text-muted-foreground">{t('charts.breakdown.discretionary')}</p>
+            <p className="text-app font-semibold">
               {formatCurrency(tcoResult.monthly_internet + tcoResult.monthly_parking)}
             </p>
           </div>

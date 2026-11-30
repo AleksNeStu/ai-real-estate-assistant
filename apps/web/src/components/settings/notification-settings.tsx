@@ -342,7 +342,7 @@ export function NotificationSettings({ userEmail }: { userEmail: string | null }
           <select
             id="alert_frequency"
             aria-label={t('notifications.alertFrequency')}
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={settings.alert_frequency}
             onChange={(e) =>
               updateSetting('alert_frequency', e.target.value as 'instant' | 'daily' | 'weekly')
@@ -359,7 +359,7 @@ export function NotificationSettings({ userEmail }: { userEmail: string | null }
             type="time"
             id="daily_digest_time"
             aria-label={t('notifications.dailyDigestTime')}
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={settings.daily_digest_time}
             onChange={(e) => updateSetting('daily_digest_time', e.target.value)}
           />
@@ -369,7 +369,7 @@ export function NotificationSettings({ userEmail }: { userEmail: string | null }
           <select
             id="weekly_digest_day"
             aria-label={t('notifications.weeklyDigestDay')}
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={settings.weekly_digest_day}
             onChange={(e) => updateSetting('weekly_digest_day', e.target.value)}
           >
@@ -390,7 +390,7 @@ export function NotificationSettings({ userEmail }: { userEmail: string | null }
           <input
             type="time"
             id="quiet_hours_start"
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={settings.quiet_hours_start || ''}
             onChange={(e) => updateSetting('quiet_hours_start', e.target.value || null)}
           />
@@ -400,7 +400,7 @@ export function NotificationSettings({ userEmail }: { userEmail: string | null }
           <input
             type="time"
             id="quiet_hours_end"
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={settings.quiet_hours_end || ''}
             onChange={(e) => updateSetting('quiet_hours_end', e.target.value || null)}
           />
@@ -416,7 +416,7 @@ export function NotificationSettings({ userEmail }: { userEmail: string | null }
             min="1"
             max="50"
             step="0.5"
-            className="h-8 w-24 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 w-24 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={settings.price_drop_threshold}
             onChange={(e) => updateSetting('price_drop_threshold', parseFloat(e.target.value))}
           />

@@ -91,8 +91,8 @@ export function LeadFunnel({ stages, className }: LeadFunnelProps) {
                 stage.rate === null ? null : t('rate', { value: stage.rate })
               }
             />
-            <div className="h-1.5 w-full overflow-hidden rounded-[1px] bg-muted">
-              <div className="h-full rounded-[1px] bg-foreground" style={{ width: `${width}%` }} />
+            <div className="h-1.5 w-full overflow-hidden rounded-xs bg-muted">
+              <div className="h-full rounded-xs bg-foreground" style={{ width: `${width}%` }} />
             </div>
           </div>
         );

@@ -135,9 +135,9 @@ export function PresetSelector({ onPresetSelect, currentFilters, className }: Pr
               {tCommon('loading')}
             </div>
           ) : error ? (
-            <div className="px-2 py-4 text-center text-sm text-muted-foreground">{error}</div>
+            <div className="px-2 py-4 text-center text-app text-muted-foreground">{error}</div>
           ) : presets.length === 0 ? (
-            <div className="px-2 py-4 text-center text-sm text-muted-foreground">
+            <div className="px-2 py-4 text-center text-app text-muted-foreground">
               {tPresets('empty')}
             </div>
           ) : (

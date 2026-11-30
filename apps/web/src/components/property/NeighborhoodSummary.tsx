@@ -93,7 +93,7 @@ export function NeighborhoodSummary({
     >
       <Sparkles className="h-5 w-5 mt-0.5 text-chart-4 shrink-0" aria-hidden />
       <div className="flex-1 min-w-0">
-        <div className="text-xs uppercase tracking-wide text-muted-foreground font-medium">
+        <div className="text-annot uppercase tracking-wide text-muted-foreground font-medium">
           {neighborhood ? `${neighborhood}, ` : ''}
           {city ?? ''}
         </div>
@@ -109,15 +109,15 @@ export function NeighborhoodSummary({
             <span className="sr-only">{t('neighborhood.loadingSummary')}</span>
           </div>
         ) : summary ? (
-          <p className="mt-1 text-sm leading-relaxed text-foreground">
+          <p className="mt-1 text-app leading-relaxed text-foreground">
             {summary}
           </p>
         ) : error ? (
-          <p className="mt-1 text-xs italic text-muted-foreground">
+          <p className="mt-1 text-annot italic text-muted-foreground">
             {t('neighborhood.summaryUnavailable')}
           </p>
         ) : (
-          <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="mt-1 flex items-center gap-2 text-app text-muted-foreground">
             <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
             <span>{t('neighborhood.preparingSummary')}</span>
           </div>

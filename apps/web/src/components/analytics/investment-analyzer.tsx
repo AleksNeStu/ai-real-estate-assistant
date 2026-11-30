@@ -147,7 +147,7 @@ export function InvestmentAnalyzer() {
           role="status"
           aria-live="polite"
         >
-          <p className="text-sm text-muted-foreground">{t('emptyHint')}</p>
+          <p className="text-app text-muted-foreground">{t('emptyHint')}</p>
         </div>
       )}
 
@@ -161,7 +161,7 @@ export function InvestmentAnalyzer() {
           <form onSubmit={handleCalculate} className="space-y-4">
             {/* Basic Property Information */}
             <div className="space-y-3">
-              <h4 className="text-sm font-semibold">{t('form.propertyInformation')}</h4>
+              <h4 className="text-app font-semibold">{t('form.propertyInformation')}</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="property_price">{tp('propertyPrice')}</Label>
@@ -216,7 +216,7 @@ export function InvestmentAnalyzer() {
             {/* Financing Options */}
             {showFinancingOptions && (
               <div className="space-y-4 pt-4 border-t">
-                <h4 className="text-sm font-semibold">{t('form.financingDetails')}</h4>
+                <h4 className="text-app font-semibold">{t('form.financingDetails')}</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="down_payment_percent">{tm('downPaymentPercent')}</Label>
@@ -307,7 +307,7 @@ export function InvestmentAnalyzer() {
             {/* Operating Expenses */}
             {showExpenseOptions && (
               <div className="space-y-4 pt-4 border-t">
-                <h4 className="text-sm font-semibold">{t('form.monthlyOperatingExpenses')}</h4>
+                <h4 className="text-app font-semibold">{t('form.monthlyOperatingExpenses')}</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="property_tax_monthly">{t('form.propertyTax')}</Label>
@@ -406,13 +406,13 @@ export function InvestmentAnalyzer() {
                     aria-hidden="true"
                   />
                   <div className="flex-1">
-                    <p className="text-sm text-destructive font-medium">{t('error.analysisFailed')}</p>
-                    <p className="text-sm text-destructive/90 mt-1">{errorState.message}</p>
+                    <p className="text-app text-destructive font-medium">{t('error.analysisFailed')}</p>
+                    <p className="text-app text-destructive/90 mt-1">{errorState.message}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 w-full">
                   {errorState.requestId && (
-                    <p className="text-xs text-muted-foreground font-mono">
+                    <p className="text-annot text-muted-foreground font-mono">
                       request_id={errorState.requestId}
                     </p>
                   )}
@@ -444,16 +444,16 @@ export function InvestmentAnalyzer() {
           <CardContent className="space-y-6">
             {/* Investment Score */}
             <div className="bg-primary/5 rounded-lg p-4 text-center">
-              <p className="text-sm text-muted-foreground mb-1">{t('results.score')}</p>
+              <p className="text-app text-muted-foreground mb-1">{t('results.score')}</p>
               <div className="flex items-center justify-center gap-3">
-                <p className={`text-4xl font-bold ${getScoreColor(result.investment_score)}`}>
+                <p className={`text-section font-bold ${getScoreColor(result.investment_score)}`}>
                   {result.investment_score.toFixed(1)}
                 </p>
-                <p className={`text-lg font-semibold ${getScoreColor(result.investment_score)}`}>
+                <p className={`text-lede font-semibold ${getScoreColor(result.investment_score)}`}>
                   /100 - {getScoreLabel(result.investment_score, t)}
                 </p>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+              <div className="mt-3 grid grid-cols-2 gap-2 text-annot">
                 {Object.entries(result.score_breakdown).map(([key, value]) => {
                   const labelKey = SCORE_LABEL_KEYS[key.replace(/_score$/, '')];
                   const label = labelKey
@@ -472,39 +472,39 @@ export function InvestmentAnalyzer() {
             {/* Key Metrics */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">{t('results.cashFlow')}</p>
+                <p className="text-app text-muted-foreground">{t('results.cashFlow')}</p>
                 <p
-                  className={`text-xl font-bold ${result.monthly_cash_flow >= 0 ? 'text-success' : 'text-destructive'}`}
+                  className={`text-h3 font-bold ${result.monthly_cash_flow >= 0 ? 'text-success' : 'text-destructive'}`}
                 >
                   $
                   {result.monthly_cash_flow.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">{t('results.cashOnCashRoi')}</p>
-                <p className="text-xl font-bold">{result.cash_on_cash_roi.toFixed(2)}%</p>
+                <p className="text-app text-muted-foreground">{t('results.cashOnCashRoi')}</p>
+                <p className="text-h3 font-bold">{result.cash_on_cash_roi.toFixed(2)}%</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">{t('results.capRate')}</p>
-                <p className="text-xl font-bold">{result.cap_rate.toFixed(2)}%</p>
+                <p className="text-app text-muted-foreground">{t('results.capRate')}</p>
+                <p className="text-h3 font-bold">{result.cap_rate.toFixed(2)}%</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">{t('results.netYield')}</p>
-                <p className="text-xl font-bold">{result.net_yield.toFixed(2)}%</p>
+                <p className="text-app text-muted-foreground">{t('results.netYield')}</p>
+                <p className="text-h3 font-bold">{result.net_yield.toFixed(2)}%</p>
               </div>
             </div>
 
             {/* Monthly Breakdown */}
             <div className="border-t pt-4">
-              <h4 className="text-sm font-medium mb-3">{t('results.cashFlowBreakdown')}</h4>
+              <h4 className="text-app font-medium mb-3">{t('results.cashFlowBreakdown')}</h4>
               <div className="space-y-2">
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-app">
                   <span className="text-muted-foreground">{t('results.monthlyIncome')}</span>
                   <span className="font-medium text-success">
                     ${result.monthly_income.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-app">
                   <span className="text-muted-foreground">{t('results.mortgagePayment')}</span>
                   <span className="font-medium text-destructive">
                     -$
@@ -513,7 +513,7 @@ export function InvestmentAnalyzer() {
                     })}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-app">
                   <span className="text-muted-foreground">{t('operatingExpenses')}</span>
                   <span className="font-medium text-destructive">
                     -$
@@ -522,7 +522,7 @@ export function InvestmentAnalyzer() {
                     })}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm font-semibold pt-2 border-t">
+                <div className="flex justify-between text-app font-semibold pt-2 border-t">
                   <span>{t('results.netMonthlyCashFlow')}</span>
                   <span
                     className={result.monthly_cash_flow >= 0 ? 'text-success' : 'text-destructive'}
@@ -538,8 +538,8 @@ export function InvestmentAnalyzer() {
 
             {/* Investment Metrics */}
             <div className="border-t pt-4">
-              <h4 className="text-sm font-medium mb-3">{t('results.metrics')}</h4>
-              <div className="grid grid-cols-2 gap-3 text-sm">
+              <h4 className="text-app font-medium mb-3">{t('results.metrics')}</h4>
+              <div className="grid grid-cols-2 gap-3 text-app">
                 <div className="p-2 bg-muted/50 rounded">
                   <p className="text-muted-foreground">{t('results.totalInvestment')}</p>
                   <p className="font-medium">

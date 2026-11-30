@@ -101,16 +101,16 @@ export function CashFlowChart({
         {/* Summary */}
         <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t">
           <div>
-            <p className="text-sm text-muted-foreground">{t('charts.cashFlow.totalCashFlow')}</p>
+            <p className="text-app text-muted-foreground">{t('charts.cashFlow.totalCashFlow')}</p>
             <p
-              className={`text-lg font-semibold ${totalCashFlow >= 0 ? 'text-success' : 'text-destructive'}`}
+              className={`text-lede font-semibold ${totalCashFlow >= 0 ? 'text-success' : 'text-destructive'}`}
             >
               {formatSignedMoney(totalCashFlow)}
             </p>
           </div>
           <div>
-            <p className="text-sm text-muted-foreground">{t('charts.cashFlow.finalEquity')}</p>
-            <p className="text-lg font-semibold text-info">
+            <p className="text-app text-muted-foreground">{t('charts.cashFlow.finalEquity')}</p>
+            <p className="text-lede font-semibold text-info">
               {formatSignedMoney(finalEquity)}
             </p>
           </div>

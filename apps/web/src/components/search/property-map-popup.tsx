@@ -60,16 +60,16 @@ export function PropertyMapPopup({
         className="w-full h-24 bg-muted rounded-t-md flex items-center justify-center"
         aria-hidden="true"
       >
-        <span className="text-xs text-muted-foreground">{t('card.imagePlaceholder')}</span>
+        <span className="text-annot text-muted-foreground">{t('card.imagePlaceholder')}</span>
       </div>
 
       {/* Content */}
       <div className="p-3 space-y-2">
         {/* Title */}
-        <h4 className="font-semibold text-sm line-clamp-1">{point.title || t('card.untitled')}</h4>
+        <h4 className="font-semibold text-app line-clamp-1">{point.title || t('card.untitled')}</h4>
 
         {/* Location */}
-        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+        <div className="flex items-center gap-1 text-annot text-muted-foreground">
           <MapPin className="h-3 w-3" />
           <span className="line-clamp-1">
             {[point.city, point.country].filter(Boolean).join(', ') ||
@@ -78,12 +78,12 @@ export function PropertyMapPopup({
         </div>
 
         {/* Price */}
-        <div className="text-lg font-bold text-primary">
+        <div className="text-lede font-bold text-primary">
           {renderPrice(point.price, point.currency, locale, t('card.priceOnRequest'))}
         </div>
 
         {/* Specs */}
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <div className="flex items-center gap-3 text-annot text-muted-foreground">
           {point.rooms !== undefined && (
             <div className="flex items-center gap-1">
               <BedDouble className="h-3 w-3" />
@@ -101,7 +101,7 @@ export function PropertyMapPopup({
 
         {/* Price per sqm */}
         {point.price_per_sqm !== undefined && (
-          <div className="text-xs text-muted-foreground">
+          <div className="text-annot text-muted-foreground">
             {formatPrice(point.price_per_sqm, point.currency, locale)}/m²
           </div>
         )}
@@ -111,7 +111,7 @@ export function PropertyMapPopup({
           {onViewDetails && (
             <button type="button"
               onClick={handleViewDetails}
-              className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-annot font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               <ExternalLink className="h-3 w-3" />
               {t('card.viewDetails')}

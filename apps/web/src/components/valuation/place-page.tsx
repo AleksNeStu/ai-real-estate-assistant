@@ -31,7 +31,7 @@ export default async function PlacePage({ locale, figures }: PlacePageProps) {
     : figures.place;
 
   return (
-    <div className="flex min-h-[calc(100vh-56px)] flex-col gap-6 px-6 py-6">
+    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col gap-6 px-6 py-6">
       <PageHeader
         title={t('heading', { place })}
         description={t('basis', {
@@ -48,14 +48,14 @@ export default async function PlacePage({ locale, figures }: PlacePageProps) {
         {figures.district ? (
           <Link
             href={`/${locale}/valuation/${figures.slug}`}
-            className="text-[14px] font-medium text-foreground hover:underline"
+            className="text-app font-medium text-foreground hover:underline"
           >
             {t('wholeCity', { place: figures.place })}
           </Link>
         ) : null}
         <Link
           href={`/${locale}/valuation`}
-          className="text-[14px] font-medium text-foreground hover:underline"
+          className="text-app font-medium text-foreground hover:underline"
         >
           {t('backToForm')}
         </Link>

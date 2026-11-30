@@ -241,7 +241,7 @@ export function CommuteCalculator({
       {/* Error display */}
       {error && (
         <div
-          className="p-3 rounded-md bg-destructive/10 text-sm text-destructive bg-destructive/15/20 dark:text-destructive mb-4"
+          className="p-3 rounded-md bg-destructive/10 text-app text-destructive bg-destructive/15/20 dark:text-destructive mb-4"
           role="alert"
         >
           {error}
@@ -265,7 +265,7 @@ export function CommuteCalculator({
                   <div>
                     <div className="font-medium">{dest.name}</div>
                     {dest.address && (
-                      <div className="text-sm text-muted-foreground">{dest.address}</div>
+                      <div className="text-app text-muted-foreground">{dest.address}</div>
                     )}
                   </div>
                 </div>
@@ -315,7 +315,7 @@ export function CommuteCalculator({
               </div>
 
               {dest.lastCalculated && (
-                <div className="mt-2 pt-2 border-t border-dashed text-xs text-muted-foreground">
+                <div className="mt-2 pt-2 border-t border-dashed text-annot text-muted-foreground">
                   <div className="flex items-center gap-4">
                     <span>
                       {dest.lastCalculated.distance_text} {t('via')}{' '}
@@ -332,10 +332,10 @@ export function CommuteCalculator({
           ))}
         </div>
       ) : (
-        <div className="text-center py-6 text-sm text-muted-foreground">
+        <div className="text-center py-6 text-app text-muted-foreground">
           <MapPinned className="h-8 w-8 mx-auto mb-2 opacity-50" />
           <p>{t('empty')}</p>
-          <p className="text-xs">{tExtra('emptyHint')}</p>
+          <p className="text-annot">{tExtra('emptyHint')}</p>
         </div>
       )}
 
@@ -350,7 +350,7 @@ export function CommuteCalculator({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <Label htmlFor="dest-name" className="text-sm">
+              <Label htmlFor="dest-name" className="text-app">
                 {t('nameLabel')} *
               </Label>
               <Input
@@ -362,7 +362,7 @@ export function CommuteCalculator({
               />
             </div>
             <div className="col-span-2">
-              <Label htmlFor="dest-address" className="text-sm">
+              <Label htmlFor="dest-address" className="text-app">
                 {t('addressLabel')}
               </Label>
               <Input
@@ -374,7 +374,7 @@ export function CommuteCalculator({
               />
             </div>
             <div>
-              <Label htmlFor="dest-lat" className="text-sm">
+              <Label htmlFor="dest-lat" className="text-app">
                 {t('latitudeLabel')} *
               </Label>
               <Input
@@ -388,7 +388,7 @@ export function CommuteCalculator({
               />
             </div>
             <div>
-              <Label htmlFor="dest-lon" className="text-sm">
+              <Label htmlFor="dest-lon" className="text-app">
                 {t('longitudeLabel')} *
               </Label>
               <Input
@@ -430,7 +430,7 @@ export function CommuteCalculator({
 
       {/* Info about property coordinates */}
       {!canCalculate && (
-        <div className="mt-4 text-xs text-muted-foreground flex items-center gap-1">
+        <div className="mt-4 text-annot text-muted-foreground flex items-center gap-1">
           <MapPin className="h-3 w-3" />
           {t('errors.propertyLocationHint')}
         </div>

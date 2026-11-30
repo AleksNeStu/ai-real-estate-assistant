@@ -27,7 +27,7 @@ export function DemoStrip() {
   return (
     <div
       role="status"
-      className="flex h-9 items-center justify-center gap-2.5 border-b border-border bg-muted px-6 text-[13px] text-muted-foreground"
+      className="flex h-9 items-center justify-center gap-2.5 border-b border-border bg-muted px-6 text-label text-muted-foreground"
     >
       <span className="size-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />
       <span className="truncate">

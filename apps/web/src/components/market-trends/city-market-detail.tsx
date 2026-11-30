@@ -56,7 +56,7 @@ export function CityMarketDetail({ city, scale, className }: CityMarketDetailPro
   return (
     <div className={['mx-6 mb-6 rounded-lg border border-border p-4', className].filter(Boolean).join(' ')}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[18px] font-semibold leading-6 text-foreground">{city.label}</span>
+        <span className="text-lede font-semibold leading-6 text-foreground">{city.label}</span>
         <MonoAnnotation>
           {t('detail.listings', { count: city.listingCount })}
         </MonoAnnotation>
@@ -65,7 +65,7 @@ export function CityMarketDetail({ city, scale, className }: CityMarketDetailPro
       {hasListings ? (
         <>
           <div className="mt-3 flex flex-col gap-1.5">
-            <span className="text-[12px] leading-4 text-muted-foreground">
+            <span className="text-annot leading-4 text-muted-foreground">
               {t('detail.priceRange', { unit })}
             </span>
             <div className="relative h-7" data-testid="price-range">
@@ -80,7 +80,7 @@ export function CityMarketDetail({ city, scale, className }: CityMarketDetailPro
                 aria-hidden="true"
               />
             </div>
-            <div className="flex items-baseline justify-between gap-3 font-mono text-[12px] leading-4">
+            <div className="flex items-baseline justify-between gap-3 font-mono text-annot leading-4">
               <span className="text-foreground">{number(city.minPrice as number, locale)}</span>
               <span className="text-action">
                 {t('detail.average', { value: number(city.avgPrice as number, locale) })}
@@ -102,12 +102,12 @@ export function CityMarketDetail({ city, scale, className }: CityMarketDetailPro
         </>
       ) : (
         <>
-          <p className="mt-3 text-[14px] leading-5 text-muted-foreground">
+          <p className="mt-3 text-app leading-5 text-muted-foreground">
             {t('detail.empty', { city: city.label })}
           </p>
           <Link
             href={`/${locale}/admin#data-sources`}
-            className="mt-2 inline-block text-[14px] font-medium text-foreground hover:underline"
+            className="mt-2 inline-block text-app font-medium text-foreground hover:underline"
           >
             {t('detail.dataSourcesCta')}
           </Link>

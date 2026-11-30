@@ -211,7 +211,7 @@ export function BuyerMemorySettings({ className }: { className?: string }) {
           </>
         }
       >
-        <p className="text-sm text-muted-foreground">{t('confirmNote')}</p>
+        <p className="text-app text-muted-foreground">{t('confirmNote')}</p>
       </Modal>
     </SettingsPanel>
   );

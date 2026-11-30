@@ -76,7 +76,7 @@ export function AgentFilters({
 
   const pill = (active: boolean) =>
     [
-      'rounded-full border px-[10px] py-1 text-[12px] transition-colors',
+      'rounded-full border px-[10px] py-1 text-annot transition-colors',
       active
         ? 'border-foreground bg-foreground text-background'
         : 'border-border bg-transparent text-foreground hover:bg-muted',
@@ -85,18 +85,18 @@ export function AgentFilters({
   return (
     <div className={['flex flex-col gap-4', className].filter(Boolean).join(' ')}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[14px] font-semibold text-foreground">{t('filters.title')}</span>
+        <span className="text-app font-semibold text-foreground">{t('filters.title')}</span>
         <button
           type="button"
           onClick={onClear}
-          className="p-0 text-[12px] font-normal text-muted-foreground hover:text-foreground"
+          className="p-0 text-annot font-normal text-muted-foreground hover:text-foreground"
         >
           {t('filters.clear')}
         </button>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-medium text-foreground">{t('filters.city')}</span>
+        <span className="text-annot font-medium text-foreground">{t('filters.city')}</span>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('filters.city')}>
           <button
             type="button"
@@ -121,7 +121,7 @@ export function AgentFilters({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-medium text-foreground">
+        <span className="text-annot font-medium text-foreground">
           {t('filters.specialty')}
         </span>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('filters.specialty')}>
@@ -148,7 +148,7 @@ export function AgentFilters({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-medium text-foreground">
+        <span className="text-annot font-medium text-foreground">
           {t('filters.minRating')}
         </span>
         <div
@@ -165,7 +165,7 @@ export function AgentFilters({
                 onClick={() => pickRating(option.value)}
                 aria-pressed={active}
                 className={[
-                  'h-8 border-border text-[12px] font-medium',
+                  'h-8 border-border text-annot font-medium',
                   index < RATING_OPTIONS.length - 1 ? 'border-r' : '',
                   active
                     ? 'bg-foreground text-background'
@@ -182,7 +182,7 @@ export function AgentFilters({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-medium text-foreground">{t('filters.sortBy')}</span>
+        <span className="text-annot font-medium text-foreground">{t('filters.sortBy')}</span>
         <div
           className="flex flex-col overflow-hidden rounded-md border border-border"
           role="group"
@@ -197,7 +197,7 @@ export function AgentFilters({
                 onClick={() => pickSort(option)}
                 aria-pressed={active}
                 className={[
-                  'h-8 border-border px-2.5 text-left text-[13px]',
+                  'h-8 border-border px-2.5 text-left text-label',
                   index < SORT_OPTIONS.length - 1 ? 'border-b' : '',
                   active ? 'bg-muted font-medium text-foreground' : 'text-foreground hover:bg-muted',
                 ].join(' ')}

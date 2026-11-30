@@ -167,7 +167,7 @@ export default function UsagePage() {
 
   if (error) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto w-full max-w-app px-4 md:px-6 py-8">
         <ErrorState
           title={tCommon('error')}
           description={error}
@@ -180,7 +180,7 @@ export default function UsagePage() {
 
   return (
     <AccountGate route="usage">
-      <div className="mx-auto flex max-w-[1100px] flex-col gap-5 px-6 py-7">
+      <div className="mx-auto flex max-w-app flex-col gap-5 px-6 py-7">
         <PageHeader
           title={tBoard('title')}
           description={tBoard('description')}
@@ -190,7 +190,7 @@ export default function UsagePage() {
               <button
                 type="button"
                 onClick={handleExport}
-                className="inline-flex h-[34px] items-center rounded-md border border-border bg-transparent px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
+                className="inline-flex h-[34px] items-center rounded-md border border-border bg-transparent px-3 text-label font-medium text-foreground transition-colors hover:bg-muted"
               >
                 {tBoard('export')}
               </button>
@@ -225,7 +225,7 @@ export default function UsagePage() {
         />
 
         <div className="flex flex-col gap-2">
-          <span className="text-[15px] font-semibold text-foreground">{tBoard('logTitle')}</span>
+          <span className="text-body font-semibold text-foreground">{tBoard('logTitle')}</span>
           <UsageEventLedger
             rows={rows}
             labels={{

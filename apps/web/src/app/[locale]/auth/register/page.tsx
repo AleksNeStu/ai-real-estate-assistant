@@ -67,7 +67,7 @@ export default function RegisterPage() {
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         {error && (
           <div
-            className="flex items-center gap-2 rounded-md bg-destructive/15 p-3 text-sm text-destructive"
+            className="flex items-center gap-2 rounded-md bg-destructive/15 p-3 text-app text-destructive"
             role="alert"
           >
             <AlertCircle className="h-4 w-4" aria-hidden="true" />
@@ -115,7 +115,7 @@ export default function RegisterPage() {
             disabled={isLoading}
             className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--action))]"
           />
-          <Label htmlFor="consent" className="text-[13px] leading-5 text-muted-foreground">
+          <Label htmlFor="consent" className="text-label leading-5 text-muted-foreground">
             {t('register.consentLabel')}
           </Label>
         </div>

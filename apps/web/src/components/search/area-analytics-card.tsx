@@ -79,7 +79,7 @@ export function AreaAnalyticsCard({ results, className }: AreaAnalyticsCardProps
         .join(' ')}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <span className="truncate text-[15px] font-semibold text-foreground">
+        <span className="truncate text-body font-semibold text-foreground">
           {areaName ?? t('area.empty')}
         </span>
         <MonoAnnotation className="shrink-0">{t('area.label')}</MonoAnnotation>
@@ -105,10 +105,10 @@ export function AreaAnalyticsCard({ results, className }: AreaAnalyticsCardProps
           </div>
 
           <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-2.5">
-            <span className="text-[12px] text-muted-foreground">{t('area.note')}</span>
+            <span className="text-annot text-muted-foreground">{t('area.note')}</span>
             <Link
               href={`/${locale}/city-overview`}
-              className="shrink-0 text-[12px] text-foreground hover:underline"
+              className="shrink-0 text-annot text-foreground hover:underline"
             >
               {t('area.cityOverview')}
             </Link>

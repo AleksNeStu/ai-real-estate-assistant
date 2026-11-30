@@ -78,6 +78,14 @@
      focus, so the eye learns it once. */
   --ring: 175.34 77.44% 26.08%;
   --radius: 0.5rem;
+
+  /* The three column measures (DESIGN.md §5) and the one header height.
+     A page takes its width from max-w-page/app/read, never from an ad-hoc
+     max-w-[...px]. */
+  --measure-page: 1248px;
+  --measure-app: 1100px;
+  --measure-read: 760px;
+  --topbar-h: 56px;
 }
 
 .dark {
@@ -174,8 +182,17 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-xl: 10px;
 
+  /* The measures as max-width utilities: max-w-page, max-w-app, max-w-read. */
+  --container-page: var(--measure-page);
+  --container-app: var(--measure-app);
+  --container-read: var(--measure-read);
+
   /* Type scale. Geist carries the hierarchy through weight and size; the
      display sizes tighten their tracking as they grow. */
+  /* The not-found numeral: the one size above the hero. */
+  --text-display: 64px;
+  --text-display--line-height: 64px;
+  --text-display--letter-spacing: -0.04em;
   --text-hero: 60px;
   --text-hero--line-height: 62px;
   --text-hero--letter-spacing: -0.045em;
@@ -194,8 +211,13 @@
   --text-body--line-height: 23px;
   --text-app: 14px;
   --text-app--line-height: 20px;
+  --text-label: 13px;
+  --text-label--line-height: 18px;
   --text-annot: 12px;
   --text-annot--line-height: 16px;
+  /* Map badges and photo captions only: the smallest mono note. */
+  --text-micro: 10px;
+  --text-micro--line-height: 14px;
 
   /* Typography roles. The runtime variables are set by next/font on <body>;
      `inline` makes the utilities reference them directly instead of copying

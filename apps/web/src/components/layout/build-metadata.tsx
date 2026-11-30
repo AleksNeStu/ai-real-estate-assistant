@@ -41,7 +41,7 @@ export function BuildMetadata() {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-annot text-muted-foreground">
       {fields.map((field) => (
         <span key={field.label} className="inline-flex items-center gap-1">
           <span>{field.label}</span>

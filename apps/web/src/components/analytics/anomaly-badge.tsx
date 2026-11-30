@@ -7,7 +7,7 @@ import type { AnomalySeverity, AnomalyType } from '@/lib/types';
 import { useTranslations } from 'next-intl';
 
 const anomalySeverityVariants = cva(
-  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors',
+  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-annot font-semibold transition-colors',
   {
     variants: {
       severity: {
@@ -24,7 +24,7 @@ const anomalySeverityVariants = cva(
 );
 
 const anomalyTypeVariants = cva(
-  'inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium',
+  'inline-flex items-center gap-1 rounded-md px-2 py-1 text-annot font-medium',
   {
     variants: {
       type: {
@@ -184,7 +184,7 @@ export function AnomalyBadge({
   className,
   ...props
 }: AnomalyBadgeProps) {
-  const sizeClasses = size === 'sm' ? 'text-xs px-2 py-0.5' : 'text-xs px-2.5 py-0.5';
+  const sizeClasses = size === 'sm' ? 'text-annot px-2 py-0.5' : 'text-annot px-2.5 py-0.5';
 
   return (
     <div className={cn('flex items-center gap-1', className)} {...props}>

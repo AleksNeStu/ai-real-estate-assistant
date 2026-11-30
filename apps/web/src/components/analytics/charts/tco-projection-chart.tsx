@@ -49,7 +49,7 @@ export function TCOProjectionChart({
         <div className="bg-background border rounded-lg p-3 shadow-lg">
           <p className="font-medium mb-2">{t('charts.projection.year', { year: label })}</p>
           {payload.map((entry, index) => (
-            <p key={index} className="text-sm" style={{ color: entry.color }}>
+            <p key={index} className="text-app" style={{ color: entry.color }}>
               {entry.name}: {entry.value !== undefined ? formatCompactPrice(entry.value) : 'N/A'}
             </p>
           ))}
@@ -63,7 +63,7 @@ export function TCOProjectionChart({
     <Card className={className}>
       <CardHeader>
         {scenarioName && (
-          <p className="text-sm font-medium text-muted-foreground">{scenarioName}</p>
+          <p className="text-app font-medium text-muted-foreground">{scenarioName}</p>
         )}
         <CardTitle>{t('charts.projection.title')}</CardTitle>
         <CardDescription>{t('charts.projection.description')}</CardDescription>
@@ -131,17 +131,17 @@ export function TCOProjectionChart({
         <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t">
           {highlightPoints.map((point) => (
             <div key={point.year} className="text-center p-2 bg-muted/50 rounded">
-              <p className="text-sm font-medium">
+              <p className="text-app font-medium">
                 {t('charts.projection.year', { year: point.year })}
               </p>
               <div className="mt-1 space-y-1">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-annot text-muted-foreground">
                   {`${t('charts.projection.cost')} ${formatCompactPrice(point.cumulative_cost)}`}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-annot text-muted-foreground">
                   {`${t('charts.projection.equity')} ${formatCompactPrice(point.cumulative_equity)}`}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-annot text-muted-foreground">
                   {`${t('charts.projection.value')} ${formatCompactPrice(point.property_value_estimate)}`}
                 </p>
               </div>

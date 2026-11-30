@@ -184,7 +184,16 @@
       "redirecting": "Redirecting to login page...",
       "signingIn": "Signing you in",
       "returning": "Returning from the provider.",
-      "pleaseWait": "Please wait..."
+      "pleaseWait": "Please wait...",
+      "continueWith": "Continue with {provider}",
+      "errors": {
+        "account_exists": "An account with this e-mail already exists, and the provider did not confirm the address. Sign in to that account first.",
+        "access_denied": "The sign-in was cancelled at the provider.",
+        "invalid_state": "The sign-in expired or was started in another tab. Try again.",
+        "provider_unavailable": "This sign-in option is not available on this deployment.",
+        "account_inactive": "This account is deactivated.",
+        "generic": "The sign-in did not complete. Try again."
+      }
     },
     "demo": {
       "exploreDemoFirst": "Explore demo first"
@@ -4288,6 +4297,16 @@
         "name": "NestLab Tech",
         "body": "The studio — workflow automation, custom AI software, EU AI Act readiness.",
         "url": "nestlab.tech"
+      },
+      "author": {
+        "name": "Aleksandr Nesterovich",
+        "body": "The author — every repository, every contribution, on GitHub.",
+        "url": "github.com/AleksNeStu"
+      },
+      "org": {
+        "name": "NestLab Tech on GitHub",
+        "body": "The studio’s organisation — what it publishes in the open.",
+        "url": "github.com/NestLab-Tech"
       }
     },
     "faq": {
@@ -4376,6 +4395,11 @@
       "openSource": "Open source",
       "compare": "Compare",
       "faq": "FAQ"
+    },
+    "star": {
+      "star": "Star",
+      "label": "Star the repository on GitHub",
+      "labelWithCount": "Star the repository on GitHub ({count} stars)"
     }
   },
   "gate": {

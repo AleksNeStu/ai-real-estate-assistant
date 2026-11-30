@@ -199,7 +199,7 @@ export default function ValuationPage() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-56px)] flex-col">
+    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col">
       <div className="border-b border-border px-6 pb-5 pt-6">
         <PageHeader
           title={t('title')}
@@ -222,7 +222,7 @@ export default function ValuationPage() {
               onClick={() => switchMode('id')}
               aria-pressed={mode === 'id'}
               className={[
-                'h-[34px] px-1 text-[13px] font-medium transition-colors',
+                'h-[34px] px-1 text-label font-medium transition-colors',
                 mode === 'id'
                   ? 'bg-foreground text-background'
                   : 'bg-background text-foreground hover:bg-muted',
@@ -235,7 +235,7 @@ export default function ValuationPage() {
               onClick={() => switchMode('features')}
               aria-pressed={mode === 'features'}
               className={[
-                'h-[34px] px-1 text-[13px] font-medium transition-colors',
+                'h-[34px] px-1 text-label font-medium transition-colors',
                 mode === 'features'
                   ? 'bg-foreground text-background'
                   : 'bg-background text-foreground hover:bg-muted',
@@ -249,7 +249,7 @@ export default function ValuationPage() {
               aria-pressed={mode === 'address'}
               data-testid="valuation-mode-address"
               className={[
-                'h-[34px] px-1 text-[13px] font-medium transition-colors',
+                'h-[34px] px-1 text-label font-medium transition-colors',
                 mode === 'address'
                   ? 'bg-foreground text-background'
                   : 'bg-background text-foreground hover:bg-muted',
@@ -261,19 +261,19 @@ export default function ValuationPage() {
 
           {mode === 'id' ? (
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="property_id" className="text-[12px] font-medium text-foreground">
+              <label htmlFor="property_id" className="text-annot font-medium text-foreground">
                 {t('form.propertyId')}
               </label>
               <input
                 id="property_id"
                 type="text"
                 placeholder={t('propertyIdPlaceholder')}
-                className="h-[38px] rounded-md border border-input bg-background px-2.5 font-mono text-[13px] text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="h-[38px] rounded-md border border-input bg-background px-2.5 font-mono text-label text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 value={propertyId}
                 onChange={(e) => setPropertyId(e.target.value)}
                 disabled={loading}
               />
-              <span className="text-[12px] text-muted-foreground">{t('form.propertyIdHint')}</span>
+              <span className="text-annot text-muted-foreground">{t('form.propertyIdHint')}</span>
             </div>
           ) : mode === 'address' ? (
             <div className="flex flex-col gap-3">
@@ -307,7 +307,7 @@ export default function ValuationPage() {
                   inputMode="decimal"
                 />
               </div>
-              <span className="text-[12px] text-muted-foreground">{t('form.registerHint')}</span>
+              <span className="text-annot text-muted-foreground">{t('form.registerHint')}</span>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -370,7 +370,7 @@ export default function ValuationPage() {
 
           {mode === 'address' ? null : (
           <div className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-medium text-foreground">{t('horizons.title')}</span>
+            <span className="text-annot font-medium text-foreground">{t('horizons.title')}</span>
             <div className="flex flex-wrap gap-1.5">
               {HORIZON_OPTIONS.map((years) => {
                 const active = horizons.includes(years);
@@ -382,7 +382,7 @@ export default function ValuationPage() {
                     onClick={() => toggleHorizon(years)}
                     disabled={loading}
                     className={[
-                      'h-8 flex-1 rounded-md border px-2 font-mono text-[13px] font-medium transition-colors',
+                      'h-8 flex-1 rounded-md border px-2 font-mono text-label font-medium transition-colors',
                       active
                         ? 'border-foreground bg-foreground text-background'
                         : 'border-border bg-background text-foreground hover:bg-muted',
@@ -420,7 +420,7 @@ export default function ValuationPage() {
           </Button>
 
           {mode === 'features' ? (
-            <span className="text-[12px] text-muted-foreground">{t('form.enableHint')}</span>
+            <span className="text-annot text-muted-foreground">{t('form.enableHint')}</span>
           ) : null}
         </form>
 
@@ -447,7 +447,7 @@ export default function ValuationPage() {
 
               <div className="grid gap-6 md:grid-cols-2">
                 <section className="flex flex-col gap-2">
-                  <h2 className="text-[14px] font-semibold text-foreground">
+                  <h2 className="text-app font-semibold text-foreground">
                     {t('result.keyDrivers')}
                   </h2>
                   {result.drivers && result.drivers.length ? (
@@ -455,36 +455,36 @@ export default function ValuationPage() {
                       {result.drivers.map((driver, index) => (
                         <li
                           key={`${driver}-${index}`}
-                          className="border-b border-border py-2.5 text-[14px] leading-5 text-foreground"
+                          className="border-b border-border py-2.5 text-app leading-5 text-foreground"
                         >
                           {driver}
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-[14px] text-muted-foreground">{t('result.noDrivers')}</p>
+                    <p className="text-app text-muted-foreground">{t('result.noDrivers')}</p>
                   )}
                 </section>
 
                 <section className="flex flex-col gap-2">
-                  <h2 className="text-[14px] font-semibold text-foreground">
+                  <h2 className="text-app font-semibold text-foreground">
                     {t('result.confidence')}
                   </h2>
                   <p className="font-mono text-h3 font-semibold leading-6 text-foreground">
                     {Math.round(result.confidence * 100)}%
                   </p>
-                  <p className="text-[12px] text-muted-foreground">
+                  <p className="text-annot text-muted-foreground">
                     {t('result.comparablesUsed')}: {result.comparables_used}
                   </p>
                   {result.median_price_per_sqm ? (
-                    <p className="text-[12px] text-muted-foreground">
+                    <p className="text-annot text-muted-foreground">
                       {t('result.cityMedian')}:{' '}
                       {formatPrice(result.median_price_per_sqm, result.currency || 'EUR', locale)}
                       /m²
                     </p>
                   ) : null}
                   {result.neighborhood_median_price_per_sqm ? (
-                    <p className="text-[12px] text-muted-foreground">
+                    <p className="text-annot text-muted-foreground">
                       {t('result.neighborhoodMedian')}:{' '}
                       {formatPrice(
                         result.neighborhood_median_price_per_sqm,
@@ -495,14 +495,14 @@ export default function ValuationPage() {
                     </p>
                   ) : null}
                   {result.explanation ? (
-                    <p className="text-[14px] leading-5 text-muted-foreground">
+                    <p className="text-app leading-5 text-muted-foreground">
                       {result.explanation}
                     </p>
                   ) : null}
-                  <p className="text-[12px] text-muted-foreground">{result.disclaimer}</p>
+                  <p className="text-annot text-muted-foreground">{result.disclaimer}</p>
                   <Link
                     href={`/${locale}/cma`}
-                    className="text-[14px] font-medium text-foreground hover:underline"
+                    className="text-app font-medium text-foreground hover:underline"
                   >
                     {t('result.buildCma')}
                   </Link>
@@ -536,7 +536,7 @@ function Field({ label, value, onChange, disabled, placeholder, inputMode }: Fie
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[12px] font-medium text-foreground">
+      <label htmlFor={id} className="text-annot font-medium text-foreground">
         {label}
       </label>
       <input
@@ -547,7 +547,7 @@ function Field({ label, value, onChange, disabled, placeholder, inputMode }: Fie
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className="h-[38px] rounded-md border border-input bg-background px-2.5 font-mono text-[13px] text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="h-[38px] rounded-md border border-input bg-background px-2.5 font-mono text-label text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
       />
     </div>
   );

@@ -271,7 +271,7 @@ export default function BulkJobsPage() {
                 key={type}
                 onClick={() => setImportSourceType(type)}
                 aria-pressed={importSourceType === type}
-                className={`h-[34px] rounded-md border px-3 text-[13px] font-medium transition-colors ${
+                className={`h-[34px] rounded-md border px-3 text-label font-medium transition-colors ${
                   importSourceType === type
                     ? 'border-foreground bg-foreground text-background'
                     : 'border-border bg-transparent text-foreground hover:bg-muted'
@@ -429,7 +429,7 @@ export default function BulkJobsPage() {
             setFilterJobType(e.target.value);
             setPage(1);
           }}
-          className="h-[30px] rounded-md border border-border bg-background px-2 text-[13px]"
+          className="h-[30px] rounded-md border border-border bg-background px-2 text-label"
         >
           <option value="">{t('filters.allTypes')}</option>
           {JOB_TYPES.map((type) => (
@@ -445,7 +445,7 @@ export default function BulkJobsPage() {
             setFilterStatus(e.target.value);
             setPage(1);
           }}
-          className="h-[30px] rounded-md border border-border bg-background px-2 text-[13px]"
+          className="h-[30px] rounded-md border border-border bg-background px-2 text-label"
         >
           <option value="">{t('filters.allStatuses')}</option>
           {JOB_STATUSES.map((status) => (
@@ -462,7 +462,7 @@ export default function BulkJobsPage() {
               setFilterStatus('');
               setPage(1);
             }}
-            className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+            className="text-label text-muted-foreground transition-colors hover:text-foreground"
           >
             {tCommon('clear')}
           </button>
@@ -483,7 +483,7 @@ export default function BulkJobsPage() {
             type="button"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="rounded-md border border-border px-3 py-1 text-[13px] transition-colors hover:bg-muted disabled:opacity-50"
+            className="rounded-md border border-border px-3 py-1 text-label transition-colors hover:bg-muted disabled:opacity-50"
           >
             {tCommon('previous')}
           </button>
@@ -492,7 +492,7 @@ export default function BulkJobsPage() {
             type="button"
             onClick={() => setPage((p) => p + 1)}
             disabled={page >= Math.ceil(totalJobs / pageSize)}
-            className="rounded-md border border-border px-3 py-1 text-[13px] transition-colors hover:bg-muted disabled:opacity-50"
+            className="rounded-md border border-border px-3 py-1 text-label transition-colors hover:bg-muted disabled:opacity-50"
           >
             {tCommon('next')}
           </button>

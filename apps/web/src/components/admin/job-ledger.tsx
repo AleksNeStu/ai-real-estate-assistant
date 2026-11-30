@@ -108,9 +108,9 @@ export function JobLedger({ jobs, onCancel, onDelete, className }: JobLedgerProp
 
             <Cell label={t('columns.progress')}>
               <div className="flex items-center gap-2">
-                <span className="h-1.5 w-full min-w-[80px] overflow-hidden rounded-[1px] bg-muted">
+                <span className="h-1.5 w-full min-w-[80px] overflow-hidden rounded-xs bg-muted">
                   <span
-                    className="block h-full rounded-[1px] bg-foreground"
+                    className="block h-full rounded-xs bg-foreground"
                     style={{ width: `${progress.percent}%` }}
                   />
                 </span>

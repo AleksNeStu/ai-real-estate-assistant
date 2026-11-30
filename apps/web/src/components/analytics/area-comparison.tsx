@@ -33,8 +33,8 @@ const AMENITY_LABEL_KEYS: Record<string, string> = {
 };
 
 const CONTROL_CLASS =
-  'h-9 w-full rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground';
-const LABEL_CLASS = 'text-[12px] font-medium text-foreground';
+  'h-9 w-full rounded-md border border-input bg-background px-2.5 text-label text-foreground';
+const LABEL_CLASS = 'text-annot font-medium text-foreground';
 
 export function AreaComparisonComponent() {
   const t = useTranslations('marketTrends');
@@ -116,7 +116,7 @@ export function AreaComparisonComponent() {
   return (
     <section className="rounded-lg border border-border">
       <header className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-3">
-        <h2 className="text-[15px] font-semibold text-foreground">{tInv('areaComparison.title')}</h2>
+        <h2 className="text-body font-semibold text-foreground">{tInv('areaComparison.title')}</h2>
         <MonoAnnotation>
           {comparison ? comparison.area1.city : t('areaComparison.description')}
         </MonoAnnotation>
@@ -178,7 +178,7 @@ export function AreaComparisonComponent() {
 
         {comparison ? (
           <>
-            <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 border-t border-foreground pt-2 text-[12px] leading-4 text-muted-foreground">
+            <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 border-t border-foreground pt-2 text-annot leading-4 text-muted-foreground">
               <span>{t('areaComparison.metric')}</span>
               <span className="text-right">{comparison.area1.city}</span>
               <span className="text-right">{comparison.area2.city}</span>
@@ -188,11 +188,11 @@ export function AreaComparisonComponent() {
                 key={row.label}
                 className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-x-4 border-b border-border py-2"
               >
-                <span className="text-[13px] leading-5 text-muted-foreground">{row.label}</span>
-                <span className="text-right font-mono text-[13px] leading-5 text-foreground">
+                <span className="text-label leading-5 text-muted-foreground">{row.label}</span>
+                <span className="text-right font-mono text-label leading-5 text-foreground">
                   {row.left}
                 </span>
-                <span className="text-right font-mono text-[13px] leading-5 text-foreground">
+                <span className="text-right font-mono text-label leading-5 text-foreground">
                   {row.right}
                 </span>
               </div>
@@ -201,7 +201,7 @@ export function AreaComparisonComponent() {
             {comparison.area1.amenity_availability &&
             Object.keys(comparison.area1.amenity_availability).length > 0 ? (
               <div className="mt-4">
-                <h3 className="text-[12px] font-medium text-muted-foreground">
+                <h3 className="text-annot font-medium text-muted-foreground">
                   {t('areaComparison.amenityAvailability')}
                 </h3>
                 <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
@@ -216,8 +216,8 @@ export function AreaComparisonComponent() {
                         key={key}
                         className="flex items-baseline justify-between gap-2 border-b border-border py-1"
                       >
-                        <span className="truncate text-[13px] text-foreground">{amenityLabel}</span>
-                        <span className="font-mono text-[12px] text-muted-foreground">
+                        <span className="truncate text-label text-foreground">{amenityLabel}</span>
+                        <span className="font-mono text-annot text-muted-foreground">
                           {val1.toFixed(0)}% / {val2.toFixed(0)}%
                         </span>
                       </div>

@@ -51,13 +51,13 @@ export function UpdateBanner({ className }: UpdateBannerProps) {
   return (
     <div
       className={cn(
-        'fixed top-0 left-0 right-0 z-50 border-b border-border bg-muted px-4 py-2.5 text-center text-[13px] leading-5 text-foreground transition-all',
+        'fixed top-0 left-0 right-0 z-50 border-b border-border bg-muted px-4 py-2.5 text-center text-label leading-5 text-foreground transition-all',
         className
       )}
       role="status"
       aria-live="polite"
     >
-      <div className="mx-auto flex max-w-[1248px] items-center justify-center gap-3">
+      <div className="mx-auto flex max-w-page items-center justify-center gap-3">
         <RefreshCw className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span>{t('update.title')}</span>
         <Button variant="outline" size="sm" onClick={handleUpdate}>

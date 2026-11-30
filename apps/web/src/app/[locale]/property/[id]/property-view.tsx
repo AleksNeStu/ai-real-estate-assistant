@@ -99,7 +99,7 @@ export default function PropertyView({
 
   if (loading) {
     return (
-      <main className="container mx-auto px-4 py-10">
+      <main className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
         <LoadingState />
       </main>
     );
@@ -107,7 +107,7 @@ export default function PropertyView({
 
   if (error || !property) {
     return (
-      <main className="container mx-auto px-4 py-10">
+      <main className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
         <ErrorState
           title={tDetails('notFound')}
           description={error ?? tDetails('loadError')}
@@ -115,7 +115,7 @@ export default function PropertyView({
         <div className="mt-6">
           <Link
             href={`/${locale}/search`}
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground underline underline-offset-4"
+            className="inline-flex items-center gap-2 text-app text-muted-foreground underline underline-offset-4"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {tDetails('backToSearch')}
@@ -165,11 +165,11 @@ export default function PropertyView({
   ].filter((feature): feature is string => Boolean(feature));
 
   return (
-    <main className="container mx-auto px-4 py-10">
+    <main className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
       <div className="mb-6">
         <Link
           href={`/${locale}/search`}
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground underline underline-offset-4"
+          className="inline-flex items-center gap-2 text-app text-muted-foreground underline underline-offset-4"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
           {t('nav.search')}
@@ -179,15 +179,15 @@ export default function PropertyView({
       <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-8">
           <header className="space-y-3">
-            <h1 className="font-sans text-3xl font-semibold tracking-tight">{title}</h1>
+            <h1 className="font-sans text-title font-semibold tracking-tight">{title}</h1>
             {location ? (
-              <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <p className="flex items-center gap-1.5 text-app text-muted-foreground">
                 <MapPin className="h-4 w-4 shrink-0" aria-hidden />
                 {location}
               </p>
             ) : null}
             <div className="flex flex-wrap items-end gap-6 pt-2">
-              <span className="font-mono text-3xl font-semibold tabular-nums tracking-tight">
+              <span className="font-mono text-title font-semibold tabular-nums tracking-tight">
                 {price || tCard('priceOnRequest')}
               </span>
               {property.price ? (
@@ -227,16 +227,16 @@ export default function PropertyView({
 
           {property.description ? (
             <section className="space-y-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              <h2 className="text-app font-semibold uppercase tracking-wide text-muted-foreground">
                 {tDetails('description')}
               </h2>
-              <p className="text-sm leading-relaxed text-foreground">{property.description}</p>
+              <p className="text-app leading-relaxed text-foreground">{property.description}</p>
             </section>
           ) : null}
 
           {facts.length > 0 ? (
             <section className="space-y-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              <h2 className="text-app font-semibold uppercase tracking-wide text-muted-foreground">
                 {tDetails('facts')}
               </h2>
               <Ledger>
@@ -252,14 +252,14 @@ export default function PropertyView({
 
           {features.length > 0 ? (
             <section className="space-y-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              <h2 className="text-app font-semibold uppercase tracking-wide text-muted-foreground">
                 {tDetails('amenities')}
               </h2>
               <div className="flex flex-wrap gap-2">
                 {features.map((feature) => (
                   <span
                     key={feature}
-                    className="rounded-md border border-border px-2.5 py-1 font-mono text-[12px] text-muted-foreground"
+                    className="rounded-md border border-border px-2.5 py-1 font-mono text-annot text-muted-foreground"
                   >
                     {feature}
                   </span>
@@ -291,7 +291,7 @@ export default function PropertyView({
               href={property.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm underline underline-offset-4"
+              className="inline-flex items-center gap-1.5 text-app underline underline-offset-4"
             >
               {property.source_platform || tDetails('location')}
               <span aria-hidden>↗</span>
@@ -302,7 +302,7 @@ export default function PropertyView({
 
       {related.length > 0 ? (
         <section className="mt-12 space-y-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          <h2 className="text-app font-semibold uppercase tracking-wide text-muted-foreground">
             {tDetails('related')}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

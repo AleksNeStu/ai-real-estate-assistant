@@ -39,14 +39,14 @@ export function HighValueRail({
   return (
     <aside className={cn('flex flex-col gap-3', className)}>
       <div className="flex flex-col gap-1">
-        <span className="text-[14px] font-semibold text-foreground">{t('title')}</span>
-        <span className="text-[12px] leading-4 text-muted-foreground">
+        <span className="text-app font-semibold text-foreground">{t('title')}</span>
+        <span className="text-annot leading-4 text-muted-foreground">
           {t('hint', { threshold })}
         </span>
       </div>
 
       {ordered.length === 0 ? (
-        <p className="border-t border-border py-3 text-[12px] leading-4 text-muted-foreground">
+        <p className="border-t border-border py-3 text-annot leading-4 text-muted-foreground">
           {t('empty')}
         </p>
       ) : (
@@ -65,16 +65,16 @@ export function HighValueRail({
                 data-testid="high-value-lead"
                 className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 border-b border-border py-2.5"
               >
-                <span className="truncate text-[13px] font-medium text-foreground">
+                <span className="truncate text-label font-medium text-foreground">
                   {lead.name?.trim() || lead.email?.trim() || t('anonymous')}
                 </span>
-                <span className="font-mono text-[13px] font-semibold text-foreground">
+                <span className="font-mono text-label font-semibold text-foreground">
                   {lead.total_score}
                 </span>
-                <span className="col-span-1 truncate text-[12px] leading-4 text-muted-foreground">
+                <span className="col-span-1 truncate text-annot leading-4 text-muted-foreground">
                   {parts.length ? parts.join(' · ') : t('noInterest')}
                 </span>
-                <span className="col-span-1 text-[12px] leading-4 text-muted-foreground">
+                <span className="col-span-1 text-annot leading-4 text-muted-foreground">
                   {tStatus(lead.status)}
                 </span>
               </div>
@@ -83,7 +83,7 @@ export function HighValueRail({
         </div>
       )}
 
-      <p className="rounded-md bg-muted p-3 text-[12px] leading-[18px] text-muted-foreground">
+      <p className="rounded-md bg-muted p-3 text-annot leading-[18px] text-muted-foreground">
         {t('note')}{' '}
         <OutboundLink
           outboundTarget="propvectorai.com"

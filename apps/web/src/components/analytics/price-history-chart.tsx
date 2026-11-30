@@ -160,7 +160,7 @@ export function PriceHistoryChart({
             <TrendIcon className="h-5 w-5" aria-hidden="true" />
             <span className="font-medium capitalize">{t(`priceHistory.trend.${trendKey}`)}</span>
             {data.price_change_percent !== null && data.price_change_percent !== undefined && (
-              <span className="text-sm">
+              <span className="text-app">
                 ({data.price_change_percent > 0 ? '+' : ''}
                 {data.price_change_percent.toFixed(1)}%)
               </span>
@@ -174,7 +174,7 @@ export function PriceHistoryChart({
           <div className="mb-4 p-3 rounded-md bg-caution/10 dark:bg-caution/20 border border-caution/30 dark:border-caution">
             <div className="flex items-center gap-2 text-caution dark:text-caution">
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-              <span className="text-sm font-medium">
+              <span className="text-app font-medium">
                 {tInv('priceHistoryChart.anomaliesDetected', { count: anomalies.length })}
               </span>
             </div>
@@ -206,14 +206,14 @@ export function PriceHistoryChart({
                     const anomalies = data?.anomalies || [];
                     return (
                       <div className="bg-card p-2 rounded shadow-lg border border-border">
-                        <p className="font-medium text-sm">{data.date}</p>
-                        <p className="text-sm">
+                        <p className="font-medium text-app">{data.date}</p>
+                        <p className="text-app">
                           {tInv('priceHistoryChart.priceLabel', {
                             price: `$${data.price?.toLocaleString()}`,
                           })}
                         </p>
                         {data.pricePerSqm && (
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-annot text-muted-foreground">
                             {tInv('priceHistoryChart.pricePerSqmLabel', {
                               price: `$${data.pricePerSqm?.toLocaleString()}`,
                             })}
@@ -221,7 +221,7 @@ export function PriceHistoryChart({
                         )}
                         {hasAnomaly && anomalies.length > 0 && (
                           <div className="mt-2 pt-2 border-t border-border">
-                            <p className="text-xs font-medium text-caution dark:text-caution">
+                            <p className="text-annot font-medium text-caution dark:text-caution">
                               {t('priceHistory.anomalyCount', { count: anomalies.length })}
                             </p>
                             {anomalies.slice(0, 2).map((a: MarketAnomaly, i: number) => (
@@ -282,20 +282,20 @@ export function PriceHistoryChart({
         {/* Summary stats */}
         <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t">
           <div>
-            <p className="text-sm text-muted-foreground">{t('priceHistory.currentPrice')}</p>
-            <p className="text-lg font-semibold">
+            <p className="text-app text-muted-foreground">{t('priceHistory.currentPrice')}</p>
+            <p className="text-lede font-semibold">
               {data.current_price ? `$${data.current_price.toLocaleString()}` : 'N/A'}
             </p>
           </div>
           <div>
-            <p className="text-sm text-muted-foreground">{t('priceHistory.firstRecorded')}</p>
-            <p className="text-lg">
+            <p className="text-app text-muted-foreground">{t('priceHistory.firstRecorded')}</p>
+            <p className="text-lede">
               {data.first_recorded ? new Date(data.first_recorded).toLocaleDateString() : 'N/A'}
             </p>
           </div>
           <div>
-            <p className="text-sm text-muted-foreground">{t('priceHistory.priceChange')}</p>
-            <p className={`text-lg font-semibold ${trendColor}`}>
+            <p className="text-app text-muted-foreground">{t('priceHistory.priceChange')}</p>
+            <p className={`text-lede font-semibold ${trendColor}`}>
               {data.price_change_percent !== null && data.price_change_percent !== undefined
                 ? `${data.price_change_percent > 0 ? '+' : ''}${data.price_change_percent.toFixed(1)}%`
                 : 'N/A'}

@@ -17,19 +17,19 @@ export async function HostedTier() {
   const t = await getTranslations('landing');
 
   return (
-    <section id="hosted" className="mx-auto max-w-[1248px] scroll-mt-16 px-6 pt-24">
-      <div className="mb-8 flex max-w-[760px] flex-col gap-3">
+    <section id="hosted" className="mx-auto max-w-page scroll-mt-16 px-6 pt-24">
+      <div className="mb-8 flex max-w-read flex-col gap-3">
         <h2 className="text-section font-semibold">{t('exits.hosted.title')}</h2>
         <p className="text-muted-foreground">{t('exits.hosted.body')}</p>
       </div>
 
       <div className="grid grid-cols-1 overflow-hidden rounded-lg border border-border bg-muted lg:grid-cols-2">
         <div className="flex flex-col gap-5 p-6">
-          <span className="font-mono text-[12px] font-medium text-warning">
+          <span className="font-mono text-annot font-medium text-warning">
             {t('exits.hosted.badge')}
           </span>
 
-          <table className="text-[13px]">
+          <table className="text-label">
             <tbody>
               {[
                 [t('exits.hosted.priceFree'), t('exits.hosted.priceFreeValue')],
@@ -38,7 +38,7 @@ export async function HostedTier() {
               ].map(([label, value], index) => (
                 <tr key={label} className={index === 2 ? 'border-y border-border' : 'border-t border-border'}>
                   <td className="py-[7px]">{label}</td>
-                  <td className="py-[7px] text-right font-mono text-[13px] font-semibold">{value}</td>
+                  <td className="py-[7px] text-right font-mono text-label font-semibold">{value}</td>
                 </tr>
               ))}
             </tbody>
@@ -55,7 +55,7 @@ export async function HostedTier() {
             })}
             target="_blank"
             rel="noreferrer"
-            className="text-[13px] font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('exits.hosted.link')} ↗
           </OutboundLink>

@@ -127,7 +127,7 @@ export function SaveSearchButton({
         {success ? (
           <div className="space-y-2 py-2 text-center">
             <p className="text-success font-medium">{t('saved')}</p>
-            <p className="text-sm text-muted-foreground">{t('savedHint')}</p>
+            <p className="text-app text-muted-foreground">{t('savedHint')}</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -149,7 +149,7 @@ export function SaveSearchButton({
                 id="alert-frequency"
                 value={alertFrequency}
                 onChange={(e) => setAlertFrequency(e.target.value as AlertFrequency)}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-app focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               >
                 <option value="instant">{t('frequencyInstant')}</option>
                 <option value="daily">{t('frequencyDaily')}</option>
@@ -158,10 +158,10 @@ export function SaveSearchButton({
               </select>
             </div>
 
-            <p className="text-sm text-muted-foreground">{t('hint')}</p>
+            <p className="text-app text-muted-foreground">{t('hint')}</p>
 
             {error ? (
-              <p className="text-sm text-destructive" role="alert">
+              <p className="text-app text-destructive" role="alert">
                 {error}
               </p>
             ) : null}
