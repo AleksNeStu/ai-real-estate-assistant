@@ -82,6 +82,21 @@ services:
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-}
+      # The one callback every provider returns to (falls back to Google's)
+      - OAUTH_REDIRECT_URI=${OAUTH_REDIRECT_URI:-}
+      - AUTH_OAUTH_GITHUB_ENABLED=${AUTH_OAUTH_GITHUB_ENABLED:-false}
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID:-}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET:-}
+      - AUTH_OAUTH_MICROSOFT_ENABLED=${AUTH_OAUTH_MICROSOFT_ENABLED:-false}
+      - MICROSOFT_CLIENT_ID=${MICROSOFT_CLIENT_ID:-}
+      - MICROSOFT_CLIENT_SECRET=${MICROSOFT_CLIENT_SECRET:-}
+      - MICROSOFT_TENANT=${MICROSOFT_TENANT:-common}
+      - AUTH_OAUTH_LINKEDIN_ENABLED=${AUTH_OAUTH_LINKEDIN_ENABLED:-false}
+      - LINKEDIN_CLIENT_ID=${LINKEDIN_CLIENT_ID:-}
+      - LINKEDIN_CLIENT_SECRET=${LINKEDIN_CLIENT_SECRET:-}
+      # Passwordless sign-in; needs a real mail transport (SMTP_*)
+      - AUTH_MAGIC_LINK_ENABLED=${AUTH_MAGIC_LINK_ENABLED:-false}
+      - FRONTEND_URL=${FRONTEND_URL:-}
       # Auto-seed on startup (set to "true" for fresh dev/demo data)
       - SEED_ON_STARTUP=${SEED_ON_STARTUP:-false}
     volumes:

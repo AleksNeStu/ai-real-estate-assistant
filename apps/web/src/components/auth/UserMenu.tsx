@@ -112,7 +112,10 @@ export function UserMenu() {
             {t('signIn')}
           </Button>
         </Link>
-        <Link href={`/${locale}/auth/register`}>
+        {/* Below the sm breakpoint the bar has no room for both: the sign-up
+            button pushed the menu button off a 375px screen. The sign-in
+            page links to the sign-up one. */}
+        <Link href={`/${locale}/auth/register`} className="hidden sm:inline-flex">
           <Button size="sm">{t('signUp')}</Button>
         </Link>
       </div>

@@ -74,7 +74,8 @@ async def get_repo_meta() -> dict[str, Any]:
     """The repository, its stars and its forks - cached, never failing."""
     now = time.monotonic()
     if _cache["value"] is not None and now - _cache["at"] < _cache["ttl"]:
-        return _cache["value"]
+        cached: dict[str, Any] = _cache["value"]
+        return cached
 
     slug = repo_slug()
     stars: Optional[int] = None

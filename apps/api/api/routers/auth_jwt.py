@@ -18,6 +18,7 @@ from typing import Optional
 
 from fastapi import (
     APIRouter,
+    BackgroundTasks,
     Cookie,
     Depends,
     HTTPException,
@@ -1287,6 +1288,151 @@ async def apple_oauth_start(
     )
 
     return {"authorization_url": auth_url}
+
+
+# Magic link
+#
+# Passwordless sign-in by an e-mailed link. It exists only where a real mail
+# transport can deliver the link (the same check the capabilities endpoint
+# publishes as `auth.magic_link`). The request answers the same sentence for
+# every address, so it never says whether an account exists; the link is a
+# keyed hash in the database, works once (one conditional UPDATE), expires in
+# fifteen minutes, and an address gets at most three links per window.
+
+MAGIC_LINK_TTL_SECONDS = 900
+MAGIC_LINK_PER_ADDRESS = 3
+MAGIC_LINK_WINDOW_SECONDS = 900
+_MAGIC_LINK_SENT = "If the address can sign in, a link is on its way."
+
+
+def _magic_link_available(request: Request) -> bool:
+    settings = get_settings()
+    return bool(
+        getattr(settings, "auth_magic_link_enabled", False) is True
+        and getattr(request.app.state, "email_enabled", False)
+        and _frontend_url()
+    )
+
+
+async def _send_magic_link(email: str, link: str) -> None:
+    try:
+        await get_email_service().send_magic_link_email(
+            to=email, link=link, minutes=MAGIC_LINK_TTL_SECONDS // 60
+        )
+    except Exception as exc:  # noqa: BLE001 - a failed send must not surface
+        logger.warning("Magic link e-mail failed: %s", type(exc).__name__)
+
+
+@router.post(
+    "/magic-link",
+    response_model=MessageResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="E-mail a sign-in link",
+    description="Send a one-time sign-in link to the address. The answer is the same for every address.",
+    dependencies=[auth_rate_limit(max_requests=5, window_seconds=60)],
+)
+async def request_magic_link(
+    body: dict[str, str],
+    request: Request,
+    background: BackgroundTasks,
+    session: AsyncSession = Depends(get_db),
+) -> MessageResponse:
+    """Send a sign-in link."""
+    import secrets
+
+    from db.repositories import MagicLinkTokenRepository
+
+    if not _magic_link_available(request):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Sign-in by e-mail link is not available",
+        )
+
+    email = (body.get("email") or "").strip().lower()
+    if not email or "@" not in email or len(email) > 254:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email is required")
+
+    settings = get_settings()
+    repo = MagicLinkTokenRepository(session)
+    if await repo.count_recent(email, MAGIC_LINK_WINDOW_SECONDS) >= MAGIC_LINK_PER_ADDRESS:
+        # The same sentence: the limit says nothing about the address either.
+        return MessageResponse(message=_MAGIC_LINK_SENT)
+
+    if not getattr(settings, "auth_registration_enabled", True):
+        if not await UserRepository(session).get_by_email(email):
+            return MessageResponse(message=_MAGIC_LINK_SENT)
+
+    token = secrets.token_urlsafe(32)
+    await repo.create(email=email, token=token, expires_seconds=MAGIC_LINK_TTL_SECONDS)
+    await session.commit()
+
+    link = f"{_frontend_url()}/api/v1/auth/magic-link/verify?token={token}"
+    background.add_task(_send_magic_link, email, link)
+    return MessageResponse(message=_MAGIC_LINK_SENT)
+
+
+@router.get(
+    "/magic-link/verify",
+    summary="Follow a sign-in link",
+    description="Consume a one-time sign-in link, set the session and return to the interface.",
+    dependencies=[auth_rate_limit(max_requests=10, window_seconds=60)],
+)
+async def verify_magic_link(
+    request: Request,
+    token: Optional[str] = None,
+    session: AsyncSession = Depends(get_db),
+) -> Response:
+    """Sign in with the link."""
+    from db.repositories import MagicLinkTokenRepository
+
+    frontend_url = _frontend_url()
+    if not frontend_url:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not available")
+
+    def fail(code: str) -> Response:
+        return RedirectResponse(
+            f"{frontend_url}/auth/oauth/callback?error={code}",
+            status_code=status.HTTP_302_FOUND,
+        )
+
+    email = await MagicLinkTokenRepository(session).consume(token) if token else None
+    if not email:
+        await session.commit()
+        return fail("link_invalid")
+
+    user_repo = UserRepository(session)
+    user = await user_repo.get_by_email(email)
+    if user is None:
+        if not getattr(get_settings(), "auth_registration_enabled", True):
+            await session.commit()
+            return fail("link_invalid")
+        # Following the link proves the address, so the new account is verified.
+        user = await user_repo.create(email=email, full_name=None, is_verified=True)
+    elif not user.is_verified:
+        user.is_verified = True
+
+    if not user.is_active:
+        await session.commit()
+        return fail("account_inactive")
+
+    await user_repo.update_last_login(user)
+    access_token = create_access_token(subject=user.id, roles=[user.role])
+    refresh_token_value = generate_refresh_token()
+    user_agent, ip_address = _get_client_info(request)
+    await RefreshTokenRepository(session).create(
+        user_id=user.id,
+        token=refresh_token_value,
+        expires_days=get_refresh_token_expire_days(),
+        user_agent=user_agent,
+        ip_address=ip_address,
+    )
+    await session.commit()
+
+    redirect = RedirectResponse(
+        f"{frontend_url}/auth/oauth/callback", status_code=status.HTTP_302_FOUND
+    )
+    _set_auth_cookies(redirect, access_token, refresh_token_value)
+    return redirect
 
 
 # The generic start route is declared last, so the fixed routes above it

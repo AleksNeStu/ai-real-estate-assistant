@@ -14,6 +14,7 @@ const KNOWN_ERRORS = [
   'invalid_state',
   'provider_unavailable',
   'account_inactive',
+  'link_invalid',
 ] as const;
 
 function OAuthCallbackContent() {

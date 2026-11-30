@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.security_utils import hash_fingerprint
 from db.models import (
     EmailVerificationToken,
+    MagicLinkToken,
     NotificationPreferenceDB,
     OAuthAccount,
     PasswordResetToken,
@@ -361,6 +362,66 @@ class EmailVerificationTokenRepository:
             count += 1
 
         return count
+
+
+class MagicLinkTokenRepository:
+    """One-time sign-in links: stored as a keyed hash, consumed once."""
+
+    def __init__(self, session: AsyncSession):
+        self.session = session
+
+    @staticmethod
+    def _hash_token(token: str) -> str:
+        return hash_fingerprint(token, length=64)
+
+    async def create(self, email: str, token: str, expires_seconds: int) -> MagicLinkToken:
+        row = MagicLinkToken(
+            id=str(uuid.uuid4()),
+            email=email.strip().lower(),
+            token_hash=self._hash_token(token),
+            expires_at=datetime.now(UTC) + timedelta(seconds=expires_seconds),
+        )
+        self.session.add(row)
+        await self.session.flush()
+        return row
+
+    async def count_recent(self, email: str, window_seconds: int) -> int:
+        """Links issued to the address within the window (the per-address limit)."""
+        since = datetime.now(UTC) - timedelta(seconds=window_seconds)
+        result = await self.session.execute(
+            select(func.count())
+            .select_from(MagicLinkToken)
+            .where(
+                MagicLinkToken.email == email.strip().lower(),
+                MagicLinkToken.created_at >= since,
+            )
+        )
+        return int(result.scalar_one())
+
+    async def consume(self, token: str) -> Optional[str]:
+        """Use the token once; the address it was issued to, or None.
+
+        One conditional UPDATE marks the token used only if it is unused and
+        unexpired, so two requests racing with the same link cannot both win.
+        """
+        token_hash = self._hash_token(token)
+        now = datetime.now(UTC)
+        result = await self.session.execute(
+            update(MagicLinkToken)
+            .where(
+                MagicLinkToken.token_hash == token_hash,
+                MagicLinkToken.used_at.is_(None),
+                MagicLinkToken.expires_at > now,
+            )
+            .values(used_at=now)
+            .execution_options(synchronize_session=False)
+        )
+        if result.rowcount != 1:  # type: ignore[attr-defined]
+            return None
+        email = await self.session.execute(
+            select(MagicLinkToken.email).where(MagicLinkToken.token_hash == token_hash)
+        )
+        return email.scalar_one_or_none()
 
 
 class PushSubscriptionRepository:

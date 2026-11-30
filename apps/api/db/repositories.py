@@ -52,6 +52,7 @@ from db.search_repos import (  # noqa: F401
 )
 from db.user_repos import (  # noqa: F401
     EmailVerificationTokenRepository,
+    MagicLinkTokenRepository,
     NotificationPreferenceRepository,
     OAuthAccountRepository,
     PasswordResetTokenRepository,
@@ -92,6 +93,7 @@ __all__ = [
     "OAuthAccountRepository",
     "PasswordResetTokenRepository",
     "EmailVerificationTokenRepository",
+    "MagicLinkTokenRepository",
     "PushSubscriptionRepository",
     "NotificationPreferenceRepository",
     # Buyer Memory

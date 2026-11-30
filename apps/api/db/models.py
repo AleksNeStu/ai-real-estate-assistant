@@ -248,6 +248,30 @@ class EmailVerificationToken(Base):
         return f"<EmailVerificationToken(id={self.id}, user_id={self.user_id})>"
 
 
+class MagicLinkToken(Base):
+    """A one-time sign-in link sent by e-mail.
+
+    The token belongs to an address, not to a user: the link may be the
+    first time the address is seen, and the account is created when the
+    link is followed. Only the keyed hash of the token is stored, and the
+    token is consumed by one conditional UPDATE, so a link works once.
+    """
+
+    __tablename__ = "magic_link_tokens"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    email: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    token_hash: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+
+    def __repr__(self) -> str:
+        return f"<MagicLinkToken(id={self.id})>"
+
+
 class SavedSearchDB(Base):
     """Database model for user saved searches."""
 

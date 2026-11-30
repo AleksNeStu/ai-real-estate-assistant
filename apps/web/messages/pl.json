@@ -329,13 +329,21 @@
         "invalid_state": "Logowanie wygasło albo zaczęło się w innej karcie. Spróbuj ponownie.",
         "provider_unavailable": "Ta metoda logowania nie jest dostępna w tym wdrożeniu.",
         "account_inactive": "To konto jest dezaktywowane.",
-        "generic": "Logowanie nie zostało ukończone. Spróbuj ponownie."
+        "generic": "Logowanie nie zostało ukończone. Spróbuj ponownie.",
+        "link_invalid": "Ten link wygasł albo został już użyty. Poproś o nowy."
       }
     },
     "demo": {
       "exploreDemoFirst": "Najpierw wypróbuj demo"
     },
-    "note": "Konta są częścią tego repozytorium open source. Na demo trzymają tylko dane demo; na Twojej własnej instalacji nic nie kosztują i zostają w Twojej bazie."
+    "note": "Konta są częścią tego repozytorium open source. Na demo trzymają tylko dane demo; na Twojej własnej instalacji nic nie kosztują i zostają w Twojej bazie.",
+    "magicLink": {
+      "open": "Wyślij mi link do logowania",
+      "emailLabel": "E-mail, na który wysłać link",
+      "submit": "Wyślij link",
+      "sent": "Jeśli ten adres może się zalogować, link jest w drodze. Działa raz i wygasa po 15 minutach.",
+      "failed": "Nie udało się wysłać linku. Spróbuj za minutę."
+    }
   },
   "cma": {
     "steps": {
