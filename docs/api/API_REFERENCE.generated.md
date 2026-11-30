@@ -1292,6 +1292,47 @@ Invalidate the current session and clear cookies.
 | 200 | Successful Response | MessageResponse |
 | 422 | Validation Error | HTTPValidationError |
 
+## POST /api/v1/auth/magic-link
+
+**Summary**: E-mail a sign-in link
+
+**Tags**: JWT Auth
+
+Send a one-time sign-in link to the address. The answer is the same for every address.
+
+**Request Body**
+
+- Required: yes
+- application/json: object
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 202 | Successful Response | MessageResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/auth/magic-link/verify
+
+**Summary**: Follow a sign-in link
+
+**Tags**: JWT Auth
+
+Consume a one-time sign-in link, set the session and return to the interface.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| token | query | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | object |
+| 422 | Validation Error | HTTPValidationError |
+
 ## GET /api/v1/auth/me
 
 **Summary**: Get current user

@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthCard, AuthField, AuthHeading, AuthLinks, AuthNote } from '@/components/auth/auth-shell';
 import { OAuthButtons } from '@/components/auth/OAuthButtons';
+import { MagicLinkForm } from '@/components/auth/MagicLinkForm';
 import { register } from '@/lib/auth';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -124,6 +125,7 @@ export default function RegisterPage() {
           {t('register.submit')}
         </Button>
       </form>
+      <MagicLinkForm />
       <AuthLinks>
         <Link
           href={`/${locale}/auth/login`}

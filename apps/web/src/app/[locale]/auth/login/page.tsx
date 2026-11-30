@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AuthCard, AuthField, AuthHeading, AuthLinks, AuthNote } from '@/components/auth/auth-shell';
 import { OAuthButtons } from '@/components/auth/OAuthButtons';
+import { MagicLinkForm } from '@/components/auth/MagicLinkForm';
 import { login } from '@/lib/auth';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -136,6 +137,7 @@ function LoginCard() {
       >
         <LoginForm isLoading={isLoading} error={error} onSubmit={onSubmit} />
       </Suspense>
+      <MagicLinkForm />
       <AuthLinks>
         <Link
           href={`/${locale}/auth/register`}

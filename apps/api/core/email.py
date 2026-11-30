@@ -218,6 +218,28 @@ If you did not request this, please ignore this email.
 """
         return await self.send(to, subject, body, html_body)
 
+    async def send_magic_link_email(self, to: str, link: str, minutes: int) -> bool:
+        """Send a one-time sign-in link."""
+        subject = "Your sign-in link"
+        body = f"""
+Use this link to sign in:
+{link}
+
+It works once and expires in {minutes} minutes.
+
+If you did not ask to sign in, ignore this e-mail - nothing happens without the link.
+"""
+        html_body = f"""
+<html>
+<body>
+<p><a href="{link}">Sign in</a></p>
+<p>The link works once and expires in {minutes} minutes.</p>
+<p>If you did not ask to sign in, ignore this e-mail - nothing happens without the link.</p>
+</body>
+</html>
+"""
+        return await self.send(to, subject, body, html_body)
+
     async def send_verification_email(
         self,
         to: str,

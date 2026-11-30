@@ -150,16 +150,9 @@ export function TopBar() {
         )}
 
         <div className="ml-auto flex items-center gap-1.5">
-          {!isLanding && (
-            <span
-              title={t('demoPill')}
-              className="mr-1 hidden h-7 items-center gap-2 rounded-full border border-border px-2.5 text-annot text-muted-foreground xl:inline-flex"
-            >
-              <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-              {t('demoPill')}
-            </span>
-          )}
-
+          {/* The demo state is said once, by the demo strip under the bar.
+              The pill that repeated it here wrapped onto two lines once the
+              star button joined the bar. */}
           <GitHubStarButton
             slot={APP_SLOTS.topbarStar}
             medium="app"

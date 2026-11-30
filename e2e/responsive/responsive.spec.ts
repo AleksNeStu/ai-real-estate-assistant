@@ -182,3 +182,66 @@ test.describe('The chat', () => {
     await keepBaseline(testInfo, 'chat', page);
   });
 });
+
+/**
+ * The measures (DESIGN.md §5). On a wide screen every page keeps its column:
+ * the content is never wider than the widest measure, 1248px. The data,
+ * agent and admin pages used to stretch across the whole window.
+ */
+test.describe('The page measures on a wide screen', () => {
+  const WIDEST_MEASURE = 1248;
+  const ROUTES = [
+    '/en/tools',
+    '/en/valuation',
+    '/en/city-overview',
+    '/en/market-trends',
+    '/en/analytics',
+    '/en/knowledge',
+    '/en/agents',
+    '/en/settings',
+    '/en/privacy',
+  ];
+
+  for (const route of ROUTES) {
+    test(`${route} keeps its column at 1920px`, async ({ page }) => {
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await mockLandingApis(page);
+      await page.goto(route);
+      const main = page.locator('#main-content, main').first();
+      await expect(main).toBeVisible({ timeout: 15000 });
+
+      const widest = await main.evaluate((el) => {
+        let max = 0;
+        for (const child of Array.from(el.children)) {
+          const rect = (child as HTMLElement).getBoundingClientRect();
+          if (rect.height > 0) max = Math.max(max, rect.width);
+        }
+        return max;
+      });
+      expect(widest, `${route} is wider than its measure`).toBeLessThanOrEqual(WIDEST_MEASURE);
+    });
+  }
+});
+
+/**
+ * The top bar at phone width. The page clips its horizontal overflow
+ * (overflow-x: hidden on html and body), so a bar that is too wide shows no
+ * scrollbar - it silently pushes the menu button off the screen. Every
+ * control of the bar has to sit inside the window.
+ */
+test('every control of the top bar fits a 375px screen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await mockLandingApis(page);
+  for (const route of ['/en', '/en/auth/login', '/en/search']) {
+    await page.goto(route);
+    const header = page.locator('header').first();
+    await expect(header).toBeVisible({ timeout: 15000 });
+    const outside = await header.evaluate((el) =>
+      Array.from(el.querySelectorAll('a, button'))
+        .filter((c) => (c as HTMLElement).offsetParent !== null)
+        .map((c) => c.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.right > window.innerWidth + 1).length
+    );
+    expect(outside, `${route}: a top-bar control is off the screen`).toBe(0);
+  }
+});
