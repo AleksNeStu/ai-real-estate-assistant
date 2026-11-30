@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { getConsent, onConsentChange } from '@/lib/consent';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
@@ -69,8 +70,24 @@ export function OnboardingTour() {
     } catch {
       // localStorage may be unavailable (private mode, quota). Show the tour.
     }
-    const timer = window.setTimeout(() => setShow(true), 1500);
-    return () => window.clearTimeout(timer);
+    // One question at a time: the tour waits until the cookie banner has
+    // been answered, so the two never stand on the screen together.
+    let timer: number | undefined;
+    const start = () => {
+      timer = window.setTimeout(() => setShow(true), 1500);
+    };
+    if (getConsent()) {
+      start();
+      return () => window.clearTimeout(timer);
+    }
+    const stop = onConsentChange(() => {
+      stop();
+      start();
+    });
+    return () => {
+      stop();
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const persistDismiss = useCallback(() => {
