@@ -919,10 +919,15 @@ def _start_oauth(provider_name: str, response: Response) -> dict:
     from core.oauth import registry
 
     settings = get_settings()
-    label = provider_name.capitalize()
 
-    if provider_name not in registry.SUPPORTED_PROVIDERS:
+    # From here on the name is the registry's own constant, never the string
+    # the request carried: it goes into a cookie, and a value from the request
+    # must not (CodeQL py/cookie-injection).
+    known = next((p for p in registry.SUPPORTED_PROVIDERS if p == provider_name), None)
+    if known is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unknown provider")
+    provider_name = known
+    label = provider_name.capitalize()
     if not registry.is_enabled(settings, provider_name):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
