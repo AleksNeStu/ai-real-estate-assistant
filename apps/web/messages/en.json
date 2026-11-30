@@ -4536,5 +4536,28 @@
       "install": "Install",
       "notNow": "Not now"
     }
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "The site needs a few cookies to work: your session, your language and this choice. With your consent it also remembers your visit, so the studio can see which pages led you here, and records an error session to fix bugs.",
+    "more": "Which cookies",
+    "accept": "Accept",
+    "reject": "Reject",
+    "choose": "Choose",
+    "save": "Save my choice",
+    "settings": "Cookie settings",
+    "necessary": {
+      "title": "Necessary",
+      "body": "Session, security, language and this choice. Always on."
+    },
+    "analytics": {
+      "title": "Analytics",
+      "body": "A visitor id for one year and the error tracker's session replay."
+    },
+    "footer": {
+      "legal": "Legal",
+      "privacy": "Privacy",
+      "terms": "Terms"
+    }
   }
 }

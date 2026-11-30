@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { AlertCircle, CheckCircle2, Loader2, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,7 @@ import { getOrCreateVisitorId } from '@/lib/visitor-tracking';
 import { getCapabilities } from '@/lib/api';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
+import { CookieSettingsLink } from '@/components/shell/cookie-consent';
 
 type SubmitState = 'idle' | 'loading' | 'success' | 'error';
 
@@ -27,6 +29,8 @@ type SubmitState = 'idle' | 'loading' | 'success' | 'error';
  */
 export function SiteFooter() {
   const t = useTranslations('footer');
+  const tLegal = useTranslations('consent.footer');
+  const locale = useLocale();
   const [email, setEmail] = useState('');
   const [state, setState] = useState<SubmitState>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -181,6 +185,19 @@ export function SiteFooter() {
               {t('studioLink')}
             </OutboundLink>
           </p>
+
+          <nav
+            aria-label={tLegal('legal')}
+            className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-annot text-muted-foreground"
+          >
+            <Link href={`/${locale}/privacy`} className="hover:text-foreground">
+              {tLegal('privacy')}
+            </Link>
+            <Link href={`/${locale}/terms`} className="hover:text-foreground">
+              {tLegal('terms')}
+            </Link>
+            <CookieSettingsLink className="hover:text-foreground" />
+          </nav>
 
           <div className="mt-3">
             <BuildMetadata />

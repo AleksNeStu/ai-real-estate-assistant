@@ -15,6 +15,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import type { Locale } from '@/i18n/config';
 import { catalogueFor } from '@/i18n/catalogue';
 import { routing } from '@/i18n/routing';
+import { CookieConsent } from '@/components/shell/cookie-consent';
 import { SITE_URL } from '@/lib/site';
 import { ACTION_HEX } from '@/lib/palette';
 import { buildStructuredData } from '@/lib/structured-data';
@@ -269,6 +270,7 @@ export default async function LocaleLayout({
             </main>
             <AppFooter />
             <OnboardingTour />
+            <CookieConsent />
             <Toaster />
           </Providers>
         </NextIntlClientProvider>
