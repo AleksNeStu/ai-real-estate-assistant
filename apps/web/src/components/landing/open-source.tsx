@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { buttonVariants } from '@/components/ui/button';
 import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
@@ -43,7 +44,7 @@ export async function OpenSource() {
             ))}
           </div>
 
-          <p className="text-app leading-[22px] text-muted-foreground">{t('exits.run.body')}</p>
+          <p className="text-app text-muted-foreground">{t('exits.run.body')}</p>
 
           <div className="mt-auto flex flex-col items-start gap-2">
             <OutboundLink
@@ -57,7 +58,7 @@ export async function OpenSource() {
               })}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center rounded-md bg-foreground px-4 text-app font-medium text-background transition-colors hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className={buttonVariants({ variant: 'ink' })}
             >
               {t('exits.run.ctaFork')}
             </OutboundLink>
@@ -73,7 +74,7 @@ export async function OpenSource() {
               })}
               target="_blank"
               rel="noreferrer"
-              className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               {t('exits.run.ctaSuggest')} →
             </OutboundLink>
@@ -88,8 +89,8 @@ export async function OpenSource() {
             </span>
           </div>
 
-          <p className="text-app leading-[22px] text-muted-foreground">{t('exits.studio.body')}</p>
-          <p className="text-app leading-[22px]">{t('exits.studio.body2')}</p>
+          <p className="text-app text-muted-foreground">{t('exits.studio.body')}</p>
+          <p className="text-app">{t('exits.studio.body2')}</p>
 
           <div className="mt-auto flex flex-col items-start gap-2">
             <OutboundLink
@@ -103,7 +104,7 @@ export async function OpenSource() {
               })}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center rounded-md bg-foreground px-4 text-app font-medium text-background transition-colors hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className={buttonVariants({ variant: 'ink' })}
             >
               {t('exits.studio.ctaTalk')}
             </OutboundLink>
@@ -118,7 +119,7 @@ export async function OpenSource() {
               })}
               target="_blank"
               rel="noreferrer"
-              className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               {t('exits.studio.ctaDiscussion')} →
             </OutboundLink>

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
+import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 /**
@@ -52,7 +53,7 @@ export function AgentCoaching({
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
-      <section className="rounded-lg border border-border">
+      <Card>
         <h3 className="border-b border-border px-4 py-2.5 text-label font-semibold text-foreground">
           {t('topPerformer')}
         </h3>
@@ -60,7 +61,7 @@ export function AgentCoaching({
           {topPerformer ? (
             <>
               <span className="text-app font-medium text-foreground">{topPerformer.name}</span>
-              <span className="text-label leading-[19px] text-muted-foreground">
+              <span className="text-label text-muted-foreground">
                 {t('topPerformerBody', { metric: topPerformer.metricValue, rank: topPerformer.rank })}
               </span>
             </>
@@ -68,9 +69,9 @@ export function AgentCoaching({
             <span className="text-label text-muted-foreground">{t('none')}</span>
           )}
         </div>
-      </section>
+      </Card>
 
-      <section className="rounded-lg border border-border">
+      <Card>
         <h3 className="flex items-center gap-2 border-b border-border px-4 py-2.5 text-label font-semibold text-foreground">
           <span
             className="inline-block size-2 rounded-full bg-warning"
@@ -82,7 +83,7 @@ export function AgentCoaching({
           {needsSupport ? (
             <>
               <span className="text-app font-medium text-foreground">{needsSupport.name}</span>
-              <span className="text-label leading-[19px] text-muted-foreground">
+              <span className="text-label text-muted-foreground">
                 {t('needsSupportBody', {
                   days: needsSupport.daysWithoutDeal,
                   leads: needsSupport.totalLeads,
@@ -94,9 +95,9 @@ export function AgentCoaching({
             <span className="text-label text-muted-foreground">{t('none')}</span>
           )}
         </div>
-      </section>
+      </Card>
 
-      <section className="rounded-lg border border-border">
+      <Card>
         <h3 className="border-b border-border px-4 py-2.5 text-label font-semibold text-foreground">
           {t('insights')}
         </h3>
@@ -109,7 +110,7 @@ export function AgentCoaching({
               className="flex flex-col gap-1 border-b border-border px-4 py-2.5 last:border-b-0"
             >
               <span className="text-label font-medium text-foreground">{note.title}</span>
-              <span className="text-label leading-[19px] text-muted-foreground">
+              <span className="text-label text-muted-foreground">
                 {note.description}
               </span>
               <MonoAnnotation>{`→ ${note.recommendation}`}</MonoAnnotation>
@@ -119,7 +120,7 @@ export function AgentCoaching({
         <span className="block px-4 py-2 text-annot leading-4 text-muted-foreground">
           {t('disclaimer')}
         </span>
-      </section>
+      </Card>
     </div>
   );
 }

@@ -4,7 +4,10 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
+import { PageHeader } from '@/components/ui/page-header';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { APP_SLOTS, withUtm } from '@/lib/utm';
 
@@ -72,13 +75,10 @@ export function ShowcaseBody({ locale }: ShowcaseBodyProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-page flex-col gap-8 px-6 pb-24 pt-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-title font-semibold tracking-tight text-foreground">
-            {t('heroTitle')}
-          </h1>
-          <p className="text-app text-muted-foreground">{t('heroSubtitle')}</p>
-        </div>
+      <PageHeader
+        title={t('heroTitle')}
+        description={t('heroSubtitle')}
+        actions={
         <label className="flex cursor-pointer items-center gap-2 text-label text-muted-foreground">
           <input
             type="checkbox"
@@ -89,7 +89,8 @@ export function ShowcaseBody({ locale }: ShowcaseBodyProps) {
           />
           {t('showFormat')}
         </label>
-      </div>
+        }
+      />
 
       {SECTIONS.map((section) => (
         <section
@@ -130,18 +131,16 @@ export function ShowcaseBody({ locale }: ShowcaseBodyProps) {
         </section>
       ))}
 
-      <div className="flex flex-col gap-4 rounded-lg border border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
           <span className="font-semibold text-foreground">{t('ctaTitle')}</span>
           <span className="text-app leading-5 text-muted-foreground">{t('ctaSubtitle')}</span>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Link
-            href={`/${locale}/search`}
-            className="inline-flex h-[38px] items-center rounded-md bg-action px-4 text-app font-medium text-action-foreground hover:opacity-90"
-          >
-            {t('ctaTryDemo')}
-          </Link>
+          <Button asChild size="sm" className="px-4">
+            <Link href={`/${locale}/search`}>{t('ctaTryDemo')}</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="px-4">
           <OutboundLink
             outboundTarget="github.com"
             campaign="oss"
@@ -153,12 +152,12 @@ export function ShowcaseBody({ locale }: ShowcaseBodyProps) {
             })}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-[38px] items-center rounded-md border border-border px-4 text-app font-medium text-foreground hover:bg-muted"
           >
             {t('ctaStar')}
           </OutboundLink>
+          </Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

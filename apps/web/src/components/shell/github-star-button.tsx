@@ -74,9 +74,6 @@ export function GitHubStarButton({
     };
   }, []);
 
-  const label =
-    stars === null ? t('label') : t('labelWithCount', { count: stars });
-
   return (
     <OutboundLink
       outboundTarget="github.com"
@@ -85,7 +82,6 @@ export function GitHubStarButton({
       href={withUtm(REPO_URL, { medium, campaign: 'oss', content: slot })}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={label}
       data-testid="github-star"
       className={cn(
         'inline-flex items-center overflow-hidden rounded-md border border-border text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
@@ -107,6 +103,9 @@ export function GitHubStarButton({
           {formatStars(stars)}
         </span>
       )}
+      {/* The accessible name starts with the visible text ("Star 329") and
+          then says where it goes - WCAG 2.5.3, label in name. */}
+      <span className="sr-only">{stars === null ? t('srSuffix') : t('srSuffixCount')}</span>
     </OutboundLink>
   );
 }

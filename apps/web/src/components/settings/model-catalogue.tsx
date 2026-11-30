@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { LedgerRow } from '@/components/ui/ledger';
 import { MonoAnnotation, type MonoTone } from '@/components/ui/mono-annotation';
 import { SettingsPanel, SettingsRow } from '@/components/settings/settings-panel';
@@ -194,14 +195,16 @@ export function ModelCatalogue({ catalog, className }: ModelCatalogueProps) {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => runProbe(provider.name)}
                 disabled={probe?.state === 'running'}
-                className="h-7 shrink-0 rounded-md border border-border bg-transparent px-2.5 text-annot font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-60"
+                className="h-7 shrink-0 px-2.5 text-annot"
               >
                 {probe?.state === 'running' ? t('testing') : t('test')}
-              </button>
+              </Button>
               {isFirstRowOfProvider ? (
                 <MonoAnnotation tone={probeTone(probe)} className="min-w-0">
                   {probe?.state === 'ok' ? t('ok', { ms: probe.ms ?? 0 }) : null}

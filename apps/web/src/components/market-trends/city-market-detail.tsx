@@ -4,8 +4,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { resolveLocale } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { currencyUnit, type CityMarketSummary } from './city-market-stats';
 
 /**
@@ -54,7 +56,7 @@ export function CityMarketDetail({ city, scale, className }: CityMarketDetailPro
   const avgLeft = hasListings && city.avgPrice !== null ? (city.avgPrice / scale) * 100 : 0;
 
   return (
-    <div className={['mx-6 mb-6 rounded-lg border border-border p-4', className].filter(Boolean).join(' ')}>
+    <Card className={cn('mx-6 mb-6 p-4', className)}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-lede font-semibold leading-6 text-foreground">{city.label}</span>
         <MonoAnnotation>
@@ -69,13 +71,13 @@ export function CityMarketDetail({ city, scale, className }: CityMarketDetailPro
               {t('detail.priceRange', { unit })}
             </span>
             <div className="relative h-7" data-testid="price-range">
-              <div className="absolute left-0 right-0 top-[13px] h-0.5 bg-border" />
+              <div className="absolute left-0 right-0 top-3.25 h-0.5 bg-border" />
               <div
-                className="absolute top-[10px] h-2 rounded-sm bg-foreground"
+                className="absolute top-2.5 h-2 rounded-sm bg-foreground"
                 style={{ left: `${minLeft}%`, width: `${barWidth}%` }}
               />
               <div
-                className="absolute top-[4px] h-5 w-0.5 bg-action"
+                className="absolute top-1 h-5 w-0.5 bg-action"
                 style={{ left: `${avgLeft}%` }}
                 aria-hidden="true"
               />
@@ -113,6 +115,6 @@ export function CityMarketDetail({ city, scale, className }: CityMarketDetailPro
           </Link>
         </>
       )}
-    </div>
+    </Card>
   );
 }

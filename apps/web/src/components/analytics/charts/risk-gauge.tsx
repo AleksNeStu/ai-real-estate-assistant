@@ -71,10 +71,10 @@ export function RiskGauge({
         >
           <div className="relative w-48 h-24 overflow-hidden">
             {/* Gauge background arc */}
-            <div className="absolute inset-0 border-[16px] border-muted rounded-t-full" />
+            <div className="absolute inset-0 border-16 border-muted rounded-t-full" />
             {/* Gauge colored arc */}
             <div
-              className="absolute inset-0 border-[16px] rounded-t-full"
+              className="absolute inset-0 border-16 rounded-t-full"
               style={{
                 borderColor:
                   score >= 80

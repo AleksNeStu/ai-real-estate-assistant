@@ -31,7 +31,7 @@ export function AgentTrendChart({ points, title, caption, className }: AgentTren
 
   return (
     <ChartFrame title={title} caption={caption} height={150} className={className}>
-      <div className="flex h-[120px] items-end gap-2 border-b border-border">
+      <div className="flex h-30 items-end gap-2 border-b border-border">
         {points.map((point, index) => {
           const height = max > 0 ? Math.round((point.value / max) * 100) : 0;
           const isLast = index === points.length - 1;
@@ -44,7 +44,7 @@ export function AgentTrendChart({ points, title, caption, className }: AgentTren
             >
               <MonoAnnotation>{point.value}</MonoAnnotation>
               <div
-                className={cn('w-full rounded-t-[2px] bg-foreground', !isLast && 'opacity-55')}
+                className={cn('w-full rounded-t-xs bg-foreground', !isLast && 'opacity-55')}
                 style={{ height: `${Math.max(height, point.value > 0 ? 2 : 0)}%` }}
               />
             </div>

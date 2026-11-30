@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { searchProperties } from '@/lib/api';
 import { formatPrice as formatPriceInLocale } from '@/lib/format';
@@ -83,7 +84,7 @@ export function StepSubject({
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
         />
-        <Button onClick={handleSearch} disabled={isSearching} className="h-11 shrink-0">
+        <Button onClick={handleSearch} disabled={isSearching} size="lg" className="shrink-0">
           {isSearching ? t('searching') : t('searchButton')}
         </Button>
       </div>
@@ -95,7 +96,7 @@ export function StepSubject({
       ) : null}
 
       {subjectProperty ? (
-        <div className="rounded-lg border border-border p-4">
+        <Card className="p-4">
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-body font-semibold text-foreground">
               {subjectProperty.address || subjectProperty.city}
@@ -112,7 +113,7 @@ export function StepSubject({
               </div>
             ))}
           </dl>
-        </div>
+        </Card>
       ) : null}
 
       {searchResults.length > 0 ? (
@@ -132,7 +133,7 @@ export function StepSubject({
                   key={property.id}
                   type="button"
                   onClick={() => onPropertySelect(property)}
-                  className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-border py-3 text-left"
+                  className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-border py-3 text-left focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-body font-medium text-foreground">

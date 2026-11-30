@@ -8,6 +8,7 @@ import { HighValueRail } from '@/components/leads/high-value-rail';
 import { LeadBoard } from '@/components/leads/lead-board';
 import { LeadFunnel, LeadFunnelNote, buildFunnelStages } from '@/components/leads/lead-funnel';
 import { HIGH_VALUE_THRESHOLD } from '@/components/leads/lead-format';
+import { Button } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import { ErrorState } from '@/components/ui/states';
@@ -163,21 +164,23 @@ export default function LeadsPage() {
           actions={
             <div className="flex items-center gap-3">
               {exported ? <MonoAnnotation>{exported}</MonoAnnotation> : null}
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={handleRecalculateScores}
                 disabled={recalculating}
-                className="inline-flex h-[34px] items-center rounded-md border border-border bg-transparent px-3 text-label font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
               >
                 {recalculating ? tBoard('recalculating') : tBoard('recalculate')}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={handleExport}
-                className="inline-flex h-[34px] items-center rounded-md border border-border bg-transparent px-3 text-label font-medium text-foreground transition-colors hover:bg-muted"
               >
                 {tBoard('export')}
-              </button>
+              </Button>
             </div>
           }
         />

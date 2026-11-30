@@ -122,7 +122,7 @@ export default function DocumentsPage() {
   // Loading state
   if (loading && documents.length === 0) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center">
+      <div className="flex min-h-100 flex-col items-center justify-center">
         <Loader2 className="mb-4 h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
         <p className="m-0 text-app text-muted-foreground">{t('loading')}</p>
       </div>

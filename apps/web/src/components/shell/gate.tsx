@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import { useAuth } from '@/contexts/AuthContext';
 import { useCapabilities } from '@/hooks/useCapabilities';
+import { buttonVariants } from '@/components/ui/button';
 import { GatePreview } from './gate-client';
 
 /**
@@ -76,25 +77,25 @@ export function AccountGate({ route, children }: AccountGateProps) {
         <h1 className="m-0 text-section font-semibold">
           {copy?.title}
         </h1>
-        <p className="m-0 max-w-[560px] text-body leading-[25px] text-muted-foreground">
+        <p className="m-0 max-w-xl text-body text-muted-foreground">
           {copy?.what}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <a
             href={signInHref}
-            className="inline-flex h-10 items-center rounded-md bg-action px-[18px] text-app font-medium text-action-foreground transition-colors hover:bg-action/90"
+            className={buttonVariants()}
           >
             {t('signIn')}
           </a>
           <a
             href={registerHref}
-            className="inline-flex h-10 items-center rounded-md border border-border px-4 text-app font-medium text-foreground transition-colors hover:bg-muted"
+            className={buttonVariants({ variant: 'outline' })}
           >
             {t('createAccount')}
           </a>
           <GatePreview />
         </div>
-        <p className="m-0 mt-2 max-w-[560px] text-label leading-5 text-muted-foreground">
+        <p className="m-0 mt-2 max-w-xl text-label text-muted-foreground">
           {t('note', { link: 'PropVector AI' })}
         </p>
       </div>
@@ -106,7 +107,7 @@ export function AccountGate({ route, children }: AccountGateProps) {
         {items.map((item) => (
           <div
             key={item}
-            className="border-b border-border px-3.5 py-[11px] text-app leading-5 last:border-b-0"
+            className="border-b border-border px-3.5 py-2.75 text-app last:border-b-0"
           >
             {item}
           </div>

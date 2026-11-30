@@ -99,7 +99,7 @@ export function CityMarketLedger({
               data-testid="city-row"
               data-city={city.city}
               className={[
-                'grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 border-b border-border px-6 py-3 text-left transition-colors hover:bg-muted/60 md:grid-cols-[1.2fr_.6fr_1fr_1fr_1fr_.9fr]',
+                'grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 border-b border-border px-6 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 md:grid-cols-[1.2fr_.6fr_1fr_1fr_1fr_.9fr]',
                 isSelected
                   ? 'bg-muted shadow-[inset_2px_0_0_0_hsl(var(--foreground))]'
                   : '',
@@ -148,7 +148,7 @@ export function CityMarketLedger({
         })}
       </div>
 
-      <p className="px-6 py-3 text-annot leading-[18px] text-muted-foreground">
+      <p className="px-6 py-3 text-annot text-muted-foreground">
         {t('ledger.note', { unit })}
       </p>
     </div>

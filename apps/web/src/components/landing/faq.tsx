@@ -38,7 +38,7 @@ export async function Faq() {
         <div className="border-t border-foreground">
           {questions.map((index) => (
             <details key={index} className="group border-b border-border" open={index === 1}>
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-[18px] text-lede font-medium">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4.5 text-lede font-medium">
                 {t(`faq.q${index}`)}
                 <span className="font-mono text-lede text-muted-foreground transition-transform group-open:rotate-45">
                   +

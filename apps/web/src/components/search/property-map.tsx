@@ -130,7 +130,7 @@ export default function PropertyMap({
   return (
     <div
       className={cn(
-        'relative h-[420px] w-full overflow-hidden border-b border-border bg-muted/40 text-card-foreground',
+        'relative h-105 w-full overflow-hidden border-b border-border bg-muted/40 text-card-foreground',
         className
       )}
     >

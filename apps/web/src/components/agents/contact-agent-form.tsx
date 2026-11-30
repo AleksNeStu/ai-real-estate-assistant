@@ -15,6 +15,7 @@ import {
 import { contactAgent } from '@/lib/api';
 import { useLeadTracking } from '@/hooks/useLeadTracking';
 import type { AgentProfile, InquiryType } from '@/lib/types';
+import { Card } from '@/components/ui/card';
 
 /**
  * The contact form of an agent.
@@ -114,17 +115,17 @@ export function ContactAgentForm({
 
   if (success) {
     return (
-      <div className="flex flex-col gap-1.5 rounded-lg border border-border p-4">
+      <Card className="flex flex-col gap-1.5 p-4">
         <span className="text-body font-semibold text-success">{t('successTitle')}</span>
         <span className="text-app leading-5 text-muted-foreground">
           {leadId ? t('successLead', { name: displayName, id: leadId }) : t('successDescription')}
         </span>
-      </div>
+      </Card>
     );
   }
 
   const fieldClass =
-    'flex h-[38px] w-full rounded-md border border-input bg-background px-2.5 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50';
+    'flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50';
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
@@ -176,7 +177,7 @@ export function ContactAgentForm({
           value={formData.inquiry_type}
           onValueChange={(value: InquiryType) => setFormData({ ...formData, inquiry_type: value })}
         >
-          <SelectTrigger id="inquiry_type" className="h-[38px] rounded-md">
+          <SelectTrigger id="inquiry_type" className="h-9 rounded-md">
             <SelectValue placeholder={t('typePlaceholder')} />
           </SelectTrigger>
           <SelectContent>
@@ -192,7 +193,7 @@ export function ContactAgentForm({
       {about ? (
         <div className="flex flex-col gap-1">
           <span className="text-annot font-medium text-foreground">{t('about')}</span>
-          <span className="flex h-[38px] items-center rounded-md border border-border px-2.5 text-label text-foreground">
+          <span className="flex h-9 items-center rounded-md border border-border px-2.5 text-label text-foreground">
             {about}
           </span>
         </div>
@@ -218,7 +219,7 @@ export function ContactAgentForm({
       ) : null}
 
       <div className="flex items-center gap-2">
-        <Button type="submit" disabled={loading} className="h-[42px]">
+        <Button type="submit" disabled={loading} size="lg">
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
@@ -238,7 +239,7 @@ export function ContactAgentForm({
         ) : null}
       </div>
 
-      <span className="text-annot leading-[17px] text-muted-foreground">{t('privacyNote')}</span>
+      <span className="text-annot text-muted-foreground">{t('privacyNote')}</span>
     </form>
   );
 }

@@ -5,7 +5,10 @@ import { Download, Search, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Document as DocumentType, DocumentCategory } from '@/lib/types';
 import { deleteDocument, getDocumentDownloadUrl } from '@/lib/api';
+import { Button } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
+import { EmptyState } from '@/components/ui/states';
+import { cn } from '@/lib/utils';
 
 /**
  * The vault as a ledger of files.
@@ -167,10 +170,7 @@ export function DocumentList({
 
   if (documents.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <p className="m-0 text-body font-semibold text-foreground">{t('emptyState.title')}</p>
-        <p className="mt-1 text-app text-muted-foreground">{t('emptyState.description')}</p>
-      </div>
+      <EmptyState title={t('emptyState.title')} description={t('emptyState.description')} />
     );
   }
 
@@ -178,7 +178,7 @@ export function DocumentList({
     <div className="space-y-4">
       {/* The controls of the vault. */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[200px] flex-1">
+        <div className="relative min-w-50 flex-1">
           <Search
             className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -218,16 +218,18 @@ export function DocumentList({
           <option value="size">{t('list.sortBySize')}</option>
         </select>
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
-          className={`${CONTROL_CLASS} w-auto`}
+          className="px-2.5 text-label"
           aria-label={t('list.sortOrder', {
             order: sortOrder === 'asc' ? t('list.ascending') : t('list.descending'),
           })}
         >
           {sortOrder === 'asc' ? `↑ ${t('list.ascending')}` : `↓ ${t('list.descending')}`}
-        </button>
+        </Button>
       </div>
 
       {filteredDocuments.length === 0 ? (
@@ -255,7 +257,7 @@ export function DocumentList({
               <article
                 key={doc.id}
                 data-testid="document-card"
-                className="grid grid-cols-2 gap-x-4 gap-y-1 border-b border-border py-[11px] sm:grid-cols-[minmax(0,1.6fr)_1.2fr_90px_120px_70px] sm:items-center"
+                className="grid grid-cols-2 gap-x-4 gap-y-1 border-b border-border py-3 sm:grid-cols-[minmax(0,1.6fr)_1.2fr_90px_120px_70px] sm:items-center"
               >
                 <div className="col-span-2 min-w-0 sm:col-span-1">
                   <p className="m-0 truncate text-app font-medium leading-5 text-foreground">
@@ -307,17 +309,21 @@ export function DocumentList({
                 </div>
 
                 <div className="flex items-center justify-end gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     onClick={() => handleDownload(doc)}
                     aria-label={`${t('list.download')} ${doc.original_filename}`}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border-0 bg-transparent p-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="h-7 w-7 text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                  </Button>
 
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleDelete(doc)}
                     disabled={deleting === doc.id}
                     aria-label={
@@ -325,12 +331,12 @@ export function DocumentList({
                         ? `${t('list.confirmDelete')} ${doc.original_filename}`
                         : `${t('list.delete')} ${doc.original_filename}`
                     }
-                    className={[
-                      'inline-flex h-7 items-center justify-center rounded-md border-0 bg-transparent px-2 text-annot transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+                    className={cn(
+                      'h-7 px-2 text-annot font-normal',
                       isConfirming
-                        ? 'bg-destructive/10 font-medium text-destructive'
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                    ].join(' ')}
+                        ? 'bg-destructive/10 font-medium text-destructive hover:bg-destructive/10 hover:text-destructive'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    )}
                   >
                     {deleting === doc.id ? (
                       t('list.deleting')
@@ -339,7 +345,7 @@ export function DocumentList({
                     ) : (
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
-                  </button>
+                  </Button>
                 </div>
               </article>
             );

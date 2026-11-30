@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 
 /**
@@ -24,22 +25,16 @@ export default async function NotFound() {
       <h1 className="m-0 text-section font-semibold">
         {t('notFound.title')}
       </h1>
-      <p className="m-0 max-w-[560px] text-body leading-[25px] text-muted-foreground">
+      <p className="m-0 max-w-xl text-body text-muted-foreground">
         {t('notFound.body')}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <Link
-          href="/search"
-          className="inline-flex h-10 items-center rounded-md bg-action px-[18px] text-app font-medium text-action-foreground transition-colors hover:bg-action/90"
-        >
-          {t('notFound.ctaSearch')}
-        </Link>
-        <Link
-          href="/"
-          className="inline-flex h-10 items-center rounded-md border border-border px-4 text-app font-medium text-foreground transition-colors hover:bg-muted"
-        >
-          {t('notFound.ctaHome')}
-        </Link>
+        <Button asChild>
+          <Link href="/search">{t('notFound.ctaSearch')}</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/">{t('notFound.ctaHome')}</Link>
+        </Button>
       </div>
     </div>
   );

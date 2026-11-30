@@ -4407,7 +4407,9 @@
     "star": {
       "star": "Gwiazdka",
       "label": "Daj gwiazdkę repozytorium na GitHubie",
-      "labelWithCount": "Daj gwiazdkę repozytorium na GitHubie ({count} gwiazdek)"
+      "labelWithCount": "Daj gwiazdkę repozytorium na GitHubie ({count} gwiazdek)",
+      "srSuffix": " – repozytorium na GitHubie",
+      "srSuffixCount": " gwiazdek na GitHubie"
     }
   },
   "gate": {

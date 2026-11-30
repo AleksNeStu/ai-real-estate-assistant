@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/states';
 import { formatPrice, resolveLocale } from '@/lib/format';
 import { formatMonthlyPayment } from '@/lib/mortgage';
 import type { FavoriteWithProperty } from '@/lib/types';
@@ -194,7 +195,7 @@ export default function FavoritesPage() {
   if (authLoading) {
     return (
       <div
-        className="flex min-h-[400px] items-center justify-center px-6 py-8"
+        className="flex min-h-100 items-center justify-center px-6 py-8"
         role="status"
         aria-live="polite"
       >
@@ -209,12 +210,12 @@ export default function FavoritesPage() {
     return (
       <div className="mx-auto max-w-app px-6 py-8">
         <PageHeader title={t('title')} description={t('description')} />
-        <p className="mt-6 max-w-[560px] text-body leading-[23px] text-muted-foreground">
+        <p className="mt-6 max-w-xl text-body text-muted-foreground">
           {t('auth.description')}
         </p>
-        <Link href={`/${locale}/auth/login`} className="mt-4 inline-block">
-          <Button>{t('auth.signIn')}</Button>
-        </Link>
+        <Button asChild className="mt-4">
+          <Link href={`/${locale}/auth/login`}>{t('auth.signIn')}</Link>
+        </Button>
       </div>
     );
   }
@@ -322,7 +323,7 @@ export default function FavoritesPage() {
         <main className="px-6 py-5">
           {isLoading ? (
             <div
-              className="flex min-h-[300px] items-center justify-center"
+              className="flex min-h-75 items-center justify-center"
               role="status"
               aria-live="polite"
             >
@@ -330,17 +331,15 @@ export default function FavoritesPage() {
               <span className="sr-only">{t('list.loading')}</span>
             </div>
           ) : favorites.length === 0 ? (
-            <div className="border-t border-foreground py-8">
-              <p className="m-0 text-body font-semibold leading-6 text-foreground">
-                {t('list.empty')}
-              </p>
-              <p className="mt-2 max-w-md text-app leading-5 text-muted-foreground">
-                {t('list.emptyHint')}
-              </p>
-              <Link href={`/${locale}/search`} className="mt-4 inline-block">
-                <Button variant="outline">{t('list.browse')}</Button>
-              </Link>
-            </div>
+            <EmptyState
+              title={t('list.empty')}
+              description={t('list.emptyHint')}
+              action={
+                <Button asChild variant="outline">
+                  <Link href={`/${locale}/search`}>{t('list.browse')}</Link>
+                </Button>
+              }
+            />
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {favorites.map((favorite) => (

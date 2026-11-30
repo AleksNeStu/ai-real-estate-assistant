@@ -7,6 +7,7 @@ import { buildHeaders, getApiUrl } from '@/lib/api/client';
 import { getOrCreateVisitorId } from '@/lib/visitor-tracking';
 import { reportOutbound } from '@/lib/attribution';
 import { LANDING_SLOTS } from '@/lib/utm';
+import { Button } from '@/components/ui/button';
 
 /**
  * The PropVector AI waitlist.
@@ -117,17 +118,13 @@ export function WaitlistForm() {
           placeholder={t('exits.hosted.waitlistPlaceholder')}
           aria-label={t('exits.hosted.waitlistLabel')}
           aria-invalid={state === 'error' ? 'true' : undefined}
-          className={`h-10 flex-1 rounded-md border bg-background px-3 text-app text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+          className={`h-10 flex-1 rounded-md border bg-background px-3 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 ${
             state === 'error' ? 'border-destructive' : 'border-border'
           }`}
         />
-        <button
-          type="submit"
-          disabled={state === 'loading'}
-          className="inline-flex h-10 items-center rounded-md bg-foreground px-4 text-app font-medium text-background transition-colors hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
-        >
+        <Button type="submit" variant="ink" disabled={state === 'loading'}>
           {t('exits.hosted.waitlistSubmit')}
-        </button>
+        </Button>
       </div>
     </form>
   );

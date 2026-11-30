@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { formatPrice } from '@/lib/format';
 import type { MarketIndicators } from '@/lib/types';
@@ -49,7 +50,7 @@ export function DistrictsLedger({ indicators, currency, className }: DistrictsLe
     districts: District[],
     tone: 'success' | 'neutral'
   ) => (
-    <section className="rounded-lg border border-border">
+    <Card>
       <header className="border-b border-border px-4 py-3">
         <h2
           className={[
@@ -65,7 +66,7 @@ export function DistrictsLedger({ indicators, currency, className }: DistrictsLe
         {districts.map((district, index) => (
           <div
             key={`${district.name}-${index}`}
-            className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-[10px]"
+            className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-2.5"
           >
             <span className="min-w-0 truncate text-app leading-5 text-foreground">
               {district.name}
@@ -81,7 +82,7 @@ export function DistrictsLedger({ indicators, currency, className }: DistrictsLe
           </div>
         ))}
       </div>
-    </section>
+    </Card>
   );
 
   return (

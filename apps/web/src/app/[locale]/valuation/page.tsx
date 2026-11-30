@@ -222,7 +222,7 @@ export default function ValuationPage() {
               onClick={() => switchMode('id')}
               aria-pressed={mode === 'id'}
               className={[
-                'h-[34px] px-1 text-label font-medium transition-colors',
+                'h-9 px-1 text-label font-medium transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
                 mode === 'id'
                   ? 'bg-foreground text-background'
                   : 'bg-background text-foreground hover:bg-muted',
@@ -235,7 +235,7 @@ export default function ValuationPage() {
               onClick={() => switchMode('features')}
               aria-pressed={mode === 'features'}
               className={[
-                'h-[34px] px-1 text-label font-medium transition-colors',
+                'h-9 px-1 text-label font-medium transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
                 mode === 'features'
                   ? 'bg-foreground text-background'
                   : 'bg-background text-foreground hover:bg-muted',
@@ -249,7 +249,7 @@ export default function ValuationPage() {
               aria-pressed={mode === 'address'}
               data-testid="valuation-mode-address"
               className={[
-                'h-[34px] px-1 text-label font-medium transition-colors',
+                'h-9 px-1 text-label font-medium transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
                 mode === 'address'
                   ? 'bg-foreground text-background'
                   : 'bg-background text-foreground hover:bg-muted',
@@ -268,7 +268,7 @@ export default function ValuationPage() {
                 id="property_id"
                 type="text"
                 placeholder={t('propertyIdPlaceholder')}
-                className="h-[38px] rounded-md border border-input bg-background px-2.5 font-mono text-label text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="h-9 rounded-md border border-input bg-background px-2.5 font-mono text-label text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 value={propertyId}
                 onChange={(e) => setPropertyId(e.target.value)}
                 disabled={loading}
@@ -382,7 +382,7 @@ export default function ValuationPage() {
                     onClick={() => toggleHorizon(years)}
                     disabled={loading}
                     className={[
-                      'h-8 flex-1 rounded-md border px-2 font-mono text-label font-medium transition-colors',
+                      'h-8 flex-1 rounded-md border px-2 font-mono text-label font-medium transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
                       active
                         ? 'border-foreground bg-foreground text-background'
                         : 'border-border bg-background text-foreground hover:bg-muted',
@@ -547,7 +547,7 @@ function Field({ label, value, onChange, disabled, placeholder, inputMode }: Fie
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className="h-[38px] rounded-md border border-input bg-background px-2.5 font-mono text-label text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="h-9 rounded-md border border-input bg-background px-2.5 font-mono text-label text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
       />
     </div>
   );

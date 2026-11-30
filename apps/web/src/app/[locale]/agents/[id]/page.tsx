@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { StatTile } from '@/components/ui/stat-tile';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
@@ -34,7 +35,7 @@ import type { PropertyMapPoint } from '@/components/search/property-map-utils';
 
 const PropertyMap = dynamic(() => import('@/components/search/property-map'), {
   ssr: false,
-  loading: () => <div className="h-[300px] w-full animate-pulse rounded-lg bg-muted" />,
+  loading: () => <div className="h-75 w-full animate-pulse rounded-lg bg-muted" />,
 });
 
 interface AgentProfilePageProps {
@@ -209,12 +210,12 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
           <img
             src={agent.profile_image_url}
             alt={displayName}
-            className="size-[72px] rounded-full border border-border object-cover"
+            className="size-18 rounded-full border border-border object-cover"
           />
         ) : (
           <span
             aria-hidden="true"
-            className="grid size-[72px] place-items-center rounded-full border border-border bg-muted text-h3 font-semibold text-foreground"
+            className="grid size-18 place-items-center rounded-full border border-border bg-muted text-h3 font-semibold text-foreground"
           >
             {initials}
           </span>
@@ -247,7 +248,7 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
       <div className="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_440px]">
         <main className="flex flex-col gap-5 border-b border-border px-6 py-5 lg:border-b-0 lg:border-r">
           {agent.bio ? (
-            <p className="max-w-[720px] text-app leading-[22px] text-foreground">{agent.bio}</p>
+            <p className="max-w-3xl text-app text-foreground">{agent.bio}</p>
           ) : (
             <p className="text-app italic text-muted-foreground">
               {tAgents('profile.noBio')}
@@ -255,7 +256,7 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
           )}
 
           {mapPoints.length ? (
-            <div className="h-[300px] overflow-hidden rounded-lg border border-border">
+            <div className="h-75 overflow-hidden rounded-lg border border-border">
               <PropertyMap points={mapPoints} className="size-full" />
             </div>
           ) : null}
@@ -291,14 +292,14 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
               about={about}
             />
 
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => setViewingOpen(true)}
               disabled={!selectedPropertyId}
-              className="h-10 rounded-md border border-border px-4 text-app font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
             >
               {tAgents('profile.scheduleViewingCta')}
-            </button>
+            </Button>
 
             <div className="grid grid-cols-[80px_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-t border-border pt-3 text-label">
               <span className="text-muted-foreground">{tAgents('profile.office')}</span>

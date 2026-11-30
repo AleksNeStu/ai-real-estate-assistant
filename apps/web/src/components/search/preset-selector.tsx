@@ -160,7 +160,7 @@ export function PresetSelector({ onPresetSelect, currentFilters, className }: Pr
                   {!preset.is_default && (
                     <button type="button"
                       onClick={(e) => handleSetDefault(preset, e)}
-                      className="p-1 hover:bg-muted rounded"
+                      className="p-1 hover:bg-muted rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                       title={t('preset.setDefault')}
                       aria-label={`${t('preset.setDefault')} — ${preset.name}`}
                     >
@@ -172,7 +172,7 @@ export function PresetSelector({ onPresetSelect, currentFilters, className }: Pr
                   )}
                   <button type="button"
                     onClick={(e) => handleDeletePreset(preset, e)}
-                    className="p-1 hover:bg-muted rounded"
+                    className="p-1 hover:bg-muted rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                     disabled={deletingId === preset.id}
                     title={t('preset.deleteAria')}
                     aria-label={`${t('preset.deleteAria')} — ${preset.name}`}

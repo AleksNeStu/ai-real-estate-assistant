@@ -38,12 +38,12 @@ import { formatPrice } from '@/lib/format';
 
 const PropertyMap = dynamic(() => import('@/components/search/property-map'), {
   ssr: false,
-  loading: () => <div className="h-[420px] w-full bg-muted animate-pulse" />,
+  loading: () => <div className="h-105 w-full bg-muted animate-pulse" />,
 });
 
 const PropertyMapboxMap = dynamic(() => import('@/components/search/property-mapbox-map'), {
   ssr: false,
-  loading: () => <div className="h-[420px] w-full bg-muted animate-pulse" />,
+  loading: () => <div className="h-105 w-full bg-muted animate-pulse" />,
 });
 
 /** The label of a sort, in the catalogue's own words. */
@@ -895,7 +895,7 @@ function SearchPageContent() {
                     type="button"
                     onClick={() => setViewMode('list')}
                     className={[
-                      'rounded-sm px-2.5 py-1 text-annot',
+                      'rounded-sm px-2.5 py-1 text-annot focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
                       viewMode === 'list' ? 'bg-muted font-medium' : 'text-muted-foreground',
                     ].join(' ')}
                     aria-pressed={viewMode === 'list'}
@@ -907,7 +907,7 @@ function SearchPageContent() {
                     type="button"
                     onClick={() => setViewMode('map')}
                     className={[
-                      'rounded-sm px-2.5 py-1 text-annot',
+                      'rounded-sm px-2.5 py-1 text-annot focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
                       viewMode === 'map' ? 'bg-muted font-medium' : 'text-muted-foreground',
                     ].join(' ')}
                     aria-pressed={viewMode === 'map'}
@@ -976,7 +976,7 @@ function SearchPageContent() {
                           key={idx}
                           type="button"
                           onClick={() => handleExampleQuery(example)}
-                          className="text-left text-app text-foreground hover:underline disabled:opacity-50"
+                          className="text-left text-app text-foreground hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                           disabled={loading}
                         >
                           &ldquo;{example}&rdquo;
@@ -1094,7 +1094,7 @@ function SearchPageContent() {
                   <PropertyMap points={filteredMapPoints} />
                 )
               ) : (
-                <div className="flex h-[420px] items-center justify-center border-b border-border bg-muted/40 px-6">
+                <div className="flex h-105 items-center justify-center border-b border-border bg-muted/40 px-6">
                   <EmptyState
                     icon={MapPin}
                     title={
@@ -1176,9 +1176,9 @@ function SearchPageFallback() {
         <div className="h-4 w-64 bg-muted animate-pulse rounded" />
       </div>
       <div className="grid flex-1 grid-cols-1 lg:grid-cols-[248px_460px_minmax(0,1fr)]">
-        <div className="hidden h-[600px] bg-muted animate-pulse lg:block" />
-        <div className="h-[400px] bg-muted animate-pulse" />
-        <div className="hidden h-[420px] bg-muted animate-pulse lg:block" />
+        <div className="hidden h-150 bg-muted animate-pulse lg:block" />
+        <div className="h-100 bg-muted animate-pulse" />
+        <div className="hidden h-105 bg-muted animate-pulse lg:block" />
       </div>
     </div>
   );

@@ -42,7 +42,7 @@ export function UsageActivityChart({
 
   return (
     <ChartFrame title={title} caption={caption} height={140} className={className}>
-      <div className="flex h-[120px] items-end gap-[4px] border-b border-border">
+      <div className="flex h-30 items-end gap-1 border-b border-border">
         {points.map((point, index) => {
           const height = max > 0 ? Math.round((point.value / max) * 100) : 0;
           const isLast = index === points.length - 1;
@@ -52,7 +52,7 @@ export function UsageActivityChart({
               title={`${point.date}: ${point.value}`}
               data-testid="usage-bar"
               className={cn(
-                'flex-1 rounded-t-[2px] bg-foreground',
+                'flex-1 rounded-t-xs bg-foreground',
                 !isLast && 'opacity-55'
               )}
               style={{ height: `${Math.max(height, point.value > 0 ? 2 : 0)}%` }}
@@ -61,7 +61,7 @@ export function UsageActivityChart({
         })}
       </div>
       {axisLabels ? (
-        <div className="mt-[-12px] flex justify-between">
+        <div className="-mt-3 flex justify-between">
           <MonoAnnotation>{axisLabels.first}</MonoAnnotation>
           <MonoAnnotation>{axisLabels.last}</MonoAnnotation>
         </div>

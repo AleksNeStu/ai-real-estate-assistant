@@ -4402,7 +4402,9 @@
     "star": {
       "star": "Звезда",
       "label": "Поставить звезду репозиторию на GitHub",
-      "labelWithCount": "Поставить звезду репозиторию на GitHub ({count} звёзд)"
+      "labelWithCount": "Поставить звезду репозиторию на GitHub ({count} звёзд)",
+      "srSuffix": " — репозиторий на GitHub",
+      "srSuffixCount": " звёзд на GitHub"
     }
   },
   "gate": {

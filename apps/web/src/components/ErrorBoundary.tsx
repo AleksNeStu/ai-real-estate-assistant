@@ -4,6 +4,8 @@ import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
+
 interface ErrorBoundaryProps {
   children: React.ReactNode;
   fallback?: React.ReactNode;
@@ -24,7 +26,7 @@ function ErrorFallback({ error, onRetry }: { error: Error | null; onRetry: () =>
 
   return (
     <div
-      className="flex flex-col items-center justify-center min-h-[200px] p-8 text-center"
+      className="flex flex-col items-center justify-center min-h-50 p-8 text-center"
       role="alert"
     >
       <AlertTriangle className="h-12 w-12 text-destructive mb-4" aria-hidden="true" />
@@ -32,14 +34,10 @@ function ErrorFallback({ error, onRetry }: { error: Error | null; onRetry: () =>
       <p className="text-app text-muted-foreground mb-4 max-w-md">
         {error?.message || t('unexpectedError')}
       </p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-app font-medium text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
-      >
+      <Button type="button" variant="ink" onClick={onRetry} className="gap-2">
         <RefreshCw className="h-4 w-4" aria-hidden="true" />
         {t('tryAgain')}
-      </button>
+      </Button>
     </div>
   );
 }

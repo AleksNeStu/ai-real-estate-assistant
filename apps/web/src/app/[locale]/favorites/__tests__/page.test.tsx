@@ -142,7 +142,7 @@ describe('FavoritesPage', () => {
     render(<FavoritesPage />);
 
     expect(screen.getByText('No favorites yet')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Browse Properties' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse Properties' })).toBeInTheDocument();
   });
 
   it('shows the saved count of the collection', () => {

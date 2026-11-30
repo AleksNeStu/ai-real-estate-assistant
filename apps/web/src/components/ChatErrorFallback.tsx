@@ -4,6 +4,8 @@ import React from 'react';
 import { Bot, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
+
 interface ChatErrorFallbackProps {
   error?: Error | null;
   onRetry?: () => void;
@@ -26,13 +28,15 @@ export function ChatErrorFallback({ error, onRetry }: ChatErrorFallbackProps) {
         {error?.message || t('chatErrorFallback')}
       </p>
       {onRetry && (
-        <button type="button"
+        <Button
+          type="button"
+          variant="ink"
           onClick={onRetry}
-          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-app font-medium text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="gap-2"
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           {t('retry')}
-        </button>
+        </Button>
       )}
     </div>
   );

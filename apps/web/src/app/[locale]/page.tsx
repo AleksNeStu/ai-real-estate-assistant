@@ -87,7 +87,7 @@ export default async function Home({
             {limits.map((index) => (
               <div
                 key={index}
-                className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-[18px] sm:grid-cols-[230px_minmax(0,1fr)]"
+                className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-4.5 sm:grid-cols-[230px_minmax(0,1fr)]"
               >
                 <dt className="font-semibold">{t(`limits.${index}.title`)}</dt>
                 <dd className="m-0 text-muted-foreground">{t(`limits.${index}.text`)}</dd>

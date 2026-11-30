@@ -36,10 +36,10 @@ export async function Hero({ locale }: { locale: string }) {
   return (
     <>
       <section className="border-b border-border">
-        <div className="mx-auto grid max-w-page grid-cols-1 items-stretch gap-14 px-6 pb-16 pt-[72px] lg:grid-cols-[minmax(0,1fr)_600px]">
+        <div className="mx-auto grid max-w-page grid-cols-1 items-stretch gap-14 px-6 pb-16 pt-18 lg:grid-cols-[minmax(0,1fr)_600px]">
           <div className="flex flex-col gap-6 pt-3">
             <h1 className="text-hero font-semibold">{t('hero.title')}</h1>
-            <p className="max-w-[700px] text-lede text-muted-foreground">{t('hero.body')}</p>
+            <p className="max-w-2xl text-lede text-muted-foreground">{t('hero.body')}</p>
 
             <form
               action={`/${locale}/search`}
@@ -59,13 +59,13 @@ export async function Hero({ locale }: { locale: string }) {
               </label>
               <button
                 type="submit"
-                className="inline-flex h-11 items-center gap-2 rounded-md bg-action px-[18px] text-body font-medium text-action-foreground transition-colors hover:bg-action/90"
+                className="inline-flex h-11 items-center gap-2 rounded-md bg-action px-4.5 text-body font-medium text-action-foreground transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               >
                 {t('hero.ctaSearch')} →
               </button>
             </form>
 
-            <div className="flex flex-wrap items-center gap-[18px] text-app font-medium">
+            <div className="flex flex-wrap items-center gap-4.5 text-app font-medium">
               <a href="#hosted" className="text-foreground hover:underline">
                 {t('hero.ctaHosted')} →
               </a>
@@ -106,7 +106,7 @@ export async function Hero({ locale }: { locale: string }) {
             <a
               key={chip.label}
               href={chip.href}
-              className="rounded-full border border-border px-3 py-[5px] text-label leading-[18px] text-foreground transition-colors hover:bg-muted"
+              className="rounded-full border border-border px-3 py-1 text-label text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               {chip.label}
             </a>

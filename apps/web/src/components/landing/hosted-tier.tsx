@@ -37,8 +37,8 @@ export async function HostedTier() {
                 [t('exits.hosted.priceEnterprise'), t('exits.hosted.priceEnterpriseValue')],
               ].map(([label, value], index) => (
                 <tr key={label} className={index === 2 ? 'border-y border-border' : 'border-t border-border'}>
-                  <td className="py-[7px]">{label}</td>
-                  <td className="py-[7px] text-right font-mono text-label font-semibold">{value}</td>
+                  <td className="py-1.75">{label}</td>
+                  <td className="py-1.75 text-right font-mono text-label font-semibold">{value}</td>
                 </tr>
               ))}
             </tbody>
@@ -55,7 +55,7 @@ export async function HostedTier() {
             })}
             target="_blank"
             rel="noreferrer"
-            className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
           >
             {t('exits.hosted.link')} ↗
           </OutboundLink>

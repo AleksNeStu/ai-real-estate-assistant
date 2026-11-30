@@ -98,7 +98,7 @@ export function StepExport({ report, onReset }: StepExportProps) {
   }
 
   return (
-    <div className="flex max-w-[560px] flex-col gap-4">
+    <div className="flex max-w-xl flex-col gap-4">
       <h3 className="text-lede font-semibold text-foreground">{t('title')}</h3>
 
       <div className="flex flex-wrap gap-2">

@@ -121,20 +121,21 @@ export function ScheduleViewingDialog({
         role="dialog"
         aria-modal="true"
         aria-label={t('scheduleViewing.title')}
-        className="flex max-h-[90vh] w-full max-w-[480px] flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-background p-5 shadow-[0_16px_48px_rgb(9_9_11/0.25)]"
+        className="flex max-h-[90vh] w-full max-w-lg flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-background p-5 shadow-[0_16px_48px_rgb(9_9_11/0.25)]"
       >
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-lede font-semibold text-foreground">
             {t('scheduleViewing.title')}
           </span>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onCancel}
             aria-label={t('scheduleViewing.close')}
-            className="border-0 bg-transparent p-0 text-h3 leading-none text-muted-foreground hover:text-foreground"
+            className="size-8 text-h3 leading-none text-muted-foreground hover:text-foreground"
           >
             &times;
-          </button>
+          </Button>
         </div>
 
         {success && booked ? (
@@ -290,10 +291,10 @@ export function ScheduleViewingDialog({
               ) : null}
 
               <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" onClick={onCancel} className="h-9 px-3.5">
+                <Button type="button" variant="outline" size="sm" onClick={onCancel}>
                   {t('scheduleViewing.cancel')}
                 </Button>
-                <Button type="submit" disabled={loading} className="h-9 px-4">
+                <Button type="submit" size="sm" disabled={loading}>
                   {loading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />

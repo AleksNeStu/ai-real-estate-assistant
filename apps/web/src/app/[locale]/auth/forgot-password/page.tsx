@@ -109,7 +109,7 @@ export default function ForgotPasswordPage() {
             onChange={(e) => setEmail(e.target.value)}
           />
         </AuthField>
-        <Button className="mt-1 h-[42px] w-full" type="submit" disabled={isLoading || !email}>
+        <Button size="lg" className="mt-1 w-full px-4" type="submit" disabled={isLoading || !email}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {t('forgotPassword.submit')}
         </Button>

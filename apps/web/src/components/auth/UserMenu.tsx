@@ -159,7 +159,7 @@ export function UserMenu() {
             word - to a screen reader and to the rule that says a name must
             carry the text the reader sees. The space is collapsed by the
             rendering, so the pill looks the way it always looked. */}
-        <span className="hidden sm:block text-app font-medium max-w-[100px] truncate">
+        <span className="hidden sm:block text-app font-medium max-w-24 truncate">
           {' '}
           {user.full_name || user.email.split('@')[0]}
         </span>

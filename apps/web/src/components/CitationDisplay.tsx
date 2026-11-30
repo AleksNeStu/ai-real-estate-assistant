@@ -129,7 +129,7 @@ function SingleCitation({ citation, index }: { citation: EnhancedCitation; index
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="text-annot text-muted-foreground hover:text-foreground/70 flex items-center gap-1"
+            className="flex items-center gap-1 rounded-sm text-annot text-muted-foreground hover:text-foreground/70 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             aria-expanded={expanded}
           >
             {expanded ? '▼' : '▶'}
@@ -183,7 +183,7 @@ export function CitationDisplay({
 
   return (
     <details
-      className="rounded-md border bg-muted/30 px-3 py-2 text-annot"
+      className="rounded-md border border-border bg-muted/30 px-3 py-2 text-annot"
       open={isOpen}
       onToggle={() => setIsOpen(!isOpen)}
     >

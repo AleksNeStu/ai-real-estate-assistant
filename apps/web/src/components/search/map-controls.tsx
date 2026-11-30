@@ -68,7 +68,7 @@ export default function MapControls({
       aria-label={t('controls')}
     >
       {/* Basic zoom controls */}
-      <div className="flex flex-col gap-1 rounded-lg border bg-background shadow-sm">
+      <div className="flex flex-col gap-1 rounded-lg border border-border bg-background shadow-sm">
         <button
           type="button"
           onClick={onZoomIn}
@@ -93,7 +93,7 @@ export default function MapControls({
       <button
         type="button"
         onClick={onFitBounds}
-        className="p-2 rounded-lg border bg-background shadow-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="p-2 rounded-lg border border-border bg-background shadow-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
         aria-label={t('fitBounds')}
         title={t('fitAll')}
       >
@@ -104,7 +104,7 @@ export default function MapControls({
       <button
         type="button"
         onClick={() => setShowAdvanced(!showAdvanced)}
-        className="p-2 rounded-lg border bg-background shadow-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="p-2 rounded-lg border border-border bg-background shadow-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
         aria-label={t('toggleFilters')}
         aria-pressed={showAdvanced}
         title={t('mapFilters')}
@@ -119,7 +119,7 @@ export default function MapControls({
       {/* Advanced controls panel */}
       {showAdvanced && (
         <div
-          className="rounded-lg border bg-background shadow-sm p-3 w-56 space-y-3"
+          className="rounded-lg border border-border bg-background shadow-sm p-3 w-56 space-y-3"
           role="dialog"
           aria-label={t('mapFilters')}
         >
@@ -155,7 +155,7 @@ export default function MapControls({
                 onChange={(e) =>
                   onChange({ ...options, heatmapMode: e.target.value as HeatmapMode })
                 }
-                className="w-full text-app rounded border border-input bg-background px-2 py-1"
+                className="w-full text-app rounded border border-input bg-background px-2 py-1 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 aria-label={t('heatmapMode')}
               >
                 <option value="density">{t('density')}</option>
@@ -273,7 +273,7 @@ export default function MapControls({
               <button
                 type="button"
                 onClick={() => onChange({ ...options, priceRange: [0, 300000] })}
-                className="text-annot px-2 py-1 rounded border hover:bg-muted transition-colors"
+                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 aria-label={t('filterUnder300k', { amount: amount(300000) })}
               >
                 {t('under300k', { amount: amount(300000) })}
@@ -281,7 +281,7 @@ export default function MapControls({
               <button
                 type="button"
                 onClick={() => onChange({ ...options, priceRange: [300000, 600000] })}
-                className="text-annot px-2 py-1 rounded border hover:bg-muted transition-colors"
+                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 aria-label={t('filter300k600k', {
                   from: amount(300000),
                   to: amount(600000),
@@ -292,7 +292,7 @@ export default function MapControls({
               <button
                 type="button"
                 onClick={() => onChange({ ...options, priceRange: [600000, 1000000] })}
-                className="text-annot px-2 py-1 rounded border hover:bg-muted transition-colors"
+                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 aria-label={t('filter600k1M', {
                   from: amount(600000),
                   to: amount(1000000),
@@ -303,7 +303,7 @@ export default function MapControls({
               <button
                 type="button"
                 onClick={() => onChange({ ...options, priceRange: undefined })}
-                className="text-annot px-2 py-1 rounded border hover:bg-muted transition-colors"
+                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 aria-label={tSearch('clearPriceFilter')}
               >
                 {t('allPrices')}
@@ -319,7 +319,7 @@ export default function MapControls({
             <select
               value={options.propertyType || ''}
               onChange={(e) => onChange({ ...options, propertyType: e.target.value || undefined })}
-              className="w-full text-app rounded border border-input bg-background px-2 py-1"
+              className="w-full text-app rounded border border-input bg-background px-2 py-1 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               aria-label={tSearch('filterByPropertyType')}
             >
               <option value="">{t('allTypes')}</option>
@@ -345,7 +345,7 @@ export default function MapControls({
                 propertyType: undefined,
               })
             }
-            className="w-full text-annot px-2 py-1 rounded border border-destructive text-destructive hover:bg-destructive/10 transition-colors"
+            className="w-full text-annot px-2 py-1 rounded border border-destructive text-destructive hover:bg-destructive/10 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             aria-label={t('resetFilters')}
           >
             {t('resetAll')}
