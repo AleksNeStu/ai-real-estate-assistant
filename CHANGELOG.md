@@ -7,6 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.8.0] - 2026-11-30
+
+### Design
+- **One type scale and three page widths** — about a thousand hand-written
+  font sizes and a dozen column widths now resolve to the design's scale
+  (`text-micro` … `text-display`) and to three measures (1248, 1100, 760px).
+  The admin, agents and data pages no longer stretch across a wide screen.
+- **The same components on every screen** — action buttons use the Button
+  primitive; rows, tabs and pills keep their pattern with a focus ring; boxes
+  that are objects are flat cards; empty and error states are shared. No
+  arbitrary pixel value is left, and the lint rule refuses new ones.
+- **The tool console's buttons** were black on black in the dark theme.
+- **The phone top bar** pushed its menu button off a 375px screen.
+- **`cn()` knows the type scale** — tailwind-merge took a size for a colour
+  and silently dropped one of them.
+
+### Added
+- **Sign in with GitHub, Microsoft and LinkedIn** next to Google, through one
+  start route and one callback that builds the provider the flow started with.
+- **Passwordless sign-in by an e-mailed link** — single use, 15 minutes, three
+  links per address per window; offered only with a real mail transport.
+- **A cookie banner** — the analytics cookie and the session replay need a
+  yes; Global Privacy Control is a no; "Cookie settings" in every footer.
+- **A star button** with the repository's live count (`GET /api/v1/meta/repo`).
+- **The author's GitHub profile and the NestLab-Tech organisation** in the
+  studio strip.
+
+### Security
+- **A provider account links to an existing account only when the provider
+  verified the address.** Before, an identity provider that let anyone type an
+  address could sign into the account that owned it.
+- **The OAuth callback page shows a sentence for a known error code**, never
+  the free text a crafted link carries.
+
+### Fixed
+- **The visitor cookie lived about a thousand years** — its lifetime was
+  written in milliseconds and read as seconds; it is one year.
+- **The spend-guard test** looked for routes FastAPI 0.163 nests in
+  `_IncludedRouter`, so it could not find the guarded endpoints.
+
 ### CI
 - **The deploy pipeline waits for the build it triggered** — the deploy step
   asked only whether the service URL answered, and the URL answers from the
