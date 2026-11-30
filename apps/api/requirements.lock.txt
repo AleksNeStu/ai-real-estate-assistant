@@ -194,7 +194,7 @@ googleapis-common-protos==1.75.0
     #   opentelemetry-exporter-otlp-proto-grpc
 greenlet==3.5.6
     # via -r requirements.txt
-grpcio==1.85.1
+grpcio==1.85.4
     # via
     #   -r requirements.txt
     #   chromadb
