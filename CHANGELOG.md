@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.8.1] - 2026-11-30
+
+### Fixed
+- **The frontend image is published again.** The 5.8.0 tag built the arm64
+  frontend under QEMU, where Node crashed with "Illegal instruction" and the
+  install then hung, so no 5.8.0 frontend image exists. The image is now built
+  natively per architecture (an arm64 runner for arm64) and merged into one
+  multi-arch tag; each build has a 45-minute limit. 5.8.1 carries the same
+  application as 5.8.0.
+
 ## [5.8.0] - 2026-11-30
 
 ### Design
