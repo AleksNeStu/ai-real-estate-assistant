@@ -199,12 +199,93 @@ jobs:
           docker rm -f smoke-backend >/dev/null
           exit 1
 
-  publish-frontend:
+  publish-frontend-build:
+    # One native build per architecture. The arm64 image used to be built
+    # under QEMU on an amd64 runner, and Node there crashes at random with
+    # "qemu: uncaught target signal 4 (Illegal instruction)" and then hangs:
+    # the v5.8.0 publish hung twice in `npm ci` for hours. A native arm64
+    # runner has no emulator to crash. Each build pushes by digest; the job
+    # below stitches the digests into one multi-arch tag.
     needs: ci-check
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Platform slug
+        run: echo "PLATFORM_PAIR=${PLATFORM//\//-}" >> "$GITHUB_ENV"
+        env:
+          PLATFORM: ${{ matrix.platform }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.FRONTEND_IMAGE }}
+
+      - name: Build and push frontend by digest
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/docker/Dockerfile.frontend
+          platforms: ${{ matrix.platform }}
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=image,name=${{ env.FRONTEND_IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          # The public address of the deployment is baked into the bundle at
+          # build time (Next inlines NEXT_PUBLIC_*). It comes from the
+          # repository variable SITE_URL, so changing the address is one
+          # setting and one release - not an edit in the source tree.
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL }}
+          cache-from: type=gha,scope=frontend-${{ env.PLATFORM_PAIR }}
+          cache-to: type=gha,mode=max,scope=frontend-${{ env.PLATFORM_PAIR }}
+
+      - name: Export digest
+        run: |
+          mkdir -p "${{ runner.temp }}/digests"
+          digest="${{ steps.build.outputs.digest }}"
+          touch "${{ runner.temp }}/digests/${digest#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-digest-${{ env.PLATFORM_PAIR }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-frontend:
+    # Stitch the per-architecture digests into the release tags.
+    needs: publish-frontend-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download digests
+        uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: frontend-digest-*
+          merge-multiple: true
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -227,20 +308,15 @@ jobs:
             type=sha,prefix=
             type=raw,value=latest,enable={{is_default_branch}}
 
-      - name: Build and push frontend
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: deploy/docker/Dockerfile.frontend
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          platforms: linux/amd64,linux/arm64
-          # The public address of the deployment is baked into the bundle at
-          # build time (Next inlines NEXT_PUBLIC_*). It comes from the
-          # repository variable SITE_URL, so changing the address is one
-          # setting and one release - not an edit in the source tree.
-          build-args: |
-            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - name: Create the multi-arch tags
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          set -euo pipefail
+          count=$(find . -maxdepth 1 -type f | wc -l)
+          test "$count" -eq 2 || { echo "expected 2 digests, got $count" >&2; exit 1; }
+          # The tag list and the digest list are meant to split into words.
+          # shellcheck disable=SC2046
+          docker buildx imagetools create             $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON")             $(printf '${{ env.FRONTEND_IMAGE }}@sha256:%s ' *)
+
+      - name: Inspect
+        run: docker buildx imagetools inspect "${{ env.FRONTEND_IMAGE }}:${{ steps.meta.outputs.version }}"
