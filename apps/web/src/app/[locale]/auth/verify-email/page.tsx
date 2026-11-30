@@ -86,7 +86,7 @@ function VerifyEmailContent() {
           title={t('verifyEmail.title')}
           description={emailEnabled ? t('verifyEmail.description') : t('verifyEmail.noMailNote')}
         />
-        <div className="flex items-center gap-2.5 py-4 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2.5 py-4 text-app text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           <span>{t('verifyEmail.verifying')}</span>
         </div>
@@ -100,7 +100,7 @@ function VerifyEmailContent() {
       <AuthCard>
         <AuthHeading title={t('verifyEmail.verified')} />
         <AuthStatus tone="success">{t('verifyEmail.verifiedDescription')}</AuthStatus>
-        <p className="text-sm text-muted-foreground">{t('verifyEmail.canLogin')}</p>
+        <p className="text-app text-muted-foreground">{t('verifyEmail.canLogin')}</p>
         <Button className="w-full" onClick={() => router.push(`/${locale}/auth/login`)}>
           {t('verifyEmail.goToLogin')}
         </Button>
@@ -113,7 +113,7 @@ function VerifyEmailContent() {
     <AuthCard>
       <AuthHeading title={t('verifyEmail.failedTitle')} />
       <AuthStatus tone="destructive">{state.error || t('verifyEmail.failedDescription')}</AuthStatus>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-app text-muted-foreground">
         {emailEnabled ? t('verifyEmail.linkExpired') : t('verifyEmail.noMailNote')}
       </p>
       {emailEnabled && (
@@ -146,7 +146,7 @@ export default function VerifyEmailPage() {
     <Suspense
       fallback={
         <AuthCard>
-          <div className="flex items-center gap-2.5 py-4 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2.5 py-4 text-app text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             <span>{t('verifyEmail.loading')}</span>
           </div>

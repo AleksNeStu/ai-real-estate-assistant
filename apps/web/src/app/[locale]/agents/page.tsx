@@ -101,7 +101,7 @@ export default function AgentsPage() {
   };
 
   return (
-    <div className="flex min-h-full flex-col bg-background">
+    <div className="mx-auto flex min-h-full w-full max-w-page flex-col bg-background">
       <div className="flex flex-col gap-3 border-b border-border px-6 py-5 sm:flex-row sm:items-end sm:justify-between">
         <PageHeader title={tPage('title')} description={tPage('description')} />
         <div className="flex items-center gap-2">

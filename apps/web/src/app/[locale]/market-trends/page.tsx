@@ -38,8 +38,8 @@ const MarketTrendsChartsLazy = dynamic(
 );
 
 const CONTROL_CLASS =
-  'h-9 w-full rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground';
-const LABEL_CLASS = 'text-[12px] font-medium text-foreground';
+  'h-9 w-full rounded-md border border-input bg-background px-2.5 text-label text-foreground';
+const LABEL_CLASS = 'text-annot font-medium text-foreground';
 
 export default function MarketTrendsPage() {
   const t = useTranslations('pages.marketTrends');
@@ -127,7 +127,7 @@ export default function MarketTrendsPage() {
   });
 
   return (
-    <div className="flex min-h-[calc(100vh-56px)] flex-col" aria-live="polite">
+    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col" aria-live="polite">
       <div className="border-b border-border px-6 pb-5 pt-6">
         <PageHeader
           title={t('title')}
@@ -222,14 +222,14 @@ export default function MarketTrendsPage() {
 
             <Link
               href={`/${locale}/cma`}
-              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-[14px] font-medium text-foreground transition-colors hover:bg-muted"
+              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-app font-medium text-foreground transition-colors hover:bg-muted"
             >
               {t('aside.cmaCta')}
               <span aria-hidden="true">→</span>
             </Link>
             <Link
               href={`/${locale}/valuation`}
-              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-[14px] font-medium text-foreground transition-colors hover:bg-muted"
+              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-app font-medium text-foreground transition-colors hover:bg-muted"
             >
               {t('aside.valuationCta')}
               <span aria-hidden="true">→</span>

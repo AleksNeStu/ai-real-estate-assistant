@@ -266,7 +266,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-4rem)]">
+    <div className="flex h-[calc(100vh-var(--topbar-h))]">
       {/* The chat shows its title in the welcome panel only, so the route
           would lose its H1 as soon as the first message arrives. One heading
           stays in the document either way: hidden once the conversation
@@ -274,7 +274,7 @@ export default function ChatPage() {
       <h1 className="sr-only">{t('title')}</h1>
       <main className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-1 overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-[780px] flex-col gap-7 px-6 py-7">
+          <div className="mx-auto flex w-full max-w-read flex-col gap-7 px-6 py-7">
             {/* The demo banner: the honest note about the model behind the answer. */}
             <div
               className="flex items-center justify-center gap-2.5 rounded-md bg-muted px-3 py-2 text-annot text-muted-foreground"
@@ -446,11 +446,11 @@ export default function ChatPage() {
                     {debugMode &&
                       message.intermediateSteps &&
                       message.intermediateSteps.length > 0 && (
-                        <details className="rounded-md border bg-muted/30 px-3 py-2 text-xs">
+                        <details className="rounded-md border bg-muted/30 px-3 py-2 text-annot">
                           <summary className="cursor-pointer select-none font-medium">
                             {t('debug.trace', { count: message.intermediateSteps.length })}
                           </summary>
-                          <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-[11px] leading-snug">
+                          <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-annot leading-snug">
                             {JSON.stringify(message.intermediateSteps, null, 2)}
                           </pre>
                         </details>
@@ -466,7 +466,7 @@ export default function ChatPage() {
                           type="button"
                           onClick={handleRetry}
                           disabled={isLoading}
-                          className="inline-flex items-center gap-2 rounded-md bg-action px-3 py-1.5 text-xs font-medium text-action-foreground transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:opacity-50"
+                          className="inline-flex items-center gap-2 rounded-md bg-action px-3 py-1.5 text-annot font-medium text-action-foreground transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:opacity-50"
                         >
                           <RefreshCw className="size-3" />
                           {t('retry.button')}
@@ -494,7 +494,7 @@ export default function ChatPage() {
         <form
           ref={formRef}
           onSubmit={handleSubmit}
-          className="mx-auto flex w-full max-w-[780px] flex-col gap-2.5 px-6 pb-6 pt-4"
+          className="mx-auto flex w-full max-w-read flex-col gap-2.5 px-6 pb-6 pt-4"
         >
           <div className="flex gap-2">
             <input

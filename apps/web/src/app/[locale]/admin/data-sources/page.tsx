@@ -565,7 +565,7 @@ export default function DataSourcesPage() {
                     }
                   }}
                   aria-pressed={openMode === mode}
-                  className={`h-[34px] rounded-md border px-3 text-[13px] font-medium transition-colors ${
+                  className={`h-[34px] rounded-md border px-3 text-label font-medium transition-colors ${
                     openMode === mode
                       ? 'border-foreground bg-foreground text-background'
                       : 'border-border bg-transparent text-foreground hover:bg-muted'

@@ -30,7 +30,7 @@ function LoginForm({
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         {error && (
           <div
-            className="flex items-center gap-2 rounded-md bg-destructive/15 p-3 text-sm text-destructive"
+            className="flex items-center gap-2 rounded-md bg-destructive/15 p-3 text-app text-destructive"
             role="alert"
           >
             <AlertCircle className="h-4 w-4" aria-hidden="true" />
@@ -54,7 +54,7 @@ function LoginForm({
             <Link
               href={`/${locale}/auth/forgot-password`}
               data-testid="auth-forgot-password"
-              className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              className="text-annot text-muted-foreground underline underline-offset-4 hover:text-foreground"
             >
               {t('forgotPassword')}
             </Link>
@@ -78,7 +78,7 @@ function LoginForm({
       ) : (
         <Link
           href={`/${locale}`}
-          className="text-center text-[13px] text-muted-foreground hover:text-foreground underline underline-offset-4"
+          className="text-center text-label text-muted-foreground hover:text-foreground underline underline-offset-4"
         >
           {t('continueAsGuest')}
         </Link>

@@ -120,7 +120,7 @@ export function SavePresetDialog({
       {success ? (
         <div className="space-y-2 py-2 text-center">
           <p className="text-success font-medium">{t('saved')}</p>
-          <p className="text-sm text-muted-foreground">{t('savedHint')}</p>
+          <p className="text-app text-muted-foreground">{t('savedHint')}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -146,7 +146,7 @@ export function SavePresetDialog({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={t('descriptionPlaceholder')}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 resize-none"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-app focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 resize-none"
               rows={2}
               maxLength={1000}
             />
@@ -159,13 +159,13 @@ export function SavePresetDialog({
               onChange={(e) => setIsDefault(e.target.checked)}
               className="rounded border-input"
             />
-            <span className="text-sm">{t('setDefault')}</span>
+            <span className="text-app">{t('setDefault')}</span>
           </label>
 
-          <p className="text-sm text-muted-foreground">{t('hint')}</p>
+          <p className="text-app text-muted-foreground">{t('hint')}</p>
 
           {error ? (
-            <p className="text-sm text-destructive" role="alert">
+            <p className="text-app text-destructive" role="alert">
               {error}
             </p>
           ) : null}

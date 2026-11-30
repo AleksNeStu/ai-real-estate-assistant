@@ -99,17 +99,17 @@ export function ScenarioChart({ scenarios, initialPrice, className }: ScenarioCh
         <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t">
           {scenarios.map((scenario) => (
             <div key={scenario.name} className="text-center">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-app text-muted-foreground">
                 {SCENARIO_LABELS[scenario.name] ?? scenario.name}
               </p>
               <p
-                className={`text-sm font-medium ${scenario.annual_rate >= 0 ? 'text-success' : 'text-destructive'}`}
+                className={`text-app font-medium ${scenario.annual_rate >= 0 ? 'text-success' : 'text-destructive'}`}
               >
                 {t('charts.scenario.perYear', {
                   rate: `${scenario.annual_rate > 0 ? '+' : ''}${scenario.annual_rate}`,
                 })}
               </p>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-annot text-muted-foreground mt-1">
                 {t('charts.scenario.total')}{' '}
                 {scenario.total_appreciation_percent > 0 ? '+' : ''}
                 {scenario.total_appreciation_percent.toFixed(1)}%

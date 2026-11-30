@@ -88,7 +88,7 @@ export function OfflineBanner({ className }: OfflineBannerProps) {
         role="status"
         aria-live="polite"
         className={cn(
-          'fixed top-0 left-0 right-0 z-50 bg-success px-4 py-2 text-center text-sm text-success-foreground transition-all',
+          'fixed top-0 left-0 right-0 z-50 bg-success px-4 py-2 text-center text-app text-success-foreground transition-all',
           className
         )}
       >
@@ -107,11 +107,11 @@ export function OfflineBanner({ className }: OfflineBannerProps) {
         role="status"
         aria-live="polite"
         className={cn(
-          'fixed top-0 left-0 right-0 z-50 border-b border-border bg-warning-surface px-4 py-2.5 text-center text-[13px] leading-5 text-foreground transition-all',
+          'fixed top-0 left-0 right-0 z-50 border-b border-border bg-warning-surface px-4 py-2.5 text-center text-label leading-5 text-foreground transition-all',
           className
         )}
       >
-        <div className="mx-auto flex max-w-[1248px] items-center justify-center gap-2">
+        <div className="mx-auto flex max-w-page items-center justify-center gap-2">
           <WifiOff className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
           <span>{t('offline.title')}</span>
         </div>

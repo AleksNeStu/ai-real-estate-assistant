@@ -27,26 +27,26 @@ function ErrorFallback({
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] p-8 text-center">
       <AlertTriangle className="h-16 w-16 text-destructive mb-6" />
-      <h1 className="text-2xl font-bold mb-2">{t('generic')}</h1>
+      <h1 className="text-title font-bold mb-2">{t('generic')}</h1>
       <p className="text-muted-foreground mb-2 max-w-md">
         {error.message || t('unexpectedError')}
       </p>
       {error.digest && (
-        <p className="text-xs text-muted-foreground mb-6">
+        <p className="text-annot text-muted-foreground mb-6">
           {t('errorId', { id: error.digest })}
         </p>
       )}
       <div className="flex gap-3">
         <button type="button"
           onClick={reset}
-          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-app font-medium text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
         >
           <RefreshCw className="h-4 w-4" />
           {tCommon('tryAgain')}
         </button>
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent transition-colors"
+          className="inline-flex items-center gap-2 rounded-md border border-input bg-background px-4 py-2 text-app font-medium hover:bg-accent transition-colors"
         >
           <Home className="h-4 w-4" />
           {t('goHome')}

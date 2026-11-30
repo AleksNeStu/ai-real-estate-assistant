@@ -145,7 +145,7 @@ export function ListingGenerator({
       {/* Error Display */}
       {error && (
         <div
-          className="mt-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive bg-destructive/15/20 dark:text-destructive"
+          className="mt-2 rounded-md bg-destructive/10 p-3 text-app text-destructive bg-destructive/15/20 dark:text-destructive"
           role="alert"
         >
           {error}
@@ -156,7 +156,7 @@ export function ListingGenerator({
       {result && isOpen && (
         <Card className="mt-4">
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg">{t('listingGenerator.resultTitle')}</CardTitle>
+            <CardTitle className="text-lede">{t('listingGenerator.resultTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="description" className="w-full">
@@ -171,7 +171,7 @@ export function ListingGenerator({
                 {result.description ? (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-app text-muted-foreground">
                         {t('listingGenerator.chars', {
                           count: result.char_counts.description?.toLocaleString() ?? 0,
                         })}
@@ -195,12 +195,12 @@ export function ListingGenerator({
                         )}
                       </Button>
                     </div>
-                    <div className="rounded-md bg-muted p-4 text-sm whitespace-pre-wrap">
+                    <div className="rounded-md bg-muted p-4 text-app whitespace-pre-wrap">
                       {result.description}
                     </div>
                   </div>
                 ) : (
-                  <p className="text-muted-foreground text-sm">
+                  <p className="text-muted-foreground text-app">
                     {t('listingGenerator.noDescription')}
                   </p>
                 )}
@@ -211,7 +211,7 @@ export function ListingGenerator({
                 {result.headlines && result.headlines.length > 0 ? (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-app text-muted-foreground">
                         {t('listingGenerator.headlinesGenerated', { count: result.headlines.length })}
                       </span>
                       <Button
@@ -239,9 +239,9 @@ export function ListingGenerator({
                           key={index}
                           className="flex items-start justify-between gap-2 rounded-md bg-muted p-3"
                         >
-                          <span className="text-sm">{headline}</span>
+                          <span className="text-app">{headline}</span>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className={cn('text-xs', getCharCountColor(headline.length, 80))}>
+                            <span className={cn('text-annot', getCharCountColor(headline.length, 80))}>
                               {headline.length}c
                             </span>
                             <Button
@@ -267,7 +267,7 @@ export function ListingGenerator({
                     </ul>
                   </div>
                 ) : (
-                  <p className="text-muted-foreground text-sm">
+                  <p className="text-muted-foreground text-app">
                     {t('listingGenerator.noHeadlines')}
                   </p>
                 )}
@@ -280,7 +280,7 @@ export function ListingGenerator({
                     <div className="flex items-center justify-between">
                       <span
                         className={cn(
-                          'text-sm',
+                          'text-app',
                           getCharCountColor(
                             result.char_counts.social || 0,
                             PLATFORM_LIMITS.facebook
@@ -311,12 +311,12 @@ export function ListingGenerator({
                         )}
                       </Button>
                     </div>
-                    <div className="rounded-md bg-muted p-4 text-sm whitespace-pre-wrap">
+                    <div className="rounded-md bg-muted p-4 text-app whitespace-pre-wrap">
                       {result.social_content}
                     </div>
                   </div>
                 ) : (
-                  <p className="text-muted-foreground text-sm">
+                  <p className="text-muted-foreground text-app">
                     {t('listingGenerator.noSocial')}
                   </p>
                 )}

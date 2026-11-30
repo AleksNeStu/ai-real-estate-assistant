@@ -54,9 +54,9 @@ export function ToolResultBars({
           className="grid grid-cols-[150px_minmax(0,1fr)_110px] items-center gap-3"
         >
           <span className="text-app text-foreground">{row.label}</span>
-          <span className="h-1.5 overflow-hidden rounded-[1px] bg-muted">
+          <span className="h-1.5 overflow-hidden rounded-xs bg-muted">
             <span
-              className="block h-full rounded-[1px] bg-foreground"
+              className="block h-full rounded-xs bg-foreground"
               style={{ width: `${widest > 0 ? (row.value / widest) * 100 : 0}%` }}
             />
           </span>

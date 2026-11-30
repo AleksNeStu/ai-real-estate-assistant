@@ -76,7 +76,7 @@ export function StepSubject({
       <div className="flex gap-2">
         <input
           type="text"
-          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 text-[15px] text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 text-body text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
           placeholder={t('searchPlaceholder')}
           aria-label={t('searchAriaLabel')}
           value={searchQuery}
@@ -89,7 +89,7 @@ export function StepSubject({
       </div>
 
       {searchError ? (
-        <p className="text-[14px] text-destructive" role="alert">
+        <p className="text-app text-destructive" role="alert">
           {searchError}
         </p>
       ) : null}
@@ -97,7 +97,7 @@ export function StepSubject({
       {subjectProperty ? (
         <div className="rounded-lg border border-border p-4">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[15px] font-semibold text-foreground">
+            <span className="text-body font-semibold text-foreground">
               {subjectProperty.address || subjectProperty.city}
               {subjectProperty.district ? `, ${subjectProperty.district}` : ''}
             </span>
@@ -107,8 +107,8 @@ export function StepSubject({
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-foreground pt-2.5 sm:grid-cols-4">
             {facts.map((fact) => (
               <div key={fact.label} className="flex flex-col gap-0.5">
-                <dt className="text-[12px] leading-4 text-muted-foreground">{fact.label}</dt>
-                <dd className="font-mono text-[14px] leading-5 text-foreground">{fact.value}</dd>
+                <dt className="text-annot leading-4 text-muted-foreground">{fact.label}</dt>
+                <dd className="font-mono text-app leading-5 text-foreground">{fact.value}</dd>
               </div>
             ))}
           </dl>
@@ -118,7 +118,7 @@ export function StepSubject({
       {searchResults.length > 0 ? (
         <div className="flex flex-col">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[14px] font-semibold text-foreground">
+            <span className="text-app font-semibold text-foreground">
               {t('searchResults', { count: searchResults.length })}
             </span>
             <MonoAnnotation>{t('searchResultsHint')}</MonoAnnotation>
@@ -135,24 +135,24 @@ export function StepSubject({
                   className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-border py-3 text-left"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate text-[15px] font-medium text-foreground">
+                    <span className="block truncate text-body font-medium text-foreground">
                       {property.address || property.title || t('property')}
                     </span>
-                    <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">
+                    <span className="mt-0.5 block truncate text-annot text-muted-foreground">
                       {property.city}
                       {property.district ? `, ${property.district}` : ''}
                     </span>
                   </span>
                   <span className="flex flex-col items-end gap-0.5 text-right">
-                    <span className="font-mono text-[14px] font-semibold text-foreground">
+                    <span className="font-mono text-app font-semibold text-foreground">
                       {formatPrice(property.price, property.currency)}
                     </span>
-                    <span className="font-mono text-[12px] text-muted-foreground">
+                    <span className="font-mono text-annot text-muted-foreground">
                       {property.area_sqm ? `${property.area_sqm} m²` : '-'}
                     </span>
                   </span>
                   {isSelected ? (
-                    <span className="col-span-2 text-[12px] text-success">{t('selected')}</span>
+                    <span className="col-span-2 text-annot text-success">{t('selected')}</span>
                   ) : null}
                 </button>
               );

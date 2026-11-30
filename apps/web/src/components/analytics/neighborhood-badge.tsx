@@ -80,19 +80,19 @@ export function NeighborhoodBadge({
 
   const sizeClasses = {
     sm: {
-      container: "px-2 py-0.5 text-xs",
-      score: "text-sm font-semibold",
-      label: "text-xs",
+      container: "px-2 py-0.5 text-annot",
+      score: "text-app font-semibold",
+      label: "text-annot",
     },
     md: {
-      container: "px-2.5 py-1 text-xs",
-      score: "text-base font-semibold",
-      label: "text-xs",
+      container: "px-2.5 py-1 text-annot",
+      score: "text-body font-semibold",
+      label: "text-annot",
     },
     lg: {
-      container: "px-3 py-1.5 text-sm",
-      score: "text-lg font-bold",
-      label: "text-sm",
+      container: "px-3 py-1.5 text-app",
+      score: "text-lede font-bold",
+      label: "text-app",
     },
   };
 
@@ -153,9 +153,9 @@ export function NeighborhoodBadgeCircle({
   };
 
   const sizeClasses = {
-    sm: "w-5 h-5 text-[10px]",
-    md: "w-6 h-6 text-xs",
-    lg: "w-8 h-8 text-sm",
+    sm: "w-5 h-5 text-micro",
+    md: "w-6 h-6 text-annot",
+    lg: "w-8 h-8 text-app",
   };
 
   const { bg, text } = getBadgeColors();
@@ -216,7 +216,7 @@ export function NeighborhoodScoreDisplay({
     <div className={`space-y-3 ${className}`}>
       {/* Overall Score */}
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">{t('overallScore')}</span>
+        <span className="text-app font-medium">{t('overallScore')}</span>
         <NeighborhoodBadge
           overallScore={result.overall_score}
           size={compact ? "sm" : "md"}
@@ -229,7 +229,7 @@ export function NeighborhoodScoreDisplay({
           {components.map((component) => (
             <div
               key={component.label}
-              className="flex items-center justify-between text-sm"
+              className="flex items-center justify-between text-app"
             >
               <span className="text-muted-foreground">
                 {component.label} <span className="text-muted-foreground">({component.weight})</span>

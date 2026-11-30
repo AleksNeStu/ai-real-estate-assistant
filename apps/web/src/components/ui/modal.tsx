@@ -90,9 +90,9 @@ export function Modal({
         <>
           <div className="flex items-start justify-between gap-4 border-b p-6">
             <div className="space-y-1">
-              <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+              <h2 className="text-lede font-semibold tracking-tight">{title}</h2>
               {description ? (
-                <p className="text-sm text-muted-foreground">{description}</p>
+                <p className="text-app text-muted-foreground">{description}</p>
               ) : null}
             </div>
             <Button

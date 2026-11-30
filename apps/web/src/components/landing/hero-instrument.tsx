@@ -98,11 +98,11 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
   );
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-[10px] border border-border">
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-3.5 py-2.5 text-[12px]">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-border">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-3.5 py-2.5 text-annot">
         <span className="mr-0.5 font-mono text-muted-foreground">{t('hero.instrumentParsed')}</span>
         {chips.map((chip) => (
-          <span key={chip} className="rounded-[4px] bg-muted px-[7px] py-px">
+          <span key={chip} className="rounded-sm bg-muted px-[7px] py-px">
             {chip}
           </span>
         ))}
@@ -129,7 +129,7 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
         )}
 
         {state.results.length === 0 && (
-          <span className="absolute inset-0 flex items-center justify-center text-[12px] text-muted-foreground">
+          <span className="absolute inset-0 flex items-center justify-center text-annot text-muted-foreground">
             {failed ? '—' : '…'}
           </span>
         )}
@@ -142,10 +142,10 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
             data-testid="instrument-row"
             className="grid grid-cols-[96px_minmax(0,1fr)] items-baseline gap-3 border-b border-border px-3.5 py-2.5 text-left sm:grid-cols-[96px_minmax(0,1fr)_92px_92px]"
           >
-            <span className="font-mono text-[14px] font-semibold">
+            <span className="font-mono text-app font-semibold">
               {formatPrice(property.price, property.currency ?? 'PLN', 'pl-PL')}
             </span>
-            <span className="text-[14px]">
+            <span className="text-app">
               {property.rooms} rooms, {property.area_sqm} m² in {property.district ?? property.city}
             </span>
             {/* The two derived numbers sit on their own row at the phone
@@ -154,7 +154,7 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
                 in half. From `sm` up the wrapper dissolves and the numbers
                 take their two columns. */}
             <span className="col-span-2 flex items-baseline justify-end gap-4 sm:contents">
-              <span className="text-right font-mono text-[12px] text-muted-foreground">
+              <span className="text-right font-mono text-annot text-muted-foreground">
                 {property.price && property.area_sqm
                   ? t('hero.instrumentPerSqm', {
                       amount: Math.round(property.price / property.area_sqm).toLocaleString('en-US'),
@@ -162,7 +162,7 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
                     })
                   : '—'}
               </span>
-              <span className="text-right font-mono text-[12px] text-success">
+              <span className="text-right font-mono text-annot text-success">
                 {property.price ? t('hero.instrumentPerMonth', { amount: '2 473' }) : '—'}
               </span>
             </span>
@@ -170,7 +170,7 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
         ))}
       </div>
 
-      <div className="mt-auto flex items-center justify-between px-3.5 py-2 text-[12px] text-muted-foreground">
+      <div className="mt-auto flex items-center justify-between px-3.5 py-2 text-annot text-muted-foreground">
         <span>{t('hero.instrumentNote')}</span>
         <a
           href={withSlot(`/${locale}/search`, LANDING_SLOTS.instrument)}

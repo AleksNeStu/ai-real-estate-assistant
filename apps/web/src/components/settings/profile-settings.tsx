@@ -288,7 +288,7 @@ export function ProfileSettings({ userEmail }: { userEmail: string | null }) {
         <SettingsRow label={t('profile.bio')} description={t('profile.charactersCount', { count: bio.length, max: 500 })}>
           <textarea
             id="bio"
-            className="flex min-h-[80px] max-w-[480px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-[80px] max-w-[480px] w-full rounded-md border border-input bg-background px-3 py-2 text-app placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             placeholder={t('profile.bioPlaceholder')}
@@ -302,7 +302,7 @@ export function ProfileSettings({ userEmail }: { userEmail: string | null }) {
         <SettingsRow label={t('profile.timezone')}>
           <select
             id="timezone"
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={timezone}
             onChange={(e) => setTimezone(e.target.value)}
           >
@@ -317,7 +317,7 @@ export function ProfileSettings({ userEmail }: { userEmail: string | null }) {
         <SettingsRow label={t('profile.language')}>
           <select
             id="language"
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
           >

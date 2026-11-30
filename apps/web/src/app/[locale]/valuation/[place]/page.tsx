@@ -214,7 +214,7 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
       : undefined;
 
   return (
-    <div className="flex min-h-[calc(100vh-56px)] flex-col gap-6 px-6 py-6">
+    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col gap-6 px-6 py-6">
       {valuation ? (
         <script
           type="application/ld+json"
@@ -235,14 +235,14 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
       {valuation ? (
         <RegisterValuation result={valuation} />
       ) : (
-        <p className="text-[14px] leading-5 text-muted-foreground">{t('page.noAnswerBody')}</p>
+        <p className="text-app leading-5 text-muted-foreground">{t('page.noAnswerBody')}</p>
       )}
 
       <ValuationShare url={url} />
 
       <Link
         href={`/${locale}/valuation`}
-        className="text-[14px] font-medium text-foreground hover:underline"
+        className="text-app font-medium text-foreground hover:underline"
       >
         {t('page.backToForm')}
       </Link>

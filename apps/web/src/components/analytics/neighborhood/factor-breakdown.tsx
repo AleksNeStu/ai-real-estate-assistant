@@ -160,11 +160,11 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
             >
               <div className="flex items-center gap-2 mb-2">
                 <div className={`${config.color}`}>{config.icon}</div>
-                <span className="text-sm font-medium">{config.label}</span>
+                <span className="text-app font-medium">{config.label}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className={`text-xl font-bold ${config.color}`}>{scoreText(score)}</span>
-                <span className="text-xs text-muted-foreground">{config.weight}</span>
+                <span className={`text-h3 font-bold ${config.color}`}>{scoreText(score)}</span>
+                <span className="text-annot text-muted-foreground">{config.weight}</span>
               </div>
             </div>
           );
@@ -177,8 +177,8 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
   return (
     <div className={`space-y-4 ${className}`}>
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold">{t('factorBreakdown.title')}</h3>
-        <div className="text-sm text-muted-foreground">
+        <h3 className="text-lede font-semibold">{t('factorBreakdown.title')}</h3>
+        <div className="text-app text-muted-foreground">
           {t('factorBreakdown.overall')}{' '}
           <span className="font-semibold">{scoreText(result.overall_score)}/100</span>
         </div>
@@ -202,8 +202,8 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
                     {config.icon}
                   </div>
                   <div>
-                    <p className="font-semibold text-sm">{config.label}</p>
-                    <p className="text-xs text-muted-foreground">{config.weight}</p>
+                    <p className="font-semibold text-app">{config.label}</p>
+                    <p className="text-annot text-muted-foreground">{config.weight}</p>
                   </div>
                 </div>
               </div>
@@ -211,8 +211,8 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
               {/* Score display */}
               <div className="mb-3">
                 <div className="flex items-end justify-between mb-2">
-                  <span className={`text-3xl font-bold ${config.color}`}>{scoreText(score)}</span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className={`text-title font-bold ${config.color}`}>{scoreText(score)}</span>
+                  <span className="text-annot text-muted-foreground">
                     {t('factorBreakdown.per100')}
                   </span>
                 </div>
@@ -233,11 +233,11 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
               </div>
 
               {/* Description */}
-              <p className="text-xs text-muted-foreground mb-2">{config.description}</p>
+              <p className="text-annot text-muted-foreground mb-2">{config.description}</p>
 
               {/* Confidence indicator */}
               {detail && (
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-annot">
                   <span className="text-muted-foreground">{t('factorBreakdown.dataConfidence')}</span>
                   <span className={confidence.color}>{confidence.level}</span>
                 </div>
@@ -248,7 +248,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-2 border-t">
+      <div className="flex flex-wrap items-center gap-4 text-annot text-muted-foreground pt-2 border-t">
         <span className="font-medium">{t('factorBreakdown.scoreRanges')}</span>
         <span className="flex items-center gap-1">
           <span className="w-3 h-3 rounded-full bg-success" />

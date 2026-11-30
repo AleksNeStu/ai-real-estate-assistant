@@ -225,7 +225,7 @@ export function ModelSettings({
               <select
                 id="preferred_provider"
                 aria-label={t('providerLabel')}
-                className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+                className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
                 value={preferredProvider || ''}
                 onChange={(e) => {
                   const nextProvider = e.target.value || null;
@@ -249,7 +249,7 @@ export function ModelSettings({
               <select
                 id="preferred_model"
                 aria-label={t('model')}
-                className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+                className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
                 value={preferredModel || ''}
                 onChange={(e) => setPreferredModel(e.target.value || null)}
                 disabled={!preferredProvider}

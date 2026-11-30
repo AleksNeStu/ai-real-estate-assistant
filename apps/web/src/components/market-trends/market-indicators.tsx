@@ -80,7 +80,7 @@ export function MarketIndicatorsPanel({
       className={['rounded-lg border border-border', className].filter(Boolean).join(' ')}
     >
       <header className="border-b border-border px-4 py-3">
-        <h2 className="text-[15px] font-semibold text-foreground">
+        <h2 className="text-body font-semibold text-foreground">
           {t('panels.indicatorsTitle', { city: city ?? t('stats.allCities') })}
         </h2>
       </header>
@@ -92,10 +92,10 @@ export function MarketIndicatorsPanel({
             data-testid="indicator-row"
             className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-[10px]"
           >
-            <span className="text-[13px] leading-5 text-muted-foreground">{row.label}</span>
+            <span className="text-label leading-5 text-muted-foreground">{row.label}</span>
             <MonoAnnotation
               className={[
-                'text-[15px] font-semibold',
+                'text-body font-semibold',
                 row.tone === 'success' ? 'text-success' : row.tone === 'destructive' ? 'text-destructive' : '',
               ]
                 .filter(Boolean)
@@ -107,7 +107,7 @@ export function MarketIndicatorsPanel({
         ))}
       </div>
 
-      <p className="px-4 py-3 text-[12px] leading-[18px] text-muted-foreground">
+      <p className="px-4 py-3 text-annot leading-[18px] text-muted-foreground">
         {t('panels.indicatorsNote')}
       </p>
     </section>

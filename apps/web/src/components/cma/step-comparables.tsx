@@ -87,7 +87,7 @@ export function StepComparables({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[14px] font-semibold text-foreground">
+        <span className="text-app font-semibold text-foreground">
           {t('selectRange', { min: MIN_COMPARABLES, max: MAX_COMPARABLES })}
         </span>
         <div className="flex items-center gap-3">
@@ -101,24 +101,24 @@ export function StepComparables({
       </div>
 
       {isLoading ? (
-        <p className="text-[14px] text-muted-foreground" role="status">
+        <p className="text-app text-muted-foreground" role="status">
           {t('finding')}
         </p>
       ) : null}
 
       {error ? (
-        <p className="text-[14px] text-destructive" role="alert">
+        <p className="text-app text-destructive" role="alert">
           {error}
         </p>
       ) : null}
 
       {!isLoading && !error && suggestedComparables.length === 0 ? (
-        <p className="text-[14px] text-muted-foreground">{t('noComparables')}</p>
+        <p className="text-app text-muted-foreground">{t('noComparables')}</p>
       ) : null}
 
       {suggestedComparables.length > 0 ? (
         <div className="flex flex-col">
-          <div className="grid grid-cols-[28px_minmax(0,1fr)_auto_auto] items-baseline gap-x-4 border-b border-foreground py-2 text-[12px] text-muted-foreground">
+          <div className="grid grid-cols-[28px_minmax(0,1fr)_auto_auto] items-baseline gap-x-4 border-b border-foreground py-2 text-annot text-muted-foreground">
             <span />
             <span>{t('columnAddress')}</span>
             <span className="text-right">{t('columnPrice')}</span>
@@ -150,18 +150,18 @@ export function StepComparables({
                   })}
                 />
                 <span className="min-w-0">
-                  <span className="block truncate text-[15px] font-medium text-foreground">
+                  <span className="block truncate text-body font-medium text-foreground">
                     {property.address || t('property', { id: comp.property_id.slice(0, 8) })}
                   </span>
-                  <span className="mt-0.5 block truncate font-mono text-[12px] text-muted-foreground">
+                  <span className="mt-0.5 block truncate font-mono text-annot text-muted-foreground">
                     {property.area_sqm ? `${property.area_sqm} m²` : '-'}
                     {property.rooms ? ` · ${t('roomsCount', { count: property.rooms })}` : ''}
                   </span>
                 </span>
-                <span className="text-right font-mono text-[14px] text-foreground">
+                <span className="text-right font-mono text-app text-foreground">
                   {formatPrice(comp.adjusted_price, comp.currency)}
                 </span>
-                <span className="text-right font-mono text-[12px] text-muted-foreground">
+                <span className="text-right font-mono text-annot text-muted-foreground">
                   {comp.similarity_score.toFixed(0)}%
                 </span>
               </label>

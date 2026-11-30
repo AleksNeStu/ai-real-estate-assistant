@@ -51,7 +51,7 @@ function ConfidenceBadge({
   const colorClass = CONFIDENCE_COLORS[confidence] || CONFIDENCE_COLORS.medium;
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border ${colorClass}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded text-annot font-medium border ${colorClass}`}
       title={t('confidenceScore', { score: (score * 100).toFixed(0) })}
     >
       {confidence}
@@ -71,7 +71,7 @@ function SingleCitation({ citation, index }: { citation: EnhancedCitation; index
     <li className="space-y-1 py-2 border-b border-border last:border-b-0">
       {/* Header row */}
       <div className="flex items-start gap-2">
-        <span className="text-muted-foreground text-xs mt-0.5">[{index + 1}]</span>
+        <span className="text-muted-foreground text-annot mt-0.5">[{index + 1}]</span>
         <div className="flex-1 min-w-0">
           {/* Title and type */}
           <div className="flex items-center gap-2 flex-wrap">
@@ -79,12 +79,12 @@ function SingleCitation({ citation, index }: { citation: EnhancedCitation; index
               type={citation.source_type}
               label={t('types.' + citation.source_type)}
             />
-            <span className="text-sm font-medium break-words">{title}</span>
+            <span className="text-app font-medium break-words">{title}</span>
             {citation.is_duplicate && (
-              <span className="text-xs text-muted-foreground italic">({t('duplicate')})</span>
+              <span className="text-annot text-muted-foreground italic">({t('duplicate')})</span>
             )}
             {citation.validated && (
-              <span className="text-xs text-success" title={t('validated')}>
+              <span className="text-annot text-success" title={t('validated')}>
                 ✓
               </span>
             )}
@@ -98,12 +98,12 @@ function SingleCitation({ citation, index }: { citation: EnhancedCitation; index
               t={t}
             />
             {citation.page_number && (
-              <span className="text-xs text-muted-foreground">
+              <span className="text-annot text-muted-foreground">
                 {t('page', { page: citation.page_number })}
               </span>
             )}
             {citation.chunk_index !== undefined && citation.chunk_index !== null && (
-              <span className="text-xs text-muted-foreground">
+              <span className="text-annot text-muted-foreground">
                 {t('chunk', { index: citation.chunk_index })}
               </span>
             )}
@@ -115,7 +115,7 @@ function SingleCitation({ citation, index }: { citation: EnhancedCitation; index
               href={citation.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-info hover:underline mt-1 block truncate"
+              className="text-annot text-info hover:underline mt-1 block truncate"
             >
               {citation.source_url}
             </a>
@@ -129,7 +129,7 @@ function SingleCitation({ citation, index }: { citation: EnhancedCitation; index
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="text-xs text-muted-foreground hover:text-foreground/70 flex items-center gap-1"
+            className="text-annot text-muted-foreground hover:text-foreground/70 flex items-center gap-1"
             aria-expanded={expanded}
           >
             {expanded ? '▼' : '▶'}
@@ -137,7 +137,7 @@ function SingleCitation({ citation, index }: { citation: EnhancedCitation; index
             {snippetLength > 200 && t('snippetLength', { chars: snippetLength })}
           </button>
           {expanded && (
-            <div className="mt-1 text-xs text-muted-foreground bg-background rounded p-2 font-mono break-words">
+            <div className="mt-1 text-annot text-muted-foreground bg-background rounded p-2 font-mono break-words">
               {citation.content_snippet}
             </div>
           )}
@@ -150,7 +150,7 @@ function SingleCitation({ citation, index }: { citation: EnhancedCitation; index
 function CitationSummary({ stats }: { stats: CitationStats }) {
   const t = useTranslations('chat.sources');
   return (
-    <div className="flex flex-wrap gap-3 text-xs text-muted-foreground mb-2">
+    <div className="flex flex-wrap gap-3 text-annot text-muted-foreground mb-2">
       <span>{t('summary.total', { count: stats.total })}</span>
       <span>{t('summary.unique', { count: stats.unique })}</span>
       {stats.duplicates > 0 && (
@@ -183,7 +183,7 @@ export function CitationDisplay({
 
   return (
     <details
-      className="rounded-md border bg-muted/30 px-3 py-2 text-xs"
+      className="rounded-md border bg-muted/30 px-3 py-2 text-annot"
       open={isOpen}
       onToggle={() => setIsOpen(!isOpen)}
     >

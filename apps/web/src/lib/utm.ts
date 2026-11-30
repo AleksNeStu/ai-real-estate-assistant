@@ -26,6 +26,7 @@ export const LANDING_SLOTS = {
   // actually written down. A slot nobody writes is a number the funnel
   // never sees.
   heroTalk: 'hero_talk',
+  heroStar: 'hero_star',
   chips: 'landing_chips',
   instrument: 'landing_instrument',
   features: 'landing_features',
@@ -37,6 +38,8 @@ export const LANDING_SLOTS = {
   exitHosted: 'exit_hosted',
   exitStudio: 'exit_studio',
   exitDiscussion: 'exit_discussion',
+  exitStar: 'exit_star',
+  exitProfile: 'exit_profile',
   waitlist: 'exit_waitlist',
   studioStrip: 'studio_strip',
   faqAsk: 'faq_ask',
@@ -55,6 +58,7 @@ export type LandingSlot = (typeof LANDING_SLOTS)[keyof typeof LANDING_SLOTS];
  */
 export const APP_SLOTS = {
   showcaseStar: 'showcase_star',
+  topbarStar: 'topbar_star',
   chatBanner: 'chat_banner',
   leadsNote: 'leads',
 } as const;

@@ -93,23 +93,23 @@ export function MetricsWidget() {
       <CardContent>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-sm text-muted-foreground">{t('version')}</p>
+            <p className="text-app text-muted-foreground">{t('version')}</p>
             <p className="font-mono">{health?.version || 'N/A'}</p>
           </div>
           <div>
-            <p className="text-sm text-muted-foreground">{t('uptime')}</p>
+            <p className="text-app text-muted-foreground">{t('uptime')}</p>
             <p className="font-mono">{formatUptime(health?.uptime_seconds || 0)}</p>
           </div>
         </div>
         {health?.dependencies && (
           <div className="mt-4 space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">{t('dependencies')}</p>
+            <p className="text-app font-medium text-muted-foreground">{t('dependencies')}</p>
             {Object.entries(health.dependencies).map(([name, dep]) => (
               <div key={name} className="flex justify-between items-center">
                 <span className="capitalize">{name.replace(/_/g, ' ')}</span>
                 <Badge
                   variant={dep.status === 'healthy' ? 'default' : 'destructive'}
-                  className="text-xs"
+                  className="text-annot"
                 >
                   {dep.status}
                   {dep.latency_ms !== undefined && ` (${dep.latency_ms.toFixed(0)}ms)`}

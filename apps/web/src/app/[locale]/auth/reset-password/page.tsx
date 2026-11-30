@@ -98,7 +98,7 @@ function ResetPasswordForm() {
       />
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         {error && (
-          <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive" role="alert">
+          <div className="rounded-md bg-destructive/15 p-3 text-app text-destructive" role="alert">
             {error}
           </div>
         )}

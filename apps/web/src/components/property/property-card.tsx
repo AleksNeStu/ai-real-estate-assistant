@@ -119,7 +119,7 @@ export function PropertyCard({
             loading="lazy"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
+          <div className="absolute inset-0 flex items-center justify-center text-app text-muted-foreground">
             {t('imagePlaceholder')}
           </div>
         )}
@@ -144,7 +144,7 @@ export function PropertyCard({
 
       <CardContent className="flex flex-1 flex-col gap-2 p-6">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-sans text-lg font-semibold leading-snug tracking-tight line-clamp-2">
+          <h3 className="font-sans text-lede font-semibold leading-snug tracking-tight line-clamp-2">
             {title}
           </h3>
           {showMortgageEstimate && property.price ? (
@@ -157,16 +157,16 @@ export function PropertyCard({
           ) : null}
         </div>
 
-        <p className="text-sm text-muted-foreground">
+        <p className="text-app text-muted-foreground">
           {property.address ||
             [property.city, property.country].filter(Boolean).join(', ')}
         </p>
 
-        <p className="font-mono text-lg font-semibold tabular-nums tracking-tight">
+        <p className="font-mono text-lede font-semibold tabular-nums tracking-tight">
           {price || t('priceOnRequest')}
         </p>
 
-        <p className="text-sm text-muted-foreground">
+        <p className="text-app text-muted-foreground">
           {[
             property.rooms ? t('beds', { count: property.rooms }) : null,
             property.bathrooms ? t('baths', { count: property.bathrooms }) : null,

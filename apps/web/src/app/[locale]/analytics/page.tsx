@@ -18,7 +18,7 @@ export default function AnalyticsPage() {
   const t = useTranslations('pages.analytics');
 
   return (
-    <div className="flex min-h-[calc(100vh-56px)] flex-col">
+    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col">
       <div className="border-b border-border px-6 pb-5 pt-6">
         <PageHeader
           title={t('title')}

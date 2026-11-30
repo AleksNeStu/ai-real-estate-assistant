@@ -88,16 +88,16 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t bg-background" aria-labelledby="site-footer-heading">
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-8">
         <div className="mx-auto max-w-xl text-center">
-          <h2 id="site-footer-heading" className="text-xl font-semibold">
+          <h2 id="site-footer-heading" className="text-h3 font-semibold">
             {t('title')}
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground">{t('description')}</p>
+          <p className="mt-2 text-app text-muted-foreground">{t('description')}</p>
 
           {state === 'success' ? (
             <p
-              className="mt-6 flex items-center justify-center gap-2 text-sm font-medium text-success"
+              className="mt-6 flex items-center justify-center gap-2 text-app font-medium text-success"
               role="status"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -145,7 +145,7 @@ export function SiteFooter() {
 
               {state === 'error' && errorMessage && (
                 <p
-                  className="mt-3 flex items-center justify-center gap-2 text-sm text-destructive"
+                  className="mt-3 flex items-center justify-center gap-2 text-app text-destructive"
                   role="alert"
                 >
                   <AlertCircle className="h-4 w-4" aria-hidden="true" />
@@ -153,17 +153,17 @@ export function SiteFooter() {
                 </p>
               )}
 
-              <p className="mt-3 text-xs text-muted-foreground">{t('consent')}</p>
+              <p className="mt-3 text-annot text-muted-foreground">{t('consent')}</p>
 
               {!emailEnabled && (
-                <p className="mt-2 text-xs text-muted-foreground" role="note">
+                <p className="mt-2 text-annot text-muted-foreground" role="note">
                   {t('demoNotice')}
                 </p>
               )}
             </form>
           )}
 
-          <p className="mt-6 text-xs text-muted-foreground">
+          <p className="mt-6 text-annot text-muted-foreground">
             {t('studioNote')}{' '}
             <OutboundLink
               outboundTarget="nestlab.tech"

@@ -30,7 +30,7 @@ export function DemoDataBadge({
     'inline-flex items-center gap-1 rounded-full bg-warning/10 text-warning dark:text-caution border border-caution/20';
 
   const sizes =
-    variant === 'card' ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs';
+    variant === 'card' ? 'px-2 py-0.5 text-micro' : 'px-2.5 py-1 text-annot';
 
   return (
     <span

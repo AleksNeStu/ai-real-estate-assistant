@@ -69,10 +69,16 @@ named as such.
    The *materials* the studio publishes (README images, screenshots, the social
    preview, the clips) are dark only.
 
-## The funnel — where a visitor is supposed to end up
+## Funnel
+
+Where a visitor is supposed to end up. The primary action on every screen is the
+product itself (search, ask); the secondary paths are the repository star, the studio
+and the hosted tier's waitlist.
 
 ```
 landing (hero instrument · feature ledger · exit cards · studio strip · waitlist)
+  ├→ star the repository (live count in the top bar, hero, open-source section)
+  ├→ the studio: nestlab.tech · the author's GitHub profile · the NestLab-Tech org
   → UTM-tagged outbound link → reportOutbound() → POST /api/v1/analytics/outbound
   → the click becomes an interaction on the visitor's lead
   → the lead lands on the agent board (leads, funnel, high-value rail)

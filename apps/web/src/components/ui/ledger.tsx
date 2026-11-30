@@ -44,7 +44,7 @@ export function MonoAnnotation({
 } & HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
-      className={cn('font-mono text-[12px] leading-4 text-muted-foreground', className)}
+      className={cn('font-mono text-annot leading-4 text-muted-foreground', className)}
       {...rest}
     >
       {children}

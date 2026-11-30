@@ -156,7 +156,7 @@ export default function KnowledgePage() {
   }, [qaResult, resolvedProvider, resolvedModel, t]);
 
   return (
-    <div className="flex min-h-[calc(100vh-56px)] flex-col">
+    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col">
       <div className="border-b border-border px-6 pb-5 pt-6">
         <PageHeader
           title={t('title')}
@@ -178,10 +178,10 @@ export default function KnowledgePage() {
             }}
             className="flex h-[120px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-muted-foreground bg-muted/40 px-4 text-center hover:bg-muted"
           >
-            <span className="text-[14px] font-medium text-foreground">
+            <span className="text-app font-medium text-foreground">
               {t('upload.dropLabel')}
             </span>
-            <span className="text-[12px] text-muted-foreground">{t('upload.formats')}</span>
+            <span className="text-annot text-muted-foreground">{t('upload.formats')}</span>
             <input
               type="file"
               multiple
@@ -211,7 +211,7 @@ export default function KnowledgePage() {
           </Button>
 
           {uploading ? (
-            <p className="text-[12px] text-muted-foreground" role="status">
+            <p className="text-annot text-muted-foreground" role="status">
               {t('upload.processing')}
             </p>
           ) : null}
@@ -230,12 +230,12 @@ export default function KnowledgePage() {
 
           {uploadResult ? (
             <div className="flex flex-col gap-1 border-t border-foreground pt-2.5">
-              <p className="text-[13px] font-medium text-success">{uploadResult.message}</p>
-              <p className="text-[12px] text-muted-foreground">
+              <p className="text-label font-medium text-success">{uploadResult.message}</p>
+              <p className="text-annot text-muted-foreground">
                 {t('upload.chunksIndexed', { count: uploadResult.chunks_indexed })}
               </p>
               {uploadResult.errors.length ? (
-                <ul className="mt-1 list-disc pl-4 text-[12px] text-warning">
+                <ul className="mt-1 list-disc pl-4 text-annot text-warning">
                   {uploadResult.errors.map((error, index) => (
                     <li key={index}>{error}</li>
                   ))}
@@ -290,7 +290,7 @@ export default function KnowledgePage() {
             ) : null}
 
             {resetResult ? (
-              <p className="text-[12px] text-muted-foreground">
+              <p className="text-annot text-muted-foreground">
                 {t('manage.result', {
                   message: resetResult.message,
                   removed: resetResult.documents_removed,
@@ -299,7 +299,7 @@ export default function KnowledgePage() {
               </p>
             ) : null}
 
-            <p className="text-[12px] leading-4 text-muted-foreground">{t('manage.note')}</p>
+            <p className="text-annot leading-4 text-muted-foreground">{t('manage.note')}</p>
           </div>
         </aside>
 
@@ -314,7 +314,7 @@ export default function KnowledgePage() {
             <div className="flex gap-2">
               <input
                 type="text"
-                className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 text-[15px] text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 text-body text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 placeholder={t('ask.placeholder')}
                 aria-label={t('ask.questionAria')}
                 value={question}
@@ -341,7 +341,7 @@ export default function KnowledgePage() {
               </Button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-annot text-muted-foreground">
               <label className="flex items-center gap-2">
                 <span>{t('ask.topKLabel')}</span>
                 <input
@@ -354,7 +354,7 @@ export default function KnowledgePage() {
                   disabled={asking}
                   className="w-[100px] accent-foreground"
                 />
-                <span className="font-mono text-[12px] font-medium text-foreground">
+                <span className="font-mono text-annot font-medium text-foreground">
                   {topKValue}
                 </span>
               </label>
@@ -368,7 +368,7 @@ export default function KnowledgePage() {
                   placeholder={t('ask.providerPlaceholder')}
                   onChange={(event) => setProvider(event.target.value)}
                   disabled={asking}
-                  className="h-6 w-[130px] rounded-sm border border-border bg-background px-2 font-mono text-[12px] text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                  className="h-6 w-[130px] rounded-sm border border-border bg-background px-2 font-mono text-annot text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 />
               </label>
 
@@ -381,13 +381,13 @@ export default function KnowledgePage() {
                   placeholder={t('ask.modelPlaceholder')}
                   onChange={(event) => setModel(event.target.value)}
                   disabled={asking}
-                  className="h-6 w-[130px] rounded-sm border border-border bg-background px-2 font-mono text-[12px] text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                  className="h-6 w-[130px] rounded-sm border border-border bg-background px-2 font-mono text-annot text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 />
               </label>
 
               <Link
                 href={`/${locale}/settings`}
-                className="ml-auto text-[12px] text-foreground hover:underline"
+                className="ml-auto text-annot text-foreground hover:underline"
               >
                 {t('ask.otherProviders')}
               </Link>
@@ -395,7 +395,7 @@ export default function KnowledgePage() {
           </form>
 
           {asking ? (
-            <p className="text-[12px] text-muted-foreground" role="status">
+            <p className="text-annot text-muted-foreground" role="status">
               {t('ask.searching')}
             </p>
           ) : null}
@@ -414,17 +414,17 @@ export default function KnowledgePage() {
 
           {answered && qaResult ? (
             <div className="flex flex-col gap-4">
-              <p className="whitespace-pre-wrap text-[15px] leading-6 text-foreground">
+              <p className="whitespace-pre-wrap text-body leading-6 text-foreground">
                 {qaResult.answer}
               </p>
 
               {citationList.length ? (
                 <PassageLedger citations={citationList} topK={topKValue} />
               ) : (
-                <p className="text-[12px] text-muted-foreground">{t('ask.noCitations')}</p>
+                <p className="text-annot text-muted-foreground">{t('ask.noCitations')}</p>
               )}
 
-              <p className="text-[12px] leading-4 text-muted-foreground">{answerNote}</p>
+              <p className="text-annot leading-4 text-muted-foreground">{answerNote}</p>
             </div>
           ) : null}
 

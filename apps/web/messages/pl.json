@@ -321,7 +321,16 @@
       "redirecting": "Przekierowanie na stronę logowania...",
       "signingIn": "Logujemy Cię",
       "returning": "Wracamy od dostawcy logowania.",
-      "pleaseWait": "Proszę czekać..."
+      "pleaseWait": "Proszę czekać...",
+      "continueWith": "Kontynuuj przez {provider}",
+      "errors": {
+        "account_exists": "Konto z tym adresem e-mail już istnieje, a dostawca nie potwierdził adresu. Najpierw zaloguj się na to konto.",
+        "access_denied": "Logowanie zostało anulowane u dostawcy.",
+        "invalid_state": "Logowanie wygasło albo zaczęło się w innej karcie. Spróbuj ponownie.",
+        "provider_unavailable": "Ta metoda logowania nie jest dostępna w tym wdrożeniu.",
+        "account_inactive": "To konto jest dezaktywowane.",
+        "generic": "Logowanie nie zostało ukończone. Spróbuj ponownie."
+      }
     },
     "demo": {
       "exploreDemoFirst": "Najpierw wypróbuj demo"
@@ -4288,6 +4297,16 @@
         "name": "NestLab Tech",
         "body": "Studio — automatyzacja przepływów, własne oprogramowanie AI, gotowość do EU AI Act.",
         "url": "nestlab.tech"
+      },
+      "author": {
+        "name": "Aleksandr Nesterovich",
+        "body": "Autor — wszystkie repozytoria i kontrybucje, na GitHubie.",
+        "url": "github.com/AleksNeStu"
+      },
+      "org": {
+        "name": "NestLab Tech na GitHubie",
+        "body": "Organizacja studia — to, co publikuje otwarcie.",
+        "url": "github.com/NestLab-Tech"
       }
     },
     "faq": {
@@ -4376,6 +4395,11 @@
     "demoStrip": {
       "note": "Przeglądanie nic nie kosztuje; prawdziwe wdrożenie korzysta z klucza dostawcy, którego przynosisz sam.",
       "cta": "Uruchom z własnym kluczem →"
+    },
+    "star": {
+      "star": "Gwiazdka",
+      "label": "Daj gwiazdkę repozytorium na GitHubie",
+      "labelWithCount": "Daj gwiazdkę repozytorium na GitHubie ({count} gwiazdek)"
     }
   },
   "gate": {

@@ -53,7 +53,7 @@ export function MortgageEstimate({
       className={[
         'inline-flex items-center gap-1.5 rounded-full',
         'bg-success/10 text-success dark:bg-chart-7/40 dark:text-chart-7',
-        'px-2.5 py-1 text-xs font-medium border border-chart-7/60',
+        'px-2.5 py-1 text-annot font-medium border border-chart-7/60',
         'dark:border-chart-7/40',
         className ?? '',
       ]

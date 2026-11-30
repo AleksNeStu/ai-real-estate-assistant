@@ -19,15 +19,15 @@ export function RouteLoading() {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="mx-auto w-full max-w-[1248px] px-6 py-14"
+      className="mx-auto w-full max-w-page px-6 py-14"
     >
       <span className="sr-only">{t('loading.title')}</span>
       <div className="flex flex-col gap-4" aria-hidden="true">
         {[0, 1, 2, 3, 4].map((row) => (
           <div key={row} className="flex items-center gap-4">
-            <div className="h-4 w-4 animate-pulse rounded-[4px] bg-muted" />
+            <div className="h-4 w-4 animate-pulse rounded-sm bg-muted" />
             <div
-              className="h-4 animate-pulse rounded-[4px] bg-muted"
+              className="h-4 animate-pulse rounded-sm bg-muted"
               style={{ width: `${100 - row * 11}%` }}
             />
           </div>

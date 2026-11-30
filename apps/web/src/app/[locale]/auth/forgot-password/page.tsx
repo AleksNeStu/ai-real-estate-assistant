@@ -59,7 +59,7 @@ export default function ForgotPasswordPage() {
               : t('forgotPassword.resetSentNoMail')}
         </AuthStatus>
         {emailEnabled && !demoMode && (
-          <p className="text-sm text-muted-foreground">{t('forgotPassword.checkInbox')}</p>
+          <p className="text-app text-muted-foreground">{t('forgotPassword.checkInbox')}</p>
         )}
         <Button
           className="w-full"
@@ -93,7 +93,7 @@ export default function ForgotPasswordPage() {
       {(!emailEnabled || demoMode) && <AuthStatus tone="warning">{mailNote}</AuthStatus>}
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         {error && (
-          <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive" role="alert">
+          <div className="rounded-md bg-destructive/15 p-3 text-app text-destructive" role="alert">
             {error}
           </div>
         )}

@@ -28,7 +28,7 @@ export function ParsedChips({ chips, note, count, className }: ParsedChipsProps)
   const tSearch = useTranslations('search');
 
   return (
-    <div className={['flex flex-wrap items-center gap-1.5 text-[12px]', className].join(' ')}>
+    <div className={['flex flex-wrap items-center gap-1.5 text-annot', className].join(' ')}>
       <MonoAnnotation className="mr-0.5">{t('instrumentParsed')}</MonoAnnotation>
 
       {chips.length === 0 ? (

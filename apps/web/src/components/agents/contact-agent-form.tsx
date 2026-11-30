@@ -115,8 +115,8 @@ export function ContactAgentForm({
   if (success) {
     return (
       <div className="flex flex-col gap-1.5 rounded-lg border border-border p-4">
-        <span className="text-[15px] font-semibold text-success">{t('successTitle')}</span>
-        <span className="text-[14px] leading-5 text-muted-foreground">
+        <span className="text-body font-semibold text-success">{t('successTitle')}</span>
+        <span className="text-app leading-5 text-muted-foreground">
           {leadId ? t('successLead', { name: displayName, id: leadId }) : t('successDescription')}
         </span>
       </div>
@@ -124,16 +124,16 @@ export function ContactAgentForm({
   }
 
   const fieldClass =
-    'flex h-[38px] w-full rounded-md border border-input bg-background px-2.5 text-[14px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50';
+    'flex h-[38px] w-full rounded-md border border-input bg-background px-2.5 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50';
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
-      <span className="text-[18px] font-semibold text-foreground">
+      <span className="text-lede font-semibold text-foreground">
         {t('title', { name: displayName })}
       </span>
 
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-medium text-foreground">{t('name')} *</span>
+        <span className="text-annot font-medium text-foreground">{t('name')} *</span>
         <input
           id="contact-name"
           type="text"
@@ -146,7 +146,7 @@ export function ContactAgentForm({
       </label>
 
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-medium text-foreground">{t('email')} *</span>
+        <span className="text-annot font-medium text-foreground">{t('email')} *</span>
         <input
           id="contact-email"
           type="email"
@@ -159,7 +159,7 @@ export function ContactAgentForm({
       </label>
 
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-medium text-foreground">{t('phone')}</span>
+        <span className="text-annot font-medium text-foreground">{t('phone')}</span>
         <input
           id="contact-phone"
           type="tel"
@@ -171,7 +171,7 @@ export function ContactAgentForm({
       </label>
 
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-medium text-foreground">{t('inquiryType')}</span>
+        <span className="text-annot font-medium text-foreground">{t('inquiryType')}</span>
         <Select
           value={formData.inquiry_type}
           onValueChange={(value: InquiryType) => setFormData({ ...formData, inquiry_type: value })}
@@ -191,15 +191,15 @@ export function ContactAgentForm({
 
       {about ? (
         <div className="flex flex-col gap-1">
-          <span className="text-[12px] font-medium text-foreground">{t('about')}</span>
-          <span className="flex h-[38px] items-center rounded-md border border-border px-2.5 text-[13px] text-foreground">
+          <span className="text-annot font-medium text-foreground">{t('about')}</span>
+          <span className="flex h-[38px] items-center rounded-md border border-border px-2.5 text-label text-foreground">
             {about}
           </span>
         </div>
       ) : null}
 
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-medium text-foreground">{t('message')} *</span>
+        <span className="text-annot font-medium text-foreground">{t('message')} *</span>
         <textarea
           id="contact-message"
           value={formData.message}
@@ -207,12 +207,12 @@ export function ContactAgentForm({
           placeholder={t('messagePlaceholder')}
           rows={4}
           required
-          className="flex w-full resize-y rounded-md border border-input bg-background px-2.5 py-2 text-[14px] leading-5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="flex w-full resize-y rounded-md border border-input bg-background px-2.5 py-2 text-app leading-5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
         />
       </label>
 
       {error ? (
-        <span className="text-[13px] text-destructive" role="alert">
+        <span className="text-label text-destructive" role="alert">
           {error}
         </span>
       ) : null}
@@ -238,7 +238,7 @@ export function ContactAgentForm({
         ) : null}
       </div>
 
-      <span className="text-[12px] leading-[17px] text-muted-foreground">{t('privacyNote')}</span>
+      <span className="text-annot leading-[17px] text-muted-foreground">{t('privacyNote')}</span>
     </form>
   );
 }
