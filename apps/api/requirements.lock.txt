@@ -173,7 +173,7 @@ google-api-core==2.25.2
     #   google-generativeai
 google-api-python-client==2.202.0
     # via google-generativeai
-google-auth==2.62.2
+google-auth==2.63.1
     # via
     #   google-ai-generativelanguage
     #   google-api-core
