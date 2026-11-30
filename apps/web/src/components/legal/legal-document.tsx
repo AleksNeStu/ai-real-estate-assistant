@@ -32,7 +32,7 @@ export function LegalDocumentView({
 
         <div className="space-y-8 py-8">
           {document.sections.map((section) => (
-            <section key={section.heading} className="space-y-3">
+            <section key={section.heading} id={section.id} className="scroll-mt-20 space-y-3">
               <h2 className="text-h3 font-semibold text-foreground">
                 {section.heading}
               </h2>

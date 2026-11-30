@@ -8,6 +8,10 @@ import { jest } from '@jest/globals';
 (globalThis as unknown as { fetch: jest.Mock }).fetch = jest.fn();
 const mockFetch = globalThis.fetch as jest.Mock;
 
+// Analytics consent, switched per test. The default is "yes", so the cookie
+// tests below read the consented path; the no-consent path has its own block.
+let mockAnalyticsConsent = true;
+
 // Mock console.error to suppress noisy output during tests
 const mockConsoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -16,6 +20,7 @@ import {
   getVisitorIdFromCookies,
   setVisitorIdCookie,
   getOrCreateVisitorId,
+  resetMemoryVisitorId,
   parseLocaleFromPath,
   currentLocale,
   trackInteraction,
@@ -37,9 +42,18 @@ import {
 const mockRandomUUID = jest.fn();
 
 // Helper: set document.cookie in jsdom
+// The consent record the real consent module reads, added to every cookie
+// string while the test wants analytics consent.
+const CONSENT_RECORD = `cookie_consent=${encodeURIComponent(
+  JSON.stringify({ analytics: true, decidedAt: '2026-11-30T00:00:00Z', version: 1 })
+)}`;
+
 function setDocumentCookie(cookieStr: string): void {
+  const value = mockAnalyticsConsent
+    ? [cookieStr, CONSENT_RECORD].filter(Boolean).join('; ')
+    : cookieStr;
   Object.defineProperty(document, 'cookie', {
-    value: cookieStr,
+    value,
     writable: true,
     configurable: true,
   });
@@ -56,6 +70,7 @@ beforeEach(() => {
     configurable: true,
   });
   mockRandomUUID.mockReturnValue('test-uuid-123');
+  resetMemoryVisitorId();
 
   // Reset document.cookie to empty
   setDocumentCookie('');
@@ -225,6 +240,37 @@ describe('getOrCreateVisitorId', () => {
     // Instead, verify the function does NOT throw when document exists:
     setDocumentCookie('visitor_id=ssr-test');
     expect(() => getOrCreateVisitorId()).not.toThrow();
+  });
+});
+
+describe('getOrCreateVisitorId without analytics consent', () => {
+  beforeEach(() => {
+    mockAnalyticsConsent = false;
+    resetMemoryVisitorId();
+  });
+  afterEach(() => {
+    mockAnalyticsConsent = true;
+  });
+
+  it('keeps the id in memory and writes no cookie', () => {
+    setDocumentCookie('');
+    mockRandomUUID.mockReturnValue('memory-only');
+
+    expect(getOrCreateVisitorId()).toBe('memory-only');
+    expect(getOrCreateVisitorId()).toBe('memory-only');
+    expect(document.cookie).not.toContain('visitor_id=');
+  });
+
+  it('ignores a visitor_id cookie left from an earlier consent', () => {
+    setDocumentCookie('visitor_id=old-id');
+    mockRandomUUID.mockReturnValue('fresh-memory');
+    expect(getOrCreateVisitorId()).toBe('fresh-memory');
+  });
+});
+
+describe('setVisitorIdCookie lifetime', () => {
+  it('lasts one year, in seconds', () => {
+    expect(setVisitorIdCookie('x')).toContain('Max-Age=31536000;');
   });
 });
 

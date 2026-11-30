@@ -24,8 +24,14 @@ import { reportArrival, reportOutbound } from '../attribution';
  */
 let cookieJar = '';
 
+// The visitor said yes to analytics: without it the visitor id is never read
+// from (or written to) a cookie (lib/consent.ts).
+const CONSENT_RECORD = `cookie_consent=${encodeURIComponent(
+  JSON.stringify({ analytics: true, decidedAt: '2026-11-30T00:00:00Z', version: 1 })
+)}`;
+
 function installCookieJar(initial = ''): void {
-  cookieJar = initial;
+  cookieJar = [CONSENT_RECORD, initial].filter(Boolean).join('; ');
   Object.defineProperty(document, 'cookie', {
     get: () => cookieJar,
     set: (value: string) => {

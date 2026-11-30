@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { BuildMetadata } from '@/components/layout/build-metadata';
 import { OutboundLink } from '@/components/shell/outbound-link';
+import { CookieSettingsLink } from '@/components/shell/cookie-consent';
 import { LANDING_SLOTS, type UtmCampaign, withSlot, withUtm } from '@/lib/utm';
 
 /**
@@ -155,6 +156,9 @@ export async function LandingFooter({ locale }: { locale: string }) {
                   {link.label}
                 </a>
               )
+            )}
+            {column.links === legal && (
+              <CookieSettingsLink className="text-left text-muted-foreground transition-colors hover:text-foreground" />
             )}
           </div>
         ))}

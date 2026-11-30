@@ -4536,5 +4536,28 @@
       "install": "Zainstaluj",
       "notNow": "Nie teraz"
     }
+  },
+  "consent": {
+    "title": "Pliki cookie",
+    "body": "Strona potrzebuje kilku plików cookie, żeby działać: sesja, język i ten wybór. Za Twoją zgodą zapamiętuje też wizytę, aby studio widziało, które strony Cię tu przyprowadziły, i nagrywa sesję błędu, żeby naprawiać usterki.",
+    "more": "Jakie pliki cookie",
+    "accept": "Akceptuję",
+    "reject": "Odrzucam",
+    "choose": "Wybierz",
+    "save": "Zapisz wybór",
+    "settings": "Ustawienia cookie",
+    "necessary": {
+      "title": "Niezbędne",
+      "body": "Sesja, bezpieczeństwo, język i ten wybór. Zawsze włączone."
+    },
+    "analytics": {
+      "title": "Analityka",
+      "body": "Identyfikator odwiedzającego na rok i nagranie sesji przy błędzie."
+    },
+    "footer": {
+      "legal": "Informacje prawne",
+      "privacy": "Prywatność",
+      "terms": "Regulamin"
+    }
   }
 }

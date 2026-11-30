@@ -6,6 +6,29 @@ const startWeb =
   (process.env.PLAYWRIGHT_START_WEB || '').toLowerCase() === '1' ||
   (process.env.PLAYWRIGHT_START_WEB || '').toLowerCase() === 'true';
 
+/**
+ * Every spec starts as a visitor who has already answered the cookie banner
+ * (with "no"), so the banner never covers a control another spec clicks. The
+ * banner itself is tested from a clean state in e2e/consent/cookie-consent.spec.ts.
+ */
+const answeredCookieBanner = {
+  cookies: [
+    {
+      name: 'cookie_consent',
+      value: encodeURIComponent(
+        JSON.stringify({ analytics: false, decidedAt: '2026-11-30T00:00:00Z', version: 1 })
+      ),
+      domain: new URL(baseURL).hostname,
+      path: '/',
+      expires: -1,
+      httpOnly: false,
+      secure: false,
+      sameSite: 'Lax' as const,
+    },
+  ],
+  origins: [],
+};
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
@@ -21,6 +44,7 @@ export default defineConfig({
   ],
   use: {
     baseURL,
+    storageState: answeredCookieBanner,
     // The service worker claims the page on activate (public/sw.js), and a
     // request that goes through a service worker never reaches `page.route()`
     // - every mocked API call would escape to the real network. Blocking the
