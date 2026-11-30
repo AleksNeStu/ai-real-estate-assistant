@@ -226,6 +226,9 @@ jobs:
         env:
           PLATFORM: ${{ matrix.platform }}
 
+      - name: Lowercase image name
+        run: echo "IMAGE=${FRONTEND_IMAGE,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -250,7 +253,7 @@ jobs:
           file: deploy/docker/Dockerfile.frontend
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
-          outputs: type=image,name=${{ env.FRONTEND_IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
           # The public address of the deployment is baked into the bundle at
           # build time (Next inlines NEXT_PUBLIC_*). It comes from the
           # repository variable SITE_URL, so changing the address is one
@@ -287,6 +290,9 @@ jobs:
           pattern: frontend-digest-*
           merge-multiple: true
 
+      - name: Lowercase image name
+        run: echo "IMAGE=${FRONTEND_IMAGE,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -316,7 +322,7 @@ jobs:
           test "$count" -eq 2 || { echo "expected 2 digests, got $count" >&2; exit 1; }
           # The tag list and the digest list are meant to split into words.
           # shellcheck disable=SC2046
-          docker buildx imagetools create             $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON")             $(printf '${{ env.FRONTEND_IMAGE }}@sha256:%s ' *)
+          docker buildx imagetools create             $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON")             $(printf '${{ env.IMAGE }}@sha256:%s ' *)
 
       - name: Inspect
-        run: docker buildx imagetools inspect "${{ env.FRONTEND_IMAGE }}:${{ steps.meta.outputs.version }}"
+        run: docker buildx imagetools inspect "${{ env.IMAGE }}:${{ steps.meta.outputs.version }}"
