@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { SettingsPanel, SettingsRow } from '@/components/settings/settings-panel';
 import {
@@ -144,23 +145,26 @@ function TaskRow({
       description={tTypes(`${taskType}Description`)}
       action={
         <>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handleSave}
             disabled={loading || saving || !hasChanges}
-            className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline disabled:opacity-40"
           >
             {saving ? t('saving') : t('save')}
-          </button>
+          </Button>
           {preference ? (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={handleReset}
               disabled={loading || saving}
-              className="rounded-sm text-app font-medium text-muted-foreground transition-colors hover:text-foreground hover:underline disabled:opacity-40"
+              className="text-muted-foreground"
             >
               {t('reset')}
-            </button>
+            </Button>
           ) : null}
           {isUsingDefault ? <MonoAnnotation>{t('systemDefault')}</MonoAnnotation> : null}
         </>

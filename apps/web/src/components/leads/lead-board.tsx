@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { formatTimeAgo, leadInterestParts } from '@/components/leads/lead-format';
 import { cn } from '@/lib/utils';
@@ -81,10 +82,11 @@ export function LeadBoard({ leads, onAdvance, now, className }: LeadBoardProps) 
               column.map((lead) => {
                 const target = nextStatus(lead.status);
                 return (
-                  <article
+                  <Card
                     key={lead.id}
+                    role="article"
                     data-testid="lead-card"
-                    className="flex flex-col gap-1.5 rounded-md border border-border bg-background p-2.5"
+                    className="flex flex-col gap-1.5 rounded-md p-2.5"
                   >
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="truncate text-label font-medium text-foreground">
@@ -110,13 +112,13 @@ export function LeadBoard({ leads, onAdvance, now, className }: LeadBoardProps) 
                         <button
                           type="button"
                           onClick={() => onAdvance(lead, target)}
-                          className="rounded-sm px-0 py-0 text-annot font-medium text-foreground hover:underline"
+                          className="rounded-sm text-annot font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                         >
                           {t('advance')}
                         </button>
                       ) : null}
                     </div>
-                  </article>
+                  </Card>
                 );
               })
             )}
@@ -146,6 +148,6 @@ function LeadInterest({ lead }: { lead: LeadWithScore }) {
   if (parts.length === 0) return null;
 
   return (
-    <p className="text-annot leading-[17px] text-muted-foreground">{parts.join(' · ')}</p>
+    <p className="text-annot text-muted-foreground">{parts.join(' · ')}</p>
   );
 }

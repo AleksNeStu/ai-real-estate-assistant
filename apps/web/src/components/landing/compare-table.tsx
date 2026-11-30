@@ -53,8 +53,8 @@ export async function CompareTable() {
                 <th className="py-2.5 text-label font-medium text-muted-foreground">
                   {t('compare.columnCapability')}
                 </th>
-                <th className="w-[260px] py-2.5 font-semibold">{t('compare.columnRepo')}</th>
-                <th className="w-[200px] py-2.5 font-semibold">{t('compare.columnHosted')}</th>
+                <th className="w-65 py-2.5 font-semibold">{t('compare.columnRepo')}</th>
+                <th className="w-50 py-2.5 font-semibold">{t('compare.columnHosted')}</th>
               </tr>
             </thead>
             <tbody>

@@ -66,7 +66,7 @@ export function InstallButton({ className }: { className?: string }) {
       onClick={install}
       className={cn('h-8 gap-1.5 px-3 text-label', className)}
     >
-      <Download className="size-[15px]" aria-hidden="true" />
+      <Download className="size-4" aria-hidden="true" />
       {t('install')}
     </Button>
   );

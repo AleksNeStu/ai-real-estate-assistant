@@ -222,14 +222,14 @@ export default function MarketTrendsPage() {
 
             <Link
               href={`/${locale}/cma`}
-              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-app font-medium text-foreground transition-colors hover:bg-muted"
+              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-app font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               {t('aside.cmaCta')}
               <span aria-hidden="true">→</span>
             </Link>
             <Link
               href={`/${locale}/valuation`}
-              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-app font-medium text-foreground transition-colors hover:bg-muted"
+              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-app font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               {t('aside.valuationCta')}
               <span aria-hidden="true">→</span>

@@ -327,7 +327,7 @@ export function PrivacySettings({ userEmail }: { userEmail: string | null }) {
 
               {exportJob.status === 'processing' ? (
                 <div
-                  className="h-2 w-full max-w-[320px] overflow-hidden rounded-full bg-muted-foreground/20"
+                  className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-muted-foreground/20"
                   role="progressbar"
                   aria-valuenow={exportJob.progress_percent}
                   aria-valuemin={0}

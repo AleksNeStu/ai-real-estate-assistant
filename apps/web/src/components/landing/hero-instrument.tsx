@@ -102,7 +102,7 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
       <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-3.5 py-2.5 text-annot">
         <span className="mr-0.5 font-mono text-muted-foreground">{t('hero.instrumentParsed')}</span>
         {chips.map((chip) => (
-          <span key={chip} className="rounded-sm bg-muted px-[7px] py-px">
+          <span key={chip} className="rounded-sm bg-muted px-1.75 py-px">
             {chip}
           </span>
         ))}
@@ -111,7 +111,7 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
         </span>
       </div>
 
-      <div className="relative h-[290px] border-b border-border bg-muted/40">
+      <div className="relative h-72.5 border-b border-border bg-muted/40">
         <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
             <pattern id="hero-grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -174,7 +174,7 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
         <span>{t('hero.instrumentNote')}</span>
         <a
           href={withSlot(`/${locale}/search`, LANDING_SLOTS.instrument)}
-          className="text-foreground hover:underline"
+          className="text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
         >
           {t('hero.instrumentOpenAll', { count: state.count })}
         </a>

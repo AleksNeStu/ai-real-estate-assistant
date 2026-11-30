@@ -83,7 +83,7 @@ export function HighValueRail({
         </div>
       )}
 
-      <p className="rounded-md bg-muted p-3 text-annot leading-[18px] text-muted-foreground">
+      <p className="rounded-md bg-muted p-3 text-annot text-muted-foreground">
         {t('note')}{' '}
         <OutboundLink
           outboundTarget="propvectorai.com"

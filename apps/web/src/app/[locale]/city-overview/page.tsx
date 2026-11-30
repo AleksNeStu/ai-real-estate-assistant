@@ -165,7 +165,7 @@ export default function CityOverviewPage() {
             <CityMarketDetail city={selected} scale={scale} />
           </div>
 
-          <div className="relative min-h-[520px] lg:min-h-[720px]">
+          <div className="relative min-h-130 lg:min-h-180">
             {listingTotal > 0 ? (
               <CityMarketMap
                 cities={cities}

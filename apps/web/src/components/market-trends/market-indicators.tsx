@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import type { MarketIndicators } from '@/lib/types';
 
@@ -76,9 +77,7 @@ export function MarketIndicatorsPanel({
   ];
 
   return (
-    <section
-      className={['rounded-lg border border-border', className].filter(Boolean).join(' ')}
-    >
+    <Card className={className}>
       <header className="border-b border-border px-4 py-3">
         <h2 className="text-body font-semibold text-foreground">
           {t('panels.indicatorsTitle', { city: city ?? t('stats.allCities') })}
@@ -90,7 +89,7 @@ export function MarketIndicatorsPanel({
           <div
             key={row.label}
             data-testid="indicator-row"
-            className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-[10px]"
+            className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-2.5"
           >
             <span className="text-label leading-5 text-muted-foreground">{row.label}</span>
             <MonoAnnotation
@@ -107,9 +106,9 @@ export function MarketIndicatorsPanel({
         ))}
       </div>
 
-      <p className="px-4 py-3 text-annot leading-[18px] text-muted-foreground">
+      <p className="px-4 py-3 text-annot text-muted-foreground">
         {t('panels.indicatorsNote')}
       </p>
-    </section>
+    </Card>
   );
 }

@@ -8,6 +8,7 @@ import { compareAreas, ApiError } from '@/lib/api';
 import { AreaComparison } from '@/lib/types';
 import { formatPrice, resolveLocale } from '@/lib/format';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
@@ -114,7 +115,7 @@ export function AreaComparisonComponent() {
     : [];
 
   return (
-    <section className="rounded-lg border border-border">
+    <Card>
       <header className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-3">
         <h2 className="text-body font-semibold text-foreground">{tInv('areaComparison.title')}</h2>
         <MonoAnnotation>
@@ -153,7 +154,7 @@ export function AreaComparisonComponent() {
         </div>
 
         <div className="mt-3 flex items-center gap-3">
-          <Button onClick={handleCompare} disabled={loading} size="sm" className="h-9">
+          <Button onClick={handleCompare} disabled={loading} size="sm">
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
             {tCompare('compare')}
           </Button>
@@ -229,6 +230,6 @@ export function AreaComparisonComponent() {
           </>
         ) : null}
       </div>
-    </section>
+    </Card>
   );
 }

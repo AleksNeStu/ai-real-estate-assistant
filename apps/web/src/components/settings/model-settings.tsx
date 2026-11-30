@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { SettingsPanel, SettingsRow } from '@/components/settings/settings-panel';
 import { getModelPreferences, updateModelPreferences } from '@/lib/api';
@@ -202,14 +203,15 @@ export function ModelSettings({
           <>
             {success ? <MonoAnnotation tone="success">{success}</MonoAnnotation> : null}
             {error ? <MonoAnnotation tone="destructive">{error}</MonoAnnotation> : null}
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={handleSave}
               disabled={saving || !canSave}
-              className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline disabled:opacity-40"
             >
               {saving ? t('saving') : t('saveDefault')}
-            </button>
+            </Button>
           </>
         }
       >

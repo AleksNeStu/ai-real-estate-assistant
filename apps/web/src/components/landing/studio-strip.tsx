@@ -68,7 +68,7 @@ export async function StudioStrip() {
               })}
               target="_blank"
               rel="noreferrer"
-              className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-[18px] transition-colors hover:bg-muted/50 sm:grid-cols-[230px_minmax(0,1fr)_150px]"
+              className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-4.5 transition-colors hover:bg-muted/50 sm:grid-cols-[230px_minmax(0,1fr)_150px]"
             >
               <span className="font-semibold">{entry.name}</span>
               <span className="text-body text-muted-foreground">{entry.body}</span>

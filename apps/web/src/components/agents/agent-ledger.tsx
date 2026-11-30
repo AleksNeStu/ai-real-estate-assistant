@@ -102,7 +102,7 @@ export function AgentLedger({ agents, locale, className }: AgentLedgerProps) {
                   {displayName}
                 </span>
                 {agent.is_verified ? (
-                  <span className="shrink-0 rounded-sm border border-border px-[5px] font-mono text-micro font-medium text-success">
+                  <span className="shrink-0 rounded-sm border border-border px-1 font-mono text-micro font-medium text-success">
                     {t('verified')}
                   </span>
                 ) : null}

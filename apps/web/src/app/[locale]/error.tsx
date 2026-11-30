@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 
 /**
@@ -31,7 +32,7 @@ export default function Error({
       <h1 className="m-0 text-section font-semibold">
         {t('error.title')}
       </h1>
-      <p className="m-0 max-w-[560px] text-body leading-[25px] text-muted-foreground">
+      <p className="m-0 max-w-xl text-body text-muted-foreground">
         {t('error.body')}
       </p>
       {error.digest && (
@@ -40,19 +41,12 @@ export default function Error({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={reset}
-          className="inline-flex h-10 items-center rounded-md bg-action px-[18px] text-app font-medium text-action-foreground transition-colors hover:bg-action/90"
-        >
+        <Button type="button" onClick={reset}>
           {t('error.retry')}
-        </button>
-        <Link
-          href="/"
-          className="inline-flex h-10 items-center rounded-md border border-border px-4 text-app font-medium text-foreground transition-colors hover:bg-muted"
-        >
-          {t('notFound.ctaHome')}
-        </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/">{t('notFound.ctaHome')}</Link>
+        </Button>
       </div>
     </div>
   );

@@ -230,7 +230,7 @@ test.describe('Favorites Page', () => {
     await expect(page.getByText(/click the heart icon/i)).toBeVisible();
 
     // Should show browse properties link
-    await expect(page.getByRole('button', { name: /browse properties/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /browse properties/i })).toBeVisible();
   });
 
   test('should remove a favorite and update the list', async ({ page }) => {

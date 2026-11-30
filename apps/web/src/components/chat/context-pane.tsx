@@ -38,7 +38,7 @@ export function ContextPane({ tools, sessionId, requestId, className }: ContextP
   return (
     <aside
       className={cn(
-        'flex w-[420px] shrink-0 flex-col border-l border-border bg-background',
+        'flex w-105 shrink-0 flex-col border-l border-border bg-background',
         className
       )}
       aria-label={t('context.toolsUsed')}

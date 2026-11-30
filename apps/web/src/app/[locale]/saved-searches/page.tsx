@@ -277,12 +277,12 @@ export default function SavedSearchesPage() {
                   >
                     <span
                       className={[
-                        'relative inline-block h-5 w-[34px] rounded-full transition-colors',
+                        'relative inline-block h-5 w-8.5 rounded-full transition-colors',
                         search.is_active ? 'bg-foreground' : 'bg-border',
                       ].join(' ')}
                     >
                       <span
-                        className="absolute top-[2px] size-4 rounded-full border border-border bg-background transition-[left]"
+                        className="absolute top-0.5 size-4 rounded-full border border-border bg-background transition-[left]"
                         style={{ left: search.is_active ? '16px' : '2px' }}
                       />
                     </span>

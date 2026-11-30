@@ -43,7 +43,7 @@ export function RelevanceRating({ query, propertyId }: RelevanceRatingProps) {
         type="button"
         onClick={() => handleRate(5)}
         disabled={loading}
-        className="p-1 rounded hover:bg-success/15 dark:hover:bg-success/30 disabled:opacity-50 transition-colors"
+        className="p-1 rounded hover:bg-success/15 dark:hover:bg-success/30 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
         aria-label={t('thumbsUp')}
         title={t('thumbsUp')}
       >
@@ -53,7 +53,7 @@ export function RelevanceRating({ query, propertyId }: RelevanceRatingProps) {
         type="button"
         onClick={() => handleRate(1)}
         disabled={loading}
-        className="p-1 rounded hover:bg-destructive/15 dark:hover:bg-destructive/30 disabled:opacity-50 transition-colors"
+        className="p-1 rounded hover:bg-destructive/15 dark:hover:bg-destructive/30 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
         aria-label={t('thumbsDown')}
         title={t('thumbsDown')}
       >

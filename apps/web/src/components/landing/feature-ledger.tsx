@@ -29,10 +29,10 @@ export async function FeatureLedger({ locale }: { locale: string }) {
             <a
               key={feature.title}
               href={withSlot(`/${locale}${feature.route}`, LANDING_SLOTS.features)}
-              className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-[18px] transition-colors hover:bg-muted/50 sm:grid-cols-[230px_minmax(0,1fr)_130px]"
+              className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-4.5 transition-colors hover:bg-muted/50 sm:grid-cols-[230px_minmax(0,1fr)_130px]"
             >
               <span className="font-semibold">{feature.title}</span>
-              <span className="text-body leading-[23px] text-muted-foreground">{feature.text}</span>
+              <span className="text-body text-muted-foreground">{feature.text}</span>
               <span className="text-right font-mono text-label text-foreground">
                 {feature.route} →
               </span>

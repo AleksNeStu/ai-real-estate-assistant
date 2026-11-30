@@ -19,7 +19,7 @@ import {
 describe('the auth shell', () => {
   it('renders the card at the 380px measure', () => {
     render(<AuthCard>content</AuthCard>);
-    expect(screen.getByTestId('auth-card')).toHaveClass('max-w-[380px]');
+    expect(screen.getByTestId('auth-card')).toHaveClass('max-w-sm');
   });
 
   it('renders the heading as the only h1 of the screen', () => {

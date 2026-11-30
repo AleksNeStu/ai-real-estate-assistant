@@ -63,7 +63,7 @@ function LoginForm({
         >
           <Input id="password" name="password" type="password" required disabled={isLoading} />
         </AuthField>
-        <Button className="mt-1 h-[42px] w-full" type="submit" disabled={isLoading}>
+        <Button size="lg" className="mt-1 w-full px-4" type="submit" disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {t('submit')}
         </Button>

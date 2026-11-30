@@ -7,7 +7,7 @@ import { usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { APP_SLOTS } from '@/lib/utm';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
 import { UserMenu } from '@/components/auth/UserMenu';
 import { InstallButton } from '@/components/pwa/install-button';
@@ -119,7 +119,7 @@ export function TopBar() {
               <a
                 key={link.href}
                 href={link.href}
-                className="py-[17px] text-muted-foreground transition-colors hover:text-foreground"
+                className="py-4.25 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               >
                 {link.label}
               </a>
@@ -136,7 +136,7 @@ export function TopBar() {
                 href={link.href}
                 aria-current={isActiveRoute(pathname, link.href) ? 'page' : undefined}
                 className={cn(
-                  'py-[17px] whitespace-nowrap transition-colors',
+                  'py-4.25 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
                   isActiveRoute(pathname, link.href)
                     ? 'text-foreground shadow-[inset_0_-2px_0_hsl(var(--foreground))]'
                     : 'text-muted-foreground hover:text-foreground'
@@ -180,7 +180,10 @@ export function TopBar() {
             <>
               <Link
                 href="/search"
-                className="hidden h-8 items-center rounded-md border border-border px-3 text-label font-medium text-foreground transition-colors hover:bg-accent sm:inline-flex"
+                className={cn(
+                  buttonVariants({ variant: 'outline', size: 'sm' }),
+                  'hidden h-8 text-label sm:inline-flex'
+                )}
               >
                 {t('openApp')}
               </Link>
@@ -275,20 +278,20 @@ function MoreMenu({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="true"
-        className="flex items-center gap-1 py-[17px] text-app font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="flex items-center gap-1 py-4.25 text-app font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
       >
         {label}
         <ChevronIcon className={cn('size-3 transition-transform', open && 'rotate-180')} />
       </button>
 
       {open && (
-        <div className="absolute left-0 top-[30px] z-50 flex w-[220px] flex-col rounded-lg border border-border bg-background p-1 shadow-[0_8px_24px_rgb(9_9_11/0.10)]">
+        <div className="absolute left-0 top-7.5 z-50 flex w-55 flex-col rounded-lg border border-border bg-background p-1 shadow-[0_8px_24px_rgb(9_9_11/0.10)]">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
-              className="flex items-center justify-between gap-3 rounded-md px-2.5 py-2 text-app text-foreground transition-colors hover:bg-muted"
+              className="flex items-center justify-between gap-3 rounded-md px-2.5 py-2 text-app text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               <span>{link.label}</span>
               <span className="font-mono text-annot text-muted-foreground">{link.route}</span>

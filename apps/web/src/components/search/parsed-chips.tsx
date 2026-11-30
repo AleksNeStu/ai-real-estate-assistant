@@ -35,7 +35,7 @@ export function ParsedChips({ chips, note, count, className }: ParsedChipsProps)
         <span className="text-muted-foreground">{tSearch('parsed.empty')}</span>
       ) : (
         chips.map((chip) => (
-          <span key={chip} className="rounded-sm bg-muted px-[7px] py-px">
+          <span key={chip} className="rounded-sm bg-muted px-1.75 py-px">
             {chip}
           </span>
         ))

@@ -4,6 +4,7 @@ import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import Link from 'next/link';
 import { NextIntlClientProvider, useTranslations } from 'next-intl';
 import messages from '../../messages/en.json';
+import { Button } from '@/components/ui/button';
 
 /**
  * Next.js App Router error boundary (Task #68).
@@ -26,8 +27,8 @@ function ErrorFallback({
   const tCommon = useTranslations('common');
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] p-8 text-center">
-      <AlertTriangle className="h-16 w-16 text-destructive mb-6" />
-      <h1 className="text-title font-bold mb-2">{t('generic')}</h1>
+      <AlertTriangle className="mb-6 size-16 text-destructive" />
+      <h1 className="mb-2 text-title font-semibold tracking-tight">{t('generic')}</h1>
       <p className="text-muted-foreground mb-2 max-w-md">
         {error.message || t('unexpectedError')}
       </p>
@@ -37,20 +38,16 @@ function ErrorFallback({
         </p>
       )}
       <div className="flex gap-3">
-        <button type="button"
-          onClick={reset}
-          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-app font-medium text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
-        >
-          <RefreshCw className="h-4 w-4" />
+        <Button type="button" onClick={reset} className="gap-2">
+          <RefreshCw className="size-4" aria-hidden="true" />
           {tCommon('tryAgain')}
-        </button>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 rounded-md border border-input bg-background px-4 py-2 text-app font-medium hover:bg-accent transition-colors"
-        >
-          <Home className="h-4 w-4" />
-          {t('goHome')}
-        </Link>
+        </Button>
+        <Button asChild variant="outline" className="gap-2">
+          <Link href="/">
+            <Home className="size-4" aria-hidden="true" />
+            {t('goHome')}
+          </Link>
+        </Button>
       </div>
     </div>
   );

@@ -69,7 +69,7 @@ export function DemoClip({ locale }: { locale: string }) {
             type="button"
             onClick={() => setPlaying(true)}
             aria-label={t('demo.play')}
-            className="absolute inset-0 flex items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="absolute inset-0 flex items-center justify-center rounded-xl focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
           >
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-action text-action-foreground shadow-[0_4px_16px_rgb(9_9_11/0.45)] transition-transform hover:scale-105">
               <Play className="ml-0.5 h-6 w-6" aria-hidden="true" />

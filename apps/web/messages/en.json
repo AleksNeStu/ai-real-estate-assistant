@@ -4407,7 +4407,9 @@
     "star": {
       "star": "Star",
       "label": "Star the repository on GitHub",
-      "labelWithCount": "Star the repository on GitHub ({count} stars)"
+      "labelWithCount": "Star the repository on GitHub ({count} stars)",
+      "srSuffix": " the repository on GitHub",
+      "srSuffixCount": " stars on GitHub"
     }
   },
   "gate": {

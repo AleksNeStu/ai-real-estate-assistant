@@ -63,6 +63,12 @@ const eslintConfig = [
             "Use the type scale (text-micro/annot/label/app/body/lede/h3/title/section/hero), not a pixel size.",
         },
         {
+          selector:
+            "Literal[value=/(?:^|\\s|:)-?(?:size|[hw]|min-[hw]|max-[hw]|leading|[pm][xytrbl]?|gap(?:-[xy])?|top|left|right|bottom|inset(?:-[xy])?|rounded(?:-[a-z]+)?)-\\[[0-9.]+px\\]/]",
+          message:
+            "Use the 4px spacing scale, a size step or a type-scale token, not an arbitrary pixel value (DESIGN.md §5, §9).",
+        },
+        {
           selector: "Literal[value=/\\bmax-w-\\[[0-9]{4}px\\]/]",
           message:
             "A page takes its width from max-w-page / max-w-app / max-w-read (DESIGN.md §5).",

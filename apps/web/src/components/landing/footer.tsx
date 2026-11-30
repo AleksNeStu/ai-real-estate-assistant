@@ -121,10 +121,10 @@ export async function LandingFooter({ locale }: { locale: string }) {
 
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto grid max-w-page grid-cols-1 gap-10 px-6 pb-8 pt-12 text-app leading-[22px] md:grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))]">
+      <div className="mx-auto grid max-w-page grid-cols-1 gap-10 px-6 pb-8 pt-12 text-app md:grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))]">
         <div className="flex flex-col gap-3">
           <span className="font-semibold">{t('footer.brand')}</span>
-          <span className="max-w-[320px] text-muted-foreground">{t('footer.tagline')}</span>
+          <span className="max-w-xs text-muted-foreground">{t('footer.tagline')}</span>
           <span className="inline-flex w-fit self-start items-stretch overflow-hidden rounded-sm border border-border font-mono text-annot font-medium">
             <span className="bg-foreground px-2 py-0.5 text-background">{t('footer.licenceLabel')}</span>
             <span className="px-2 py-0.5">{t('footer.licence')}</span>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { formatPrice as formatPriceInLocale } from '@/lib/format';
 import { generateCMAReport } from '@/lib/api';
@@ -119,7 +120,7 @@ export function StepPreview({
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="rounded-lg border border-border p-6">
+      <Card className="p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h3 className="text-lede font-semibold text-foreground">
             {t('reportTitle', {
@@ -174,7 +175,7 @@ export function StepPreview({
         <p className="mt-4 text-app leading-5 text-muted-foreground">
           {t('summary', { count: report.comparables.length })}
         </p>
-      </section>
+      </Card>
 
       <section className="flex flex-col">
         <div className="flex items-baseline justify-between gap-3">

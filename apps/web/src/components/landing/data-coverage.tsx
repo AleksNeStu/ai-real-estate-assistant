@@ -63,7 +63,7 @@ export function DataCoverage() {
         <div className="flex flex-col gap-3">
           <h2 className="text-section font-semibold">{t('data.title')}</h2>
           <p className="text-muted-foreground">{t('data.body')}</p>
-          <div className="mt-2 flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-label leading-[19px]">
+          <div className="mt-2 flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-label">
             <span className="h-2 w-2 shrink-0 rounded-full bg-warning" />
             {t('data.noLiveFeed')}
           </div>
@@ -147,7 +147,7 @@ export function DataCoverage() {
             <span className="mt-3 font-semibold">{t('data.adaptersTitle')}</span>
             <div className="flex flex-wrap gap-1.5">
               {(t.raw('data.adapters') as string[]).map((adapter) => (
-                <span key={adapter} className="rounded-sm border border-border px-2 py-[3px] text-label">
+                <span key={adapter} className="rounded-sm border border-border px-2 py-0.75 text-label">
                   {adapter}
                 </span>
               ))}

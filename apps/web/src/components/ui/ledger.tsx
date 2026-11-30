@@ -24,7 +24,7 @@ export function LedgerRow({
   return (
     <div
       className={cn(
-        'grid items-baseline gap-6 border-b border-border py-[18px]',
+        'grid items-baseline gap-6 border-b border-border py-4.5',
         className
       )}
     >

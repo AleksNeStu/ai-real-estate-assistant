@@ -238,12 +238,9 @@ test.describe('Authentication Flows', () => {
     test('should navigate to forgot password page', async ({ loginPage, page }) => {
       await loginPage.navigate();
 
-      // Find and click the forgot password link directly
-      // The link is inside the password field's label row with class "text-xs text-primary"
-      const forgotLink = page
-        .locator('a.text-xs')
-        .filter({ hasText: /forgot|zapomniał|забыл/i })
-        .first();
+      // The link sits in the password field's label row. It is found by its
+      // test id, not by a styling class that a design change renames.
+      const forgotLink = page.getByTestId('auth-forgot-password');
       await forgotLink.click();
 
       // URL should contain /auth/forgot-password (with or without locale prefix)

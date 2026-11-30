@@ -60,7 +60,7 @@ export default function ToolsPage({ initialTool }: { initialTool?: string }) {
 
   return (
     <div className="mx-auto flex max-w-page gap-8 px-6 py-8">
-      <div className="hidden w-[280px] shrink-0 lg:block">
+      <div className="hidden w-70 shrink-0 lg:block">
         <div className="sticky top-20">
           <ToolRail tools={rail} selected={selected} onSelect={setSelected} />
         </div>

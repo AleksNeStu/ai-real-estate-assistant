@@ -176,7 +176,7 @@ export default function KnowledgePage() {
                 : [];
               if (dropped.length) setFiles(dropped);
             }}
-            className="flex h-[120px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-muted-foreground bg-muted/40 px-4 text-center hover:bg-muted"
+            className="flex h-30 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-muted-foreground bg-muted/40 px-4 text-center hover:bg-muted"
           >
             <span className="text-app font-medium text-foreground">
               {t('upload.dropLabel')}
@@ -352,7 +352,7 @@ export default function KnowledgePage() {
                   aria-label={t('ask.topKAria')}
                   onChange={(event) => setTopK(event.target.value)}
                   disabled={asking}
-                  className="w-[100px] accent-foreground"
+                  className="w-25 accent-foreground"
                 />
                 <span className="font-mono text-annot font-medium text-foreground">
                   {topKValue}
@@ -368,7 +368,7 @@ export default function KnowledgePage() {
                   placeholder={t('ask.providerPlaceholder')}
                   onChange={(event) => setProvider(event.target.value)}
                   disabled={asking}
-                  className="h-6 w-[130px] rounded-sm border border-border bg-background px-2 font-mono text-annot text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                  className="h-6 w-32 rounded-sm border border-border bg-background px-2 font-mono text-annot text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 />
               </label>
 
@@ -381,7 +381,7 @@ export default function KnowledgePage() {
                   placeholder={t('ask.modelPlaceholder')}
                   onChange={(event) => setModel(event.target.value)}
                   disabled={asking}
-                  className="h-6 w-[130px] rounded-sm border border-border bg-background px-2 font-mono text-annot text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                  className="h-6 w-32 rounded-sm border border-border bg-background px-2 font-mono text-annot text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 />
               </label>
 

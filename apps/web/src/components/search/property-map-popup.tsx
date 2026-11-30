@@ -3,6 +3,7 @@
 import { Heart, ExternalLink, BedDouble, Maximize, MapPin } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { formatCompactPrice, formatPrice } from '@/lib/format';
 
 import type { PropertyMapPoint } from './property-map-utils';
@@ -51,7 +52,7 @@ export function PropertyMapPopup({
 
   return (
     <div
-      className="min-w-[220px] max-w-[280px]"
+      className="min-w-55 max-w-70"
       role="dialog"
       aria-label={point.title || t('details.title')}
     >
@@ -107,21 +108,22 @@ export function PropertyMapPopup({
         )}
 
         {/* Actions */}
-        <div className="flex items-center gap-2 pt-2 border-t">
+        <div className="flex items-center gap-2 pt-2 border-t border-border">
           {onViewDetails && (
-            <button type="button"
+            <Button
+              size="sm"
               onClick={handleViewDetails}
-              className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-annot font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="h-7 flex-1 gap-1 px-2 text-annot"
             >
               <ExternalLink className="h-3 w-3" />
               {t('card.viewDetails')}
-            </button>
+            </Button>
           )}
           {onToggleFavorite && (
             <button type="button"
               onClick={handleToggleFavorite}
               className={[
-                'p-1.5 rounded-md border transition-colors',
+                'p-1.5 rounded-md border border-border transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
                 isFavorited ? 'bg-destructive/10 border-destructive/30 text-destructive' : 'hover:bg-muted',
               ].join(' ')}
               aria-label={
