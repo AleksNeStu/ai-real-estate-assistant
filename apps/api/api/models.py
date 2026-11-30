@@ -237,7 +237,7 @@ class CitationStats(BaseModel):
 
 
 class RagQaRequest(BaseModel):
-    question: str = Field(..., min_length=1)
+    question: str = Field(..., min_length=1, max_length=4000)
     top_k: int = Field(5, ge=1, le=50)
     provider: Optional[str] = None
     model: Optional[str] = None

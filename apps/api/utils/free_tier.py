@@ -37,18 +37,28 @@ PROVIDER_UNAVAILABLE_TTL_SECONDS = 300
 class FreeTierRateLimiter:
     """In-memory rate limiter with hourly and daily windows, keyed by client IP."""
 
-    def __init__(self, hourly_limit: int = 20, daily_limit: int = 200) -> None:
+    def __init__(
+        self,
+        hourly_limit: int = 20,
+        daily_limit: int = 200,
+        global_daily_budget: int = 0,
+    ) -> None:
         self.hourly_limit = hourly_limit
         self.daily_limit = daily_limit
+        # Requests per day across ALL callers; 0 = no global cap. A per-address
+        # limit cannot protect a paid key from many addresses, this can.
+        self.global_daily_budget = global_daily_budget
         self._hourly: dict[str, list[float]] = defaultdict(list)
         self._daily: dict[str, list[float]] = defaultdict(list)
+        self._global: list[float] = []
         self._lock = asyncio.Lock()
         self._checks_since_sweep = 0
 
-    async def check(self, key: str) -> tuple[bool, Optional[str], int]:
+    async def check(self, key: str, cost: int = 1) -> tuple[bool, Optional[str], int]:
         """Check if request is allowed.
 
-        Returns (allowed, reason_if_blocked, retry_after_seconds).
+        `cost` is how many model calls the request makes; it counts against the
+        global budget only. Returns (allowed, reason_if_blocked, retry_after_seconds).
         """
         now = time.monotonic()
 
@@ -68,6 +78,14 @@ class FreeTierRateLimiter:
                 oldest = self._hourly[key][0]
                 retry_after = int(oldest + 3600 - now) + 1
                 return False, "Hourly limit exceeded", max(retry_after, 1)
+
+            if self.global_daily_budget > 0:
+                self._global = [t for t in self._global if t > day_cutoff]
+                if len(self._global) + cost > self.global_daily_budget:
+                    oldest = self._global[0] if self._global else now
+                    retry_after = int(oldest + 86400 - now) + 1
+                    return False, "Demo daily budget exhausted", max(retry_after, 1)
+                self._global.extend([now] * cost)
 
             self._hourly[key].append(now)
             self._daily[key].append(now)
@@ -104,6 +122,7 @@ class FreeTierRateLimiter:
     def reset(self) -> None:
         self._hourly.clear()
         self._daily.clear()
+        self._global.clear()
 
 
 # Module-level singleton
@@ -117,6 +136,7 @@ def get_free_tier_rate_limiter() -> FreeTierRateLimiter:
         _rate_limiter = FreeTierRateLimiter(
             hourly_limit=settings.free_tier_hourly_limit,
             daily_limit=settings.free_tier_daily_limit,
+            global_daily_budget=settings.demo_llm_daily_budget,
         )
     return _rate_limiter
 
@@ -129,14 +149,52 @@ def client_ip(request: Request) -> str:
     carries the real address, and it is the header the limit is counted
     against — otherwise every visitor of the public demo shares one bucket.
 
-    The order is the order of trust: the conventional proxy header first, then
-    the edge's own header, then the socket as the last resort.
+    The order is the order of trust. `cf-connecting-ip` is written by the
+    edge itself and a browser cannot override it, so it comes first. The
+    `x-forwarded-for` header is the last resort before the socket: the
+    browser can put anything into it, and a caller who does gets a fresh
+    bucket per request. The global budget is the backstop for that case.
     """
-    for header in ("x-forwarded-for", "cf-connecting-ip", "x-real-ip"):
+    for header in ("cf-connecting-ip", "x-real-ip", "x-forwarded-for"):
         value = request.headers.get(header)
         if value:
             return value.split(",")[0].strip()
     return request.client.host if request.client else "unknown"
+
+
+def request_is_anonymous(request: Request) -> bool:
+    """True when the request carries no session and the deployment is open."""
+    if not get_settings().demo_api_key_bypass:
+        return False
+    if request.cookies.get("access_token"):
+        return False
+    authorization = (request.headers.get("authorization") or "").strip()
+    return not authorization.lower().startswith("bearer ")
+
+
+def llm_spend_guard(cost: int = 1):
+    """FastAPI dependency: cap what an anonymous caller can spend on the model.
+
+    `cost` is the number of model calls the endpoint makes. It does nothing
+    on a deployment that answers with the canned model (nothing to spend) or
+    for a signed-in caller.
+    """
+    from fastapi import HTTPException, status
+
+    async def _guard(request: Request) -> None:
+        if get_settings().demo_llm_mode or not request_is_anonymous(request):
+            return
+        allowed, reason, retry_after = await get_free_tier_rate_limiter().check(
+            client_ip(request), cost=cost
+        )
+        if not allowed:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Free tier rate limit: {reason}. Retry after {retry_after}s.",
+                headers={"Retry-After": str(retry_after)},
+            )
+
+    return _guard
 
 
 def _try_create_minimax() -> Optional[BaseChatModel]:

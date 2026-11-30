@@ -21,6 +21,7 @@ from utils.document_text_extractor import (
     UnsupportedDocumentTypeError,
     extract_text_segments_from_upload,
 )
+from utils.free_tier import llm_spend_guard
 from utils.streaming import (
     HeartbeatConfig,
     StreamMetrics,
@@ -182,7 +183,12 @@ async def reset_rag_knowledge(
     }
 
 
-@router.post("/rag/qa", tags=["RAG"], response_model=RagQaResponse)
+@router.post(
+    "/rag/qa",
+    tags=["RAG"],
+    response_model=RagQaResponse,
+    dependencies=[Depends(llm_spend_guard())],
+)
 async def rag_qa(
     rag_request: Annotated[RagQaRequest, Depends(parse_rag_qa_request)],
     req: Request,
