@@ -1,0 +1,45 @@
+import { act, render, screen } from '@testing-library/react';
+
+import { OnboardingTour } from '../Tour';
+import { setConsent } from '@/lib/consent';
+
+function clearCookies() {
+  for (const part of document.cookie.split(';')) {
+    const name = part.split('=')[0]?.trim();
+    if (name) document.cookie = `${name}=; Path=/; Max-Age=0`;
+  }
+}
+
+describe('OnboardingTour and the cookie banner', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    clearCookies();
+    window.localStorage.clear();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('waits for the cookie answer, then shows', () => {
+    render(<OnboardingTour />);
+    act(() => {
+      jest.advanceTimersByTime(3000);
+    });
+    expect(screen.queryByRole('button', { name: /skip/i })).not.toBeInTheDocument();
+
+    act(() => {
+      setConsent(false);
+    });
+    act(() => {
+      jest.advanceTimersByTime(1600);
+    });
+    expect(screen.getByRole('button', { name: /skip/i })).toBeInTheDocument();
+  });
+
+  it('shows straight away for a visitor who answered before', () => {
+    setConsent(true);
+    render(<OnboardingTour />);
+    act(() => {
+      jest.advanceTimersByTime(1600);
+    });
+    expect(screen.getByRole('button', { name: /skip/i })).toBeInTheDocument();
+  });
+});
