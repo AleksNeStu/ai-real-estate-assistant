@@ -1,11 +1,12 @@
 {
-  "collected_at": "2026-11-23T10:50:00Z",
+  "collected_at": "2026-12-01T23:45:00Z",
+  "collected_at_local": "2026-12-02T00:45:00+01:00",
   "repository": "AleksNeStu/ai-real-estate-assistant",
-  "week": "2026-W50",
-  "iso_week_of_collection": "2026-W48",
-  "week_naming_note": "The file name follows this repository's own weekly sequence (the previous snapshot is 2026-W49). The collection date 2026-11-23 is a Monday and falls in ISO week 2026-W48. The sequence and the ISO calendar have drifted apart since 2026-W47: the file 2026-W45 was collected 2026-11-08 (ISO W45), 2026-W46 on 2026-11-11 (ISO W46), 2026-W47 on 2026-11-15 (ISO W46), 2026-W48 on 2026-11-20 (ISO W47) and 2026-W49 on 2026-11-21 (ISO W47). The name continues the sequence; the ISO week is recorded here so both are readable.",
+  "week": "2026-W51",
+  "iso_week_of_collection": "2026-W49",
+  "week_naming_note": "The file name follows this repository's own weekly sequence (the previous snapshot is 2026-W50). The collection was taken on 2026-12-01 between 23:30Z and 23:45Z, which is 2026-12-02 in local time (CET, UTC+1) and falls in ISO week 2026-W49. The sequence and the ISO calendar have drifted apart since 2026-W47: the file 2026-W45 was collected 2026-11-08 (ISO W45), 2026-W46 on 2026-11-11 (ISO W46), 2026-W47 on 2026-11-15 (ISO W46), 2026-W48 on 2026-11-20 (ISO W47), 2026-W49 on 2026-11-21 (ISO W47) and 2026-W50 on 2026-11-23 (ISO W48). The name continues the sequence; the ISO week is recorded here so both are readable. The collection is also one cycle late: the schedule in METRICS.md is every Monday, and the Monday of 2026-11-30 was not collected - the release-wave collector ran that morning, the weekly snapshot did not. The seven-day window below therefore ends on 2026-12-01 and does not cover the pull requests closed at 2026-11-24T00:00Z, which fall one day outside it.",
   "repo_stats": {
-    "stars": 325,
+    "stars": 330,
     "forks": 117,
     "watchers": 6,
     "open_issues": 1,
@@ -22,18 +23,20 @@
       "question": 0
     },
     "total_open": 1,
-    "note": "One open issue, #418 \"Community: Add Telegram Connector for Saved Searches\", opened 2026-11-21T01:08:04Z with the labels good first issue and help wanted - the same issue as in 2026-W49, still the first entry point the repository has ever carried, so the \"good first issue >= 5 open\" target in METRICS.md stands at one and not at zero."
+    "note": "One open issue, #418 \"Community: Add Telegram Connector for Saved Searches\", opened 2026-11-21T01:08:04Z with the labels good first issue and help wanted - the same issue as in 2026-W50, still the first entry point the repository has ever carried, so the \"good first issue >= 5 open\" target in METRICS.md stands at one and not at zero. The repository API reports open_issues_count 9, which is that one issue plus the eight open pull requests."
   },
   "pr_stats": {
-    "open_prs": 0,
-    "total_merged": null,
-    "closed_unmerged_this_week": 6,
+    "open_prs": 8,
+    "total_merged": 185,
+    "closed_unmerged_this_week": 1,
     "merged_this_week": 9,
-    "window": "2026-11-16 → 2026-11-23",
-    "note": "The window is the seven days before this collection. Six pull requests were closed unmerged in it: five Dependabot major-version bumps closed by the owner on 2026-11-21T00:58 (eslint 9->10, langchain-ollama 0.3->1.1, huggingface-hub 1.33->2.4, loguru 0.7->0.8, uuid-utils 0.19->1.2 - the frozen-demo policy does not take a major bump) and #405, closed by the owner on 2026-11-16T15:50. Nine were merged: eight Dependabot bumps on 2026-11-16 evening and #404 and #403, merged by the owner the same morning. total_merged stays null: the all-time count was not resolved for this window, and a null is honest where a zero would not be."
+    "window": "2026-11-25 → 2026-12-01",
+    "note": "The window is the seven days before this collection. Nine pull requests were merged in it: eight Dependabot bumps on the evening of 2026-11-30 (#434, #435, #437, #438, #440, #441, #443, #444) and #433, the v5.7.4 promotion, merged by the owner on 2026-11-29T18:57:55Z. One was closed unmerged: #432, the owner's first copy of the same v5.7.4 promotion, closed 47 seconds later. Seven Dependabot bumps were closed unmerged at 2026-11-24T00:00Z (#420, #425, #426, #427, #428, #429, #431) - one day outside the window, so they are in no snapshot. All eight open pull requests are Dependabot bumps (#436, #439, #442, #445, #446, #447, #448, #449). total_merged is resolved now and was null in 2026-W50: the closed-pull-request list is complete (412 rows) and the search API counts 420 pull requests in the repository, 8 of them open, so 185 merged and 227 closed unmerged."
   },
   "contributors": {
-    "total": 6,
+    "total": 7,
+    "named": 6,
+    "anonymous": 1,
     "logins": [
       "AleksNeStu",
       "dependabot[bot]",
@@ -41,25 +44,28 @@
       "Jwrede",
       "github-actions[bot]",
       "dev-scaler"
-    ]
+    ],
+    "anonymous_names": [
+      "Krabbi"
+    ],
+    "note": "Seven contributors, read with anon=1: six named logins and one anonymous (Krabbi, one commit, 2026-04-08). The 2026-W50 snapshot carried total 6 because it was read without the anonymous flag. Three of them are outside the owner's accounts - stephenalexbrowne, Jwrede and Krabbi - which is the count the \"Contributors (external)\" target in METRICS.md reads. dev-scaler joined on 2026-11-10 (\"chore(tasks): session-end sweep\"), so November added one contributor."
   },
   "star_growth": {
     "new_stars_1d": 0,
-    "new_stars_2d": 0,
-    "new_stars_7d": 3,
-    "new_stars_14d": 5,
-    "new_stars_30d": 6,
-    "new_stars_60d": 16,
-    "new_stars_90d": 26,
+    "new_stars_2d": 3,
+    "new_stars_7d": 5,
+    "new_stars_14d": 6,
+    "new_stars_30d": 11,
+    "new_stars_60d": 19,
+    "new_stars_90d": 25,
     "baseline_2026_07_20": 281,
-    "baseline_note": "Measured from the stargazer timeline: 281 stars carry a starred_at strictly before 2026-07-20T00:00:00Z, 282 including the star of 2026-07-20, and the 284th star arrived on 2026-07-31. The snapshots 2026-W45 through 2026-W48 all carried 284 under this label, so the carried figure matches the end of July rather than the baseline date. The monthly series is identical in both readings, so no star has been removed. The 30-day rate does not depend on the baseline: 6 stars over 30 days is 0.2 a day either way.",
-    "newest_star": "2026-11-19T16:22:20Z",
+    "baseline_note": "Measured from the stargazer timeline: 281 stars carry a starred_at strictly before 2026-07-20T00:00:00Z, 282 including the star of 2026-07-20. The monthly series is identical in both readings, so no star has been removed. The 30-day rate does not depend on the baseline: 11 stars over 30 days is 0.37 a day either way.",
+    "newest_star": "2026-11-30T22:50:56Z",
     "oldest_star": "2025-02-02T14:07:16Z",
-    "note": "The windows slide, so a star leaves the short window as it ages: the 7-day count reads 3 now and read 4 in 2026-W49, because the star of 2026-11-11T22:06Z has dropped out of it. The five stars of the last fourteen days are 2026-11-11T22:06, 2026-11-16T06:51, 2026-11-16T22:19, 2026-11-17T09:53 and 2026-11-19T16:22."
+    "note": "The windows slide, so a star leaves the short window as it ages: the 7-day count reads 5 now and read 3 in 2026-W50. The eleven stars of November are 2026-11-03T05:21, 2026-11-11T22:06, 2026-11-16T06:51, 2026-11-16T22:19, 2026-11-17T09:53, 2026-11-19T16:22, 2026-11-26T12:05, 2026-11-27T08:06, 2026-11-30T03:25, 2026-11-30T08:25 and 2026-11-30T22:50 - five of them in the last three days."
   },
   "star_curve_monthly": {
-    "note": "New stars per calendar month, measured from the stargazer timestamps. The series is cumulative and has never fallen: no star has ever been unstarred in a way the timeline shows.",
-    "2025-01": 0,
+    "note": "New stars per calendar month, measured from the stargazer timestamps. The series is cumulative and has never fallen: no star has ever been unstarred in a way the timeline shows. 2026-11 is the closed month and carries 11.",
     "2025-02": 3,
     "2025-03": 5,
     "2025-04": 3,
@@ -81,39 +87,44 @@
     "2026-08": 20,
     "2026-09": 7,
     "2026-10": 8,
-    "2026-11": 6
+    "2026-11": 11
   },
   "fork_state": {
     "counter": 117,
-    "in_network_list": 122,
-    "owned_by_user": 115,
+    "in_network_list": 124,
+    "owned_by_user": 117,
     "owned_by_organization": 7,
     "created_last_30d": 4,
     "with_stars_or_forks_of_their_own": 5,
-    "note": "The repository counter says 117; the network list returns 122, of which 115 are owned by a user account and 7 by an organization. Five forks carry something of their own — 2026-06-15, 2026-02-15, 2025-12-05 and 2025-08-05 hold a star each, 2026-04-01 holds a fork — and five of them is the same five as in 2026-W49. Four forks were created in the last 30 days (2026-11-16, 2026-11-14, 2026-10-29, 2026-10-28). The count of deletions in the last five days is not observable from the API and is therefore not recorded."
+    "note": "The repository counter says 117; the network list returns 124, of which 117 are owned by a user account and 7 by an organization. Five forks carry something of their own - 2026-06-15, 2026-02-15, 2025-12-05 and 2025-08-05 hold a star each, 2026-04-01 holds a fork - and those are the same five as in 2026-W49 and 2026-W50. Four forks were created in the last 30 days (2026-11-14, 2026-11-16, 2026-11-24, 2026-11-29). The counter and the list disagree with the release-wave readings: the +72h point of the v5.4.0 wave read 116 forks on 2026-11-24, while 2026-W50 and the monthly point read 117 and the counter reads 117 now. The count of deletions in the last five days is not observable from the API and is therefore not recorded."
   },
   "traffic": {
     "window_days": 14,
-    "window": "2026-11-09 → 2026-11-22",
-    "views": 655,
-    "unique_visitors": 202,
-    "clones": 4957,
-    "unique_cloners": 609,
+    "window": "2026-11-17 → 2026-11-30",
+    "views": 543,
+    "unique_visitors": 203,
+    "clones": 6158,
+    "unique_cloners": 450,
     "referrers": [
       {
         "referrer": "github.com",
-        "count": 137,
-        "uniques": 76
+        "count": 91,
+        "uniques": 54
       },
       {
         "referrer": "Google",
-        "count": 26,
-        "uniques": 20
+        "count": 25,
+        "uniques": 22
+      },
+      {
+        "referrer": "Bing",
+        "count": 3,
+        "uniques": 3
       },
       {
         "referrer": "ashishpatel26.github.io",
-        "count": 4,
-        "uniques": 4
+        "count": 3,
+        "uniques": 3
       },
       {
         "referrer": "t.co",
@@ -121,13 +132,8 @@
         "uniques": 3
       },
       {
-        "referrer": "search.brave.com",
-        "count": 3,
-        "uniques": 2
-      },
-      {
-        "referrer": "Bing",
-        "count": 2,
+        "referrer": "yandex.ru",
+        "count": 5,
         "uniques": 2
       },
       {
@@ -136,38 +142,38 @@
         "uniques": 2
       },
       {
-        "referrer": "yandex.ru",
+        "referrer": "realty.kittray.com",
         "count": 2,
         "uniques": 2
       },
       {
-        "referrer": "nestlab.tech",
+        "referrer": "search.brave.com",
         "count": 2,
-        "uniques": 1
+        "uniques": 2
       },
       {
-        "referrer": "Yahoo",
+        "referrer": "m.facebook.com",
         "count": 1,
         "uniques": 1
       }
     ],
-    "referrers_note": "The window advanced this time: the endpoint served 2026-11-09 → 2026-11-22, the fourteen days ending the day before this collection, where 2026-W49 read the same window twice (2026-11-06 → 2026-11-19). The views therefore fell (733 → 655) as the oldest days left the window, while the unique visitors rose (185 → 202). The release-wave collector read the same endpoint at 2026-11-23T02:16Z and got 689 views / 199 uniques - a third reading of the same rolling window, taken three hours earlier. GitHub's traffic data cannot attribute a star to a referrer, so the split is reported as visits, never as caused stars."
+    "referrers_note": "The endpoint served 2026-11-17 → 2026-11-30, the fourteen days ending the day before this collection. The views fell (655 → 543) and the unique visitors rose (202 → 203) as the oldest days left the window. The release-wave collector read the same endpoint at 2026-11-30T01:06Z and got 512 views / 206 uniques - a second reading of the same rolling window, taken a day earlier. GitHub's traffic data cannot attribute a star to a referrer, so the split is reported as visits, never as caused stars."
   },
   "indexing": {
     "property": "sc-domain:kittray.com",
     "demo_indexable_since": "2026-11-16",
     "first_impressions": "2026-11-17",
-    "period": "2026-10-26 → 2026-11-22",
+    "period": "2026-11-04 → 2026-12-01",
     "data_state": "all",
-    "measured_at": "2026-11-23T10:50:00Z",
-    "impressions_28d": 51,
-    "clicks_28d": 1,
-    "ctr_28d": 0.0196,
-    "position_28d": 29.2,
-    "realty_impressions_28d": 60,
-    "realty_clicks_28d": 1,
-    "realty_ctr_28d": 0.0167,
-    "realty_position_28d": 27,
+    "measured_at": "2026-12-01T23:45:00Z",
+    "impressions_28d": 257,
+    "clicks_28d": 2,
+    "ctr_28d": 0.0078,
+    "position_28d": 29.9,
+    "realty_impressions_28d": 288,
+    "realty_clicks_28d": 2,
+    "realty_ctr_28d": 0.0069,
+    "realty_position_28d": 28.8,
     "impressions_by_date": {
       "2026-11-11": {
         "impressions": 0,
@@ -225,87 +231,529 @@
         "position": 23.2
       },
       "2026-11-22": {
+        "impressions": 15,
+        "clicks": 0,
+        "position": 25.8
+      },
+      "2026-11-23": {
         "impressions": 11,
         "clicks": 0,
-        "position": 27.9
+        "position": 34.4
+      },
+      "2026-11-24": {
+        "impressions": 4,
+        "clicks": 0,
+        "position": 23
+      },
+      "2026-11-25": {
+        "impressions": 23,
+        "clicks": 0,
+        "position": 32.0
+      },
+      "2026-11-26": {
+        "impressions": 10,
+        "clicks": 0,
+        "position": 18.7
+      },
+      "2026-11-27": {
+        "impressions": 19,
+        "clicks": 0,
+        "position": 23.2
+      },
+      "2026-11-28": {
+        "impressions": 31,
+        "clicks": 0,
+        "position": 28.9
+      },
+      "2026-11-29": {
+        "impressions": 39,
+        "clicks": 0,
+        "position": 28.6
+      },
+      "2026-11-30": {
+        "impressions": 46,
+        "clicks": 1,
+        "position": 37.4
+      },
+      "2026-12-01": {
+        "impressions": 19,
+        "clicks": 0,
+        "position": 28.8
       }
     },
-    "page_rows": 35,
+    "page_rows": 170,
+    "query_rows": 63,
     "indexed_urls_with_impressions": [
-      "https://realty.kittray.com/en/property/prop-0038",
       "http://kittray.com/",
       "https://kittray.com/",
+      "https://realty.kittray.com/analytics",
+      "https://realty.kittray.com/de/agents",
+      "https://realty.kittray.com/de/analytics",
+      "https://realty.kittray.com/de/property/prop-0184",
       "https://realty.kittray.com/de/property/prop-0202",
+      "https://realty.kittray.com/de/property/rcn-63570322",
+      "https://realty.kittray.com/de/valuation/gdansk",
+      "https://realty.kittray.com/de/valuation/krakow/kazimierz",
+      "https://realty.kittray.com/en",
+      "https://realty.kittray.com/en/analytics",
+      "https://realty.kittray.com/en/chat",
+      "https://realty.kittray.com/en/cma",
       "https://realty.kittray.com/en/property/prop-0013",
+      "https://realty.kittray.com/en/property/prop-0038",
+      "https://realty.kittray.com/en/property/prop-0044",
+      "https://realty.kittray.com/en/property/prop-0061",
+      "https://realty.kittray.com/en/property/prop-0062",
       "https://realty.kittray.com/en/property/prop-0080",
+      "https://realty.kittray.com/en/property/prop-0096",
+      "https://realty.kittray.com/en/property/prop-0122",
+      "https://realty.kittray.com/en/property/prop-0130",
+      "https://realty.kittray.com/en/property/prop-0146",
       "https://realty.kittray.com/en/property/prop-0170",
+      "https://realty.kittray.com/en/property/prop-0176",
+      "https://realty.kittray.com/en/property/prop-0227",
       "https://realty.kittray.com/en/property/prop-0232",
       "https://realty.kittray.com/en/property/prop-0236",
       "https://realty.kittray.com/en/property/prop-0238",
+      "https://realty.kittray.com/en/property/rcn-53964504",
+      "https://realty.kittray.com/en/property/rcn-53967002",
+      "https://realty.kittray.com/en/property/rcn-56140638",
+      "https://realty.kittray.com/en/property/rcn-56140834",
+      "https://realty.kittray.com/en/property/rcn-63569805",
+      "https://realty.kittray.com/en/property/rcn-63570334",
+      "https://realty.kittray.com/en/property/rcn-63570386",
+      "https://realty.kittray.com/en/property/rcn-63849299",
+      "https://realty.kittray.com/en/property/rcn-63985821",
+      "https://realty.kittray.com/en/property/rcn-8630920",
+      "https://realty.kittray.com/en/property/rcn-8652071",
+      "https://realty.kittray.com/en/property/rcn-8715702",
+      "https://realty.kittray.com/en/property/rcn-8715711",
+      "https://realty.kittray.com/en/property/rcn-8758167",
+      "https://realty.kittray.com/en/showcase",
       "https://realty.kittray.com/en/valuation",
+      "https://realty.kittray.com/en/valuation/poznan",
+      "https://realty.kittray.com/en/valuation/warszawa/wola",
+      "https://realty.kittray.com/en/valuation/wroclaw",
+      "https://realty.kittray.com/es/city-overview",
+      "https://realty.kittray.com/es/property/prop-0023",
       "https://realty.kittray.com/es/property/prop-0025",
       "https://realty.kittray.com/es/property/prop-0039",
+      "https://realty.kittray.com/es/property/prop-0105",
       "https://realty.kittray.com/es/property/prop-0121",
+      "https://realty.kittray.com/es/property/prop-0147",
       "https://realty.kittray.com/es/property/prop-0197",
+      "https://realty.kittray.com/es/property/rcn-56140764",
+      "https://realty.kittray.com/es/property/rcn-56140866",
+      "https://realty.kittray.com/es/property/rcn-56141009",
+      "https://realty.kittray.com/es/property/rcn-63570322",
+      "https://realty.kittray.com/es/property/rcn-63570367",
+      "https://realty.kittray.com/es/property/rcn-63570383",
+      "https://realty.kittray.com/es/property/rcn-63984917",
+      "https://realty.kittray.com/es/property/rcn-63986975",
+      "https://realty.kittray.com/es/property/rcn-63987224",
+      "https://realty.kittray.com/es/property/rcn-8630949",
+      "https://realty.kittray.com/es/property/rcn-8652071",
+      "https://realty.kittray.com/es/property/rcn-8758190",
+      "https://realty.kittray.com/es/property/rcn-8779349",
+      "https://realty.kittray.com/es/tools",
+      "https://realty.kittray.com/es/valuation/gdansk",
+      "https://realty.kittray.com/es/valuation/poznan",
+      "https://realty.kittray.com/es/valuation/warszawa/wola",
+      "https://realty.kittray.com/es/valuation/wroclaw",
+      "https://realty.kittray.com/es/valuation/wroclaw/krzyki",
+      "https://realty.kittray.com/es/valuation/wroclaw/market-square",
+      "https://realty.kittray.com/es/valuation/wroclaw/stare-miasto",
       "https://realty.kittray.com/it/property/prop-0179",
       "https://realty.kittray.com/it/property/prop-0197",
       "https://realty.kittray.com/it/property/prop-0232",
+      "https://realty.kittray.com/it/property/rcn-8630944",
+      "https://realty.kittray.com/it/property/rcn-8779340",
+      "https://realty.kittray.com/it/valuation",
+      "https://realty.kittray.com/it/valuation/gdansk",
       "https://realty.kittray.com/pl",
+      "https://realty.kittray.com/pl/agents",
       "https://realty.kittray.com/pl/property/prop-0025",
       "https://realty.kittray.com/pl/property/prop-0038",
+      "https://realty.kittray.com/pl/property/prop-0047",
       "https://realty.kittray.com/pl/property/prop-0121",
       "https://realty.kittray.com/pl/property/prop-0157",
+      "https://realty.kittray.com/pl/property/prop-0243",
+      "https://realty.kittray.com/pl/property/rcn-53968499",
+      "https://realty.kittray.com/pl/property/rcn-56140836",
+      "https://realty.kittray.com/pl/property/rcn-56141087",
+      "https://realty.kittray.com/pl/property/rcn-56141144",
+      "https://realty.kittray.com/pl/property/rcn-63570386",
+      "https://realty.kittray.com/pl/property/rcn-8715722",
+      "https://realty.kittray.com/pl/property/rcn-8737142",
+      "https://realty.kittray.com/pl/valuation",
+      "https://realty.kittray.com/pl/valuation/gdansk",
+      "https://realty.kittray.com/pl/valuation/poznan",
+      "https://realty.kittray.com/pl/valuation/warszawa",
+      "https://realty.kittray.com/pl/valuation/wroclaw",
+      "https://realty.kittray.com/pl/valuation/wroclaw/krzyki",
       "https://realty.kittray.com/pt/property/prop-0006",
       "https://realty.kittray.com/pt/property/prop-0015",
+      "https://realty.kittray.com/pt/property/prop-0061",
+      "https://realty.kittray.com/pt/property/prop-0063",
       "https://realty.kittray.com/pt/property/prop-0117",
+      "https://realty.kittray.com/pt/property/prop-0215",
       "https://realty.kittray.com/pt/property/prop-0237",
+      "https://realty.kittray.com/pt/property/rcn-53969289",
+      "https://realty.kittray.com/pt/property/rcn-53969590",
+      "https://realty.kittray.com/pt/property/rcn-56140809",
+      "https://realty.kittray.com/pt/property/rcn-56140836",
+      "https://realty.kittray.com/pt/property/rcn-56140852",
+      "https://realty.kittray.com/pt/property/rcn-56141101",
+      "https://realty.kittray.com/pt/property/rcn-63568271",
+      "https://realty.kittray.com/pt/property/rcn-63569088",
+      "https://realty.kittray.com/pt/property/rcn-63570314",
+      "https://realty.kittray.com/pt/property/rcn-63570367",
+      "https://realty.kittray.com/pt/property/rcn-63985656",
+      "https://realty.kittray.com/pt/valuation/krakow/zwierzyniec",
+      "https://realty.kittray.com/pt/valuation/wroclaw",
+      "https://realty.kittray.com/pt/valuation/wroclaw/krzyki",
       "https://realty.kittray.com/ru",
+      "https://realty.kittray.com/ru/analytics",
+      "https://realty.kittray.com/ru/market-trends",
+      "https://realty.kittray.com/ru/property/prop-0073",
       "https://realty.kittray.com/ru/property/prop-0112",
       "https://realty.kittray.com/ru/property/prop-0121",
       "https://realty.kittray.com/ru/property/prop-0131",
+      "https://realty.kittray.com/ru/property/prop-0142",
+      "https://realty.kittray.com/ru/property/prop-0157",
+      "https://realty.kittray.com/ru/valuation",
       "https://realty.kittray.com/tr/",
+      "https://realty.kittray.com/tr/knowledge",
       "https://realty.kittray.com/tr/property/prop-0025",
+      "https://realty.kittray.com/tr/property/prop-0030",
+      "https://realty.kittray.com/tr/property/prop-0038",
+      "https://realty.kittray.com/tr/property/prop-0056",
+      "https://realty.kittray.com/tr/property/prop-0065",
+      "https://realty.kittray.com/tr/property/prop-0085",
+      "https://realty.kittray.com/tr/property/prop-0134",
+      "https://realty.kittray.com/tr/property/prop-0163",
+      "https://realty.kittray.com/tr/property/prop-0190",
+      "https://realty.kittray.com/tr/property/rcn-56140638",
+      "https://realty.kittray.com/tr/property/rcn-56140700",
+      "https://realty.kittray.com/tr/property/rcn-56141058",
+      "https://realty.kittray.com/tr/property/rcn-56141084",
+      "https://realty.kittray.com/tr/property/rcn-56141165",
+      "https://realty.kittray.com/tr/property/rcn-56141181",
+      "https://realty.kittray.com/tr/property/rcn-63569801",
+      "https://realty.kittray.com/tr/property/rcn-8630947",
+      "https://realty.kittray.com/tr/property/rcn-8737153",
+      "https://realty.kittray.com/tr/valuation",
+      "https://realty.kittray.com/tr/valuation/gdansk/main-town",
+      "https://realty.kittray.com/tr/valuation/krakow",
+      "https://realty.kittray.com/tr/valuation/poznan",
+      "https://realty.kittray.com/tr/valuation/wroclaw/fabryczna",
+      "https://realty.kittray.com/tr/valuation/wroclaw/stare-miasto",
+      "https://realty.kittray.com/uk/analytics",
+      "https://realty.kittray.com/uk/chat",
+      "https://realty.kittray.com/uk/property/rcn-56140836",
+      "https://realty.kittray.com/uk/property/rcn-56141101",
       "https://realty.kittray.com/uk/search",
-      "https://realty.kittray.com/uk/valuation"
+      "https://realty.kittray.com/uk/valuation",
+      "https://realty.kittray.com/uk/valuation/warszawa"
     ],
-    "urls_new_since_w49": [
-      "https://realty.kittray.com/en/property/prop-0038",
-      "https://realty.kittray.com/en/property/prop-0013",
-      "https://realty.kittray.com/en/property/prop-0080",
-      "https://realty.kittray.com/en/property/prop-0170",
-      "https://realty.kittray.com/en/property/prop-0232",
-      "https://realty.kittray.com/en/property/prop-0236",
-      "https://realty.kittray.com/es/property/prop-0039",
-      "https://realty.kittray.com/it/property/prop-0179",
-      "https://realty.kittray.com/it/property/prop-0197",
-      "https://realty.kittray.com/it/property/prop-0232",
-      "https://realty.kittray.com/pl/property/prop-0038",
-      "https://realty.kittray.com/pl/property/prop-0157",
-      "https://realty.kittray.com/pt/property/prop-0006",
-      "https://realty.kittray.com/pt/property/prop-0015",
-      "https://realty.kittray.com/pt/property/prop-0117",
-      "https://realty.kittray.com/pt/property/prop-0237",
-      "https://realty.kittray.com/ru",
-      "https://realty.kittray.com/uk/search"
+    "urls_new_since_w50": [
+      "https://realty.kittray.com/analytics",
+      "https://realty.kittray.com/de/agents",
+      "https://realty.kittray.com/de/analytics",
+      "https://realty.kittray.com/de/property/prop-0184",
+      "https://realty.kittray.com/de/property/rcn-63570322",
+      "https://realty.kittray.com/de/valuation/gdansk",
+      "https://realty.kittray.com/de/valuation/krakow/kazimierz",
+      "https://realty.kittray.com/en",
+      "https://realty.kittray.com/en/analytics",
+      "https://realty.kittray.com/en/chat",
+      "https://realty.kittray.com/en/cma",
+      "https://realty.kittray.com/en/property/prop-0044",
+      "https://realty.kittray.com/en/property/prop-0061",
+      "https://realty.kittray.com/en/property/prop-0062",
+      "https://realty.kittray.com/en/property/prop-0096",
+      "https://realty.kittray.com/en/property/prop-0122",
+      "https://realty.kittray.com/en/property/prop-0130",
+      "https://realty.kittray.com/en/property/prop-0146",
+      "https://realty.kittray.com/en/property/prop-0176",
+      "https://realty.kittray.com/en/property/prop-0227",
+      "https://realty.kittray.com/en/property/rcn-53964504",
+      "https://realty.kittray.com/en/property/rcn-53967002",
+      "https://realty.kittray.com/en/property/rcn-56140638",
+      "https://realty.kittray.com/en/property/rcn-56140834",
+      "https://realty.kittray.com/en/property/rcn-63569805",
+      "https://realty.kittray.com/en/property/rcn-63570334",
+      "https://realty.kittray.com/en/property/rcn-63570386",
+      "https://realty.kittray.com/en/property/rcn-63849299",
+      "https://realty.kittray.com/en/property/rcn-63985821",
+      "https://realty.kittray.com/en/property/rcn-8630920",
+      "https://realty.kittray.com/en/property/rcn-8652071",
+      "https://realty.kittray.com/en/property/rcn-8715702",
+      "https://realty.kittray.com/en/property/rcn-8715711",
+      "https://realty.kittray.com/en/property/rcn-8758167",
+      "https://realty.kittray.com/en/showcase",
+      "https://realty.kittray.com/en/valuation/poznan",
+      "https://realty.kittray.com/en/valuation/warszawa/wola",
+      "https://realty.kittray.com/en/valuation/wroclaw",
+      "https://realty.kittray.com/es/city-overview",
+      "https://realty.kittray.com/es/property/prop-0023",
+      "https://realty.kittray.com/es/property/prop-0105",
+      "https://realty.kittray.com/es/property/prop-0147",
+      "https://realty.kittray.com/es/property/rcn-56140764",
+      "https://realty.kittray.com/es/property/rcn-56140866",
+      "https://realty.kittray.com/es/property/rcn-56141009",
+      "https://realty.kittray.com/es/property/rcn-63570322",
+      "https://realty.kittray.com/es/property/rcn-63570367",
+      "https://realty.kittray.com/es/property/rcn-63570383",
+      "https://realty.kittray.com/es/property/rcn-63984917",
+      "https://realty.kittray.com/es/property/rcn-63986975",
+      "https://realty.kittray.com/es/property/rcn-63987224",
+      "https://realty.kittray.com/es/property/rcn-8630949",
+      "https://realty.kittray.com/es/property/rcn-8652071",
+      "https://realty.kittray.com/es/property/rcn-8758190",
+      "https://realty.kittray.com/es/property/rcn-8779349",
+      "https://realty.kittray.com/es/tools",
+      "https://realty.kittray.com/es/valuation/gdansk",
+      "https://realty.kittray.com/es/valuation/poznan",
+      "https://realty.kittray.com/es/valuation/warszawa/wola",
+      "https://realty.kittray.com/es/valuation/wroclaw",
+      "https://realty.kittray.com/es/valuation/wroclaw/krzyki",
+      "https://realty.kittray.com/es/valuation/wroclaw/market-square",
+      "https://realty.kittray.com/es/valuation/wroclaw/stare-miasto",
+      "https://realty.kittray.com/it/property/rcn-8630944",
+      "https://realty.kittray.com/it/property/rcn-8779340",
+      "https://realty.kittray.com/it/valuation",
+      "https://realty.kittray.com/it/valuation/gdansk",
+      "https://realty.kittray.com/pl/agents",
+      "https://realty.kittray.com/pl/property/prop-0047",
+      "https://realty.kittray.com/pl/property/prop-0243",
+      "https://realty.kittray.com/pl/property/rcn-53968499",
+      "https://realty.kittray.com/pl/property/rcn-56140836",
+      "https://realty.kittray.com/pl/property/rcn-56141087",
+      "https://realty.kittray.com/pl/property/rcn-56141144",
+      "https://realty.kittray.com/pl/property/rcn-63570386",
+      "https://realty.kittray.com/pl/property/rcn-8715722",
+      "https://realty.kittray.com/pl/property/rcn-8737142",
+      "https://realty.kittray.com/pl/valuation",
+      "https://realty.kittray.com/pl/valuation/gdansk",
+      "https://realty.kittray.com/pl/valuation/poznan",
+      "https://realty.kittray.com/pl/valuation/warszawa",
+      "https://realty.kittray.com/pl/valuation/wroclaw",
+      "https://realty.kittray.com/pl/valuation/wroclaw/krzyki",
+      "https://realty.kittray.com/pt/property/prop-0061",
+      "https://realty.kittray.com/pt/property/prop-0063",
+      "https://realty.kittray.com/pt/property/prop-0215",
+      "https://realty.kittray.com/pt/property/rcn-53969289",
+      "https://realty.kittray.com/pt/property/rcn-53969590",
+      "https://realty.kittray.com/pt/property/rcn-56140809",
+      "https://realty.kittray.com/pt/property/rcn-56140836",
+      "https://realty.kittray.com/pt/property/rcn-56140852",
+      "https://realty.kittray.com/pt/property/rcn-56141101",
+      "https://realty.kittray.com/pt/property/rcn-63568271",
+      "https://realty.kittray.com/pt/property/rcn-63569088",
+      "https://realty.kittray.com/pt/property/rcn-63570314",
+      "https://realty.kittray.com/pt/property/rcn-63570367",
+      "https://realty.kittray.com/pt/property/rcn-63985656",
+      "https://realty.kittray.com/pt/valuation/krakow/zwierzyniec",
+      "https://realty.kittray.com/pt/valuation/wroclaw",
+      "https://realty.kittray.com/pt/valuation/wroclaw/krzyki",
+      "https://realty.kittray.com/ru/analytics",
+      "https://realty.kittray.com/ru/market-trends",
+      "https://realty.kittray.com/ru/property/prop-0073",
+      "https://realty.kittray.com/ru/property/prop-0142",
+      "https://realty.kittray.com/ru/property/prop-0157",
+      "https://realty.kittray.com/ru/valuation",
+      "https://realty.kittray.com/tr/knowledge",
+      "https://realty.kittray.com/tr/property/prop-0030",
+      "https://realty.kittray.com/tr/property/prop-0038",
+      "https://realty.kittray.com/tr/property/prop-0056",
+      "https://realty.kittray.com/tr/property/prop-0065",
+      "https://realty.kittray.com/tr/property/prop-0085",
+      "https://realty.kittray.com/tr/property/prop-0134",
+      "https://realty.kittray.com/tr/property/prop-0163",
+      "https://realty.kittray.com/tr/property/prop-0190",
+      "https://realty.kittray.com/tr/property/rcn-56140638",
+      "https://realty.kittray.com/tr/property/rcn-56140700",
+      "https://realty.kittray.com/tr/property/rcn-56141058",
+      "https://realty.kittray.com/tr/property/rcn-56141084",
+      "https://realty.kittray.com/tr/property/rcn-56141165",
+      "https://realty.kittray.com/tr/property/rcn-56141181",
+      "https://realty.kittray.com/tr/property/rcn-63569801",
+      "https://realty.kittray.com/tr/property/rcn-8630947",
+      "https://realty.kittray.com/tr/property/rcn-8737153",
+      "https://realty.kittray.com/tr/valuation",
+      "https://realty.kittray.com/tr/valuation/gdansk/main-town",
+      "https://realty.kittray.com/tr/valuation/krakow",
+      "https://realty.kittray.com/tr/valuation/poznan",
+      "https://realty.kittray.com/tr/valuation/wroclaw/fabryczna",
+      "https://realty.kittray.com/tr/valuation/wroclaw/stare-miasto",
+      "https://realty.kittray.com/uk/analytics",
+      "https://realty.kittray.com/uk/chat",
+      "https://realty.kittray.com/uk/property/rcn-56140836",
+      "https://realty.kittray.com/uk/property/rcn-56141101",
+      "https://realty.kittray.com/uk/valuation/warszawa"
     ],
     "queries": [
       {
-        "query": "ai property price prediction agent development",
+        "query": "wycena mieszkania gdańsk",
         "clicks": 0,
-        "impressions": 1,
-        "position": 36
+        "impressions": 11,
+        "position": 8.90909090909091
+      },
+      {
+        "query": "instant property valuation ai",
+        "clicks": 0,
+        "impressions": 9,
+        "position": 74.22222222222223
+      },
+      {
+        "query": "wycena działki poznań",
+        "clicks": 0,
+        "impressions": 7,
+        "position": 5.142857142857143
+      },
+      {
+        "query": "ceny nieruchomości warszawa",
+        "clicks": 0,
+        "impressions": 7,
+        "position": 7
+      },
+      {
+        "query": "wycena mieszkania wrocław cena",
+        "clicks": 0,
+        "impressions": 6,
+        "position": 2.833333333333333
+      },
+      {
+        "query": "wycena gruntów wrocław",
+        "clicks": 0,
+        "impressions": 3,
+        "position": 6.666666666666667
+      },
+      {
+        "query": "wycena gruntu wrocław",
+        "clicks": 0,
+        "impressions": 3,
+        "position": 11.666666666666666
+      },
+      {
+        "query": "wycena gruntów poznań",
+        "clicks": 0,
+        "impressions": 3,
+        "position": 25.333333333333332
+      },
+      {
+        "query": "wycena domu kalkulator",
+        "clicks": 0,
+        "impressions": 3,
+        "position": 35
+      },
+      {
+        "query": "wycena mieszkań poznań",
+        "clicks": 0,
+        "impressions": 3,
+        "position": 46.333333333333336
+      },
+      {
+        "query": "property intelligence platform for cre investors",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 2
+      },
+      {
+        "query": "rejestr cen i wartości nieruchomości warszawa",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 3
+      },
+      {
+        "query": "wycena dzialki poznan",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 5
+      },
+      {
+        "query": "dynasy 22",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 10
+      },
+      {
+        "query": "senatorska 26",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 23.5
+      },
+      {
+        "query": "buforowa 2 wrocław",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 28
+      },
+      {
+        "query": "janusza meissnera 5",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 31
+      },
+      {
+        "query": "ceny mieszkań wrocław stare miasto",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 38
       },
       {
         "query": "ai property valuation",
         "clicks": 0,
-        "impressions": 1,
-        "position": 35
+        "impressions": 2,
+        "position": 40
       },
       {
-        "query": "estate ai",
+        "query": "ии для оценки недвижимости",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 44.5
+      },
+      {
+        "query": "wycena domów poznań",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 67
+      },
+      {
+        "query": "średnie ceny nieruchomości w warszawie",
         "clicks": 0,
         "impressions": 1,
-        "position": 20
+        "position": 1
+      },
+      {
+        "query": "ceny mieszkań poznań 2008",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 2
+      },
+      {
+        "query": "ceny mieszkań wrocław krzyki",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 5
+      },
+      {
+        "query": "kamienica lęborska budros",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 6
+      },
+      {
+        "query": "nieruchomości kraków zwierzyniec",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 6
+      },
+      {
+        "query": "wycena nieruchomości poznań cennik",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 6
       },
       {
         "query": "house search",
@@ -314,10 +762,22 @@
         "position": 7
       },
       {
-        "query": "instant property valuation ai",
+        "query": "ceny transakcyjne nieruchomości warszawa",
         "clicks": 0,
-        "impressions": 9,
-        "position": 74.2
+        "impressions": 1,
+        "position": 8
+      },
+      {
+        "query": "ceny nieruchomości poznań wykres",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 9
+      },
+      {
+        "query": "ceny nieruchomości w warszawie",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 9
       },
       {
         "query": "калькулятор стоимость квартиры",
@@ -326,17 +786,285 @@
         "position": 9
       },
       {
+        "query": "ceny nieruchomości w gdańsku",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
+      },
+      {
+        "query": "ceny transakcyjne mieszkań warszawa",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
+      },
+      {
+        "query": "wycena nieruchomosci poznan cennik",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
+      },
+      {
+        "query": "оценить стоимость квартиры онлайн",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
+      },
+      {
+        "query": "rozliczanie podatku stare miasto wrocław",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 12
+      },
+      {
+        "query": "ai property search",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 16
+      },
+      {
+        "query": "estate ai",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 20
+      },
+      {
+        "query": "ki makler",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 20
+      },
+      {
+        "query": "ceny nieruchomości kraków",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 25
+      },
+      {
+        "query": "fabryczna wrocław",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 25
+      },
+      {
+        "query": "studio kazimierz 2/8",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 27
+      },
+      {
+        "query": "romana ciesielskiego 6",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 33
+      },
+      {
+        "query": "ai property price prediction agent development",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 36
+      },
+      {
+        "query": "chmieleniec 41",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 38
+      },
+      {
+        "query": "оценка недвижимости ии",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 41
+      },
+      {
+        "query": "aleja 29",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 45
+      },
+      {
+        "query": "janowiecka 17",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 46
+      },
+      {
         "query": "оцінка квартири онлайн",
         "clicks": 0,
         "impressions": 1,
         "position": 46
+      },
+      {
+        "query": "marczyńskiego kraków",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 48
+      },
+      {
+        "query": "vespucciego wrocław",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 55
+      },
+      {
+        "query": "braterska 6",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 56
+      },
+      {
+        "query": "wycena mieszkania poznań",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 62
+      },
+      {
+        "query": "gumtree kraków nieruchomości",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 68
+      },
+      {
+        "query": "lothara herbsta wrocław kod pocztowy",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 77
+      },
+      {
+        "query": "pomorska 34",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 80
+      },
+      {
+        "query": "comparative market analysis tool free",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 88
+      },
+      {
+        "query": "storczykowa 4",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 90
+      },
+      {
+        "query": "podwale 1 wrocław",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 92
+      },
+      {
+        "query": "ev değeri hesaplama motoru",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 98
+      },
+      {
+        "query": "storczykowa 5",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 99
+      },
+      {
+        "query": "aleje ujazdowskie 1/3",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 100
       }
     ],
+    "calendar_month": {
+      "2026-11": {
+        "impressions": 238,
+        "clicks": 2,
+        "ctr": 0.0084,
+        "position": 30.0
+      },
+      "2026-10": {
+        "impressions": 0,
+        "clicks": 0,
+        "ctr": 0,
+        "position": 0
+      },
+      "note": "The calendar month is read separately from the 28-day window. November carried 238 impressions and 2 clicks at an average position of 30.0; October carries no rows at all - the demo was noindex until 2026-11-16, so there was nothing to measure. A zero in the October row is a measurement of \"no rows\", not a missing number."
+    },
+    "clicks_detail": [
+      {
+        "date": "2026-11-20",
+        "url": "https://realty.kittray.com/en/property/prop-0038",
+        "clicks": 1,
+        "impressions": 1,
+        "position": 6
+      },
+      {
+        "date": "2026-11-30",
+        "url": "https://realty.kittray.com/tr/property/prop-0038",
+        "clicks": 1,
+        "impressions": 2,
+        "position": 2
+      }
+    ],
+    "exclusion_types": [
+      {
+        "reason": "Alternate page with proper canonical tag",
+        "source": "Website",
+        "validation": "Not Started",
+        "pages": 70
+      },
+      {
+        "reason": "Page with redirect",
+        "source": "Website",
+        "validation": "Not Started",
+        "pages": 36
+      },
+      {
+        "reason": "Soft 404",
+        "source": "Website",
+        "validation": "Not Started",
+        "pages": 9
+      },
+      {
+        "reason": "Duplicate without user-selected canonical",
+        "source": "Website",
+        "validation": "Not Started",
+        "pages": 6
+      },
+      {
+        "reason": "Not found (404)",
+        "source": "Website",
+        "validation": "Not Started",
+        "pages": 2
+      },
+      {
+        "reason": "Excluded by 'noindex' tag",
+        "source": "Website",
+        "validation": "Not Started",
+        "pages": 1
+      },
+      {
+        "reason": "Crawled - currently not indexed",
+        "source": "Google systems",
+        "validation": "Not Started",
+        "pages": 157
+      },
+      {
+        "reason": "Discovered - currently not indexed",
+        "source": "Google systems",
+        "validation": "Not Started",
+        "pages": 21
+      },
+      {
+        "reason": "Duplicate, Google chose different canonical than user",
+        "source": "Google systems",
+        "validation": "Not Started",
+        "pages": 4
+      }
+    ],
+    "exclusion_types_note": "Read in the Search Console UI on 2026-11-30T01:07:27Z, at the monthly release-wave point, and kept in docs/community/private-evidence/sitemap-reread-monthly-2026-11.json. The Pages report renders nine named reasons for 306 not-indexed pages (\"Not indexed 306 / 9 reasons\", Indexed 4.87K, last update 11/27/26). Six come from the Website, three from Google systems; the largest is \"Crawled - currently not indexed\" at 157. These are the property's exclusion types - the sitemap's own 261 warnings are still unnamed, because the per-sitemap drilldown answers \"400. That's an error.\" and the Pages report's filter is applied to the property, not to one sitemap.",
     "sitemaps": [
       {
         "path": "https://kittray.com/sitemap.xml",
-        "last_submitted": "2026-11-17T12:35:56Z",
-        "last_downloaded": "2026-11-23T02:17:21Z",
+        "last_submitted": "2026-11-17T12:35:56.710Z",
+        "last_downloaded": "2026-12-01T09:29:51.659Z",
         "urls_in_file": 2,
         "submitted": 2,
         "indexed": 0,
@@ -349,18 +1077,17 @@
       },
       {
         "path": "https://realty.kittray.com/sitemap.xml",
-        "last_submitted": "2026-11-17T10:35:11Z",
-        "last_downloaded": "2026-11-21T06:42:03Z",
-        "urls_in_file": 2349,
-        "submitted": 1899,
+        "last_submitted": "2026-11-17T10:35:11.003Z",
+        "last_downloaded": "2026-12-01T08:23:17.146Z",
+        "urls_in_file": 282,
+        "submitted": 282,
         "indexed": 0,
         "warnings": 261,
         "errors": 0,
-        "warning_type": "Page with redirect (Source: Website, Validation: Not Started, 3 pages) - the type named by the Pages report re-read on 2026-11-23T10:30Z and recorded in docs/community/SEO_INDEXING_SETUP.md section 1.7.1",
-        "note": "2349 entries = 261 paths × 9 locales. The indexed counter reads 0 while the URL inspection reports the pages as submitted and indexed, so the counter is not a coverage statement. The 261 warnings are one per path-group and the API does not expose their type; the type was read in the Search Console UI (TaskMaster #107). The demo sitemap was last downloaded on 2026-11-21 and has not been fetched again since - the studio sitemap was fetched on 2026-11-23."
+        "note": "282 <loc> entries - one per path, plus 10 xhtml:link alternates each (9 locales and x-default, which points at /en). The sitemap was rewritten on 2026-11-22 (TaskMaster #111); it carried 2349 <url> entries before that. The indexed counter reads 0 while the URL inspection reports the pages as submitted and indexed, so the counter is not a coverage statement. The 261 warnings are one per path-group and the API does not expose their type."
       }
     ],
-    "note": "The property has no search data before 2026-11-11 and the demo was noindex until 2026-11-16, so these are the first impressions the site has ever produced. The window advanced by a day since 2026-W49 (2026-10-24 → 2026-11-20 → 2026-10-26 → 2026-11-22), so the totals are not directly comparable with the previous snapshot; the shape is: 51 impressions and one click for the property, 60 for realty.kittray.com alone, and 35 page rows against 17 URLs in the previous snapshot."
+    "note": "The property has no search data before 2026-11-11 and the demo was noindex until 2026-11-16, so these are the first impressions the site has ever produced. The window advanced by a day since 2026-W50 (2026-10-26 → 2026-11-22 → 2026-11-04 → 2026-12-01), so the totals are not directly comparable with the previous snapshot; the shape is: 257 impressions and two clicks for the property, 288 for realty.kittray.com alone, 170 page rows against 35, and 63 query rows against 7. 135 of the URLs that now carry impressions did not carry any in 2026-W50."
   },
   "release_wave": {
     "release": {
@@ -369,7 +1096,7 @@
       "released_at": "2026-11-21T01:05:00Z"
     },
     "baseline_stars": 325,
-    "note": "The release wave of v5.4.0 has two due points read so far, both collected by the detached collector and folded here. The star count has not moved: 325 before the release, 325 at the +24h point, 325 at the weekly point - the wave has not produced a star yet, and the honest-report rule says so in those words.",
+    "note": "The release wave of v5.4.0 is complete: all four due points are read, and the two that were still pending in 2026-W50 - release-plus-72h and monthly-2026-11 - are folded here. The wave moved the star count twice: 325 before the release and at the +24h, weekly and +72h points, then 327 at the monthly point. The +72h point read 116 forks against 117 everywhere else; the snapshot records both readings rather than picking one.",
     "points": [
       {
         "label": "release-plus-24h",
@@ -402,26 +1129,52 @@
           "unique_visitors": 199
         },
         "evidence": "docs/community/private-evidence/weekly-2026-W50.json (gitignored)"
-      }
-    ],
-    "due_points_ahead": [
+      },
       {
         "label": "release-plus-72h",
-        "due_at_utc": "2026-11-24T01:05:00Z"
+        "due_at_utc": "2026-11-24T01:05:00Z",
+        "collected_at_utc": "2026-11-24T01:06:01Z",
+        "elapsed_hours_since_release": 72.02,
+        "stars": 325,
+        "forks": 116,
+        "open_issues": 1,
+        "open_prs": 0,
+        "traffic": {
+          "window_days": 14,
+          "views": 655,
+          "unique_visitors": 202
+        },
+        "evidence": "docs/community/private-evidence/release-plus-72h.json (gitignored)"
       },
       {
         "label": "monthly-2026-11",
-        "due_at_utc": "2026-11-30T01:05:00Z"
+        "due_at_utc": "2026-11-30T01:05:00Z",
+        "collected_at_utc": "2026-11-30T01:06:01Z",
+        "elapsed_hours_since_release": 216.02,
+        "stars": 327,
+        "forks": 117,
+        "open_issues": 1,
+        "open_prs": 0,
+        "traffic": {
+          "window_days": 14,
+          "views": 512,
+          "unique_visitors": 206
+        },
+        "evidence": "docs/community/private-evidence/monthly-2026-11.json (gitignored)"
       }
-    ]
+    ],
+    "due_points_ahead": []
   },
   "method": {
     "repo_stats_and_issues": "gh api repos/AleksNeStu/ai-real-estate-assistant (admin-scoped token, account AleksNeStu)",
-    "star_growth": "gh api --paginate -H \"Accept: application/vnd.github.star+json\" repos/AleksNeStu/ai-real-estate-assistant/stargazers --jq \".[].starred_at\" (325 timestamps, counted in windows ending at the collection time)",
+    "star_growth": "gh api --paginate -H \"Accept: application/vnd.github.star+json\" repos/AleksNeStu/ai-real-estate-assistant/stargazers --jq \".[].starred_at\" (330 timestamps, counted in windows ending 2026-12-02T00:00Z)",
     "traffic": "gh api repos/AleksNeStu/ai-real-estate-assistant/traffic/views and /traffic/clones and /traffic/popular/referrers (the window is read from the daily series the views endpoint returns)",
     "forks": "gh api --paginate repos/AleksNeStu/ai-real-estate-assistant/forks",
-    "search_data": "the Search Console API, read with the service account .claude/ops/monitor-gsc-traffic.ps1 uses, window 2026-10-26 → 2026-11-22, dataState=all",
+    "pull_requests": "gh api --paginate repos/AleksNeStu/ai-real-estate-assistant/pulls?state=closed (412 rows, complete) and /pulls?state=open, plus search/issues for the all-time total",
+    "contributors": "gh api repos/AleksNeStu/ai-real-estate-assistant/contributors?anon=1",
+    "search_data": "the Search Console API, read with the service account .claude/ops/monitor-gsc-traffic.ps1 uses, window 2026-11-04 → 2026-12-01, dataState=all",
     "sitemaps": "the Search Console API (list_sitemaps) and the two XML files fetched directly",
+    "exclusion_types": "the Search Console UI over CDP, read by the detached collector at the monthly release-wave point; the verbatim text is kept in docs/community/private-evidence/sitemap-reread-monthly-2026-11.txt",
     "caveat": "The dev-github-aleksnestu MCP server is defined in this repository but is not loaded in this session, so every GitHub read above went through the gh CLI with the admin-scoped token - the path the repository's own CLAUDE.md names for a session where that MCP is off."
   }
 }
