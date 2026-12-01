@@ -36,7 +36,7 @@ export function NeighborhoodBadge({
   const getScoreColor = (): string => {
     if (overallScore === null) return "text-muted-foreground";
     if (overallScore >= 85) return "text-success";
-    if (overallScore >= 70) return "text-chart-7";
+    if (overallScore >= 70) return "text-chart-7-ink";
     if (overallScore >= 55) return "text-warning";
     if (overallScore >= 40) return "text-caution";
     return "text-destructive";

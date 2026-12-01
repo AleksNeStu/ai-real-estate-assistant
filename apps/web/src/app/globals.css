@@ -69,8 +69,25 @@
   --chart-4: 262 83% 58%;
   --chart-5: 192 91% 39%;
   --chart-6: 330 81% 60%;
-  --chart-7: 80 72% 38%;
+  --chart-7: 80 72% 36%;
   --chart-8: 0 84.2% 60.2%;
+  /* The ink of each series: the text colour of that series. The ramp above
+     is a SERIES palette - legend swatches, chart strokes, chart fills - and
+     it cannot be re-shaded into the text role: the light ramp measured
+     3.15/3.30/3.56/2.86/3.76 on the page and 2.83/2.95/3.15/2.60/3.29 on
+     its own /10 tint, and re-shading it collapsed the neighbouring
+     distinctness of the series to 1.01-1.08:1. So the text gets its own
+     ink: the same hue, darkened until it clears AA on every surface it
+     stands on - the page, the muted panel and its own /10 tint, which is
+     the chip the number is painted on. */
+  --chart-1-ink: 221 83% 51.5%;
+  --chart-2-ink: 142 71% 27.5%;
+  --chart-3-ink: 32 95% 32.5%;
+  --chart-4-ink: 262 83% 58.5%;
+  --chart-5-ink: 192 91% 29.5%;
+  --chart-6-ink: 330 81% 44%;
+  --chart-7-ink: 80 72% 27%;
+  --chart-8-ink: 0 84.2% 44.5%;
   /* The one chip that sits on a series colour, so it needs its own ink:
      white on this olive measured 2.86:1, the ink measures 6.96:1. The dark
      theme below already reads this pair the same way. */
@@ -135,6 +152,18 @@
   --chart-6: 330 81% 70%;
   --chart-7: 82 85% 55%;
   --chart-8: 0 84% 65%;
+  /* The dark ink of each series. The dark ramp already reads as text, so
+     most of these are the ramp's own value; chart-4 and chart-8 are lifted
+     a little further because on the muted panel the ramp's 72% and 65%
+     measured a thin 4.58 and 4.52. */
+  --chart-1-ink: 217 91% 70%;
+  --chart-2-ink: 142 71% 50%;
+  --chart-3-ink: 38 92% 58%;
+  --chart-4-ink: 258 90% 74%;
+  --chart-5-ink: 189 94% 55%;
+  --chart-6-ink: 330 81% 70%;
+  --chart-7-ink: 82 85% 55%;
+  --chart-8-ink: 0 84% 68%;
   --chart-7-foreground: 240 10% 3.9%;
   --border: 240 3.7% 15.9%;
   --input: 240 3.7% 15.9%;
@@ -179,6 +208,14 @@
   --color-chart-6: hsl(var(--chart-6));
   --color-chart-7: hsl(var(--chart-7));
   --color-chart-8: hsl(var(--chart-8));
+  --color-chart-1-ink: hsl(var(--chart-1-ink));
+  --color-chart-2-ink: hsl(var(--chart-2-ink));
+  --color-chart-3-ink: hsl(var(--chart-3-ink));
+  --color-chart-4-ink: hsl(var(--chart-4-ink));
+  --color-chart-5-ink: hsl(var(--chart-5-ink));
+  --color-chart-6-ink: hsl(var(--chart-6-ink));
+  --color-chart-7-ink: hsl(var(--chart-7-ink));
+  --color-chart-8-ink: hsl(var(--chart-8-ink));
   --color-chart-7-foreground: hsl(var(--chart-7-foreground));
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -259,6 +296,63 @@
 
 .dark .leaflet-container {
   background-color: hsl(var(--background));
+}
+
+/* The popup is a surface of the app, and both map libraries bring their own.
+   Mapbox paints its content box #fff and its tip #fff, Leaflet paints its
+   wrapper white with #333 text - and the app paints its own tokens inside
+   them. In the dark theme the muted note and the series ink landed on that
+   white and measured 2.56:1 and 2.57:1. So the popup takes the theme's own
+   surface, and the selectors are raised above the libraries': mapbox-gl.css
+   is imported by the component, so it can load after this file, and a rule
+   of the same weight would lose to it. */
+.mapboxgl-popup .mapboxgl-popup-content {
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+
+/* The tip is the same surface, so it takes the same colour. The library
+   names the two visible sides of the tip one anchor at a time. */
+.mapboxgl-popup.mapboxgl-popup-anchor-top .mapboxgl-popup-tip,
+.mapboxgl-popup.mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip,
+.mapboxgl-popup.mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip,
+.mapboxgl-popup.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip,
+.mapboxgl-popup.mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip,
+.mapboxgl-popup.mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip,
+.mapboxgl-popup.mapboxgl-popup-anchor-left .mapboxgl-popup-tip,
+.mapboxgl-popup.mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
+  border-top-color: hsl(var(--popover));
+  border-right-color: hsl(var(--popover));
+  border-bottom-color: hsl(var(--popover));
+  border-left-color: hsl(var(--popover));
+}
+
+/* The close button stands on that surface: the × takes the muted ink, and
+   its hover takes the muted panel instead of the library's #eee. */
+.mapboxgl-popup .mapboxgl-popup-close-button {
+  color: hsl(var(--muted-foreground));
+}
+
+.mapboxgl-popup .mapboxgl-popup-close-button:hover {
+  background-color: hsl(var(--muted));
+}
+
+/* Leaflet's popup is the same surface in the same shape. */
+.leaflet-popup .leaflet-popup-content-wrapper,
+.leaflet-popup .leaflet-popup-tip {
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+
+/* The close button stands on that surface as well: the × takes the muted
+   ink and the foreground on hover, where the library paints a fixed grey. */
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button {
+  color: hsl(var(--muted-foreground));
+}
+
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button:hover,
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button:focus {
+  color: hsl(var(--foreground));
 }
 
 /* Map marker animations */

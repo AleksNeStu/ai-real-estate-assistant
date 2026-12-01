@@ -466,7 +466,7 @@ function NeighborhoodQualitySection() {
   const getScoreColor = (score: number | null): string => {
     if (score === null) return 'text-muted-foreground';
     if (score >= 85) return 'text-success';
-    if (score >= 70) return 'text-chart-7';
+    if (score >= 70) return 'text-chart-7-ink';
     if (score >= 55) return 'text-warning';
     if (score >= 40) return 'text-warning';
     return 'text-destructive';

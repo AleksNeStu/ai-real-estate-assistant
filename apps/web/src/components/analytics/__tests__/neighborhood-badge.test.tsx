@@ -39,7 +39,7 @@ describe("NeighborhoodBadge", () => {
 
     it("applies correct color for good score (70-84)", () => {
       const { container } = render(<NeighborhoodBadge overallScore={75} />);
-      const scoreSpan = container.querySelector("span.text-chart-7");
+      const scoreSpan = container.querySelector("span.text-chart-7-ink");
       expect(scoreSpan).toBeInTheDocument();
       expect(container.firstChild).toHaveClass("bg-chart-7/10");
     });

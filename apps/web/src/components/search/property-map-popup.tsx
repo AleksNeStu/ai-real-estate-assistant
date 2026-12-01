@@ -172,7 +172,7 @@ export function generatePopupHTML(
         <div style="font-size:12px;color:hsl(var(--muted-foreground));margin-bottom:4px;">
           ${[point.city, point.country].filter(Boolean).join(', ') || copy.locationUnavailable}
         </div>
-        <div style="font-size:18px;font-weight:700;color:hsl(var(--chart-1));margin-bottom:4px;">
+        <div style="font-size:18px;font-weight:700;color:hsl(var(--chart-1-ink));margin-bottom:4px;">
           ${price(point.price)}
         </div>
         ${specs ? `<div style="font-size:12px;color:hsl(var(--muted-foreground));margin-bottom:4px;">${specs}</div>` : ''}

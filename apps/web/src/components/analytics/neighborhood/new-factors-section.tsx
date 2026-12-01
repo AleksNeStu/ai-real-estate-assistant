@@ -79,7 +79,7 @@ export function NewFactorsSection({ result, className = '' }: NewFactorsSectionP
       return { label: t('newFactors.ratings.excellent'), color: 'text-success', bg: 'bg-success/10 border-success/30' };
     }
     if (stopCount >= 5) {
-      return { label: t('newFactors.ratings.good'), color: 'text-chart-7', bg: 'bg-chart-7/10 border-chart-7/30' };
+      return { label: t('newFactors.ratings.good'), color: 'text-chart-7-ink', bg: 'bg-chart-7/10 border-chart-7/30' };
     }
     if (stopCount >= 3) {
       return { label: t('newFactors.ratings.fair'), color: 'text-warning', bg: 'bg-warning/10 border-warning/30' };
@@ -169,7 +169,7 @@ export function NewFactorsSection({ result, className = '' }: NewFactorsSectionP
   const getScoreColor = (score: number | null): string => {
     if (score === null) return 'text-muted-foreground';
     if (score >= 85) return 'text-success';
-    if (score >= 70) return 'text-chart-7';
+    if (score >= 70) return 'text-chart-7-ink';
     if (score >= 55) return 'text-warning';
     if (score >= 40) return 'text-caution';
     return 'text-destructive';
