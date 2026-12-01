@@ -154,9 +154,16 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
           const score = result[config.key] as number | null;
 
           return (
+            // The card wears the series: the ramp at a tenth is its surface,
+            // the ink is the colour of its text. The border is chrome - the
+            // hairline every other card carries, painted by the base layer.
+            // The card used to compose a border of its own
+            // (`border-${config.color.split('-')[1]}-200`), but this design
+            // system has no shades of a series: Tailwind painted nothing for
+            // it, and the border was the chrome hairline all along.
             <div
               key={config.key}
-              className={`rounded-lg border p-3 ${config.bgColor} border-${config.color.split('-')[1]}-200`}
+              className={`rounded-lg border p-3 ${config.bgColor}`}
             >
               <div className="flex items-center gap-2 mb-2">
                 <div className={`${config.color}`}>{config.icon}</div>
