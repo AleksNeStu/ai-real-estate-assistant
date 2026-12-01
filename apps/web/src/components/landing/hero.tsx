@@ -59,7 +59,7 @@ export async function Hero({ locale }: { locale: string }) {
               </label>
               <button
                 type="submit"
-                className="inline-flex h-11 items-center gap-2 rounded-md bg-action px-4.5 text-body font-medium text-action-foreground transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="inline-flex h-11 items-center gap-2 rounded-md bg-action px-4.5 text-body font-medium text-action-foreground transition-colors hover:bg-action/95 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               >
                 {t('hero.ctaSearch')} →
               </button>
