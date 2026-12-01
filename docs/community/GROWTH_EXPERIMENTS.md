@@ -8,7 +8,7 @@
 
 ## Live public metadata
 
-Read via the GitHub REST API on 2026-11-21:
+Read via the GitHub REST API on 2026-12-01:
 
 | Field | Value |
 |-------|-------|
@@ -16,9 +16,9 @@ Read via the GitHub REST API on 2026-11-21:
 | **Homepage** | `https://realty.kittray.com` |
 | **Topics** (17) | `ai-assistant`, `artificial-intelligence`, `chatbot`, `chromadb`, `docker`, `fastapi`, `langchain`, `llm`, `nextjs`, `open-source`, `property-search`, `python`, `rag`, `real-estate`, `self-hosted`, `typescript`, `vector-search` |
 | **Default branch** | `dev` |
-| **Stars / Forks / Watchers** | 325 / 117 / 6 |
-| **Open issues / Open PRs** | 1 / 0 — the issue is #418 (`good first issue`, `help wanted`); the five Dependabot pull requests were closed unmerged on 2026-11-21 |
-| **Contributors** | 6 (the owner, `dependabot[bot]`, `github-actions[bot]`, `dev-scaler`, and two outside contributors: `stephenalexbrowne`, `Jwrede`) |
+| **Stars / Forks / Watchers** | 330 / 117 / 6 |
+| **Open issues / Open PRs** | 1 / 8 — the issue is #418 (`good first issue`, `help wanted`); the eight open pull requests are Dependabot bumps |
+| **Contributors** | 7 (the owner, `dependabot[bot]`, `github-actions[bot]`, `dev-scaler`, two outside contributors — `stephenalexbrowne`, `Jwrede` — and one anonymous commit, `Krabbi`) |
 
 ## How the metadata got here
 
@@ -30,6 +30,7 @@ Read via the GitHub REST API on 2026-11-21:
 | 2026-07-21 | A second card variant was added next to the live one | `.superpowers/sdd/progress.md` (Task 8) |
 | 2026-11-08 | Read back for this record: 17 topics, a 179-char description naming the 16 providers, the vector search and the Docker path | GitHub REST API |
 | 2026-11-21 | Read back for this record: the description now names the 17 providers, the repository carries 325 stars and 117 forks, one open issue and no open pull requests | GitHub REST API |
+| 2026-12-01 | Read back for this record: 330 stars, 117 forks, 6 watchers, one open issue and eight open Dependabot pull requests, seven contributors (six named, one anonymous) | GitHub REST API |
 
 The current description says what a visitor can verify in the README — the
 provider count, the retrieval stack and the two ways to run it — and nothing
@@ -76,58 +77,66 @@ architectural change). Both now say what is true.
 
 ## What the traffic says
 
-Fourteen days to 2026-11-19 (the window the traffic API still serves): 733
-views, 185 unique visitors, +7 stars in thirty days — 0.23 a day.
+Fourteen days to 2026-11-30 (the window the traffic API still serves): 543
+views, 203 unique visitors, +11 stars in thirty days — 0.37 a day.
 
 | Referrer | Unique visitors | Reading |
 |----------|-----------------|---------|
-| github.com | 73 | The repository's own traffic — people who already found it |
-| Google | 18 | Organic — the first measurable referral the repository has had |
+| github.com | 54 | The repository's own traffic — people who already found it |
+| Google | 22 | Organic — the first measurable referral the repository has had |
+| Bing | 3 | A search engine |
 | ashishpatel26.github.io | 3 | A single visitor |
-| nestlab.tech | 2 | The studio |
+| t.co | 3 | One visitor, through social |
+| yandex.ru | 2 | A search engine |
 | discuss.pytorch.kr | 2 | A single discussion thread |
-| l.facebook.com | 2 | One visitor, through social |
-| t.co | 2 | One visitor, through social |
-| search.brave.com | 1 | A search engine |
-| Bing | 1 | A search engine |
-| Yahoo | 1 | A search engine |
+| realty.kittray.com | 2 | The demo's own address — new to the split |
+| search.brave.com | 2 | A search engine |
+| m.facebook.com | 1 | One visitor, through social |
 
 The aocr.org referrer that carried 81 of the 262 unique visitors in the W46
-window is gone. This split was measured on 2026-11-21; the collection the day
-before returned an empty list, so there is no reading between the two.
+window is gone, and the studio's own `nestlab.tech` has left the split. The
+demo's own address has entered it — which is what an index is for. This split
+was measured on 2026-12-01; the release-wave collector read the same rolling
+window a day earlier and got 512 views / 206 uniques.
 
-The first wave of TaskMaster #14 targets 10 stars a day — about 43 times the
-current rate. At today's conversion that means roughly 3,700 unique visitors a
-day, or a channel of a different kind (Hacker News, Product Hunt, a directory
-that actually converts). The full snapshot is in
-[`metrics/2026-W49.md`](./metrics/2026-W49.md).
+The first wave of TaskMaster #14 targets 10 stars a day — about 27 times the
+current rate. At the conversion this window actually shows (11 stars against
+203 unique visitors) that is roughly 185 unique visitors a day, or a channel
+of a different kind (Hacker News, Product Hunt, a directory that actually
+converts). The full snapshot is in
+[`metrics/2026-W51.md`](./metrics/2026-W51.md).
 
 ## What the stars and forks are doing
 
 **The star count has never fallen.** Read from the stargazer timestamps, the
-whole history is 325 stars, and the newest is dated 2026-11-19 — two days
+whole history is 330 stars, and the newest is dated 2026-11-30 — the day
 before this collection. June 2026 carried 73 of them in one month — more than
 the five months before it combined — and what followed was not decline but the
-return to the ordinary rate: 18, 20, 7, 8, 6 a month. The four stars of the
-last seven days (five in fourteen) are the best run since July.
+return to the ordinary rate: 18, 20, 7, 8, 11 a month. November carried 11,
+the first double-digit month since July, and the five stars of the last seven
+days (six in fourteen) are the best run since July.
 
 **Forks are clones, not contributions.** The counter says 117, the network list
-returns 122 — 115 owned by a user account, 7 by an organization — and four were
+returns 124 — 117 owned by a user account, 7 by an organization — and four were
 created in the last 30 days. Five of them are no longer empty: four of the
 oldest hold a star each, one holds a fork. The number that says whether
-somebody took the work further is the contributor count, and that stands at 6
-— the owner, two bots, the mirror account, and two outside contributors.
+somebody took the work further is the contributor count, and that stands at 7
+— the owner, two bots, the mirror account, two outside contributors and one
+anonymous commit.
 
 **The index has only just started.** The demo has been indexable since
 2026-11-16; the property carries no search data before 2026-11-11, and the demo
 was `noindex` until the 16th. The site has produced its first impressions ever
-— 24 over four days (1 on the 17th, 1 on the 18th, 1 on the 19th, 21 on the
-20th) — and its first click, on the 20th, on
-`https://realty.kittray.com/en/property/prop-0038` at position 6; the query
-behind it is not one Google discloses. The average position is 33.9. Both
-sitemaps are submitted without errors, and the product's own sitemap lists
-2349 URLs — 261 paths × 9 locales — every one of them answering 200. Four days
-of impressions is the start of a channel, not a result.
+— 257 over the 28-day window, 238 of them in November alone — and its first
+two clicks, on 2026-11-20 (`https://realty.kittray.com/en/property/prop-0038`,
+position 6) and 2026-11-30
+(`https://realty.kittray.com/tr/property/prop-0038`, position 2); the query
+behind either of them is not one Google discloses. The average position is
+29.9. Both sitemaps are submitted without errors, and the product's own
+sitemap now lists 282 `<loc>` entries — one per path, with ten `xhtml:link`
+alternates each. The Pages report names nine exclusion types for 306
+not-indexed pages. Fifteen days of impressions is the start of a channel, not a
+result.
 
 ## What is deliberately not done here
 
