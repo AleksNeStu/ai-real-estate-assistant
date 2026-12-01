@@ -743,8 +743,8 @@ const TOKEN_GROUPS = [
   },
   {
     title: 'Series',
-    note: 'One slot per series, so a chart and a category list draw from the same set.',
-    tokens: ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6', 'chart-7', 'chart-8', 'chart-7-foreground'],
+    note: 'One slot per series, so a chart and a category list draw from the same set. The ink of a series is its TEXT colour - the ramp itself stays a series colour.',
+    tokens: ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6', 'chart-7', 'chart-8', 'chart-1-ink', 'chart-2-ink', 'chart-3-ink', 'chart-4-ink', 'chart-5-ink', 'chart-6-ink', 'chart-7-ink', 'chart-8-ink', 'chart-7-foreground'],
   },
 ];
 
@@ -764,6 +764,14 @@ const CONTRAST_PAIRS = [
   ['caution-foreground', 'caution', 'Text on the caution colour'],
   ['critical-foreground', 'critical', 'Text on the critical colour'],
   ['chart-7-foreground', 'chart-7', 'Text on the chart-7 chip'],
+  ['chart-1-ink', 'background', 'The chart-1 ink on the page'],
+  ['chart-2-ink', 'background', 'The chart-2 ink on the page'],
+  ['chart-3-ink', 'background', 'The chart-3 ink on the page'],
+  ['chart-4-ink', 'background', 'The chart-4 ink on the page'],
+  ['chart-5-ink', 'background', 'The chart-5 ink on the page'],
+  ['chart-6-ink', 'background', 'The chart-6 ink on the page'],
+  ['chart-7-ink', 'background', 'The chart-7 ink on the page'],
+  ['chart-8-ink', 'background', 'The chart-8 ink on the page'],
   ['ring', 'background', 'The focus ring on the page'],
 ];
 
@@ -827,6 +835,10 @@ ${style}
 .ds-modal dialog { display: block; position: static; margin: 0; max-height: none; width: 100%; max-width: 28rem; border: 1px solid hsl(var(--border)); border-radius: 8px; }
 .ds-modal dialog::backdrop { display: none; }
 .ds-measure { border: 1px dashed hsl(var(--border)); background: hsl(var(--muted)); }
+/* The ink samples: the text of a series, painted on the surface it stands
+   on. The chip carries the ramp's own /10 tint - that is the surface the
+   number in a factor card is painted on. */
+.ds-ink { padding: 0.25rem 0.5rem; border-radius: 4px; border: 1px solid hsl(var(--border)); }
 </style>
 </head>
 <body class="bg-background text-foreground font-sans">
@@ -878,6 +890,12 @@ async function build() {
     if (/^(background|foreground|card|popover|primary|secondary|muted|accent|destructive|action|success|warning|warning-surface|info|caution|critical|chart-\d|chart-7-foreground|border|input|ring)/.test(token)) {
       candidates.add(`bg-${token}`);
     }
+  }
+  // The ink of a series and the chip it stands on: the text utility and the
+  // ramp's own tenth, which is what a factor card paints behind the number.
+  for (let slot = 1; slot <= 8; slot += 1) {
+    candidates.add(`text-chart-${slot}-ink`);
+    candidates.add(`bg-chart-${slot}/10`);
   }
   for (const entry of tokens.type) {
     candidates.add(`text-${entry.name.replace(/^text-/, '')}`);
@@ -988,6 +1006,25 @@ ${rows}
 </section>`);
 
   parts.push(`<section class="ds-section">
+  <h2>The series and its ink</h2>
+  <p>A series colour is a series colour: the legend swatch, the chart stroke, the chart fill. It is not a text colour - in the light theme the ramp read 3.15 on the page for chart-3 and 2.86 for chart-7, under the 4.5 a text needs, and 2.83 and 2.60 on its own /10 tint. So every series carries an INK: the same hue, darkened until it clears AA on the surface it stands on. Below is the ink of each series, on the page, on the muted panel, and on its own /10 tint - the chip a number is painted on.</p>
+  <div class="mt-4 grid grid-cols-2 gap-4">
+${[1, 2, 3, 4, 5, 6, 7, 8]
+  .map(
+    (slot) => `    <div data-series="chart-${slot}">
+      <div class="ds-code text-muted-foreground">--chart-${slot}-ink</div>
+      <div class="mt-1 flex flex-wrap gap-2">
+        <span class="ds-ink text-chart-${slot}-ink" data-surface="page">Safety 84</span>
+        <span class="ds-ink bg-muted text-chart-${slot}-ink" data-surface="muted">Safety 84</span>
+        <span class="ds-ink bg-chart-${slot}/10 text-chart-${slot}-ink" data-surface="tint">Safety 84</span>
+      </div>
+    </div>`
+  )
+  .join('\n')}
+  </div>
+</section>`);
+
+  parts.push(`<section class="ds-section">
   <h2>Type scale</h2>
   <p>Micro to display. The sizes, the line heights and the tracking come from the <span class="ds-code">--text-*</span> tokens of the theme block.</p>
   <table class="ds-table mt-3">
@@ -1094,6 +1131,7 @@ const DO_AND_DONT = [
   ['`max-w-page` / `app` / `read` for the width', '`max-w-[1100px]` written in a page'],
   ['`text-label`, `text-app`', '`text-[13px]`, `text-[14px]`'],
   ['Tokens and utilities', 'Hex literals, the raw Tailwind palette (`bg-gray-500`)'],
+  ['The ink of a series for its text', 'The series colour as text'],
   ['A serifless, weight-driven hierarchy', 'Cinzel or any decorative face'],
 ];
 

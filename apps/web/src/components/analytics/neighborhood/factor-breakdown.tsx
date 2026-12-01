@@ -49,7 +49,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Shield className="h-4 w-4" aria-hidden="true" />,
       weight: '15%',
       description: t('factorBreakdown.factors.safety.description'),
-      color: 'text-chart-1',
+      color: 'text-chart-1-ink',
       bgColor: 'bg-chart-1/10',
     },
     {
@@ -58,7 +58,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <GraduationCap className="h-4 w-4" aria-hidden="true" />,
       weight: '15%',
       description: t('factorBreakdown.factors.schools.description'),
-      color: 'text-chart-4',
+      color: 'text-chart-4-ink',
       bgColor: 'bg-chart-4/10',
     },
     {
@@ -67,7 +67,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <ShoppingBag className="h-4 w-4" aria-hidden="true" />,
       weight: '15%',
       description: t('factorBreakdown.factors.amenities.description'),
-      color: 'text-chart-6',
+      color: 'text-chart-6-ink',
       bgColor: 'bg-chart-6/10',
     },
     {
@@ -76,7 +76,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Footprints className="h-4 w-4" aria-hidden="true" />,
       weight: '15%',
       description: t('factorBreakdown.factors.walkability.description'),
-      color: 'text-chart-2',
+      color: 'text-chart-2-ink',
       bgColor: 'bg-chart-2/10',
     },
     {
@@ -85,7 +85,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Trees className="h-4 w-4" aria-hidden="true" />,
       weight: '10%',
       description: t('factorBreakdown.factors.greenSpace.description'),
-      color: 'text-chart-7',
+      color: 'text-chart-7-ink',
       bgColor: 'bg-chart-7/10',
     },
     {
@@ -94,7 +94,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Wind className="h-4 w-4" aria-hidden="true" />,
       weight: '10%',
       description: t('factorBreakdown.factors.airQuality.description'),
-      color: 'text-chart-5',
+      color: 'text-chart-5-ink',
       bgColor: 'bg-chart-5/10',
     },
     {
@@ -103,7 +103,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Volume2 className="h-4 w-4" aria-hidden="true" />,
       weight: '10%',
       description: t('factorBreakdown.factors.noiseLevel.description'),
-      color: 'text-chart-3',
+      color: 'text-chart-3-ink',
       bgColor: 'bg-chart-3/10',
     },
     {
@@ -112,7 +112,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Bus className="h-4 w-4" aria-hidden="true" />,
       weight: '10%',
       description: t('factorBreakdown.factors.publicTransport.description'),
-      color: 'text-chart-8',
+      color: 'text-chart-8-ink',
       bgColor: 'bg-chart-8/10',
     },
   ];
@@ -138,7 +138,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
     }
 
     if (detail.confidence >= 0.8) {
-      return { level: t('factorBreakdown.confidenceHigh'), color: 'text-chart-2' };
+      return { level: t('factorBreakdown.confidenceHigh'), color: 'text-chart-2-ink' };
     }
     if (detail.confidence >= 0.6) {
       return { level: t('factorBreakdown.confidenceMedium'), color: 'text-warning' };

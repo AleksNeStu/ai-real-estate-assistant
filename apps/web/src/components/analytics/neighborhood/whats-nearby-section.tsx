@@ -66,7 +66,7 @@ export function WhatsNearbySection({
       label: t('whatsNearby.categories.schools.label'),
       icon: <GraduationCap className="h-4 w-4" aria-hidden="true" />,
       description: t('whatsNearby.categories.schools.description'),
-      color: 'text-chart-4',
+      color: 'text-chart-4-ink',
       bgColor: 'bg-chart-4/10',
     },
     {
@@ -74,7 +74,7 @@ export function WhatsNearbySection({
       label: t('whatsNearby.categories.amenities.label'),
       icon: <ShoppingBag className="h-4 w-4" aria-hidden="true" />,
       description: t('whatsNearby.categories.amenities.description'),
-      color: 'text-chart-6',
+      color: 'text-chart-6-ink',
       bgColor: 'bg-chart-6/10',
     },
     {
@@ -82,7 +82,7 @@ export function WhatsNearbySection({
       label: t('whatsNearby.categories.greenSpaces.label'),
       icon: <Trees className="h-4 w-4" aria-hidden="true" />,
       description: t('whatsNearby.categories.greenSpaces.description'),
-      color: 'text-chart-2',
+      color: 'text-chart-2-ink',
       bgColor: 'bg-chart-2/10',
     },
     {
@@ -90,7 +90,7 @@ export function WhatsNearbySection({
       label: t('whatsNearby.categories.transport.label'),
       icon: <Bus className="h-4 w-4" aria-hidden="true" />,
       description: t('whatsNearby.categories.transport.description'),
-      color: 'text-chart-8',
+      color: 'text-chart-8-ink',
       bgColor: 'bg-chart-8/10',
     },
     {
@@ -98,7 +98,7 @@ export function WhatsNearbySection({
       label: t('whatsNearby.categories.safety.label'),
       icon: <Shield className="h-4 w-4" aria-hidden="true" />,
       description: t('whatsNearby.categories.safety.description'),
-      color: 'text-chart-1',
+      color: 'text-chart-1-ink',
       bgColor: 'bg-chart-1/10',
     },
   ];

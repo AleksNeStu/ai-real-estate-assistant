@@ -56,7 +56,7 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
 
   const getPercentileColor = (percentile: number): string => {
     if (percentile >= 80) return 'text-success';
-    if (percentile >= 60) return 'text-chart-7';
+    if (percentile >= 60) return 'text-chart-7-ink';
     if (percentile >= 40) return 'text-warning';
     if (percentile >= 20) return 'text-caution';
     return 'text-destructive';

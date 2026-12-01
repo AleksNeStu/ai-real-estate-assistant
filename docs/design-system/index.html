@@ -637,20 +637,74 @@
   .bg-chart-1 {
     background-color: hsl(var(--chart-1));
   }
+  .bg-chart-1-ink {
+    background-color: hsl(var(--chart-1-ink));
+  }
+  .bg-chart-1\/10 {
+    background-color: hsl(var(--chart-1));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, hsl(var(--chart-1)) 10%, transparent);
+    }
+  }
   .bg-chart-2 {
     background-color: hsl(var(--chart-2));
+  }
+  .bg-chart-2-ink {
+    background-color: hsl(var(--chart-2-ink));
+  }
+  .bg-chart-2\/10 {
+    background-color: hsl(var(--chart-2));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, hsl(var(--chart-2)) 10%, transparent);
+    }
   }
   .bg-chart-3 {
     background-color: hsl(var(--chart-3));
   }
+  .bg-chart-3-ink {
+    background-color: hsl(var(--chart-3-ink));
+  }
+  .bg-chart-3\/10 {
+    background-color: hsl(var(--chart-3));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, hsl(var(--chart-3)) 10%, transparent);
+    }
+  }
   .bg-chart-4 {
     background-color: hsl(var(--chart-4));
+  }
+  .bg-chart-4-ink {
+    background-color: hsl(var(--chart-4-ink));
+  }
+  .bg-chart-4\/10 {
+    background-color: hsl(var(--chart-4));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, hsl(var(--chart-4)) 10%, transparent);
+    }
   }
   .bg-chart-5 {
     background-color: hsl(var(--chart-5));
   }
+  .bg-chart-5-ink {
+    background-color: hsl(var(--chart-5-ink));
+  }
+  .bg-chart-5\/10 {
+    background-color: hsl(var(--chart-5));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, hsl(var(--chart-5)) 10%, transparent);
+    }
+  }
   .bg-chart-6 {
     background-color: hsl(var(--chart-6));
+  }
+  .bg-chart-6-ink {
+    background-color: hsl(var(--chart-6-ink));
+  }
+  .bg-chart-6\/10 {
+    background-color: hsl(var(--chart-6));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, hsl(var(--chart-6)) 10%, transparent);
+    }
   }
   .bg-chart-7 {
     background-color: hsl(var(--chart-7));
@@ -658,8 +712,26 @@
   .bg-chart-7-foreground {
     background-color: hsl(var(--chart-7-foreground));
   }
+  .bg-chart-7-ink {
+    background-color: hsl(var(--chart-7-ink));
+  }
+  .bg-chart-7\/10 {
+    background-color: hsl(var(--chart-7));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, hsl(var(--chart-7)) 10%, transparent);
+    }
+  }
   .bg-chart-8 {
     background-color: hsl(var(--chart-8));
+  }
+  .bg-chart-8-ink {
+    background-color: hsl(var(--chart-8-ink));
+  }
+  .bg-chart-8\/10 {
+    background-color: hsl(var(--chart-8));
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, hsl(var(--chart-8)) 10%, transparent);
+    }
   }
   .bg-critical {
     background-color: hsl(var(--critical));
@@ -954,6 +1026,30 @@
   }
   .text-card-foreground {
     color: hsl(var(--card-foreground));
+  }
+  .text-chart-1-ink {
+    color: hsl(var(--chart-1-ink));
+  }
+  .text-chart-2-ink {
+    color: hsl(var(--chart-2-ink));
+  }
+  .text-chart-3-ink {
+    color: hsl(var(--chart-3-ink));
+  }
+  .text-chart-4-ink {
+    color: hsl(var(--chart-4-ink));
+  }
+  .text-chart-5-ink {
+    color: hsl(var(--chart-5-ink));
+  }
+  .text-chart-6-ink {
+    color: hsl(var(--chart-6-ink));
+  }
+  .text-chart-7-ink {
+    color: hsl(var(--chart-7-ink));
+  }
+  .text-chart-8-ink {
+    color: hsl(var(--chart-8-ink));
   }
   .text-destructive {
     color: hsl(var(--destructive));
@@ -1867,8 +1963,16 @@ svg.leaflet-zoom-animated {
   --chart-4: 262 83% 58%;
   --chart-5: 192 91% 39%;
   --chart-6: 330 81% 60%;
-  --chart-7: 80 72% 38%;
+  --chart-7: 80 72% 36%;
   --chart-8: 0 84.2% 60.2%;
+  --chart-1-ink: 221 83% 51.5%;
+  --chart-2-ink: 142 71% 27.5%;
+  --chart-3-ink: 32 95% 32.5%;
+  --chart-4-ink: 262 83% 58.5%;
+  --chart-5-ink: 192 91% 29.5%;
+  --chart-6-ink: 330 81% 44%;
+  --chart-7-ink: 80 72% 27%;
+  --chart-8-ink: 0 84.2% 44.5%;
   --chart-7-foreground: 240 10% 3.9%;
   --border: 240 5.9% 90%;
   --input: 240 5.9% 90%;
@@ -1917,6 +2021,14 @@ svg.leaflet-zoom-animated {
   --chart-6: 330 81% 70%;
   --chart-7: 82 85% 55%;
   --chart-8: 0 84% 65%;
+  --chart-1-ink: 217 91% 70%;
+  --chart-2-ink: 142 71% 50%;
+  --chart-3-ink: 38 92% 58%;
+  --chart-4-ink: 258 90% 74%;
+  --chart-5-ink: 189 94% 55%;
+  --chart-6-ink: 330 81% 70%;
+  --chart-7-ink: 82 85% 55%;
+  --chart-8-ink: 0 84% 68%;
   --chart-7-foreground: 240 10% 3.9%;
   --border: 240 3.7% 15.9%;
   --input: 240 3.7% 15.9%;
@@ -1941,6 +2053,32 @@ svg.leaflet-zoom-animated {
 }
 .dark .leaflet-container {
   background-color: hsl(var(--background));
+}
+.mapboxgl-popup .mapboxgl-popup-content {
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+.mapboxgl-popup.mapboxgl-popup-anchor-top .mapboxgl-popup-tip, .mapboxgl-popup.mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip, .mapboxgl-popup.mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip, .mapboxgl-popup.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip, .mapboxgl-popup.mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip, .mapboxgl-popup.mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip, .mapboxgl-popup.mapboxgl-popup-anchor-left .mapboxgl-popup-tip, .mapboxgl-popup.mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
+  border-top-color: hsl(var(--popover));
+  border-right-color: hsl(var(--popover));
+  border-bottom-color: hsl(var(--popover));
+  border-left-color: hsl(var(--popover));
+}
+.mapboxgl-popup .mapboxgl-popup-close-button {
+  color: hsl(var(--muted-foreground));
+}
+.mapboxgl-popup .mapboxgl-popup-close-button:hover {
+  background-color: hsl(var(--muted));
+}
+.leaflet-popup .leaflet-popup-content-wrapper, .leaflet-popup .leaflet-popup-tip {
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button {
+  color: hsl(var(--muted-foreground));
+}
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button:hover, .leaflet-container .leaflet-popup a.leaflet-popup-close-button:focus {
+  color: hsl(var(--foreground));
 }
 .mapbox-marker-cluster {
   transition: transform 0.2s ease-out, box-shadow 0.2s ease, opacity 0.2s ease;
@@ -2211,13 +2349,17 @@ svg.leaflet-zoom-animated {
 /* The palette shows both themes side by side, so each swatch carries the
    theme it belongs to: the light one is pinned to the light tokens, the
    dark one to the dark tokens - whatever the page itself is showing. */
-.ds-light { --background: 0 0% 100%; --foreground: 240 10% 3.9%; --card: 0 0% 100%; --card-foreground: 240 10% 3.9%; --popover: 0 0% 100%; --popover-foreground: 240 10% 3.9%; --primary: 240 5.9% 10%; --primary-foreground: 0 0% 98%; --secondary: 240 4.8% 95.9%; --secondary-foreground: 240 5.9% 10%; --muted: 240 4.8% 95.9%; --muted-foreground: 240 3.2% 44.5%; --accent: 240 4.8% 95.9%; --accent-foreground: 240 5.9% 10%; --destructive: 0 72.2% 43.5%; --destructive-foreground: 0 0% 98%; --action: 175.34 77.44% 26.08%; --action-foreground: 0 0% 100%; --success: 142 71% 28%; --success-foreground: 0 0% 100%; --warning: 26 90% 37%; --warning-foreground: 0 0% 100%; --warning-surface: 48 100% 96%; --info: 221 83% 53%; --info-foreground: 0 0% 100%; --caution: 20 90% 38%; --caution-foreground: 0 0% 100%; --critical: 322 55% 34%; --critical-foreground: 0 0% 100%; --chart-1: 221 83% 53%; --chart-2: 142 71% 28%; --chart-3: 32 95% 44%; --chart-4: 262 83% 58%; --chart-5: 192 91% 39%; --chart-6: 330 81% 60%; --chart-7: 80 72% 38%; --chart-8: 0 84.2% 60.2%; --chart-7-foreground: 240 10% 3.9%; --border: 240 5.9% 90%; --input: 240 5.9% 90%; --ring: 175.34 77.44% 26.08%; --radius: 0.5rem; --measure-page: 1248px; --measure-app: 1100px; --measure-read: 760px; --topbar-h: 56px; }
+.ds-light { --background: 0 0% 100%; --foreground: 240 10% 3.9%; --card: 0 0% 100%; --card-foreground: 240 10% 3.9%; --popover: 0 0% 100%; --popover-foreground: 240 10% 3.9%; --primary: 240 5.9% 10%; --primary-foreground: 0 0% 98%; --secondary: 240 4.8% 95.9%; --secondary-foreground: 240 5.9% 10%; --muted: 240 4.8% 95.9%; --muted-foreground: 240 3.2% 44.5%; --accent: 240 4.8% 95.9%; --accent-foreground: 240 5.9% 10%; --destructive: 0 72.2% 43.5%; --destructive-foreground: 0 0% 98%; --action: 175.34 77.44% 26.08%; --action-foreground: 0 0% 100%; --success: 142 71% 28%; --success-foreground: 0 0% 100%; --warning: 26 90% 37%; --warning-foreground: 0 0% 100%; --warning-surface: 48 100% 96%; --info: 221 83% 53%; --info-foreground: 0 0% 100%; --caution: 20 90% 38%; --caution-foreground: 0 0% 100%; --critical: 322 55% 34%; --critical-foreground: 0 0% 100%; --chart-1: 221 83% 53%; --chart-2: 142 71% 28%; --chart-3: 32 95% 44%; --chart-4: 262 83% 58%; --chart-5: 192 91% 39%; --chart-6: 330 81% 60%; --chart-7: 80 72% 36%; --chart-8: 0 84.2% 60.2%; --chart-1-ink: 221 83% 51.5%; --chart-2-ink: 142 71% 27.5%; --chart-3-ink: 32 95% 32.5%; --chart-4-ink: 262 83% 58.5%; --chart-5-ink: 192 91% 29.5%; --chart-6-ink: 330 81% 44%; --chart-7-ink: 80 72% 27%; --chart-8-ink: 0 84.2% 44.5%; --chart-7-foreground: 240 10% 3.9%; --border: 240 5.9% 90%; --input: 240 5.9% 90%; --ring: 175.34 77.44% 26.08%; --radius: 0.5rem; --measure-page: 1248px; --measure-app: 1100px; --measure-read: 760px; --topbar-h: 56px; }
 /* Radix positions its panel with a floating wrapper; a static page has no
    layout engine for it, so the panel is put back into the flow. */
 .ds-popper [data-radix-popper-content-wrapper] { position: static !important; transform: none !important; left: auto !important; top: auto !important; min-width: 0 !important; }
 .ds-modal dialog { display: block; position: static; margin: 0; max-height: none; width: 100%; max-width: 28rem; border: 1px solid hsl(var(--border)); border-radius: 8px; }
 .ds-modal dialog::backdrop { display: none; }
 .ds-measure { border: 1px dashed hsl(var(--border)); background: hsl(var(--muted)); }
+/* The ink samples: the text of a series, painted on the surface it stands
+   on. The chip carries the ramp's own /10 tint - that is the surface the
+   number in a factor card is painted on. */
+.ds-ink { padding: 0.25rem 0.5rem; border-radius: 4px; border: 1px solid hsl(var(--border)); }
 </style>
 </head>
 <body class="bg-background text-foreground font-sans">
@@ -2455,7 +2597,7 @@ svg.leaflet-zoom-animated {
 </div>
 <div class="mt-6">
   <h3 class="text-h3 font-semibold">Series</h3>
-  <p class="text-annot text-muted-foreground">One slot per series, so a chart and a category list draw from the same set.</p>
+  <p class="text-annot text-muted-foreground">One slot per series, so a chart and a category list draw from the same set. The ink of a series is its TEXT colour - the ramp itself stays a series colour.</p>
   <table class="ds-table mt-3">
     <thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Value (light / dark)</th></tr></thead>
     <tbody>
@@ -2497,15 +2639,63 @@ svg.leaflet-zoom-animated {
 </tr>
 <tr>
   <td class="ds-code">--chart-7</td>
-  <td><span class="ds-swatch ds-light bg-chart-7" title="bg-chart-7"></span> <span class="ds-code">#78a71b</span></td>
+  <td><span class="ds-swatch ds-light bg-chart-7" title="bg-chart-7"></span> <span class="ds-code">#729e1a</span></td>
   <td class="ds-dark-cell"><span class="ds-swatch dark" style="background-color: hsl(var(--chart-7))" title="bg-chart-7 in the dark theme"></span> <span class="ds-code">#a6ee2b</span></td>
-  <td class="ds-code"><span class="ds-code text-muted-foreground">80 72% 38%</span><br><span class="ds-code text-muted-foreground">82 85% 55%</span></td>
+  <td class="ds-code"><span class="ds-code text-muted-foreground">80 72% 36%</span><br><span class="ds-code text-muted-foreground">82 85% 55%</span></td>
 </tr>
 <tr>
   <td class="ds-code">--chart-8</td>
   <td><span class="ds-swatch ds-light bg-chart-8" title="bg-chart-8"></span> <span class="ds-code">#ef4444</span></td>
   <td class="ds-dark-cell"><span class="ds-swatch dark" style="background-color: hsl(var(--chart-8))" title="bg-chart-8 in the dark theme"></span> <span class="ds-code">#f15b5b</span></td>
   <td class="ds-code"><span class="ds-code text-muted-foreground">0 84.2% 60.2%</span><br><span class="ds-code text-muted-foreground">0 84% 65%</span></td>
+</tr>
+<tr>
+  <td class="ds-code">--chart-1-ink</td>
+  <td><span class="ds-swatch ds-light bg-chart-1-ink" title="bg-chart-1-ink"></span> <span class="ds-code">#1d5eea</span></td>
+  <td class="ds-dark-cell"><span class="ds-swatch dark" style="background-color: hsl(var(--chart-1-ink))" title="bg-chart-1-ink in the dark theme"></span> <span class="ds-code">#6da2f8</span></td>
+  <td class="ds-code"><span class="ds-code text-muted-foreground">221 83% 51.5%</span><br><span class="ds-code text-muted-foreground">217 91% 70%</span></td>
+</tr>
+<tr>
+  <td class="ds-code">--chart-2-ink</td>
+  <td><span class="ds-swatch ds-light bg-chart-2-ink" title="bg-chart-2-ink"></span> <span class="ds-code">#147839</span></td>
+  <td class="ds-dark-cell"><span class="ds-swatch dark" style="background-color: hsl(var(--chart-2-ink))" title="bg-chart-2-ink in the dark theme"></span> <span class="ds-code">#25da67</span></td>
+  <td class="ds-code"><span class="ds-code text-muted-foreground">142 71% 27.5%</span><br><span class="ds-code text-muted-foreground">142 71% 50%</span></td>
+</tr>
+<tr>
+  <td class="ds-code">--chart-3-ink</td>
+  <td><span class="ds-swatch ds-light bg-chart-3-ink" title="bg-chart-3-ink"></span> <span class="ds-code">#a25804</span></td>
+  <td class="ds-dark-cell"><span class="ds-swatch dark" style="background-color: hsl(var(--chart-3-ink))" title="bg-chart-3-ink in the dark theme"></span> <span class="ds-code">#f6ae31</span></td>
+  <td class="ds-code"><span class="ds-code text-muted-foreground">32 95% 32.5%</span><br><span class="ds-code text-muted-foreground">38 92% 58%</span></td>
+</tr>
+<tr>
+  <td class="ds-code">--chart-4-ink</td>
+  <td><span class="ds-swatch ds-light bg-chart-4-ink" title="bg-chart-4-ink"></span> <span class="ds-code">#7e3ded</span></td>
+  <td class="ds-dark-cell"><span class="ds-swatch dark" style="background-color: hsl(var(--chart-4-ink))" title="bg-chart-4-ink in the dark theme"></span> <span class="ds-code">#a581f8</span></td>
+  <td class="ds-code"><span class="ds-code text-muted-foreground">262 83% 58.5%</span><br><span class="ds-code text-muted-foreground">258 90% 74%</span></td>
+</tr>
+<tr>
+  <td class="ds-code">--chart-5-ink</td>
+  <td><span class="ds-swatch ds-light bg-chart-5-ink" title="bg-chart-5-ink"></span> <span class="ds-code">#077490</span></td>
+  <td class="ds-dark-cell"><span class="ds-swatch dark" style="background-color: hsl(var(--chart-5-ink))" title="bg-chart-5-ink in the dark theme"></span> <span class="ds-code">#20d8f8</span></td>
+  <td class="ds-code"><span class="ds-code text-muted-foreground">192 91% 29.5%</span><br><span class="ds-code text-muted-foreground">189 94% 55%</span></td>
+</tr>
+<tr>
+  <td class="ds-code">--chart-6-ink</td>
+  <td><span class="ds-swatch ds-light bg-chart-6-ink" title="bg-chart-6-ink"></span> <span class="ds-code">#cb1570</span></td>
+  <td class="ds-dark-cell"><span class="ds-swatch dark" style="background-color: hsl(var(--chart-6-ink))" title="bg-chart-6-ink in the dark theme"></span> <span class="ds-code">#f075b3</span></td>
+  <td class="ds-code"><span class="ds-code text-muted-foreground">330 81% 44%</span><br><span class="ds-code text-muted-foreground">330 81% 70%</span></td>
+</tr>
+<tr>
+  <td class="ds-code">--chart-7-ink</td>
+  <td><span class="ds-swatch ds-light bg-chart-7-ink" title="bg-chart-7-ink"></span> <span class="ds-code">#557613</span></td>
+  <td class="ds-dark-cell"><span class="ds-swatch dark" style="background-color: hsl(var(--chart-7-ink))" title="bg-chart-7-ink in the dark theme"></span> <span class="ds-code">#a6ee2b</span></td>
+  <td class="ds-code"><span class="ds-code text-muted-foreground">80 72% 27%</span><br><span class="ds-code text-muted-foreground">82 85% 55%</span></td>
+</tr>
+<tr>
+  <td class="ds-code">--chart-8-ink</td>
+  <td><span class="ds-swatch ds-light bg-chart-8-ink" title="bg-chart-8-ink"></span> <span class="ds-code">#d11212</span></td>
+  <td class="ds-dark-cell"><span class="ds-swatch dark" style="background-color: hsl(var(--chart-8-ink))" title="bg-chart-8-ink in the dark theme"></span> <span class="ds-code">#f26969</span></td>
+  <td class="ds-code"><span class="ds-code text-muted-foreground">0 84.2% 44.5%</span><br><span class="ds-code text-muted-foreground">0 84% 68%</span></td>
 </tr>
 <tr>
   <td class="ds-code">--chart-7-foreground</td>
@@ -2516,6 +2706,76 @@ svg.leaflet-zoom-animated {
     </tbody>
   </table>
 </div>
+</section>
+<section class="ds-section">
+  <h2>The series and its ink</h2>
+  <p>A series colour is a series colour: the legend swatch, the chart stroke, the chart fill. It is not a text colour - in the light theme the ramp read 3.15 on the page for chart-3 and 2.86 for chart-7, under the 4.5 a text needs, and 2.83 and 2.60 on its own /10 tint. So every series carries an INK: the same hue, darkened until it clears AA on the surface it stands on. Below is the ink of each series, on the page, on the muted panel, and on its own /10 tint - the chip a number is painted on.</p>
+  <div class="mt-4 grid grid-cols-2 gap-4">
+    <div data-series="chart-1">
+      <div class="ds-code text-muted-foreground">--chart-1-ink</div>
+      <div class="mt-1 flex flex-wrap gap-2">
+        <span class="ds-ink text-chart-1-ink" data-surface="page">Safety 84</span>
+        <span class="ds-ink bg-muted text-chart-1-ink" data-surface="muted">Safety 84</span>
+        <span class="ds-ink bg-chart-1/10 text-chart-1-ink" data-surface="tint">Safety 84</span>
+      </div>
+    </div>
+    <div data-series="chart-2">
+      <div class="ds-code text-muted-foreground">--chart-2-ink</div>
+      <div class="mt-1 flex flex-wrap gap-2">
+        <span class="ds-ink text-chart-2-ink" data-surface="page">Safety 84</span>
+        <span class="ds-ink bg-muted text-chart-2-ink" data-surface="muted">Safety 84</span>
+        <span class="ds-ink bg-chart-2/10 text-chart-2-ink" data-surface="tint">Safety 84</span>
+      </div>
+    </div>
+    <div data-series="chart-3">
+      <div class="ds-code text-muted-foreground">--chart-3-ink</div>
+      <div class="mt-1 flex flex-wrap gap-2">
+        <span class="ds-ink text-chart-3-ink" data-surface="page">Safety 84</span>
+        <span class="ds-ink bg-muted text-chart-3-ink" data-surface="muted">Safety 84</span>
+        <span class="ds-ink bg-chart-3/10 text-chart-3-ink" data-surface="tint">Safety 84</span>
+      </div>
+    </div>
+    <div data-series="chart-4">
+      <div class="ds-code text-muted-foreground">--chart-4-ink</div>
+      <div class="mt-1 flex flex-wrap gap-2">
+        <span class="ds-ink text-chart-4-ink" data-surface="page">Safety 84</span>
+        <span class="ds-ink bg-muted text-chart-4-ink" data-surface="muted">Safety 84</span>
+        <span class="ds-ink bg-chart-4/10 text-chart-4-ink" data-surface="tint">Safety 84</span>
+      </div>
+    </div>
+    <div data-series="chart-5">
+      <div class="ds-code text-muted-foreground">--chart-5-ink</div>
+      <div class="mt-1 flex flex-wrap gap-2">
+        <span class="ds-ink text-chart-5-ink" data-surface="page">Safety 84</span>
+        <span class="ds-ink bg-muted text-chart-5-ink" data-surface="muted">Safety 84</span>
+        <span class="ds-ink bg-chart-5/10 text-chart-5-ink" data-surface="tint">Safety 84</span>
+      </div>
+    </div>
+    <div data-series="chart-6">
+      <div class="ds-code text-muted-foreground">--chart-6-ink</div>
+      <div class="mt-1 flex flex-wrap gap-2">
+        <span class="ds-ink text-chart-6-ink" data-surface="page">Safety 84</span>
+        <span class="ds-ink bg-muted text-chart-6-ink" data-surface="muted">Safety 84</span>
+        <span class="ds-ink bg-chart-6/10 text-chart-6-ink" data-surface="tint">Safety 84</span>
+      </div>
+    </div>
+    <div data-series="chart-7">
+      <div class="ds-code text-muted-foreground">--chart-7-ink</div>
+      <div class="mt-1 flex flex-wrap gap-2">
+        <span class="ds-ink text-chart-7-ink" data-surface="page">Safety 84</span>
+        <span class="ds-ink bg-muted text-chart-7-ink" data-surface="muted">Safety 84</span>
+        <span class="ds-ink bg-chart-7/10 text-chart-7-ink" data-surface="tint">Safety 84</span>
+      </div>
+    </div>
+    <div data-series="chart-8">
+      <div class="ds-code text-muted-foreground">--chart-8-ink</div>
+      <div class="mt-1 flex flex-wrap gap-2">
+        <span class="ds-ink text-chart-8-ink" data-surface="page">Safety 84</span>
+        <span class="ds-ink bg-muted text-chart-8-ink" data-surface="muted">Safety 84</span>
+        <span class="ds-ink bg-chart-8/10 text-chart-8-ink" data-surface="tint">Safety 84</span>
+      </div>
+    </div>
+  </div>
 </section>
 <section class="ds-section">
   <h2>Type scale</h2>
@@ -2893,8 +3153,16 @@ svg.leaflet-zoom-animated {
     "chart-4": "262 83% 58%",
     "chart-5": "192 91% 39%",
     "chart-6": "330 81% 60%",
-    "chart-7": "80 72% 38%",
+    "chart-7": "80 72% 36%",
     "chart-8": "0 84.2% 60.2%",
+    "chart-1-ink": "221 83% 51.5%",
+    "chart-2-ink": "142 71% 27.5%",
+    "chart-3-ink": "32 95% 32.5%",
+    "chart-4-ink": "262 83% 58.5%",
+    "chart-5-ink": "192 91% 29.5%",
+    "chart-6-ink": "330 81% 44%",
+    "chart-7-ink": "80 72% 27%",
+    "chart-8-ink": "0 84.2% 44.5%",
     "chart-7-foreground": "240 10% 3.9%",
     "border": "240 5.9% 90%",
     "input": "240 5.9% 90%",
@@ -2943,6 +3211,14 @@ svg.leaflet-zoom-animated {
     "chart-6": "330 81% 70%",
     "chart-7": "82 85% 55%",
     "chart-8": "0 84% 65%",
+    "chart-1-ink": "217 91% 70%",
+    "chart-2-ink": "142 71% 50%",
+    "chart-3-ink": "38 92% 58%",
+    "chart-4-ink": "258 90% 74%",
+    "chart-5-ink": "189 94% 55%",
+    "chart-6-ink": "330 81% 70%",
+    "chart-7-ink": "82 85% 55%",
+    "chart-8-ink": "0 84% 68%",
     "chart-7-foreground": "240 10% 3.9%",
     "border": "240 3.7% 15.9%",
     "input": "240 3.7% 15.9%",
@@ -2986,6 +3262,14 @@ svg.leaflet-zoom-animated {
     "color-chart-6": "hsl(var(--chart-6))",
     "color-chart-7": "hsl(var(--chart-7))",
     "color-chart-8": "hsl(var(--chart-8))",
+    "color-chart-1-ink": "hsl(var(--chart-1-ink))",
+    "color-chart-2-ink": "hsl(var(--chart-2-ink))",
+    "color-chart-3-ink": "hsl(var(--chart-3-ink))",
+    "color-chart-4-ink": "hsl(var(--chart-4-ink))",
+    "color-chart-5-ink": "hsl(var(--chart-5-ink))",
+    "color-chart-6-ink": "hsl(var(--chart-6-ink))",
+    "color-chart-7-ink": "hsl(var(--chart-7-ink))",
+    "color-chart-8-ink": "hsl(var(--chart-8-ink))",
     "color-chart-7-foreground": "hsl(var(--chart-7-foreground))",
     "color-border": "hsl(var(--border))",
     "color-input": "hsl(var(--input))",

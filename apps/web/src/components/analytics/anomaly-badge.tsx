@@ -28,11 +28,11 @@ const anomalyTypeVariants = cva(
   {
     variants: {
       type: {
-        price_spike: 'bg-chart-1/10 text-chart-1',
-        price_drop: 'bg-chart-2/10 text-chart-2',
-        volume_spike: 'bg-chart-4/10 text-chart-4',
-        volume_drop: 'bg-chart-3/10 text-chart-3',
-        unusual_pattern: 'bg-chart-5/10 text-chart-5',
+        price_spike: 'bg-chart-1/10 text-chart-1-ink',
+        price_drop: 'bg-chart-2/10 text-chart-2-ink',
+        volume_spike: 'bg-chart-4/10 text-chart-4-ink',
+        volume_drop: 'bg-chart-3/10 text-chart-3-ink',
+        unusual_pattern: 'bg-chart-5/10 text-chart-5-ink',
       },
     },
     defaultVariants: {

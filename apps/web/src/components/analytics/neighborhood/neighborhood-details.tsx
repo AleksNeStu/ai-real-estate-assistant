@@ -124,7 +124,7 @@ export function NeighborhoodDetails({
               <p className="text-annot text-muted-foreground">{t('details.safety')}</p>
             </div>
             <div className="text-center p-3 rounded-lg bg-muted/30">
-              <p className="text-title font-bold text-chart-4">{scoreText(result.schools_score)}</p>
+              <p className="text-title font-bold text-chart-4-ink">{scoreText(result.schools_score)}</p>
               <p className="text-annot text-muted-foreground">{t('details.schools')}</p>
             </div>
             <div className="text-center p-3 rounded-lg bg-muted/30">
@@ -134,7 +134,7 @@ export function NeighborhoodDetails({
               <p className="text-annot text-muted-foreground">{t('details.walkability')}</p>
             </div>
             <div className="text-center p-3 rounded-lg bg-muted/30">
-              <p className="text-title font-bold text-chart-7">
+              <p className="text-title font-bold text-chart-7-ink">
                 {scoreText(result.green_space_score)}
               </p>
               <p className="text-annot text-muted-foreground">{t('details.greenSpace')}</p>

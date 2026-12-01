@@ -43,6 +43,7 @@ The checker reads the built page back, compares its tokens with the ones in
 | `max-w-page` / `app` / `read` for the width | `max-w-[1100px]` written in a page |
 | `text-label`, `text-app` | `text-[13px]`, `text-[14px]` |
 | Tokens and utilities | Hex literals, the raw Tailwind palette (`bg-gray-500`) |
+| The ink of a series for its text | The series colour as text |
 | A serifless, weight-driven hierarchy | Cinzel or any decorative face |
 
 ## The pairs that pass AA
@@ -78,7 +79,23 @@ the token values, in both themes:
 | dark | `--caution-foreground on --caution` | 8.23:1 | pass | pass |
 | light | `--critical-foreground on --critical` | 8.43:1 | pass | pass |
 | dark | `--critical-foreground on --critical` | 6.02:1 | pass | pass |
-| light | `--chart-7-foreground on --chart-7` | 6.94:1 | pass | pass |
+| light | `--chart-7-foreground on --chart-7` | 6.27:1 | pass | pass |
 | dark | `--chart-7-foreground on --chart-7` | 14.09:1 | pass | pass |
+| light | `--chart-1-ink on --background` | 5.48:1 | pass | pass |
+| dark | `--chart-1-ink on --background` | 7.76:1 | pass | pass |
+| light | `--chart-2-ink on --background` | 5.57:1 | pass | pass |
+| dark | `--chart-2-ink on --background` | 10.72:1 | pass | pass |
+| light | `--chart-3-ink on --background` | 5.34:1 | pass | pass |
+| dark | `--chart-3-ink on --background` | 10.47:1 | pass | pass |
+| light | `--chart-4-ink on --background` | 5.55:1 | pass | pass |
+| dark | `--chart-4-ink on --background` | 6.73:1 | pass | pass |
+| light | `--chart-5-ink on --background` | 5.36:1 | pass | pass |
+| dark | `--chart-5-ink on --background` | 11.58:1 | pass | pass |
+| light | `--chart-6-ink on --background` | 5.40:1 | pass | pass |
+| dark | `--chart-6-ink on --background` | 7.48:1 | pass | pass |
+| light | `--chart-7-ink on --background` | 5.24:1 | pass | pass |
+| dark | `--chart-7-ink on --background` | 14.09:1 | pass | pass |
+| light | `--chart-8-ink on --background` | 5.52:1 | pass | pass |
+| dark | `--chart-8-ink on --background` | 6.63:1 | pass | pass |
 | light | `--ring on --background` | 5.47:1 | pass | pass |
 | dark | `--ring on --background` | 10.64:1 | pass | pass |

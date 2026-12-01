@@ -43,16 +43,32 @@ export function TCOProjectionChart({
   // Find projection points for highlighted years
   const highlightPoints = projections.filter((p) => highlightYears.includes(p.year));
 
+  /**
+   * The ink of each series. The tooltip paints TEXT, and a series colour is
+   * not a text colour - the light ramp measured 3.15 on the page for chart-3
+   * and 3.76 for chart-8, under the 4.5 a text needs. The line keeps the
+   * ramp (that is the series role); the label takes the ink.
+   */
+  const seriesInk: Record<string, string> = {
+    cumulative_cost: 'hsl(var(--chart-8-ink))',
+    cumulative_equity: 'hsl(var(--chart-2-ink))',
+    property_value: 'hsl(var(--chart-1-ink))',
+    loan_balance: 'hsl(var(--chart-3-ink))',
+  };
+
   const renderTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
     if (active && payload && payload.length) {
       return (
         <div className="bg-background border rounded-lg p-3 shadow-lg">
           <p className="font-medium mb-2">{t('charts.projection.year', { year: label })}</p>
-          {payload.map((entry, index) => (
-            <p key={index} className="text-app" style={{ color: entry.color }}>
-              {entry.name}: {entry.value !== undefined ? formatCompactPrice(entry.value) : 'N/A'}
-            </p>
-          ))}
+          {payload.map((entry, index) => {
+            const ink = seriesInk[String(entry.dataKey)];
+            return (
+              <p key={index} className="text-app" style={ink ? { color: ink } : undefined}>
+                {entry.name}: {entry.value !== undefined ? formatCompactPrice(entry.value) : 'N/A'}
+              </p>
+            );
+          })}
         </div>
       );
     }
