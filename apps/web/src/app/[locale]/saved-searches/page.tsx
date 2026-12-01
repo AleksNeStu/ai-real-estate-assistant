@@ -192,7 +192,7 @@ export default function SavedSearchesPage() {
             </Button>
             <Link
               href={`/${locale}/search`}
-              className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-label font-medium text-action-foreground transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-label font-medium text-action-foreground transition-colors hover:bg-action/95 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               {t('newSearch')}
             </Link>
@@ -219,7 +219,7 @@ export default function SavedSearchesPage() {
             action={
               <Link
                 href={`/${locale}/search`}
-                className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-label font-medium text-action-foreground transition-colors hover:bg-action/90"
+                className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-label font-medium text-action-foreground transition-colors hover:bg-action/95"
               >
                 {t('newSearch')}
               </Link>

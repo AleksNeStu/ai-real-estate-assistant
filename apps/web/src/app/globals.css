@@ -71,7 +71,10 @@
   --chart-6: 330 81% 60%;
   --chart-7: 80 72% 38%;
   --chart-8: 0 84.2% 60.2%;
-  --chart-7-foreground: 0 0% 100%;
+  /* The one chip that sits on a series colour, so it needs its own ink:
+     white on this olive measured 2.86:1, the ink measures 6.96:1. The dark
+     theme below already reads this pair the same way. */
+  --chart-7-foreground: 240 10% 3.9%;
   --border: 240 5.9% 90%;
   --input: 240 5.9% 90%;
   /* The focus ring is the accent: one teal, used for the action and for
@@ -103,21 +106,27 @@
   --muted-foreground: 240 5% 64.9%;
   --accent: 240 3.7% 15.9%;
   --accent-foreground: 0 0% 98%;
+  /* In the dark theme the status colours are the bright shade - a chip has to
+     read as a shape against the near-black page. A bright surface takes the
+     dark ink, the same rule the primary and the action already follow
+     below. White on these six measured 1.69:1 (warning) to 3.31:1
+     (critical): below AA for text, and the dark theme is the default one.
+     The ink below measures 6.02:1 (critical) to 11.75:1 (warning). */
   --destructive: 0 91% 71%;
-  --destructive-foreground: 0 0% 98%;
+  --destructive-foreground: 240 10% 3.9%;
   --success: 142 71% 50%;
-  --success-foreground: 0 0% 100%;
+  --success-foreground: 240 10% 3.9%;
   --warning: 43 96% 56%;
-  --warning-foreground: 0 0% 100%;
+  --warning-foreground: 240 10% 3.9%;
   --action: 172.46 66.01% 50.39%;
   --action-foreground: 179 84% 10%;
   --warning-surface: 39 59% 8%;
   --info: 217 91% 70%;
-  --info-foreground: 0 0% 100%;
+  --info-foreground: 240 10% 3.9%;
   --caution: 25 95% 60%;
-  --caution-foreground: 0 0% 100%;
+  --caution-foreground: 240 10% 3.9%;
   --critical: 322 60% 62%;
-  --critical-foreground: 0 0% 100%;
+  --critical-foreground: 240 10% 3.9%;
   --chart-1: 217 91% 70%;
   --chart-2: 142 71% 50%;
   --chart-3: 38 92% 58%;

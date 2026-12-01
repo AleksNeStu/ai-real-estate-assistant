@@ -10,8 +10,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         /* The single primary action of a screen is the teal accent.
-           `ink` is the emphasis variant: the same weight, in zinc. */
-        default: "bg-action text-action-foreground hover:bg-action/90",
+           `ink` is the emphasis variant: the same weight, in zinc.
+
+           The hover fades the teal toward the page, so the chip it stands on
+           is the surface the ink is measured against: at /90 the light theme
+           measured 4.48:1 against a 4.5:1 floor. At /95 the same chip reads
+           4.96:1 (light) and 7.05:1 (dark). */
+        default: "bg-action text-action-foreground hover:bg-action/95",
         ink: "bg-foreground text-background hover:bg-foreground/90",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
