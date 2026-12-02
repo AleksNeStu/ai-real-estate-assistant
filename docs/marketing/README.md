@@ -84,34 +84,49 @@ Day +30          → Product Hunt (after audiences warmed up)
       button, and the anonymous path is still open (`demo_user_bypass:
       false`, so an anonymous visitor is not handed a synthetic user).
 - [x] Live demo: the buyer memory is in the running build — the deployment
-      serves `4491cb799a150e60fe59cfa54612069c363514b4` (the v5.5.0 tag), and
+      serves `5b74f1a68ec6a6765dafe1523156061334717a65` (the v5.8.1 tag, built
+      2026-11-30 22:33, deploy run 46528124732; re-read 2026-12-02), and
       that commit
       carries the memory commits (`apps/api/services/buyer_memory_service.py`,
       the extractor, the steering and the filters). A signed-in buyer's
       budget, ruled-out areas and disliked listings survive a turn and shape
       the next one; an anonymous request reads and writes none.
 - [x] Live demo: the valuation answers from the official register — checked
-      2026-11-23. The register of notarial transactions was ingested on the
+      2026-11-23 and re-checked 2026-12-02. The register of notarial
+      transactions was ingested on the
       node (826,919 registered sales, six voivodeships, from the open GUGiK
       GeoParquet exports) and `POST /api/v1/tools/valuation` with
       `{"city": "Kraków", "street": "Myśliwska", "area_sqm": 60, "rooms": 3}`
       answers **959,181.85 PLN** with `source: rcn`, `confidence: high`,
       `sample_size: 24`, the comparison area `Myśliwska, Kraków`, the period
       `2025-06-18 → 2026-10-12` and 20 comparables listed with their deed
-      references. Kraków, Warszawa, Wrocław and Gdańsk answer; **Poznań does
-      not** — the register's export carries no packed address for that
-      municipality, so the rows are dropped and the endpoint answers 404
-      (TaskMaster #127).
-- [x] Live demo: the anonymous chat answers with a real provider — checked
-      2026-11-23. `GET /api/v1/capabilities` answers `llm.provider: minimax`,
-      `llm.model: MiniMax-M3.1-Flash`, and `POST /api/v1/chat/free` returns an
-      answer with its sources. The node's free-tier cascade had Google Flash
-      first, and that key's prepaid credits are depleted (402), so the
-      cascade was reordered to MiniMax first (TaskMaster #129 carries the
-      code-level fallthrough).
+      references — the same answer on both days. **The set of cities that
+      answer changed** when the register was re-ingested: on 2026-12-02
+      **Poznań answers** (721,220.02 PLN, 372 registered sales,
+      `2026-02-19 → 2026-10-06`) — TaskMaster #127 fixed it by falling back
+      to the municipality for a TERYT without a packed street — and so does
+      Gdańsk (Aleja Grunwaldzka: 692,882.56 PLN, 11 sales). What still
+      answers 404 is a street with too few comparables, not a city:
+      Gdańsk/Długa ("Only 1 registered sale(s) could be found"), Łódź,
+      Szczecin. Kraków, Warszawa, Wrocław, Gdańsk and Poznań all answer.
+- [ ] **The anonymous chat must answer before the wave goes out.**
+      Re-checked 2026-12-02: `GET /api/v1/capabilities` still answers
+      `llm.provider: minimax`, `llm.model: MiniMax-M3.1-Flash`, but `POST
+      /api/v1/chat/free` returns "I could not answer that right now: the
+      model is temporarily unavailable" — three calls, the same answer. The
+      node's log shows the free-tier cascade walking **minimax → google**
+      (TaskMaster #129's fallthrough works) and both answering **402**: the
+      MiniMax balance is empty and Google's prepaid credits are depleted. The
+      other two providers of the cascade cannot be built on this node, so the
+      walk ends there. Putting a provider that answers into the deployment's
+      environment is the operator's click — TaskMaster #166 carries the
+      measurement and the options. Until it is cleared, the chat answers no
+      visitor, and no screenshot of it and no clip may be published.
 - [x] **The waitlist keeps its promise — a capture reaches the operator.**
       Checked 2026-11-22 against the deployment
-      `4491cb799a150e60fe59cfa54612069c363514b4` (the v5.5.0 tag):
+      `4491cb799a150e60fe59cfa54612069c363514b4` (the v5.5.0 tag) and re-read
+      2026-12-02 against `5b74f1a68ec6a6765dafe1523156061334717a65` (the
+      v5.8.1 tag):
       `GET /api/v1/capabilities` answers `email.enabled: true`,
       `lead_capture.waitlist_enabled: true`, and the rendered `/en` page shows
       the note "One e-mail at launch. Never sold, never shared." — the line
@@ -125,7 +140,8 @@ Day +30          → Product Hunt (after audiences warmed up)
       broken transport cannot fail the capture, and an hourly budget bounds
       the mail — every lead is still stored and still on the board
       (`/[locale]/leads`, signed-in).
-- [x] og:image renders in Twitter Card Validator — checked 2026-11-08:
+- [x] og:image renders in Twitter Card Validator — checked 2026-11-08 and
+      re-checked 2026-12-02:
       `https://realty.kittray.com/og-image.png` answers 200 with a PNG of
       1200×630.
 - [x] Lighthouse SEO ≥ 95 on demo URL — measured 2026-11-21 with Lighthouse
@@ -145,12 +161,15 @@ Day +30          → Product Hunt (after audiences warmed up)
       1280×640, which is GitHub's own social-preview canvas. The 1200×630
       image is a different asset: the Open Graph card at
       `apps/web/public/og-image.png`. Every number on the card was checked
-      against the repository on 2026-11-08: 8,000+ tests (7,033 backend +
-      1,309 frontend Jest, 182 Playwright end-to-end), 9 languages, 80%+
-      coverage (85.1% backend over the union of the unit and integration
-      suites, 85.2% frontend lines), and "WCAG 2.1 AA audited" — `ACCESSIBILITY.md`
+      against the repository on 2026-11-08 and re-counted on 2026-12-02:
+      8,000+ tests (8,338 backend — 8,277 unit and integration plus 61
+      end-to-end — 1,944 frontend Jest, 257 Playwright end-to-end across 35
+      spec files), 9 languages, 80%+ coverage (85.1% backend over the union
+      of the unit and integration suites, 85.2% frontend lines), and "WCAG 2.1
+      AA audited" — `ACCESSIBILITY.md`
       records the audit and its three known map-component limitations, so the
-      card no longer claims a blanket "AA compliant".
+      card no longer claims a blanket "AA compliant". The card's own "8,000+
+      TESTS" still holds — the count has only grown.
 - [x] The privileged viewer can see which build the demo is running — the
       commit, the build time and the deploy's run, in the footer
       (TaskMaster #73). The list lives in the repository's `ADMIN_EMAILS` /
@@ -159,12 +178,17 @@ Day +30          → Product Hunt (after audiences warmed up)
       block — the commit, the build time and the run — for a privileged
       caller, and without it for anyone else. The demo runs that same
       commit, so the stamp is true of what the visitor is talking to.
+      Re-read 2026-12-02: the block answers `sha
+      5b74f1a68ec6a6765dafe1523156061334717a65`, `built_at 30.11.2026
+      22:33`, `deploy_run_id 46528124732` — the v5.8.1 build.
 
-## What changed since the drafts were written (2026-11-09 → 2026-11-23)
+## What changed since the drafts were written (2026-11-09 → 2026-12-02)
 
-The five drafts were written against the deployment of 2026-11-09 and are
-re-verified against the deployment of 2026-11-23 (the v5.5.0 build, `sha
-4491cb79`). Four things moved, and every draft now carries the new truth:
+The five drafts were written against the deployment of 2026-11-09, were
+re-verified against the v5.5.0 build on 2026-11-23, and are re-verified
+against the deployment of 2026-12-02 (the v5.8.1 build, `sha 5b74f1a68`).
+Four things moved in the first re-verification and five more have moved
+since; every draft now carries the new truth:
 
 1. **The demo can be signed into with Google** (`v5.3.4`). The drafts used
    to promise *"no signup"*; the honest claim is narrower — browsing needs
@@ -187,14 +211,68 @@ re-verified against the deployment of 2026-11-23 (the v5.5.0 build, `sha
    a competitor's demo cannot fake, because the data is government open
    data and the answer shows its evidence.
 
+### What moved since 2026-11-23
+
+5. **The running build moved from v5.5.0 to v5.8.1.** The drafts named the
+   build the demo runs; that line was three releases behind, and the three
+   files that carried it (`README.md`, `show-hn.md`, `product-hunt.md`)
+   were corrected on 2026-12-02.
+6. **What the demo does not have is a much shorter list.** The Show HN
+   checklist used to say that the browser valuation page, the NBP reference
+   rate, the OpenStreetMap neighbourhood index and the open-source CLI
+   "ship with the next release". They ship now: all four are in the v5.8.1
+   tree, and each one was re-measured on the live demo on 2026-12-02 —
+   `/en/valuation` and `/en/valuation/krakow` answer 200;
+   `POST /api/v1/tools/mortgage-calculator` without a rate answers
+   2,056.52 PLN a month with `interest_rate_source: "NBP reference rate,
+   published 2026-03-05"` (the node's log says the rate was fetched, and
+   the bank is reachable from the node), and the TCO tool answers
+   2,473.19 PLN a month all in; `POST /api/v1/tools/neighborhood-quality`
+   with the coordinates of a seeded listing answers an overall score of
+   44.4 and names its sources (`osm_overpass_api`,
+   `geographic_coordinates`, `gios_noise_register_api`); and `packages/cli`
+   is in the v5.8.1 tree. `dev` is five commits ahead of v5.8.1 and carries
+   the design-system fixes, nothing else. What the demo still does not have
+   is the hosted tier's live portal feeds.
+7. **Russian is a maintained locale.** `apps/web/src/i18n/config.ts` carries
+   `maintainedLocales = ['en', 'pl', 'ru']` since 2026-11-24 (TaskMaster
+   #63) — "English and Polish maintained, the rest fall back to English"
+   was one locale short.
+8. **The register answers for Poznań.** TaskMaster #127 fixed the TERYT
+   without a packed address, so five cities answer today and what still
+   answers 404 is a street with too few comparables, not a city.
+9. **The screenshots are the deployment's again — with one exception.** The
+   dark set was re-captured from the live demo on 2026-12-02: the sign-in
+   screen now shows the Google button the drafts claim it shows, and the
+   landing carries the current design. The chat frame is the exception —
+   while the provider is out of credit the capture rejects the error
+   answer, so `assets/screenshots/chat-dark.png` is still the frame of
+   2026-11-11 and the six-second clip has not been re-cut.
+
 Also corrected, because they would not survive a reader checking them:
-`v5.1.17` → the current `v5.5.0`; *"the demo uses simulated AI
+`v5.1.17` → the current `v5.8.1`; *"the demo uses simulated AI
 responses"* → the demo answers with a real provider (MiniMax
 `MiniMax-M3.1-Flash`); *"16 supported providers"* → 17; *"9 languages with
-EU AI Act compliance labels"* → nine locales ship, English and Polish are
-maintained, the rest fall back to English; and the *"~50k monthly demo
-visitors"* in the r/sideproject draft → the measured 262 unique visitors in
-a fortnight.
+EU AI Act compliance labels"* → nine locales ship, English, Polish and
+Russian are maintained, the rest fall back to English — the drafts still
+said "English and Polish maintained" in five places
+(`show-hn.md`, `product-hunt.md`, `reddit-posts.md` twice,
+`youtube-script.md`, `directory-submissions.md` three times); and the
+*"~50k monthly demo visitors"* in the r/sideproject draft → the measured 262
+unique visitors in a fortnight.
+
+One claim was false in three drafts and is now true in a narrower form.
+*"A neighbourhood index measured from OpenStreetMap features, where every
+score names the map features it was computed from"* (`show-hn.md`,
+`product-hunt.md`, `reddit-posts.md`) — measured on 2026-12-02, the index
+answers and every score does name **its source**
+(`osm_overpass_api`, `gios_noise_register_api`, `geographic_coordinates`),
+and a factor the map cannot measure carries no score and says why. But the
+individual feature names are dropped on the way out: the tool computes them
+(`features` in `apps/api/tools/neighborhood_tools.py`) and the response
+model does not carry them (`apps/api/api/models.py` — `FactorDetail` has no
+`features` field), so the answer names the source, not the features. The
+drafts now say what the answer says.
 
 ## The demo IS indexed (changed 2026-11-20)
 
@@ -210,24 +288,24 @@ page when the variable is exactly `false`; with it unset the pages are
 indexable. The step-by-step of the original hold is in
 `docs/community/SEO_INDEXING_SETUP.md`.
 
-## Where the audience actually comes from (measured 2026-11-15)
+## Where the audience actually comes from (measured 2026-12-01)
 
 | Metric | Value |
 |--------|-------|
-| Stars | 323 (+7 in the last 30 days — 0.23 a day) |
-| Forks | 119 |
-| Open pull requests | 0 |
-| Unique visitors, last 14 days | 262 |
-| Views, last 14 days | 786 |
-| Top referrers | github.com (81 unique), aocr.org (64), Google (20) |
+| Stars | 330 (+11 in the last 30 days — 0.37 a day) |
+| Forks | 117 (124 in the network list) |
+| Open pull requests | 8 (all Dependabot bumps) |
+| Unique visitors, last 14 days | 203 |
+| Views, last 14 days | 543 |
+| Top referrers | github.com (54 unique), Google (22), Bing (3) |
 
-The 10-stars-a-day target of the first wave is 43 times the current rate. At
-today's traffic — 262 unique visitors in a fortnight, 7 stars over 30 days,
-a 1.2 % conversion — reaching it means roughly 800 unique visitors a day at
-the same conversion, or a channel of a different kind (Hacker News, Product
-Hunt, a directory that converts). The full traffic snapshot lives in
-`docs/community/metrics/2026-W47.md`; the repository numbers were re-read
-from the stargazer edges on 2026-11-15, the traffic figures are from the W47
+The 10-stars-a-day target of the first wave is about 27 times the current
+rate. At today's traffic — 203 unique visitors in a fortnight, 11 stars over
+30 days — reaching it means roughly 185 unique visitors a day at the same
+conversion, or a channel of a different kind (Hacker News, Product Hunt, a
+directory that converts). The full traffic snapshot lives in
+`docs/community/metrics/2026-W51.md`; the repository numbers were re-read
+from the stargazer edges on 2026-12-01, the traffic figures are from the W51
 collection.
 
 **The organic column is noise — but the site is in the index now.** The demo is

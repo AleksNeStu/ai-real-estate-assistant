@@ -81,7 +81,9 @@ const REFERENCE = referencePages(BASE);
 const VIEWPORT = REFERENCE ? { width: 1440, height: 900 } : { width: 1280, height: 800 };
 
 const SCREENSHOTS = [
-  { name: "home", path: "/", desc: "Landing page" },
+  // The bare root answers 301 to /pl, so the landing is captured on the
+  // English path - the materials are English (materials.md).
+  { name: "home", path: "/en", desc: "Landing page" },
   { name: "login", path: "/en/auth/login", desc: "Login form" },
   { name: "register", path: "/en/auth/register", desc: "Registration" },
   { name: "search", path: "/en/search", desc: "Property search" },
@@ -107,7 +109,7 @@ const SCREENSHOTS = [
   { name: "agent-analytics", path: "/en/agent-analytics", desc: "Agent analytics" },
   { name: "documents", path: "/en/documents", desc: "Document manager" },
   { name: "usage", path: "/en/usage", desc: "Usage dashboard" },
-  { name: "home-mobile", path: "/", desc: "Landing (mobile)", mobile: true },
+  { name: "home-mobile", path: "/en", desc: "Landing (mobile)", mobile: true },
   { name: "chat-mobile", path: "/en/chat", desc: "AI chat (mobile)", mobile: true },
   { name: "search-mobile", path: "/en/search?q=apartment+berlin", desc: "Search (mobile)", mobile: true },
 ];
@@ -189,6 +191,7 @@ async function captureScreenshots(browser, screenshots) {
       // For the AI chat route, type a question and wait for the assistant
       // response so the screenshot shows a real conversation, not the empty
       // welcome screen. Without this the chat panel always captures empty.
+      let rejected = false;
       if (shot.path === "/en/chat") {
         try {
           // The chat input carries no `type` attribute, so a selector on
@@ -221,7 +224,25 @@ async function captureScreenshots(browser, screenshots) {
         } catch (err) {
           console.warn(`  Chat scripting failed (fallback to empty): ${err.message}`);
         }
+
+        // HTTP 200 is not enough: the free tier answers with the model
+        // failure INSIDE a 200 response, so a capture that only checks the
+        // status code publishes the error instead of an answer. The pane
+        // itself has to be read before the frame is accepted - the same
+        // guard the clip script carries. A rejected frame is not written,
+        // so the set on disk keeps the last good one.
+        try {
+          const pane = await page.locator(".overflow-y-auto").first().innerText();
+          if (/could not answer|temporarily unavailable|rate limit|429|I apologize/i.test(pane)) {
+            console.error("  The chat pane carries an error answer - the frame is rejected");
+            rejected = true;
+          }
+        } catch (err) {
+          console.warn(`  The chat pane could not be read: ${err.message}`);
+        }
       }
+
+      if (rejected) continue;
 
       const outPath = path.join(OUT_DIR, `${shot.name}${NAME_SUFFIX}.png`);
       await page.screenshot({ path: outPath, fullPage: false });

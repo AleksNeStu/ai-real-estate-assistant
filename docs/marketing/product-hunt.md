@@ -9,7 +9,11 @@
 
 ## Asset checklist (upload to PH during submission)
 
-Checked on 2026-11-23 (the assets are on disk; the live build is v5.5.0):
+Checked on 2026-11-23 and re-verified on 2026-12-02 against the live
+deployment, which runs the **v5.8.1** build (`build.sha =
+5b74f1a68ec6a6765dafe1523156061334717a65`, built 30.11.2026 22:33, deploy run
+46528124732). The dark screenshot set was re-captured from that deployment on
+2026-12-02 — the chat frame excepted, for the reason the last item names.
 
 - [x] Logo: 512×512 PNG (transparent background) and JPG (white background) —
       `assets/logo.png` and `assets/logo.jpg`
@@ -17,6 +21,9 @@ Checked on 2026-11-23 (the assets are on disk; the live build is v5.5.0):
       `assets/screenshots/`
   - [x] Landing / hero — `assets/screenshots/home-dark.png`
   - [x] AI chat with natural-language query — `assets/screenshots/chat-dark.png`
+        (still the frame of 2026-11-11: while the provider is out of credit
+        the chat answers with an error and the capture rejects it —
+        TaskMaster #166)
   - [x] Search results with filters — `assets/screenshots/search-results-dark.png`
   - [x] City overview — the map, the ledger of the cities, the selected one
         (`assets/screenshots/city-overview-dark.png`)
@@ -32,8 +39,15 @@ Checked on 2026-11-23 (the assets are on disk; the live build is v5.5.0):
         switches the buyer memory on
 - [x] og-image: 1200×630 (already created at `apps/web/public/og-image.png`)
 - [x] Demo GIF (≤ 30s, optional but high-impact) — `assets/clips/demo-6s.gif`
-      (six seconds, dark)
+      (six seconds, dark; not re-cut on 2026-12-02 — the chat scene would
+      capture the provider's error, TaskMaster #166)
 - [x] Maker profile: AleksNeStu GitHub profile pic + bio
+- [ ] **The chat has to answer before the launch.** On 2026-12-02
+      `POST /api/v1/chat/free` answers "I could not answer that right now: the
+      model is temporarily unavailable" — the cascade walks minimax → google
+      and both answer 402. The valuation, the search, the tools and the pages
+      all answer; the chat is the one surface that does not. TaskMaster #166
+      carries the measurement and the options.
 
 ---
 
@@ -56,7 +70,7 @@ Alternatives (≤ 260 chars each):
 1. Open-source property search with a free valuation on official notarial
    prices. The comparable sales, the sample and the period are shown, not
    hidden. FastAPI + Next.js + ChromaDB. 17 LLM providers. UI in 9 languages
-   (en/pl maintained). MIT, self-hostable.
+   (en/pl/ru maintained). MIT, self-hostable.
 2. The open-source, AI-first alternative to filter-first property portals.
    Value an address from the government register of notarial transactions.
    Hybrid retrieval, buyer memory, natural-language queries. FastAPI +
@@ -128,10 +142,11 @@ get matched listings. Nothing did that. So I built it.
   DeepSeek, MiniMax, local Ollama among them) with automatic fallback chain
 - Environment-conditional lazy provider loading (a memory-capped host
   imports one provider at startup, a VPS imports all 17)
-- A neighbourhood index measured from OpenStreetMap features — every score
-  names the map features it was computed from
-- UI in 9 languages — English and Polish maintained, the rest fall back to
-  English
+- A neighbourhood index measured from OpenStreetMap — every score names the
+  source it was measured from, and a factor the map cannot measure carries no
+  score and says why
+- UI in 9 languages — English, Polish and Russian maintained, the rest fall
+  back to English
 
 **What's NOT here:**
 

@@ -50,10 +50,11 @@ What makes it interesting technically:
 - Per-task and per-user LLM provider selection with priority cascade
 - Environment-conditional lazy provider loading (a memory-capped host
   imports one provider at startup; a VPS imports all 17)
-- A neighbourhood index measured from OpenStreetMap features, where every
-  score names the map features it was computed from
-- UI in 9 languages — English and Polish maintained, the rest fall back to
-  English
+- A neighbourhood index measured from OpenStreetMap, where every score names
+  the source it was measured from and a factor the map cannot measure carries
+  no score and says why
+- UI in 9 languages — English, Polish and Russian maintained, the rest fall
+  back to English
 
 The codebase is open-core: the engine stays free, and the hosted tier sells
 the listing feeds, running it for you, and the enterprise pieces
@@ -113,8 +114,8 @@ Things I learned the hard way:
    locale-aware date / currency / number formatting, hreflang SEO,
    per-language LLM prompts. Worth it — DACH and LatAm markets are
    materially different from the English-first default. Today the interface
-   ships in 9 locales, with English and Polish maintained and the other
-   seven frozen, falling back to English rather than rotting.
+   ships in 9 locales, with English, Polish and Russian maintained and the
+   other six frozen, falling back to English rather than rotting.
 
 5. **ChromaDB with MMR reranking changed the result set.** Started
    with pure vector search; reranker changed everything. See
@@ -146,7 +147,7 @@ notarial sales
 
 **Body:**
 
-We just shipped v5.5 of [AI Real Estate Assistant](https://github.com/AleksNeStu/ai-real-estate-assistant)
+We just shipped v5.8 of [AI Real Estate Assistant](https://github.com/AleksNeStu/ai-real-estate-assistant)
 and I want to share the architectural decisions that mattered.
 
 **A valuation is a measurement with a sample, so it has to carry the
@@ -228,7 +229,7 @@ Grok, DeepSeek, MiniMax, Ollama) in a self-hostable property search demo
 
 Sharing the LLM routing logic from
 [AI Real Estate Assistant](https://github.com/AleksNeStu/ai-real-estate-assistant)
-— an open-source property search and valuation platform, v5.5, shipping a
+— an open-source property search and valuation platform, v5.8, shipping a
 valuation against the official notarial register, neighbourhood summaries and
 a buyer memory.
 
