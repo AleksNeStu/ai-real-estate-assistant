@@ -139,6 +139,34 @@ jobs:
         run: |
           python -m mypy .
 
+  gate-tests:
+    # The release gate decides what gets published: `publish-ghcr.yml` and
+    # `deploy-selfhosted.yml` ask `.github/scripts/code_equivalence.py`
+    # whether the tagged code passed CI, and they publish only on its yes.
+    # A gate that is wrong in the permissive direction publishes code CI
+    # never saw, so its own tests run with every CI run - the same way the
+    # linter runs with every CI run.
+    #
+    # The suite is stdlib-only, so pytest is the single dependency. Its
+    # version is the one the backend suite pins, for the reason that pin
+    # exists: a floating pytest is a different test runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: python -m pip install --disable-pip-version-check "pytest==9.1.1"
+
+      - name: Run the release gate's tests
+        run: python -m pytest .github/scripts/test_code_equivalence.py -q
+
   # ===== STAGE 2: Backend Tests (Parallel Matrix) =====
 
   backend-tests:
@@ -909,7 +937,7 @@ jobs:
   pipeline-health:
     runs-on: ubuntu-latest
     if: always()
-    needs: [gitleaks, secret-validation, rule5-protected-paths, backend-lint, backend-tests,
+    needs: [gitleaks, secret-validation, rule5-protected-paths, backend-lint, gate-tests, backend-tests,
             api-contract, cli-tests, backend-e2e, backend-resilience,
             frontend-build, security-sast, frontend-tests,
             security-deps, codeql-python, codeql-javascript, container-scan,
