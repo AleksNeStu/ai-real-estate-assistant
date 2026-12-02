@@ -307,9 +307,9 @@ def _try_create_ollama() -> Optional[BaseChatModel]:
 _PROVIDERS_BY_NAME = {
     "minimax": _try_create_minimax,
     "groq": _try_create_groq,
+    "google": _try_create_google_flash,
     "ollama": _try_create_ollama,
     "openrouter": _try_create_openrouter_free,
-    "google": _try_create_google_flash,
 }
 
 
@@ -490,7 +490,7 @@ def get_llm_for_free_user() -> Optional[BaseChatModel]:
         # Every provider that can answer is in this list. The order is the
         # order they are tried in, and a provider that fails at call time
         # hands the request over to the next one.
-        cascade = ["minimax", "ollama", "openrouter", "google"]
+        cascade = ["minimax", "groq", "google", "ollama", "openrouter"]
 
     providers: list[tuple[str, BaseChatModel]] = []
     for provider_name in cascade:
