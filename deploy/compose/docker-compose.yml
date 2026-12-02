@@ -130,13 +130,12 @@ services:
     deploy:
       resources:
         limits:
-          # The backend's working set is ~916 MiB once the embedding model and
-          # the Chroma store are loaded, and it peaks near 1003 MiB while the
-          # vector store is rebuilt. A 1 GiB limit left ~21 MiB of headroom on a
-          # CI runner: the kernel OOM-killed the container, `restart:
-          # unless-stopped` brought it back, and every request in that window
-          # failed with "Server disconnected without sending a response". The
-          # demo's own compose already ran the backend at 2G.
+          # The backend's measured working set is ~916 MiB once the embedding
+          # model and the Chroma store are loaded, and it peaks near 1003 MiB
+          # while the vector store is rebuilt - 97.9% of a 1 GiB limit.
+          # Crossing the limit is not graceful: the kernel kills the container,
+          # `restart: unless-stopped` brings it back, and every request in that
+          # window fails. The demo's own compose already ran the backend at 2G.
           memory: 2G
           cpus: "1.0"
         reservations:
