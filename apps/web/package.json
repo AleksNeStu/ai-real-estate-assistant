@@ -79,6 +79,7 @@
     "cross-spawn": "7.1.2",
     "glob": "14.0.7",
     "minimatch": "11.0.10",
+    "terser": "5.51.3",
     "eslint-plugin-jsx-a11y": {
       "minimatch": "^3.1.2"
     },
