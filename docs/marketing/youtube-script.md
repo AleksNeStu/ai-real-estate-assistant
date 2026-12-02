@@ -79,8 +79,8 @@ register — architecture deep-dive
 - Frontend: Next.js 16 + React 19
 - Vector store: ChromaDB (embedded mode for demo, scales to VPS)
 - 17 LLM providers with priority cascade
-- UI in 9 languages — English and Polish maintained, the rest frozen and
-  falling back to English
+- UI in 9 languages — English, Polish and Russian maintained, the rest frozen
+  and falling back to English
 - Why this stack: boring tech, no-GPL, 1-year-old libs
 
 **Section 2: The register and the valuation (60-190s)**

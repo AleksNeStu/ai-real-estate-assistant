@@ -53,7 +53,7 @@ the comparable sales, the sample and the period behind the number.
 Ask in natural language ("2-bedroom apartment in Kraków under 500k")
 and get matched listings; the assistant remembers your budget and what
 you ruled out. FastAPI + Next.js 16 + ChromaDB. 17 LLM providers with
-automatic fallback chain. UI in 9 languages (en/pl maintained).
+automatic fallback chain. UI in 9 languages (en/pl/ru maintained).
 MIT-licensed.
 ```
 
@@ -79,7 +79,7 @@ the sample size, the period and lists the comparable sales. Natural
 language queries with automatic filter extraction; it remembers your
 budget and what you ruled out, and applies both to the next search. Hybrid
 semantic + keyword retrieval. Multi-provider LLM fallback. UI in 9
-languages (en/pl maintained). MIT-licensed.
+languages (en/pl/ru maintained). MIT-licensed.
 ```
 
 **The form's own fields (measured 2026-11-21; the form is server-rendered, so
@@ -191,7 +191,7 @@ address against Poland's official register of notarial prices and lists the
 comparable sales behind the number. Built with FastAPI + Next.js 16 +
 ChromaDB. Multi-provider LLM routing with automatic fallback chain.
 It remembers your budget and what you ruled out. UI in 9 languages
-(en/pl maintained). MIT-licensed.
+(en/pl/ru maintained). MIT-licensed.
 - Live demo: https://realty.kittray.com/en
 - Architecture: https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/architecture/large-saas-overview.md
 ```
