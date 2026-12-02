@@ -238,6 +238,29 @@ def _try_create_openrouter_free() -> Optional[BaseChatModel]:
         return None
 
 
+def _try_create_groq() -> Optional[BaseChatModel]:
+    """Try to create an LLM using Groq's LPU.
+
+    Groq's free tier is the cascade's standing answer when the paid one is
+    dry: the key belongs to the deployment, the models are served today, and
+    the API is fast enough for a demo. The model is the deployment's choice
+    (``FREE_TIER_GROQ_MODEL``), because the provider's own list is a curated
+    one and the cascade must not pick a model the API refuses.
+    """
+    settings = get_settings()
+    if not settings.groq_api_key:
+        return None
+
+    try:
+        from models.provider_factory import ModelProviderFactory
+
+        provider = ModelProviderFactory.get_provider("groq")
+        model_id = settings.free_tier_groq_model
+        return provider.create_model(model_id=model_id, temperature=0.0, max_tokens=2048)
+    except Exception:
+        return None
+
+
 def _try_create_google_flash() -> Optional[BaseChatModel]:
     """Try to create an LLM using Google Gemini Flash (has free tier).
 
@@ -283,6 +306,7 @@ def _try_create_ollama() -> Optional[BaseChatModel]:
 
 _PROVIDERS_BY_NAME = {
     "minimax": _try_create_minimax,
+    "groq": _try_create_groq,
     "ollama": _try_create_ollama,
     "openrouter": _try_create_openrouter_free,
     "google": _try_create_google_flash,
