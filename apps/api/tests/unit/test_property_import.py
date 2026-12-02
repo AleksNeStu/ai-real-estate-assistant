@@ -9,12 +9,15 @@ Every other source publishes a snapshot of what it held when it was read,
 so a listing it already published stays as it is.
 """
 
+import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 import pytest
 
 from data.schemas import Property, PropertyCollection, PropertyType
 from services import property_import
+from utils import property_cache
 
 
 def make_property(pid: str = "p1", price: float = 900.0) -> Property:
@@ -108,3 +111,43 @@ def test_the_same_listing_twice_is_one_listing(catalogue: _Catalogue):
     assert catalogue.collection is not None
     assert len(catalogue.collection.properties) == 1
     assert catalogue.collection.properties[0].price == 950.0
+
+
+def test_two_imports_at_the_same_time_both_land(tmp_path, monkeypatch):
+    """The catalogue is a file, and a file has no lock of its own.
+
+    Two imports that read it at the same time read the same collection and
+    write the same result back, and the listings of one of them are gone.
+    Measured on the demo, 2026-12-02: two register syncs that ran at the same
+    time left the cache with three of the five cities, while the store held
+    all five.
+    """
+    cache_dir = tmp_path / "cache"
+    monkeypatch.setattr(property_cache, "CACHE_DIR", cache_dir)
+    monkeypatch.setattr(property_cache, "CACHE_FILE", cache_dir / "properties.json")
+    monkeypatch.setattr(property_cache, "PREV_CACHE_FILE", cache_dir / "properties_prev.json")
+
+    read_the_real_cache = property_cache.load_collection
+
+    def slow_read():
+        """Read the cache, then wait - so the other import lands in between."""
+        collection = read_the_real_cache()
+        time.sleep(0.3)
+        return collection
+
+    monkeypatch.setattr(property_import, "load_collection", slow_read)
+
+    def import_listing(listing_id: str) -> None:
+        property_import.save_imported_properties(
+            [make_property(listing_id)], "the register", "register"
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(import_listing, "p1")
+        second = pool.submit(import_listing, "p2")
+        first.result()
+        second.result()
+
+    collection = property_cache.load_collection()
+    assert collection is not None
+    assert {prop.id for prop in collection.properties} == {"p1", "p2"}
