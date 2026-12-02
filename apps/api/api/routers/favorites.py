@@ -1,5 +1,6 @@
 """Favorites API endpoints."""
 
+import asyncio
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -137,7 +138,12 @@ async def list_favorites(
 
     if vector_store and property_ids:
         try:
-            documents = vector_store.get_properties_by_ids(property_ids)
+            # The vector store is a blocking client; the read belongs in a
+            # worker thread, not on the event loop.
+            documents = await asyncio.to_thread(
+                vector_store.get_properties_by_ids,
+                property_ids,
+            )
             for doc in documents:
                 prop_id = doc.metadata.get("id")
                 if prop_id:
@@ -243,7 +249,12 @@ async def get_favorite(
 
     if vector_store:
         try:
-            documents = vector_store.get_properties_by_ids([favorite.property_id])
+            # The vector store is a blocking client; the read belongs in a
+            # worker thread, not on the event loop.
+            documents = await asyncio.to_thread(
+                vector_store.get_properties_by_ids,
+                [favorite.property_id],
+            )
             if documents:
                 is_available = True
                 property_data = _document_to_property_dict(documents[0])

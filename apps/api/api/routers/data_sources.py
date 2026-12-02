@@ -366,7 +366,12 @@ async def _run_sync(source_id: str, sync_id: str, db_url: str) -> None:
             if not properties:
                 raise ValueError("no valid properties could be read from the source")
 
-            store = get_vector_store()
+            # The vector store is a blocking client, and the catalogue's own
+            # write is a full rewrite of the cache. Both belong in a worker
+            # thread: on the event loop a sync stops the whole deployment
+            # from answering - on a single-worker deployment, from answering
+            # at all.
+            store = await asyncio.to_thread(get_vector_store)
             if store is None:
                 raise RuntimeError("the vector store is unavailable")
 
@@ -375,14 +380,20 @@ async def _run_sync(source_id: str, sync_id: str, db_url: str) -> None:
             # record refreshes the listings it already published, so a deed
             # the register corrects reaches the catalogue.
             refresh = ds.source_type in SOURCE_KINDS_OF_RECORD
-            store.add_properties(properties, refresh=refresh)
+            await asyncio.to_thread(store.add_properties, properties, refresh=refresh)
             # The count is the catalogue's own answer, and the cache is the
             # catalogue's record: it knows what the catalogue held before the
             # sync - and what the sync added to it. The store's own count is
             # what this process holds in memory, so a deployment that
             # restarted since the last sync would count every listing as a
             # new one.
-            added = save_imported_properties(properties, ds.name, ds.source_type, refresh=refresh)
+            added = await asyncio.to_thread(
+                save_imported_properties,
+                properties,
+                ds.name,
+                ds.source_type,
+                refresh=refresh,
+            )
 
             # The count is the number of listings the source carries, not a
             # running total of the syncs: the catalogue is a set of listings,

@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import logging
@@ -196,7 +197,12 @@ async def search_properties(
     try:
         # Perform hybrid search (Vector + Keyword) with circuit breaker
         async def _do_search():
-            return store.hybrid_search(
+            # The vector store is a blocking client. A search that runs on
+            # the event loop stops the whole deployment from answering
+            # while it works - the demo stopped answering at all when a
+            # search ran long. The work belongs in a worker thread.
+            return await asyncio.to_thread(
+                store.hybrid_search,
                 query=sanitized_query,
                 k=request_body.limit,
                 filters=request_body.filters,
