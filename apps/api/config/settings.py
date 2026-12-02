@@ -506,7 +506,7 @@ class AppSettings(BaseModel):
     )
     free_tier_provider_cascade: list[str] = Field(
         default_factory=lambda: _parse_csv_list(
-            os.getenv("FREE_TIER_PROVIDER_CASCADE", "minimax,ollama,openrouter,google")
+            os.getenv("FREE_TIER_PROVIDER_CASCADE", "minimax,groq,google,ollama,openrouter")
         ),
         description="Provider cascade order for free tier (comma-separated)",
     )
@@ -516,6 +516,10 @@ class AppSettings(BaseModel):
             "nvidia/nemotron-3-super-120b-a12b:free",
         ),
         description="Default model for free tier (OpenRouter free model ID)",
+    )
+    free_tier_groq_model: str = Field(
+        default_factory=lambda: os.getenv("FREE_TIER_GROQ_MODEL", "openai/gpt-oss-20b"),
+        description="The model the free tier answers with on Groq's LPU",
     )
 
     # Demo Mode

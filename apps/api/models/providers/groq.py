@@ -1,4 +1,16 @@
-"""Groq model provider — ultra-fast LPU inference via OpenAI-compatible API."""
+"""Groq model provider — ultra-fast LPU inference via OpenAI-compatible API.
+
+Two things make it more than a thin wrapper over ``ChatOpenAI``:
+
+* the curated model list carries the models Groq serves **today**. The Llama
+  models this provider used to advertise are gone from the API, and a
+  provider that lists a model the API refuses builds nothing: the demo's free
+  tier picked a model that cannot answer, and the fallback that was supposed
+  to carry it carried nothing;
+* the list is **updatable without a code change** — ``GROQ_MODELS`` (a
+  comma-separated list of model ids) is appended to the curated list, the same
+  shape as ``MINIMAX_MODELS``.
+"""
 
 import os
 from typing import Any, List, Optional
@@ -10,9 +22,14 @@ from pydantic import SecretStr
 from .base import (
     ModelCapability,
     ModelInfo,
-    PricingInfo,
     RemoteModelProvider,
 )
+
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+
+# The model the free tier answers with. It is one of the models the API
+# serves, and it answers inside the cascade's token budget.
+DEFAULT_MODEL = "openai/gpt-oss-20b"
 
 
 class GroqProvider(RemoteModelProvider):
@@ -31,55 +48,98 @@ class GroqProvider(RemoteModelProvider):
         if "api_key" not in self.config:
             self.config["api_key"] = os.getenv("GROQ_API_KEY")
         if "base_url" not in self.config:
-            self.config["base_url"] = "https://api.groq.com/openai/v1"
+            self.config["base_url"] = os.getenv("GROQ_BASE_URL") or GROQ_BASE_URL
 
     def list_models(self) -> List[ModelInfo]:
-        return [
+        """The models Groq serves today, plus any the deployment adds.
+
+        The ids are the ones the API's own model list carries. The context
+        window and the price of each are not published with them, so they are
+        left unstated rather than guessed.
+        """
+        models: List[ModelInfo] = [
             ModelInfo(
-                id="llama-3.3-70b-versatile",
-                display_name="Llama 3.3 70B (Versatile)",
+                id="openai/gpt-oss-20b",
+                display_name="GPT-OSS 20B",
                 provider_name=self.display_name,
-                context_window=128000,
-                pricing=PricingInfo(input_price_per_1m=0.59, output_price_per_1m=0.79),
+                context_window=0,
+                pricing=None,
                 capabilities=[
                     ModelCapability.STREAMING,
                     ModelCapability.FUNCTION_CALLING,
                     ModelCapability.JSON_MODE,
                     ModelCapability.SYSTEM_MESSAGES,
                 ],
-                description="Meta Llama 3.3 70B — fast general-purpose model",
-                recommended_for=["general chat", "reasoning", "tool use"],
+                description="OpenAI's open-weight reasoning model on Groq's LPU",
+                recommended_for=["demo", "chat", "tools"],
             ),
             ModelInfo(
-                id="llama-3.1-8b-instant",
-                display_name="Llama 3.1 8B (Instant)",
+                id="openai/gpt-oss-120b",
+                display_name="GPT-OSS 120B",
                 provider_name=self.display_name,
-                context_window=128000,
-                pricing=PricingInfo(input_price_per_1m=0.05, output_price_per_1m=0.08),
+                context_window=0,
+                pricing=None,
                 capabilities=[
                     ModelCapability.STREAMING,
                     ModelCapability.FUNCTION_CALLING,
                     ModelCapability.JSON_MODE,
                     ModelCapability.SYSTEM_MESSAGES,
                 ],
-                description="Ultra-fast lightweight model for simple tasks",
-                recommended_for=["quick responses", "classification", "extraction"],
+                description="The larger GPT-OSS — stronger reasoning, slower",
+                recommended_for=["analysis", "tools"],
             ),
             ModelInfo(
-                id="gemma2-9b-it",
-                display_name="Gemma 2 9B IT",
+                id="qwen/qwen3.6-27b",
+                display_name="Qwen 3.6 27B",
                 provider_name=self.display_name,
-                context_window=8192,
-                pricing=PricingInfo(input_price_per_1m=0.20, output_price_per_1m=0.20),
+                context_window=0,
+                pricing=None,
                 capabilities=[
                     ModelCapability.STREAMING,
-                    ModelCapability.JSON_MODE,
+                    ModelCapability.FUNCTION_CALLING,
                     ModelCapability.SYSTEM_MESSAGES,
                 ],
-                description="Google Gemma 2 9B instruction-tuned",
-                recommended_for=["instruction following", "summarization"],
+                description="Alibaba's Qwen 3.6 on Groq's LPU",
+                recommended_for=["demo", "chat", "multilingual"],
+            ),
+            ModelInfo(
+                id="qwen/qwen3.8-27b",
+                display_name="Qwen 3.8 27B",
+                provider_name=self.display_name,
+                context_window=0,
+                pricing=None,
+                capabilities=[
+                    ModelCapability.STREAMING,
+                    ModelCapability.FUNCTION_CALLING,
+                    ModelCapability.SYSTEM_MESSAGES,
+                ],
+                description="Alibaba's Qwen 3.8 on Groq's LPU",
+                recommended_for=["demo", "chat", "multilingual"],
             ),
         ]
+
+        known = {model.id for model in models}
+        for model_id in _configured_model_ids():
+            if model_id in known:
+                continue
+            models.append(
+                ModelInfo(
+                    id=model_id,
+                    display_name=model_id,
+                    provider_name=self.display_name,
+                    context_window=0,
+                    pricing=None,
+                    capabilities=[
+                        ModelCapability.STREAMING,
+                        ModelCapability.FUNCTION_CALLING,
+                        ModelCapability.SYSTEM_MESSAGES,
+                    ],
+                    description="Configured through GROQ_MODELS",
+                    recommended_for=["demo", "chat"],
+                )
+            )
+
+        return models
 
     def create_model(
         self,
@@ -125,7 +185,13 @@ class GroqProvider(RemoteModelProvider):
         if not api_key:
             return False, "API key not provided"
         try:
-            self.create_model("llama-3.1-8b-instant")
+            self.create_model(DEFAULT_MODEL)
             return True, None
         except Exception as e:
             return False, f"Connection failed: {str(e)}"
+
+
+def _configured_model_ids() -> List[str]:
+    """The model ids the deployment adds through ``GROQ_MODELS``."""
+    raw = os.getenv("GROQ_MODELS") or ""
+    return [part.strip() for part in raw.split(",") if part.strip()]

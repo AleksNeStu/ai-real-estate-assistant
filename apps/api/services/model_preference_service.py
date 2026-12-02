@@ -193,9 +193,13 @@ AVAILABLE_MODELS: dict[str, list[str]] = {
         "deepseek-v4-pro",
     ],
     "groq": [
-        "llama-3.3-70b-versatile",
-        "llama-3.1-8b-instant",
-        "gemma2-9b-it",
+        # Groq retired the Llama models this list used to name, so every one
+        # of them answered a 404. These are the models the API serves today
+        # (measured 2026-12-02).
+        "openai/gpt-oss-20b",
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.6-27b",
+        "qwen/qwen3.8-27b",
     ],
     "mistral": [
         "mistral-small-latest",

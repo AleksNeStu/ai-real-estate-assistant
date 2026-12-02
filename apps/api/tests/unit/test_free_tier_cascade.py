@@ -15,6 +15,7 @@ fallthrough, so the next provider to die ends the demo the same way.
 
 from __future__ import annotations
 
+import importlib
 from typing import Any, Optional
 
 import pytest
@@ -161,6 +162,55 @@ async def test_the_error_carries_every_failed_provider(monkeypatch):
         await llm.ainvoke([HumanMessage(content="hello")])
 
     assert [name for name, _ in excinfo.value.failures] == ["first", "second"]
+
+
+class _GroqSettings:
+    """A deployment with a Groq key and a model of its own."""
+
+    groq_api_key = "gsk-test"  # pragma: allowlist secret - a test fixture, not a credential
+    free_tier_groq_model = "openai/gpt-oss-20b"
+
+
+def test_groq_is_part_of_the_cascade():
+    """The free tier can answer from Groq's LPU when the paid one is dry."""
+    assert "groq" in free_tier._PROVIDERS_BY_NAME
+
+
+def test_groq_without_a_key_builds_nothing(monkeypatch):
+    class _NoKey:
+        groq_api_key = None
+        free_tier_groq_model = "openai/gpt-oss-20b"
+
+    monkeypatch.setattr(free_tier, "get_settings", lambda: _NoKey())
+    assert free_tier._try_create_groq() is None
+
+
+def test_groq_builds_the_model_the_deployment_named(monkeypatch):
+    """The cascade builds the model the deployment chose, not one it guesses."""
+    provider_factory = importlib.import_module("models.provider_factory")
+
+    created: dict[str, Any] = {}
+
+    class _Provider:
+        def create_model(self, model_id: str, **kwargs: Any) -> _FakeModel:
+            created["model_id"] = model_id
+            created["kwargs"] = kwargs
+            return _FakeModel(answer="from groq")
+
+    class _Factory:
+        @staticmethod
+        def get_provider(name: str) -> _Provider:
+            created["provider"] = name
+            return _Provider()
+
+    monkeypatch.setattr(free_tier, "get_settings", lambda: _GroqSettings())
+    monkeypatch.setattr(provider_factory, "ModelProviderFactory", _Factory)
+
+    model = free_tier._try_create_groq()
+
+    assert model is not None
+    assert created["provider"] == "groq"
+    assert created["model_id"] == "openai/gpt-oss-20b"
 
 
 def test_no_provider_can_be_built_returns_none(monkeypatch):
