@@ -306,6 +306,25 @@ async def _seed_demo_data_in_background() -> None:
         logger.warning("Comprehensive demo data generation failed (non-fatal): %s", demo_error)
 
 
+async def _release_interrupted_syncs() -> None:
+    """Settle the data sources whose sync died with the process that ran it.
+
+    A sync is a task of this process: when the deployment is replaced in the
+    middle of one, the source is left in `syncing` and every later request to
+    sync it answers 409 for ever. The startup gives those sources back.
+    """
+    try:
+        from api.routers.data_sources import release_interrupted_syncs
+        from db.database import get_db_context
+
+        async with get_db_context() as session:
+            await release_interrupted_syncs(session)
+    except Exception as e:
+        logger.warning(
+            "The interrupted syncs could not be released (non-fatal): %s", sanitize_for_log(e)
+        )
+
+
 @app.on_event("startup")
 async def startup_event():
     """Initialize application services on startup and setup signal handlers."""
@@ -361,6 +380,12 @@ async def startup_event():
             logger.info("Database schema initialized successfully.")
         except Exception as e:
             logger.error("Failed to initialize database schema: %s", sanitize_for_log(e))
+
+    # 1.05 Free the data sources whose sync died with the process that ran it.
+    #      A source left in `syncing` by a deployment that was replaced in the
+    #      middle of its sync answers 409 to every later sync request - for
+    #      ever, because nothing else frees it. The startup gives it back.
+    await _release_interrupted_syncs()
 
     # 1.1 Auto-seed demo data (opt-in via SEED_ON_STARTUP env var)
     if os.getenv("SEED_ON_STARTUP", "false").lower() == "true":
