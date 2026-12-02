@@ -47,6 +47,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   covers (the command injection on Windows when spawning batch files); the
   patched version is 7.1.0. The root `package.json` overrides it to 7.1.2,
   the same version `apps/web` already pins.
+- **The web lockfile stopped pinning a vulnerable `terser`.** The frontend's
+  own `package-lock.json` carried `terser` 5.50.0, which the moderate
+  advisory [GHSA-6jpm-p5cq-9q44](https://github.com/advisories/GHSA-6jpm-p5cq-9q44)
+  covers (a malicious source map leaks the input sources through
+  `sourcesContent`); the patched version is 5.51.3. `apps/web/package.json`
+  overrides it to that version.
 
 ## [5.8.1] - 2026-11-30
 
