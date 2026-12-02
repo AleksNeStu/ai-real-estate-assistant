@@ -468,6 +468,11 @@ class AppSettings(BaseModel):
         ],
         description="Accounts that may reach the admin API (comma-separated e-mails)",
     )
+    admin_service_token: Optional[str] = Field(
+        default_factory=lambda: os.getenv("ADMIN_SERVICE_TOKEN"),
+        description="A machine credential for the admin API: the deployment's own "
+        "scripts present it in the X-Admin-Token header",
+    )
 
     # Model Defaults
     default_provider: str = Field(
