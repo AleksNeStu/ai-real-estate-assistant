@@ -254,6 +254,39 @@ class _LazyVectorStore:
         return getattr(store, name)
 
 
+def _register_stack_dump_signal() -> bool:
+    """Let a signal dump every thread's stack into the log. Was it registered?
+
+    A request that never completed leaves no line behind, so the next
+    occurrence of that failure had to be guessed at. `kill -USR1 <pid>`
+    dumps the stacks of every thread into the log instead, which names the
+    culprit.
+
+    `all` is not an argument every Python knows: the interpreter that runs
+    the deployment may refuse it, and a startup that dies on a keyword
+    argument would take the deployment down instead of instrumenting it.
+    The call is therefore made with the argument and, if the interpreter
+    refuses it, without it.
+
+    Returns whether the dump was registered. A platform without the signal
+    (Windows) or without the module's `register` answers False.
+    """
+    dump_signal = getattr(signal, "SIGUSR1", None)
+    register_dump = getattr(faulthandler, "register", None)
+    if dump_signal is None or register_dump is None:
+        return False
+
+    try:
+        try:
+            register_dump(dump_signal, file=sys.stderr, all=True)
+        except TypeError:
+            register_dump(dump_signal, file=sys.stderr)
+    except (OSError, ValueError):  # pragma: no cover - platform dependent
+        logger.debug("the stack dump signal could not be registered", exc_info=True)
+        return False
+    return True
+
+
 async def _seed_demo_data_in_background() -> None:
     """Fill the demo catalogue without holding the event loop.
 
@@ -295,13 +328,7 @@ async def startup_event():
         # never completed leaves no line behind. `kill -USR1 <pid>` now dumps
         # every thread's stack into the log, so the next occurrence names its
         # culprit instead of being guessed at.
-        dump_signal = getattr(signal, "SIGUSR1", None)
-        register_dump = getattr(faulthandler, "register", None)
-        if dump_signal is not None and register_dump is not None:
-            try:
-                register_dump(dump_signal, file=sys.stderr, all=True)
-            except (OSError, ValueError):  # pragma: no cover - platform dependent
-                logger.debug("the stack dump signal could not be registered", exc_info=True)
+        _register_stack_dump_signal()
 
     # 1. Initialize Vector Store (lazy — first request triggers actual init via @lru_cache)
     logger.info("Vector Store will initialize on first request (lazy loading)...")
