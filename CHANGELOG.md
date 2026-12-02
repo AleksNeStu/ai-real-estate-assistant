@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **The release gate no longer blocks a release over a README.** The gate in
+  `publish-ghcr.yml` and `deploy-selfhosted.yml` decided whether the tagged
+  code had passed CI by comparing the two commits' whole trees. CI ignores the
+  documentation (`paths-ignore`), so a documentation-only commit has a
+  different tree than the commit it sits on - and the gate refused the verdict
+  it was written to inherit, failing closed on a change to a README. The gate
+  now compares the files CI actually looks at: it reads `ci.yml`'s own
+  `paths-ignore` and checks whether the commits differ only in those ignored
+  paths, so the earlier verdict carries over over a documentation commit and
+  a genuine code change still blocks. The helper is
+  `.github/scripts/code_equivalence.py`, and its own tests run in CI.
+
 ## [5.8.1] - 2026-11-30
 
 ### Fixed
