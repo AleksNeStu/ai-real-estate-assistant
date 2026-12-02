@@ -85,6 +85,21 @@ CI_YML = b"""on:
       - 'docs/**'
 """
 
+# A workflow whose `pull_request` trigger ignores a path the `push` trigger
+# does not. The gate asks about PUSH runs, so it must read the push list
+# alone: reading both would make it ignore a path CI actually runs on.
+CI_YML_TWO_TRIGGERS = b"""on:
+  push:
+    branches: [main, dev]
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    branches: [main, dev]
+    paths-ignore:
+      - '**.md'
+      - 'assets/**'
+"""
+
 
 class FakeGitHub:
     """The endpoints the gate reads, from an in-memory repository.
@@ -99,14 +114,16 @@ class FakeGitHub:
         trees: dict[str, dict[str, str]],
         runs: dict[str, list[dict]],
         order: list[str],
+        workflow: bytes = CI_YML,
     ) -> None:
         self.trees = trees
         self.runs = runs
         self.order = order
+        self.workflow = workflow
 
     def __call__(self, path: str) -> object:
         if "/contents/" in path:
-            return {"content": __import__("base64").b64encode(CI_YML).decode()}
+            return {"content": __import__("base64").b64encode(self.workflow).decode()}
         if "/compare/" in path:
             span = path.split("/compare/", 1)[1].split("?", 1)[0]
             base = span.split("...", 1)[0]
@@ -244,6 +261,27 @@ def test_a_documentation_commit_above_unrelated_code_inherits_the_nearer_one() -
     code, message = _verdict(fake, "c3")
     assert code == GREEN
     assert "identical to c1" in message
+
+
+def test_only_the_push_trigger_s_ignore_list_is_read() -> None:
+    # `ci.yml` declares a `paths-ignore` under `push:` AND under
+    # `pull_request:`. The gate asks about PUSH runs, so it must read the
+    # push list alone - reading both would make it treat `assets/**` as
+    # ignored, and a commit that changed only the assets would be published
+    # without CI ever having looked at it.
+    fake = FakeGitHub(
+        trees={"c1": {"apps/api/main.py": "a"}},
+        runs={},
+        order=["c1"],
+        workflow=CI_YML_TWO_TRIGGERS,
+    )
+    original = gate.api
+    gate.api = fake
+    try:
+        patterns = gate.ignored_paths("c1")
+    finally:
+        gate.api = original
+    assert patterns == ["**.md"]
 
 
 def test_a_transport_failure_is_inconclusive_and_not_a_traceback() -> None:

@@ -125,6 +125,7 @@ def ignored_paths(head_sha: str) -> list[str]:
 
     patterns: list[str] = []
     in_push = False
+    push_indent = 0
     in_ignore = False
     for raw in text.splitlines():
         line = raw.rstrip()
@@ -135,7 +136,15 @@ def ignored_paths(head_sha: str) -> list[str]:
             # verdict of a PUSH run.
             if stripped == "push:":
                 in_push = True
+                push_indent = indent
             continue
+        # The `push:` block ends at the first line that is not deeper than
+        # `push:` itself. The `pull_request:` trigger that follows carries a
+        # list of its own, and reading it as part of the push list would make
+        # the gate ignore a path the push trigger does NOT ignore - the
+        # permissive direction, which is the one that publishes unseen code.
+        if stripped and not stripped.startswith("#") and indent <= push_indent:
+            break
         if in_ignore:
             if stripped.startswith("- "):
                 patterns.append(stripped[2:].strip().strip("'\""))
@@ -144,8 +153,6 @@ def ignored_paths(head_sha: str) -> list[str]:
         if stripped == "paths-ignore:":
             in_ignore = True
             continue
-        if indent == 0 and stripped and not stripped.startswith("#"):
-            break
     if not patterns:
         raise RuntimeError(f"{WORKFLOW_PATH} declares no paths-ignore")
     return patterns
