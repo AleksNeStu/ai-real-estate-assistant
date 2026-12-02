@@ -7,7 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.8.2] - 2026-12-02
+
 ### Fixed
+- **The demo answers again.** The free-tier cascade carried providers whose
+  keys had no balance left, so the chat answered with "no free LLM provider
+  could answer". Groq's free tier joins the cascade (with the model ids the
+  key really serves), the cascade's fallback carries it too, and the demo
+  answers with `openai/gpt-oss-20b`.
+- **The vector store no longer stops the event loop.** Chroma and the
+  catalogue were called inline inside `async def`, so one slow call wedged
+  the loop and the whole deployment stopped serving while its other threads
+  kept working. Those calls leave the loop now, and the app dumps every
+  thread's stack on `SIGUSR1`, so the next occurrence names its culprit.
+- **The register's own listings are back.** The catalogue sync answered 403:
+  the admin gate wants an identity, and the deployment's own script had none.
+  The gate accepts a machine token (`X-Admin-Token`), and the demo carries
+  the register's 750 listings across five cities instead of the 50 seeded
+  ones.
 - **The release gate no longer blocks a release over a README.** The gate in
   `publish-ghcr.yml` and `deploy-selfhosted.yml` decided whether the tagged
   code had passed CI by comparing the two commits' whole trees. CI ignores the
@@ -19,6 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   paths, so the earlier verdict carries over over a documentation commit and
   a genuine code change still blocks. The helper is
   `.github/scripts/code_equivalence.py`, and its own tests run in CI.
+- **Three overrides stopped pinning vulnerable versions.** `glob` 14.0.2
+  (moderate), `minimatch` 11.0.1 (high) and `cross-spawn` 7.0.5 (critical on
+  Windows) were held in place by `apps/web/package.json`'s overrides; each
+  moves to its patched version.
 
 ## [5.8.1] - 2026-11-30
 
