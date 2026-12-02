@@ -156,7 +156,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the gate's helper
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7.0.1
       - name: The tagged commit must have passed CI
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
