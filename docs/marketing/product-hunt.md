@@ -9,11 +9,12 @@
 
 ## Asset checklist (upload to PH during submission)
 
-Checked on 2026-11-23 and re-verified on 2026-12-02 against the live
-deployment, which runs the **v5.8.1** build (`build.sha =
-5b74f1a68ec6a6765dafe1523156061334717a65`, built 30.11.2026 22:33, deploy run
-46528124732). The dark screenshot set was re-captured from that deployment on
-2026-12-02 — the chat frame excepted, for the reason the last item names.
+Checked on 2026-11-23 and re-verified on 2026-12-02 (second pass, after the
+`dev` roll) against the live deployment, which now runs the build
+**`066f409a4`** (`build.sha = 066f409a48662f33a9d1724a486ab476245137b4`,
+built 02.12.2026 14:20, deploy run 46901832705 — a commit on `dev`, ahead of
+the v5.8.1 tag). The dark screenshot set was re-captured from that deployment
+on 2026-12-02, the chat frame and the clip included.
 
 - [x] Logo: 512×512 PNG (transparent background) and JPG (white background) —
       `assets/logo.png` and `assets/logo.jpg`
@@ -21,9 +22,8 @@ deployment, which runs the **v5.8.1** build (`build.sha =
       `assets/screenshots/`
   - [x] Landing / hero — `assets/screenshots/home-dark.png`
   - [x] AI chat with natural-language query — `assets/screenshots/chat-dark.png`
-        (still the frame of 2026-11-11: while the provider is out of credit
-        the chat answers with an error and the capture rejects it —
-        TaskMaster #166)
+        (re-captured 2026-12-02 from the running deployment: the provider
+        answers again, so the frame shows a real answer with its sources)
   - [x] Search results with filters — `assets/screenshots/search-results-dark.png`
   - [x] City overview — the map, the ledger of the cities, the selected one
         (`assets/screenshots/city-overview-dark.png`)
@@ -39,15 +39,19 @@ deployment, which runs the **v5.8.1** build (`build.sha =
         switches the buyer memory on
 - [x] og-image: 1200×630 (already created at `apps/web/public/og-image.png`)
 - [x] Demo GIF (≤ 30s, optional but high-impact) — `assets/clips/demo-6s.gif`
-      (six seconds, dark; not re-cut on 2026-12-02 — the chat scene would
-      capture the provider's error, TaskMaster #166)
+      (six seconds, dark; re-cut on 2026-12-02 from the running deployment,
+      commit `4e35c1fe9` — the chat scene now captures a real answer)
 - [x] Maker profile: AleksNeStu GitHub profile pic + bio
-- [ ] **The chat has to answer before the launch.** On 2026-12-02
-      `POST /api/v1/chat/free` answers "I could not answer that right now: the
-      model is temporarily unavailable" — the cascade walks minimax → google
-      and both answer 402. The valuation, the search, the tools and the pages
-      all answer; the chat is the one surface that does not. TaskMaster #166
-      carries the measurement and the options.
+- [x] **The chat answers before the launch.** Re-checked on 2026-12-02 after
+      the `dev` roll: `GET /api/v1/capabilities` answers `llm.provider: groq`,
+      `llm.model: openai/gpt-oss-20b` (Groq's free tier), and
+      `POST /api/v1/chat/free` answers a real question ("How many flats for
+      sale in Kraków are under 600000 PLN?" → "There is **one** flat for sale
+      in Kraków listed for under 600 000 PLN.", with the deed reference in the
+      sources). The backend log shows one provider call (`api.groq.com` →
+      200) and **zero** 402s; MiniMax and Google still answer 402 on that
+      node, and Groq now stands in front of them in the cascade. TaskMaster
+      #166 carried the measurement and the fix; this item is closed.
 
 ---
 
@@ -82,9 +86,8 @@ Alternatives (≤ 260 chars each):
 
 - **Primary:** https://realty.kittray.com/en
 - Live demo — no account and no API key to try search, chat and valuation.
-  The hosted instance answers with a real model the project pays for, so
-  exploring costs the visitor nothing. Sign in with Google to switch on the
-  buyer memory.
+  The hosted instance answers with a real model on a free tier, so exploring
+  costs the visitor nothing. Sign in with Google to switch on the buyer memory.
 - **Secondary:** https://github.com/AleksNeStu/ai-real-estate-assistant
 
 ---
@@ -189,13 +192,13 @@ tuning, or the multi-provider routing logic.
 
 **Comment: "Is the AI accurate?"**
 
-> The demo answers with a real model the project pays for — MiniMax's
-> MiniMax-M3.1-Flash — and falls back to a local model if that one is
-> unreachable, so the answers are not canned. The valuation is not a model
-> estimate at all: it is a median over the registered sales of comparable
-> flats, and every answer states how many sales it used and over which
-> period. Accuracy then depends on (a) the source data quality and (b) the
-> LLM provider chosen for the request. The provider chain is in
+> The demo answers with a real model — the deployment runs Groq's free tier
+> (`openai/gpt-oss-20b`) and falls back through the rest of the cascade, down
+> to a local model on the server, so the answers are not canned. The valuation
+> is not a model estimate at all: it is a median over the registered sales of
+> comparable flats, and every answer states how many sales it used and over
+> which period. Accuracy then depends on (a) the source data quality and (b)
+> the LLM provider chosen for the request. The provider chain is in
 > `apps/api/api/dependencies.py`.
 
 **Comment: "Can I self-host this?"**
