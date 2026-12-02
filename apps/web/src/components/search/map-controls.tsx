@@ -68,7 +68,7 @@ export default function MapControls({
       aria-label={t('controls')}
     >
       {/* Basic zoom controls */}
-      <div className="flex flex-col gap-1 rounded-lg border bg-background shadow-sm">
+      <div className="flex flex-col gap-1 rounded-lg border border-border bg-background shadow-sm">
         <button
           type="button"
           onClick={onZoomIn}
@@ -93,7 +93,7 @@ export default function MapControls({
       <button
         type="button"
         onClick={onFitBounds}
-        className="p-2 rounded-lg border bg-background shadow-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="p-2 rounded-lg border border-border bg-background shadow-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
         aria-label={t('fitBounds')}
         title={t('fitAll')}
       >
@@ -104,7 +104,7 @@ export default function MapControls({
       <button
         type="button"
         onClick={() => setShowAdvanced(!showAdvanced)}
-        className="p-2 rounded-lg border bg-background shadow-sm hover:bg-muted transition-colors"
+        className="p-2 rounded-lg border border-border bg-background shadow-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
         aria-label={t('toggleFilters')}
         aria-pressed={showAdvanced}
         title={t('mapFilters')}
@@ -119,18 +119,18 @@ export default function MapControls({
       {/* Advanced controls panel */}
       {showAdvanced && (
         <div
-          className="rounded-lg border bg-background shadow-sm p-3 w-56 space-y-3"
+          className="rounded-lg border border-border bg-background shadow-sm p-3 w-56 space-y-3"
           role="dialog"
           aria-label={t('mapFilters')}
         >
-          <div className="flex items-center gap-2 font-semibold text-sm">
+          <div className="flex items-center gap-2 font-semibold text-app">
             <Layers className="h-4 w-4" aria-hidden="true" />
             {t('mapOptions')}
           </div>
 
           {/* Heatmap toggle */}
           <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm flex items-center gap-2">
+            <span className="text-app flex items-center gap-2">
               <Thermometer className="h-4 w-4" aria-hidden="true" />
               {t('heatmap')}
             </span>
@@ -146,7 +146,7 @@ export default function MapControls({
           {/* Heatmap mode selector */}
           {options.showHeatmap && (
             <div className="space-y-1 pl-6">
-              <label htmlFor="heatmap-mode" className="text-xs text-muted-foreground">
+              <label htmlFor="heatmap-mode" className="text-annot text-muted-foreground">
                 {t('mode')}
               </label>
               <select
@@ -155,7 +155,7 @@ export default function MapControls({
                 onChange={(e) =>
                   onChange({ ...options, heatmapMode: e.target.value as HeatmapMode })
                 }
-                className="w-full text-sm rounded border border-input bg-background px-2 py-1"
+                className="w-full text-app rounded border border-input bg-background px-2 py-1 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 aria-label={t('heatmapMode')}
               >
                 <option value="density">{t('density')}</option>
@@ -169,7 +169,7 @@ export default function MapControls({
           {/* Heatmap intensity */}
           {options.showHeatmap && (
             <div className="space-y-1 pl-6">
-              <label htmlFor="heatmap-intensity" className="text-xs text-muted-foreground">
+              <label htmlFor="heatmap-intensity" className="text-annot text-muted-foreground">
                 {t('intensity', { value: options.heatmapIntensity })}
               </label>
               <input
@@ -190,7 +190,7 @@ export default function MapControls({
 
           {/* Clusters toggle */}
           <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm">{t('clusters')}</span>
+            <span className="text-app">{t('clusters')}</span>
             <input
               type="checkbox"
               checked={options.showClusters}
@@ -205,7 +205,7 @@ export default function MapControls({
             <div className="space-y-2 pl-6">
               {/* Cluster size slider */}
               <div className="space-y-1">
-                <label htmlFor="cluster-size" className="text-xs text-muted-foreground">
+                <label htmlFor="cluster-size" className="text-annot text-muted-foreground">
                   {t('clusterSizeValue', {
                     size: options.clusterOptions?.cellSizePx ?? DEFAULT_CLUSTER_OPTIONS.cellSizePx,
                   })}
@@ -233,7 +233,7 @@ export default function MapControls({
 
               {/* Max zoom for clustering slider */}
               <div className="space-y-1">
-                <label htmlFor="cluster-max-zoom" className="text-xs text-muted-foreground">
+                <label htmlFor="cluster-max-zoom" className="text-annot text-muted-foreground">
                   {t('maxZoomValue', {
                     zoom:
                       options.clusterOptions?.maxZoomForClustering ??
@@ -268,12 +268,12 @@ export default function MapControls({
 
           {/* Quick filters */}
           <div className="space-y-2 pt-2 border-t">
-            <div className="text-xs font-medium text-muted-foreground">{t('priceFilter')}</div>
+            <div className="text-annot font-medium text-muted-foreground">{t('priceFilter')}</div>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => onChange({ ...options, priceRange: [0, 300000] })}
-                className="text-xs px-2 py-1 rounded border hover:bg-muted transition-colors"
+                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 aria-label={t('filterUnder300k', { amount: amount(300000) })}
               >
                 {t('under300k', { amount: amount(300000) })}
@@ -281,7 +281,7 @@ export default function MapControls({
               <button
                 type="button"
                 onClick={() => onChange({ ...options, priceRange: [300000, 600000] })}
-                className="text-xs px-2 py-1 rounded border hover:bg-muted transition-colors"
+                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 aria-label={t('filter300k600k', {
                   from: amount(300000),
                   to: amount(600000),
@@ -292,7 +292,7 @@ export default function MapControls({
               <button
                 type="button"
                 onClick={() => onChange({ ...options, priceRange: [600000, 1000000] })}
-                className="text-xs px-2 py-1 rounded border hover:bg-muted transition-colors"
+                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 aria-label={t('filter600k1M', {
                   from: amount(600000),
                   to: amount(1000000),
@@ -303,7 +303,7 @@ export default function MapControls({
               <button
                 type="button"
                 onClick={() => onChange({ ...options, priceRange: undefined })}
-                className="text-xs px-2 py-1 rounded border hover:bg-muted transition-colors"
+                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 aria-label={tSearch('clearPriceFilter')}
               >
                 {t('allPrices')}
@@ -313,13 +313,13 @@ export default function MapControls({
 
           {/* Property type filter */}
           <div className="space-y-2 pt-2 border-t">
-            <div className="text-xs font-medium text-muted-foreground">
+            <div className="text-annot font-medium text-muted-foreground">
               {tFilters('propertyType')}
             </div>
             <select
               value={options.propertyType || ''}
               onChange={(e) => onChange({ ...options, propertyType: e.target.value || undefined })}
-              className="w-full text-sm rounded border border-input bg-background px-2 py-1"
+              className="w-full text-app rounded border border-input bg-background px-2 py-1 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               aria-label={tSearch('filterByPropertyType')}
             >
               <option value="">{t('allTypes')}</option>
@@ -345,7 +345,7 @@ export default function MapControls({
                 propertyType: undefined,
               })
             }
-            className="w-full text-xs px-2 py-1 rounded border border-destructive text-destructive hover:bg-destructive/10 transition-colors"
+            className="w-full text-annot px-2 py-1 rounded border border-destructive text-destructive hover:bg-destructive/10 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             aria-label={t('resetFilters')}
           >
             {t('resetAll')}

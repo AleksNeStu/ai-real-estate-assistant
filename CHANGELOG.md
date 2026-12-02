@@ -7,6 +7,131 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.8.2] - 2026-12-02
+
+### Fixed
+- **The demo answers again.** The free-tier cascade carried providers whose
+  keys had no balance left, so the chat answered with "no free LLM provider
+  could answer". Groq's free tier joins the cascade (with the model ids the
+  key really serves), the cascade's fallback carries it too, and the demo
+  answers with `openai/gpt-oss-20b`.
+- **The vector store no longer stops the event loop.** Chroma and the
+  catalogue were called inline inside `async def`, so one slow call wedged
+  the loop and the whole deployment stopped serving while its other threads
+  kept working. Those calls leave the loop now, and the app dumps every
+  thread's stack on `SIGUSR1`, so the next occurrence names its culprit.
+- **The register's own listings are back.** The catalogue sync answered 403:
+  the admin gate wants an identity, and the deployment's own script had none.
+  The gate accepts a machine token (`X-Admin-Token`), and the demo carries
+  the register's 750 listings across five cities instead of the 50 seeded
+  ones.
+- **The release gate no longer blocks a release over a README.** The gate in
+  `publish-ghcr.yml` and `deploy-selfhosted.yml` decided whether the tagged
+  code had passed CI by comparing the two commits' whole trees. CI ignores the
+  documentation (`paths-ignore`), so a documentation-only commit has a
+  different tree than the commit it sits on - and the gate refused the verdict
+  it was written to inherit, failing closed on a change to a README. The gate
+  now compares the files CI actually looks at: it reads `ci.yml`'s own
+  `paths-ignore` and checks whether the commits differ only in those ignored
+  paths, so the earlier verdict carries over over a documentation commit and
+  a genuine code change still blocks. The helper is
+  `.github/scripts/code_equivalence.py`, and its own tests run in CI.
+- **Three overrides stopped pinning vulnerable versions.** `glob` 14.0.2
+  (moderate), `minimatch` 11.0.1 (high) and `cross-spawn` 7.0.5 (critical on
+  Windows) were held in place by `apps/web/package.json`'s overrides; each
+  moves to its patched version.
+- **The root lockfile stopped pinning a vulnerable `cross-spawn`.** The
+  monorepo's own `package-lock.json` carried `cross-spawn` 7.0.6, which the
+  critical advisory
+  [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+  covers (the command injection on Windows when spawning batch files); the
+  patched version is 7.1.0. The root `package.json` overrides it to 7.1.2,
+  the same version `apps/web` already pins.
+- **The web lockfile stopped pinning a vulnerable `terser`.** The frontend's
+  own `package-lock.json` carried `terser` 5.50.0, which the moderate
+  advisory [GHSA-6jpm-p5cq-9q44](https://github.com/advisories/GHSA-6jpm-p5cq-9q44)
+  covers (a malicious source map leaks the input sources through
+  `sourcesContent`); the patched version is 5.51.3. `apps/web/package.json`
+  overrides it to that version.
+- **The backend's container no longer runs out of memory.** The compose file
+  capped the backend at 1 GiB, but its measured working set is ~916 MiB once
+  the embedding model and the Chroma store are loaded, and it peaks near
+  1003 MiB - 97.9% of the limit - while the vector store is rebuilt. Crossing
+  the limit is not graceful: the kernel kills the container, `restart:
+  unless-stopped` brings it back, and every request in that window fails.
+  Lowering the limit to 700 MB reproduces exactly that. The limit is 2G in
+  `deploy/compose/docker-compose.yml` and in the production overlay - the
+  figure the demo's own compose already used.
+
+## [5.8.1] - 2026-11-30
+
+### Fixed
+- **The frontend image is published again.** The 5.8.0 tag built the arm64
+  frontend under QEMU, where Node crashed with "Illegal instruction" and the
+  install then hung, so no 5.8.0 frontend image exists. The image is now built
+  natively per architecture (an arm64 runner for arm64) and merged into one
+  multi-arch tag; each build has a 45-minute limit. 5.8.1 carries the same
+  application as 5.8.0.
+
+## [5.8.0] - 2026-11-30
+
+### Design
+- **One type scale and three page widths** — about a thousand hand-written
+  font sizes and a dozen column widths now resolve to the design's scale
+  (`text-micro` … `text-display`) and to three measures (1248, 1100, 760px).
+  The admin, agents and data pages no longer stretch across a wide screen.
+- **The same components on every screen** — action buttons use the Button
+  primitive; rows, tabs and pills keep their pattern with a focus ring; boxes
+  that are objects are flat cards; empty and error states are shared. No
+  arbitrary pixel value is left, and the lint rule refuses new ones.
+- **The tool console's buttons** were black on black in the dark theme.
+- **The phone top bar** pushed its menu button off a 375px screen.
+- **`cn()` knows the type scale** — tailwind-merge took a size for a colour
+  and silently dropped one of them.
+
+### Added
+- **Sign in with GitHub, Microsoft and LinkedIn** next to Google, through one
+  start route and one callback that builds the provider the flow started with.
+- **Passwordless sign-in by an e-mailed link** — single use, 15 minutes, three
+  links per address per window; offered only with a real mail transport.
+- **A cookie banner** — the analytics cookie and the session replay need a
+  yes; Global Privacy Control is a no; "Cookie settings" in every footer.
+- **A star button** with the repository's live count (`GET /api/v1/meta/repo`).
+- **The author's GitHub profile and the NestLab-Tech organisation** in the
+  studio strip.
+
+### Security
+- **A provider account links to an existing account only when the provider
+  verified the address.** Before, an identity provider that let anyone type an
+  address could sign into the account that owned it.
+- **The OAuth callback page shows a sentence for a known error code**, never
+  the free text a crafted link carries.
+
+### Fixed
+- **The visitor cookie lived about a thousand years** — its lifetime was
+  written in milliseconds and read as seconds; it is one year.
+- **The spend-guard test** looked for routes FastAPI 0.163 nests in
+  `_IncludedRouter`, so it could not find the guarded endpoints.
+
+### CI
+- **The deploy pipeline waits for the build it triggered** — the deploy step
+  asked only whether the service URL answered, and the URL answers from the
+  previous build, so a build that never started was reported as a successful
+  deploy. The pipeline now waits for its own deploy to reach a terminal state
+  and fails when it is not live. The same pass fixed two reads of the deploy
+  list that the API answers wrapped, which left the rollback without a
+  deploy to roll back to and the mutex waiting for nothing.
+- **One build per push** — the platform's own auto-deploy built every commit
+  a second time, next to the build the workflow triggers. That is what spent
+  the workspace's 500 included build minutes in a few days; the workflow owns
+  the deploys now.
+- **The rollback now knows where a rollback lives** — the safety net never
+  ran, because the deploy never failed before. It pointed at an endpoint the
+  API does not answer, and it aimed at whatever deploy came last in the list
+  — after a failure, that is the failed build itself, which restores nothing.
+  The target is now the newest deploy that actually shipped, and the call uses
+  the endpoint the API documents, with the target in the body.
+
 ## [5.7.4] - 2026-11-29
 
 Since v5.7.3: **a lead is only the caller's to read and change — the fix a

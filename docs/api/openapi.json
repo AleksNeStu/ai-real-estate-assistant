@@ -9095,7 +9095,9 @@
           "headline_count": {
             "default": 5,
             "title": "Headline Count",
-            "type": "integer"
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0
           },
           "headline_style": {
             "default": "catchy",
@@ -13906,7 +13908,8 @@
           "question": {
             "minLength": 1,
             "title": "Question",
-            "type": "string"
+            "type": "string",
+            "maxLength": 4000
           },
           "stream": {
             "default": false,
@@ -22932,7 +22935,7 @@
     },
     "/api/v1/auth/oauth/callback": {
       "get": {
-        "description": "Handle OAuth callback from providers. Sets the session cookies and redirects to the frontend's callback page; answers with the tokens as JSON when no frontend URL is configured.",
+        "description": "Handle the OAuth callback of every provider. Sets the session cookies and redirects to the frontend's callback page; answers with the tokens as JSON when no frontend URL is configured.",
         "operationId": "oauth_callback_api_v1_auth_oauth_callback_get",
         "parameters": [
           {
@@ -36114,6 +36117,169 @@
                 "schema": {
                   "$ref": "#/components/schemas/PlaceFiguresResponse"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meta/repo": {
+      "get": {
+        "tags": [
+          "Meta"
+        ],
+        "summary": "Get Repo Meta",
+        "description": "The repository, its stars and its forks - cached, never failing.",
+        "operationId": "get_repo_meta_api_v1_meta_repo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Repo Meta Api V1 Meta Repo Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/oauth/{provider}": {
+      "get": {
+        "tags": [
+          "JWT Auth"
+        ],
+        "summary": "Start an OAuth flow",
+        "description": "Start the sign-in with GitHub, Microsoft, LinkedIn or Google.",
+        "operationId": "oauth_start_api_v1_auth_oauth__provider__get",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Oauth Start Api V1 Auth Oauth  Provider  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/magic-link": {
+      "post": {
+        "tags": [
+          "JWT Auth"
+        ],
+        "summary": "E-mail a sign-in link",
+        "description": "Send a one-time sign-in link to the address. The answer is the same for every address.",
+        "operationId": "request_magic_link_api_v1_auth_magic_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object",
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/magic-link/verify": {
+      "get": {
+        "tags": [
+          "JWT Auth"
+        ],
+        "summary": "Follow a sign-in link",
+        "description": "Consume a one-time sign-in link, set the session and return to the interface.",
+        "operationId": "verify_magic_link_api_v1_auth_magic_link_verify_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },

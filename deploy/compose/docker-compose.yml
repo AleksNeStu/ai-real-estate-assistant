@@ -42,6 +42,8 @@ services:
       - DEMO_API_KEY_BYPASS=${DEMO_API_KEY_BYPASS:-true}
       - DEMO_DATA_MODE=${DEMO_DATA_MODE:-true}
       - FREE_TIER_ENABLED=${FREE_TIER_ENABLED:-true}
+      # Anonymous model calls per day across ALL visitors; over it the API answers 429.
+      - DEMO_LLM_DAILY_BUDGET=${DEMO_LLM_DAILY_BUDGET:-300}
       - FREE_TIER_PROVIDER_CASCADE=${FREE_TIER_PROVIDER_CASCADE:-minimax,ollama,openrouter,google}
       - CONTEXT7_API_KEY=${CONTEXT7_API_KEY}
       - OLLAMA_API_BASE=${OLLAMA_API_BASE:-http://ollama:11434}
@@ -82,6 +84,21 @@ services:
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-}
+      # The one callback every provider returns to (falls back to Google's)
+      - OAUTH_REDIRECT_URI=${OAUTH_REDIRECT_URI:-}
+      - AUTH_OAUTH_GITHUB_ENABLED=${AUTH_OAUTH_GITHUB_ENABLED:-false}
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID:-}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET:-}
+      - AUTH_OAUTH_MICROSOFT_ENABLED=${AUTH_OAUTH_MICROSOFT_ENABLED:-false}
+      - MICROSOFT_CLIENT_ID=${MICROSOFT_CLIENT_ID:-}
+      - MICROSOFT_CLIENT_SECRET=${MICROSOFT_CLIENT_SECRET:-}
+      - MICROSOFT_TENANT=${MICROSOFT_TENANT:-common}
+      - AUTH_OAUTH_LINKEDIN_ENABLED=${AUTH_OAUTH_LINKEDIN_ENABLED:-false}
+      - LINKEDIN_CLIENT_ID=${LINKEDIN_CLIENT_ID:-}
+      - LINKEDIN_CLIENT_SECRET=${LINKEDIN_CLIENT_SECRET:-}
+      # Passwordless sign-in; needs a real mail transport (SMTP_*)
+      - AUTH_MAGIC_LINK_ENABLED=${AUTH_MAGIC_LINK_ENABLED:-false}
+      - FRONTEND_URL=${FRONTEND_URL:-}
       # Auto-seed on startup (set to "true" for fresh dev/demo data)
       - SEED_ON_STARTUP=${SEED_ON_STARTUP:-false}
     volumes:
@@ -113,7 +130,13 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1G
+          # The backend's measured working set is ~916 MiB once the embedding
+          # model and the Chroma store are loaded, and it peaks near 1003 MiB
+          # while the vector store is rebuilt - 97.9% of a 1 GiB limit.
+          # Crossing the limit is not graceful: the kernel kills the container,
+          # `restart: unless-stopped` brings it back, and every request in that
+          # window fails. The demo's own compose already ran the backend at 2G.
+          memory: 2G
           cpus: "1.0"
         reservations:
           memory: 512M

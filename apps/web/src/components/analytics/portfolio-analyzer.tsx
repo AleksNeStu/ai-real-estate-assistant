@@ -118,7 +118,7 @@ export function PortfolioAnalyzer() {
           role="status"
           aria-live="polite"
         >
-          <p className="text-sm text-muted-foreground">{t('emptyHint')}</p>
+          <p className="text-app text-muted-foreground">{t('emptyHint')}</p>
         </div>
       )}
 
@@ -140,7 +140,7 @@ export function PortfolioAnalyzer() {
               {properties.map((property, index) => (
                 <div key={property.id} className="p-4 border rounded-lg space-y-4">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-semibold flex items-center gap-2">
+                    <h4 className="text-app font-semibold flex items-center gap-2">
                       <Building2 className="h-4 w-4" aria-hidden="true" />
                       {t('propertyLabel')} {index + 1}
                     </h4>
@@ -271,13 +271,13 @@ export function PortfolioAnalyzer() {
                       aria-hidden="true"
                     />
                     <div className="flex-1">
-                      <p className="text-sm text-destructive font-medium">{t('analysisFailed')}</p>
-                      <p className="text-sm text-destructive/90 mt-1">{errorState.message}</p>
+                      <p className="text-app text-destructive font-medium">{t('analysisFailed')}</p>
+                      <p className="text-app text-destructive/90 mt-1">{errorState.message}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 w-full">
                     {errorState.requestId && (
-                      <p className="text-xs text-muted-foreground font-mono">
+                      <p className="text-annot text-muted-foreground font-mono">
                         request_id={errorState.requestId}
                       </p>
                     )}
@@ -311,38 +311,38 @@ export function PortfolioAnalyzer() {
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   <div className="text-center p-3 bg-muted/50 rounded-lg">
-                    <p className="text-sm text-muted-foreground">{t('results.totalProperties')}</p>
-                    <p className="text-2xl font-bold">{result.metrics.total_properties}</p>
+                    <p className="text-app text-muted-foreground">{t('results.totalProperties')}</p>
+                    <p className="text-title font-bold">{result.metrics.total_properties}</p>
                   </div>
                   <div className="text-center p-3 bg-muted/50 rounded-lg">
-                    <p className="text-sm text-muted-foreground">{t('results.totalValue')}</p>
-                    <p className="text-2xl font-bold">
+                    <p className="text-app text-muted-foreground">{t('results.totalValue')}</p>
+                    <p className="text-title font-bold">
                       ${(result.metrics.total_value / 1000000).toFixed(2)}M
                     </p>
                   </div>
                   <div className="text-center p-3 bg-muted/50 rounded-lg">
-                    <p className="text-sm text-muted-foreground">{t('results.annualCashFlow')}</p>
+                    <p className="text-app text-muted-foreground">{t('results.annualCashFlow')}</p>
                     <p
-                      className={`text-2xl font-bold ${result.metrics.total_annual_cash_flow >= 0 ? 'text-success' : 'text-destructive'}`}
+                      className={`text-title font-bold ${result.metrics.total_annual_cash_flow >= 0 ? 'text-success' : 'text-destructive'}`}
                     >
                       {formatSignedMoney(result.metrics.total_annual_cash_flow)}
                     </p>
                   </div>
                   <div className="text-center p-3 bg-muted/50 rounded-lg">
-                    <p className="text-sm text-muted-foreground">{t('results.avgCapRate')}</p>
-                    <p className="text-2xl font-bold">
+                    <p className="text-app text-muted-foreground">{t('results.avgCapRate')}</p>
+                    <p className="text-title font-bold">
                       {result.metrics.weighted_avg_cap_rate.toFixed(2)}%
                     </p>
                   </div>
                   <div className="text-center p-3 bg-muted/50 rounded-lg">
-                    <p className="text-sm text-muted-foreground">{t('results.avgYield')}</p>
-                    <p className="text-2xl font-bold">
+                    <p className="text-app text-muted-foreground">{t('results.avgYield')}</p>
+                    <p className="text-title font-bold">
                       {result.metrics.weighted_avg_yield.toFixed(2)}%
                     </p>
                   </div>
                   <div className="text-center p-3 bg-muted/50 rounded-lg">
-                    <p className="text-sm text-muted-foreground">{t('results.cashOnCash')}</p>
-                    <p className="text-2xl font-bold">
+                    <p className="text-app text-muted-foreground">{t('results.cashOnCash')}</p>
+                    <p className="text-title font-bold">
                       {result.performance.cash_on_cash_return.toFixed(2)}%
                     </p>
                   </div>

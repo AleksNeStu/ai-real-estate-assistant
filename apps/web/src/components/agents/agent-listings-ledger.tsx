@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { formatPrice, resolveLocale } from '@/lib/format';
 import type { AgentListing } from '@/lib/types';
+import { Button } from '@/components/ui/button';
 
 /**
  * The listings of an agent, as a ledger.
@@ -86,7 +87,7 @@ export function AgentListingsLedger({
               ) : null}
             </span>
 
-            <span className="font-mono text-[15px] font-semibold text-foreground">
+            <span className="font-mono text-body font-semibold text-foreground">
               {price || tCard('priceOnRequest')}
             </span>
 
@@ -97,29 +98,30 @@ export function AgentListingsLedger({
               <button
                 type="button"
                 onClick={() => onSelect(listing.property_id)}
-                className="truncate text-left text-[14px] font-medium text-foreground hover:underline"
+                className="truncate text-left text-app font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               >
                 {title}
               </button>
-              <span className="truncate text-[12px] text-muted-foreground">{location}</span>
+              <span className="truncate text-annot text-muted-foreground">{location}</span>
             </span>
 
-            <span className="hidden font-mono text-[12px] text-muted-foreground md:block">
+            <span className="hidden font-mono text-annot text-muted-foreground md:block">
               {perSqm ? `${perSqm} ${currency}/m²` : '—'}
             </span>
 
             <span className="col-span-2 flex justify-end md:col-span-1">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={(event) => {
                   event.stopPropagation();
                   onSelect(listing.property_id);
                   onSchedule(listing.property_id);
                 }}
-                className="h-8 rounded-md border border-border px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
+                className="h-8 text-label"
               >
                 {t('scheduleViewing')}
-              </button>
+              </Button>
             </span>
           </div>
         );

@@ -74,12 +74,12 @@ export function NeighborhoodDetails({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <MapPin className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              <CardTitle className="text-lg">{t('details.quality')}</CardTitle>
+              <CardTitle className="text-lede">{t('details.quality')}</CardTitle>
             </div>
             <NeighborhoodBadge overallScore={result.overall_score} size="sm" />
           </div>
           {(result.city || result.neighborhood) && (
-            <CardDescription className="text-xs">
+            <CardDescription className="text-annot">
               {[result.neighborhood, result.city].filter(Boolean).join(', ')}
             </CardDescription>
           )}
@@ -108,7 +108,7 @@ export function NeighborhoodDetails({
                 {result.neighborhood && result.city && <span>, </span>}
                 {result.city && <span>{result.city}</span>}
                 {result.latitude && result.longitude && (
-                  <span className="ml-2 text-xs text-muted-foreground">
+                  <span className="ml-2 text-annot text-muted-foreground">
                     ({result.latitude.toFixed(4)}, {result.longitude.toFixed(4)})
                   </span>
                 )}
@@ -120,24 +120,24 @@ export function NeighborhoodDetails({
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center p-3 rounded-lg bg-muted/30">
-              <p className="text-2xl font-bold text-info">{scoreText(result.safety_score)}</p>
-              <p className="text-xs text-muted-foreground">{t('details.safety')}</p>
+              <p className="text-title font-bold text-info">{scoreText(result.safety_score)}</p>
+              <p className="text-annot text-muted-foreground">{t('details.safety')}</p>
             </div>
             <div className="text-center p-3 rounded-lg bg-muted/30">
-              <p className="text-2xl font-bold text-chart-4">{scoreText(result.schools_score)}</p>
-              <p className="text-xs text-muted-foreground">{t('details.schools')}</p>
+              <p className="text-title font-bold text-chart-4-ink">{scoreText(result.schools_score)}</p>
+              <p className="text-annot text-muted-foreground">{t('details.schools')}</p>
             </div>
             <div className="text-center p-3 rounded-lg bg-muted/30">
-              <p className="text-2xl font-bold text-success">
+              <p className="text-title font-bold text-success">
                 {scoreText(result.walkability_score)}
               </p>
-              <p className="text-xs text-muted-foreground">{t('details.walkability')}</p>
+              <p className="text-annot text-muted-foreground">{t('details.walkability')}</p>
             </div>
             <div className="text-center p-3 rounded-lg bg-muted/30">
-              <p className="text-2xl font-bold text-chart-7">
+              <p className="text-title font-bold text-chart-7-ink">
                 {scoreText(result.green_space_score)}
               </p>
-              <p className="text-xs text-muted-foreground">{t('details.greenSpace')}</p>
+              <p className="text-annot text-muted-foreground">{t('details.greenSpace')}</p>
             </div>
           </div>
         </CardContent>
@@ -164,14 +164,14 @@ export function NeighborhoodDetails({
           {result.data_sources && result.data_sources.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">{t('details.dataSources')}</CardTitle>
+                <CardTitle className="text-body">{t('details.dataSources')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
                   {result.data_sources.map((source, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded-md bg-muted"
+                      className="inline-flex items-center gap-1 px-2 py-1 text-annot rounded-md bg-muted"
                     >
                       <Info className="h-3 w-3" aria-hidden="true" />
                       {source}
@@ -191,12 +191,12 @@ export function NeighborhoodDetails({
           {result.factor_details && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">{t('details.detailedFactorInfo')}</CardTitle>
+                <CardTitle className="text-body">{t('details.detailedFactorInfo')}</CardTitle>
                 <CardDescription>{t('details.detailedFactorDescription')}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-app">
                     <thead>
                       <tr className="border-b">
                         <th className="text-left py-2 px-3 font-medium">{t('details.factor')}</th>
@@ -233,7 +233,7 @@ export function NeighborhoodDetails({
                             </td>
                             <td className="py-2 px-3 text-center">
                               <span
-                                className={`inline-block px-2 py-0.5 rounded text-xs ${
+                                className={`inline-block px-2 py-0.5 rounded text-annot ${
                                   detail.confidence >= 0.8
                                     ? 'bg-success/20 text-success'
                                     : detail.confidence >= 0.6
@@ -244,7 +244,7 @@ export function NeighborhoodDetails({
                                 {(detail.confidence * 100).toFixed(0)}%
                               </span>
                             </td>
-                            <td className="py-2 px-3 text-xs text-muted-foreground">
+                            <td className="py-2 px-3 text-annot text-muted-foreground">
                               {detail.data_source}
                             </td>
                           </tr>
@@ -271,7 +271,7 @@ export function NeighborhoodDetails({
 
       {/* Data freshness footer */}
       {result.data_freshness && (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground px-2">
+        <div className="flex items-center gap-2 text-annot text-muted-foreground px-2">
           <Info className="h-3 w-3" aria-hidden="true" />
           <span>
             {t('details.dataFreshness')}{' '}
@@ -306,7 +306,7 @@ export function NeighborhoodDetailsLoading({
             className="h-8 w-8 animate-spin mx-auto mb-3 text-muted-foreground"
             aria-hidden="true"
           />
-          <p className="text-sm text-muted-foreground">{loadingMessage}</p>
+          <p className="text-app text-muted-foreground">{loadingMessage}</p>
         </div>
       </CardContent>
     </Card>
@@ -329,10 +329,10 @@ export function NeighborhoodDetailsError({
       <CardContent className="flex items-center justify-center py-12">
         <div className="text-center max-w-md">
           <AlertCircle className="h-8 w-8 mx-auto mb-3 text-destructive" aria-hidden="true" />
-          <h3 className="text-lg font-semibold mb-2">{t('details.failedToLoad')}</h3>
-          <p className="text-sm text-muted-foreground mb-4">{error.message}</p>
+          <h3 className="text-lede font-semibold mb-2">{t('details.failedToLoad')}</h3>
+          <p className="text-app text-muted-foreground mb-4">{error.message}</p>
           {error.requestId && (
-            <p className="text-xs font-mono text-muted-foreground mb-4">
+            <p className="text-annot font-mono text-muted-foreground mb-4">
               request_id={error.requestId}
             </p>
           )}

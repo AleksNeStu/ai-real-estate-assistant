@@ -2,12 +2,12 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Loader2, Lightbulb, RefreshCw, Info } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { streamChatMessage, ApiError } from '@/lib/api';
 import type { ChatResponse, EnhancedCitation, CitationStats } from '@/lib/types';
 import CitationDisplay from '@/components/CitationDisplay';
 import { useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { ToolCard } from '@/components/ui/tool-card';
 import { ContextPane } from '@/components/chat/context-pane';
@@ -266,7 +266,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-4rem)]">
+    <div className="flex h-[calc(100vh-var(--topbar-h))]">
       {/* The chat shows its title in the welcome panel only, so the route
           would lose its H1 as soon as the first message arrives. One heading
           stays in the document either way: hidden once the conversation
@@ -274,7 +274,7 @@ export default function ChatPage() {
       <h1 className="sr-only">{t('title')}</h1>
       <main className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-1 overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-[780px] flex-col gap-7 px-6 py-7">
+          <div className="mx-auto flex w-full max-w-read flex-col gap-7 px-6 py-7">
             {/* The demo banner: the honest note about the model behind the answer. */}
             <div
               className="flex items-center justify-center gap-2.5 rounded-md bg-muted px-3 py-2 text-annot text-muted-foreground"
@@ -307,7 +307,7 @@ export default function ChatPage() {
                         type="button"
                         data-testid="chat-suggestion"
                         onClick={() => handleSuggestedPrompt(prompt)}
-                        className="rounded-full border border-border px-3 py-1.5 text-app text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+                        className="rounded-full border border-border px-3 py-1.5 text-app text-foreground transition-colors hover:bg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                         disabled={isLoading}
                       >
                         {prompt}
@@ -343,7 +343,7 @@ export default function ChatPage() {
                 <div key={index} className="flex justify-end">
                   <p
                     data-testid="chat-user-message"
-                    className="m-0 max-w-[580px] rounded-lg bg-muted px-3.5 py-2.5 text-app text-foreground"
+                    className="m-0 max-w-xl rounded-lg bg-muted px-3.5 py-2.5 text-app text-foreground"
                   >
                     {message.content}
                   </p>
@@ -446,11 +446,11 @@ export default function ChatPage() {
                     {debugMode &&
                       message.intermediateSteps &&
                       message.intermediateSteps.length > 0 && (
-                        <details className="rounded-md border bg-muted/30 px-3 py-2 text-xs">
+                        <details className="rounded-md border bg-muted/30 px-3 py-2 text-annot">
                           <summary className="cursor-pointer select-none font-medium">
                             {t('debug.trace', { count: message.intermediateSteps.length })}
                           </summary>
-                          <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-[11px] leading-snug">
+                          <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-annot leading-snug">
                             {JSON.stringify(message.intermediateSteps, null, 2)}
                           </pre>
                         </details>
@@ -462,15 +462,16 @@ export default function ChatPage() {
                         {message.requestId && (
                           <MonoAnnotation>{t('retry.requestId', { id: message.requestId })}</MonoAnnotation>
                         )}
-                        <button
+                        <Button
                           type="button"
+                          size="sm"
                           onClick={handleRetry}
                           disabled={isLoading}
-                          className="inline-flex items-center gap-2 rounded-md bg-action px-3 py-1.5 text-xs font-medium text-action-foreground transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:opacity-50"
+                          className="gap-2"
                         >
-                          <RefreshCw className="size-3" />
+                          <RefreshCw className="size-3" aria-hidden="true" />
                           {t('retry.button')}
-                        </button>
+                        </Button>
                       </div>
                     )}
 
@@ -494,7 +495,7 @@ export default function ChatPage() {
         <form
           ref={formRef}
           onSubmit={handleSubmit}
-          className="mx-auto flex w-full max-w-[780px] flex-col gap-2.5 px-6 pb-6 pt-4"
+          className="mx-auto flex w-full max-w-read flex-col gap-2.5 px-6 pb-6 pt-4"
         >
           <div className="flex gap-2">
             <input
@@ -506,15 +507,16 @@ export default function ChatPage() {
               disabled={isLoading}
               aria-label={t('input.ariaLabel')}
             />
-            <button
+            <Button
               type="submit"
+              size="icon"
               data-testid="chat-send"
               aria-label={isLoading ? t('input.ariaLabelSending') : t('input.ariaLabelSend')}
               disabled={isLoading || !input.trim()}
-              className="inline-flex size-12 items-center justify-center rounded-lg bg-action text-action-foreground transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:pointer-events-none disabled:opacity-50"
+              className="size-12 shrink-0 rounded-lg"
             >
               {isLoading ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-            </button>
+            </Button>
           </div>
           <MonoAnnotation className="truncate">{t('poweredBy.description')}</MonoAnnotation>
         </form>

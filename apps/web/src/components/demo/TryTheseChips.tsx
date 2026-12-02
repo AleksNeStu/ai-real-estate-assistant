@@ -44,7 +44,7 @@ export function TryTheseChips({
 
   return (
     <div className={className}>
-      <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground mb-2">
+      <div className="flex items-center gap-2 text-annot uppercase tracking-wider text-muted-foreground mb-2">
         <Sparkles className="h-3 w-3" aria-hidden="true" />
         <span>{resolvedHeading}</span>
       </div>
@@ -53,7 +53,7 @@ export function TryTheseChips({
           <Link
             key={key}
             href={hrefFor(t(`tryTheseChips.${key}`))}
-            className="inline-flex items-center rounded-full border border-input bg-background/60 px-3 py-1.5 text-xs text-foreground hover:bg-accent hover:text-accent-foreground transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="inline-flex items-center rounded-full border border-input bg-background/60 px-3 py-1.5 text-annot text-foreground hover:bg-accent hover:text-accent-foreground transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
           >
             {t(`tryTheseChips.${key}`)}
           </Link>

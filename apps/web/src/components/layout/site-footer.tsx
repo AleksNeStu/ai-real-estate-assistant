@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { AlertCircle, CheckCircle2, Loader2, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,7 @@ import { getOrCreateVisitorId } from '@/lib/visitor-tracking';
 import { getCapabilities } from '@/lib/api';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
+import { CookieSettingsLink } from '@/components/shell/cookie-consent';
 
 type SubmitState = 'idle' | 'loading' | 'success' | 'error';
 
@@ -27,6 +29,8 @@ type SubmitState = 'idle' | 'loading' | 'success' | 'error';
  */
 export function SiteFooter() {
   const t = useTranslations('footer');
+  const tLegal = useTranslations('consent.footer');
+  const locale = useLocale();
   const [email, setEmail] = useState('');
   const [state, setState] = useState<SubmitState>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -88,16 +92,16 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t bg-background" aria-labelledby="site-footer-heading">
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-8">
         <div className="mx-auto max-w-xl text-center">
-          <h2 id="site-footer-heading" className="text-xl font-semibold">
+          <h2 id="site-footer-heading" className="text-h3 font-semibold">
             {t('title')}
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground">{t('description')}</p>
+          <p className="mt-2 text-app text-muted-foreground">{t('description')}</p>
 
           {state === 'success' ? (
             <p
-              className="mt-6 flex items-center justify-center gap-2 text-sm font-medium text-success"
+              className="mt-6 flex items-center justify-center gap-2 text-app font-medium text-success"
               role="status"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -145,7 +149,7 @@ export function SiteFooter() {
 
               {state === 'error' && errorMessage && (
                 <p
-                  className="mt-3 flex items-center justify-center gap-2 text-sm text-destructive"
+                  className="mt-3 flex items-center justify-center gap-2 text-app text-destructive"
                   role="alert"
                 >
                   <AlertCircle className="h-4 w-4" aria-hidden="true" />
@@ -153,17 +157,17 @@ export function SiteFooter() {
                 </p>
               )}
 
-              <p className="mt-3 text-xs text-muted-foreground">{t('consent')}</p>
+              <p className="mt-3 text-annot text-muted-foreground">{t('consent')}</p>
 
               {!emailEnabled && (
-                <p className="mt-2 text-xs text-muted-foreground" role="note">
+                <p className="mt-2 text-annot text-muted-foreground" role="note">
                   {t('demoNotice')}
                 </p>
               )}
             </form>
           )}
 
-          <p className="mt-6 text-xs text-muted-foreground">
+          <p className="mt-6 text-annot text-muted-foreground">
             {t('studioNote')}{' '}
             <OutboundLink
               outboundTarget="nestlab.tech"
@@ -181,6 +185,19 @@ export function SiteFooter() {
               {t('studioLink')}
             </OutboundLink>
           </p>
+
+          <nav
+            aria-label={tLegal('legal')}
+            className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-annot text-muted-foreground"
+          >
+            <Link href={`/${locale}/privacy`} className="hover:text-foreground">
+              {tLegal('privacy')}
+            </Link>
+            <Link href={`/${locale}/terms`} className="hover:text-foreground">
+              {tLegal('terms')}
+            </Link>
+            <CookieSettingsLink className="hover:text-foreground" />
+          </nav>
 
           <div className="mt-3">
             <BuildMetadata />

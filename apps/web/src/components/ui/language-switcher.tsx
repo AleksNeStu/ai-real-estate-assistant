@@ -40,7 +40,7 @@ export function LanguageSwitcher() {
           // reads as an aside, and an aside is not the text on the screen.
           aria-label={`${t('changeLanguage')}: ${locale}`}
           data-testid="language-switcher"
-          className="gap-1 px-2 text-xs font-medium uppercase"
+          className="gap-1 px-2 text-annot font-medium uppercase"
         >
           <Globe className="w-3.5 h-3.5" aria-hidden="true" />
           {locale}

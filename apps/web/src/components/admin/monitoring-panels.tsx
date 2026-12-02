@@ -221,8 +221,8 @@ export function RequestsPanel({ className }: { className?: string }) {
       height={140}
       className={className}
     >
-      <div className="flex h-full min-h-[140px] items-center justify-center">
-        <p className="max-w-[360px] text-center text-annot text-muted-foreground">
+      <div className="flex h-full min-h-35 items-center justify-center">
+        <p className="max-w-sm text-center text-annot text-muted-foreground">
           {t('requestsEmpty')}
         </p>
       </div>

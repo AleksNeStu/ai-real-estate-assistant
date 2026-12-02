@@ -5,13 +5,18 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-app font-medium transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         /* The single primary action of a screen is the teal accent.
-           `ink` is the emphasis variant: the same weight, in zinc. */
-        default: "bg-action text-action-foreground hover:bg-action/90",
+           `ink` is the emphasis variant: the same weight, in zinc.
+
+           The hover fades the teal toward the page, so the chip it stands on
+           is the surface the ink is measured against: at /90 the light theme
+           measured 4.48:1 against a 4.5:1 floor. At /95 the same chip reads
+           4.96:1 (light) and 7.05:1 (dark). */
+        default: "bg-action text-action-foreground hover:bg-action/95",
         ink: "bg-foreground text-background hover:bg-foreground/90",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",

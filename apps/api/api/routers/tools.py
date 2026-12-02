@@ -81,6 +81,7 @@ from tools.listing_generator_tools import (
     SocialMediaContentGeneratorTool,
 )
 from tools.llm_resolution import resolve_tool_llm
+from utils.free_tier import llm_spend_guard
 from vector_store.chroma_store import ChromaPropertyStore
 
 router = APIRouter(tags=["Tools"])
@@ -1111,7 +1112,7 @@ class ListingGenerationRequest(BaseModel):
     language: str = "en"
     generate_description: bool = True
     generate_headlines: bool = True
-    headline_count: int = 5
+    headline_count: int = Field(default=5, ge=1, le=10)
     headline_style: str = "catchy"
     generate_social: bool = True
     social_platform: str = "facebook"
@@ -1131,6 +1132,8 @@ class ListingGenerationResponse(BaseModel):
     "/tools/generate-listing",
     response_model=ListingGenerationResponse,
     tags=["Tools"],
+    # Description, headlines and social post: three model calls per request.
+    dependencies=[Depends(llm_spend_guard(cost=3))],
 )
 async def generate_listing(
     request: ListingGenerationRequest,

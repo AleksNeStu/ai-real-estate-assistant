@@ -112,7 +112,10 @@ export function UserMenu() {
             {t('signIn')}
           </Button>
         </Link>
-        <Link href={`/${locale}/auth/register`}>
+        {/* Below the sm breakpoint the bar has no room for both: the sign-up
+            button pushed the menu button off a 375px screen. The sign-in
+            page links to the sign-up one. */}
+        <Link href={`/${locale}/auth/register`} className="hidden sm:inline-flex">
           <Button size="sm">{t('signUp')}</Button>
         </Link>
       </div>
@@ -146,7 +149,7 @@ export function UserMenu() {
         }`}
       >
         <div
-          className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground text-sm font-medium"
+          className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground text-app font-medium"
           aria-hidden="true"
         >
           {initials}
@@ -156,7 +159,7 @@ export function UserMenu() {
             word - to a screen reader and to the rule that says a name must
             carry the text the reader sees. The space is collapsed by the
             rendering, so the pill looks the way it always looked. */}
-        <span className="hidden sm:block text-sm font-medium max-w-[100px] truncate">
+        <span className="hidden sm:block text-app font-medium max-w-24 truncate">
           {' '}
           {user.full_name || user.email.split('@')[0]}
         </span>
@@ -172,15 +175,15 @@ export function UserMenu() {
           onKeyDown={handleMenuKeyDown}
         >
           <div className="p-3 border-b">
-            <p className="text-sm font-medium">{user.full_name || t('user')}</p>
-            <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+            <p className="text-app font-medium">{user.full_name || t('user')}</p>
+            <p className="text-annot text-muted-foreground truncate">{user.email}</p>
           </div>
           <div className="p-1" role="group">
             <Link
               ref={setMenuItemRef(0)}
               href={`/${locale}/settings`}
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 w-full px-3 py-2 text-sm rounded-sm hover:bg-accent transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               role="menuitem"
             >
               <User className="h-4 w-4" aria-hidden="true" />
@@ -190,7 +193,7 @@ export function UserMenu() {
               ref={setMenuItemRef(1)}
               href={`/${locale}/settings`}
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 w-full px-3 py-2 text-sm rounded-sm hover:bg-accent transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               role="menuitem"
             >
               <Settings className="h-4 w-4" aria-hidden="true" />
@@ -202,7 +205,7 @@ export function UserMenu() {
               ref={setMenuItemRef(2)}
               type="button"
               onClick={handleLogout}
-              className="flex items-center gap-2 w-full px-3 py-2 text-sm rounded-sm hover:bg-accent transition-colors text-destructive focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors text-destructive focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               role="menuitem"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />

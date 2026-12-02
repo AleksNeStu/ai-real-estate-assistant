@@ -19,11 +19,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <AccountGate route="admin">
-      <div className="flex flex-col px-6 pt-6">
-        <PageHeader title={t('title')} description={t('description')} />
-        <AdminTabs className="mt-5" />
+      <div className="mx-auto w-full max-w-page">
+        <div className="flex flex-col px-6 pt-6">
+          <PageHeader title={t('title')} description={t('description')} />
+          <AdminTabs className="mt-5" />
+        </div>
+        <div className="flex flex-col gap-4 px-6 pb-16 pt-5">{children}</div>
       </div>
-      <main className="flex flex-col gap-4 px-6 pb-16 pt-5">{children}</main>
     </AccountGate>
   );
 }

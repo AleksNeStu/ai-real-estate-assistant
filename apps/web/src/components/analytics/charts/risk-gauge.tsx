@@ -71,10 +71,10 @@ export function RiskGauge({
         >
           <div className="relative w-48 h-24 overflow-hidden">
             {/* Gauge background arc */}
-            <div className="absolute inset-0 border-[16px] border-muted rounded-t-full" />
+            <div className="absolute inset-0 border-16 border-muted rounded-t-full" />
             {/* Gauge colored arc */}
             <div
-              className="absolute inset-0 border-[16px] rounded-t-full"
+              className="absolute inset-0 border-16 rounded-t-full"
               style={{
                 borderColor:
                   score >= 80
@@ -97,19 +97,19 @@ export function RiskGauge({
             <div className="absolute bottom-0 left-1/2 w-4 h-4 bg-foreground rounded-full -translate-x-1/2 translate-y-1/2" />
           </div>
           <div className="text-center mt-2">
-            <p className={`text-3xl font-bold ${riskLevel.color}`}>{score}</p>
-            <p className="text-sm text-muted-foreground">{t('charts.risk.outOf100')}</p>
-            <p className={`text-lg font-semibold ${riskLevel.color}`}>{riskLevel.label}</p>
+            <p className={`text-title font-bold ${riskLevel.color}`}>{score}</p>
+            <p className="text-app text-muted-foreground">{t('charts.risk.outOf100')}</p>
+            <p className={`text-lede font-semibold ${riskLevel.color}`}>{riskLevel.label}</p>
           </div>
         </div>
 
         {/* Risk Factors */}
         {riskFactors.length > 0 && (
           <div className="mb-4">
-            <h4 className="text-sm font-medium mb-2">{t('charts.risk.riskFactors')}</h4>
+            <h4 className="text-app font-medium mb-2">{t('charts.risk.riskFactors')}</h4>
             <ul className="space-y-1">
               {riskFactors.map((factor, index) => (
-                <li key={index} className="text-sm text-muted-foreground flex items-start gap-2">
+                <li key={index} className="text-app text-muted-foreground flex items-start gap-2">
                   <AlertTriangle className="h-4 w-4 text-warning mt-0.5 shrink-0" />
                   {factor}
                 </li>
@@ -121,10 +121,10 @@ export function RiskGauge({
         {/* Recommendations */}
         {recommendations.length > 0 && (
           <div>
-            <h4 className="text-sm font-medium mb-2">{t('charts.risk.recommendations')}</h4>
+            <h4 className="text-app font-medium mb-2">{t('charts.risk.recommendations')}</h4>
             <ul className="space-y-1">
               {recommendations.map((rec, index) => (
-                <li key={index} className="text-sm text-muted-foreground flex items-start gap-2">
+                <li key={index} className="text-app text-muted-foreground flex items-start gap-2">
                   <CheckCircle className="h-4 w-4 text-success mt-0.5 shrink-0" />
                   {rec}
                 </li>

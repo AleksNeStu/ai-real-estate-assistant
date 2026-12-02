@@ -70,7 +70,7 @@ export function EditDataSourceDialog({
       <div className="relative bg-card rounded-lg shadow-lg w-full max-w-lg mx-4 max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="text-lg font-semibold" id="edit-dialog-title">
+          <h3 className="text-lede font-semibold" id="edit-dialog-title">
             {t('editDialog.title')}
           </h3>
           <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={onClose}>
@@ -82,12 +82,12 @@ export function EditDataSourceDialog({
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* Basic Info */}
           <div className="space-y-3">
-            <h4 className="text-sm font-medium text-muted-foreground">
+            <h4 className="text-app font-medium text-muted-foreground">
               {t('editDialog.sectionBasic')}
             </h4>
 
             <div>
-              <label htmlFor="edit-name" className="block text-sm font-medium mb-1">
+              <label htmlFor="edit-name" className="block text-app font-medium mb-1">
                 {t('editDialog.name')}
               </label>
               <input
@@ -95,7 +95,7 @@ export function EditDataSourceDialog({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="w-full rounded-md border bg-background px-3 py-2 text-app"
                 required
                 minLength={1}
                 maxLength={255}
@@ -103,14 +103,14 @@ export function EditDataSourceDialog({
             </div>
 
             <div>
-              <label htmlFor="edit-status" className="block text-sm font-medium mb-1">
+              <label htmlFor="edit-status" className="block text-app font-medium mb-1">
                 {t('editDialog.status')}
               </label>
               <select
                 id="edit-status"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as DataSourceStatus)}
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="w-full rounded-md border bg-background px-3 py-2 text-app"
               >
                 {STATUS_VALUES.map((value) => (
                   <option key={value} value={value}>
@@ -124,7 +124,7 @@ export function EditDataSourceDialog({
           {/* Config Filters */}
           {configKeys.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-sm font-medium text-muted-foreground">
+              <h4 className="text-app font-medium text-muted-foreground">
                 {t('editDialog.sectionFilters')}
               </h4>
               <div className="grid grid-cols-2 gap-3">
@@ -135,7 +135,7 @@ export function EditDataSourceDialog({
                   >
                     <label
                       htmlFor={`edit-cfg-${key}`}
-                      className="block text-xs font-medium mb-1 capitalize"
+                      className="block text-annot font-medium mb-1 capitalize"
                     >
                       {key.replace(/_/g, ' ')}
                     </label>
@@ -148,7 +148,7 @@ export function EditDataSourceDialog({
 
           {/* Scheduling */}
           <div className="space-y-3">
-            <h4 className="text-sm font-medium text-muted-foreground">
+            <h4 className="text-app font-medium text-muted-foreground">
               {t('editDialog.sectionScheduling')}
             </h4>
 
@@ -160,13 +160,13 @@ export function EditDataSourceDialog({
                 onChange={(e) => setAutoSync(e.target.checked)}
                 className="rounded border"
               />
-              <label htmlFor="edit-auto-sync" className="text-sm">
+              <label htmlFor="edit-auto-sync" className="text-app">
                 {t('editDialog.autoSyncEnabled')}
               </label>
             </div>
 
             <div>
-              <label htmlFor="edit-schedule" className="block text-sm font-medium mb-1">
+              <label htmlFor="edit-schedule" className="block text-app font-medium mb-1">
                 {t('editDialog.syncSchedule')}
               </label>
               <input
@@ -174,10 +174,10 @@ export function EditDataSourceDialog({
                 type="text"
                 value={syncSchedule}
                 onChange={(e) => setSyncSchedule(e.target.value)}
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="w-full rounded-md border bg-background px-3 py-2 text-app"
                 placeholder={t('editDialog.syncSchedulePlaceholder')}
               />
-              <p className="text-xs text-muted-foreground mt-1">{t('editDialog.cronHint')}</p>
+              <p className="text-annot text-muted-foreground mt-1">{t('editDialog.cronHint')}</p>
             </div>
           </div>
         </form>
@@ -211,7 +211,7 @@ function renderConfigInput(
         id={`edit-cfg-${key}`}
         value={String(value ?? '')}
         onChange={(e) => onChange(key, e.target.value)}
-        className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+        className="w-full rounded-md border bg-background px-3 py-2 text-app"
       >
         <option value="">—</option>
         {PROPERTY_TYPES.map((type) => (
@@ -229,7 +229,7 @@ function renderConfigInput(
         id={`edit-cfg-${key}`}
         value={String(value ?? '')}
         onChange={(e) => onChange(key, e.target.value)}
-        className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+        className="w-full rounded-md border bg-background px-3 py-2 text-app"
       >
         <option value="">—</option>
         {LISTING_TYPES.map((type) => (
@@ -254,7 +254,7 @@ function renderConfigInput(
         type="number"
         value={value != null ? String(value) : ''}
         onChange={(e) => onChange(key, e.target.value ? Number(e.target.value) : null)}
-        className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+        className="w-full rounded-md border bg-background px-3 py-2 text-app"
         min={0}
       />
     );
@@ -266,7 +266,7 @@ function renderConfigInput(
       type="text"
       value={String(value ?? '')}
       onChange={(e) => onChange(key, e.target.value)}
-      className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+      className="w-full rounded-md border bg-background px-3 py-2 text-app"
     />
   );
 }

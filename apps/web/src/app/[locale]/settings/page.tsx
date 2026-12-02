@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { AccountGate } from '@/components/shell/gate';
+import { Button } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import { ErrorState } from '@/components/ui/states';
@@ -146,20 +147,21 @@ export default function SettingsPage() {
 
   return (
     <AccountGate route="settings">
-      <div className="mx-auto flex max-w-[1100px] flex-col gap-5 px-6 py-7">
+      <div className="mx-auto flex max-w-app flex-col gap-5 px-6 py-7">
         <PageHeader
           title={t('title')}
           description={t('description')}
           actions={
             tab === 'models' ? (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => fetchCatalog(catalog ? 'refresh' : 'initial')}
                 disabled={catalogLoading || catalogRefreshing}
-                className="inline-flex h-[34px] items-center rounded-md border border-border bg-transparent px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-60"
               >
                 {catalogRefreshing ? t('models.refreshing') : t('models.refreshCatalog')}
-              </button>
+              </Button>
             ) : null
           }
         />
@@ -181,7 +183,7 @@ export default function SettingsPage() {
                 aria-controls="settings-panel"
                 onClick={() => setTab(id)}
                 className={[
-                  '-mb-px shrink-0 whitespace-nowrap border-b-2 py-2.5 text-[14px] font-medium transition-colors',
+                  '-mb-px shrink-0 whitespace-nowrap border-b-2 py-2.5 text-app font-medium transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
                   isActive
                     ? 'border-foreground text-foreground'
                     : 'border-transparent text-muted-foreground hover:text-foreground',

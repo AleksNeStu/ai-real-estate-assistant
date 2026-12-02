@@ -6,7 +6,7 @@
 
 ---
 
-## The submission URLs, checked on 2026-11-16
+## The submission URLs, checked on 2026-11-16 and re-measured on 2026-12-02
 
 Every URL below was opened in a real browser (not with a command-line client,
 which several of them answer with a bot-protection status):
@@ -14,11 +14,12 @@ which several of them answer with a bot-protection status):
 | Directory | URL in this file | Where it lands | State |
 |---|---|---|---|
 | There's An AI For That | `theresanaiforthat.com/submit` | `/launch/` — "Launch Your AI Tool" | open |
-| FutureTools | `futuretools.io/submit-a-tool` | the submission form | open — it takes a submission without an account; the Cloudflare challenge on the submit button is the one human step (2026-11-21) |
+| FutureTools | `futuretools.io/submit-a-tool` | the submission form | open — it takes a submission without an account; the Cloudflare challenge on the submit button is the one human step (2026-11-21, re-checked 2026-12-02: the form still loads without an account) |
 | BetaList | `betalist.com/submit` | `/submissions/new` | open |
 | AIcyclopedia | `aicyclopedia.com/submit` | `/submit-your-ai-tool/` | **403 from this network** — the site's own navigation links to exactly this path, so the URL is right and the block is on our side of the fence (IP or region). If it refuses the operator's browser too, the tier-3 entry goes through the site's contact form instead. |
-| Product Hunt | `producthunt.com/posts/new` | `/login?origin=/posts/new` | open, needs a signed-in maker account |
-| Hacker News | `news.ycombinator.com/submit` | the login form | open, needs a signed-in account |
+| Product Hunt | `producthunt.com/posts/new` | `/login?origin=/posts/new` | open, needs a signed-in maker account — re-checked 2026-12-02, the redirect to the sign-in page is still where it lands |
+| Hacker News | `news.ycombinator.com/submit` | the login form | open, needs a signed-in account — the account `aleksnestu` exists (created 2026-11-16, karma 1, no submissions) |
+| Reddit | `reddit.com/r/rsideproject` | the subreddit | the four drafts are ready; there is no account to post from yet (measured 2026-12-02: signed out, no `u/ai-real-estate-assistant`) |
 | the demo | `realty.kittray.com/en` | the demo | 200 |
 | the repository | `github.com/AleksNeStu/ai-real-estate-assistant` | the repository | 200 |
 
@@ -53,7 +54,7 @@ the comparable sales, the sample and the period behind the number.
 Ask in natural language ("2-bedroom apartment in Kraków under 500k")
 and get matched listings; the assistant remembers your budget and what
 you ruled out. FastAPI + Next.js 16 + ChromaDB. 17 LLM providers with
-automatic fallback chain. UI in 9 languages (en/pl maintained).
+automatic fallback chain. UI in 9 languages (en/pl/ru maintained).
 MIT-licensed.
 ```
 
@@ -79,7 +80,7 @@ the sample size, the period and lists the comparable sales. Natural
 language queries with automatic filter extraction; it remembers your
 budget and what you ruled out, and applies both to the next search. Hybrid
 semantic + keyword retrieval. Multi-provider LLM fallback. UI in 9
-languages (en/pl maintained). MIT-licensed.
+languages (en/pl/ru maintained). MIT-licensed.
 ```
 
 **The form's own fields (measured 2026-11-21; the form is server-rendered, so
@@ -155,7 +156,7 @@ Description: Open-source property search and valuation platform. Value any
 address against Poland's official register of notarial prices — the answer
 shows the sample size, the period and the comparable sales. Built with
 FastAPI + Next.js 16 + ChromaDB. Multi-provider LLM fallback chain. It
-remembers your budget and what you ruled out. UI in 9 languages (en/pl
+remembers your budget and what you ruled out. UI in 9 languages (en/pl/ru
 maintained). Founders: AleksNeStu (solo developer)
 ```
 
@@ -191,7 +192,7 @@ address against Poland's official register of notarial prices and lists the
 comparable sales behind the number. Built with FastAPI + Next.js 16 +
 ChromaDB. Multi-provider LLM routing with automatic fallback chain.
 It remembers your budget and what you ruled out. UI in 9 languages
-(en/pl maintained). MIT-licensed.
+(en/pl/ru maintained). MIT-licensed.
 - Live demo: https://realty.kittray.com/en
 - Architecture: https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/architecture/large-saas-overview.md
 ```
@@ -214,11 +215,12 @@ It remembers your budget and what you ruled out. UI in 9 languages
 | Directory | Submitted | Approved | Live URL | Notes |
 |---|---|---|---|---|
 | There's An AI For That | _ | _ | _ | |
-| FutureTools.io | _ | _ | _ | The form is filled and the values stick; the Cloudflare challenge is the one human step |
-| AIcyclopedia | _ | _ | _ | |
-| Product Hunt | _ | _ | _ | See product-hunt.md |
-| BetaList | _ | _ | _ | |
-| Show HN | _ | _ | _ | See show-hn.md |
+| FutureTools.io | _ | _ | _ | The form is filled and the values stick; the Cloudflare challenge is the one human step (re-checked 2026-12-02 — the form still loads without an account) |
+| AIcyclopedia | _ | _ | _ | 403 from this network; the operator's browser may still reach it |
+| Product Hunt | _ | _ | _ | See product-hunt.md; `/posts/new` redirects to the sign-in page (2026-12-02) |
+| BetaList | _ | _ | _ | Drafted through BetaList's own agent API; unclaimed, the claim link is in the gitignored `.env.local` |
+| Show HN | _ | _ | _ | See show-hn.md; the account `aleksnestu` exists but HN restricts Show HNs from new accounts (2026-12-02) |
+| Reddit | _ | _ | _ | The four drafts are ready; no account to post from yet (2026-12-02) |
 | awesome-open-source-ai | _ | _ | _ | PR pending |
 | awesome-real-estate | _ | _ | _ | PR pending |
 | FastAPI Awesome | _ | _ | _ | PR pending |

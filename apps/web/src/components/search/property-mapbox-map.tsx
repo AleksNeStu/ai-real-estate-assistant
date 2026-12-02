@@ -452,7 +452,7 @@ export default function PropertyMapboxMap({
       />
       {!mapboxToken && (
         <div className="absolute inset-0 flex items-center justify-center bg-muted/50">
-          <p className="text-sm text-muted-foreground">{tMapbox('tokenMissing')}</p>
+          <p className="text-app text-muted-foreground">{tMapbox('tokenMissing')}</p>
         </div>
       )}
       {/* Polygon drawing control */}
@@ -477,13 +477,13 @@ export default function PropertyMapboxMap({
       )}
       {/* Drawing mode indicator */}
       {enableDrawing && mapLoaded && (
-        <div className="absolute top-4 left-4 z-10 bg-background/95 backdrop-blur-sm rounded-lg border shadow-sm px-3 py-2 text-xs text-muted-foreground">
+        <div className="absolute top-4 left-4 z-10 bg-background/95 backdrop-blur-sm rounded-lg border shadow-sm px-3 py-2 text-annot text-muted-foreground">
           {tMapbox('drawPolygon')}
         </div>
       )}
       {/* Mobile swipe indicator */}
       {isMobile && (
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 bg-background/95 backdrop-blur-sm rounded-full border shadow-sm px-3 py-1 text-xs text-muted-foreground">
+        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 bg-background/95 backdrop-blur-sm rounded-full border shadow-sm px-3 py-1 text-annot text-muted-foreground">
           {tMapbox('swipeUp')}
         </div>
       )}

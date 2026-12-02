@@ -37,9 +37,9 @@ export function PageHeader({
       )}
     >
       <div className="space-y-1.5">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground">{title}</h1>
+        <h1 className="text-title font-semibold tracking-tight text-foreground">{title}</h1>
         {description ? (
-          <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>
+          <p className="max-w-2xl text-app text-muted-foreground">{description}</p>
         ) : null}
         {children}
       </div>
@@ -77,11 +77,11 @@ export function SectionHeader({
       )}
     >
       <div className="space-y-1">
-        <Heading className="text-xl font-semibold tracking-tight text-foreground">
+        <Heading className="text-h3 font-semibold tracking-tight text-foreground">
           {title}
         </Heading>
         {description ? (
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <p className="text-app text-muted-foreground">{description}</p>
         ) : null}
       </div>
       {actions ? (

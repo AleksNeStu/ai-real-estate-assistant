@@ -160,7 +160,7 @@ export default function SavedSearchesPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[calc(100vh-56px)] items-center justify-center px-6 py-8">
+      <div className="flex min-h-[calc(100vh-var(--topbar-h))] items-center justify-center px-6 py-8">
         <div
           className="flex items-center justify-center"
           role="status"
@@ -174,7 +174,7 @@ export default function SavedSearchesPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-56px)] w-full max-w-[1100px] flex-col px-6 pb-16 pt-7">
+    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-app flex-col px-6 pb-16 pt-7">
       <PageHeader
         title={t('title')}
         description={t('summary', { active: activeCount, total: searches.length })}
@@ -192,7 +192,7 @@ export default function SavedSearchesPage() {
             </Button>
             <Link
               href={`/${locale}/search`}
-              className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-[13px] font-medium text-action-foreground transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-label font-medium text-action-foreground transition-colors hover:bg-action/95 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               {t('newSearch')}
             </Link>
@@ -202,7 +202,7 @@ export default function SavedSearchesPage() {
 
       {error ? (
         <p
-          className="mt-4 border-t border-destructive py-3 text-[14px] text-destructive"
+          className="mt-4 border-t border-destructive py-3 text-app text-destructive"
           role="alert"
         >
           <AlertCircle className="mr-2 inline h-4 w-4 align-text-bottom" aria-hidden="true" />
@@ -219,7 +219,7 @@ export default function SavedSearchesPage() {
             action={
               <Link
                 href={`/${locale}/search`}
-                className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-[13px] font-medium text-action-foreground transition-colors hover:bg-action/90"
+                className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-label font-medium text-action-foreground transition-colors hover:bg-action/95"
               >
                 {t('newSearch')}
               </Link>
@@ -242,7 +242,7 @@ export default function SavedSearchesPage() {
                 ].join(' ')}
               >
                 <div className="min-w-0">
-                  <h2 className="m-0 truncate text-[14px] font-medium leading-5 text-foreground">
+                  <h2 className="m-0 truncate text-app font-medium leading-5 text-foreground">
                     {search.name}
                   </h2>
                   {filters ? (
@@ -253,14 +253,14 @@ export default function SavedSearchesPage() {
                     {t('used', { count: search.use_count })}
                   </MonoAnnotation>
                   {search.description ? (
-                    <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
+                    <p className="mt-1 text-label leading-5 text-muted-foreground">
                       {search.description}
                     </p>
                   ) : null}
                 </div>
 
                 <div className="min-w-0">
-                  <span className="text-[13px] leading-5 text-foreground">{alertRule(search)}</span>
+                  <span className="text-label leading-5 text-foreground">{alertRule(search)}</span>
                   <MonoAnnotation className="mt-0.5 block">
                     {formatFrequency(search.alert_frequency)}
                   </MonoAnnotation>
@@ -273,16 +273,16 @@ export default function SavedSearchesPage() {
                     aria-checked={search.is_active}
                     onClick={() => handleToggleAlert(search.id, search.is_active)}
                     disabled={busy}
-                    className="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-[13px] text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-label text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                   >
                     <span
                       className={[
-                        'relative inline-block h-5 w-[34px] rounded-full transition-colors',
+                        'relative inline-block h-5 w-8.5 rounded-full transition-colors',
                         search.is_active ? 'bg-foreground' : 'bg-border',
                       ].join(' ')}
                     >
                       <span
-                        className="absolute top-[2px] size-4 rounded-full border border-border bg-background transition-[left]"
+                        className="absolute top-0.5 size-4 rounded-full border border-border bg-background transition-[left]"
                         style={{ left: search.is_active ? '16px' : '2px' }}
                       />
                     </span>
@@ -297,7 +297,7 @@ export default function SavedSearchesPage() {
                     disabled={busy}
                     title={t('deleteSearch')}
                     aria-label={t('deleteSearch')}
-                    className="inline-flex items-center border-0 bg-transparent p-0 text-[13px] text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="inline-flex items-center border-0 bg-transparent p-0 text-label text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span className="ml-1.5">{t('deleteSearch')}</span>

@@ -108,9 +108,9 @@ export function JobLedger({ jobs, onCancel, onDelete, className }: JobLedgerProp
 
             <Cell label={t('columns.progress')}>
               <div className="flex items-center gap-2">
-                <span className="h-1.5 w-full min-w-[80px] overflow-hidden rounded-[1px] bg-muted">
+                <span className="h-1.5 w-full min-w-20 overflow-hidden rounded-xs bg-muted">
                   <span
-                    className="block h-full rounded-[1px] bg-foreground"
+                    className="block h-full rounded-xs bg-foreground"
                     style={{ width: `${progress.percent}%` }}
                   />
                 </span>
@@ -145,7 +145,7 @@ export function JobLedger({ jobs, onCancel, onDelete, className }: JobLedgerProp
                   <button
                     type="button"
                     onClick={() => onCancel(job)}
-                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline"
+                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                   >
                     {t('actions.cancel')}
                   </button>
@@ -155,7 +155,7 @@ export function JobLedger({ jobs, onCancel, onDelete, className }: JobLedgerProp
                     href={job.result_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline"
+                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                   >
                     {t('actions.download')}
                   </a>
@@ -164,7 +164,7 @@ export function JobLedger({ jobs, onCancel, onDelete, className }: JobLedgerProp
                   <button
                     type="button"
                     onClick={() => onDelete(job)}
-                    className="rounded-sm text-app text-muted-foreground transition-colors hover:text-foreground hover:underline"
+                    className="rounded-sm text-app text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                   >
                     {t('actions.delete')}
                   </button>

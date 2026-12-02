@@ -203,14 +203,32 @@ Every release publishes both images to GitHub Container Registry, multi-arch
 (amd64 and arm64):
 
 ```bash
-docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.7.4
-docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:5.7.4
+docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.8.2
+docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:5.8.2
 ```
 
 The full guide — the memory footprint per setup, the published tags and the
 Kubernetes variant — is in the [deployment guide](docs/deployment/DEPLOYMENT.md).
 
 ## What's new
+
+**`v5.8.2`** — the demo answers again, the register's own listings are back, and the
+release gate stops blocking a release over a README.
+
+- **One design, everywhere** — one type scale, three page widths, the same
+  buttons, flat cards and spacing on every screen; no page stretches across a
+  wide monitor, and the top bar fits a phone. A lint rule keeps it that way.
+- **Sign in with GitHub, Microsoft, LinkedIn or an e-mailed link**, next to
+  Google. An account is linked to an existing one only when the provider has
+  verified the address. Each provider switches on with its own keys.
+- **Cookies, asked first** — the visitor id and the error tracker's session
+  replay run only after a yes; reject and accept are the same button. The
+  privacy page lists every cookie.
+- **Star the repository** — a star button with the live count in the top bar,
+  the hero and the open-source section.
+
+Full notes: [v5.8.2 release](https://github.com/AleksNeStu/ai-real-estate-assistant/releases/tag/v5.8.2) ·
+[changelog](CHANGELOG.md).
 
 **`v5.7.4`** — a lead is only the caller's to read and change. Reported by
 [@Atto-t](https://github.com/Atto-t) and fixed here.

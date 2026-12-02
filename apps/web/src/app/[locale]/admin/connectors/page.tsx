@@ -212,7 +212,7 @@ export default function ConnectorsPage() {
             <button
               type="button"
               onClick={() => setError(null)}
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               aria-label={tCommon('close')}
             >
               <X className="size-4" aria-hidden="true" />
@@ -249,7 +249,7 @@ export default function ConnectorsPage() {
               </h2>
               <button
                 type="button"
-                className="text-muted-foreground transition-colors hover:text-foreground"
+                className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                 onClick={() => setSelectedConnector(null)}
                 aria-label={tCommon('close')}
               >
@@ -310,7 +310,7 @@ export default function ConnectorsPage() {
                     <h3 className="m-0 text-app font-semibold text-foreground">
                       {t('detail.instanceStatus')}
                     </h3>
-                    <pre className="m-0 overflow-auto rounded-md bg-muted p-2 font-mono text-[12px]">
+                    <pre className="m-0 overflow-auto rounded-md bg-muted p-2 font-mono text-annot">
                       {JSON.stringify(selectedConnector.instance_status, null, 2)}
                     </pre>
                   </div>
@@ -321,7 +321,7 @@ export default function ConnectorsPage() {
                     <h3 className="m-0 text-app font-semibold text-foreground">
                       {t('detail.configuration')}
                     </h3>
-                    <pre className="m-0 overflow-auto rounded-md bg-muted p-2 font-mono text-[12px]">
+                    <pre className="m-0 overflow-auto rounded-md bg-muted p-2 font-mono text-annot">
                       {JSON.stringify(selectedConnector.config, null, 2)}
                     </pre>
                   </div>

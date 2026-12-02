@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { formatPrice as formatPriceInLocale } from '@/lib/format';
 import { generateCMAReport } from '@/lib/api';
@@ -81,7 +82,7 @@ export function StepPreview({
 
   if (isGenerating) {
     return (
-      <p className="text-[14px] text-muted-foreground" role="status">
+      <p className="text-app text-muted-foreground" role="status">
         {t('generating')}
       </p>
     );
@@ -90,7 +91,7 @@ export function StepPreview({
   if (error) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-[14px] text-destructive" role="alert">
+        <p className="text-app text-destructive" role="alert">
           {error}
         </p>
         <Button onClick={generateReport} className="self-start">
@@ -103,7 +104,7 @@ export function StepPreview({
   if (!report) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-[14px] text-muted-foreground">{t('noReport')}</p>
+        <p className="text-app text-muted-foreground">{t('noReport')}</p>
         <Button onClick={generateReport} disabled={!subjectProperty?.id} className="self-start">
           {t('generateReport')}
         </Button>
@@ -119,9 +120,9 @@ export function StepPreview({
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="rounded-lg border border-border p-6">
+      <Card className="p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h3 className="text-[18px] font-semibold text-foreground">
+          <h3 className="text-lede font-semibold text-foreground">
             {t('reportTitle', {
               subject:
                 subjectProperty?.address ||
@@ -137,48 +138,48 @@ export function StepPreview({
 
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-foreground pt-3 sm:grid-cols-4">
           <div className="flex flex-col gap-0.5">
-            <dt className="text-[12px] leading-4 text-muted-foreground">
+            <dt className="text-annot leading-4 text-muted-foreground">
               {t('estimatedValue')}
             </dt>
-            <dd className="font-mono text-[20px] font-semibold leading-6 text-foreground">
+            <dd className="font-mono text-h3 font-semibold leading-6 text-foreground">
               {formatCurrency(report.valuation.estimated_value)}
             </dd>
           </div>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-[12px] leading-4 text-muted-foreground">
+            <dt className="text-annot leading-4 text-muted-foreground">
               {t('rangeLabel')}
             </dt>
-            <dd className="font-mono text-[16px] font-semibold leading-6 text-foreground">
+            <dd className="font-mono text-body font-semibold leading-6 text-foreground">
               {formatCurrency(report.valuation.value_range_low)} –{' '}
               {formatCurrency(report.valuation.value_range_high)}
             </dd>
           </div>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-[12px] leading-4 text-muted-foreground">
+            <dt className="text-annot leading-4 text-muted-foreground">
               {t('pricePerSqm')}
             </dt>
-            <dd className="font-mono text-[16px] font-semibold leading-6 text-foreground">
+            <dd className="font-mono text-body font-semibold leading-6 text-foreground">
               {formatCurrency(report.valuation.price_per_sqm)}/m²
             </dd>
           </div>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-[12px] leading-4 text-muted-foreground">
+            <dt className="text-annot leading-4 text-muted-foreground">
               {t('askingVsValue')}
             </dt>
-            <dd className="font-mono text-[16px] font-semibold leading-6 text-foreground">
+            <dd className="font-mono text-body font-semibold leading-6 text-foreground">
               {versusAsking === null ? '—' : `${versusAsking > 0 ? '+' : ''}${versusAsking.toFixed(1)}%`}
             </dd>
           </div>
         </dl>
 
-        <p className="mt-4 text-[14px] leading-5 text-muted-foreground">
+        <p className="mt-4 text-app leading-5 text-muted-foreground">
           {t('summary', { count: report.comparables.length })}
         </p>
-      </section>
+      </Card>
 
       <section className="flex flex-col">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="text-[14px] font-semibold text-foreground">
+          <h3 className="text-app font-semibold text-foreground">
             {t('comparables', { count: report.comparables.length })}
           </h3>
           <MonoAnnotation>{t('similarity')}</MonoAnnotation>
@@ -190,16 +191,16 @@ export function StepPreview({
               key={comp.property_id}
               className="grid grid-cols-[28px_minmax(0,1fr)_auto_auto] items-baseline gap-x-4 border-b border-border py-2.5"
             >
-              <span className="font-mono text-[12px] text-muted-foreground">
+              <span className="font-mono text-annot text-muted-foreground">
                 #{index + 1}
               </span>
-              <span className="truncate text-[14px] text-foreground">
+              <span className="truncate text-app text-foreground">
                 {t('property')} {comp.property_id.slice(0, 8)}
               </span>
-              <span className="font-mono text-[12px] text-muted-foreground">
+              <span className="font-mono text-annot text-muted-foreground">
                 {comp.similarity_score.toFixed(1)}
               </span>
-              <span className="text-right font-mono text-[14px] text-foreground">
+              <span className="text-right font-mono text-app text-foreground">
                 {formatCurrency(comp.adjusted_price)}
               </span>
             </div>
@@ -210,26 +211,26 @@ export function StepPreview({
       {report.market_trend || report.market_avg_price_per_sqm ? (
         <section className="grid grid-cols-1 gap-4 border-t border-foreground pt-3 sm:grid-cols-3">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[12px] leading-4 text-muted-foreground">{t('trend')}</span>
-            <span className="font-mono text-[14px] text-foreground">
+            <span className="text-annot leading-4 text-muted-foreground">{t('trend')}</span>
+            <span className="font-mono text-app text-foreground">
               {report.market_trend ?? '—'}
             </span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[12px] leading-4 text-muted-foreground">
+            <span className="text-annot leading-4 text-muted-foreground">
               {t('avgPricePerSqm')}
             </span>
-            <span className="font-mono text-[14px] text-foreground">
+            <span className="font-mono text-app text-foreground">
               {report.market_avg_price_per_sqm
                 ? formatCurrency(report.market_avg_price_per_sqm)
                 : '—'}
             </span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[12px] leading-4 text-muted-foreground">
+            <span className="text-annot leading-4 text-muted-foreground">
               {t('inventoryDays')}
             </span>
-            <span className="font-mono text-[14px] text-foreground">
+            <span className="font-mono text-app text-foreground">
               {report.market_inventory_days ?? '—'}
             </span>
           </div>

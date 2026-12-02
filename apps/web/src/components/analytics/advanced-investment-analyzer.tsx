@@ -239,7 +239,7 @@ export function AdvancedInvestmentAnalyzer() {
           role="status"
           aria-live="polite"
         >
-          <p className="text-sm text-muted-foreground">{t('advancedAnalyzer.emptyHint')}</p>
+          <p className="text-app text-muted-foreground">{t('advancedAnalyzer.emptyHint')}</p>
         </div>
       )}
 
@@ -254,7 +254,7 @@ export function AdvancedInvestmentAnalyzer() {
             <form onSubmit={handleCalculate} className="space-y-4">
               {/* Basic Property Information */}
               <div className="space-y-3">
-                <h4 className="text-sm font-semibold">{t('form.propertyInformation')}</h4>
+                <h4 className="text-app font-semibold">{t('form.propertyInformation')}</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="property_price">{tp('propertyPrice')}</Label>
@@ -287,7 +287,7 @@ export function AdvancedInvestmentAnalyzer() {
 
               {/* Financing Details */}
               <div className="space-y-3 pt-3 border-t">
-                <h4 className="text-sm font-semibold">{t('form.financing')}</h4>
+                <h4 className="text-app font-semibold">{t('form.financing')}</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="down_payment_percent">{tm('downPaymentPercent')}</Label>
@@ -341,7 +341,7 @@ export function AdvancedInvestmentAnalyzer() {
 
               {/* Operating Expenses */}
               <div className="space-y-3 pt-3 border-t">
-                <h4 className="text-sm font-semibold">{t('form.monthlyOperatingExpenses')}</h4>
+                <h4 className="text-app font-semibold">{t('form.monthlyOperatingExpenses')}</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="property_tax_monthly">{t('form.propertyTax')}</Label>
@@ -417,7 +417,7 @@ export function AdvancedInvestmentAnalyzer() {
               {/* Advanced Options */}
               {showAdvancedOptions && (
                 <div className="space-y-4 pt-4 border-t">
-                  <h4 className="text-sm font-semibold">{t('form.projectionSettings')}</h4>
+                  <h4 className="text-app font-semibold">{t('form.projectionSettings')}</h4>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="projection_years">{t('form.projectionYears')}</Label>
@@ -515,15 +515,15 @@ export function AdvancedInvestmentAnalyzer() {
                       aria-hidden="true"
                     />
                     <div className="flex-1">
-                      <p className="text-sm text-destructive font-medium">
+                      <p className="text-app text-destructive font-medium">
                         {t('error.analysisFailed')}
                       </p>
-                      <p className="text-sm text-destructive/90 mt-1">{errorState.message}</p>
+                      <p className="text-app text-destructive/90 mt-1">{errorState.message}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 w-full">
                     {errorState.requestId && (
-                      <p className="text-xs text-muted-foreground font-mono">
+                      <p className="text-annot text-muted-foreground font-mono">
                         request_id={errorState.requestId}
                       </p>
                     )}
@@ -572,9 +572,9 @@ export function AdvancedInvestmentAnalyzer() {
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="text-center">
-                    <p className="text-sm text-muted-foreground">{t('results.riskScore')}</p>
+                    <p className="text-app text-muted-foreground">{t('results.riskScore')}</p>
                     <p
-                      className={`text-2xl font-bold ${
+                      className={`text-title font-bold ${
                         result.risk_score >= 80
                           ? 'text-success'
                           : result.risk_score >= 60
@@ -586,30 +586,30 @@ export function AdvancedInvestmentAnalyzer() {
                     >
                       {result.risk_score}
                     </p>
-                    <p className="text-xs text-muted-foreground">/100</p>
+                    <p className="text-annot text-muted-foreground">/100</p>
                   </div>
                   <div className="text-center">
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-app text-muted-foreground">
                       {t('charts.cashFlow.totalCashFlow')}
                     </p>
                     <p
-                      className={`text-2xl font-bold ${result.total_projected_cash_flow >= 0 ? 'text-success' : 'text-destructive'}`}
+                      className={`text-title font-bold ${result.total_projected_cash_flow >= 0 ? 'text-success' : 'text-destructive'}`}
                     >
                       {formatSignedMoney(result.total_projected_cash_flow)}
                     </p>
                   </div>
                   <div className="text-center">
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-app text-muted-foreground">
                       {t('charts.cashFlow.finalEquity')}
                     </p>
-                    <p className="text-2xl font-bold text-info">
+                    <p className="text-title font-bold text-info">
                       {formatSignedMoney(result.final_equity)}
                     </p>
                   </div>
                   <div className="text-center">
-                    <p className="text-sm text-muted-foreground">{t('results.irr')}</p>
+                    <p className="text-app text-muted-foreground">{t('results.irr')}</p>
                     <p
-                      className={`text-2xl font-bold ${result.irr !== null && result.irr >= 0 ? 'text-success' : 'text-destructive'}`}
+                      className={`text-title font-bold ${result.irr !== null && result.irr >= 0 ? 'text-success' : 'text-destructive'}`}
                     >
                       {result.irr !== null ? `${result.irr.toFixed(1)}%` : 'N/A'}
                     </p>
@@ -653,10 +653,10 @@ export function AdvancedInvestmentAnalyzer() {
                   <CardContent>
                     <div className="grid grid-cols-2 gap-6">
                       <div>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-app text-muted-foreground">
                           {t('advanced.annualDepreciation')}
                         </p>
-                        <p className="text-xl font-semibold">
+                        <p className="text-h3 font-semibold">
                           $
                           {result.annual_depreciation.toLocaleString(undefined, {
                             maximumFractionDigits: 0,
@@ -664,10 +664,10 @@ export function AdvancedInvestmentAnalyzer() {
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-app text-muted-foreground">
                           {t('advanced.totalTaxDeductions')}
                         </p>
-                        <p className="text-xl font-semibold text-info">
+                        <p className="text-h3 font-semibold text-info">
                           $
                           {result.total_tax_deductions.toLocaleString(undefined, {
                             maximumFractionDigits: 0,
@@ -675,10 +675,10 @@ export function AdvancedInvestmentAnalyzer() {
                         </p>
                       </div>
                       <div className="col-span-2">
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-app text-muted-foreground">
                           {t('advanced.annualTaxBenefit')}
                         </p>
-                        <p className="text-2xl font-bold text-success">
+                        <p className="text-title font-bold text-success">
                           $
                           {result.tax_benefit.toLocaleString(undefined, {
                             maximumFractionDigits: 0,
@@ -687,7 +687,7 @@ export function AdvancedInvestmentAnalyzer() {
                       </div>
                     </div>
                     <div className="mt-4 pt-4 border-t">
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-annot text-muted-foreground">
                         {t('advancedAnalyzer.taxMethodNote', {
                           taxRate: formData.marginal_tax_rate,
                           landRatio: formData.land_value_ratio,

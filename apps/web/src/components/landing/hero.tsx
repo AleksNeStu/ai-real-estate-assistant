@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Search } from 'lucide-react';
 
 import { HeroInstrument } from '@/components/landing/hero-instrument';
+import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withSlot, withUtm } from '@/lib/utm';
 
@@ -35,15 +36,15 @@ export async function Hero({ locale }: { locale: string }) {
   return (
     <>
       <section className="border-b border-border">
-        <div className="mx-auto grid max-w-[1248px] grid-cols-1 items-stretch gap-14 px-6 pb-16 pt-[72px] lg:grid-cols-[minmax(0,1fr)_600px]">
+        <div className="mx-auto grid max-w-page grid-cols-1 items-stretch gap-14 px-6 pb-16 pt-18 lg:grid-cols-[minmax(0,1fr)_600px]">
           <div className="flex flex-col gap-6 pt-3">
             <h1 className="text-hero font-semibold">{t('hero.title')}</h1>
-            <p className="max-w-[700px] text-lede text-muted-foreground">{t('hero.body')}</p>
+            <p className="max-w-2xl text-lede text-muted-foreground">{t('hero.body')}</p>
 
             <form
               action={`/${locale}/search`}
               method="get"
-              className="flex gap-1.5 rounded-[10px] border border-border bg-background p-1.5"
+              className="flex gap-1.5 rounded-xl border border-border bg-background p-1.5"
             >
               <label className="flex flex-1 items-center gap-2.5 px-2.5">
                 <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -53,18 +54,18 @@ export async function Hero({ locale }: { locale: string }) {
                   type="search"
                   defaultValue={t('chips.1')}
                   placeholder={t('hero.placeholder')}
-                  className="w-full border-0 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
+                  className="w-full border-0 bg-transparent text-body text-foreground outline-none placeholder:text-muted-foreground"
                 />
               </label>
               <button
                 type="submit"
-                className="inline-flex h-11 items-center gap-2 rounded-[7px] bg-action px-[18px] text-[15px] font-medium text-action-foreground transition-colors hover:bg-action/90"
+                className="inline-flex h-11 items-center gap-2 rounded-md bg-action px-4.5 text-body font-medium text-action-foreground transition-colors hover:bg-action/95 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               >
                 {t('hero.ctaSearch')} →
               </button>
             </form>
 
-            <div className="flex items-center gap-[18px] text-[14px] font-medium">
+            <div className="flex flex-wrap items-center gap-4.5 text-app font-medium">
               <a href="#hosted" className="text-foreground hover:underline">
                 {t('hero.ctaHosted')} →
               </a>
@@ -83,13 +84,14 @@ export async function Hero({ locale }: { locale: string }) {
               >
                 {t('hero.ctaTalk')} →
               </OutboundLink>
+              <GitHubStarButton slot={LANDING_SLOTS.heroStar} medium="landing" size="compact" />
             </div>
 
             <div className="mt-auto grid grid-cols-4 gap-7 border-t border-border pt-5">
               {stats.map((stat) => (
                 <div key={stat.label} className="flex flex-col">
-                  <span className="font-mono text-[20px] font-semibold">{stat.value}</span>
-                  <span className="text-[12px] text-muted-foreground">{stat.label}</span>
+                  <span className="font-mono text-h3 font-semibold">{stat.value}</span>
+                  <span className="text-annot text-muted-foreground">{stat.label}</span>
                 </div>
               ))}
             </div>
@@ -98,13 +100,13 @@ export async function Hero({ locale }: { locale: string }) {
           <HeroInstrument query={t('chips.1')} locale={locale} />
         </div>
 
-        <div className="mx-auto flex max-w-[1248px] flex-wrap items-center gap-2 px-6 pb-10">
-          <span className="mr-1 text-[13px] text-muted-foreground">{t('chips.label')}</span>
+        <div className="mx-auto flex max-w-page flex-wrap items-center gap-2 px-6 pb-10">
+          <span className="mr-1 text-label text-muted-foreground">{t('chips.label')}</span>
           {chips.map((chip) => (
             <a
               key={chip.label}
               href={chip.href}
-              className="rounded-full border border-border px-3 py-[5px] text-[13px] leading-[18px] text-foreground transition-colors hover:bg-muted"
+              className="rounded-full border border-border px-3 py-1 text-label text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               {chip.label}
             </a>

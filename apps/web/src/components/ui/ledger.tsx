@@ -24,7 +24,7 @@ export function LedgerRow({
   return (
     <div
       className={cn(
-        'grid items-baseline gap-6 border-b border-border py-[18px]',
+        'grid items-baseline gap-6 border-b border-border py-4.5',
         className
       )}
     >
@@ -44,7 +44,7 @@ export function MonoAnnotation({
 } & HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
-      className={cn('font-mono text-[12px] leading-4 text-muted-foreground', className)}
+      className={cn('font-mono text-annot leading-4 text-muted-foreground', className)}
       {...rest}
     >
       {children}

@@ -48,12 +48,12 @@ function ScenarioForm({ title, formData, onChange, disabled }: ScenarioFormProps
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg">{title}</CardTitle>
+        <CardTitle className="text-lede">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label htmlFor={`${title}-price`} className="text-xs">
+            <Label htmlFor={`${title}-price`} className="text-annot">
               {tm('propertyPrice')}
             </Label>
             <Input
@@ -68,7 +68,7 @@ function ScenarioForm({ title, formData, onChange, disabled }: ScenarioFormProps
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${title}-down`} className="text-xs">
+            <Label htmlFor={`${title}-down`} className="text-annot">
               {ti('tcoComparison.fields.downPayment')}
             </Label>
             <Input
@@ -85,7 +85,7 @@ function ScenarioForm({ title, formData, onChange, disabled }: ScenarioFormProps
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${title}-rate`} className="text-xs">
+            <Label htmlFor={`${title}-rate`} className="text-annot">
               {ti('tcoComparison.fields.interestRate')}
             </Label>
             <Input
@@ -101,7 +101,7 @@ function ScenarioForm({ title, formData, onChange, disabled }: ScenarioFormProps
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${title}-years`} className="text-xs">
+            <Label htmlFor={`${title}-years`} className="text-annot">
               {ti('tcoComparison.fields.loanYears')}
             </Label>
             <Input
@@ -122,7 +122,7 @@ function ScenarioForm({ title, formData, onChange, disabled }: ScenarioFormProps
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label htmlFor={`${title}-hoa`} className="text-xs">
+            <Label htmlFor={`${title}-hoa`} className="text-annot">
               {tm('tco.monthlyHoa')}
             </Label>
             <Input
@@ -137,7 +137,7 @@ function ScenarioForm({ title, formData, onChange, disabled }: ScenarioFormProps
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${title}-tax`} className="text-xs">
+            <Label htmlFor={`${title}-tax`} className="text-annot">
               {ti('tcoComparison.fields.annualTax')}
             </Label>
             <Input
@@ -152,7 +152,7 @@ function ScenarioForm({ title, formData, onChange, disabled }: ScenarioFormProps
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${title}-insurance`} className="text-xs">
+            <Label htmlFor={`${title}-insurance`} className="text-annot">
               {tm('tco.annualInsurance')}
             </Label>
             <Input
@@ -167,7 +167,7 @@ function ScenarioForm({ title, formData, onChange, disabled }: ScenarioFormProps
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${title}-utilities`} className="text-xs">
+            <Label htmlFor={`${title}-utilities`} className="text-annot">
               {tm('tco.monthlyUtilities')}
             </Label>
             <Input
@@ -202,7 +202,7 @@ function ResultCard({ result, name, isRecommended }: ResultCardProps) {
     <Card className={isRecommended ? 'border-success border-2' : ''}>
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">{name}</CardTitle>
+          <CardTitle className="text-lede">{name}</CardTitle>
           {isRecommended && (
             <Badge variant="default" className="bg-success">
               {t('tco.recommended')}
@@ -213,20 +213,20 @@ function ResultCard({ result, name, isRecommended }: ResultCardProps) {
       <CardContent>
         <div className="grid grid-cols-2 gap-3 mb-4">
           <div>
-            <p className="text-xs text-muted-foreground">{t('tco.monthlyTco')}</p>
-            <p className="text-xl font-bold">{formatCurrency(result.monthly_tco)}</p>
+            <p className="text-annot text-muted-foreground">{t('tco.monthlyTco')}</p>
+            <p className="text-h3 font-bold">{formatCurrency(result.monthly_tco)}</p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">{t('tco.annualTco')}</p>
-            <p className="text-lg font-semibold">{formatCurrency(result.annual_tco)}</p>
+            <p className="text-annot text-muted-foreground">{t('tco.annualTco')}</p>
+            <p className="text-lede font-semibold">{formatCurrency(result.annual_tco)}</p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">{t('tco.totalOver30Years')}</p>
-            <p className="text-lg font-semibold">{formatCurrency(result.total_ownership_cost)}</p>
+            <p className="text-annot text-muted-foreground">{t('tco.totalOver30Years')}</p>
+            <p className="text-lede font-semibold">{formatCurrency(result.total_ownership_cost)}</p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">{t('tco.downPayment')}</p>
-            <p className="text-lg font-semibold">{formatCurrency(result.down_payment)}</p>
+            <p className="text-annot text-muted-foreground">{t('tco.downPayment')}</p>
+            <p className="text-lede font-semibold">{formatCurrency(result.down_payment)}</p>
           </div>
         </div>
 
@@ -342,7 +342,7 @@ export function TCOComparison({ className }: TCOComparisonProps) {
           {error && (
             <div className="mt-4 flex items-center gap-2 text-destructive bg-destructive/10 p-3 rounded-lg">
               <AlertCircle className="h-4 w-4" aria-hidden="true" />
-              <span className="text-sm">{error}</span>
+              <span className="text-app">{error}</span>
             </div>
           )}
         </CardContent>
@@ -360,15 +360,15 @@ export function TCOComparison({ className }: TCOComparisonProps) {
               <div className="grid md:grid-cols-3 gap-6">
                 {/* Cost Difference */}
                 <div className="text-center">
-                  <p className="text-sm text-muted-foreground mb-2">{t('tco.monthlyDifference')}</p>
+                  <p className="text-app text-muted-foreground mb-2">{t('tco.monthlyDifference')}</p>
                   <p
-                    className={`text-2xl font-bold ${
+                    className={`text-title font-bold ${
                       result.monthly_cost_difference > 0 ? 'text-destructive' : 'text-success'
                     }`}
                   >
                     {formatDifference(result.monthly_cost_difference)}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-annot text-muted-foreground mt-1">
                     {ti('tcoComparison.versus', {
                       first: result.scenario_a_name,
                       second: result.scenario_b_name,
@@ -378,15 +378,15 @@ export function TCOComparison({ className }: TCOComparisonProps) {
 
                 {/* Equity Difference */}
                 <div className="text-center">
-                  <p className="text-sm text-muted-foreground mb-2">{t('tco.equityDifference')}</p>
+                  <p className="text-app text-muted-foreground mb-2">{t('tco.equityDifference')}</p>
                   <p
-                    className={`text-2xl font-bold ${
+                    className={`text-title font-bold ${
                       result.equity_difference < 0 ? 'text-destructive' : 'text-success'
                     }`}
                   >
                     {formatDifference(result.equity_difference)}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-annot text-muted-foreground mt-1">
                     {ti('tcoComparison.versus', {
                       first: result.scenario_a_name,
                       second: result.scenario_b_name,
@@ -396,17 +396,17 @@ export function TCOComparison({ className }: TCOComparisonProps) {
 
                 {/* Break Even */}
                 <div className="text-center">
-                  <p className="text-sm text-muted-foreground mb-2">{t('tco.breakEvenPoint')}</p>
+                  <p className="text-app text-muted-foreground mb-2">{t('tco.breakEvenPoint')}</p>
                   {result.break_even_years ? (
-                    <p className="text-2xl font-bold">
+                    <p className="text-title font-bold">
                       {ti('tcoComparison.breakEvenYears', {
                         years: result.break_even_years.toFixed(1),
                       })}
                     </p>
                   ) : (
-                    <p className="text-2xl font-bold text-muted-foreground">N/A</p>
+                    <p className="text-title font-bold text-muted-foreground">N/A</p>
                   )}
-                  <p className="text-xs text-muted-foreground mt-1">{t('tco.breakEvenHint')}</p>
+                  <p className="text-annot text-muted-foreground mt-1">{t('tco.breakEvenHint')}</p>
                 </div>
               </div>
 
@@ -426,7 +426,7 @@ export function TCOComparison({ className }: TCOComparisonProps) {
                         recommendation: result.recommendation,
                       })}
                     </p>
-                    <p className="text-sm text-muted-foreground mt-1">
+                    <p className="text-app text-muted-foreground mt-1">
                       {result.recommendation_reason}
                     </p>
                   </div>
@@ -440,7 +440,7 @@ export function TCOComparison({ className }: TCOComparisonProps) {
                     <Check className="h-4 w-4 text-success" aria-hidden="true" />
                     {ti('tcoComparison.advantages', { name: result.scenario_a_name })}
                   </h4>
-                  <ul className="text-sm space-y-1">
+                  <ul className="text-app space-y-1">
                     {result.a_advantages.map((adv, i) => (
                       <li key={i} className="text-muted-foreground">
                         • {adv}
@@ -453,7 +453,7 @@ export function TCOComparison({ className }: TCOComparisonProps) {
                     <Check className="h-4 w-4 text-success" aria-hidden="true" />
                     {ti('tcoComparison.advantages', { name: result.scenario_b_name })}
                   </h4>
-                  <ul className="text-sm space-y-1">
+                  <ul className="text-app space-y-1">
                     {result.b_advantages.map((adv, i) => (
                       <li key={i} className="text-muted-foreground">
                         • {adv}

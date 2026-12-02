@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { formatPrice } from '@/lib/format';
 import type { MarketIndicators } from '@/lib/types';
@@ -49,30 +50,30 @@ export function DistrictsLedger({ indicators, currency, className }: DistrictsLe
     districts: District[],
     tone: 'success' | 'neutral'
   ) => (
-    <section className="rounded-lg border border-border">
+    <Card>
       <header className="border-b border-border px-4 py-3">
         <h2
           className={[
-            'text-[15px] font-semibold',
+            'text-body font-semibold',
             tone === 'success' ? 'text-success' : 'text-foreground',
           ].join(' ')}
         >
           {title}
         </h2>
-        <p className="mt-0.5 text-[12px] leading-4 text-muted-foreground">{hint}</p>
+        <p className="mt-0.5 text-annot leading-4 text-muted-foreground">{hint}</p>
       </header>
       <div>
         {districts.map((district, index) => (
           <div
             key={`${district.name}-${index}`}
-            className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-[10px]"
+            className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-2.5"
           >
-            <span className="min-w-0 truncate text-[14px] leading-5 text-foreground">
+            <span className="min-w-0 truncate text-app leading-5 text-foreground">
               {district.name}
             </span>
             <span className="flex shrink-0 items-baseline gap-3">
               <MonoAnnotation>{tCma('listings', { count: district.count })}</MonoAnnotation>
-              <span className="font-mono text-[14px] font-semibold text-foreground">
+              <span className="font-mono text-app font-semibold text-foreground">
                 {currency
                   ? formatPrice(district.avg_price, currency, locale)
                   : district.avg_price.toLocaleString()}
@@ -81,7 +82,7 @@ export function DistrictsLedger({ indicators, currency, className }: DistrictsLe
           </div>
         ))}
       </div>
-    </section>
+    </Card>
   );
 
   return (

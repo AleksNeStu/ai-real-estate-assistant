@@ -2,8 +2,11 @@
 
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Upload, X, FileText, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { Upload, X, FileText, Loader2, CheckCircle } from 'lucide-react';
 import { uploadDocument } from '@/lib/api';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ErrorState } from '@/components/ui/states';
 import type { DocumentUploadResponse, DocumentCategory } from '@/lib/types';
 
 interface DocumentUploadProps {
@@ -120,8 +123,8 @@ export function DocumentUpload({ propertyId, onUploadSuccess, onCancel }: Docume
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center">
         <CheckCircle className="h-12 w-12 text-success mb-4" />
-        <h3 className="text-lg font-semibold">{t('upload.success')}</h3>
-        <p className="text-sm text-muted-foreground mt-1">{file?.name}</p>
+        <h3 className="text-lede font-semibold">{t('upload.success')}</h3>
+        <p className="text-app text-muted-foreground mt-1">{file?.name}</p>
       </div>
     );
   }
@@ -150,21 +153,23 @@ export function DocumentUpload({ propertyId, onUploadSuccess, onCancel }: Docume
             <FileText className="h-8 w-8 text-success" />
             <div className="text-left">
               <p className="font-medium">{file.name}</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-app text-muted-foreground">
                 {(file.size / 1024 / 1024).toFixed(2)} MB
               </p>
             </div>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={(e) => {
                 e.stopPropagation();
                 setFile(null);
               }}
-              className="ml-2 p-1 hover:bg-muted rounded"
+              className="ml-2 h-7 w-7 hover:bg-muted"
               aria-label={t('upload.removeFile')}
             >
               <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </Button>
           </div>
         ) : (
           <label
@@ -177,8 +182,8 @@ export function DocumentUpload({ propertyId, onUploadSuccess, onCancel }: Docume
           >
             <Upload className="h-10 w-10 mx-auto mb-3 text-muted-foreground" aria-hidden="true" />
             <p className="font-medium">{t('upload.dragDrop')}</p>
-            <p className="text-sm text-muted-foreground mt-1">{t('upload.orClick')}</p>
-            <p className="text-xs text-muted-foreground mt-2">{t('upload.supportedTypes')}</p>
+            <p className="text-app text-muted-foreground mt-1">{t('upload.orClick')}</p>
+            <p className="text-annot text-muted-foreground mt-2">{t('upload.supportedTypes')}</p>
           </label>
         )}
       </div>
@@ -186,14 +191,14 @@ export function DocumentUpload({ propertyId, onUploadSuccess, onCancel }: Docume
       {/* Metadata fields */}
       <div className="grid gap-4">
         <div>
-          <label htmlFor="doc-category" className="text-sm font-medium">
+          <label htmlFor="doc-category" className="text-app font-medium">
             {t('upload.category')}
           </label>
           <select
             id="doc-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-app"
           >
             {CATEGORIES.map((cat) => (
               <option key={cat.value} value={cat.value}>
@@ -204,7 +209,7 @@ export function DocumentUpload({ propertyId, onUploadSuccess, onCancel }: Docume
         </div>
 
         <div>
-          <label htmlFor="doc-description" className="text-sm font-medium">
+          <label htmlFor="doc-description" className="text-app font-medium">
             {t('upload.description')}
           </label>
           <textarea
@@ -213,69 +218,55 @@ export function DocumentUpload({ propertyId, onUploadSuccess, onCancel }: Docume
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t('upload.descriptionPlaceholder')}
             rows={2}
-            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-app"
           />
         </div>
 
         <div>
-          <label htmlFor="doc-tags" className="text-sm font-medium">
+          <label htmlFor="doc-tags" className="text-app font-medium">
             {t('upload.tags')}
           </label>
-          <input
+          <Input
             id="doc-tags"
             type="text"
             value={tags}
             onChange={(e) => setTags(e.target.value)}
             placeholder={t('upload.tagsPlaceholder')}
-            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="mt-1"
           />
         </div>
 
         <div>
-          <label htmlFor="doc-expiry" className="text-sm font-medium">
+          <label htmlFor="doc-expiry" className="text-app font-medium">
             {t('upload.expiryDate')}
           </label>
-          <input
+          <Input
             id="doc-expiry"
             type="date"
             value={expiryDate}
             onChange={(e) => setExpiryDate(e.target.value)}
-            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="mt-1"
           />
         </div>
       </div>
 
       {/* Error display */}
       {error && (
-        <div
-          className="flex items-start gap-3 p-4 rounded-lg bg-destructive/10 border border-destructive/20"
-          role="alert"
-        >
-          <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-medium text-destructive">{t('upload.failedTitle')}</p>
-            <p className="text-sm text-destructive/90">{error}</p>
-          </div>
-        </div>
+        <ErrorState title={t('upload.failedTitle')} description={error} className="py-4" />
       )}
 
       {/* Actions */}
       <div className="flex justify-end gap-2 pt-2">
         {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={uploading}
-            className="px-4 py-2 text-sm font-medium rounded-md border border-input hover:bg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
-          >
+          <Button type="button" variant="outline" onClick={onCancel} disabled={uploading}>
             {t('upload.cancel')}
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           type="button"
           onClick={handleUpload}
           disabled={!file || uploading}
-          className="inline-flex items-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-medium text-action-foreground hover:bg-action/90 disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="gap-2"
         >
           {uploading ? (
             <>
@@ -288,7 +279,7 @@ export function DocumentUpload({ propertyId, onUploadSuccess, onCancel }: Docume
               {t('upload.uploadButton')}
             </>
           )}
-        </button>
+        </Button>
       </div>
     </div>
   );

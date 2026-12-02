@@ -184,12 +184,29 @@
       "redirecting": "Redirecting to login page...",
       "signingIn": "Signing you in",
       "returning": "Returning from the provider.",
-      "pleaseWait": "Please wait..."
+      "pleaseWait": "Please wait...",
+      "continueWith": "Continue with {provider}",
+      "errors": {
+        "account_exists": "An account with this e-mail already exists, and the provider did not confirm the address. Sign in to that account first.",
+        "access_denied": "The sign-in was cancelled at the provider.",
+        "invalid_state": "The sign-in expired or was started in another tab. Try again.",
+        "provider_unavailable": "This sign-in option is not available on this deployment.",
+        "account_inactive": "This account is deactivated.",
+        "generic": "The sign-in did not complete. Try again.",
+        "link_invalid": "This sign-in link has expired or was already used. Ask for a new one."
+      }
     },
     "demo": {
       "exploreDemoFirst": "Explore demo first"
     },
-    "note": "Accounts are part of this open-source repository. On the demo they hold demo data only; on your own deployment they cost nothing and live in your database."
+    "note": "Accounts are part of this open-source repository. On the demo they hold demo data only; on your own deployment they cost nothing and live in your database.",
+    "magicLink": {
+      "open": "E-mail me a sign-in link",
+      "emailLabel": "E-mail for the link",
+      "submit": "Send the link",
+      "sent": "If the address can sign in, a link is on its way. It works once and expires in 15 minutes.",
+      "failed": "The link could not be sent. Try again in a minute."
+    }
   },
   "property": {
     "card": {
@@ -4288,6 +4305,16 @@
         "name": "NestLab Tech",
         "body": "The studio — workflow automation, custom AI software, EU AI Act readiness.",
         "url": "nestlab.tech"
+      },
+      "author": {
+        "name": "Aleksandr Nesterovich",
+        "body": "The author — every repository, every contribution, on GitHub.",
+        "url": "github.com/AleksNeStu"
+      },
+      "org": {
+        "name": "NestLab Tech on GitHub",
+        "body": "The studio’s organisation — what it publishes in the open.",
+        "url": "github.com/NestLab-Tech"
       }
     },
     "faq": {
@@ -4376,6 +4403,13 @@
       "openSource": "Open source",
       "compare": "Compare",
       "faq": "FAQ"
+    },
+    "star": {
+      "star": "Star",
+      "label": "Star the repository on GitHub",
+      "labelWithCount": "Star the repository on GitHub ({count} stars)",
+      "srSuffix": " the repository on GitHub",
+      "srSuffixCount": " stars on GitHub"
     }
   },
   "gate": {
@@ -4503,6 +4537,29 @@
       "body": "Open it from your home screen, works offline for saved items.",
       "install": "Install",
       "notNow": "Not now"
+    }
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "The site needs a few cookies to work: your session, your language and this choice. With your consent it also remembers your visit, so the studio can see which pages led you here, and records an error session to fix bugs.",
+    "more": "Which cookies",
+    "accept": "Accept",
+    "reject": "Reject",
+    "choose": "Choose",
+    "save": "Save my choice",
+    "settings": "Cookie settings",
+    "necessary": {
+      "title": "Necessary",
+      "body": "Session, security, language and this choice. Always on."
+    },
+    "analytics": {
+      "title": "Analytics",
+      "body": "A visitor id for one year and the error tracker's session replay."
+    },
+    "footer": {
+      "legal": "Legal",
+      "privacy": "Privacy",
+      "terms": "Terms"
     }
   }
 }

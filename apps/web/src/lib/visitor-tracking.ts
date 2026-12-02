@@ -6,10 +6,13 @@
  */
 
 import { isValidLocale } from '@/i18n/config';
+import { hasAnalyticsConsent } from '@/lib/consent';
 
 // Cookie configuration
 const VISITOR_ID_COOKIE = 'visitor_id';
-const VISITOR_ID_MAX_AGE = 365 * 24 * 60 * 60 * 1000; // 365 days in seconds
+// Seconds. It was written in milliseconds and read as seconds, which put the
+// cookie's expiry about a thousand years out instead of one.
+const VISITOR_ID_MAX_AGE = 365 * 24 * 60 * 60; // 365 days in seconds
 
 /**
  * Generate a new unique visitor ID.
@@ -60,14 +63,32 @@ export function getOrCreateVisitorId(): string {
     throw new Error('getOrCreateVisitorId can only be used in client components');
   }
 
+  // Without analytics consent nothing is stored on the device: the id lives
+  // in memory for this page only, so the clicks of one page view still read
+  // as one visitor and nothing follows the visitor across visits.
+  if (!hasAnalyticsConsent()) {
+    if (!memoryVisitorId) memoryVisitorId = generateVisitorId();
+    return memoryVisitorId;
+  }
+
   // Check existing cookie
   const existing = getCookie(VISITOR_ID_COOKIE);
   if (existing) return existing;
 
-  // Create new visitor ID
-  const newId = generateVisitorId();
+  // Create new visitor ID - the in-memory one, when this page already used it
+  // The id is also kept in memory, so the page keeps one id even when the
+  // browser refuses to store the cookie.
+  const newId = memoryVisitorId ?? generateVisitorId();
+  memoryVisitorId = newId;
   setCookie(VISITOR_ID_COOKIE, newId, VISITOR_ID_MAX_AGE);
   return newId;
+}
+
+let memoryVisitorId: string | null = null;
+
+/** For tests. */
+export function resetMemoryVisitorId(): void {
+  memoryVisitorId = null;
 }
 
 /**

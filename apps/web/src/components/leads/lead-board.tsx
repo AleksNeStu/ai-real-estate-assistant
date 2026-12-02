@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { formatTimeAgo, leadInterestParts } from '@/components/leads/lead-format';
 import { cn } from '@/lib/utils';
@@ -67,32 +68,33 @@ export function LeadBoard({ leads, onAdvance, now, className }: LeadBoardProps) 
             className="flex flex-col gap-2 rounded-lg bg-muted p-2"
           >
             <div className="flex items-baseline justify-between gap-2 px-1 pt-1">
-              <span className="text-[13px] font-semibold text-foreground">
+              <span className="text-label font-semibold text-foreground">
                 {tStatus(status)}
               </span>
               <MonoAnnotation>{column.length}</MonoAnnotation>
             </div>
 
             {column.length === 0 ? (
-              <p className="px-1 py-2 text-[12px] leading-4 text-muted-foreground">
+              <p className="px-1 py-2 text-annot leading-4 text-muted-foreground">
                 {t('emptyColumn')}
               </p>
             ) : (
               column.map((lead) => {
                 const target = nextStatus(lead.status);
                 return (
-                  <article
+                  <Card
                     key={lead.id}
+                    role="article"
                     data-testid="lead-card"
-                    className="flex flex-col gap-1.5 rounded-md border border-border bg-background p-2.5"
+                    className="flex flex-col gap-1.5 rounded-md p-2.5"
                   >
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="truncate text-[13px] font-medium text-foreground">
+                      <span className="truncate text-label font-medium text-foreground">
                         {lead.name?.trim() || lead.email?.trim() || t('anonymous')}
                       </span>
                       <span
                         className={cn(
-                          'font-mono text-[12px] font-semibold',
+                          'font-mono text-annot font-semibold',
                           lead.total_score >= 80 ? 'text-success' : 'text-foreground'
                         )}
                       >
@@ -110,13 +112,13 @@ export function LeadBoard({ leads, onAdvance, now, className }: LeadBoardProps) 
                         <button
                           type="button"
                           onClick={() => onAdvance(lead, target)}
-                          className="rounded-sm px-0 py-0 text-[12px] font-medium text-foreground hover:underline"
+                          className="rounded-sm text-annot font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                         >
                           {t('advance')}
                         </button>
                       ) : null}
                     </div>
-                  </article>
+                  </Card>
                 );
               })
             )}
@@ -146,6 +148,6 @@ function LeadInterest({ lead }: { lead: LeadWithScore }) {
   if (parts.length === 0) return null;
 
   return (
-    <p className="text-[12px] leading-[17px] text-muted-foreground">{parts.join(' · ')}</p>
+    <p className="text-annot text-muted-foreground">{parts.join(' · ')}</p>
   );
 }

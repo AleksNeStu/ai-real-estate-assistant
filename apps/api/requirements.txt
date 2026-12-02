@@ -50,7 +50,7 @@ pyarrow==26.0.1
 # docs/operations/security/accepted-risks.md.
 chromadb==1.5.9
 fastembed==0.9.1  # 0.9.1 is the first release that allows pillow<14 (0.5-0.9.0 cap pillow<13, blocking the Pillow 13 security floor)
-langchain-chroma==1.1.0
+langchain-chroma==1.2.0
 
 # Retry logic for external APIs
 backoff==2.2.1
@@ -75,7 +75,7 @@ google-generativeai==0.8.6
 # Tokenization / compression
 tiktoken==0.14.0
 zstandard==0.25.0
-grpcio==1.85.1
+grpcio==1.85.4
 # protobuf is capped at <6.0.0 because google-ai-generativelanguage 0.6.x
 # (transitive via google-generativeai 0.8.x → langchain-google-genai 4.x)
 # requires protobuf<6.0.0. Bumping the lower bound to 7+ (or widening

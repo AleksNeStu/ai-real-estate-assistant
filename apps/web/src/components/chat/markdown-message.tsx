@@ -219,7 +219,7 @@ function renderInline(node: MdInline, key: string): ReactNode {
       return (
         <code
           key={key}
-          className="rounded-[3px] bg-muted px-1 py-0.5 font-mono text-[13px] text-foreground"
+          className="rounded-sm bg-muted px-1 py-0.5 font-mono text-label text-foreground"
         >
           {node.value}
         </code>

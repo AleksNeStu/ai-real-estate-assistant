@@ -9,7 +9,12 @@
 
 ## Asset checklist (upload to PH during submission)
 
-Checked on 2026-11-23 (the assets are on disk; the live build is v5.5.0):
+Checked on 2026-11-23 and re-verified on 2026-12-02 (second pass, after the
+`dev` roll) against the live deployment, which now runs the build
+**`066f409a4`** (`build.sha = 066f409a48662f33a9d1724a486ab476245137b4`,
+built 02.12.2026 14:20, deploy run 46901832705 — a commit on `dev`, ahead of
+the v5.8.1 tag). The dark screenshot set was re-captured from that deployment
+on 2026-12-02, the chat frame and the clip included.
 
 - [x] Logo: 512×512 PNG (transparent background) and JPG (white background) —
       `assets/logo.png` and `assets/logo.jpg`
@@ -17,6 +22,8 @@ Checked on 2026-11-23 (the assets are on disk; the live build is v5.5.0):
       `assets/screenshots/`
   - [x] Landing / hero — `assets/screenshots/home-dark.png`
   - [x] AI chat with natural-language query — `assets/screenshots/chat-dark.png`
+        (re-captured 2026-12-02 from the running deployment: the provider
+        answers again, so the frame shows a real answer with its sources)
   - [x] Search results with filters — `assets/screenshots/search-results-dark.png`
   - [x] City overview — the map, the ledger of the cities, the selected one
         (`assets/screenshots/city-overview-dark.png`)
@@ -32,8 +39,19 @@ Checked on 2026-11-23 (the assets are on disk; the live build is v5.5.0):
         switches the buyer memory on
 - [x] og-image: 1200×630 (already created at `apps/web/public/og-image.png`)
 - [x] Demo GIF (≤ 30s, optional but high-impact) — `assets/clips/demo-6s.gif`
-      (six seconds, dark)
+      (six seconds, dark; re-cut on 2026-12-02 from the running deployment,
+      commit `4e35c1fe9` — the chat scene now captures a real answer)
 - [x] Maker profile: AleksNeStu GitHub profile pic + bio
+- [x] **The chat answers before the launch.** Re-checked on 2026-12-02 after
+      the `dev` roll: `GET /api/v1/capabilities` answers `llm.provider: groq`,
+      `llm.model: openai/gpt-oss-20b` (Groq's free tier), and
+      `POST /api/v1/chat/free` answers a real question ("How many flats for
+      sale in Kraków are under 600000 PLN?" → "There is **one** flat for sale
+      in Kraków listed for under 600 000 PLN.", with the deed reference in the
+      sources). The backend log shows one provider call (`api.groq.com` →
+      200) and **zero** 402s; MiniMax and Google still answer 402 on that
+      node, and Groq now stands in front of them in the cascade. TaskMaster
+      #166 carried the measurement and the fix; this item is closed.
 
 ---
 
@@ -56,7 +74,7 @@ Alternatives (≤ 260 chars each):
 1. Open-source property search with a free valuation on official notarial
    prices. The comparable sales, the sample and the period are shown, not
    hidden. FastAPI + Next.js + ChromaDB. 17 LLM providers. UI in 9 languages
-   (en/pl maintained). MIT, self-hostable.
+   (en/pl/ru maintained). MIT, self-hostable.
 2. The open-source, AI-first alternative to filter-first property portals.
    Value an address from the government register of notarial transactions.
    Hybrid retrieval, buyer memory, natural-language queries. FastAPI +
@@ -68,9 +86,8 @@ Alternatives (≤ 260 chars each):
 
 - **Primary:** https://realty.kittray.com/en
 - Live demo — no account and no API key to try search, chat and valuation.
-  The hosted instance answers with a real model the project pays for, so
-  exploring costs the visitor nothing. Sign in with Google to switch on the
-  buyer memory.
+  The hosted instance answers with a real model on a free tier, so exploring
+  costs the visitor nothing. Sign in with Google to switch on the buyer memory.
 - **Secondary:** https://github.com/AleksNeStu/ai-real-estate-assistant
 
 ---
@@ -128,10 +145,11 @@ get matched listings. Nothing did that. So I built it.
   DeepSeek, MiniMax, local Ollama among them) with automatic fallback chain
 - Environment-conditional lazy provider loading (a memory-capped host
   imports one provider at startup, a VPS imports all 17)
-- A neighbourhood index measured from OpenStreetMap features — every score
-  names the map features it was computed from
-- UI in 9 languages — English and Polish maintained, the rest fall back to
-  English
+- A neighbourhood index measured from OpenStreetMap — every score names the
+  source it was measured from, and a factor the map cannot measure carries no
+  score and says why
+- UI in 9 languages — English, Polish and Russian maintained, the rest fall
+  back to English
 
 **What's NOT here:**
 
@@ -174,13 +192,13 @@ tuning, or the multi-provider routing logic.
 
 **Comment: "Is the AI accurate?"**
 
-> The demo answers with a real model the project pays for — MiniMax's
-> MiniMax-M3.1-Flash — and falls back to a local model if that one is
-> unreachable, so the answers are not canned. The valuation is not a model
-> estimate at all: it is a median over the registered sales of comparable
-> flats, and every answer states how many sales it used and over which
-> period. Accuracy then depends on (a) the source data quality and (b) the
-> LLM provider chosen for the request. The provider chain is in
+> The demo answers with a real model — the deployment runs Groq's free tier
+> (`openai/gpt-oss-20b`) and falls back through the rest of the cascade, down
+> to a local model on the server, so the answers are not canned. The valuation
+> is not a model estimate at all: it is a median over the registered sales of
+> comparable flats, and every answer states how many sales it used and over
+> which period. Accuracy then depends on (a) the source data quality and (b)
+> the LLM provider chosen for the request. The provider chain is in
 > `apps/api/api/dependencies.py`.
 
 **Comment: "Can I self-host this?"**

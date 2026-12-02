@@ -156,7 +156,7 @@ export function CMAWizard() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-56px)] flex-col">
+    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col">
       <div className="border-b border-border px-6 pb-5 pt-6">
         <PageHeader
           title={tPage('title')}
@@ -181,7 +181,7 @@ export function CMAWizard() {
                   disabled={!reached}
                   aria-current={current ? 'step' : undefined}
                   className={[
-                    'flex w-full flex-col items-start gap-0.5 border-t-2 pt-2.5 text-left',
+                    'flex w-full flex-col items-start gap-0.5 border-t-2 pt-2.5 text-left focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
                     reached
                       ? 'border-foreground text-foreground'
                       : 'border-border text-muted-foreground',
@@ -191,10 +191,10 @@ export function CMAWizard() {
                     .join(' ')}
                   style={{ marginTop: '-2px' }}
                 >
-                  <span className="font-mono text-[11px] font-medium">
+                  <span className="font-mono text-annot font-medium">
                     {String(stepNumber).padStart(2, '0')}
                   </span>
-                  <span className="text-[13px] font-medium">{t(`steps.${key}.title`)}</span>
+                  <span className="text-label font-medium">{t(`steps.${key}.title`)}</span>
                 </button>
               </li>
             );

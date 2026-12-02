@@ -6,6 +6,8 @@ import { useTranslations } from 'next-intl';
 import { Check, Link2, Share2 } from 'lucide-react';
 
 import { reportOutbound } from '@/lib/attribution';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 /**
  * The link to this answer, and the way to send it to somebody.
@@ -72,9 +74,9 @@ export function ValuationShare({
 
   return (
     <div className={['flex flex-col gap-2', className].filter(Boolean).join(' ')} data-testid="valuation-share">
-      <span className="text-[12px] font-medium text-foreground">{t('link.title')}</span>
-      <p className="text-[12px] leading-5 text-muted-foreground">{t('link.hint')}</p>
-      <code className="block overflow-x-auto rounded-md border border-border bg-muted/40 px-2.5 py-2 font-mono text-[12px] text-foreground">
+      <span className="text-annot font-medium text-foreground">{t('link.title')}</span>
+      <p className="text-annot leading-5 text-muted-foreground">{t('link.hint')}</p>
+      <code className="block overflow-x-auto rounded-md border border-border bg-muted/40 px-2.5 py-2 font-mono text-annot text-foreground">
         {url}
       </code>
       <div className="flex flex-wrap gap-2">
@@ -82,16 +84,18 @@ export function ValuationShare({
           <Link
             href={url}
             data-testid="valuation-share-open"
-            className="inline-flex h-8 items-center rounded-md border border-border bg-background px-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring/50"
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'text-label')}
           >
             {openLabel}
           </Link>
         ) : null}
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={copy}
           data-testid="valuation-share-copy"
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring/50"
+          className="gap-1.5 text-label"
         >
           {copied ? (
             <Check className="size-4" aria-hidden />
@@ -99,16 +103,18 @@ export function ValuationShare({
             <Link2 className="size-4" aria-hidden />
           )}
           {copied ? t('share.copied') : t('share.copy')}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={share}
           data-testid="valuation-share-share"
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring/50"
+          className="gap-1.5 text-label"
         >
           <Share2 className="size-4" aria-hidden />
           {t('share.share')}
-        </button>
+        </Button>
       </div>
     </div>
   );

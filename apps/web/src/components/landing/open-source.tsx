@@ -1,5 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
+import { buttonVariants } from '@/components/ui/button';
+import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
 
@@ -18,8 +20,8 @@ export async function OpenSource() {
   const code = [t('exits.run.code1'), t('exits.run.code2'), t('exits.run.code3'), t('exits.run.code4')];
 
   return (
-    <section id="open" className="mx-auto max-w-[1248px] scroll-mt-16 px-6 pt-24">
-      <div className="mb-8 flex max-w-[760px] flex-col gap-3">
+    <section id="open" className="mx-auto max-w-page scroll-mt-16 px-6 pt-24">
+      <div className="mb-8 flex max-w-read flex-col gap-3">
         <h2 className="text-section font-semibold">{t('opensource.title')}</h2>
         <p className="text-muted-foreground">{t('opensource.body')}</p>
       </div>
@@ -28,12 +30,12 @@ export async function OpenSource() {
         <div className="flex flex-col gap-3.5 p-6">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-h3 font-semibold">{t('exits.run.title')}</h3>
-            <span className="font-mono text-[12px] font-medium text-success">
+            <span className="font-mono text-annot font-medium text-success">
               {t('exits.run.badge')}
             </span>
           </div>
 
-          <div className="rounded-md bg-foreground px-3.5 py-3 font-mono text-[12.5px] leading-5 text-background">
+          <div className="rounded-md bg-foreground px-3.5 py-3 font-mono text-annot leading-5 text-background">
             {code.map((line) => (
               <div key={line} className="flex gap-2">
                 {line.startsWith('$') ? <span className="text-background/60">$</span> : null}
@@ -42,7 +44,7 @@ export async function OpenSource() {
             ))}
           </div>
 
-          <p className="text-[14px] leading-[22px] text-muted-foreground">{t('exits.run.body')}</p>
+          <p className="text-app text-muted-foreground">{t('exits.run.body')}</p>
 
           <div className="mt-auto flex flex-col items-start gap-2">
             <OutboundLink
@@ -56,10 +58,11 @@ export async function OpenSource() {
               })}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center rounded-md bg-foreground px-4 text-[14px] font-medium text-background transition-colors hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className={buttonVariants({ variant: 'ink' })}
             >
               {t('exits.run.ctaFork')}
             </OutboundLink>
+            <GitHubStarButton slot={LANDING_SLOTS.exitStar} medium="landing" />
             <OutboundLink
               outboundTarget="github"
               campaign="oss"
@@ -71,7 +74,7 @@ export async function OpenSource() {
               })}
               target="_blank"
               rel="noreferrer"
-              className="text-[13px] font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               {t('exits.run.ctaSuggest')} →
             </OutboundLink>
@@ -81,13 +84,13 @@ export async function OpenSource() {
         <div className="flex flex-col gap-3.5 border-t border-border p-6 lg:border-l lg:border-t-0">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-h3 font-semibold">{t('exits.studio.title')}</h3>
-            <span className="font-mono text-[12px] font-medium text-muted-foreground">
+            <span className="font-mono text-annot font-medium text-muted-foreground">
               {t('exits.studio.badge')}
             </span>
           </div>
 
-          <p className="text-[14px] leading-[22px] text-muted-foreground">{t('exits.studio.body')}</p>
-          <p className="text-[14px] leading-[22px]">{t('exits.studio.body2')}</p>
+          <p className="text-app text-muted-foreground">{t('exits.studio.body')}</p>
+          <p className="text-app">{t('exits.studio.body2')}</p>
 
           <div className="mt-auto flex flex-col items-start gap-2">
             <OutboundLink
@@ -101,7 +104,7 @@ export async function OpenSource() {
               })}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center rounded-md bg-foreground px-4 text-[14px] font-medium text-background transition-colors hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className={buttonVariants({ variant: 'ink' })}
             >
               {t('exits.studio.ctaTalk')}
             </OutboundLink>
@@ -116,7 +119,7 @@ export async function OpenSource() {
               })}
               target="_blank"
               rel="noreferrer"
-              className="text-[13px] font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             >
               {t('exits.studio.ctaDiscussion')} →
             </OutboundLink>

@@ -46,10 +46,10 @@ export function EmptyState({
               <Icon className="size-4" />
             </span>
           ) : null}
-          <p className="m-0 text-[15px] font-semibold leading-6 text-foreground">{title}</p>
+          <p className="m-0 text-body font-semibold leading-6 text-foreground">{title}</p>
         </div>
         {description ? (
-          <p className="m-0 max-w-md text-[14px] leading-5 text-muted-foreground">{description}</p>
+          <p className="m-0 max-w-md text-app leading-5 text-muted-foreground">{description}</p>
         ) : null}
         {action ? <div className="pt-1">{action}</div> : null}
       </div>
@@ -85,10 +85,10 @@ export function ErrorState({
           <span className="text-destructive" aria-hidden="true">
             <AlertTriangle className="size-4" />
           </span>
-          <p className="m-0 text-[15px] font-semibold leading-6 text-foreground">{title}</p>
+          <p className="m-0 text-body font-semibold leading-6 text-foreground">{title}</p>
         </div>
         {description ? (
-          <p className="m-0 max-w-md text-[14px] leading-5 text-muted-foreground">{description}</p>
+          <p className="m-0 max-w-md text-app leading-5 text-muted-foreground">{description}</p>
         ) : null}
         <div className="flex items-center gap-2 pt-1">
           {onRetry && retryLabel ? (

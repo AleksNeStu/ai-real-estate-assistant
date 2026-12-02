@@ -1,0 +1,176 @@
+"""An anonymous caller must not be able to drain the operator's model key.
+
+Three things hold that line: the address the limit is counted against cannot be
+chosen by the caller, the whole demo has a daily budget no matter how many
+addresses call, and every endpoint that reaches the model goes through the guard.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from types import SimpleNamespace
+
+import pytest
+from fastapi import HTTPException
+from starlette.requests import Request
+
+from utils import free_tier
+from utils.free_tier import FreeTierRateLimiter, client_ip, llm_spend_guard
+
+
+def _request(headers: dict[str, str] | None = None, cookies: str = "") -> Request:
+    raw = [(k.lower().encode(), v.encode()) for k, v in (headers or {}).items()]
+    if cookies:
+        raw.append((b"cookie", cookies.encode()))
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/",
+        "headers": raw,
+        "client": ("10.0.0.9", 1234),
+    }
+    return Request(scope)
+
+
+def _settings(**overrides):
+    base = {"demo_llm_mode": False, "demo_api_key_bypass": True}
+    base.update(overrides)
+    return SimpleNamespace(**base)
+
+
+class TestClientIp:
+    def test_edge_header_wins_over_a_browser_supplied_forwarded_for(self):
+        request = _request({"cf-connecting-ip": "203.0.113.5", "x-forwarded-for": "198.51.100.1"})
+        assert client_ip(request) == "203.0.113.5"
+
+    def test_forwarded_for_is_the_fallback(self):
+        assert client_ip(_request({"x-forwarded-for": "198.51.100.1, 10.0.0.1"})) == "198.51.100.1"
+
+    def test_socket_is_the_last_resort(self):
+        assert client_ip(_request()) == "10.0.0.9"
+
+
+class TestGlobalBudget:
+    def test_many_addresses_cannot_exceed_the_budget(self):
+        limiter = FreeTierRateLimiter(hourly_limit=100, daily_limit=100, global_daily_budget=5)
+
+        async def run() -> list[bool]:
+            return [(await limiter.check(f"ip-{i}"))[0] for i in range(8)]
+
+        results = asyncio.run(run())
+
+        assert results == [True] * 5 + [False] * 3
+
+    def test_the_reason_names_the_budget(self):
+        limiter = FreeTierRateLimiter(global_daily_budget=1)
+
+        async def run():
+            await limiter.check("a")
+            return await limiter.check("b")
+
+        allowed, reason, retry_after = asyncio.run(run())
+
+        assert allowed is False
+        assert reason == "Demo daily budget exhausted"
+        assert retry_after >= 1
+
+    def test_a_request_with_three_model_calls_costs_three(self):
+        limiter = FreeTierRateLimiter(global_daily_budget=5)
+
+        async def run() -> list[bool]:
+            return [(await limiter.check("a", cost=3))[0], (await limiter.check("b", cost=3))[0]]
+
+        assert asyncio.run(run()) == [True, False]
+
+    def test_zero_means_unlimited(self):
+        limiter = FreeTierRateLimiter(hourly_limit=1000, daily_limit=1000, global_daily_budget=0)
+
+        async def run() -> bool:
+            return all([(await limiter.check(f"ip-{i}"))[0] for i in range(50)])
+
+        assert asyncio.run(run()) is True
+
+
+class TestGuardDependency:
+    @pytest.fixture(autouse=True)
+    def _fresh_limiter(self, monkeypatch):
+        monkeypatch.setattr(
+            free_tier,
+            "_rate_limiter",
+            FreeTierRateLimiter(hourly_limit=100, daily_limit=100, global_daily_budget=2),
+        )
+
+    def test_anonymous_caller_is_stopped_with_429_when_the_budget_is_gone(self, monkeypatch):
+        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings())
+        guard = llm_spend_guard()
+
+        async def run():
+            await guard(_request())
+            await guard(_request())
+            await guard(_request())
+
+        with pytest.raises(HTTPException) as caught:
+            asyncio.run(run())
+
+        assert caught.value.status_code == 429
+        assert "Retry-After" in caught.value.headers
+
+    def test_a_signed_in_caller_is_not_counted(self, monkeypatch):
+        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings())
+        guard = llm_spend_guard()
+
+        async def run():
+            for _ in range(5):
+                await guard(_request({"authorization": "Bearer abc"}))
+
+        asyncio.run(run())
+
+    def test_the_canned_model_costs_nothing_so_nothing_is_counted(self, monkeypatch):
+        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings(demo_llm_mode=True))
+        guard = llm_spend_guard()
+
+        async def run():
+            for _ in range(5):
+                await guard(_request())
+
+        asyncio.run(run())
+
+    def test_a_private_deployment_keeps_its_own_traffic(self, monkeypatch):
+        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings(demo_api_key_bypass=False))
+        guard = llm_spend_guard()
+
+        async def run():
+            for _ in range(5):
+                await guard(_request())
+
+        asyncio.run(run())
+
+
+class TestEveryModelEndpointIsGuarded:
+    """The four endpoints that had no cap must carry the guard."""
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/rag/qa",
+            "/tools/generate-listing",
+            "/tools/price-forecast",
+            "/tools/neighborhood-summary",
+        ],
+    )
+    def test_route_has_the_guard(self, path):
+        from api.main import app
+
+        def every_route(routes):
+            # FastAPI 0.163 keeps an included router as one _IncludedRouter
+            # entry in app.routes; its own routes sit on original_router.
+            for r in routes:
+                inner = getattr(r, "original_router", None)
+                if inner is not None:
+                    yield from every_route(inner.routes)
+                else:
+                    yield r
+
+        route = next(r for r in every_route(app.routes) if getattr(r, "path", "").endswith(path))
+        names = [getattr(d.call, "__qualname__", "") for d in route.dependant.dependencies]
+        assert any("llm_spend_guard" in n for n in names), names

@@ -10,12 +10,12 @@ import os
 import tempfile
 import uuid
 from contextlib import AsyncExitStack, contextmanager
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.models import (
@@ -262,6 +262,60 @@ async def delete_data_source(
     )
 
 
+# A sync is a task of the process that was asked for it: a deployment that is
+# replaced in the middle of one leaves the row in `syncing`, and every later
+# request to sync that source answers 409 - the source is blocked for ever
+# and nothing says why. Measured on the demo, 2026-12-02: the roll that
+# brought the provider back interrupted a sync of the register of Warszawa,
+# and the source never answered again.
+#
+# The bound is a margin over the longest sync: a register city takes about a
+# minute, so a source that has been "syncing" for longer than this is not
+# syncing any more.
+_STALE_SYNC_MINUTES = 5
+_STALE_SYNC_REASON = "the sync was interrupted - the process that ran it is gone"
+
+
+async def release_interrupted_syncs(db: AsyncSession) -> int:
+    """Settle the sources whose sync died with the process that ran it.
+
+    The status goes to `error` and the reason is written down: the source is
+    not broken, it was interrupted, and the next request to sync it is
+    accepted again. The history row of the interrupted run says `running` for
+    the same reason - it did not survive the process either - so it is settled
+    as well.
+
+    Returns the number of sources that were freed.
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(minutes=_STALE_SYNC_MINUTES)
+    result = await db.execute(
+        select(DataSourceDB).where(
+            DataSourceDB.status == "syncing", DataSourceDB.updated_at < cutoff
+        )
+    )
+    stale = list(result.scalars().all())
+    if not stale:
+        return 0
+
+    now = datetime.now(timezone.utc)
+    for ds in stale:
+        ds.status = "error"
+        ds.last_error = _STALE_SYNC_REASON
+        ds.updated_at = now
+    await db.execute(
+        update(DataSourceSyncHistory)
+        .where(DataSourceSyncHistory.status == "running")
+        .values(status="failed", completed_at=now, error_message=_STALE_SYNC_REASON)
+    )
+    await db.commit()
+
+    logger.warning(
+        "%d data source(s) were left syncing by a process that is gone - they are free again",
+        len(stale),
+    )
+    return len(stale)
+
+
 @router.post("/{source_id}/sync", response_model=DataSourceSyncResponse)
 async def sync_data_source(
     source_id: str,
@@ -366,7 +420,12 @@ async def _run_sync(source_id: str, sync_id: str, db_url: str) -> None:
             if not properties:
                 raise ValueError("no valid properties could be read from the source")
 
-            store = get_vector_store()
+            # The vector store is a blocking client, and the catalogue's own
+            # write is a full rewrite of the cache. Both belong in a worker
+            # thread: on the event loop a sync stops the whole deployment
+            # from answering - on a single-worker deployment, from answering
+            # at all.
+            store = await asyncio.to_thread(get_vector_store)
             if store is None:
                 raise RuntimeError("the vector store is unavailable")
 
@@ -375,14 +434,20 @@ async def _run_sync(source_id: str, sync_id: str, db_url: str) -> None:
             # record refreshes the listings it already published, so a deed
             # the register corrects reaches the catalogue.
             refresh = ds.source_type in SOURCE_KINDS_OF_RECORD
-            store.add_properties(properties, refresh=refresh)
+            await asyncio.to_thread(store.add_properties, properties, refresh=refresh)
             # The count is the catalogue's own answer, and the cache is the
             # catalogue's record: it knows what the catalogue held before the
             # sync - and what the sync added to it. The store's own count is
             # what this process holds in memory, so a deployment that
             # restarted since the last sync would count every listing as a
             # new one.
-            added = save_imported_properties(properties, ds.name, ds.source_type, refresh=refresh)
+            added = await asyncio.to_thread(
+                save_imported_properties,
+                properties,
+                ds.name,
+                ds.source_type,
+                refresh=refresh,
+            )
 
             # The count is the number of listings the source carries, not a
             # running total of the syncs: the catalogue is a set of listings,

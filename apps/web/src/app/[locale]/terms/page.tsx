@@ -32,7 +32,7 @@ export default async function TermsPage({
 
   return (
     <LegalDocumentView document={TERMS}>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-app text-muted-foreground">
         What the deployment stores is on the{' '}
         <a
           href={`/${locale}/privacy`}

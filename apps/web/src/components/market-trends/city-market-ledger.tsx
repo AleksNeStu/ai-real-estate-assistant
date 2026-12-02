@@ -74,7 +74,7 @@ export function CityMarketLedger({
   return (
     <div className={className}>
       <div
-        className="hidden gap-3 border-b border-foreground px-6 pb-2 text-[12px] leading-4 text-muted-foreground md:grid md:grid-cols-[1.2fr_.6fr_1fr_1fr_1fr_.9fr]"
+        className="hidden gap-3 border-b border-foreground px-6 pb-2 text-annot leading-4 text-muted-foreground md:grid md:grid-cols-[1.2fr_.6fr_1fr_1fr_1fr_.9fr]"
         aria-hidden="true"
       >
         <span>{t('table.city')}</span>
@@ -99,7 +99,7 @@ export function CityMarketLedger({
               data-testid="city-row"
               data-city={city.city}
               className={[
-                'grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 border-b border-border px-6 py-3 text-left transition-colors hover:bg-muted/60 md:grid-cols-[1.2fr_.6fr_1fr_1fr_1fr_.9fr]',
+                'grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 border-b border-border px-6 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 md:grid-cols-[1.2fr_.6fr_1fr_1fr_1fr_.9fr]',
                 isSelected
                   ? 'bg-muted shadow-[inset_2px_0_0_0_hsl(var(--foreground))]'
                   : '',
@@ -110,35 +110,35 @@ export function CityMarketLedger({
               <span className="min-w-0">
                 <span
                   className={[
-                    'block truncate text-[14px] font-medium leading-5',
+                    'block truncate text-app font-medium leading-5',
                     city.listingCount > 0 ? 'text-foreground' : 'text-muted-foreground',
                   ].join(' ')}
                 >
                   {city.label}
                 </span>
-                <span className="block truncate text-[12px] leading-4 text-muted-foreground md:hidden">
+                <span className="block truncate text-annot leading-4 text-muted-foreground md:hidden">
                   {city.country}
                 </span>
               </span>
 
-              <span className="text-right font-mono text-[13px] leading-5 text-foreground">
+              <span className="text-right font-mono text-label leading-5 text-foreground">
                 {city.listingCount}
               </span>
 
               <span className="col-span-2 flex flex-wrap gap-x-4 gap-y-1 md:contents">
-                <span className="font-mono text-[13px] leading-5 text-foreground md:text-right">
+                <span className="font-mono text-label leading-5 text-foreground md:text-right">
                   <span className="text-muted-foreground md:hidden">{t('table.average')} </span>
                   {compact(city.avgPrice, locale)}
                 </span>
-                <span className="font-mono text-[13px] leading-5 text-foreground md:text-right">
+                <span className="font-mono text-label leading-5 text-foreground md:text-right">
                   <span className="text-muted-foreground md:hidden">{t('table.min')} </span>
                   {compact(city.minPrice, locale)}
                 </span>
-                <span className="font-mono text-[13px] leading-5 text-foreground md:text-right">
+                <span className="font-mono text-label leading-5 text-foreground md:text-right">
                   <span className="text-muted-foreground md:hidden">{t('table.max')} </span>
                   {compact(city.maxPrice, locale)}
                 </span>
-                <span className="font-mono text-[13px] leading-5 text-foreground md:text-right">
+                <span className="font-mono text-label leading-5 text-foreground md:text-right">
                   <span className="text-muted-foreground md:hidden">{t('table.perSqm')} </span>
                   {plain(city.pricePerSqm, locale)}
                 </span>
@@ -148,7 +148,7 @@ export function CityMarketLedger({
         })}
       </div>
 
-      <p className="px-6 py-3 text-[12px] leading-[18px] text-muted-foreground">
+      <p className="px-6 py-3 text-annot text-muted-foreground">
         {t('ledger.note', { unit })}
       </p>
     </div>

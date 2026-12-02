@@ -89,7 +89,7 @@ export function StepExport({ report, onReset }: StepExportProps) {
   if (!report) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-[14px] text-muted-foreground">{t('noReport')}</p>
+        <p className="text-app text-muted-foreground">{t('noReport')}</p>
         <Button onClick={onReset} variant="outline" className="self-start">
           {t('createNew')}
         </Button>
@@ -98,17 +98,17 @@ export function StepExport({ report, onReset }: StepExportProps) {
   }
 
   return (
-    <div className="flex max-w-[560px] flex-col gap-4">
-      <h3 className="text-[18px] font-semibold text-foreground">{t('title')}</h3>
+    <div className="flex max-w-xl flex-col gap-4">
+      <h3 className="text-lede font-semibold text-foreground">{t('title')}</h3>
 
       <div className="flex flex-wrap gap-2">
-        <span className="rounded-md border border-foreground px-3 py-1.5 text-[13px] text-foreground">
+        <span className="rounded-md border border-foreground px-3 py-1.5 text-label text-foreground">
           PDF
         </span>
-        <span className="rounded-md border border-border px-3 py-1.5 text-[13px] text-muted-foreground">
+        <span className="rounded-md border border-border px-3 py-1.5 text-label text-muted-foreground">
           {t('withComparables')}
         </span>
-        <span className="rounded-md border border-border px-3 py-1.5 text-[13px] text-muted-foreground">
+        <span className="rounded-md border border-border px-3 py-1.5 text-label text-muted-foreground">
           {t('withMap')}
         </span>
       </div>
@@ -116,8 +116,8 @@ export function StepExport({ report, onReset }: StepExportProps) {
       <div className="flex flex-col border-t border-foreground">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-border py-3">
           <span className="flex flex-col gap-0.5">
-            <span className="text-[14px] font-medium text-foreground">{t('pdfReport')}</span>
-            <span className="text-[12px] text-muted-foreground">{t('professionalFormat')}</span>
+            <span className="text-app font-medium text-foreground">{t('pdfReport')}</span>
+            <span className="text-annot text-muted-foreground">{t('professionalFormat')}</span>
           </span>
           <Button onClick={handleDownloadPdf} disabled={isDownloading}>
             {isDownloading ? t('downloading') : t('downloadPdf')}
@@ -126,8 +126,8 @@ export function StepExport({ report, onReset }: StepExportProps) {
 
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-border py-3">
           <span className="flex flex-col gap-0.5">
-            <span className="text-[14px] font-medium text-foreground">{t('jsonData')}</span>
-            <span className="text-[12px] text-muted-foreground">{t('rawDataExport')}</span>
+            <span className="text-app font-medium text-foreground">{t('jsonData')}</span>
+            <span className="text-annot text-muted-foreground">{t('rawDataExport')}</span>
           </span>
           <Button variant="outline" onClick={handleDownloadJson}>
             {t('downloadJson')}
@@ -136,8 +136,8 @@ export function StepExport({ report, onReset }: StepExportProps) {
 
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-border py-3">
           <span className="flex flex-col gap-0.5">
-            <span className="text-[14px] font-medium text-foreground">{t('shareLink')}</span>
-            <span className="text-[12px] text-muted-foreground">{t('copyShareableUrl')}</span>
+            <span className="text-app font-medium text-foreground">{t('shareLink')}</span>
+            <span className="text-annot text-muted-foreground">{t('copyShareableUrl')}</span>
           </span>
           <Button variant="outline" onClick={handleCopyLink}>
             {copiedLink ? t('copied') : t('copyLink')}
@@ -146,7 +146,7 @@ export function StepExport({ report, onReset }: StepExportProps) {
       </div>
 
       {downloadError ? (
-        <p className="text-[14px] text-destructive" role="alert">
+        <p className="text-app text-destructive" role="alert">
           {downloadError}
         </p>
       ) : null}

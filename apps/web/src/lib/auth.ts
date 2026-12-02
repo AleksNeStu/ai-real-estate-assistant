@@ -247,6 +247,20 @@ export async function forgotPassword(email: string): Promise<MessageResponse> {
 }
 
 /**
+ * E-mail a one-time sign-in link. The answer is the same for every address.
+ */
+export async function requestMagicLink(email: string): Promise<MessageResponse> {
+  const response = await fetch(`${getAuthApiUrl()}/auth/magic-link`, {
+    method: 'POST',
+    headers: buildAuthHeaders(),
+    body: JSON.stringify({ email }),
+    credentials: 'include',
+  });
+
+  return handleAuthResponse<MessageResponse>(response);
+}
+
+/**
  * Reset password using a token from the email.
  *
  * @param token - Password reset token from email
@@ -310,7 +324,9 @@ export async function resendVerificationEmail(email: string): Promise<MessageRes
  * @param provider - OAuth provider ('google' | 'apple')
  * @throws Error if OAuth is not configured or request fails
  */
-export async function oauthLogin(provider: 'google' | 'apple'): Promise<void> {
+export type OAuthProviderName = 'google' | 'microsoft' | 'github' | 'linkedin' | 'apple';
+
+export async function oauthLogin(provider: OAuthProviderName): Promise<void> {
   const baseUrl = getAuthApiUrl();
   const authUrl = `${baseUrl}/auth/oauth/${provider}`;
 

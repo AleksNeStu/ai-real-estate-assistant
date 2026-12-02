@@ -103,23 +103,23 @@ export function StepAdjustments({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-[14px] leading-5 text-muted-foreground">{t('description')}</p>
+      <p className="text-app leading-5 text-muted-foreground">{t('description')}</p>
 
       {comparables.map((comp, compIndex) => {
         const total = getTotalAdjustments(comp);
         return (
           <section key={comp.property_id} className="border-t border-foreground pt-2.5">
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className="text-[14px] font-semibold text-foreground">
+              <h3 className="text-app font-semibold text-foreground">
                 {t('comparable', { index: compIndex + 1 })}
               </h3>
-              <span className="font-mono text-[12px] text-muted-foreground">
+              <span className="font-mono text-annot text-muted-foreground">
                 {t('similarity')} {comp.similarity_score.toFixed(1)}
               </span>
             </div>
 
             <div className="mt-2 flex flex-col">
-              <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_64px_auto] items-baseline gap-x-4 border-b border-border py-2 text-[12px] text-muted-foreground">
+              <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_64px_auto] items-baseline gap-x-4 border-b border-border py-2 text-annot text-muted-foreground">
                 <span>{t('factor')}</span>
                 <span>{t('subject')}</span>
                 <span>{t('comparableLabel')}</span>
@@ -133,17 +133,17 @@ export function StepAdjustments({
                   className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_64px_auto] items-baseline gap-x-4 border-b border-border py-2.5"
                 >
                   <span className="min-w-0">
-                    <span className="block text-[13px] font-medium text-foreground">
+                    <span className="block text-label font-medium text-foreground">
                       {adj.category}
                     </span>
-                    <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">
+                    <span className="mt-0.5 block truncate text-annot text-muted-foreground">
                       {adj.description}
                     </span>
                   </span>
-                  <span className="font-mono text-[13px] text-foreground">
+                  <span className="font-mono text-label text-foreground">
                     {adj.subject_value || '-'}
                   </span>
-                  <span className="font-mono text-[13px] text-foreground">
+                  <span className="font-mono text-label text-foreground">
                     {adj.comp_value || '-'}
                   </span>
                   <span className="text-right">
@@ -153,7 +153,7 @@ export function StepAdjustments({
                         category: adj.category,
                         index: compIndex + 1,
                       })}
-                      className="w-16 rounded-sm border border-input bg-background px-1.5 py-1 text-right font-mono text-[12px] text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                      className="w-16 rounded-sm border border-input bg-background px-1.5 py-1 text-right font-mono text-annot text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                       value={adj.adjustment_percent}
                       onChange={(e) =>
                         handleAdjustmentChange(
@@ -165,7 +165,7 @@ export function StepAdjustments({
                     />
                   </span>
                   <span
-                    className={`text-right font-mono text-[13px] ${
+                    className={`text-right font-mono text-label ${
                       adj.adjustment_amount >= 1
                         ? 'text-success'
                         : adj.adjustment_amount < 1
@@ -181,19 +181,19 @@ export function StepAdjustments({
             </div>
 
             <div className="flex items-baseline justify-between gap-4 pt-2.5">
-              <span className="text-[13px] font-medium text-foreground">
+              <span className="text-label font-medium text-foreground">
                 {t('totalAdjustments')}
               </span>
               <span className="text-right">
                 <span
-                  className={`font-mono text-[16px] font-semibold ${
+                  className={`font-mono text-body font-semibold ${
                     total >= 1 ? 'text-success' : 'text-destructive'
                   }`}
                 >
                   {total >= 1 ? '+' : '-'}
                   {formatCurrency(Math.abs(total))}
                 </span>
-                <span className="mt-0.5 block font-mono text-[12px] text-muted-foreground">
+                <span className="mt-0.5 block font-mono text-annot text-muted-foreground">
                   {t('adjustedPrice')} {formatCurrency(comp.adjusted_price)}
                 </span>
               </span>

@@ -66,7 +66,7 @@ export default function HeatmapLegend({
       role="figure"
       aria-label={`${config.label} legend`}
     >
-      <div className="text-xs font-medium text-muted-foreground mb-1">
+      <div className="text-annot font-medium text-muted-foreground mb-1">
         {config.label}
       </div>
       <div
@@ -76,10 +76,10 @@ export default function HeatmapLegend({
         }}
       />
       <div className="flex justify-between mt-1">
-        <span className="text-xs text-muted-foreground">
+        <span className="text-annot text-muted-foreground">
           {formatValue(minValue, mode, currency, locale)}
         </span>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-annot text-muted-foreground">
           {formatValue(maxValue, mode, currency, locale)}
         </span>
       </div>

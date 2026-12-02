@@ -1,7 +1,9 @@
 import asyncio
+import faulthandler
 import logging
 import os
 import signal
+import sys
 import warnings
 from datetime import UTC, datetime
 from pathlib import Path
@@ -64,6 +66,7 @@ from api.routers import (
     market,  # Task #38: Price History & Trends
     mcp_admin,  # Task #68: MCP Allowlist Governance
     mcp_audit,  # Task #69: MCP Audit Logging
+    meta,  # The repository behind the deployment: the star count
     metrics,  # Task #62: Production Monitoring
     model_preferences,  # Task #87: Model Preferences Per-Task
     monitoring,  # Task #57: Production Monitoring Dashboard
@@ -251,6 +254,39 @@ class _LazyVectorStore:
         return getattr(store, name)
 
 
+def _register_stack_dump_signal() -> bool:
+    """Let a signal dump every thread's stack into the log. Was it registered?
+
+    A request that never completed leaves no line behind, so the next
+    occurrence of that failure had to be guessed at. `kill -USR1 <pid>`
+    dumps the stacks of every thread into the log instead, which names the
+    culprit.
+
+    `all` is not an argument every Python knows: the interpreter that runs
+    the deployment may refuse it, and a startup that dies on a keyword
+    argument would take the deployment down instead of instrumenting it.
+    The call is therefore made with the argument and, if the interpreter
+    refuses it, without it.
+
+    Returns whether the dump was registered. A platform without the signal
+    (Windows) or without the module's `register` answers False.
+    """
+    dump_signal = getattr(signal, "SIGUSR1", None)
+    register_dump = getattr(faulthandler, "register", None)
+    if dump_signal is None or register_dump is None:
+        return False
+
+    try:
+        try:
+            register_dump(dump_signal, file=sys.stderr, all=True)
+        except TypeError:
+            register_dump(dump_signal, file=sys.stderr)
+    except (OSError, ValueError):  # pragma: no cover - platform dependent
+        logger.debug("the stack dump signal could not be registered", exc_info=True)
+        return False
+    return True
+
+
 async def _seed_demo_data_in_background() -> None:
     """Fill the demo catalogue without holding the event loop.
 
@@ -270,6 +306,25 @@ async def _seed_demo_data_in_background() -> None:
         logger.warning("Comprehensive demo data generation failed (non-fatal): %s", demo_error)
 
 
+async def _release_interrupted_syncs() -> None:
+    """Settle the data sources whose sync died with the process that ran it.
+
+    A sync is a task of this process: when the deployment is replaced in the
+    middle of one, the source is left in `syncing` and every later request to
+    sync it answers 409 for ever. The startup gives those sources back.
+    """
+    try:
+        from api.routers.data_sources import release_interrupted_syncs
+        from db.database import get_db_context
+
+        async with get_db_context() as session:
+            await release_interrupted_syncs(session)
+    except Exception as e:
+        logger.warning(
+            "The interrupted syncs could not be released (non-fatal): %s", sanitize_for_log(e)
+        )
+
+
 @app.on_event("startup")
 async def startup_event():
     """Initialize application services on startup and setup signal handlers."""
@@ -286,6 +341,13 @@ async def startup_event():
         for sig in (signal.SIGTERM, signal.SIGINT):
             if hasattr(signal, sig.name):
                 signal.signal(sig, lambda s, f: None)  # Let FastAPI handle
+
+        # A stack dump on demand. The demo stopped answering on 2026-12-02
+        # and the log could not say what it was waiting for: a request that
+        # never completed leaves no line behind. `kill -USR1 <pid>` now dumps
+        # every thread's stack into the log, so the next occurrence names its
+        # culprit instead of being guessed at.
+        _register_stack_dump_signal()
 
     # 1. Initialize Vector Store (lazy — first request triggers actual init via @lru_cache)
     logger.info("Vector Store will initialize on first request (lazy loading)...")
@@ -318,6 +380,12 @@ async def startup_event():
             logger.info("Database schema initialized successfully.")
         except Exception as e:
             logger.error("Failed to initialize database schema: %s", sanitize_for_log(e))
+
+    # 1.05 Free the data sources whose sync died with the process that ran it.
+    #      A source left in `syncing` by a deployment that was replaced in the
+    #      middle of its sync answers 409 to every later sync request - for
+    #      ever, because nothing else frees it. The startup gives it back.
+    await _release_interrupted_syncs()
 
     # 1.1 Auto-seed demo data (opt-in via SEED_ON_STARTUP env var)
     if os.getenv("SEED_ON_STARTUP", "false").lower() == "true":
@@ -598,6 +666,8 @@ app.include_router(exports.router, prefix="/api/v1", dependencies=[Depends(get_a
 app.include_router(auth.router, prefix="/api/v1")
 # Task #34: the frontend reads this to hide features the deployment cannot serve
 app.include_router(capabilities.router, prefix="/api/v1")
+# The star button reads the repository's live count from here
+app.include_router(meta.router, prefix="/api/v1")
 # Task #62: Prometheus metrics endpoint (no auth required for monitoring)
 app.include_router(metrics.router)
 # Task #57: Production Monitoring Dashboard (health, readiness, metrics, overview)

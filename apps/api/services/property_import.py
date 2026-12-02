@@ -15,7 +15,7 @@ import pandas as pd
 
 from data.excel_loader import EXCEL_EXTENSIONS
 from data.schemas import Property, PropertyCollection
-from utils.property_cache import load_collection, save_collection
+from utils.property_cache import catalogue_write, load_collection, save_collection
 
 logger = logging.getLogger(__name__)
 
@@ -169,43 +169,49 @@ def save_imported_properties(
     last sync - it comes from the cache and not from the memory of the
     process.
     """
-    existing = load_collection()
-    merged = list(existing.properties) if existing else []
+    # The read and the write are one thing: two imports that read the cache
+    # at the same time would write the same collection back, and the listings
+    # of one of them would be gone. Measured on the demo, 2026-12-02: two
+    # register syncs that ran at the same time left the cache with three of
+    # the five cities, while the store held all five.
+    with catalogue_write():
+        existing = load_collection()
+        merged = list(existing.properties) if existing else []
 
-    # Where the catalogue holds a listing: the id of the listing is its key,
-    # so the place of a listing is looked up once and not looked for again.
-    positions = {prop.id: index for index, prop in enumerate(merged) if prop.id}
-    known = set(positions)
+        # Where the catalogue holds a listing: the id of the listing is its key,
+        # so the place of a listing is looked up once and not looked for again.
+        positions = {prop.id: index for index, prop in enumerate(merged) if prop.id}
+        known = set(positions)
 
-    added = 0
-    seen: set[str] = set()
-    for prop in properties:
-        if prop.id and prop.id in seen:
-            # The same listing came in twice. The register reads its sales
-            # most recent first, so the first one of the two is the listing
-            # and the second one is the same listing again.
-            continue
-        if prop.id:
-            seen.add(prop.id)
-        if prop.id and prop.id in known:
-            # The catalogue holds this listing already. A source of record
-            # publishes the newer listing in its place; every other source
-            # leaves the listing as it is.
-            if refresh:
-                merged[positions[prop.id]] = prop
-            continue
-        if prop.id:
-            known.add(prop.id)
-            positions[prop.id] = len(merged)
-        merged.append(prop)
-        added += 1
+        added = 0
+        seen: set[str] = set()
+        for prop in properties:
+            if prop.id and prop.id in seen:
+                # The same listing came in twice. The register reads its sales
+                # most recent first, so the first one of the two is the listing
+                # and the second one is the same listing again.
+                continue
+            if prop.id:
+                seen.add(prop.id)
+            if prop.id and prop.id in known:
+                # The catalogue holds this listing already. A source of record
+                # publishes the newer listing in its place; every other source
+                # leaves the listing as it is.
+                if refresh:
+                    merged[positions[prop.id]] = prop
+                continue
+            if prop.id:
+                known.add(prop.id)
+                positions[prop.id] = len(merged)
+            merged.append(prop)
+            added += 1
 
-    save_collection(
-        PropertyCollection(
-            properties=merged,
-            total_count=len(merged),
-            source=source_name,
-            source_type=source_type,
+        save_collection(
+            PropertyCollection(
+                properties=merged,
+                total_count=len(merged),
+                source=source_name,
+                source_type=source_type,
+            )
         )
-    )
     return added

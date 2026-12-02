@@ -79,7 +79,7 @@ export function NewFactorsSection({ result, className = '' }: NewFactorsSectionP
       return { label: t('newFactors.ratings.excellent'), color: 'text-success', bg: 'bg-success/10 border-success/30' };
     }
     if (stopCount >= 5) {
-      return { label: t('newFactors.ratings.good'), color: 'text-chart-7', bg: 'bg-chart-7/10 border-chart-7/30' };
+      return { label: t('newFactors.ratings.good'), color: 'text-chart-7-ink', bg: 'bg-chart-7/10 border-chart-7/30' };
     }
     if (stopCount >= 3) {
       return { label: t('newFactors.ratings.fair'), color: 'text-warning', bg: 'bg-warning/10 border-warning/30' };
@@ -169,7 +169,7 @@ export function NewFactorsSection({ result, className = '' }: NewFactorsSectionP
   const getScoreColor = (score: number | null): string => {
     if (score === null) return 'text-muted-foreground';
     if (score >= 85) return 'text-success';
-    if (score >= 70) return 'text-chart-7';
+    if (score >= 70) return 'text-chart-7-ink';
     if (score >= 55) return 'text-warning';
     if (score >= 40) return 'text-caution';
     return 'text-destructive';
@@ -202,8 +202,8 @@ export function NewFactorsSection({ result, className = '' }: NewFactorsSectionP
                         {config.icon}
                       </div>
                       <div>
-                        <h4 className="font-semibold text-sm">{config.label}</h4>
-                        <span className={`text-xs font-medium ${rating.color}`}>
+                        <h4 className="font-semibold text-app">{config.label}</h4>
+                        <span className={`text-annot font-medium ${rating.color}`}>
                           {rating.label}
                         </span>
                       </div>
@@ -248,7 +248,7 @@ export function NewFactorsSection({ result, className = '' }: NewFactorsSectionP
                       </svg>
                       {/* Center score */}
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className={`text-2xl font-bold ${getScoreColor(score)}`}>
+                        <span className={`text-title font-bold ${getScoreColor(score)}`}>
                           {score === null ? '—' : score.toFixed(0)}
                         </span>
                       </div>
@@ -257,14 +257,14 @@ export function NewFactorsSection({ result, className = '' }: NewFactorsSectionP
 
                   {/* Raw value */}
                   <div className="text-center mb-3">
-                    <p className="text-lg font-semibold text-foreground">
+                    <p className="text-lede font-semibold text-foreground">
                       {config.formatValue(detail)}
                     </p>
                   </div>
 
                   {/* Data source info */}
                   {detail && (
-                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-3 pb-3 border-b border-border">
+                    <div className="flex items-center justify-between text-annot text-muted-foreground mb-3 pb-3 border-b border-border">
                       <span>{`${t('newFactors.source')} ${detail.data_source}`}</span>
                       <div
                         className="flex items-center gap-1"
@@ -289,7 +289,7 @@ export function NewFactorsSection({ result, className = '' }: NewFactorsSectionP
                   )}
 
                   {/* Description */}
-                  <p className="text-xs text-muted-foreground leading-relaxed">
+                  <p className="text-annot text-muted-foreground leading-relaxed">
                     {config.description}
                   </p>
                 </div>
@@ -300,7 +300,7 @@ export function NewFactorsSection({ result, className = '' }: NewFactorsSectionP
           {/* Data freshness note */}
           {result.data_freshness && (
             <div className="mt-4 pt-4 border-t">
-              <p className="text-xs text-muted-foreground">
+              <p className="text-annot text-muted-foreground">
                 <Info className="h-3 w-3 inline mr-1" aria-hidden="true" />
                 {t('newFactors.dataFreshness', {
                   airQuality: result.data_freshness.air_quality

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
+import { Card } from '@/components/ui/card';
 
 /**
  * The shell of the six auth screens.
@@ -24,15 +25,12 @@ import { cn } from '@/lib/utils';
 
 export function AuthCard({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div
+    <Card
       data-testid="auth-card"
-      className={cn(
-        'flex w-full max-w-[380px] flex-col gap-4 rounded-lg border border-border bg-card p-6',
-        className
-      )}
+      className={cn('flex w-full max-w-sm flex-col gap-4 p-6', className)}
     >
       {children}
-    </div>
+    </Card>
   );
 }
 
@@ -46,9 +44,9 @@ export function AuthHeading({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+      <h1 className="text-title font-semibold tracking-tight text-foreground">{title}</h1>
       {description ? (
-        <p className="text-sm leading-[21px] text-muted-foreground">{description}</p>
+        <p className="text-app text-muted-foreground">{description}</p>
       ) : null}
     </div>
   );
@@ -81,11 +79,11 @@ export function AuthField({
       <div className="flex items-baseline justify-between gap-3">
         <label
           htmlFor={htmlFor}
-          className="text-xs font-medium text-foreground"
+          className="text-annot font-medium text-foreground"
         >
           {label}
         </label>
-        {hint ? <span className="text-xs font-normal text-muted-foreground">{hint}</span> : null}
+        {hint ? <span className="text-annot font-normal text-muted-foreground">{hint}</span> : null}
       </div>
       {children}
     </div>
@@ -95,7 +93,7 @@ export function AuthField({
 /** The divider: a hairline, a word, a hairline. */
 export function AuthDivider({ label }: { label: ReactNode }) {
   return (
-    <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+    <div className="flex items-center gap-2.5 text-annot text-muted-foreground">
       <span className="h-px flex-1 bg-border" aria-hidden="true" />
       <span>{label}</span>
       <span className="h-px flex-1 bg-border" aria-hidden="true" />
@@ -130,7 +128,7 @@ export function AuthStatus({
     <div
       role="status"
       className={cn(
-        'flex items-center gap-2.5 rounded-lg border border-border p-3 text-sm text-foreground',
+        'flex items-center gap-2.5 rounded-lg border border-border p-3 text-app text-foreground',
         className
       )}
     >
@@ -147,7 +145,7 @@ export function AuthStatus({
 /** The row of links under the form: sign in / create an account and the like. */
 export function AuthLinks({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn('flex flex-wrap items-center justify-between gap-3 text-[13px]', className)}>
+    <div className={cn('flex flex-wrap items-center justify-between gap-3 text-label', className)}>
       {children}
     </div>
   );
@@ -162,6 +160,6 @@ export function AuthLinks({ className, children }: { className?: string; childre
  */
 export function AuthNote({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <p className={cn('text-xs leading-[18px] text-muted-foreground', className)}>{children}</p>
+    <p className={cn('text-annot text-muted-foreground', className)}>{children}</p>
   );
 }

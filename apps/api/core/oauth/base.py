@@ -1,8 +1,37 @@
 """Base OAuth provider interface."""
 
+import base64
+import hashlib
+import secrets
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Optional
+
+import httpx
+
+# The transport every provider's HTTP client uses. None is the real network;
+# the integration tests put an httpx.MockTransport here, so the providers'
+# own request code runs and only the provider's endpoints are answered
+# locally.
+HTTP_TRANSPORT: Optional[httpx.AsyncBaseTransport] = None
+
+HTTP_TIMEOUT_SECONDS = 10.0
+
+
+def http_client() -> httpx.AsyncClient:
+    """An HTTP client for a provider call."""
+    return httpx.AsyncClient(transport=HTTP_TRANSPORT, timeout=HTTP_TIMEOUT_SECONDS)
+
+
+def generate_pkce_verifier() -> str:
+    """A PKCE code verifier (RFC 7636: 43-128 characters)."""
+    return secrets.token_urlsafe(64)[:128]
+
+
+def generate_pkce_challenge(verifier: str) -> str:
+    """The S256 challenge of a PKCE verifier."""
+    digest = hashlib.sha256(verifier.encode()).digest()
+    return base64.urlsafe_b64encode(digest).decode().rstrip("=")
 
 
 class OAuthError(Exception):
@@ -31,6 +60,9 @@ class OAuthUserInfo:
 
 class OAuthProvider(ABC):
     """Abstract base class for OAuth providers."""
+
+    #: False for a provider whose web flow refuses the PKCE parameters.
+    supports_pkce: bool = True
 
     def __init__(
         self,

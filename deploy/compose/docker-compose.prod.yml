@@ -27,7 +27,9 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1024M
+          # The same working set as the base compose: ~916 MiB steady, ~1003 MiB
+          # at the peak of a vector-store rebuild - 97.9% of a 1 GiB limit.
+          memory: 2G
           cpus: "2.0"
         reservations:
           memory: 512M

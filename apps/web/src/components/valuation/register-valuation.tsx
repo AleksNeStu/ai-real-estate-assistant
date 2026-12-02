@@ -48,14 +48,14 @@ export function RegisterValuation({ result, className }: RegisterValuationProps)
     <div className={['flex flex-col gap-6', className].filter(Boolean).join(' ')} data-testid="register-valuation">
       <div className="grid grid-cols-1 gap-x-4 border-t border-foreground sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-0.5 border-b border-border py-3 pr-2">
-          <span className="text-[12px] leading-4 text-muted-foreground">
+          <span className="text-annot leading-4 text-muted-foreground">
             {t('register.estimate')}
           </span>
           <span className="font-mono text-h3 font-semibold leading-6 text-foreground">
             {formatPrice(result.estimated_value, currency, locale)}
           </span>
           {result.low != null && result.high != null ? (
-            <span className="font-mono text-[11px] leading-4 text-muted-foreground">
+            <span className="font-mono text-annot leading-4 text-muted-foreground">
               {formatPrice(result.low, currency, locale)} –{' '}
               {formatPrice(result.high, currency, locale)}
             </span>
@@ -64,7 +64,7 @@ export function RegisterValuation({ result, className }: RegisterValuationProps)
 
         {result.price_per_sqm_median != null ? (
           <div className="flex flex-col gap-0.5 border-b border-border py-3 pr-2">
-            <span className="text-[12px] leading-4 text-muted-foreground">
+            <span className="text-annot leading-4 text-muted-foreground">
               {t('register.medianPerSqm')}
             </span>
             <span className="font-mono text-lede font-semibold leading-6 text-foreground">
@@ -75,8 +75,8 @@ export function RegisterValuation({ result, className }: RegisterValuationProps)
 
         {facts.map((fact) => (
           <div key={fact.label} className="flex flex-col gap-0.5 border-b border-border py-3 pr-2">
-            <span className="text-[12px] leading-4 text-muted-foreground">{fact.label}</span>
-            <span className="text-[14px] leading-6 text-foreground">{fact.value}</span>
+            <span className="text-annot leading-4 text-muted-foreground">{fact.label}</span>
+            <span className="text-app leading-6 text-foreground">{fact.value}</span>
           </div>
         ))}
       </div>
@@ -84,7 +84,7 @@ export function RegisterValuation({ result, className }: RegisterValuationProps)
       {result.notes.length ? (
         <ul className="flex flex-col gap-1">
           {result.notes.map((note, index) => (
-            <li key={`${note}-${index}`} className="text-[12px] leading-5 text-muted-foreground">
+            <li key={`${note}-${index}`} className="text-annot leading-5 text-muted-foreground">
               {note}
             </li>
           ))}
@@ -93,17 +93,17 @@ export function RegisterValuation({ result, className }: RegisterValuationProps)
 
       {result.comparables.length ? (
         <section className="flex flex-col gap-2">
-          <h2 className="text-[14px] font-semibold text-foreground">{t('register.sales')}</h2>
+          <h2 className="text-app font-semibold text-foreground">{t('register.sales')}</h2>
           <ul className="border-t border-foreground">
             {result.comparables.map((comparable, index) => (
               <li
                 key={`${comparable.deed_reference ?? 'sale'}-${index}`}
                 className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border py-2.5"
               >
-                <span className="text-[14px] leading-5 text-foreground">
+                <span className="text-app leading-5 text-foreground">
                   {comparable.address}
                 </span>
-                <span className="font-mono text-[12px] leading-5 text-muted-foreground">
+                <span className="font-mono text-annot leading-5 text-muted-foreground">
                   {comparable.area_sqm.toFixed(1)} m² ·{' '}
                   {formatPrice(comparable.price, currency, locale)} (
                   {formatPrice(comparable.price_per_sqm, currency, locale)}/m²) ·{' '}

@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/states';
 import { formatPrice, resolveLocale } from '@/lib/format';
 import { formatMonthlyPayment } from '@/lib/mortgage';
 import type { FavoriteWithProperty } from '@/lib/types';
@@ -51,7 +52,7 @@ function FavoriteCard({
         data-testid="favorite-card"
         className="flex flex-col justify-center gap-1 rounded-lg border border-border bg-card p-4"
       >
-        <span className="text-[14px] font-medium text-foreground">
+        <span className="text-app font-medium text-foreground">
           {t('list.unavailable')}
         </span>
         <MonoAnnotation>ID: {favorite.property_id}</MonoAnnotation>
@@ -106,7 +107,7 @@ function FavoriteCard({
             loading="lazy"
           />
         ) : (
-          <span className="absolute bottom-2 left-2 font-mono text-[10px] leading-4 text-muted-foreground">
+          <span className="absolute bottom-2 left-2 font-mono text-micro leading-4 text-muted-foreground">
             {tCard('imagePlaceholder')}
           </span>
         )}
@@ -114,26 +115,26 @@ function FavoriteCard({
 
       <div className="flex flex-1 flex-col gap-1 p-3.5">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="font-mono text-[16px] font-semibold leading-5 text-foreground">
+          <span className="font-mono text-body font-semibold leading-5 text-foreground">
             {price || tCard('priceOnRequest')}
           </span>
           {monthlyLabel ? (
-            <span className="font-mono text-[12px] leading-4 text-success">{monthlyLabel}</span>
+            <span className="font-mono text-annot leading-4 text-success">{monthlyLabel}</span>
           ) : null}
         </div>
 
-        <span className="text-[14px] font-medium leading-5 text-foreground">
+        <span className="text-app font-medium leading-5 text-foreground">
           {property.title || tCard('untitled')}
         </span>
 
         {facts.length ? (
-          <span className="text-[12px] leading-4 text-muted-foreground">{facts.join(' · ')}</span>
+          <span className="text-annot leading-4 text-muted-foreground">{facts.join(' · ')}</span>
         ) : null}
 
-        <span className="text-[12px] leading-4 text-muted-foreground">{street}</span>
+        <span className="text-annot leading-4 text-muted-foreground">{street}</span>
 
         {favorite.notes ? (
-          <span className="mt-1.5 rounded-sm bg-muted px-2 py-1.5 text-[12px] leading-4 text-foreground">
+          <span className="mt-1.5 rounded-sm bg-muted px-2 py-1.5 text-annot leading-4 text-foreground">
             {favorite.notes}
           </span>
         ) : null}
@@ -143,7 +144,7 @@ function FavoriteCard({
             type="button"
             onClick={() => onRemove(property.id as string)}
             aria-label={t('list.remove')}
-            className="inline-flex items-center gap-1.5 border-0 bg-transparent p-0 text-[12px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="inline-flex items-center gap-1.5 border-0 bg-transparent p-0 text-annot text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
           >
             <Trash2 className="size-3.5" aria-hidden="true" />
             {t('list.remove')}
@@ -194,7 +195,7 @@ export default function FavoritesPage() {
   if (authLoading) {
     return (
       <div
-        className="flex min-h-[400px] items-center justify-center px-6 py-8"
+        className="flex min-h-100 items-center justify-center px-6 py-8"
         role="status"
         aria-live="polite"
       >
@@ -207,14 +208,14 @@ export default function FavoritesPage() {
   // Not authenticated state
   if (!isAuthenticated) {
     return (
-      <div className="mx-auto max-w-[1200px] px-6 py-8">
+      <div className="mx-auto max-w-app px-6 py-8">
         <PageHeader title={t('title')} description={t('description')} />
-        <p className="mt-6 max-w-[560px] text-[15px] leading-[23px] text-muted-foreground">
+        <p className="mt-6 max-w-xl text-body text-muted-foreground">
           {t('auth.description')}
         </p>
-        <Link href={`/${locale}/auth/login`} className="mt-4 inline-block">
-          <Button>{t('auth.signIn')}</Button>
-        </Link>
+        <Button asChild className="mt-4">
+          <Link href={`/${locale}/auth/login`}>{t('auth.signIn')}</Link>
+        </Button>
       </div>
     );
   }
@@ -243,12 +244,12 @@ export default function FavoritesPage() {
 
   const railButtonClass = (active: boolean) =>
     [
-      'flex w-full items-baseline justify-between gap-3 rounded-md border-0 px-2.5 py-2 text-left text-[14px] leading-5 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+      'flex w-full items-baseline justify-between gap-3 rounded-md border-0 px-2.5 py-2 text-left text-app leading-5 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
       active ? 'bg-muted font-medium text-foreground' : 'bg-transparent text-foreground hover:bg-muted/60',
     ].join(' ');
 
   return (
-    <div className="flex min-h-[calc(100vh-56px)] flex-col">
+    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-app flex-col">
       <div className="border-b border-border px-6 pb-5 pt-6">
         <PageHeader
           title={t('title')}
@@ -271,7 +272,7 @@ export default function FavoritesPage() {
       {error ? (
         <div className="px-6 pt-6">
           <p
-            className="m-0 border-t border-destructive py-4 text-[14px] text-destructive"
+            className="m-0 border-t border-destructive py-4 text-app text-destructive"
             role="alert"
           >
             {error}
@@ -285,7 +286,7 @@ export default function FavoritesPage() {
           className="border-b border-border p-3 lg:border-b-0 lg:border-r"
           aria-label={t('collections.aria')}
         >
-          <p className="px-2.5 pb-1.5 pt-1 text-[12px] leading-4 text-muted-foreground">
+          <p className="px-2.5 pb-1.5 pt-1 text-annot leading-4 text-muted-foreground">
             {t('collections.title')}
           </p>
           <div role="listbox" aria-label={t('collections.aria')}>
@@ -310,7 +311,7 @@ export default function FavoritesPage() {
                 aria-selected={selectedCollection === collection.id}
               >
                 <span className="truncate">{collection.name}</span>
-                <span className="shrink-0 font-mono text-[12px] leading-4 text-muted-foreground">
+                <span className="shrink-0 font-mono text-annot leading-4 text-muted-foreground">
                   {collection.favorite_count}
                 </span>
               </button>
@@ -322,7 +323,7 @@ export default function FavoritesPage() {
         <main className="px-6 py-5">
           {isLoading ? (
             <div
-              className="flex min-h-[300px] items-center justify-center"
+              className="flex min-h-75 items-center justify-center"
               role="status"
               aria-live="polite"
             >
@@ -330,17 +331,15 @@ export default function FavoritesPage() {
               <span className="sr-only">{t('list.loading')}</span>
             </div>
           ) : favorites.length === 0 ? (
-            <div className="border-t border-foreground py-8">
-              <p className="m-0 text-[15px] font-semibold leading-6 text-foreground">
-                {t('list.empty')}
-              </p>
-              <p className="mt-2 max-w-md text-[14px] leading-5 text-muted-foreground">
-                {t('list.emptyHint')}
-              </p>
-              <Link href={`/${locale}/search`} className="mt-4 inline-block">
-                <Button variant="outline">{t('list.browse')}</Button>
-              </Link>
-            </div>
+            <EmptyState
+              title={t('list.empty')}
+              description={t('list.emptyHint')}
+              action={
+                <Button asChild variant="outline">
+                  <Link href={`/${locale}/search`}>{t('list.browse')}</Link>
+                </Button>
+              }
+            />
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {favorites.map((favorite) => (

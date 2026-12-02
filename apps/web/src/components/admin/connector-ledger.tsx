@@ -119,7 +119,7 @@ export function ConnectorLedger({
               <button
                 type="button"
                 onClick={() => onOpen?.(connector)}
-                className="truncate text-left text-app font-medium text-foreground transition-colors hover:underline"
+                className="truncate rounded-sm text-left text-app font-medium text-foreground transition-colors hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               >
                 {connector.display_name || connector.name}
               </button>
@@ -139,7 +139,7 @@ export function ConnectorLedger({
               <span className="flex items-center gap-2">
                 <span
                   className={cn(
-                    'h-[7px] w-[7px] shrink-0 rounded-full',
+                    'size-2 shrink-0 rounded-full',
                     healthLabel.tone === 'success' && 'bg-success',
                     healthLabel.tone === 'destructive' && 'bg-destructive',
                     healthLabel.tone === 'warning' && 'bg-warning',
@@ -174,7 +174,7 @@ export function ConnectorLedger({
                     type="button"
                     onClick={() => onCheck(connector)}
                     disabled={isChecking}
-                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline disabled:opacity-50"
+                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                   >
                     {isChecking ? t('checking') : t('actions.check')}
                   </button>

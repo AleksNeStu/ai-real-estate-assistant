@@ -80,14 +80,14 @@ export default async function Home({
       <FeatureLedger locale={locale} />
       <DataCoverage />
 
-      <section className="mx-auto max-w-[1248px] px-6 pt-24">
+      <section className="mx-auto max-w-page px-6 pt-24">
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
           <h2 className="text-section font-semibold">{t('limits.title')}</h2>
           <dl className="m-0 border-t border-foreground">
             {limits.map((index) => (
               <div
                 key={index}
-                className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-[18px] sm:grid-cols-[230px_minmax(0,1fr)]"
+                className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-4.5 sm:grid-cols-[230px_minmax(0,1fr)]"
               >
                 <dt className="font-semibold">{t(`limits.${index}.title`)}</dt>
                 <dd className="m-0 text-muted-foreground">{t(`limits.${index}.text`)}</dd>

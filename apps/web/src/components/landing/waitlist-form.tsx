@@ -7,6 +7,7 @@ import { buildHeaders, getApiUrl } from '@/lib/api/client';
 import { getOrCreateVisitorId } from '@/lib/visitor-tracking';
 import { reportOutbound } from '@/lib/attribution';
 import { LANDING_SLOTS } from '@/lib/utm';
+import { Button } from '@/components/ui/button';
 
 /**
  * The PropVector AI waitlist.
@@ -79,7 +80,7 @@ export function WaitlistForm() {
 
   if (state === 'success') {
     return (
-      <span className="text-[14px] text-success">
+      <span className="text-app text-success">
         {/* The promise has to match what the deployment can keep. The
             success line used to answer with "One e-mail at launch" even when
             no mail sender is configured - a promise the deployment cannot
@@ -95,7 +96,7 @@ export function WaitlistForm() {
       {/* The note sits ABOVE the field, so the last row of the card is the
           control itself - the three cards of the strip then end on the same
           line, the way the other two end on their link. */}
-      <span className={`text-[12px] ${state === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}>
+      <span className={`text-annot ${state === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}>
         {state === 'error'
           ? t('exits.hosted.waitlistInvalid')
           : canMail
@@ -117,17 +118,13 @@ export function WaitlistForm() {
           placeholder={t('exits.hosted.waitlistPlaceholder')}
           aria-label={t('exits.hosted.waitlistLabel')}
           aria-invalid={state === 'error' ? 'true' : undefined}
-          className={`h-10 flex-1 rounded-md border bg-background px-3 text-[14px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+          className={`h-10 flex-1 rounded-md border bg-background px-3 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 ${
             state === 'error' ? 'border-destructive' : 'border-border'
           }`}
         />
-        <button
-          type="submit"
-          disabled={state === 'loading'}
-          className="inline-flex h-10 items-center rounded-md bg-foreground px-4 text-[14px] font-medium text-background transition-colors hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
-        >
+        <Button type="submit" variant="ink" disabled={state === 'loading'}>
           {t('exits.hosted.waitlistSubmit')}
-        </button>
+        </Button>
       </div>
     </form>
   );

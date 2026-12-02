@@ -21,7 +21,13 @@ export interface DeploymentCapabilities {
     oauth: {
       google: boolean;
       apple: boolean;
+      /** Absent on a deployment older than the provider: read as false. */
+      github?: boolean;
+      microsoft?: boolean;
+      linkedin?: boolean;
     };
+    /** Passwordless sign-in by an e-mailed link; only with a real mail transport. */
+    magic_link?: boolean;
   };
   email: {
     /** False means a dummy mail service is in place — nothing is ever sent. */

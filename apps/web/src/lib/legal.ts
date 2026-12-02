@@ -22,6 +22,8 @@
 
 /** One section of a legal document. */
 export interface LegalSection {
+  /** The anchor of the section, for a link straight to it (`#cookies`). */
+  id?: string;
   /** The heading of the section. */
   heading: string;
   /** The paragraphs of the section, in order. */
@@ -47,7 +49,7 @@ export const PRIVACY: LegalDocument = {
   title: 'Privacy policy',
   description:
     'What this deployment stores when you sign in, where it stores it, and who can read it.',
-  updated: '12 November 2026',
+  updated: '30 November 2026',
   sections: [
     {
       heading: 'What this site is',
@@ -59,7 +61,7 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'What is stored when you sign in',
       paragraphs: [
-        'If you sign in with Google, the deployment stores the fields Google hands over: your email address, your name, your profile picture, and a link to the Google account that signed in. It also stores the session itself - the tokens, the date of the last sign-in, and the address the sign-in came from.',
+        'If you sign in with Google, Microsoft, GitHub or LinkedIn, the deployment stores the fields the provider hands over: your email address, your name, your profile picture, and a link to the provider account that signed in. If you sign in with a link sent by e-mail, it stores your address. It also stores the session itself - the tokens, the date of the last sign-in, and the address the sign-in came from.',
         'If you do not sign in, no account is created. The server still keeps short-lived request logs, including the address the request came from, for rate limiting and for diagnosing faults.',
       ],
     },
@@ -96,9 +98,26 @@ export const PRIVACY: LegalDocument = {
       ],
     },
     {
-      heading: 'The Google sign-in itself',
+      heading: 'The sign-in providers',
       paragraphs: [
-        'The sign-in is carried out by Google, under Google’s own privacy policy. The deployment receives only the fields listed above.',
+        'A sign-in with Google, Microsoft, GitHub or LinkedIn is carried out by that provider, under its own privacy policy. The deployment receives only the fields listed above, and it links a provider account to an existing account only when the provider has verified the address.',
+      ],
+    },
+    {
+      id: 'cookies',
+      heading: 'Cookies',
+      paragraphs: [
+        'Necessary cookies make the site work and are set without asking. Analytics cookies are set only after you say yes in the cookie banner, and you can change your answer at any time from "Cookie settings" in the footer. A browser that sends Global Privacy Control is treated as a no.',
+      ],
+      points: [
+        'access_token, refresh_token - necessary - your session after you sign in; httpOnly; 15 minutes and 7 days.',
+        'csrf_token - necessary - protects the forms against cross-site requests; 15 minutes, renewed with the session.',
+        'oauth_state, oauth_code_verifier, oauth_provider - necessary - a sign-in with a provider while it is under way; 10 minutes.',
+        'NEXT_LOCALE - necessary - the language you chose; one year.',
+        'cookie_consent - necessary - your answer to the cookie banner; 180 days.',
+        'visitor_id - analytics, only with your consent - ties the pages of one visitor together so the studio can see which pages led to a contact; one year.',
+        'The error tracker (Sentry) records a masked session replay only with your consent; error reports without a replay carry no personal data.',
+        'The theme and the onboarding tour are remembered in your browser (localStorage) and never leave it.',
       ],
     },
     {

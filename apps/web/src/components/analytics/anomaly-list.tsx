@@ -137,7 +137,7 @@ export function AnomalyList() {
       {/* Header with filters */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <h2 className="text-2xl font-bold tracking-tight">{t('anomalies.title')}</h2>
+          <h2 className="text-title font-bold tracking-tight">{t('anomalies.title')}</h2>
           <Badge variant="secondary">
             {tAnalytics('anomalyList.totalCount', { count: anomalies.length })}
           </Badge>
@@ -151,7 +151,7 @@ export function AnomalyList() {
               placeholder={t('anomalies.searchPlaceholder')}
               value={filters.search}
               onChange={(e) => handleFilterChange('search', e.target.value)}
-              className="pl-10 pr-4 text-sm text-muted-foreground"
+              className="pl-10 pr-4 text-app text-muted-foreground"
               aria-label={t('anomalies.searchLabel')}
             />
             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" aria-hidden="true" />
@@ -166,7 +166,7 @@ export function AnomalyList() {
                 (e.target.value || undefined) as AnomalySeverity | undefined
               )
             }
-            className="rounded-md border bg-background px-3 py-2 text-sm"
+            className="rounded-md border bg-background px-3 py-2 text-app"
             aria-label={t('anomalies.filterSeverity')}
           >
             <option value="">{t('anomalies.allSeverities')}</option>
@@ -186,7 +186,7 @@ export function AnomalyList() {
                 (e.target.value || undefined) as AnomalyType | undefined
               )
             }
-            className="rounded-md border bg-background px-3 py-2 text-sm"
+            className="rounded-md border bg-background px-3 py-2 text-app"
             aria-label={t('anomalies.filterType')}
           >
             <option value="">{t('anomalies.allTypes')}</option>
@@ -204,7 +204,7 @@ export function AnomalyList() {
         <div className="flex justify-center py-8" role="status" aria-live="polite">
           <div className="animate-pulse flex flex-col items-center gap-2">
             <div className="h-4 w-4 bg-muted rounded-full"></div>
-            <p className="text-sm text-muted-foreground">{t('anomalies.loading')}</p>
+            <p className="text-app text-muted-foreground">{t('anomalies.loading')}</p>
           </div>
         </div>
       )}
@@ -214,7 +214,7 @@ export function AnomalyList() {
         <div className="rounded-md border border-destructive/50 bg-destructive/10 p-4" role="alert">
           <div className="flex items-center gap-2 text-destructive">
             <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-            <p className="text-sm">{error}</p>
+            <p className="text-app">{error}</p>
           </div>
         </div>
       )}
@@ -242,7 +242,7 @@ export function AnomalyList() {
                     })}
                     <AnomalyBadge severity={anomaly.severity} />
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-2 text-annot text-muted-foreground">
                     <Clock className="h-3 w-3" aria-hidden="true" />
                     <span>{formatTimestamp(anomaly.detected_at)}</span>
                   </div>
@@ -251,18 +251,18 @@ export function AnomalyList() {
                 {/* Type and Scope */}
                 <div className="flex items-center gap-2 mt-2">
                   <AnomalyTypeBadge type={anomaly.anomaly_type} />
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-app text-muted-foreground">
                     {getScopeLabel(anomaly.scope_type, anomaly.scope_id)}
                   </span>
                 </div>
 
                 {/* Metric Details */}
                 <div className="mt-3 space-y-2">
-                  <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center justify-between text-app">
                     <span className="text-muted-foreground">{t('anomalies.metric')}</span>
                     <span className="font-medium">{anomaly.metric_name}</span>
                   </div>
-                  <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center justify-between text-app">
                     <span className="text-muted-foreground">{t('anomalies.expected')}</span>
                     <span className="font-medium">
                       {typeof anomaly.expected_value === 'number'
@@ -270,7 +270,7 @@ export function AnomalyList() {
                         : anomaly.expected_value}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center justify-between text-app">
                     <span className="text-muted-foreground">{t('anomalies.actual')}</span>
                     <span
                       className={cn(
@@ -289,7 +289,7 @@ export function AnomalyList() {
 
                 {/* Deviation */}
                 <div className="flex items-center justify-between rounded-md bg-muted/50 p-2">
-                  <span className="text-sm font-medium">{t('anomalies.deviation')}</span>
+                  <span className="text-app font-medium">{t('anomalies.deviation')}</span>
                   <span
                     className={cn(
                       'font-bold',
@@ -309,7 +309,7 @@ export function AnomalyList() {
 
                 {/* Z-Score (if available) */}
                 {anomaly.z_score !== undefined && anomaly.z_score !== null && (
-                  <div className="mt-2 flex items-center justify-between text-xs">
+                  <div className="mt-2 flex items-center justify-between text-annot">
                     <span className="text-muted-foreground">{t('anomalies.zScore')}</span>
                     <span
                       className={cn(
@@ -329,7 +329,7 @@ export function AnomalyList() {
                       variant="outline"
                       size="sm"
                       onClick={() => handleDismiss(anomaly.id)}
-                      className="text-xs"
+                      className="text-annot"
                     >
                       <Eye className="h-3 w-3 mr-1" aria-hidden="true" />
                       {tAnalytics('anomalyList.markReviewed')}
@@ -340,7 +340,7 @@ export function AnomalyList() {
                 {/* Dismissed Badge */}
                 {anomaly.dismissed_at && (
                   <div className="mt-2">
-                    <Badge variant="secondary" className="text-xs">
+                    <Badge variant="secondary" className="text-annot">
                       {anomaly.dismissed_by
                         ? tAnalytics('anomalyList.dismissedBy', { name: anomaly.dismissed_by })
                         : tAnalytics('anomalyList.dismissedBySystem')}

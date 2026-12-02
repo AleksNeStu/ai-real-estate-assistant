@@ -4,8 +4,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { resolveLocale } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { currencyUnit, type CityMarketSummary } from './city-market-stats';
 
 /**
@@ -54,9 +56,9 @@ export function CityMarketDetail({ city, scale, className }: CityMarketDetailPro
   const avgLeft = hasListings && city.avgPrice !== null ? (city.avgPrice / scale) * 100 : 0;
 
   return (
-    <div className={['mx-6 mb-6 rounded-lg border border-border p-4', className].filter(Boolean).join(' ')}>
+    <Card className={cn('mx-6 mb-6 p-4', className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[18px] font-semibold leading-6 text-foreground">{city.label}</span>
+        <span className="text-lede font-semibold leading-6 text-foreground">{city.label}</span>
         <MonoAnnotation>
           {t('detail.listings', { count: city.listingCount })}
         </MonoAnnotation>
@@ -65,22 +67,22 @@ export function CityMarketDetail({ city, scale, className }: CityMarketDetailPro
       {hasListings ? (
         <>
           <div className="mt-3 flex flex-col gap-1.5">
-            <span className="text-[12px] leading-4 text-muted-foreground">
+            <span className="text-annot leading-4 text-muted-foreground">
               {t('detail.priceRange', { unit })}
             </span>
             <div className="relative h-7" data-testid="price-range">
-              <div className="absolute left-0 right-0 top-[13px] h-0.5 bg-border" />
+              <div className="absolute left-0 right-0 top-3.25 h-0.5 bg-border" />
               <div
-                className="absolute top-[10px] h-2 rounded-sm bg-foreground"
+                className="absolute top-2.5 h-2 rounded-sm bg-foreground"
                 style={{ left: `${minLeft}%`, width: `${barWidth}%` }}
               />
               <div
-                className="absolute top-[4px] h-5 w-0.5 bg-action"
+                className="absolute top-1 h-5 w-0.5 bg-action"
                 style={{ left: `${avgLeft}%` }}
                 aria-hidden="true"
               />
             </div>
-            <div className="flex items-baseline justify-between gap-3 font-mono text-[12px] leading-4">
+            <div className="flex items-baseline justify-between gap-3 font-mono text-annot leading-4">
               <span className="text-foreground">{number(city.minPrice as number, locale)}</span>
               <span className="text-action">
                 {t('detail.average', { value: number(city.avgPrice as number, locale) })}
@@ -102,17 +104,17 @@ export function CityMarketDetail({ city, scale, className }: CityMarketDetailPro
         </>
       ) : (
         <>
-          <p className="mt-3 text-[14px] leading-5 text-muted-foreground">
+          <p className="mt-3 text-app leading-5 text-muted-foreground">
             {t('detail.empty', { city: city.label })}
           </p>
           <Link
             href={`/${locale}/admin#data-sources`}
-            className="mt-2 inline-block text-[14px] font-medium text-foreground hover:underline"
+            className="mt-2 inline-block text-app font-medium text-foreground hover:underline"
           >
             {t('detail.dataSourcesCta')}
           </Link>
         </>
       )}
-    </div>
+    </Card>
   );
 }

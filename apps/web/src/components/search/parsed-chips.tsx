@@ -28,14 +28,14 @@ export function ParsedChips({ chips, note, count, className }: ParsedChipsProps)
   const tSearch = useTranslations('search');
 
   return (
-    <div className={['flex flex-wrap items-center gap-1.5 text-[12px]', className].join(' ')}>
+    <div className={['flex flex-wrap items-center gap-1.5 text-annot', className].join(' ')}>
       <MonoAnnotation className="mr-0.5">{t('instrumentParsed')}</MonoAnnotation>
 
       {chips.length === 0 ? (
         <span className="text-muted-foreground">{tSearch('parsed.empty')}</span>
       ) : (
         chips.map((chip) => (
-          <span key={chip} className="rounded-sm bg-muted px-[7px] py-px">
+          <span key={chip} className="rounded-sm bg-muted px-1.75 py-px">
             {chip}
           </span>
         ))

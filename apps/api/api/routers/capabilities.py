@@ -46,6 +46,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.deps.auth import get_current_user_optional
 from config.settings import get_settings
+from core.oauth import registry
 from db.database import get_db
 from services.build_info import build_metadata, is_privileged
 from utils.free_tier import client_ip
@@ -303,7 +304,26 @@ def build_capabilities(
             # account routes work without signing in. False means they do not,
             # and the interface has to ask for an account instead.
             "demo_user_bypass": settings.demo_user_bypass,
-            "oauth": {"google": google, "apple": apple},
+            "oauth": {
+                "google": google,
+                "apple": apple,
+                **{
+                    name: bool(
+                        settings.auth_jwt_enabled
+                        and registry.is_configured(settings, name)
+                        and browser_flow
+                    )
+                    for name in ("github", "microsoft", "linkedin")
+                },
+            },
+            # Passwordless sign-in by an e-mailed link: only where a real mail
+            # transport can deliver the link.
+            "magic_link": bool(
+                settings.auth_jwt_enabled
+                and getattr(settings, "auth_magic_link_enabled", False) is True
+                and email_enabled
+                and browser_flow
+            ),
         },
         "email": {
             # False means a dummy service is in place: nothing is ever sent.

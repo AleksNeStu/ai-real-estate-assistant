@@ -37,8 +37,10 @@ export function UsageKindTile({
       onClick={() => onSelect?.(kind)}
       aria-pressed={selected}
       data-testid={`usage-kind-${kind}`}
-      className="flex flex-col gap-1 border-0 border-b-2 bg-transparent px-0 pb-2 pt-3 text-left transition-colors"
-      style={{ borderBottomColor: selected ? 'hsl(var(--foreground))' : 'transparent' }}
+      className={cn(
+        'flex flex-col gap-1 border-0 border-b-2 bg-transparent px-0 pb-2 pt-3 text-left transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+        selected ? 'border-foreground' : 'border-transparent'
+      )}
     >
       <StatTile value={value} label={label} />
     </button>

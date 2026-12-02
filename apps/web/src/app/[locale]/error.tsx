@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 
 /**
@@ -27,32 +28,25 @@ export default function Error({
   const t = useTranslations('designStates');
 
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-5 px-6 py-24">
-      <h1 className="m-0 text-[34px] font-semibold leading-10 tracking-[-0.03em]">
+    <div className="mx-auto flex max-w-page flex-col items-start gap-5 px-6 py-24">
+      <h1 className="m-0 text-section font-semibold">
         {t('error.title')}
       </h1>
-      <p className="m-0 max-w-[560px] text-[16px] leading-[25px] text-muted-foreground">
+      <p className="m-0 max-w-xl text-body text-muted-foreground">
         {t('error.body')}
       </p>
       {error.digest && (
-        <p className="m-0 font-mono text-[12px] leading-4 text-muted-foreground">
+        <p className="m-0 font-mono text-annot leading-4 text-muted-foreground">
           {t('error.id', { id: error.digest })}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={reset}
-          className="inline-flex h-10 items-center rounded-md bg-action px-[18px] text-[14px] font-medium text-action-foreground transition-colors hover:bg-action/90"
-        >
+        <Button type="button" onClick={reset}>
           {t('error.retry')}
-        </button>
-        <Link
-          href="/"
-          className="inline-flex h-10 items-center rounded-md border border-border px-4 text-[14px] font-medium text-foreground transition-colors hover:bg-muted"
-        >
-          {t('notFound.ctaHome')}
-        </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/">{t('notFound.ctaHome')}</Link>
+        </Button>
       </div>
     </div>
   );

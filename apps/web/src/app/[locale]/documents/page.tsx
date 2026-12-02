@@ -122,9 +122,9 @@ export default function DocumentsPage() {
   // Loading state
   if (loading && documents.length === 0) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center">
+      <div className="flex min-h-100 flex-col items-center justify-center">
         <Loader2 className="mb-4 h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
-        <p className="m-0 text-[14px] text-muted-foreground">{t('loading')}</p>
+        <p className="m-0 text-app text-muted-foreground">{t('loading')}</p>
       </div>
     );
   }
@@ -136,16 +136,16 @@ export default function DocumentsPage() {
   // reaches for it by role, so it stays a heading.
   if (error && documents.length === 0) {
     return (
-      <div className="mx-auto max-w-[1100px] px-6 py-8">
+      <div className="mx-auto max-w-app px-6 py-8">
         <div className="border-t border-destructive py-8" role="alert">
           <div className="flex flex-col items-start gap-3">
             <div className="flex items-baseline gap-3">
               <AlertCircle className="h-4 w-4 text-destructive" aria-hidden="true" />
-              <h2 className="m-0 text-[15px] font-semibold leading-6 text-foreground">
+              <h2 className="m-0 text-body font-semibold leading-6 text-foreground">
                 {t('errorTitle')}
               </h2>
             </div>
-            <p className="m-0 max-w-md text-[14px] leading-5 text-muted-foreground">{error}</p>
+            <p className="m-0 max-w-md text-app leading-5 text-muted-foreground">{error}</p>
             <Button type="button" variant="outline" size="sm" onClick={handleRefresh}>
               {tCommon('tryAgain')}
             </Button>
@@ -162,14 +162,14 @@ export default function DocumentsPage() {
       // The same tab as the other bars of the product: the rule of the
       // active tab sits on the rule of the bar, the row wraps instead of
       // scrolling, and a label is never squeezed.
-      '-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 bg-transparent px-0 py-2.5 text-[14px] leading-5 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+      '-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 bg-transparent px-0 py-2.5 text-app leading-5 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
       active
         ? 'border-foreground font-medium text-foreground'
         : 'border-transparent text-muted-foreground hover:text-foreground',
     ].join(' ');
 
   return (
-    <div className="flex min-h-[calc(100vh-56px)] flex-col">
+    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-app flex-col">
       <div className="border-b border-border px-6 pb-5 pt-6">
         <PageHeader
           title={t('title')}
@@ -222,7 +222,7 @@ export default function DocumentsPage() {
             className={tabClass(tab === 'expiring')}
           >
             {t('tabExpiring')}
-            <span className="rounded-full bg-warning-surface px-1.5 py-px font-mono text-[11px] leading-4 text-warning">
+            <span className="rounded-full bg-warning-surface px-1.5 py-px font-mono text-annot leading-4 text-warning">
               {expiringTotal}
             </span>
           </button>

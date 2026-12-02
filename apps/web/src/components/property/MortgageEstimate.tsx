@@ -52,8 +52,8 @@ export function MortgageEstimate({
       data-testid="mortgage-estimate"
       className={[
         'inline-flex items-center gap-1.5 rounded-full',
-        'bg-success/10 text-success dark:bg-chart-7/40 dark:text-chart-7',
-        'px-2.5 py-1 text-xs font-medium border border-chart-7/60',
+        'bg-success/10 text-success dark:bg-chart-7/40 dark:text-chart-7-ink',
+        'px-2.5 py-1 text-annot font-medium border border-chart-7/60',
         'dark:border-chart-7/40',
         className ?? '',
       ]
@@ -68,7 +68,9 @@ export function MortgageEstimate({
     >
       <TrendingUp className="h-3 w-3" aria-hidden />
       <span>{estimate.display}</span>
-      <span className="text-success/70 dark:text-chart-7/60 font-normal">{t('estimate.abbr')}</span>
+      {/* The abbreviation is text on the chip, so it carries the full ink:
+          the opacity variants measured 2.82 and 2.78 on their own surface. */}
+      <span className="text-success dark:text-chart-7-ink font-normal">{t('estimate.abbr')}</span>
     </div>
   );
 }

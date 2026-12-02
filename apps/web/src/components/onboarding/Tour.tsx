@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { getConsent, onConsentChange } from '@/lib/consent';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
@@ -69,8 +70,24 @@ export function OnboardingTour() {
     } catch {
       // localStorage may be unavailable (private mode, quota). Show the tour.
     }
-    const timer = window.setTimeout(() => setShow(true), 1500);
-    return () => window.clearTimeout(timer);
+    // One question at a time: the tour waits until the cookie banner has
+    // been answered, so the two never stand on the screen together.
+    let timer: number | undefined;
+    const start = () => {
+      timer = window.setTimeout(() => setShow(true), 1500);
+    };
+    if (getConsent()) {
+      start();
+      return () => window.clearTimeout(timer);
+    }
+    const stop = onConsentChange(() => {
+      stop();
+      start();
+    });
+    return () => {
+      stop();
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const persistDismiss = useCallback(() => {
@@ -122,8 +139,8 @@ export function OnboardingTour() {
               </div>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-foreground">{current.title}</p>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{current.body}</p>
+              <p className="text-app font-semibold text-foreground">{current.title}</p>
+              <p className="text-annot text-muted-foreground mt-1 leading-relaxed">{current.body}</p>
             </div>
             <button
               type="button"

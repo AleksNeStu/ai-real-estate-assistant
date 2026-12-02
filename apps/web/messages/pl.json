@@ -321,12 +321,29 @@
       "redirecting": "Przekierowanie na stronę logowania...",
       "signingIn": "Logujemy Cię",
       "returning": "Wracamy od dostawcy logowania.",
-      "pleaseWait": "Proszę czekać..."
+      "pleaseWait": "Proszę czekać...",
+      "continueWith": "Kontynuuj przez {provider}",
+      "errors": {
+        "account_exists": "Konto z tym adresem e-mail już istnieje, a dostawca nie potwierdził adresu. Najpierw zaloguj się na to konto.",
+        "access_denied": "Logowanie zostało anulowane u dostawcy.",
+        "invalid_state": "Logowanie wygasło albo zaczęło się w innej karcie. Spróbuj ponownie.",
+        "provider_unavailable": "Ta metoda logowania nie jest dostępna w tym wdrożeniu.",
+        "account_inactive": "To konto jest dezaktywowane.",
+        "generic": "Logowanie nie zostało ukończone. Spróbuj ponownie.",
+        "link_invalid": "Ten link wygasł albo został już użyty. Poproś o nowy."
+      }
     },
     "demo": {
       "exploreDemoFirst": "Najpierw wypróbuj demo"
     },
-    "note": "Konta są częścią tego repozytorium open source. Na demo trzymają tylko dane demo; na Twojej własnej instalacji nic nie kosztują i zostają w Twojej bazie."
+    "note": "Konta są częścią tego repozytorium open source. Na demo trzymają tylko dane demo; na Twojej własnej instalacji nic nie kosztują i zostają w Twojej bazie.",
+    "magicLink": {
+      "open": "Wyślij mi link do logowania",
+      "emailLabel": "E-mail, na który wysłać link",
+      "submit": "Wyślij link",
+      "sent": "Jeśli ten adres może się zalogować, link jest w drodze. Działa raz i wygasa po 15 minutach.",
+      "failed": "Nie udało się wysłać linku. Spróbuj za minutę."
+    }
   },
   "cma": {
     "steps": {
@@ -4288,6 +4305,16 @@
         "name": "NestLab Tech",
         "body": "Studio — automatyzacja przepływów, własne oprogramowanie AI, gotowość do EU AI Act.",
         "url": "nestlab.tech"
+      },
+      "author": {
+        "name": "Aleksandr Nesterovich",
+        "body": "Autor — wszystkie repozytoria i kontrybucje, na GitHubie.",
+        "url": "github.com/AleksNeStu"
+      },
+      "org": {
+        "name": "NestLab Tech na GitHubie",
+        "body": "Organizacja studia — to, co publikuje otwarcie.",
+        "url": "github.com/NestLab-Tech"
       }
     },
     "faq": {
@@ -4376,6 +4403,13 @@
     "demoStrip": {
       "note": "Przeglądanie nic nie kosztuje; prawdziwe wdrożenie korzysta z klucza dostawcy, którego przynosisz sam.",
       "cta": "Uruchom z własnym kluczem →"
+    },
+    "star": {
+      "star": "Gwiazdka",
+      "label": "Daj gwiazdkę repozytorium na GitHubie",
+      "labelWithCount": "Daj gwiazdkę repozytorium na GitHubie ({count} gwiazdek)",
+      "srSuffix": " – repozytorium na GitHubie",
+      "srSuffixCount": " gwiazdek na GitHubie"
     }
   },
   "gate": {
@@ -4503,6 +4537,29 @@
       "body": "Otwórz z ekranu głównego, działa offline dla zapisanych elementów.",
       "install": "Zainstaluj",
       "notNow": "Nie teraz"
+    }
+  },
+  "consent": {
+    "title": "Pliki cookie",
+    "body": "Strona potrzebuje kilku plików cookie, żeby działać: sesja, język i ten wybór. Za Twoją zgodą zapamiętuje też wizytę, aby studio widziało, które strony Cię tu przyprowadziły, i nagrywa sesję błędu, żeby naprawiać usterki.",
+    "more": "Jakie pliki cookie",
+    "accept": "Akceptuję",
+    "reject": "Odrzucam",
+    "choose": "Wybierz",
+    "save": "Zapisz wybór",
+    "settings": "Ustawienia cookie",
+    "necessary": {
+      "title": "Niezbędne",
+      "body": "Sesja, bezpieczeństwo, język i ten wybór. Zawsze włączone."
+    },
+    "analytics": {
+      "title": "Analityka",
+      "body": "Identyfikator odwiedzającego na rok i nagranie sesji przy błędzie."
+    },
+    "footer": {
+      "legal": "Informacje prawne",
+      "privacy": "Prywatność",
+      "terms": "Regulamin"
     }
   }
 }

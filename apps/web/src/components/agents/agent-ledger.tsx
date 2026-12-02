@@ -51,7 +51,7 @@ export function AgentLedger({ agents, locale, className }: AgentLedgerProps) {
       <div
         className={[
           'hidden gap-3.5 border-b border-foreground px-6 py-2.5',
-          'text-[12px] text-muted-foreground',
+          'text-annot text-muted-foreground',
           'md:grid md:grid-cols-[40px_1.4fr_1.1fr_1.4fr_72px_72px_72px_120px]',
         ].join(' ')}
       >
@@ -89,7 +89,7 @@ export function AgentLedger({ agents, locale, className }: AgentLedgerProps) {
               aria-hidden="true"
               className={[
                 'hidden size-8 items-center justify-center rounded-full border border-border',
-                'bg-muted text-[11px] font-semibold text-foreground',
+                'bg-muted text-annot font-semibold text-foreground',
                 'md:flex',
               ].join(' ')}
             >
@@ -98,43 +98,43 @@ export function AgentLedger({ agents, locale, className }: AgentLedgerProps) {
 
             <span className="flex min-w-0 flex-col">
               <span className="flex items-center gap-1.5">
-                <span className="truncate text-[14px] font-medium text-foreground">
+                <span className="truncate text-app font-medium text-foreground">
                   {displayName}
                 </span>
                 {agent.is_verified ? (
-                  <span className="shrink-0 rounded-sm border border-border px-[5px] font-mono text-[10px] font-medium text-success">
+                  <span className="shrink-0 rounded-sm border border-border px-1 font-mono text-micro font-medium text-success">
                     {t('verified')}
                   </span>
                 ) : null}
               </span>
               {subtitle ? (
-                <span className="truncate text-[12px] leading-4 text-muted-foreground">
+                <span className="truncate text-annot leading-4 text-muted-foreground">
                   {subtitle}
                 </span>
               ) : null}
             </span>
 
-            <span className="hidden truncate text-[13px] text-foreground md:block">
+            <span className="hidden truncate text-label text-foreground md:block">
               {agent.agency_name || '—'}
             </span>
 
-            <span className="hidden truncate text-[13px] text-muted-foreground md:block">
+            <span className="hidden truncate text-label text-muted-foreground md:block">
               {agent.service_areas?.length ? agent.service_areas.join(', ') : '—'}
             </span>
 
-            <span className="text-right font-mono text-[13px] font-medium text-foreground">
+            <span className="text-right font-mono text-label font-medium text-foreground">
               ★ {rating}
             </span>
 
-            <span className="text-right font-mono text-[13px] text-muted-foreground">
+            <span className="text-right font-mono text-label text-muted-foreground">
               {agent.total_reviews}
             </span>
 
-            <span className="text-right font-mono text-[13px] text-muted-foreground">
+            <span className="text-right font-mono text-label text-muted-foreground">
               {agent.listings_count ?? '—'}
             </span>
 
-            <span className="col-span-2 text-right text-[13px] font-medium text-foreground md:col-span-1">
+            <span className="col-span-2 text-right text-label font-medium text-foreground md:col-span-1">
               {t('viewProfile')} →
             </span>
           </Link>

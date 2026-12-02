@@ -59,7 +59,7 @@ export default function ForgotPasswordPage() {
               : t('forgotPassword.resetSentNoMail')}
         </AuthStatus>
         {emailEnabled && !demoMode && (
-          <p className="text-sm text-muted-foreground">{t('forgotPassword.checkInbox')}</p>
+          <p className="text-app text-muted-foreground">{t('forgotPassword.checkInbox')}</p>
         )}
         <Button
           className="w-full"
@@ -93,7 +93,7 @@ export default function ForgotPasswordPage() {
       {(!emailEnabled || demoMode) && <AuthStatus tone="warning">{mailNote}</AuthStatus>}
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         {error && (
-          <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive" role="alert">
+          <div className="rounded-md bg-destructive/15 p-3 text-app text-destructive" role="alert">
             {error}
           </div>
         )}
@@ -109,7 +109,7 @@ export default function ForgotPasswordPage() {
             onChange={(e) => setEmail(e.target.value)}
           />
         </AuthField>
-        <Button className="mt-1 h-[42px] w-full" type="submit" disabled={isLoading || !email}>
+        <Button size="lg" className="mt-1 w-full px-4" type="submit" disabled={isLoading || !email}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {t('forgotPassword.submit')}
         </Button>

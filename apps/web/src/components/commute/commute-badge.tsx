@@ -74,7 +74,7 @@ export function CommuteBadge({
 
   return (
     <div className={cn(
-      'inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium',
+      'inline-flex items-center gap-1 px-2 py-1 rounded-md text-annot font-medium',
       getColorClass(duration),
       className
     )}>

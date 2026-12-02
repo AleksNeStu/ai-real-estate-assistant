@@ -7,6 +7,7 @@ import { SiteFooter } from '../site-footer';
 // the assertions describe what the visitor sees.
 jest.mock('next-intl', () => ({
   useTranslations: () => (key: string) => `t:${key}`,
+  useLocale: () => 'en',
 }));
 
 jest.mock('@/lib/visitor-tracking', () => ({

@@ -130,7 +130,7 @@ export default function PropertyMap({
   return (
     <div
       className={cn(
-        'relative h-[420px] w-full overflow-hidden border-b border-border bg-muted/40 text-card-foreground',
+        'relative h-105 w-full overflow-hidden border-b border-border bg-muted/40 text-card-foreground',
         className
       )}
     >
@@ -156,11 +156,11 @@ export default function PropertyMap({
                   <Popup>
                     <div className="space-y-1">
                       <div className="font-semibold">{p.title ?? t('card.untitled')}</div>
-                      <div className="text-sm">
+                      <div className="text-app">
                         {[p.city, p.country].filter(Boolean).join(', ') ||
                           t('card.locationUnavailable')}
                       </div>
-                      <div className="text-sm font-medium">
+                      <div className="text-app font-medium">
                         {typeof p.price === 'number'
                           ? formatPrice(p.price, p.currency, locale)
                           : t('card.priceOnRequest')}
@@ -168,7 +168,7 @@ export default function PropertyMap({
                       {p.id ? (
                         <Link
                           href={`/${locale}/property/${p.id}`}
-                          className="mt-1 inline-block text-sm underline underline-offset-4"
+                          className="mt-1 inline-block text-app underline underline-offset-4"
                         >
                           {t('card.viewDetails')}
                         </Link>
@@ -200,13 +200,13 @@ export default function PropertyMap({
                       {t('map.propertiesInArea', { count: item.count })}
                     </div>
                     {titles.length ? (
-                      <ul className="list-disc pl-4 text-sm space-y-1">
+                      <ul className="list-disc pl-4 text-app space-y-1">
                         {titles.map((t, idx) => (
                           <li key={`${item.id}-t-${idx}`}>{t}</li>
                         ))}
                       </ul>
                     ) : (
-                      <div className="text-sm">{tSearch('mapZoomHint')}</div>
+                      <div className="text-app">{tSearch('mapZoomHint')}</div>
                     )}
                   </div>
                 </Popup>

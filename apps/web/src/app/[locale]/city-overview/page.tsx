@@ -124,7 +124,7 @@ export default function CityOverviewPage() {
   const covered = useMemo(() => cities.filter((city) => city.listingCount > 0).length, [cities]);
 
   return (
-    <div className="flex min-h-[calc(100vh-56px)] flex-col" aria-live="polite">
+    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col" aria-live="polite">
       <div className="border-b border-border px-6 pb-5 pt-6">
         <PageHeader
           title={t('title')}
@@ -165,7 +165,7 @@ export default function CityOverviewPage() {
             <CityMarketDetail city={selected} scale={scale} />
           </div>
 
-          <div className="relative min-h-[520px] lg:min-h-[720px]">
+          <div className="relative min-h-130 lg:min-h-180">
             {listingTotal > 0 ? (
               <CityMarketMap
                 cities={cities}

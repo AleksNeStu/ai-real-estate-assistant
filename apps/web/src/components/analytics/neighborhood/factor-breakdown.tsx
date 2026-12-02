@@ -49,7 +49,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Shield className="h-4 w-4" aria-hidden="true" />,
       weight: '15%',
       description: t('factorBreakdown.factors.safety.description'),
-      color: 'text-chart-1',
+      color: 'text-chart-1-ink',
       bgColor: 'bg-chart-1/10',
     },
     {
@@ -58,7 +58,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <GraduationCap className="h-4 w-4" aria-hidden="true" />,
       weight: '15%',
       description: t('factorBreakdown.factors.schools.description'),
-      color: 'text-chart-4',
+      color: 'text-chart-4-ink',
       bgColor: 'bg-chart-4/10',
     },
     {
@@ -67,7 +67,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <ShoppingBag className="h-4 w-4" aria-hidden="true" />,
       weight: '15%',
       description: t('factorBreakdown.factors.amenities.description'),
-      color: 'text-chart-6',
+      color: 'text-chart-6-ink',
       bgColor: 'bg-chart-6/10',
     },
     {
@@ -76,7 +76,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Footprints className="h-4 w-4" aria-hidden="true" />,
       weight: '15%',
       description: t('factorBreakdown.factors.walkability.description'),
-      color: 'text-chart-2',
+      color: 'text-chart-2-ink',
       bgColor: 'bg-chart-2/10',
     },
     {
@@ -85,7 +85,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Trees className="h-4 w-4" aria-hidden="true" />,
       weight: '10%',
       description: t('factorBreakdown.factors.greenSpace.description'),
-      color: 'text-chart-7',
+      color: 'text-chart-7-ink',
       bgColor: 'bg-chart-7/10',
     },
     {
@@ -94,7 +94,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Wind className="h-4 w-4" aria-hidden="true" />,
       weight: '10%',
       description: t('factorBreakdown.factors.airQuality.description'),
-      color: 'text-chart-5',
+      color: 'text-chart-5-ink',
       bgColor: 'bg-chart-5/10',
     },
     {
@@ -103,7 +103,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Volume2 className="h-4 w-4" aria-hidden="true" />,
       weight: '10%',
       description: t('factorBreakdown.factors.noiseLevel.description'),
-      color: 'text-chart-3',
+      color: 'text-chart-3-ink',
       bgColor: 'bg-chart-3/10',
     },
     {
@@ -112,7 +112,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       icon: <Bus className="h-4 w-4" aria-hidden="true" />,
       weight: '10%',
       description: t('factorBreakdown.factors.publicTransport.description'),
-      color: 'text-chart-8',
+      color: 'text-chart-8-ink',
       bgColor: 'bg-chart-8/10',
     },
   ];
@@ -138,7 +138,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
     }
 
     if (detail.confidence >= 0.8) {
-      return { level: t('factorBreakdown.confidenceHigh'), color: 'text-chart-2' };
+      return { level: t('factorBreakdown.confidenceHigh'), color: 'text-chart-2-ink' };
     }
     if (detail.confidence >= 0.6) {
       return { level: t('factorBreakdown.confidenceMedium'), color: 'text-warning' };
@@ -154,17 +154,24 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
           const score = result[config.key] as number | null;
 
           return (
+            // The card wears the series: the ramp at a tenth is its surface,
+            // the ink is the colour of its text. The border is chrome - the
+            // hairline every other card carries, painted by the base layer.
+            // The card used to compose a border of its own
+            // (`border-${config.color.split('-')[1]}-200`), but this design
+            // system has no shades of a series: Tailwind painted nothing for
+            // it, and the border was the chrome hairline all along.
             <div
               key={config.key}
-              className={`rounded-lg border p-3 ${config.bgColor} border-${config.color.split('-')[1]}-200`}
+              className={`rounded-lg border p-3 ${config.bgColor}`}
             >
               <div className="flex items-center gap-2 mb-2">
                 <div className={`${config.color}`}>{config.icon}</div>
-                <span className="text-sm font-medium">{config.label}</span>
+                <span className="text-app font-medium">{config.label}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className={`text-xl font-bold ${config.color}`}>{scoreText(score)}</span>
-                <span className="text-xs text-muted-foreground">{config.weight}</span>
+                <span className={`text-h3 font-bold ${config.color}`}>{scoreText(score)}</span>
+                <span className="text-annot text-muted-foreground">{config.weight}</span>
               </div>
             </div>
           );
@@ -177,8 +184,8 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
   return (
     <div className={`space-y-4 ${className}`}>
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold">{t('factorBreakdown.title')}</h3>
-        <div className="text-sm text-muted-foreground">
+        <h3 className="text-lede font-semibold">{t('factorBreakdown.title')}</h3>
+        <div className="text-app text-muted-foreground">
           {t('factorBreakdown.overall')}{' '}
           <span className="font-semibold">{scoreText(result.overall_score)}/100</span>
         </div>
@@ -202,8 +209,8 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
                     {config.icon}
                   </div>
                   <div>
-                    <p className="font-semibold text-sm">{config.label}</p>
-                    <p className="text-xs text-muted-foreground">{config.weight}</p>
+                    <p className="font-semibold text-app">{config.label}</p>
+                    <p className="text-annot text-muted-foreground">{config.weight}</p>
                   </div>
                 </div>
               </div>
@@ -211,8 +218,8 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
               {/* Score display */}
               <div className="mb-3">
                 <div className="flex items-end justify-between mb-2">
-                  <span className={`text-3xl font-bold ${config.color}`}>{scoreText(score)}</span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className={`text-title font-bold ${config.color}`}>{scoreText(score)}</span>
+                  <span className="text-annot text-muted-foreground">
                     {t('factorBreakdown.per100')}
                   </span>
                 </div>
@@ -233,11 +240,11 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
               </div>
 
               {/* Description */}
-              <p className="text-xs text-muted-foreground mb-2">{config.description}</p>
+              <p className="text-annot text-muted-foreground mb-2">{config.description}</p>
 
               {/* Confidence indicator */}
               {detail && (
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-annot">
                   <span className="text-muted-foreground">{t('factorBreakdown.dataConfidence')}</span>
                   <span className={confidence.color}>{confidence.level}</span>
                 </div>
@@ -248,7 +255,7 @@ export function FactorBreakdown({ result, compact = false, className = '' }: Fac
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-2 border-t">
+      <div className="flex flex-wrap items-center gap-4 text-annot text-muted-foreground pt-2 border-t">
         <span className="font-medium">{t('factorBreakdown.scoreRanges')}</span>
         <span className="flex items-center gap-1">
           <span className="w-3 h-3 rounded-full bg-success" />

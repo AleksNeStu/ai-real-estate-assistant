@@ -61,7 +61,7 @@ export function ForecastChart({ result, className }: ForecastChartProps) {
   if (points.length < 2) {
     return (
       <ChartFrame title={t('chart.title')} caption={tCaption} className={className}>
-        <p className="text-[14px] text-muted-foreground">{t('chart.empty')}</p>
+        <p className="text-app text-muted-foreground">{t('chart.empty')}</p>
       </ChartFrame>
     );
   }

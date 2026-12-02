@@ -18,13 +18,13 @@ export function LegalDocumentView({
   children?: ReactNode;
 }) {
   return (
-    <main className="container mx-auto px-4 py-10">
-      <div className="mx-auto max-w-3xl">
+    <main className="mx-auto w-full max-w-read px-4 md:px-6 py-10">
+      <div>
         <header className="space-y-2 border-b border-border pb-6">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+          <h1 className="text-title font-semibold text-foreground">
             {document.title}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-annot text-muted-foreground">
             Last changed {document.updated}
           </p>
           {children}
@@ -32,17 +32,17 @@ export function LegalDocumentView({
 
         <div className="space-y-8 py-8">
           {document.sections.map((section) => (
-            <section key={section.heading} className="space-y-3">
-              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            <section key={section.heading} id={section.id} className="scroll-mt-20 space-y-3">
+              <h2 className="text-h3 font-semibold text-foreground">
                 {section.heading}
               </h2>
               {section.paragraphs.map((paragraph) => (
-                <p key={paragraph} className="text-sm leading-relaxed text-muted-foreground">
+                <p key={paragraph} className="text-body text-muted-foreground">
                   {paragraph}
                 </p>
               ))}
               {section.points ? (
-                <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                <ul className="list-disc space-y-1 pl-5 text-body text-muted-foreground">
                   {section.points.map((point) => (
                     <li key={point}>
                       {point.startsWith('http') ? (

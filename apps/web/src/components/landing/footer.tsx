@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { BuildMetadata } from '@/components/layout/build-metadata';
 import { OutboundLink } from '@/components/shell/outbound-link';
+import { CookieSettingsLink } from '@/components/shell/cookie-consent';
 import { LANDING_SLOTS, type UtmCampaign, withSlot, withUtm } from '@/lib/utm';
 
 /**
@@ -120,11 +121,11 @@ export async function LandingFooter({ locale }: { locale: string }) {
 
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto grid max-w-[1248px] grid-cols-1 gap-10 px-6 pb-8 pt-12 text-[14px] leading-[22px] md:grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))]">
+      <div className="mx-auto grid max-w-page grid-cols-1 gap-10 px-6 pb-8 pt-12 text-app md:grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))]">
         <div className="flex flex-col gap-3">
           <span className="font-semibold">{t('footer.brand')}</span>
-          <span className="max-w-[320px] text-muted-foreground">{t('footer.tagline')}</span>
-          <span className="inline-flex w-fit self-start items-stretch overflow-hidden rounded-[4px] border border-border font-mono text-[12px] font-medium">
+          <span className="max-w-xs text-muted-foreground">{t('footer.tagline')}</span>
+          <span className="inline-flex w-fit self-start items-stretch overflow-hidden rounded-sm border border-border font-mono text-annot font-medium">
             <span className="bg-foreground px-2 py-0.5 text-background">{t('footer.licenceLabel')}</span>
             <span className="px-2 py-0.5">{t('footer.licence')}</span>
           </span>
@@ -156,16 +157,19 @@ export async function LandingFooter({ locale }: { locale: string }) {
                 </a>
               )
             )}
+            {column.links === legal && (
+              <CookieSettingsLink className="text-left text-muted-foreground transition-colors hover:text-foreground" />
+            )}
           </div>
         ))}
       </div>
 
-      <div className="mx-auto flex max-w-[1248px] flex-col gap-1 border-t border-border px-6 pb-16 pt-3.5 text-[12px] text-muted-foreground sm:flex-row sm:justify-between">
+      <div className="mx-auto flex max-w-page flex-col gap-1 border-t border-border px-6 pb-16 pt-3.5 text-annot text-muted-foreground sm:flex-row sm:justify-between">
         <span>{t('footer.bottom')}</span>
         <span className="font-mono">{t('footer.locales')}</span>
       </div>
 
-      <div className="mx-auto max-w-[1248px] border-t border-border px-6 pb-16 pt-3.5">
+      <div className="mx-auto max-w-page border-t border-border px-6 pb-16 pt-3.5">
         <BuildMetadata />
       </div>
     </footer>

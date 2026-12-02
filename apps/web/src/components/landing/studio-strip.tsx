@@ -6,9 +6,10 @@ import { LANDING_SLOTS, withUtm } from '@/lib/utm';
 /**
  * The studio strip.
  *
- * Two entries: the hosted version of this project and the studio that
- * maintains it. The other products of the studio are not advertised here -
- * they are still in development, and this page must not promise them.
+ * Four entries: the hosted version of this project, the studio that
+ * maintains it, and the two GitHub homes behind it - the author and the
+ * studio's organisation. The other products of the studio are not advertised
+ * here - they are still in development, and this page must not promise them.
  */
 export async function StudioStrip() {
   const t = await getTranslations('landing');
@@ -18,18 +19,38 @@ export async function StudioStrip() {
       name: t('studio.propvector.name'),
       body: t('studio.propvector.body'),
       url: 'https://propvectorai.com/',
+      urlLabel: t('studio.propvector.url'),
       campaign: 'propvector' as const,
+      slot: LANDING_SLOTS.studioStrip,
     },
     {
       name: t('studio.nestlab.name'),
       body: t('studio.nestlab.body'),
       url: 'https://nestlab.tech/',
+      urlLabel: t('studio.nestlab.url'),
       campaign: 'studio' as const,
+      slot: LANDING_SLOTS.studioStrip,
+    },
+    {
+      name: t('studio.author.name'),
+      body: t('studio.author.body'),
+      url: 'https://github.com/AleksNeStu',
+      urlLabel: t('studio.author.url'),
+      campaign: 'studio' as const,
+      slot: LANDING_SLOTS.exitProfile,
+    },
+    {
+      name: t('studio.org.name'),
+      body: t('studio.org.body'),
+      url: 'https://github.com/NestLab-Tech',
+      urlLabel: t('studio.org.url'),
+      campaign: 'studio' as const,
+      slot: LANDING_SLOTS.exitProfile,
     },
   ];
 
   return (
-    <section className="mx-auto max-w-[1248px] px-6 pt-24">
+    <section className="mx-auto max-w-page px-6 pt-24">
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <h2 className="text-section font-semibold">{t('studio.title')}</h2>
 
@@ -39,23 +60,20 @@ export async function StudioStrip() {
               key={entry.name}
               outboundTarget={entry.name}
               campaign={entry.campaign}
-              slot={LANDING_SLOTS.studioStrip}
+              slot={entry.slot}
               href={withUtm(entry.url, {
                 medium: 'landing',
                 campaign: entry.campaign,
-                content: LANDING_SLOTS.studioStrip,
+                content: entry.slot,
               })}
               target="_blank"
               rel="noreferrer"
-              className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-[18px] transition-colors hover:bg-muted/50 sm:grid-cols-[230px_minmax(0,1fr)_150px]"
+              className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-4.5 transition-colors hover:bg-muted/50 sm:grid-cols-[230px_minmax(0,1fr)_150px]"
             >
               <span className="font-semibold">{entry.name}</span>
-              <span className="text-[15px] text-muted-foreground">{entry.body}</span>
-              <span className="text-right font-mono text-[13px]">
-                {entry.name === t('studio.propvector.name')
-                  ? t('studio.propvector.url')
-                  : t('studio.nestlab.url')}{' '}
-                ↗
+              <span className="text-body text-muted-foreground">{entry.body}</span>
+              <span className="font-mono text-label sm:text-right">
+                {entry.urlLabel} ↗
               </span>
             </OutboundLink>
           ))}

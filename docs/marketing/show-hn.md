@@ -47,10 +47,11 @@ What else works today:
   is a *filter*, not a down-ranked result
 - Financial tools: mortgage, rent-vs-buy, ROI, TCO — the mortgage and the TCO
   read the NBP reference rate at request time
-- A neighbourhood index measured from OpenStreetMap features (schools, transit,
-  amenities, safety), every score naming the map features it came from
-- 9 interface languages (English and Polish maintained, the rest fall back to
-  English)
+- A neighbourhood index measured from OpenStreetMap (schools, transit,
+  amenities, safety) — every score names the source it was measured from, and
+  a factor the map cannot measure carries no score and says why
+- 9 interface languages (English, Polish and Russian maintained, the rest fall
+  back to English)
 
 The catalogue on the live demo is seeded, so a visitor can explore the
 interface at once. The valuation is not seeded — it reads the register.
@@ -92,8 +93,8 @@ Quick answers to the inevitable ones:
   with the provider the visitor — or the deployment — picked, falls back to the
   deployment's default provider, and then to Ollama on the server. The
   free-tier cascade (`POST /api/v1/chat/free`) is a deployment variable: the
-  repository default is MiniMax → Ollama (local, on the server) → OpenRouter's
-  free models → Google's free Flash. See `apps/api/api/dependencies.py` for
+  repository default is MiniMax → Groq → Google → Ollama (local, on the
+  server) → OpenRouter's free models. See `apps/api/api/dependencies.py` for
   the chat's chain, `apps/api/utils/free_tier.py` for the free-tier one and
   `apps/api/config/settings.py` for the order it starts in.
 
@@ -122,8 +123,10 @@ Quick answers to the inevitable ones:
 
 ## Assets checklist before posting
 
-Re-verified on 2026-11-23 against the live deployment, which runs the
-**v5.5.0** build (`build.sha = 4491cb799a150e60fe59cfa54612069c363514b4`):
+Re-verified on 2026-12-02 (second pass, after the `dev` roll) against the live
+deployment, which now runs the build **`066f409a4`**
+(`build.sha = 066f409a48662f33a9d1724a486ab476245137b4`, built 02.12.2026
+14:20, deploy run 46901832705 — a commit on `dev`, ahead of the v5.8.1 tag):
 
 - [x] Live demo URL responds 200: `https://realty.kittray.com/en` — the bare
       root redirects to `/pl`, so the English path is the one to publish
@@ -133,40 +136,84 @@ Re-verified on 2026-11-23 against the live deployment, which runs the
       `source: rcn`, `confidence: high`, `sample_size: 24`, comparison area
       `Myśliwska, Kraków`, period `2025-06-18 → 2026-10-12`, with 20
       comparables listed (address, area, price, date, rooms, floor, deed
-      reference)
-- [x] The register behind it holds 826,919 registered sales, ingested on
-      2026-11-23 from the open GUGiK exports
-- [x] The anonymous chat answers with a real model:
-      `GET /api/v1/capabilities` reports `llm.provider: minimax`,
-      `llm.model: MiniMax-M3.1-Flash`; `POST /api/v1/chat/free` returns an
-      answer with its sources
+      reference) — the same answer on 2026-11-23 and on 2026-12-02
+- [x] The register behind it holds **884,905 registered sales**, ingested from
+      the open GUGiK GeoParquet exports — the count read off the demo's own
+      database on 2026-12-02 (it was 826,919 when the register was first
+      ingested on 2026-11-23, so the coverage has grown since). On 2026-12-02
+      the register answers for five cities: Kraków, Warszawa, Wrocław, Gdańsk
+      (Aleja Grunwaldzka) and **Poznań**
+      (724,235.88 PLN, 146 registered sales, `2026-06-18 → 2026-10-06` — the
+      number moved since the morning, because the catalogue was re-synced and
+      the comparison window with it)
+- [x] **The chat answers before this post goes out.** Re-checked 2026-12-02
+      after the roll: `GET /api/v1/capabilities` answers `llm.provider:
+      groq`, `llm.model: openai/gpt-oss-20b` — Groq's free tier — and
+      `POST /api/v1/chat/free` answers a real question ("How many flats for
+      sale in Kraków are under 600000 PLN?" → "There is **one** flat for sale
+      in Kraków listed for under 600 000 PLN.", with the deed reference in the
+      sources). The backend log shows one provider call (`api.groq.com` →
+      200) and **zero** 402s; MiniMax and Google still answer 402 on that
+      node, and Groq now stands in front of them in the cascade. TaskMaster
+      #166 carried the measurement and the fix; this item is closed.
 - [x] GitHub repo link works
 - [x] og:image renders: `https://realty.kittray.com/og-image.png` answers 200 with
       a PNG of 1200×630 (the card a Twitter validator asks for)
 - [x] One good demo GIF or screenshot linked in post — the six-second dark demo
       is at `assets/clips/demo-6s.gif` (and `assets/clips/demo-6s.mp4` for the
-      video), and the dark screenshot set is at `assets/screenshots/`
+      video), and the dark screenshot set is at `assets/screenshots/`. The whole
+      set was re-captured from the live demo on 2026-12-02, and the chat frame
+      and the clip with it: the provider answers again, so
+      `assets/screenshots/chat-dark.png` shows a real answer with its sources
+      and `assets/clips/demo-6s.gif` is cut from the running deployment
+      (commit `4e35c1fe9`, 2026-12-02). No asset carries the frames of
+      2026-11-11 any more.
 - [x] The sign-in screen, for the buyer-memory claim —
-      `assets/screenshots/login-dark.png`
+      `assets/screenshots/login-dark.png` (re-captured 2026-12-02; it shows
+      the Google sign-in button the body claims)
 - [x] Title under 80 chars — the title above is 77; the one it replaced was 94
-- [x] Body under 400 words — 366
-- [x] First comment drafted and ready to paste immediately — 382 words
+- [x] Body under 400 words — 367
+- [x] First comment drafted and ready to paste immediately — 385 words
 - [x] The claims the body makes, read off the running deployment
-      (`GET /api/v1/capabilities`): `auth.jwt_enabled: true`,
-      `auth.oauth.google: true`, `auth.demo_user_bypass: false` — so "sign in
-      with Google to switch on the buyer memory" is the truth; the provider the
-      demo answers with is `minimax` / `MiniMax-M3.1-Flash`; the codebase
-      carries 17 provider modules and nine locales
+      (`GET /api/v1/capabilities`, re-read 2026-12-02 after the roll):
+      `auth.jwt_enabled: true`, `auth.oauth.google: true`,
+      `auth.demo_user_bypass: false` — so "sign in with Google to switch on
+      the buyer memory" is the truth; the provider the demo is configured with
+      is `groq` / `openai/gpt-oss-20b` (Groq's free tier — the deployment
+      pays nothing for it, and it answers); the codebase carries 17 provider
+      modules (`apps/api/models/providers/`) and nine locales
       (`apps/web/src/i18n/config.ts`: pl, en, ru, de, es, it, pt, tr, uk),
-      English and Polish maintained and the rest frozen onto English
+      English, Polish and Russian maintained and the rest frozen onto English
+- [x] The financial tools answer on the live deployment: `POST
+      /api/v1/tools/mortgage-calculator` with `{"property_price": 500000}`
+      and no rate answers **1,852.46 PLN a month** (`loan_amount` 400,000,
+      20 % down, 30 years) with `interest_rate: 3.75` and
+      `interest_rate_source: "NBP reference rate, published 2026-03-05"`, and
+      `POST /api/v1/tools/tco-calculator` with the same price answers
+      **2,269.13 PLN a month all in** (mortgage 1,852.46 + maintenance 416.67)
+      and `total_all_costs` 916,886.45 PLN. The rate is read from the bank at
+      request time — the node's log says `NBP reference rate fetched: 3.75%
+      (published 2026-03-05)`, and the bank is reachable from the node
+- [x] The neighbourhood index answers from OpenStreetMap: `POST
+      /api/v1/tools/neighborhood-quality` with the coordinates of a seeded
+      listing (`prop-0201`, Wrocław Market Square) answers an overall score
+      of **40.9** and names its sources — `osm_overpass_api`,
+      `geographic_coordinates`, `gios_air_quality_api`,
+      `gios_noise_register_api` — with every factor carrying the source it was
+      measured from (measured 2026-12-02 16:06Z; the live readings move the
+      score by a point or two between runs). Without coordinates it answers
+      with the reason it has no score (`components_without_data`), not with a
+      zero
+- [x] The valuation page is live: `https://realty.kittray.com/en/valuation`
+      and `/en/valuation/krakow` both answer 200
 
-**What ships with the next release, not in the v5.5.0 build the demo runs
-now:** the valuation page that calls the register from the browser
+**What the demo does not have is a much shorter list than it was.** The
+valuation page that calls the register from the browser
 (`/[locale]/valuation`, the answer linkable), the NBP reference rate in the
-mortgage and TCO tools, the OpenStreetMap neighbourhood index, and the
-open-source CLI (`packages/cli`). They are in the repository on `dev`; the
-demo is one release behind because the promotion to `main` is the operator's
-click.
+mortgage and TCO tools, the OpenStreetMap neighbourhood index and the
+open-source CLI (`packages/cli`) all ship in the build the demo runs
+(`066f409a4`). What the demo still does not have is the hosted tier's live
+portal feeds (Otodom, Idealista, MLS), which is what the first comment says.
 
 Everything below needs the operator: the posting, the account, the voice.
 

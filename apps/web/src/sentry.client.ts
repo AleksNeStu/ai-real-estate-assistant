@@ -2,12 +2,14 @@
  * Sentry client initialization for Next.js frontend.
  *
  * Configures Sentry SDK with user context from JWT tokens,
- * PII filtering, and session replay for debugging.
+ * PII filtering, and - with the visitor's analytics consent - session replay.
  */
 
 import * as Sentry from '@sentry/nextjs';
 import { browserTracingIntegration } from '@sentry/nextjs';
 import { replayIntegration } from '@sentry/nextjs';
+
+import { hasAnalyticsConsent, onConsentChange } from '@/lib/consent';
 
 // PII fields to redact from Sentry events
 const PII_FIELDS = new Set([
@@ -126,13 +128,10 @@ export function initSentry() {
     replaysSessionSampleRate: environment === 'production' ? 0.1 : 0,
     replaysOnErrorSampleRate: 1.0,
 
-    integrations: [
-      browserTracingIntegration(),
-      replayIntegration({
-        maskAllText: true,
-        blockAllMedia: true,
-      }),
-    ],
+    // Session replay records the visitor's session, so it is an analytics
+    // tool and runs only with consent (lib/consent.ts). The error reports
+    // themselves carry no PII (beforeSend) and stay on.
+    integrations: [browserTracingIntegration()],
 
     beforeSend: beforeSend as Sentry.BrowserOptions['beforeSend'],
 
@@ -143,6 +142,19 @@ export function initSentry() {
     attachStacktrace: true,
     maxBreadcrumbs: 50,
   });
+
+  const addReplay = () =>
+    Sentry.addIntegration(replayIntegration({ maskAllText: true, blockAllMedia: true }));
+  if (hasAnalyticsConsent()) {
+    addReplay();
+  } else {
+    const stop = onConsentChange((state) => {
+      if (state?.analytics) {
+        addReplay();
+        stop();
+      }
+    });
+  }
 
   // Set default tags for all events
   Sentry.setTag('component', 'frontend');

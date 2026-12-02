@@ -3,6 +3,7 @@
 import { Heart, ExternalLink, BedDouble, Maximize, MapPin } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { formatCompactPrice, formatPrice } from '@/lib/format';
 
 import type { PropertyMapPoint } from './property-map-utils';
@@ -51,7 +52,7 @@ export function PropertyMapPopup({
 
   return (
     <div
-      className="min-w-[220px] max-w-[280px]"
+      className="min-w-55 max-w-70"
       role="dialog"
       aria-label={point.title || t('details.title')}
     >
@@ -60,16 +61,16 @@ export function PropertyMapPopup({
         className="w-full h-24 bg-muted rounded-t-md flex items-center justify-center"
         aria-hidden="true"
       >
-        <span className="text-xs text-muted-foreground">{t('card.imagePlaceholder')}</span>
+        <span className="text-annot text-muted-foreground">{t('card.imagePlaceholder')}</span>
       </div>
 
       {/* Content */}
       <div className="p-3 space-y-2">
         {/* Title */}
-        <h4 className="font-semibold text-sm line-clamp-1">{point.title || t('card.untitled')}</h4>
+        <h4 className="font-semibold text-app line-clamp-1">{point.title || t('card.untitled')}</h4>
 
         {/* Location */}
-        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+        <div className="flex items-center gap-1 text-annot text-muted-foreground">
           <MapPin className="h-3 w-3" />
           <span className="line-clamp-1">
             {[point.city, point.country].filter(Boolean).join(', ') ||
@@ -78,12 +79,12 @@ export function PropertyMapPopup({
         </div>
 
         {/* Price */}
-        <div className="text-lg font-bold text-primary">
+        <div className="text-lede font-bold text-primary">
           {renderPrice(point.price, point.currency, locale, t('card.priceOnRequest'))}
         </div>
 
         {/* Specs */}
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <div className="flex items-center gap-3 text-annot text-muted-foreground">
           {point.rooms !== undefined && (
             <div className="flex items-center gap-1">
               <BedDouble className="h-3 w-3" />
@@ -101,27 +102,28 @@ export function PropertyMapPopup({
 
         {/* Price per sqm */}
         {point.price_per_sqm !== undefined && (
-          <div className="text-xs text-muted-foreground">
+          <div className="text-annot text-muted-foreground">
             {formatPrice(point.price_per_sqm, point.currency, locale)}/m²
           </div>
         )}
 
         {/* Actions */}
-        <div className="flex items-center gap-2 pt-2 border-t">
+        <div className="flex items-center gap-2 pt-2 border-t border-border">
           {onViewDetails && (
-            <button type="button"
+            <Button
+              size="sm"
               onClick={handleViewDetails}
-              className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="h-7 flex-1 gap-1 px-2 text-annot"
             >
               <ExternalLink className="h-3 w-3" />
               {t('card.viewDetails')}
-            </button>
+            </Button>
           )}
           {onToggleFavorite && (
             <button type="button"
               onClick={handleToggleFavorite}
               className={[
-                'p-1.5 rounded-md border transition-colors',
+                'p-1.5 rounded-md border border-border transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
                 isFavorited ? 'bg-destructive/10 border-destructive/30 text-destructive' : 'hover:bg-muted',
               ].join(' ')}
               aria-label={
@@ -170,7 +172,7 @@ export function generatePopupHTML(
         <div style="font-size:12px;color:hsl(var(--muted-foreground));margin-bottom:4px;">
           ${[point.city, point.country].filter(Boolean).join(', ') || copy.locationUnavailable}
         </div>
-        <div style="font-size:18px;font-weight:700;color:hsl(var(--chart-1));margin-bottom:4px;">
+        <div style="font-size:18px;font-weight:700;color:hsl(var(--chart-1-ink));margin-bottom:4px;">
           ${price(point.price)}
         </div>
         ${specs ? `<div style="font-size:12px;color:hsl(var(--muted-foreground));margin-bottom:4px;">${specs}</div>` : ''}

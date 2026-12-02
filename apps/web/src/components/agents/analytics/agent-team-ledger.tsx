@@ -47,7 +47,7 @@ export function AgentTeamLedger({ rows, goalLabel, className }: AgentTeamLedgerP
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       <div
-        className="grid grid-cols-[minmax(0,1.4fr)_0.8fr_0.8fr_0.8fr_minmax(0,1.4fr)] gap-3 border-b border-foreground pb-2 text-[12px] text-muted-foreground"
+        className="grid grid-cols-[minmax(0,1.4fr)_0.8fr_0.8fr_0.8fr_minmax(0,1.4fr)] gap-3 border-b border-foreground pb-2 text-annot text-muted-foreground"
         data-testid="team-ledger-head"
       >
         <span>{t('agent')}</span>
@@ -58,7 +58,7 @@ export function AgentTeamLedger({ rows, goalLabel, className }: AgentTeamLedgerP
       </div>
 
       {rows.length === 0 ? (
-        <p className="py-3 text-[13px] text-muted-foreground">{t('empty')}</p>
+        <p className="py-3 text-label text-muted-foreground">{t('empty')}</p>
       ) : (
         rows.map((row) => (
           <div
@@ -66,27 +66,27 @@ export function AgentTeamLedger({ rows, goalLabel, className }: AgentTeamLedgerP
             data-testid="team-ledger-row"
             className="grid grid-cols-[minmax(0,1.4fr)_0.8fr_0.8fr_0.8fr_minmax(0,1.4fr)] items-center gap-3 border-b border-border py-2.5"
           >
-            <span className="truncate text-[13px] font-medium text-foreground">
+            <span className="truncate text-label font-medium text-foreground">
               {row.name}
-              {row.isCurrent ? <span className="ml-2 font-mono text-[11px] text-muted-foreground">({t('you')})</span> : null}
+              {row.isCurrent ? <span className="ml-2 font-mono text-annot text-muted-foreground">({t('you')})</span> : null}
             </span>
-            <span className="font-mono text-[13px] text-foreground">
+            <span className="font-mono text-label text-foreground">
               {row.leads === null || row.leads === undefined ? t('unknown') : row.leads}
             </span>
-            <span className="font-mono text-[13px] text-foreground">
+            <span className="font-mono text-label text-foreground">
               {row.conversion === null || row.conversion === undefined
                 ? t('unknown')
                 : `${row.conversion}%`}
             </span>
-            <span className="font-mono text-[13px] text-foreground">
+            <span className="font-mono text-label text-foreground">
               {row.deals === null || row.deals === undefined ? t('unknown') : row.deals}
             </span>
             <span className="flex items-center gap-2">
               {row.goal ? (
                 <>
-                  <span className="h-1.5 flex-1 overflow-hidden rounded-[1px] bg-muted">
+                  <span className="h-1.5 flex-1 overflow-hidden rounded-xs bg-muted">
                     <span
-                      className={cn('block h-full rounded-[1px]', row.goal.achieved ? 'bg-foreground' : 'bg-warning')}
+                      className={cn('block h-full rounded-xs', row.goal.achieved ? 'bg-foreground' : 'bg-warning')}
                       style={{ width: `${Math.min(100, Math.max(0, row.goal.percent))}%` }}
                     />
                   </span>

@@ -42,7 +42,7 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center py-8 text-muted-foreground">
-            <p className="text-sm">{t('cityComparison.dataNotAvailable')}</p>
+            <p className="text-app">{t('cityComparison.dataNotAvailable')}</p>
           </div>
         </CardContent>
       </Card>
@@ -56,7 +56,7 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
 
   const getPercentileColor = (percentile: number): string => {
     if (percentile >= 80) return 'text-success';
-    if (percentile >= 60) return 'text-chart-7';
+    if (percentile >= 60) return 'text-chart-7-ink';
     if (percentile >= 40) return 'text-warning';
     if (percentile >= 20) return 'text-caution';
     return 'text-destructive';
@@ -142,20 +142,20 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className={`text-3xl font-bold ${getPercentileColor(comparison.percentile)}`}>
+                <span className={`text-title font-bold ${getPercentileColor(comparison.percentile)}`}>
                   {comparison.percentile}
                 </span>
-                <span className="text-xs text-muted-foreground">{t('cityComparison.percentile')}</span>
+                <span className="text-annot text-muted-foreground">{t('cityComparison.percentile')}</span>
               </div>
             </div>
           </div>
 
           {/* Percentile info */}
           <div className="flex-1 text-center sm:text-left">
-            <h4 className="text-lg font-semibold mb-1">
+            <h4 className="text-lede font-semibold mb-1">
               {getPercentileLabel(comparison.percentile)}
             </h4>
-            <p className="text-sm text-muted-foreground mb-2">
+            <p className="text-app text-muted-foreground mb-2">
               {result.city
                 ? t('cityComparison.scoresHigherThan', {
                     percentile: comparison.percentile,
@@ -166,8 +166,8 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
                   })}
             </p>
             <div className="flex items-center gap-2 justify-center sm:justify-start">
-              <span className="text-sm text-muted-foreground">{t('cityComparison.cityAverage')}</span>
-              <span className="text-lg font-bold text-muted-foreground">
+              <span className="text-app text-muted-foreground">{t('cityComparison.cityAverage')}</span>
+              <span className="text-lede font-bold text-muted-foreground">
                 {comparison.city_average.toFixed(1)}
               </span>
             </div>
@@ -177,7 +177,7 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
         {/* Comparison Chart */}
         {result.overall_score !== null && (
           <div className="mb-6">
-            <h5 className="text-sm font-medium mb-3">{t('cityComparison.scoreComparison')}</h5>
+            <h5 className="text-app font-medium mb-3">{t('cityComparison.scoreComparison')}</h5>
             <div
               className="h-40"
               role="img"
@@ -219,14 +219,14 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
             <div className="rounded-lg border border-success/30 bg-success/10 p-4">
               <div className="flex items-center gap-2 mb-3">
                 <TrendingUp className="h-4 w-4 text-success" aria-hidden="true" />
-                <h5 className="text-sm font-semibold text-success">{t('cityComparison.betterThanAverage')}</h5>
+                <h5 className="text-app font-semibold text-success">{t('cityComparison.betterThanAverage')}</h5>
               </div>
               <ul className="space-y-1">
                 {comparison.better_than.map((factor) => {
                   const factorKey = `${factor.toLowerCase().replace(' ', '_')}_score`;
                   const score = result[factorKey as keyof NeighborhoodQualityResult] as number | null;
                   return (
-                    <li key={factor} className="flex items-center justify-between text-xs">
+                    <li key={factor} className="flex items-center justify-between text-annot">
                       <span className="text-success">{factorLabels[factorKey] || factor}</span>
                       <span className="font-semibold text-success">
                         {score === null ? '—' : score.toFixed(1)}
@@ -243,14 +243,14 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
             <div className="rounded-lg border border-caution/30 bg-caution/10 p-4">
               <div className="flex items-center gap-2 mb-3">
                 <TrendingDown className="h-4 w-4 text-caution" aria-hidden="true" />
-                <h5 className="text-sm font-semibold text-caution">{t('cityComparison.belowAverage')}</h5>
+                <h5 className="text-app font-semibold text-caution">{t('cityComparison.belowAverage')}</h5>
               </div>
               <ul className="space-y-1">
                 {comparison.worse_than.map((factor) => {
                   const factorKey = `${factor.toLowerCase().replace(' ', '_')}_score`;
                   const score = result[factorKey as keyof NeighborhoodQualityResult] as number | null;
                   return (
-                    <li key={factor} className="flex items-center justify-between text-xs">
+                    <li key={factor} className="flex items-center justify-between text-annot">
                       <span className="text-caution">{factorLabels[factorKey] || factor}</span>
                       <span className="font-semibold text-caution">
                         {score === null ? '—' : score.toFixed(1)}
@@ -267,7 +267,7 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
             <div className="md:col-span-2 rounded-lg border border-border bg-muted p-4">
               <div className="flex items-center gap-2">
                 <Minus className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                <p className="text-sm text-muted-foreground">{t('cityComparison.averageAcross')}</p>
+                <p className="text-app text-muted-foreground">{t('cityComparison.averageAcross')}</p>
               </div>
             </div>
           )}
@@ -291,7 +291,7 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
             ) : (
               <Minus className="h-4 w-4" aria-hidden="true" />
             )}
-            <span className="text-sm font-medium">
+            <span className="text-app font-medium">
               {overallDiff !== null && overallDiff > 0
                 ? t('cityComparison.pointsAbove', {
                     count: overallDiff.toFixed(1),

@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, type ChangeEvent } from 'react';
 import { User, Camera, Trash2, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '../ui/button';
+import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { MonoAnnotation } from '../ui/mono-annotation';
 import { SettingsPanel, SettingsRow } from './settings-panel';
@@ -194,7 +195,7 @@ export function ProfileSettings({ userEmail }: { userEmail: string | null }) {
   return (
     <div className="flex flex-col gap-8">
       {/* The picture is an object, so it keeps a card. */}
-      <div className="rounded-lg border border-border bg-card p-4">
+      <Card className="p-4">
         <div className="mb-3 flex items-center gap-2">
           <Camera className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <span className="text-app font-medium text-foreground">
@@ -250,7 +251,7 @@ export function ProfileSettings({ userEmail }: { userEmail: string | null }) {
             ) : null}
           </div>
         </div>
-      </div>
+      </Card>
 
       <SettingsPanel
         title={t('profile.profileInformation')}
@@ -260,7 +261,7 @@ export function ProfileSettings({ userEmail }: { userEmail: string | null }) {
           label={t('profile.email')}
           description={t('profile.emailCannotChange')}
         >
-          <Input id="email" type="email" value={profile.email} disabled className="bg-muted max-w-[360px]" />
+          <Input id="email" type="email" value={profile.email} disabled className="bg-muted max-w-sm" />
         </SettingsRow>
 
         <SettingsRow label={t('profile.fullName')}>
@@ -270,7 +271,7 @@ export function ProfileSettings({ userEmail }: { userEmail: string | null }) {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder={t('profile.fullNamePlaceholder')}
-            className="max-w-[360px]"
+            className="max-w-sm"
           />
         </SettingsRow>
 
@@ -281,14 +282,14 @@ export function ProfileSettings({ userEmail }: { userEmail: string | null }) {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+1 234 567 8900"
-            className="max-w-[360px]"
+            className="max-w-sm"
           />
         </SettingsRow>
 
         <SettingsRow label={t('profile.bio')} description={t('profile.charactersCount', { count: bio.length, max: 500 })}>
           <textarea
             id="bio"
-            className="flex min-h-[80px] max-w-[480px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-20 max-w-md w-full rounded-md border border-input bg-background px-3 py-2 text-app placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             placeholder={t('profile.bioPlaceholder')}
@@ -302,7 +303,7 @@ export function ProfileSettings({ userEmail }: { userEmail: string | null }) {
         <SettingsRow label={t('profile.timezone')}>
           <select
             id="timezone"
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={timezone}
             onChange={(e) => setTimezone(e.target.value)}
           >
@@ -317,7 +318,7 @@ export function ProfileSettings({ userEmail }: { userEmail: string | null }) {
         <SettingsRow label={t('profile.language')}>
           <select
             id="language"
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[13px]"
+            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
           >

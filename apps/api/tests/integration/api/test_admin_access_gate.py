@@ -19,6 +19,7 @@ from db.database import get_db
 from db.models import User
 
 API_KEY = "test-admin-key"  # pragma: allowlist secret - a test fixture, not a credential
+SERVICE_TOKEN = "test-service-token"  # pragma: allowlist secret - a test fixture, not a credential
 
 
 async def _make_user(
@@ -46,6 +47,7 @@ def clean_settings(monkeypatch):
     """A deployment with one API key, no demo bypass and no admin list."""
     monkeypatch.setattr(settings, "demo_api_key_bypass", False)
     monkeypatch.setattr(settings, "admin_emails", [])
+    monkeypatch.setattr(settings, "admin_service_token", None)
     monkeypatch.setattr(settings, "api_access_key", API_KEY)
     monkeypatch.setattr(settings, "api_access_keys", [])
     monkeypatch.setattr(settings, "environment", "local")
@@ -188,6 +190,52 @@ class TestAdminAccessGate:
         await _make_user(db_session, user_id="user-1", email="visitor@example.com")
 
         response = await client.get("/api/v1/admin/version")
+
+        assert response.status_code == 403
+
+    @pytest.mark.asyncio
+    async def test_the_machine_credential_opens_the_admin_api(
+        self, client, db_session, clean_settings
+    ):
+        """A deployment's own script holds a token, not an account.
+
+        The cron that restores the catalogue after a re-seed is not a person:
+        it has no signed-in identity, and without this credential it was
+        refused on every run.
+        """
+        await _make_user(db_session, user_id="user-1", email="visitor@example.com")
+        clean_settings.admin_service_token = SERVICE_TOKEN
+
+        response = await client.get(
+            "/api/v1/admin/version",
+            headers={"X-Admin-Token": SERVICE_TOKEN},
+        )
+
+        assert response.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_a_wrong_machine_credential_is_refused(self, client, db_session, clean_settings):
+        await _make_user(db_session, user_id="admin-1", email="admin@example.com", role="admin")
+        clean_settings.admin_service_token = SERVICE_TOKEN
+
+        response = await client.get(
+            "/api/v1/admin/version",
+            headers={"X-Admin-Token": "not-the-token"},
+        )
+
+        assert response.status_code == 403
+
+    @pytest.mark.asyncio
+    async def test_a_deployment_without_a_machine_credential_is_not_opened_by_a_header(
+        self, client, db_session
+    ):
+        """A header nobody configured is not a way in."""
+        await _make_user(db_session, user_id="admin-1", email="admin@example.com", role="admin")
+
+        response = await client.get(
+            "/api/v1/admin/version",
+            headers={"X-Admin-Token": SERVICE_TOKEN},
+        )
 
         assert response.status_code == 403
 

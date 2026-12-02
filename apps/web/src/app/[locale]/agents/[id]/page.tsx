@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { StatTile } from '@/components/ui/stat-tile';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
@@ -34,7 +35,7 @@ import type { PropertyMapPoint } from '@/components/search/property-map-utils';
 
 const PropertyMap = dynamic(() => import('@/components/search/property-map'), {
   ssr: false,
-  loading: () => <div className="h-[300px] w-full animate-pulse rounded-lg bg-muted" />,
+  loading: () => <div className="h-75 w-full animate-pulse rounded-lg bg-muted" />,
 });
 
 interface AgentProfilePageProps {
@@ -132,7 +133,7 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
 
   if (loading) {
     return (
-      <div className="flex min-h-full flex-col bg-background">
+      <div className="mx-auto flex min-h-full w-full max-w-page flex-col bg-background">
         <div className="px-6 pt-4">
           <LoadingState rows={1} />
         </div>
@@ -145,10 +146,10 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
 
   if (error || !agent) {
     return (
-      <div className="flex min-h-full flex-col bg-background px-6 py-5">
+      <div className="mx-auto flex min-h-full w-full max-w-page flex-col bg-background px-6 py-5">
         <Link
           href={`/${locale}/agents`}
-          className="mb-5 text-[13px] text-muted-foreground hover:text-foreground"
+          className="mb-5 text-label text-muted-foreground hover:text-foreground"
         >
           &larr; {tAgents('profile.backToAgents')}
         </Link>
@@ -157,7 +158,7 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
           action={
             <Link
               href={`/${locale}/agents`}
-              className="text-[14px] font-medium text-foreground hover:underline"
+              className="text-app font-medium text-foreground hover:underline"
             >
               {tAgents('profile.browseAgents')}
             </Link>
@@ -194,11 +195,11 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
     .join(' · ');
 
   return (
-    <div className="flex min-h-full flex-col bg-background">
+    <div className="mx-auto flex min-h-full w-full max-w-page flex-col bg-background">
       <div className="px-6 pt-4">
         <Link
           href={`/${locale}/agents`}
-          className="text-[13px] text-muted-foreground hover:text-foreground"
+          className="text-label text-muted-foreground hover:text-foreground"
         >
           &larr; {tAgents('profile.backToAgents')}
         </Link>
@@ -209,12 +210,12 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
           <img
             src={agent.profile_image_url}
             alt={displayName}
-            className="size-[72px] rounded-full border border-border object-cover"
+            className="size-18 rounded-full border border-border object-cover"
           />
         ) : (
           <span
             aria-hidden="true"
-            className="grid size-[72px] place-items-center rounded-full border border-border bg-muted text-[22px] font-semibold text-foreground"
+            className="grid size-18 place-items-center rounded-full border border-border bg-muted text-h3 font-semibold text-foreground"
           >
             {initials}
           </span>
@@ -222,17 +223,17 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
 
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-title font-semibold text-foreground">
               {displayName}
             </h1>
             {agent.is_verified ? (
-              <span className="rounded-sm border border-border px-1.5 py-px font-mono text-[11px] font-medium text-success">
+              <span className="rounded-sm border border-border px-1.5 py-px font-mono text-annot font-medium text-success">
                 {tAgents('verified')}
               </span>
             ) : null}
           </div>
           {meta ? (
-            <span className="text-[14px] text-muted-foreground">{meta}</span>
+            <span className="text-app text-muted-foreground">{meta}</span>
           ) : null}
         </div>
 
@@ -247,22 +248,22 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
       <div className="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_440px]">
         <main className="flex flex-col gap-5 border-b border-border px-6 py-5 lg:border-b-0 lg:border-r">
           {agent.bio ? (
-            <p className="max-w-[720px] text-[14px] leading-[22px] text-foreground">{agent.bio}</p>
+            <p className="max-w-3xl text-app text-foreground">{agent.bio}</p>
           ) : (
-            <p className="text-[14px] italic text-muted-foreground">
+            <p className="text-app italic text-muted-foreground">
               {tAgents('profile.noBio')}
             </p>
           )}
 
           {mapPoints.length ? (
-            <div className="h-[300px] overflow-hidden rounded-lg border border-border">
+            <div className="h-75 overflow-hidden rounded-lg border border-border">
               <PropertyMap points={mapPoints} className="size-full" />
             </div>
           ) : null}
 
           <div className="flex flex-col gap-1.5">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="text-[14px] font-semibold text-foreground">
+              <h2 className="text-app font-semibold text-foreground">
                 {tAgents('profile.listings')} ({listings.length})
               </h2>
               <MonoAnnotation>
@@ -291,16 +292,16 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
               about={about}
             />
 
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => setViewingOpen(true)}
               disabled={!selectedPropertyId}
-              className="h-10 rounded-md border border-border px-4 text-[14px] font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
             >
               {tAgents('profile.scheduleViewingCta')}
-            </button>
+            </Button>
 
-            <div className="grid grid-cols-[80px_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-t border-border pt-3 text-[13px]">
+            <div className="grid grid-cols-[80px_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-t border-border pt-3 text-label">
               <span className="text-muted-foreground">{tAgents('profile.office')}</span>
               <span className="text-foreground">{agent.office_address || '—'}</span>
 

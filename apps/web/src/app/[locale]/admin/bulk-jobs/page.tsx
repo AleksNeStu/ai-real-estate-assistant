@@ -6,6 +6,7 @@ import { Loader2, Upload, Download, X, CheckCircle2 } from 'lucide-react';
 
 import { JobLedger } from '@/components/admin/job-ledger';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { SectionHeader } from '@/components/ui/page-header';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
@@ -236,7 +237,7 @@ export default function BulkJobsPage() {
             <button
               type="button"
               onClick={() => setError(null)}
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               aria-label={tCommon('close')}
             >
               <X className="size-4" aria-hidden="true" />
@@ -252,7 +253,7 @@ export default function BulkJobsPage() {
           <button
             type="button"
             onClick={() => setSuccess(null)}
-            className="ml-auto text-muted-foreground transition-colors hover:text-foreground"
+            className="ml-auto text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             aria-label={tCommon('close')}
           >
             <X className="size-4" aria-hidden="true" />
@@ -261,7 +262,7 @@ export default function BulkJobsPage() {
       ) : null}
 
       {panel === 'import' ? (
-        <section className="flex flex-col gap-4 rounded-lg border border-border p-4">
+        <Card className="flex flex-col gap-4 p-4">
           <h2 className="m-0 text-app font-semibold text-foreground">{t('import.title')}</h2>
 
           <div className="flex flex-wrap gap-2">
@@ -271,11 +272,11 @@ export default function BulkJobsPage() {
                 key={type}
                 onClick={() => setImportSourceType(type)}
                 aria-pressed={importSourceType === type}
-                className={`h-[34px] rounded-md border px-3 text-[13px] font-medium transition-colors ${
+                className={`h-9 rounded-md border px-3 text-label font-medium transition-colors ${
                   importSourceType === type
                     ? 'border-foreground bg-foreground text-background'
                     : 'border-border bg-transparent text-foreground hover:bg-muted'
-                }`}
+                } focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50`}
               >
                 {type === 'url' && t('import.typeUrl')}
                 {type === 'file_upload' && t('import.typeFile')}
@@ -293,7 +294,7 @@ export default function BulkJobsPage() {
                 id="importUrls"
                 value={importUrl}
                 onChange={(e) => setImportUrl(e.target.value)}
-                className="min-h-[100px] w-full rounded-md border border-border bg-background px-3 py-2 text-app"
+                className="min-h-25 w-full rounded-md border border-border bg-background px-3 py-2 text-app"
                 placeholder={t('import.fileUrlsPlaceholder')}
                 disabled={importing}
               />
@@ -345,11 +346,11 @@ export default function BulkJobsPage() {
               )}
             </Button>
           </div>
-        </section>
+        </Card>
       ) : null}
 
       {panel === 'export' ? (
-        <section className="flex flex-col gap-4 rounded-lg border border-border p-4">
+        <Card className="flex flex-col gap-4 p-4">
           <h2 className="m-0 text-app font-semibold text-foreground">{t('export.title')}</h2>
 
           <div className="flex flex-col gap-1.5">
@@ -379,7 +380,7 @@ export default function BulkJobsPage() {
               id="exportQuery"
               value={exportQuery}
               onChange={(e) => setExportQuery(e.target.value)}
-              className="min-h-[100px] w-full rounded-md border border-border bg-background px-3 py-2 text-app"
+              className="min-h-25 w-full rounded-md border border-border bg-background px-3 py-2 text-app"
               placeholder={t('export.queryPlaceholder')}
               disabled={exporting}
             />
@@ -417,7 +418,7 @@ export default function BulkJobsPage() {
               )}
             </Button>
           </div>
-        </section>
+        </Card>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
@@ -429,7 +430,7 @@ export default function BulkJobsPage() {
             setFilterJobType(e.target.value);
             setPage(1);
           }}
-          className="h-[30px] rounded-md border border-border bg-background px-2 text-[13px]"
+          className="h-8 rounded-md border border-border bg-background px-2 text-label"
         >
           <option value="">{t('filters.allTypes')}</option>
           {JOB_TYPES.map((type) => (
@@ -445,7 +446,7 @@ export default function BulkJobsPage() {
             setFilterStatus(e.target.value);
             setPage(1);
           }}
-          className="h-[30px] rounded-md border border-border bg-background px-2 text-[13px]"
+          className="h-8 rounded-md border border-border bg-background px-2 text-label"
         >
           <option value="">{t('filters.allStatuses')}</option>
           {JOB_STATUSES.map((status) => (
@@ -462,7 +463,7 @@ export default function BulkJobsPage() {
               setFilterStatus('');
               setPage(1);
             }}
-            className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+            className="text-label text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
           >
             {tCommon('clear')}
           </button>
@@ -479,23 +480,25 @@ export default function BulkJobsPage() {
 
       {totalJobs > pageSize ? (
         <div className="flex items-center justify-center gap-3">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="rounded-md border border-border px-3 py-1 text-[13px] transition-colors hover:bg-muted disabled:opacity-50"
           >
             {tCommon('previous')}
-          </button>
+          </Button>
           <MonoAnnotation>{t('pagination.page', { page, total: Math.ceil(totalJobs / pageSize) })}</MonoAnnotation>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setPage((p) => p + 1)}
             disabled={page >= Math.ceil(totalJobs / pageSize)}
-            className="rounded-md border border-border px-3 py-1 text-[13px] transition-colors hover:bg-muted disabled:opacity-50"
           >
             {tCommon('next')}
-          </button>
+          </Button>
         </div>
       ) : null}
     </>

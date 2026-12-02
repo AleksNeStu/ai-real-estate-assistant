@@ -54,13 +54,13 @@ export function ToolRail({ tools, selected, onSelect, className }: ToolRailProps
             aria-pressed={isSelected}
             onClick={() => onSelect(tool.id)}
             className={cn(
-              'flex items-baseline justify-between gap-2 rounded-md px-2.5 py-2 text-left transition-colors',
+              'flex items-baseline justify-between gap-2 rounded-md px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
               isSelected ? 'bg-muted' : 'hover:bg-muted/60'
             )}
           >
             <MonoAnnotation className="text-app text-foreground">{tool.name}</MonoAnnotation>
             <MonoAnnotation
-              className="shrink-0 text-[10px]"
+              className="shrink-0 text-micro"
               tone={tool.status && tool.status !== 'ready' ? 'warning' : 'success'}
             >
               {statusLabel(tool.status)}

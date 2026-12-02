@@ -6,11 +6,11 @@ This document defines the community health metrics tracked for the AI Real Estat
 
 ## Target Metrics (Roadmap Goals)
 
-| Metric | Target | Timeline | Current (2026-11-23) | Status |
+| Metric | Target | Timeline | Current (2026-12-02) | Status |
 |--------|--------|----------|------------------------|--------|
-| GitHub Stars | >= 100 | 6 months post-launch | 325 | Reached |
+| GitHub Stars | >= 100 | 6 months post-launch | 330 | Reached |
 | First External PR Merged | >= 1 | 3 months post-launch | 1 — PR #348, merged 2026-10-20 | Reached |
-| Doc Site Visits Growth | Month-over-month increase | Ongoing | 655 views / 202 uniques (14 days) | Measured, no trend yet |
+| Doc Site Visits Growth | Month-over-month increase | Ongoing | 543 views / 203 uniques (14 days) | Measured, no trend yet |
 | GitHub Issues (good first issue) | >= 5 open at any time | Ongoing | 1 open issue, and it carries the label | Not met — but the first entry point is now open (#418) |
 | Fork Count | >= 20 | 6 months post-launch | 117 | Reached |
 | Contributors (external) | >= 3 | 6 months post-launch | 3 | Reached |
@@ -23,7 +23,9 @@ entry point to pick up. Issue #418 ("Community: Add Telegram Connector for
 Saved Searches", labelled `good first issue`) is the first one — one entry
 point is not a funnel. The outside contributors (`stephenalexbrowne`, `Jwrede`,
 `Krabbi`) came in with their own pull requests or commits rather than from an
-issue.
+issue. The newest snapshot, `2026-W51`, reads 330 stars, 117 forks and seven
+contributors — six named logins plus one anonymous commit — of whom three are
+outside accounts.
 
 ## Weekly Tracking
 
@@ -89,6 +91,8 @@ A monthly report is generated using the template at `docs/community/monthly-repo
 
 Reports are stored at: `docs/community/reports/YYYY-MM.md`
 
+The first report is [`reports/2026-11.md`](./reports/2026-11.md).
+
 ### Key Monthly Indicators
 
 1. **Star Growth Rate**: New stars this month / total stars
@@ -118,17 +122,21 @@ Reports are stored at: `docs/community/reports/YYYY-MM.md`
 | `docs/community/metrics/2026-W47.json` / `.md` | 2026-W47 | 323 stars |
 | `docs/community/metrics/2026-W48.json` / `.md` | 2026-W48 | 325 stars, 117 forks, the first snapshot to read the star timeline back in full |
 | `docs/community/metrics/2026-W49.json` / `.md` | 2026-W49 | 325 stars, 117 forks, one open issue, 24 impressions and the site's first click over the 28-day Search Console window (read with `dataState=all`), and the first non-empty referrer split |
-| `docs/community/metrics/2026-W50.json` / `.md` | 2026-W50 | The newest: 325 stars, 117 forks, 655 views / 202 uniques over a window that advanced, 51 impressions and 35 page rows over the 28-day Search Console window, the first Russian query row, and the two release-wave points of v5.4.0 folded in |
-| `docs/community/metrics/latest.json` | 2026-W50 | Copy of the newest week |
+| `docs/community/metrics/2026-W50.json` / `.md` | 2026-W50 | 325 stars, 117 forks, 655 views / 202 uniques over a window that advanced, 51 impressions and 35 page rows over the 28-day Search Console window, the first Russian query row, and the two release-wave points of v5.4.0 folded in |
+| `docs/community/metrics/2026-W51.json` / `.md` | 2026-W51 | The newest: 330 stars, 117 forks, 543 views / 203 uniques, 257 impressions and 170 page rows over the 28-day Search Console window, the nine named sitemap exclusion types, and the completed v5.4.0 release wave |
+| `docs/community/metrics/latest.json` | 2026-W51 | Copy of the newest week |
 
 > **On the week names.** The file names follow this repository's own weekly
 > sequence. The ISO week of the collection date has drifted one step behind
 > since `2026-W47`: `2026-W45` was collected on 2026-11-08 (ISO W45),
 > `2026-W46` on 2026-11-11 (ISO W46), `2026-W47` on 2026-11-15 (ISO W46),
-> `2026-W48` on 2026-11-20 (ISO W47), `2026-W49` on 2026-11-21 (ISO W47) and
-> `2026-W50` on 2026-11-23 (ISO W48).
+> `2026-W48` on 2026-11-20 (ISO W47), `2026-W49` on 2026-11-21 (ISO W47),
+> `2026-W50` on 2026-11-23 (ISO W48) and `2026-W51` on 2026-12-02 (ISO W49).
 > Each snapshot records its `iso_week_of_collection` in the JSON, so both the
 > sequence name and the calendar week are readable.
+>
+> `2026-W51` was also **one cycle late**: the schedule is every Monday, and
+> the Monday of 2026-11-30 was not collected.
 
 ## Star History and Growth-Metrics Data
 
@@ -194,7 +202,7 @@ measurement produced them: `star_curve_monthly` (new stars per calendar
 month), `fork_state` (the repository counter against the network list),
 `indexing` (the Search Console reading), `release_wave` (the due points of a
 release wave, folded in when one is running), and `iso_week_of_collection`
-with `week_naming_note`. `docs/community/metrics/2026-W50.json` is the
+with `week_naming_note`. `docs/community/metrics/2026-W51.json` is the
 reference for their shape.
 
 ### GitHub Traffic Data Limitations

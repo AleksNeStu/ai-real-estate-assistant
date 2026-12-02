@@ -1,5 +1,6 @@
 """Authentication dependencies for FastAPI."""
 
+import secrets
 from typing import Optional, Set
 
 import jwt
@@ -27,6 +28,11 @@ bearer_security = HTTPBearer(auto_error=False)
 # client. The marker is not in the list of headers the proxy forwards, so a
 # browser cannot put one there.
 PROXY_MARKER_HEADER = "x-aire-proxy"
+
+# The header a deployment's own scripts present to reach the admin API. The
+# scripts are not people: they hold no account and sign into no one. The
+# header carries a deployment secret, so it is in no browser's hands.
+ADMIN_SERVICE_TOKEN_HEADER = "x-admin-token"
 
 
 def _get_demo_user() -> User:
@@ -552,8 +558,20 @@ async def require_admin_access(
     The synthetic demo user is deliberately NOT consulted here: on a demo
     deployment it stands in for every anonymous visitor, and it carries the
     admin role.
+
+    A deployment's OWN scripts are neither people nor visitors: the cron that
+    restores the catalogue after a re-seed holds no account and signs into no
+    one. It reaches the admin API with a machine credential - the
+    ``ADMIN_SERVICE_TOKEN`` the deployment sets, presented in the
+    ``X-Admin-Token`` header. The token is compared in constant time, it
+    exists only when the deployment sets it, and no browser ever holds it.
     """
     settings = get_settings()
+
+    service_token = settings.admin_service_token
+    presented = request.headers.get(ADMIN_SERVICE_TOKEN_HEADER)
+    if service_token and presented and secrets.compare_digest(presented, service_token):
+        return None
 
     token = await _extract_token(request, access_token, credentials)
     if token:

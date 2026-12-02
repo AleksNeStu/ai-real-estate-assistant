@@ -39,7 +39,7 @@ describe("NeighborhoodBadge", () => {
 
     it("applies correct color for good score (70-84)", () => {
       const { container } = render(<NeighborhoodBadge overallScore={75} />);
-      const scoreSpan = container.querySelector("span.text-chart-7");
+      const scoreSpan = container.querySelector("span.text-chart-7-ink");
       expect(scoreSpan).toBeInTheDocument();
       expect(container.firstChild).toHaveClass("bg-chart-7/10");
     });
@@ -83,9 +83,9 @@ describe("NeighborhoodBadge", () => {
         <NeighborhoodBadge overallScore={75} size="lg" />
       );
 
-      expect(smContainer.firstChild).toHaveClass("text-xs");
-      expect(mdContainer.firstChild).toHaveClass("text-xs");
-      expect(lgContainer.firstChild).toHaveClass("text-sm");
+      expect(smContainer.firstChild).toHaveClass("text-annot");
+      expect(mdContainer.firstChild).toHaveClass("text-annot");
+      expect(lgContainer.firstChild).toHaveClass("text-app");
     });
 
     it("has proper title attribute for accessibility", () => {

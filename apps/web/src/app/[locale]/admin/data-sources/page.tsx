@@ -21,6 +21,7 @@ import {
   EditDataSourceDialog,
 } from '@/components/admin/data-sources';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { SectionHeader } from '@/components/ui/page-header';
 import { ErrorState, LoadingState } from '@/components/ui/states';
@@ -487,7 +488,7 @@ export default function DataSourcesPage() {
             <button
               type="button"
               onClick={() => setError(null)}
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
               aria-label={tCommon('close')}
             >
               <X className="size-4" aria-hidden="true" />
@@ -523,7 +524,7 @@ export default function DataSourcesPage() {
           <button
             type="button"
             onClick={() => setResult(null)}
-            className="text-muted-foreground transition-colors hover:text-foreground"
+            className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             aria-label={tCommon('close')}
           >
             <X className="size-4" aria-hidden="true" />
@@ -532,7 +533,7 @@ export default function DataSourcesPage() {
       ) : null}
 
       {panelOpen ? (
-        <section className="flex flex-col gap-4 rounded-lg border border-border p-4">
+        <Card className="flex flex-col gap-4 p-4">
           <div className="flex flex-wrap gap-2">
             {(['url', 'file', 'portal', 'register'] as const)
               // The deployment decides what the panel offers: a deployment
@@ -565,11 +566,11 @@ export default function DataSourcesPage() {
                     }
                   }}
                   aria-pressed={openMode === mode}
-                  className={`h-[34px] rounded-md border px-3 text-[13px] font-medium transition-colors ${
+                  className={`h-9 rounded-md border px-3 text-label font-medium transition-colors ${
                     openMode === mode
                       ? 'border-foreground bg-foreground text-background'
                       : 'border-border bg-transparent text-foreground hover:bg-muted'
-                  }`}
+                  } focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50`}
                 >
                   {t(`importMode.${mode}`)}
                 </button>
@@ -1022,7 +1023,7 @@ export default function DataSourcesPage() {
               ) : null}
             </div>
           ) : null}
-        </section>
+        </Card>
       ) : null}
 
       {loadingSources ? (
@@ -1038,7 +1039,7 @@ export default function DataSourcesPage() {
         />
       )}
 
-      <p className="m-0 max-w-[640px] text-annot text-muted-foreground">{tLedger('note')}</p>
+      <p className="m-0 max-w-2xl text-annot text-muted-foreground">{tLedger('note')}</p>
 
       <section className="flex flex-col gap-2">
         <h2 className="m-0 text-app font-semibold text-foreground">{tLedger('portals.title')}</h2>

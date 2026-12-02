@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthCard, AuthField, AuthHeading, AuthLinks, AuthNote } from '@/components/auth/auth-shell';
 import { OAuthButtons } from '@/components/auth/OAuthButtons';
+import { MagicLinkForm } from '@/components/auth/MagicLinkForm';
 import { register } from '@/lib/auth';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -67,7 +68,7 @@ export default function RegisterPage() {
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         {error && (
           <div
-            className="flex items-center gap-2 rounded-md bg-destructive/15 p-3 text-sm text-destructive"
+            className="flex items-center gap-2 rounded-md bg-destructive/15 p-3 text-app text-destructive"
             role="alert"
           >
             <AlertCircle className="h-4 w-4" aria-hidden="true" />
@@ -115,15 +116,16 @@ export default function RegisterPage() {
             disabled={isLoading}
             className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--action))]"
           />
-          <Label htmlFor="consent" className="text-[13px] leading-5 text-muted-foreground">
+          <Label htmlFor="consent" className="text-label leading-5 text-muted-foreground">
             {t('register.consentLabel')}
           </Label>
         </div>
-        <Button className="mt-1 h-[42px] w-full" type="submit" disabled={isLoading}>
+        <Button size="lg" className="mt-1 w-full px-4" type="submit" disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {t('register.submit')}
         </Button>
       </form>
+      <MagicLinkForm />
       <AuthLinks>
         <Link
           href={`/${locale}/auth/login`}

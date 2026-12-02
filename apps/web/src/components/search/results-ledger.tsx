@@ -122,7 +122,7 @@ export function ResultsLedger({ results, query, className }: ResultsLedgerProps)
                   className="size-full object-cover"
                 />
               ) : (
-                <span className="absolute bottom-2 left-2 font-mono text-[10px] leading-4 text-muted-foreground">
+                <span className="absolute bottom-2 left-2 font-mono text-micro leading-4 text-muted-foreground">
                   {t('imagePlaceholder')}
                 </span>
               )}
@@ -136,11 +136,11 @@ export function ResultsLedger({ results, query, className }: ResultsLedgerProps)
                 more than a third column of numbers does. */}
             <div className="min-w-0">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-mono text-[16px] font-semibold leading-5 text-foreground">
+                <span className="font-mono text-body font-semibold leading-5 text-foreground">
                   {price || t('priceOnRequest')}
                 </span>
                 {monthlyLabel ? (
-                  <span className="font-mono text-[12px] leading-4 text-success">
+                  <span className="font-mono text-annot leading-4 text-success">
                     {monthlyLabel}
                   </span>
                 ) : null}
@@ -148,20 +148,20 @@ export function ResultsLedger({ results, query, className }: ResultsLedgerProps)
               {property.id ? (
                 <Link
                   href={`/${locale}/property/${property.id}`}
-                  className="mt-1 block truncate text-[15px] font-medium leading-5 text-foreground underline-offset-4 hover:underline"
+                  className="mt-1 block truncate text-body font-medium leading-5 text-foreground underline-offset-4 hover:underline"
                 >
                   {title}
                 </Link>
               ) : (
-                <p className="mt-1 truncate text-[15px] font-medium leading-5 text-foreground">
+                <p className="mt-1 truncate text-body font-medium leading-5 text-foreground">
                   {title}
                 </p>
               )}
-              <p className="mt-1 truncate text-[12px] leading-4 text-muted-foreground">
+              <p className="mt-1 truncate text-annot leading-4 text-muted-foreground">
                 {location}
               </p>
               {details.length ? (
-                <p className="mt-1 text-[12px] leading-4 text-muted-foreground">
+                <p className="mt-1 text-annot leading-4 text-muted-foreground">
                   {details.join(' • ')}
                 </p>
               ) : null}

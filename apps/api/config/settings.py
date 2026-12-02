@@ -298,6 +298,48 @@ class AppSettings(BaseModel):
         description="Google OAuth redirect URI",
     )
 
+    # OAuth - the one callback every provider returns to. Each provider app
+    # registers this URI; Google's own setting stays as the fallback, because
+    # the deployments configured before the other providers carry only that.
+    oauth_redirect_uri: Optional[str] = Field(
+        default_factory=lambda: os.getenv("OAUTH_REDIRECT_URI"),
+        description="OAuth callback URI shared by every provider",
+    )
+
+    # OAuth - GitHub (the developer audience)
+    github_client_id: Optional[str] = Field(
+        default_factory=lambda: os.getenv("GITHUB_CLIENT_ID"),
+        description="GitHub OAuth App client ID",
+    )
+    github_client_secret: Optional[str] = Field(
+        default_factory=lambda: os.getenv("GITHUB_CLIENT_SECRET"),
+        description="GitHub OAuth App client secret",
+    )
+
+    # OAuth - Microsoft Entra ID (work and personal accounts)
+    microsoft_client_id: Optional[str] = Field(
+        default_factory=lambda: os.getenv("MICROSOFT_CLIENT_ID"),
+        description="Microsoft Entra app (client) ID",
+    )
+    microsoft_client_secret: Optional[str] = Field(
+        default_factory=lambda: os.getenv("MICROSOFT_CLIENT_SECRET"),
+        description="Microsoft Entra client secret",
+    )
+    microsoft_tenant: str = Field(
+        default_factory=lambda: os.getenv("MICROSOFT_TENANT") or "common",
+        description="Entra tenant: common, organizations, consumers or a tenant id",
+    )
+
+    # OAuth - LinkedIn (OpenID Connect; agents and brokers)
+    linkedin_client_id: Optional[str] = Field(
+        default_factory=lambda: os.getenv("LINKEDIN_CLIENT_ID"),
+        description="LinkedIn app client ID",
+    )
+    linkedin_client_secret: Optional[str] = Field(
+        default_factory=lambda: os.getenv("LINKEDIN_CLIENT_SECRET"),
+        description="LinkedIn app client secret",
+    )
+
     # OAuth - Apple (optional)
     apple_client_id: Optional[str] = Field(
         default_factory=lambda: os.getenv("APPLE_CLIENT_ID"),
@@ -390,6 +432,34 @@ class AppSettings(BaseModel):
         ),
         description="Enable Apple Sign-In",
     )
+    auth_oauth_github_enabled: bool = Field(
+        default_factory=lambda: (
+            os.getenv("AUTH_OAUTH_GITHUB_ENABLED", "false").strip().lower()
+            in {"1", "true", "yes", "on"}
+        ),
+        description="Enable GitHub sign-in",
+    )
+    auth_oauth_microsoft_enabled: bool = Field(
+        default_factory=lambda: (
+            os.getenv("AUTH_OAUTH_MICROSOFT_ENABLED", "false").strip().lower()
+            in {"1", "true", "yes", "on"}
+        ),
+        description="Enable Microsoft sign-in",
+    )
+    auth_oauth_linkedin_enabled: bool = Field(
+        default_factory=lambda: (
+            os.getenv("AUTH_OAUTH_LINKEDIN_ENABLED", "false").strip().lower()
+            in {"1", "true", "yes", "on"}
+        ),
+        description="Enable LinkedIn sign-in",
+    )
+    auth_magic_link_enabled: bool = Field(
+        default_factory=lambda: (
+            os.getenv("AUTH_MAGIC_LINK_ENABLED", "false").strip().lower()
+            in {"1", "true", "yes", "on"}
+        ),
+        description="Enable passwordless sign-in by an e-mailed link",
+    )
     admin_emails: list[str] = Field(
         default_factory=lambda: [
             part.strip().lower()
@@ -397,6 +467,11 @@ class AppSettings(BaseModel):
             if part.strip()
         ],
         description="Accounts that may reach the admin API (comma-separated e-mails)",
+    )
+    admin_service_token: Optional[str] = Field(
+        default_factory=lambda: os.getenv("ADMIN_SERVICE_TOKEN"),
+        description="A machine credential for the admin API: the deployment's own "
+        "scripts present it in the X-Admin-Token header",
     )
 
     # Model Defaults
@@ -427,9 +502,16 @@ class AppSettings(BaseModel):
         default_factory=lambda: int(os.getenv("FREE_TIER_DAILY_LIMIT", "200")),
         description="Max LLM requests per day for free tier users",
     )
+    demo_llm_daily_budget: int = Field(
+        default_factory=lambda: int(os.getenv("DEMO_LLM_DAILY_BUDGET", "300")),
+        description=(
+            "Max anonymous LLM requests per day across ALL visitors "
+            "(0 = unlimited). Over it the demo answers 429 instead of spending the key."
+        ),
+    )
     free_tier_provider_cascade: list[str] = Field(
         default_factory=lambda: _parse_csv_list(
-            os.getenv("FREE_TIER_PROVIDER_CASCADE", "minimax,ollama,openrouter,google")
+            os.getenv("FREE_TIER_PROVIDER_CASCADE", "minimax,groq,google,ollama,openrouter")
         ),
         description="Provider cascade order for free tier (comma-separated)",
     )
@@ -439,6 +521,10 @@ class AppSettings(BaseModel):
             "nvidia/nemotron-3-super-120b-a12b:free",
         ),
         description="Default model for free tier (OpenRouter free model ID)",
+    )
+    free_tier_groq_model: str = Field(
+        default_factory=lambda: os.getenv("FREE_TIER_GROQ_MODEL", "openai/gpt-oss-20b"),
+        description="The model the free tier answers with on Groq's LPU",
     )
 
     # Demo Mode

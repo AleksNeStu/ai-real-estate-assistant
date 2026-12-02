@@ -190,23 +190,43 @@ Use this for any page you update and want recrawled faster than the next sitemap
 inspection of `https://realty.kittray.com/tr/` reports *"Google chose
 `…/tr/`, you declared `…/tr`"*.
 
-**The count.** The sitemap carries 2349 `<url>` entries = 261 paths × 9 locales.
-261 warnings is exactly one per **path-group** — and also exactly one per
-**path** (one locale each) — not one per URL. The Search Console API exposes the
-warning *count* per sitemap but not the warning *text*, so the API cannot say
-which of the two it is. That single fact is the whole limit of the API.
+**The count.** The sitemap carried 2349 `<url>` entries = 261 paths × 9 locales
+until it was rewritten on 2026-11-22 (TaskMaster #111). It now carries **282
+`<loc>` entries — one per path, all of them the `/en/` variant** — and each
+entry advertises the same path in the other eight locales through ten
+`xhtml:link` alternates (nine locales plus `x-default`, which points at
+`/en`). The 261 warnings the API still answers are one per **path-group** —
+and also exactly one per **path** (one locale each) — not one per URL. The
+Search Console API exposes the warning *count* per sitemap but not the warning
+*text*, so the API cannot say which of the two it is. That single fact is the
+whole limit of the API.
+
+**The counter has not moved since before the rewrite.** It read 261 on
+2026-11-21, when the file held 2349 entries, and it reads 261 on 2026-12-01,
+when the file holds 282 — so it does not track the current file's paths one to
+one. That is an observation, not a diagnosis: the surface that would say which
+paths the warnings belong to is the per-sitemap drilldown, and it still answers
+*"400. That's an error."* (§1.7.1).
 
 **Everything the API can see is sound.** Each check was made against the live
 site and the live API:
 
 | Check | Result |
 |-------|--------|
-| All 2349 sitemap URLs | answer 200, `index, follow`, a self-referencing canonical |
-| The hreflang clusters | every cluster lists its 9 locales plus `x-default` → `/pl`; every alternate points at a URL that is itself in the file |
+| All 2349 sitemap URLs (the file of 2026-11-21) | answer 200, `index, follow`, a self-referencing canonical |
+| The hreflang clusters | every cluster lists its 9 locales plus `x-default` — `x-default` pointed at `/pl` in the file of 2026-11-21 and points at `/en` in the file rewritten on 2026-11-22 |
+| The 282 `<loc>` entries of the current file (fetched 2026-12-01) | 282 unique `<loc>` values, all of them `/en/`; 2820 `xhtml:link` alternates, exactly 10 per entry; 564 of the alternate targets are `<loc>` entries themselves and 2256 are not — the eight non-English locales are advertised through the alternates, not listed |
 | The locales | carry genuinely translated content — the `/ru` page renders Russian, and the per-locale content differs |
 | URL inspection, sampled across the locales | *"Submitted and indexed"*, `canonicalMatch: true`, `issues: []` |
 | A page Google has not crawled yet (`/ru/valuation`) | *"URL is unknown to Google"* — yet it answers 200 with the right canonical, and `robots.txt` allows `/` |
 | Googlebot, bingbot and a browser UA | the same 200, the same bytes and the same canonical — no bot-blocking, no challenge |
+
+**The locales that are no longer listed are being found anyway.** The property
+carries impressions on 170 URLs, and they are spread across all nine locales —
+`en` 39, `es` 29, `tr` 26, `pl` 21, `pt` 21, `ru` 10, `de` 7, `it` 7, `uk` 7,
+plus the two apex URLs and one `/analytics` page. The eight locales that are
+not `<loc>` entries in the file are discovered and indexed through the
+hreflang, which is what the alternates are for.
 
 **The one URL that differs.** `https://realty.kittray.com/tr/` — the
 trailing-slash variant. The site serves `/tr` with 200 and a self-referencing
@@ -363,6 +383,56 @@ at 2026-11-22T17:38:54Z and the process was gone — the weekly point came due a
 weekly point (`sitemap-reread-weekly-2026-W50.json`, `closed: false` — the
 drilldown says *"Sitemap processed successfully"*, the Pages report still says
 *"Processing data"*, the counter has not moved).
+
+**The nine named exclusion types — 2026-11-30T01:07:27Z.** The monthly
+release-wave point read the Pages report filtered by the realty sitemap, and it
+rendered instead of *"Processing data"*: **Not indexed 306 · 9 reasons**,
+Indexed 4.87K, last update 11/27/26, *"1-9 of 9"*.
+
+| Reason | Source | Validation | Pages |
+|--------|--------|------------|-------|
+| Alternate page with proper canonical tag | Website | Not Started | 70 |
+| Page with redirect | Website | Not Started | 36 |
+| Soft 404 | Website | Not Started | 9 |
+| Duplicate without user-selected canonical | Website | Not Started | 6 |
+| Not found (404) | Website | Not Started | 2 |
+| Excluded by 'noindex' tag | Website | Not Started | 1 |
+| Crawled - currently not indexed | Google systems | Not Started | 157 |
+| Discovered - currently not indexed | Google systems | Not Started | 21 |
+| Duplicate, Google chose different canonical than user | Google systems | Not Started | 4 |
+
+Six of the nine carry the source *Website* and three carry *Google systems*;
+the counts sum to 306, which is the "Not indexed" figure in the header. The
+reading is kept in the gitignored evidence directory —
+`docs/community/private-evidence/sitemap-reread-monthly-2026-11.json` and its
+`.txt` twin, which carries the verbatim UI text.
+
+**What this settles, and what it does not.** It discharges the standing
+promise above — the exclusion types are named. It does **not** name the 261.
+The surface that carries the nine rows is the Pages report; the surface that
+carries the 261 is the sitemap's own drilldown, and at this reading that
+drilldown still answers *"400. That's an error."* — exactly as it did on
+2026-11-23. And the report's header (306 not indexed, Indexed 4.87K) is a
+property-wide figure, so the nine rows describe the **property's** not-indexed
+pages: the surface does not say which of the nine the sitemap's own 261 are,
+and nothing here claims it. The 261 keep the status this section has given
+them since the first reading — a count with no type.
+
+**Two of the nine are worth reading rather than skipping.** *"Crawled -
+currently not indexed"* (157) and *"Discovered - currently not indexed"* (21)
+are 178 of the 306: pages Google has fetched, or has found, and did not keep.
+*"Alternate page with proper canonical tag"* (70) is the alternates working as
+designed — nine locales of one path are one page, and the file says so.
+
+**The collector closed its own file on this reading** (`closed: true`,
+`closed_reason: "the Pages report lists 9 exclusion row(s) - the warning
+types"`), because its close rule was *"the Pages report names types"*. The API
+still answers `warnings: 261` for the realty sitemap and `warnings: 1` for
+kittray.com (`errors: 0`, `isPending: false`), with `submitted: 282`,
+`indexed: 0`, `lastDownloaded 2026-12-01T08:23:17Z` — and the 261 is the
+number the file carried *before* the 2026-11-22 rewrite, when it held 2349
+`<url>` entries. It is not one-per-path of the current file, which holds 282
+paths (§1.7).
 
 ---
 
