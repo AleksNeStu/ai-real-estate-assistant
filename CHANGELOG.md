@@ -53,6 +53,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   covers (a malicious source map leaks the input sources through
   `sourcesContent`); the patched version is 5.51.3. `apps/web/package.json`
   overrides it to that version.
+- **The backend's container no longer runs out of memory.** The compose file
+  capped the backend at 1 GiB, but its working set is ~916 MiB once the
+  embedding model and the Chroma store are loaded, and it peaks near 1003 MiB
+  while the vector store is rebuilt. On a CI runner that left ~21 MiB of
+  headroom: the kernel OOM-killed the container, `restart: unless-stopped`
+  brought it back, and every request in that window failed with "Server
+  disconnected without sending a response". The limit is 2G in
+  `deploy/compose/docker-compose.yml` and in the production overlay - the
+  figure the demo's own compose already used.
 
 ## [5.8.1] - 2026-11-30
 
