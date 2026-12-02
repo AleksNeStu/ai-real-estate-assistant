@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import logging
@@ -228,7 +229,14 @@ async def rag_qa(
     llm, effective_provider, effective_model = llm_details
     settings = get_settings()
 
-    results = store.similarity_search_with_score(rag_request.question, k=rag_request.top_k)
+    # The knowledge store is a blocking client. The retrieval runs in a
+    # worker thread: on the event loop a slow search stops the whole
+    # deployment from answering, not only this request.
+    results = await asyncio.to_thread(
+        store.similarity_search_with_score,
+        rag_request.question,
+        k=rag_request.top_k,
+    )
     docs = [d for d, _s in results]
     scores = [s for _d, s in results]
 

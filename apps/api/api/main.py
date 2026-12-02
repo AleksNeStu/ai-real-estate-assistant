@@ -1,7 +1,9 @@
 import asyncio
+import faulthandler
 import logging
 import os
 import signal
+import sys
 import warnings
 from datetime import UTC, datetime
 from pathlib import Path
@@ -287,6 +289,19 @@ async def startup_event():
         for sig in (signal.SIGTERM, signal.SIGINT):
             if hasattr(signal, sig.name):
                 signal.signal(sig, lambda s, f: None)  # Let FastAPI handle
+
+        # A stack dump on demand. The demo stopped answering on 2026-12-02
+        # and the log could not say what it was waiting for: a request that
+        # never completed leaves no line behind. `kill -USR1 <pid>` now dumps
+        # every thread's stack into the log, so the next occurrence names its
+        # culprit instead of being guessed at.
+        dump_signal = getattr(signal, "SIGUSR1", None)
+        register_dump = getattr(faulthandler, "register", None)
+        if dump_signal is not None and register_dump is not None:
+            try:
+                register_dump(dump_signal, file=sys.stderr, all=True)
+            except (OSError, ValueError):  # pragma: no cover - platform dependent
+                logger.debug("the stack dump signal could not be registered", exc_info=True)
 
     # 1. Initialize Vector Store (lazy — first request triggers actual init via @lru_cache)
     logger.info("Vector Store will initialize on first request (lazy loading)...")
