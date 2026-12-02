@@ -40,6 +40,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (moderate), `minimatch` 11.0.1 (high) and `cross-spawn` 7.0.5 (critical on
   Windows) were held in place by `apps/web/package.json`'s overrides; each
   moves to its patched version.
+- **The root lockfile stopped pinning a vulnerable `cross-spawn`.** The
+  monorepo's own `package-lock.json` carried `cross-spawn` 7.0.6, which the
+  critical advisory
+  [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+  covers (the command injection on Windows when spawning batch files); the
+  patched version is 7.1.0. The root `package.json` overrides it to 7.1.2,
+  the same version `apps/web` already pins.
 
 ## [5.8.1] - 2026-11-30
 
