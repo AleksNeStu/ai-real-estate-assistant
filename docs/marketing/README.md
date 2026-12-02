@@ -84,9 +84,9 @@ Day +30          → Product Hunt (after audiences warmed up)
       button, and the anonymous path is still open (`demo_user_bypass:
       false`, so an anonymous visitor is not handed a synthetic user).
 - [x] Live demo: the buyer memory is in the running build — the deployment
-      serves `5b74f1a68ec6a6765dafe1523156061334717a65` (the v5.8.1 tag, built
-      2026-11-30 22:33, deploy run 46528124732; re-read 2026-12-02), and
-      that commit
+      serves `066f409a48662f33a9d1724a486ab476245137b4` (a commit on `dev`,
+      built 2026-12-02 14:20, deploy run 46901832705; re-read 2026-12-02),
+      and that commit
       carries the memory commits (`apps/api/services/buyer_memory_service.py`,
       the extractor, the steering and the filters). A signed-in buyer's
       budget, ruled-out areas and disliked listings survive a turn and shape
@@ -94,39 +94,43 @@ Day +30          → Product Hunt (after audiences warmed up)
 - [x] Live demo: the valuation answers from the official register — checked
       2026-11-23 and re-checked 2026-12-02. The register of notarial
       transactions was ingested on the
-      node (826,919 registered sales, six voivodeships, from the open GUGiK
-      GeoParquet exports) and `POST /api/v1/tools/valuation` with
+      node (**884,905 registered sales**, six voivodeships, from the open GUGiK
+      GeoParquet exports — the count read off the demo's own database on
+      2026-12-02; it was 826,919 when the register was first ingested) and
+      `POST /api/v1/tools/valuation` with
       `{"city": "Kraków", "street": "Myśliwska", "area_sqm": 60, "rooms": 3}`
       answers **959,181.85 PLN** with `source: rcn`, `confidence: high`,
       `sample_size: 24`, the comparison area `Myśliwska, Kraków`, the period
       `2025-06-18 → 2026-10-12` and 20 comparables listed with their deed
       references — the same answer on both days. **The set of cities that
       answer changed** when the register was re-ingested: on 2026-12-02
-      **Poznań answers** (721,220.02 PLN, 372 registered sales,
-      `2026-02-19 → 2026-10-06`) — TaskMaster #127 fixed it by falling back
+      **Poznań answers** (724,235.88 PLN, 146 registered sales,
+      `2026-06-18 → 2026-10-06`) — TaskMaster #127 fixed it by falling back
       to the municipality for a TERYT without a packed street — and so does
-      Gdańsk (Aleja Grunwaldzka: 692,882.56 PLN, 11 sales). What still
+      Gdańsk (Aleja Grunwaldzka: 692,882.56 PLN, 11 sales). Warszawa
+      answers too (1,001,731.09 PLN, 134 sales), and Wrocław
+      (750,000.00 PLN, 317 sales). What still
       answers 404 is a street with too few comparables, not a city:
       Gdańsk/Długa ("Only 1 registered sale(s) could be found"), Łódź,
       Szczecin. Kraków, Warszawa, Wrocław, Gdańsk and Poznań all answer.
-- [ ] **The anonymous chat must answer before the wave goes out.**
-      Re-checked 2026-12-02: `GET /api/v1/capabilities` still answers
-      `llm.provider: minimax`, `llm.model: MiniMax-M3.1-Flash`, but `POST
-      /api/v1/chat/free` returns "I could not answer that right now: the
-      model is temporarily unavailable" — three calls, the same answer. The
-      node's log shows the free-tier cascade walking **minimax → google**
-      (TaskMaster #129's fallthrough works) and both answering **402**: the
-      MiniMax balance is empty and Google's prepaid credits are depleted. The
-      other two providers of the cascade cannot be built on this node, so the
-      walk ends there. Putting a provider that answers into the deployment's
-      environment is the operator's click — TaskMaster #166 carries the
-      measurement and the options. Until it is cleared, the chat answers no
-      visitor, and no screenshot of it and no clip may be published.
+- [x] **The anonymous chat answers — the blocker is cleared.**
+      Re-checked 2026-12-02 after the `dev` roll: `GET /api/v1/capabilities`
+      answers `llm.provider: groq`, `llm.model: openai/gpt-oss-20b` — Groq's
+      free tier, which the deployment pays nothing for — and `POST
+      /api/v1/chat/free` answers a real question ("How many flats for sale in
+      Kraków are under 600000 PLN?" → "There is **one** flat for sale in
+      Kraków listed for under 600 000 PLN.", with the deed reference in the
+      sources). The node's log shows one provider call (`api.groq.com` →
+      200) and **zero** 402s; MiniMax and Google still answer 402 on that
+      node, and Groq now stands in front of them in the cascade. TaskMaster
+      #166 carried the measurement and the fix, and the chat frame and the
+      six-second clip were re-cut from the running deployment (commit
+      `4e35c1fe9`) — so the screenshot and the clip may be published.
 - [x] **The waitlist keeps its promise — a capture reaches the operator.**
       Checked 2026-11-22 against the deployment
       `4491cb799a150e60fe59cfa54612069c363514b4` (the v5.5.0 tag) and re-read
-      2026-12-02 against `5b74f1a68ec6a6765dafe1523156061334717a65` (the
-      v5.8.1 tag):
+      2026-12-02 against `066f409a48662f33a9d1724a486ab476245137b4` (the
+      build the demo runs now):
       `GET /api/v1/capabilities` answers `email.enabled: true`,
       `lead_capture.waitlist_enabled: true`, and the rendered `/en` page shows
       the note "One e-mail at launch. Never sold, never shared." — the line
@@ -178,15 +182,15 @@ Day +30          → Product Hunt (after audiences warmed up)
       block — the commit, the build time and the run — for a privileged
       caller, and without it for anyone else. The demo runs that same
       commit, so the stamp is true of what the visitor is talking to.
-      Re-read 2026-12-02: the block answers `sha
-      5b74f1a68ec6a6765dafe1523156061334717a65`, `built_at 30.11.2026
-      22:33`, `deploy_run_id 46528124732` — the v5.8.1 build.
+      Re-read 2026-12-02 after the `dev` roll: the block answers `sha
+      066f409a48662f33a9d1724a486ab476245137b4`, `built_at 02.12.2026
+      14:20`, `deploy_run_id 46901832705` — the build the demo runs now.
 
 ## What changed since the drafts were written (2026-11-09 → 2026-12-02)
 
 The five drafts were written against the deployment of 2026-11-09, were
 re-verified against the v5.5.0 build on 2026-11-23, and are re-verified
-against the deployment of 2026-12-02 (the v5.8.1 build, `sha 5b74f1a68`).
+against the deployment of 2026-12-02 (the build `sha 066f409a4`).
 Four things moved in the first re-verification and five more have moved
 since; every draft now carries the new truth:
 
@@ -203,7 +207,8 @@ since; every draft now carries the new truth:
 4. **The valuation answers from the official register** — the *Rejestr Cen
    Nieruchomości*, the state's open weekly publication of notarial sales.
    The register was ingested on the node on 2026-11-23 (826,919 registered
-   sales), and `POST /api/v1/tools/valuation` answers with a price, the
+   sales then, 884,905 when the count was re-read on 2026-12-02), and
+   `POST /api/v1/tools/valuation` answers with a price, the
    band, the median price per square metre, the sample size, the period and
    the comparable sales themselves. This is now the lead of the Show HN
    title, the Product Hunt tagline and the maker comment, the first Reddit
@@ -213,26 +218,27 @@ since; every draft now carries the new truth:
 
 ### What moved since 2026-11-23
 
-5. **The running build moved from v5.5.0 to v5.8.1.** The drafts named the
-   build the demo runs; that line was three releases behind, and the three
-   files that carried it (`README.md`, `show-hn.md`, `product-hunt.md`)
-   were corrected on 2026-12-02.
+5. **The running build moved on — past v5.8.1, onto `dev`.** The drafts named
+   the build the demo runs; that line was three releases behind, and the four
+   files that carried it (`README.md`, `show-hn.md`, `product-hunt.md`,
+   `reddit-posts.md`) were corrected on 2026-12-02 against the build the
+   deployment actually serves now (`066f409a4`, ahead of the v5.8.1 tag).
 6. **What the demo does not have is a much shorter list.** The Show HN
    checklist used to say that the browser valuation page, the NBP reference
    rate, the OpenStreetMap neighbourhood index and the open-source CLI
-   "ship with the next release". They ship now: all four are in the v5.8.1
+   "ship with the next release". They ship now: all four are in the running
    tree, and each one was re-measured on the live demo on 2026-12-02 —
    `/en/valuation` and `/en/valuation/krakow` answer 200;
    `POST /api/v1/tools/mortgage-calculator` without a rate answers
-   2,056.52 PLN a month with `interest_rate_source: "NBP reference rate,
+   1,852.46 PLN a month with `interest_rate_source: "NBP reference rate,
    published 2026-03-05"` (the node's log says the rate was fetched, and
    the bank is reachable from the node), and the TCO tool answers
-   2,473.19 PLN a month all in; `POST /api/v1/tools/neighborhood-quality`
+   2,269.13 PLN a month all in; `POST /api/v1/tools/neighborhood-quality`
    with the coordinates of a seeded listing answers an overall score of
-   44.4 and names its sources (`osm_overpass_api`,
-   `geographic_coordinates`, `gios_noise_register_api`); and `packages/cli`
-   is in the v5.8.1 tree. `dev` is five commits ahead of v5.8.1 and carries
-   the design-system fixes, nothing else. What the demo still does not have
+   40.9 and names its sources (`osm_overpass_api`,
+   `geographic_coordinates`, `gios_air_quality_api`,
+   `gios_noise_register_api`); and `packages/cli`
+   is in the tree. What the demo still does not have
    is the hosted tier's live portal feeds.
 7. **Russian is a maintained locale.** `apps/web/src/i18n/config.ts` carries
    `maintainedLocales = ['en', 'pl', 'ru']` since 2026-11-24 (TaskMaster
@@ -241,24 +247,25 @@ since; every draft now carries the new truth:
 8. **The register answers for Poznań.** TaskMaster #127 fixed the TERYT
    without a packed address, so five cities answer today and what still
    answers 404 is a street with too few comparables, not a city.
-9. **The screenshots are the deployment's again — with one exception.** The
+9. **The screenshots are the deployment's again — with no exception left.** The
    dark set was re-captured from the live demo on 2026-12-02: the sign-in
    screen now shows the Google button the drafts claim it shows, and the
-   landing carries the current design. The chat frame is the exception —
-   while the provider is out of credit the capture rejects the error
-   answer, so `assets/screenshots/chat-dark.png` is still the frame of
-   2026-11-11 and the six-second clip has not been re-cut.
+   landing carries the current design. The chat frame was the exception while
+   the provider was out of credit; Groq's free tier now answers, so the chat
+   frame and the six-second clip were re-cut from the running deployment
+   (commit `4e35c1fe9`) and no asset carries the frames of 2026-11-11 any
+   more.
 
 Also corrected, because they would not survive a reader checking them:
-`v5.1.17` → the current `v5.8.1`; *"the demo uses simulated AI
-responses"* → the demo answers with a real provider (MiniMax
-`MiniMax-M3.1-Flash`); *"16 supported providers"* → 17; *"9 languages with
+`v5.1.17` → the current build; *"the demo uses simulated AI
+responses"* → the demo answers with a real provider (Groq's free tier,
+`openai/gpt-oss-20b`); *"16 supported providers"* → 17; *"9 languages with
 EU AI Act compliance labels"* → nine locales ship, English, Polish and
-Russian are maintained, the rest fall back to English — the drafts still
-said "English and Polish maintained" in five places
-(`show-hn.md`, `product-hunt.md`, `reddit-posts.md` twice,
-`youtube-script.md`, `directory-submissions.md` three times); and the
-*"~50k monthly demo visitors"* in the r/sideproject draft → the measured 262
+Russian are maintained, the rest fall back to English — every draft now says
+so, and the two places that still carried the older wording on 2026-12-02
+(`youtube-script.md`'s section heading, "two maintained", and the BetaList
+template's "en/pl maintained") were corrected in the same pass; and the
+*"~50k monthly demo visitors"* in the r/sideproject draft → the measured 200
 unique visitors in a fortnight.
 
 One claim was false in three drafts and is now true in a narrower form.
@@ -266,7 +273,8 @@ One claim was false in three drafts and is now true in a narrower form.
 score names the map features it was computed from"* (`show-hn.md`,
 `product-hunt.md`, `reddit-posts.md`) — measured on 2026-12-02, the index
 answers and every score does name **its source**
-(`osm_overpass_api`, `gios_noise_register_api`, `geographic_coordinates`),
+(`osm_overpass_api`, `geographic_coordinates`, `gios_air_quality_api`,
+`gios_noise_register_api`),
 and a factor the map cannot measure carries no score and says why. But the
 individual feature names are dropped on the way out: the tool computes them
 (`features` in `apps/api/tools/neighborhood_tools.py`) and the response
@@ -288,25 +296,32 @@ page when the variable is exactly `false`; with it unset the pages are
 indexable. The step-by-step of the original hold is in
 `docs/community/SEO_INDEXING_SETUP.md`.
 
-## Where the audience actually comes from (measured 2026-12-01)
+## Where the audience actually comes from (measured 2026-12-02)
 
 | Metric | Value |
 |--------|-------|
-| Stars | 330 (+11 in the last 30 days — 0.37 a day) |
+| Stars | 331 (+11 in the last 30 days — 0.37 a day) |
 | Forks | 117 (124 in the network list) |
-| Open pull requests | 8 (all Dependabot bumps) |
-| Unique visitors, last 14 days | 203 |
-| Views, last 14 days | 543 |
-| Top referrers | github.com (54 unique), Google (22), Bing (3) |
+| Watchers | 6 |
+| Open issues | 1 (plus 8 open pull requests, all Dependabot bumps) |
+| Unique visitors, last 14 days | 200 |
+| Views, last 14 days | 528 |
+| Clones, last 14 days | 6 065 (424 unique cloners) |
+| Top referrers | github.com (53 unique / 89 visits), Google (21 / 24), Bing (3), t.co (3) |
 
 The 10-stars-a-day target of the first wave is about 27 times the current
-rate. At today's traffic — 203 unique visitors in a fortnight, 11 stars over
+rate. At today's traffic — 200 unique visitors in a fortnight, 11 stars over
 30 days — reaching it means roughly 185 unique visitors a day at the same
 conversion, or a channel of a different kind (Hacker News, Product Hunt, a
-directory that converts). The full traffic snapshot lives in
-`docs/community/metrics/2026-W51.md`; the repository numbers were re-read
-from the stargazer edges on 2026-12-01, the traffic figures are from the W51
-collection.
+directory that converts). The traffic window served 2026-11-18 → 2026-12-01;
+the full snapshot lives in `docs/community/metrics/2026-W51.md`, and these
+figures were re-read from the same endpoints on 2026-12-02.
+
+**The window moves, so the short counts move.** The 14-day traffic window
+advanced by a day since the W51 collection, and the unique visitors fell by
+three (203 → 200) while the views fell by fifteen — the same rolling window,
+read a day later. GitHub's traffic data cannot attribute a star to a
+referrer, so the split is reported as visits and never as caused stars.
 
 **The organic column is noise — but the site is in the index now.** The demo is
 indexable (see the note above); the Google traffic it brings is still
@@ -337,7 +352,7 @@ publishing anything.
   (`BETALIST_CLAIM_URL`). The founder opens it, identifies with an e-mail, edits
   the text, picks a plan and pays — the agent never pays (Rule 252).
 
-**Still open, and why**
+**Still open, and why** (every state below was re-measured on 2026-12-02)
 
 - **Hacker News — refused by the platform, not by the draft.** The account
   `aleksnestu` exists (created for this launch; the credentials are in the
@@ -346,7 +361,10 @@ publishing anything.
   users who aren't yet familiar with the site or its culture... Take some time to
   get to know the community, become a good contributor, and then it will be fine
   to post an occasional Show HN."* The post is ready; the window is closed to a
-  new account. The account stays for the day it opens.
+  new account. Measured 2026-12-02 through HN's own API: the account was
+  created 2026-11-16 (16 days old), carries **karma 1** and has **zero**
+  submissions. The restriction lifts on account age and activity, not on a
+  draft being ready — the account stays and grows for the day it opens.
 - **There's An AI For That, FutureTools, AIcyclopedia** — the forms are reachable
   (the AI one at `/launch`, FutureTools at `/submit-a-tool`, AIcyclopedia at
   `/submit-your-ai-tool`, which answers 403 from this network although the
@@ -356,12 +374,19 @@ publishing anything.
   whole form and every value stuck — the submit button then refused with the
   page's own Cloudflare challenge ("Please complete the captcha before
   submitting"), and the agent does not clear challenges (Rule 306 gate 3).
-  Nothing was sent: that one is a human click.
+  Nothing was sent: that one is a human click. Re-checked 2026-12-02 — the
+  form still loads without an account, so the only thing standing between the
+  draft and a live listing is that one challenge.
 - **Reddit** — the four posts are written. Each subreddit's own rule expects the
   account to have some history, and a brand-new account posting the project's own
-  launch is what the moderators remove. The posts wait for the operator's account.
+  launch is what the moderators remove. The posts wait for the operator's
+  account. Measured 2026-12-02: the browser is signed out of Reddit and no
+  `u/ai-real-estate-assistant` account exists — there is nothing to post *from*
+  yet, and creating one under the project's own name is the operator's click.
 - **Product Hunt** — the tagline, the description and the maker comment are
-  ready; the launch needs a maker account and a Tue/Wed slot.
+  ready; the launch needs a maker account and a Tue/Wed slot. Measured
+  2026-12-02: `/posts/new` redirects to the sign-in page, so the submission
+  path needs the operator's Product Hunt account.
 - **YouTube** — the scripts and the shot list are ready; the recording needs a
   channel.
 

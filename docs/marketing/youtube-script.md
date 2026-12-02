@@ -120,9 +120,9 @@ register — architecture deep-dive
   deployment's default model
 - Embeddings → a dedicated local embedding model
 - The free-tier chain (`/api/v1/chat/free`): the order is a deployment
-  variable — the repository default is MiniMax → Ollama (local, on our own
-  server) → OpenRouter free models → Google's free Flash, and the public
-  demo runs MiniMax first
+  variable — the repository default is MiniMax → Groq → Google → Ollama
+  (local, on our own server) → OpenRouter free models, and the public
+  demo runs Groq first (`openai/gpt-oss-20b` on Groq's free tier)
 - When one provider rate-limits, the demo keeps working — automatic
   fallback chain
 - Show code: provider factory + lazy import logic
@@ -144,16 +144,16 @@ register — architecture deep-dive
 - Show code: `apps/api/services/buyer_memory_service.py` and
   `apps/api/api/routers/chat.py`
 
-**Section 6: Nine languages, two maintained (460-500s)**
+**Section 6: Nine languages, three maintained (460-500s)**
 
 - Translation keys: `messages/{locale}.json`
 - Locale-aware date / currency / number formatting
 - Hreflang SEO across 9 locales
 - Per-language LLM prompts
-- The honest split: the interface ships in 9 locales, English and Polish
-  are maintained, the other seven are frozen and fall back to English —
-  a translation spent before the traffic arrives is a session spent for
-  nothing
+- The honest split: the interface ships in 9 locales, English, Polish
+  and Russian are maintained, the other six are frozen and fall back to
+  English — a translation spent before the traffic arrives is a session
+  spent for nothing
 - Show code: `apps/web/src/i18n/policy.ts` and `merge.ts`
 
 **Section 7: Lazy loading and the host (500-545s)**

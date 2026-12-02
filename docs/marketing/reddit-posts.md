@@ -85,8 +85,8 @@ $200/month or hallucinated square footage.
 
 Today it's an open-source property search and valuation platform with a
 hosted SaaS tier ([propvectorai.com](https://propvectorai.com)). The demo
-gets a few hundred unique visitors a fortnight — small, but the traffic that
-arrives is developers, which is the point.
+gets about 200 unique visitors a fortnight (measured 2026-12-02) — small, but
+the traffic that arrives is developers, which is the point.
 
 Things I learned the hard way:
 
@@ -245,11 +245,12 @@ EMBEDDINGS    → a dedicated local embedding model
 
 The free-tier cascade (`POST /api/v1/chat/free`, the endpoint that needs
 no account) is a deployment variable: the repository default is MiniMax →
-Ollama (local, on the server) → OpenRouter's free models → Google's free
-Flash. The public demo runs MiniMax first — the provider the deployment
-already pays for — with Google's free Flash behind it. The demo's own
-chat has its own chain — the configured provider, then the default one,
-then Ollama — so an outage upstream costs the demo nothing.
+Groq → Google → Ollama (local, on the server) → OpenRouter's free models.
+The public demo runs Groq first — `openai/gpt-oss-20b` on Groq's free tier,
+so the deployment pays nothing for it — with MiniMax and Google's free Flash
+behind it. The demo's own chat has its own chain — the configured provider,
+then the default one, then Ollama — so an outage upstream costs the demo
+nothing.
 
 When the primary provider rate-limits during a Saturday demo, the next one
 in the chain picks up the chat — the primary provider, then the default
