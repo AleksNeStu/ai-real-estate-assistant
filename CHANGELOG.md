@@ -220,6 +220,7 @@ nothing the model fetched can give it orders.**
   an instruction. Everything that arrives from outside the request now rides
   as fenced data, in one grammar, and the buyer's own memory is fenced the
   same way.
+  The buyer-memory part of this was reported privately by Capri Security.
 - **The buyer's record reaches the web research too** — the chat route's web
   branch dropped the record of what the buyer had said, so a buyer who had
   given a budget and ruled out areas was answered by the web research as if

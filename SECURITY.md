@@ -40,6 +40,12 @@ If you discover a security vulnerability, please **disclose it privately**:
 There is **no paid bug bounty** for this project. A good report is credited and answered
 like any other.
 
+## Acknowledgments
+
+Thanks to the researchers who reported issues privately and let us name them:
+
+- **Capri Security** - persistent prompt injection through the buyer memory (fixed in 5.7.3).
+
 ## Supported Versions
 
 | Version | Supported |
