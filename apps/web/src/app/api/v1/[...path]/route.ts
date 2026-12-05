@@ -35,13 +35,6 @@ const FORWARDED_REQUEST_HEADERS = [
   // The double-submit half of the CSRF protection: the backend compares
   // this header with the csrf_token cookie, and both have to reach it.
   'x-csrf-token',
-  // The address of the visitor. Without these the backend sees the proxy's
-  // own address and counts every visitor of a public deployment as one
-  // caller — a rate limit that then throttles the whole site after one
-  // visitor's worth of requests.
-  'x-forwarded-for',
-  'cf-connecting-ip',
-  'x-real-ip',
   // CORS. Without `origin` the backend cannot tell that the request comes
   // from a browser on another host, and it drops the allow-origin header; a
   // preflight also loses the method and header it is asking about, so the
@@ -50,6 +43,27 @@ const FORWARDED_REQUEST_HEADERS = [
   'access-control-request-method',
   'access-control-request-headers',
 ] as const;
+
+// The address of the visitor, as the edge that fronts this deployment
+// sees it.
+//
+// `cf-connecting-ip` is the value Cloudflare writes on the request it
+// forwards to the origin, and a browser cannot override it — so it is the
+// first thing to look at. `x-real-ip` is what a reverse proxy in front of
+// the app sets, and the first entry of `x-forwarded-for` is what a plain
+// proxy chain leaves behind. The order mirrors the one the backend itself
+// trusts (`apps/api/utils/free_tier.py`).
+function resolveVisitorAddress(original: Headers): string | undefined {
+  const connectingIp = original.get('cf-connecting-ip')?.trim();
+  if (connectingIp) return connectingIp;
+
+  const realIp = original.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+
+  const forwardedFor = original.get('x-forwarded-for');
+  const firstEntry = forwardedFor?.split(',')[0]?.trim();
+  return firstEntry || undefined;
+}
 
 function isProductionRuntime(): boolean {
   if (process.env.NODE_ENV === 'production') return true;
@@ -121,6 +135,25 @@ function buildBackendRequestHeaders(original: Headers): Headers {
   for (const headerName of FORWARDED_REQUEST_HEADERS) {
     const value = original.get(headerName);
     if (value) headers.set(headerName, value);
+  }
+
+  // The address of the visitor, re-expressed under the headers the backend
+  // already trusts (`x-real-ip`, then `x-forwarded-for`).
+  //
+  // `cf-connecting-ip` is deliberately NOT forwarded. It is the marker
+  // Cloudflare writes on a request it forwards to an origin, and Cloudflare
+  // refuses such a request when the destination hostname is itself behind
+  // Cloudflare: the edge answers 403 with error 1000 ("DNS points to
+  // prohibited IP"). Both the staging frontend and the staging backend are
+  // fronted by Cloudflare, so forwarding it made every staging API call
+  // fail. The address itself still has to reach the backend — without it the
+  // backend sees the proxy's own address and counts every visitor of a
+  // public deployment as one caller, which is a rate limit that then
+  // throttles the whole site after one visitor's worth of requests.
+  const visitorAddress = resolveVisitorAddress(original);
+  if (visitorAddress) {
+    headers.set('x-real-ip', visitorAddress);
+    headers.set('x-forwarded-for', visitorAddress);
   }
 
   const apiKey = getApiAccessKey();
