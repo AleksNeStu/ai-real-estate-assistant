@@ -283,6 +283,20 @@
   body {
     @apply bg-background text-foreground overflow-x-hidden;
   }
+  /* Placeholder text is a hint the visitor must be able to read: the
+     browser default is a 50% grey that fell below 4.5:1 on the muted
+     panel. It takes the muted ink at full opacity (Firefox dims it). */
+  ::placeholder {
+    color: hsl(var(--muted-foreground));
+    opacity: 1;
+  }
+  /* Reading text avoids a lone word on its last line. */
+  p,
+  li,
+  dd,
+  figcaption {
+    text-wrap: pretty;
+  }
 }
 
 /* The canvas behind the map's tiles follows the theme.
