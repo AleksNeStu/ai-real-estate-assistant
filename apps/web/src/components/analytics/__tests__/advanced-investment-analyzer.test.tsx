@@ -177,8 +177,8 @@ describe('AdvancedInvestmentAnalyzer', () => {
     });
 
     // "$-35,000" is a shape no locale prints.
-    expect(screen.getByText('-$35,000')).toBeInTheDocument();
-    expect(screen.getByText('-$285,000')).toBeInTheDocument();
+    expect(screen.getByText('-PLN 35,000')).toBeInTheDocument();
+    expect(screen.getByText('-PLN 285,000')).toBeInTheDocument();
   });
 
   it('handles calculation errors', async () => {

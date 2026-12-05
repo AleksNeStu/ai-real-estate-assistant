@@ -657,10 +657,7 @@ export function AdvancedInvestmentAnalyzer() {
                           {t('advanced.annualDepreciation')}
                         </p>
                         <p className="text-h3 font-semibold">
-                          $
-                          {result.annual_depreciation.toLocaleString(undefined, {
-                            maximumFractionDigits: 0,
-                          })}
+                          {formatSignedMoney(result.annual_depreciation)}
                         </p>
                       </div>
                       <div>
@@ -668,10 +665,7 @@ export function AdvancedInvestmentAnalyzer() {
                           {t('advanced.totalTaxDeductions')}
                         </p>
                         <p className="text-h3 font-semibold text-info">
-                          $
-                          {result.total_tax_deductions.toLocaleString(undefined, {
-                            maximumFractionDigits: 0,
-                          })}
+                          {formatSignedMoney(result.total_tax_deductions)}
                         </p>
                       </div>
                       <div className="col-span-2">
@@ -679,10 +673,7 @@ export function AdvancedInvestmentAnalyzer() {
                           {t('advanced.annualTaxBenefit')}
                         </p>
                         <p className="text-title font-bold text-success">
-                          $
-                          {result.tax_benefit.toLocaleString(undefined, {
-                            maximumFractionDigits: 0,
-                          })}
+                          {formatSignedMoney(result.tax_benefit)}
                         </p>
                       </div>
                     </div>

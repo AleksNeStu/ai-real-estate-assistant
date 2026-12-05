@@ -1,5 +1,16 @@
 'use client';
 
+import { DEFAULT_CURRENCY, formatSignedMoney } from '@/lib/format';
+
+/** A payment to the cent, in the deployment's currency. */
+function formatMoneyCents(value: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: DEFAULT_CURRENCY,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -183,7 +194,7 @@ export function MortgageCalculator() {
         <CardContent>
           <form onSubmit={handleCalculate} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="property_price">{t('propertyPrice')} ($)</Label>
+              <Label htmlFor="property_price">{t('propertyPrice')}</Label>
               <Input
                 id="property_price"
                 name="property_price"
@@ -264,7 +275,7 @@ export function MortgageCalculator() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="monthly_hoa">{t('tco.monthlyHoa')} ($)</Label>
+                    <Label htmlFor="monthly_hoa">{t('tco.monthlyHoa')}</Label>
                     <Input
                       id="monthly_hoa"
                       name="monthly_hoa"
@@ -276,7 +287,7 @@ export function MortgageCalculator() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="annual_property_tax">{t('tco.annualPropertyTax')} ($)</Label>
+                    <Label htmlFor="annual_property_tax">{t('tco.annualPropertyTax')}</Label>
                     <Input
                       id="annual_property_tax"
                       name="annual_property_tax"
@@ -288,7 +299,7 @@ export function MortgageCalculator() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="annual_insurance">{t('tco.annualInsurance')} ($)</Label>
+                    <Label htmlFor="annual_insurance">{t('tco.annualInsurance')}</Label>
                     <Input
                       id="annual_insurance"
                       name="annual_insurance"
@@ -300,7 +311,7 @@ export function MortgageCalculator() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="monthly_utilities">{t('tco.monthlyUtilities')} ($)</Label>
+                    <Label htmlFor="monthly_utilities">{t('tco.monthlyUtilities')}</Label>
                     <Input
                       id="monthly_utilities"
                       name="monthly_utilities"
@@ -312,7 +323,7 @@ export function MortgageCalculator() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="monthly_internet">{t('tco.monthlyInternet')} ($)</Label>
+                    <Label htmlFor="monthly_internet">{t('tco.monthlyInternet')}</Label>
                     <Input
                       id="monthly_internet"
                       name="monthly_internet"
@@ -324,7 +335,7 @@ export function MortgageCalculator() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="monthly_parking">{t('tco.monthlyParking')} ($)</Label>
+                    <Label htmlFor="monthly_parking">{t('tco.monthlyParking')}</Label>
                     <Input
                       id="monthly_parking"
                       name="monthly_parking"
@@ -371,7 +382,9 @@ export function MortgageCalculator() {
                     aria-hidden="true"
                   />
                   <div className="flex-1">
-                    <p className="text-app text-destructive font-medium">{t('calculationFailed')}</p>
+                    <p className="text-app text-destructive font-medium">
+                      {t('calculationFailed')}
+                    </p>
                     <p className="text-app text-destructive/90 mt-1">{errorState.message}</p>
                   </div>
                 </div>
@@ -409,27 +422,19 @@ export function MortgageCalculator() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="text-app text-muted-foreground">{t('results.monthlyPayment')}</p>
-                <p className="text-title font-bold">
-                  ${result.monthly_payment.toLocaleString(undefined, { maximumFractionDigits: 2 })}
-                </p>
+                <p className="text-title font-bold">{formatMoneyCents(result.monthly_payment)}</p>
               </div>
               <div>
                 <p className="text-app text-muted-foreground">{t('downPayment')}</p>
-                <p className="text-h3 font-semibold">
-                  ${result.down_payment.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                </p>
+                <p className="text-h3 font-semibold">{formatSignedMoney(result.down_payment)}</p>
               </div>
               <div>
                 <p className="text-app text-muted-foreground">{t('results.totalInterest')}</p>
-                <p className="text-lede">
-                  ${result.total_interest.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                </p>
+                <p className="text-lede">{formatSignedMoney(result.total_interest)}</p>
               </div>
               <div>
                 <p className="text-app text-muted-foreground">{t('results.totalCost')}</p>
-                <p className="text-lede">
-                  ${result.total_cost.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                </p>
+                <p className="text-lede">{formatSignedMoney(result.total_cost)}</p>
               </div>
             </div>
 
@@ -439,7 +444,7 @@ export function MortgageCalculator() {
                 {Object.entries(result.breakdown).map(([key, value]) => (
                   <div key={key} className="flex justify-between text-app">
                     <span className="capitalize">{key.replace(/_/g, ' ')}</span>
-                    <span>${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+                    <span>{formatMoneyCents(value)}</span>
                   </div>
                 ))}
               </div>
@@ -460,33 +465,25 @@ export function MortgageCalculator() {
               <div className="bg-primary/5 rounded-lg p-3">
                 <p className="text-annot text-muted-foreground">{t('tco.monthlyTco')}</p>
                 <p className="text-h3 font-bold text-primary">
-                  ${tcoResult.monthly_tco.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  {formatSignedMoney(tcoResult.monthly_tco)}
                 </p>
               </div>
               <div className="bg-muted rounded-lg p-3">
                 <p className="text-annot text-muted-foreground">{t('tco.annualTco')}</p>
-                <p className="text-lede font-semibold">
-                  ${tcoResult.annual_tco.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                </p>
+                <p className="text-lede font-semibold">{formatSignedMoney(tcoResult.annual_tco)}</p>
               </div>
               <div className="bg-muted rounded-lg p-3">
                 <p className="text-annot text-muted-foreground">
                   {t('tco.totalOverYears', { years: formData.loan_years })}
                 </p>
                 <p className="text-lede font-semibold">
-                  $
-                  {tcoResult.total_ownership_cost.toLocaleString(undefined, {
-                    maximumFractionDigits: 0,
-                  })}
+                  {formatSignedMoney(tcoResult.total_ownership_cost)}
                 </p>
               </div>
               <div className="bg-muted rounded-lg p-3">
                 <p className="text-annot text-muted-foreground">{t('tco.allInCost')}</p>
                 <p className="text-lede font-semibold">
-                  $
-                  {tcoResult.total_all_costs.toLocaleString(undefined, {
-                    maximumFractionDigits: 0,
-                  })}
+                  {formatSignedMoney(tcoResult.total_all_costs)}
                 </p>
               </div>
             </div>
@@ -498,70 +495,47 @@ export function MortgageCalculator() {
                 <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.mortgage')}</span>
                   <span className="font-medium">
-                    $
-                    {tcoResult.monthly_mortgage.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
+                    {formatSignedMoney(tcoResult.monthly_mortgage)}
                   </span>
                 </div>
                 <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.propertyTax')}</span>
                   <span className="font-medium">
-                    $
-                    {tcoResult.monthly_property_tax.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
+                    {formatSignedMoney(tcoResult.monthly_property_tax)}
                   </span>
                 </div>
                 <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.insurance')}</span>
                   <span className="font-medium">
-                    $
-                    {tcoResult.monthly_insurance.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
+                    {formatSignedMoney(tcoResult.monthly_insurance)}
                   </span>
                 </div>
                 <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.hoa')}</span>
-                  <span className="font-medium">
-                    ${tcoResult.monthly_hoa.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                  </span>
+                  <span className="font-medium">{formatSignedMoney(tcoResult.monthly_hoa)}</span>
                 </div>
                 <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.utilities')}</span>
                   <span className="font-medium">
-                    $
-                    {tcoResult.monthly_utilities.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
+                    {formatSignedMoney(tcoResult.monthly_utilities)}
                   </span>
                 </div>
                 <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.monthlyInternet')}</span>
                   <span className="font-medium">
-                    $
-                    {tcoResult.monthly_internet.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
+                    {formatSignedMoney(tcoResult.monthly_internet)}
                   </span>
                 </div>
                 <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.monthlyParking')}</span>
                   <span className="font-medium">
-                    $
-                    {tcoResult.monthly_parking.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
+                    {formatSignedMoney(tcoResult.monthly_parking)}
                   </span>
                 </div>
                 <div className="flex justify-between text-app p-2 bg-muted/50 rounded">
                   <span className="text-muted-foreground">{t('tco.maintenance')}</span>
                   <span className="font-medium">
-                    $
-                    {tcoResult.monthly_maintenance.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
+                    {formatSignedMoney(tcoResult.monthly_maintenance)}
                   </span>
                 </div>
               </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { formatSignedMoney } from '@/lib/format';
+
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -406,7 +408,9 @@ export function InvestmentAnalyzer() {
                     aria-hidden="true"
                   />
                   <div className="flex-1">
-                    <p className="text-app text-destructive font-medium">{t('error.analysisFailed')}</p>
+                    <p className="text-app text-destructive font-medium">
+                      {t('error.analysisFailed')}
+                    </p>
                     <p className="text-app text-destructive/90 mt-1">{errorState.message}</p>
                   </div>
                 </div>
@@ -476,8 +480,7 @@ export function InvestmentAnalyzer() {
                 <p
                   className={`text-h3 font-bold ${result.monthly_cash_flow >= 0 ? 'text-success' : 'text-destructive'}`}
                 >
-                  $
-                  {result.monthly_cash_flow.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  {formatSignedMoney(result.monthly_cash_flow)}
                 </p>
               </div>
               <div>
@@ -501,25 +504,19 @@ export function InvestmentAnalyzer() {
                 <div className="flex justify-between text-app">
                   <span className="text-muted-foreground">{t('results.monthlyIncome')}</span>
                   <span className="font-medium text-success">
-                    ${result.monthly_income.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                    {formatSignedMoney(result.monthly_income)}
                   </span>
                 </div>
                 <div className="flex justify-between text-app">
                   <span className="text-muted-foreground">{t('results.mortgagePayment')}</span>
                   <span className="font-medium text-destructive">
-                    -$
-                    {result.monthly_mortgage.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
+                    {formatSignedMoney(-result.monthly_mortgage)}
                   </span>
                 </div>
                 <div className="flex justify-between text-app">
                   <span className="text-muted-foreground">{t('operatingExpenses')}</span>
                   <span className="font-medium text-destructive">
-                    -$
-                    {(result.monthly_expenses - result.monthly_mortgage).toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
+                    {formatSignedMoney(-(result.monthly_expenses - result.monthly_mortgage))}
                   </span>
                 </div>
                 <div className="flex justify-between text-app font-semibold pt-2 border-t">
@@ -527,10 +524,7 @@ export function InvestmentAnalyzer() {
                   <span
                     className={result.monthly_cash_flow >= 0 ? 'text-success' : 'text-destructive'}
                   >
-                    $
-                    {result.monthly_cash_flow.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
+                    {formatSignedMoney(result.monthly_cash_flow)}
                   </span>
                 </div>
               </div>
@@ -542,22 +536,14 @@ export function InvestmentAnalyzer() {
               <div className="grid grid-cols-2 gap-3 text-app">
                 <div className="p-2 bg-muted/50 rounded">
                   <p className="text-muted-foreground">{t('results.totalInvestment')}</p>
-                  <p className="font-medium">
-                    $
-                    {result.total_investment.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
-                  </p>
+                  <p className="font-medium">{formatSignedMoney(result.total_investment)}</p>
                 </div>
                 <div className="p-2 bg-muted/50 rounded">
                   <p className="text-muted-foreground">{t('charts.cashFlow.annualCashFlow')}</p>
                   <p
                     className={`font-medium ${result.annual_cash_flow >= 0 ? 'text-success' : 'text-destructive'}`}
                   >
-                    $
-                    {result.annual_cash_flow.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}
+                    {formatSignedMoney(result.annual_cash_flow)}
                   </p>
                 </div>
                 <div className="p-2 bg-muted/50 rounded">
@@ -566,9 +552,7 @@ export function InvestmentAnalyzer() {
                 </div>
                 <div className="p-2 bg-muted/50 rounded">
                   <p className="text-muted-foreground">{t('results.annualIncome')}</p>
-                  <p className="font-medium">
-                    ${result.annual_income.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                  </p>
+                  <p className="font-medium">{formatSignedMoney(result.annual_income)}</p>
                 </div>
               </div>
             </div>

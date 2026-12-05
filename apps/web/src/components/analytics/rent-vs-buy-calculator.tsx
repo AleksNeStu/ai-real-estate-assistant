@@ -1,5 +1,7 @@
 'use client';
 
+import { DEFAULT_CURRENCY } from '@/lib/format';
+
 import React, { useState } from 'react';
 import {
   LineChart,
@@ -24,7 +26,7 @@ import { extractErrorState, type ErrorState } from '@/lib/error-utils';
 const formatCurrency = (value: number, locale = 'en-US'): string => {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'USD',
+    currency: DEFAULT_CURRENCY,
     maximumFractionDigits: 0,
   }).format(value);
 };
@@ -32,7 +34,7 @@ const formatCurrency = (value: number, locale = 'en-US'): string => {
 const formatCurrencyDetailed = (value: number, locale = 'en-US'): string => {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'USD',
+    currency: DEFAULT_CURRENCY,
     maximumFractionDigits: 2,
   }).format(value);
 };
@@ -441,7 +443,9 @@ export function RentVsBuyCalculator() {
             {/* Recommendation Banner */}
             <div className="bg-primary/5 rounded-lg p-4 text-center">
               <p className="text-app text-muted-foreground mb-1">{t('results.recommendation')}</p>
-              <p className={`text-title font-bold ${getRecommendationColor(result.recommendation)}`}>
+              <p
+                className={`text-title font-bold ${getRecommendationColor(result.recommendation)}`}
+              >
                 {getRecommendationLabel(result.recommendation, t)}
               </p>
               {result.break_even_years && (
@@ -483,7 +487,9 @@ export function RentVsBuyCalculator() {
             <div className="border-t pt-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-app text-muted-foreground">{t('results.netBuyingAdvantage')}</p>
+                  <p className="text-app text-muted-foreground">
+                    {t('results.netBuyingAdvantage')}
+                  </p>
                   <p
                     className={`text-h3 font-bold ${result.net_buying_advantage >= 0 ? 'text-success' : 'text-destructive'}`}
                   >
@@ -492,7 +498,9 @@ export function RentVsBuyCalculator() {
                 </div>
                 <div className="text-right">
                   <p className="text-app text-muted-foreground">{t('results.equityBuilt')}</p>
-                  <p className="text-h3 font-bold">{formatCurrency(result.total_equity_built, locale)}</p>
+                  <p className="text-h3 font-bold">
+                    {formatCurrency(result.total_equity_built, locale)}
+                  </p>
                 </div>
               </div>
               <p className="text-annot text-muted-foreground mt-2">
@@ -547,7 +555,9 @@ export function RentVsBuyCalculator() {
 
             {/* Equity vs Property Value Chart */}
             <div className="border-t pt-4">
-              <h4 className="text-app font-medium mb-3">{t('results.charts.equityGrowth.title')}</h4>
+              <h4 className="text-app font-medium mb-3">
+                {t('results.charts.equityGrowth.title')}
+              </h4>
               <div
                 className="h-64"
                 role="img"
@@ -594,7 +604,9 @@ export function RentVsBuyCalculator() {
               <div className="grid grid-cols-2 gap-3 text-app">
                 <div className="p-2 bg-muted/50 rounded">
                   <p className="text-muted-foreground">{t('results.finalPropertyValue')}</p>
-                  <p className="font-medium">{formatCurrency(result.final_property_value, locale)}</p>
+                  <p className="font-medium">
+                    {formatCurrency(result.final_property_value, locale)}
+                  </p>
                 </div>
                 <div className="p-2 bg-muted/50 rounded">
                   <p className="text-muted-foreground">{t('results.totalEquityBuilt')}</p>
@@ -602,7 +614,9 @@ export function RentVsBuyCalculator() {
                 </div>
                 <div className="p-2 bg-muted/50 rounded">
                   <p className="text-muted-foreground">{t('results.opportunityCost')}</p>
-                  <p className="font-medium">{formatCurrency(result.opportunity_cost_of_buying, locale)}</p>
+                  <p className="font-medium">
+                    {formatCurrency(result.opportunity_cost_of_buying, locale)}
+                  </p>
                 </div>
                 <div className="p-2 bg-muted/50 rounded">
                   <p className="text-muted-foreground">{t('results.netAdvantage')}</p>

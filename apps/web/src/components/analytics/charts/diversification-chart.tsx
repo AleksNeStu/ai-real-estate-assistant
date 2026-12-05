@@ -1,5 +1,7 @@
 'use client';
 
+import { formatSignedMoney } from '@/lib/format';
+
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { PortfolioDiversification } from '@/lib/types';
@@ -55,7 +57,9 @@ export function DiversificationChart({ diversification, className }: Diversifica
         <div className="grid md:grid-cols-2 gap-6">
           {/* Geographic Distribution */}
           <div>
-            <h4 className="text-app font-medium mb-2 text-center">{t('charts.diversification.byCity')}</h4>
+            <h4 className="text-app font-medium mb-2 text-center">
+              {t('charts.diversification.byCity')}
+            </h4>
             <div
               className="h-48"
               role="img"
@@ -76,24 +80,29 @@ export function DiversificationChart({ diversification, className }: Diversifica
                       <Cell key={`cell-${index}`} fill={entry.fill} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(value: number) => [`$${value.toLocaleString()}`, t('charts.diversification.value')]} />
+                  <Tooltip
+                    formatter={(value: number) => [
+                      formatSignedMoney(value),
+                      t('charts.diversification.value'),
+                    ]}
+                  />
                 </PieChart>
               </ResponsiveContainer>
             </div>
             <div className="text-center mt-2">
-              <p className="text-app text-muted-foreground">{t('charts.diversification.geographicScore')}</p>
+              <p className="text-app text-muted-foreground">
+                {t('charts.diversification.geographicScore')}
+              </p>
               <p className="text-lede font-semibold">{diversification.geographic_score}/100</p>
             </div>
           </div>
 
           {/* Property Type Distribution */}
           <div>
-            <h4 className="text-app font-medium mb-2 text-center">{t('charts.diversification.byPropertyType')}</h4>
-            <div
-              className="h-48"
-              role="img"
-              aria-label={t('charts.diversification.typeAria')}
-            >
+            <h4 className="text-app font-medium mb-2 text-center">
+              {t('charts.diversification.byPropertyType')}
+            </h4>
+            <div className="h-48" role="img" aria-label={t('charts.diversification.typeAria')}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -109,12 +118,19 @@ export function DiversificationChart({ diversification, className }: Diversifica
                       <Cell key={`cell-${index}`} fill={entry.fill} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(value: number) => [`$${value.toLocaleString()}`, t('charts.diversification.value')]} />
+                  <Tooltip
+                    formatter={(value: number) => [
+                      formatSignedMoney(value),
+                      t('charts.diversification.value'),
+                    ]}
+                  />
                 </PieChart>
               </ResponsiveContainer>
             </div>
             <div className="text-center mt-2">
-              <p className="text-app text-muted-foreground">{t('charts.diversification.typeScore')}</p>
+              <p className="text-app text-muted-foreground">
+                {t('charts.diversification.typeScore')}
+              </p>
               <p className="text-lede font-semibold">{diversification.property_type_score}/100</p>
             </div>
           </div>
@@ -123,7 +139,9 @@ export function DiversificationChart({ diversification, className }: Diversifica
         {/* Risk Summary */}
         <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t">
           <div className="text-center">
-            <p className="text-app text-muted-foreground">{t('charts.diversification.concentrationRisk')}</p>
+            <p className="text-app text-muted-foreground">
+              {t('charts.diversification.concentrationRisk')}
+            </p>
             <p
               className={`text-lede font-semibold ${
                 diversification.concentration_risk > 70
@@ -137,7 +155,9 @@ export function DiversificationChart({ diversification, className }: Diversifica
             </p>
           </div>
           <div className="text-center">
-            <p className="text-app text-muted-foreground">{t('charts.diversification.largestHolding')}</p>
+            <p className="text-app text-muted-foreground">
+              {t('charts.diversification.largestHolding')}
+            </p>
             <p className="text-lede font-semibold">
               {diversification.largest_holding_percent.toFixed(1)}%
             </p>

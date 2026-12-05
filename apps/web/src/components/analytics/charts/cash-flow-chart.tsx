@@ -11,7 +11,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatCompactPrice, formatSignedMoney } from '@/lib/format';
+import { DEFAULT_CURRENCY, formatCompactPrice, formatSignedMoney } from '@/lib/format';
 import type { YearlyCashFlow } from '@/lib/types';
 import { useTranslations } from 'next-intl';
 
@@ -22,12 +22,7 @@ interface CashFlowChartProps {
   className?: string;
 }
 
-export function CashFlowChart({
-  data,
-  title,
-  description,
-  className,
-}: CashFlowChartProps) {
+export function CashFlowChart({ data, title, description, className }: CashFlowChartProps) {
   const t = useTranslations('investment');
   const chartTitle = title ?? t('charts.cashFlow.title');
   const chartDescription = description ?? t('charts.cashFlow.description');
@@ -41,7 +36,7 @@ export function CashFlowChart({
 
   // The axis calls its formatter with the value and the tick index, so the
   // money is formatted here and not handed on.
-  const formatCurrency = (value: number) => formatCompactPrice(value);
+  const formatCurrency = (value: number) => formatCompactPrice(value, DEFAULT_CURRENCY);
 
   const totalCashFlow = data.length > 0 ? data[data.length - 1].cumulative_cash_flow : 0;
   const finalEquity = data.length > 0 ? data[data.length - 1].equity : 0;
@@ -53,11 +48,7 @@ export function CashFlowChart({
         <CardDescription>{chartDescription}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div
-          className="h-72"
-          role="img"
-          aria-label={t('charts.cashFlow.ariaLabel')}
-        >
+        <div className="h-72" role="img" aria-label={t('charts.cashFlow.ariaLabel')}>
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -110,9 +101,7 @@ export function CashFlowChart({
           </div>
           <div>
             <p className="text-app text-muted-foreground">{t('charts.cashFlow.finalEquity')}</p>
-            <p className="text-lede font-semibold text-info">
-              {formatSignedMoney(finalEquity)}
-            </p>
+            <p className="text-lede font-semibold text-info">{formatSignedMoney(finalEquity)}</p>
           </div>
         </div>
       </CardContent>

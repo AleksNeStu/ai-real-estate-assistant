@@ -4,6 +4,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recha
 import type { TooltipProps } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { TCOResult } from '@/lib/types';
+import { formatSignedMoney } from '@/lib/format';
 import { useTranslations } from 'next-intl';
 
 interface TCOBreakdownChartProps {
@@ -25,7 +26,7 @@ const COLORS = [
 ];
 
 function formatCurrency(value: number) {
-  return `$${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  return formatSignedMoney(value);
 }
 
 export function TCOBreakdownChart({
@@ -39,7 +40,8 @@ export function TCOBreakdownChart({
   // chart then renders no heading at all - an empty one is still a heading,
   // and a screen reader reads it as one.
   const chartTitle = title === '' ? null : (title ?? t('charts.breakdown.title'));
-  const chartDescription = description === '' ? null : (description ?? t('charts.breakdown.description'));
+  const chartDescription =
+    description === '' ? null : (description ?? t('charts.breakdown.description'));
   const CATEGORY_LABELS: Record<string, string> = {
     mortgage: t('charts.breakdown.categories.mortgage'),
     property_tax: t('charts.breakdown.categories.propertyTax'),
@@ -140,13 +142,17 @@ export function TCOBreakdownChart({
             </p>
           </div>
           <div className="text-center">
-            <p className="text-annot text-muted-foreground">{t('charts.breakdown.variableCosts')}</p>
+            <p className="text-annot text-muted-foreground">
+              {t('charts.breakdown.variableCosts')}
+            </p>
             <p className="text-app font-semibold">
               {formatCurrency(tcoResult.monthly_utilities + tcoResult.monthly_maintenance)}
             </p>
           </div>
           <div className="text-center">
-            <p className="text-annot text-muted-foreground">{t('charts.breakdown.discretionary')}</p>
+            <p className="text-annot text-muted-foreground">
+              {t('charts.breakdown.discretionary')}
+            </p>
             <p className="text-app font-semibold">
               {formatCurrency(tcoResult.monthly_internet + tcoResult.monthly_parking)}
             </p>

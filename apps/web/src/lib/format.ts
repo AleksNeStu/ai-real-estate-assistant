@@ -16,8 +16,9 @@
  * catalogue is Polish; a deployment on another market sets
  * NEXT_PUBLIC_DEFAULT_CURRENCY.
  */
-export const DEFAULT_CURRENCY: string =
-  (process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || 'PLN').toUpperCase();
+export const DEFAULT_CURRENCY: string = (
+  process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || 'PLN'
+).toUpperCase();
 
 /** The currency a price is shown in: its own, or the deployment's. */
 export function priceCurrency(currency?: string | null): string {
@@ -59,11 +60,7 @@ export function resolveLocale(locale?: string): string {
  * Returns an empty string for missing or invalid values so the caller can
  * decide what to render instead.
  */
-export function formatPrice(
-  value?: number | null,
-  currency = 'USD',
-  locale = 'en-US'
-): string {
+export function formatPrice(value?: number | null, currency = 'USD', locale = 'en-US'): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '';
   const resolved = resolveLocale(locale);
   try {
@@ -112,15 +109,27 @@ export function formatCompactPrice(
 /**
  * The money shape the calculators print.
  *
- * The sign stands outside the currency symbol ("-$1,200", not "$-1,200") -
- * the same sign the currency format prints - in the shape these surfaces
- * have always used: the symbol in front, and the digits grouped the way the
- * runtime groups them. A difference adds its own plus.
+ * The amount is in the deployment's currency (the calculators take no
+ * currency of their own), whole units, with the sign the currency format
+ * puts in front: "-PLN 1,200", "-1 200 zł" - never a dollar sign the
+ * deployment does not trade in.
  */
-export function formatSignedMoney(value?: number | null): string {
+export function formatSignedMoney(
+  value?: number | null,
+  currency: string = DEFAULT_CURRENCY,
+  locale = 'en-US'
+): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '';
-  const sign = value < 0 ? '-' : '';
-  return `${sign}$${Math.abs(value).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  const resolved = resolveLocale(locale);
+  try {
+    return new Intl.NumberFormat(resolved, {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 0,
+    }).format(Math.round(value) === 0 ? 0 : value);
+  } catch {
+    return `${new Intl.NumberFormat(resolved, { maximumFractionDigits: 0 }).format(value)} ${currency}`;
+  }
 }
 
 /**

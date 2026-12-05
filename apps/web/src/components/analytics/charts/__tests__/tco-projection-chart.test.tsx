@@ -27,7 +27,7 @@ const copy = (namespace: string, key: string): string => {
 };
 
 /** The short money shape the chart prints - the house compact form. */
-const short = (value: number): string => formatCompactPrice(value);
+const short = (value: number): string => formatCompactPrice(value, 'PLN');
 
 const projection = (year: number, overrides: Partial<TCOProjection> = {}): TCOProjection => ({
   year,
@@ -63,14 +63,16 @@ const projections: TCOProjection[] = [
   }),
 ];
 
+/** The money as a matcher: the space Intl writes is a space to the reader. */
+const moneyText = (text: string) => (content: string) =>
+  content.replace(/\s/g, ' ') === text.replace(/\s/g, ' ');
+
 describe('TCOProjectionChart', () => {
   it('renders the title, the description and the accessible label of the chart', () => {
     render(<TCOProjectionChart projections={projections} />);
 
     expect(screen.getByText(copy('mortgage', 'charts.projection.title'))).toBeInTheDocument();
-    expect(
-      screen.getByText(copy('mortgage', 'charts.projection.description'))
-    ).toBeInTheDocument();
+    expect(screen.getByText(copy('mortgage', 'charts.projection.description'))).toBeInTheDocument();
     expect(screen.getByRole('img')).toHaveAttribute(
       'aria-label',
       copy('mortgage', 'charts.projection.ariaLabel')
@@ -82,22 +84,22 @@ describe('TCOProjectionChart', () => {
 
     // Year 5.
     expect(screen.getByText('Year 5')).toBeInTheDocument();
-    expect(screen.getByText(`Cost: ${short(250000)}`)).toBeInTheDocument();
-    expect(screen.getByText(`Equity: ${short(80000)}`)).toBeInTheDocument();
-    expect(screen.getByText(`Value: ${short(450000)}`)).toBeInTheDocument();
+    expect(screen.getByText(moneyText(`Cost: ${short(250000)}`))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(`Equity: ${short(80000)}`))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(`Value: ${short(450000)}`))).toBeInTheDocument();
 
     // Year 10.
     expect(screen.getByText('Year 10')).toBeInTheDocument();
-    expect(screen.getByText(`Cost: ${short(600000)}`)).toBeInTheDocument();
-    expect(screen.getByText(`Equity: ${short(220000)}`)).toBeInTheDocument();
-    expect(screen.getByText(`Value: ${short(520000)}`)).toBeInTheDocument();
+    expect(screen.getByText(moneyText(`Cost: ${short(600000)}`))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(`Equity: ${short(220000)}`))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(`Value: ${short(520000)}`))).toBeInTheDocument();
 
     // Year 20 - a million and above is printed in millions.
     expect(screen.getByText('Year 20')).toBeInTheDocument();
-    expect(screen.getByText(`Cost: ${short(1400000)}`)).toBeInTheDocument();
-    expect(screen.getByText(`Cost: $1.4M`)).toBeInTheDocument();
-    expect(screen.getByText(`Equity: ${short(700000)}`)).toBeInTheDocument();
-    expect(screen.getByText(`Value: ${short(750000)}`)).toBeInTheDocument();
+    expect(screen.getByText(moneyText(`Cost: ${short(1400000)}`))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(`Cost: PLN 1.4M`))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(`Equity: ${short(700000)}`))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(`Value: ${short(750000)}`))).toBeInTheDocument();
 
     // A year that is not highlighted carries no milestone.
     expect(screen.queryByText('Year 1')).not.toBeInTheDocument();
@@ -113,7 +115,7 @@ describe('TCOProjectionChart', () => {
 
   it('prints the money in the house shape - the same price, not a rounded one', () => {
     // Zero is zero and a price under a thousand is that price: the compact
-    // form must not turn them into "$0K" and "$1K".
+    // form must not turn them into "PLN 0K" and "PLN 1K".
     const small: TCOProjection[] = [
       projection(1, {
         cumulative_cost: 0,
@@ -124,9 +126,9 @@ describe('TCOProjectionChart', () => {
 
     render(<TCOProjectionChart projections={small} highlightYears={[1]} />);
 
-    expect(screen.getByText('Cost: $0')).toBeInTheDocument();
-    expect(screen.getByText('Equity: $500')).toBeInTheDocument();
-    expect(screen.getByText('Value: $1.3K')).toBeInTheDocument();
+    expect(screen.getByText(moneyText('Cost: PLN 0'))).toBeInTheDocument();
+    expect(screen.getByText(moneyText('Equity: PLN 500'))).toBeInTheDocument();
+    expect(screen.getByText(moneyText('Value: PLN 1.3K'))).toBeInTheDocument();
   });
 
   it('names the scenario the projections belong to', () => {
@@ -139,9 +141,7 @@ describe('TCOProjectionChart', () => {
     render(<TCOProjectionChart projections={[]} />);
 
     expect(screen.getByText(copy('mortgage', 'charts.projection.title'))).toBeInTheDocument();
-    expect(
-      screen.getByText(copy('mortgage', 'charts.projection.description'))
-    ).toBeInTheDocument();
+    expect(screen.getByText(copy('mortgage', 'charts.projection.description'))).toBeInTheDocument();
     expect(screen.getByRole('img')).toBeInTheDocument();
 
     // No milestone, and no leftover year either.

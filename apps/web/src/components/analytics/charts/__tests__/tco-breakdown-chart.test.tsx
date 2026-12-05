@@ -1,3 +1,4 @@
+import { formatSignedMoney } from '@/lib/format';
 /**
  * Tests for the TCO breakdown chart (Task #96).
  *
@@ -25,9 +26,8 @@ const copy = (namespace: string, key: string): string => {
   return typeof value === 'string' ? value : key;
 };
 
-/** The currency shape the chart prints: whole dollars, no cents. */
-const usd = (value: number): string =>
-  `$${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+/** The currency shape the chart prints: the deployment currency, no cents. */
+const usd = (value: number): string => formatSignedMoney(value);
 
 const tcoResult: TCOResult = {
   monthly_payment: 2533.43,
@@ -66,24 +66,26 @@ const tcoResult: TCOResult = {
   },
 };
 
+/** The money as a matcher: the space Intl writes is a space to the reader. */
+const moneyText = (text: string) => (content: string) =>
+  content.replace(/\s/g, ' ') === text.replace(/\s/g, ' ');
+
 describe('TCOBreakdownChart', () => {
   it('renders the default title and description', () => {
     render(<TCOBreakdownChart tcoResult={tcoResult} />);
 
     expect(screen.getByText(copy('mortgage', 'charts.breakdown.title'))).toBeInTheDocument();
-    expect(
-      screen.getByText(copy('mortgage', 'charts.breakdown.description'))
-    ).toBeInTheDocument();
+    expect(screen.getByText(copy('mortgage', 'charts.breakdown.description'))).toBeInTheDocument();
   });
 
   it('uses the title and the description it is given', () => {
-    render(<TCOBreakdownChart tcoResult={tcoResult} title="Monthly spend" description="By category" />);
+    render(
+      <TCOBreakdownChart tcoResult={tcoResult} title="Monthly spend" description="By category" />
+    );
 
     expect(screen.getByText('Monthly spend')).toBeInTheDocument();
     expect(screen.getByText('By category')).toBeInTheDocument();
-    expect(
-      screen.queryByText(copy('mortgage', 'charts.breakdown.title'))
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(copy('mortgage', 'charts.breakdown.title'))).not.toBeInTheDocument();
   });
 
   it('renders no heading when the title and the description are empty', () => {
@@ -94,9 +96,7 @@ describe('TCOBreakdownChart', () => {
     );
 
     expect(container.querySelector('h3')).toBeNull();
-    expect(
-      screen.queryByText(copy('mortgage', 'charts.breakdown.title'))
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(copy('mortgage', 'charts.breakdown.title'))).not.toBeInTheDocument();
   });
 
   it('names every non-zero category in the accessible label of the pie', () => {
@@ -128,13 +128,17 @@ describe('TCOBreakdownChart', () => {
     const discretionary = tcoResult.monthly_internet + tcoResult.monthly_parking;
 
     expect(screen.getByText(copy('mortgage', 'charts.breakdown.fixedCosts'))).toBeInTheDocument();
-    expect(screen.getByText(usd(fixed))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(usd(fixed)))).toBeInTheDocument();
 
-    expect(screen.getByText(copy('mortgage', 'charts.breakdown.variableCosts'))).toBeInTheDocument();
-    expect(screen.getByText(usd(variable))).toBeInTheDocument();
+    expect(
+      screen.getByText(copy('mortgage', 'charts.breakdown.variableCosts'))
+    ).toBeInTheDocument();
+    expect(screen.getByText(moneyText(usd(variable)))).toBeInTheDocument();
 
-    expect(screen.getByText(copy('mortgage', 'charts.breakdown.discretionary'))).toBeInTheDocument();
-    expect(screen.getByText(usd(discretionary))).toBeInTheDocument();
+    expect(
+      screen.getByText(copy('mortgage', 'charts.breakdown.discretionary'))
+    ).toBeInTheDocument();
+    expect(screen.getByText(moneyText(usd(discretionary)))).toBeInTheDocument();
   });
 
   it('renders an empty chart without a blank', () => {
@@ -155,7 +159,7 @@ describe('TCOBreakdownChart', () => {
 
     // The card, its title and the three groups are still there.
     expect(screen.getByText(copy('mortgage', 'charts.breakdown.title'))).toBeInTheDocument();
-    expect(screen.getAllByText(usd(0))).toHaveLength(3);
+    expect(screen.getAllByText(moneyText(usd(0)))).toHaveLength(3);
 
     // The pie carries no category, and it says so rather than staying blank.
     const label = screen.getByRole('img').getAttribute('aria-label') ?? '';
