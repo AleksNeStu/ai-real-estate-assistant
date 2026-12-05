@@ -126,7 +126,7 @@ export function OnboardingTour() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 20 }}
         transition={{ duration: 0.25 }}
-        className="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] shadow-xl"
+        className="fixed inset-x-4 bottom-4 z-40 shadow-xl sm:left-auto sm:w-80"
         role="dialog"
         aria-live="polite"
         aria-label={t('ariaLabel')}
@@ -140,7 +140,9 @@ export function OnboardingTour() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-app font-semibold text-foreground">{current.title}</p>
-              <p className="text-annot text-muted-foreground mt-1 leading-relaxed">{current.body}</p>
+              <p className="text-annot text-muted-foreground mt-1 leading-relaxed">
+                {current.body}
+              </p>
             </div>
             <button
               type="button"

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { useTranslations } from 'next-intl';
 import { ThumbsUp, ThumbsDown } from 'lucide-react';
 import { submitFeedback } from '@/lib/api';
@@ -39,26 +40,30 @@ export function RelevanceRating({ query, propertyId }: RelevanceRatingProps) {
   return (
     <div className="flex items-center gap-1">
       <span className="text-annot text-muted-foreground mr-1">{t('helpful')}</span>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon"
         onClick={() => handleRate(5)}
         disabled={loading}
-        className="p-1 rounded hover:bg-success/15 dark:hover:bg-success/30 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="size-7 hover:bg-success/15 dark:hover:bg-success/30"
         aria-label={t('thumbsUp')}
         title={t('thumbsUp')}
       >
         <ThumbsUp className="h-4 w-4 text-success dark:text-success" />
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="ghost"
+        size="icon"
         onClick={() => handleRate(1)}
         disabled={loading}
-        className="p-1 rounded hover:bg-destructive/15 dark:hover:bg-destructive/30 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="size-7 hover:bg-destructive/15 dark:hover:bg-destructive/30"
         aria-label={t('thumbsDown')}
         title={t('thumbsDown')}
       >
         <ThumbsDown className="h-4 w-4 text-destructive dark:text-destructive" />
-      </button>
+      </Button>
       {error && <span className="text-annot text-destructive ml-1">{t('error')}</span>}
     </div>
   );
