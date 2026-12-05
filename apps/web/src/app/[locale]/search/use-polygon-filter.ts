@@ -12,6 +12,30 @@ import {
 } from '@/lib/geo-validation';
 import type { PropertyMapPoint } from '@/components/search/property-map-utils';
 
+/**
+ * Whether a point lies inside a ring of [lon, lat] pairs (ray casting).
+ *
+ * A ring of fewer than three corners is not an area, so it keeps the point.
+ */
+export function pointInRing(
+  point: { lon: number; lat: number },
+  ring: number[][] | undefined
+): boolean {
+  if (!ring || ring.length < 3) return true;
+  let inside = false;
+  const x = point.lon;
+  const y = point.lat;
+  // `j` trails `i` by one corner; both advance every step.
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
 /** The area the visitor drew on the map, kept in the URL, and the points inside it. */
 export function usePolygonFilter(filteredMapPoints: PropertyMapPoint[]) {
   const searchParams = useSearchParams();
@@ -75,31 +99,9 @@ export function usePolygonFilter(filteredMapPoints: PropertyMapPoint[]) {
   const filteredByPolygon = useMemo(() => {
     if (!drawnPolygon || drawnPolygon.length === 0) return filteredMapPoints;
 
-    return filteredMapPoints.filter((point) => {
-      // Simple point-in-polygon check using ray casting
-      const polygon = drawnPolygon[0]; // First ring
-      if (!polygon || polygon.length < 3) return true;
-
-      let inside = false;
-      const x = point.lon;
-      const y = point.lat;
-
-      for (let i = 0, j = polygon.length - 1; i < polygon.length; j++) {
-        const xi = polygon[i][0];
-        const yi_coord = polygon[i][1];
-        const xj = polygon[j][0];
-        const yj_coord = polygon[j][1];
-
-        if (
-          yi_coord > y !== yj_coord > y &&
-          x < ((xj - xi) * (y - yi_coord)) / (yj_coord - yi_coord) + xi
-        ) {
-          inside = !inside;
-        }
-      }
-
-      return inside;
-    });
+    // The first ring is the outline the visitor drew.
+    const ring = drawnPolygon[0];
+    return filteredMapPoints.filter((point) => pointInRing(point, ring));
   }, [filteredMapPoints, drawnPolygon]);
 
   return {
