@@ -576,7 +576,23 @@ async def chat_endpoint(
                                     answer_parts.append(_answer_text_of(chunk))
                                 yield f"data: {chunk}\n\n"
 
-                            if hasattr(agent, "get_sources_for_query"):
+                            # The sources are the documents the answer was
+                            # built from. Only an agent that kept none (an
+                            # agent without the attribute, or a turn that
+                            # retrieved nothing) falls back to a second
+                            # retrieval - which is a different query and may
+                            # cite listings the answer never saw.
+                            kept = list(getattr(agent, "last_source_documents", None) or [])
+                            if kept:
+                                sources, sources_truncated = serialize_chat_sources(
+                                    kept,
+                                    max_items=sources_max_items,
+                                    max_content_chars=sources_max_content_chars,
+                                    max_total_bytes=sources_max_total_bytes,
+                                )
+                                sources_payload["sources"] = sources
+                                sources_payload["sources_truncated"] = sources_truncated
+                            elif hasattr(agent, "get_sources_for_query"):
                                 try:
                                     docs = agent.get_sources_for_query(sanitized_message)
                                     sources, sources_truncated = serialize_chat_sources(
@@ -597,7 +613,13 @@ async def chat_endpoint(
                             sources_payload.get("sources"), declared
                         )
 
-                        sources_payload["tool_calls"] = tool_calls
+                        # The calls the result reported and the calls the
+                        # stream carried are one list: neither replaces the
+                        # other.
+                        sources_payload["tool_calls"] = [
+                            *(sources_payload.get("tool_calls") or []),
+                            *tool_calls,
+                        ]
 
                         # The turn is answered: what it taught us is written
                         # to the buyer's memory.

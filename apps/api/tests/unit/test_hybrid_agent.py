@@ -1,3 +1,4 @@
+import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -5,6 +6,18 @@ from langchain_core.documents import Document
 
 from agents.hybrid_agent import HybridPropertyAgent, SimpleRAGAgent
 from agents.query_analyzer import Complexity, QueryAnalysis, QueryIntent, Tool
+
+
+def _retrieval_calls(chunks: list[str]) -> list[dict]:
+    """The tool calls a stream carried, without their result text."""
+    calls = []
+    for chunk in chunks:
+        payload = json.loads(chunk)
+        if "tool_call" in payload:
+            call = dict(payload["tool_call"])
+            call.pop("result", None)
+            calls.append(call)
+    return calls
 
 
 class TestHybridPropertyAgent:
@@ -187,7 +200,8 @@ class TestHybridPropertyAgent:
         ) as mock_retrieve:
             agent.tool_agent.astream_events = fake_astream_events
             chunks = [chunk async for chunk in agent._astream_with_agent(query, analysis)]
-            assert chunks == ['{"content": "Chunk"}']
+            assert [c for c in chunks if "tool_call" not in c] == ['{"content": "Chunk"}']
+            assert [c["name"] for c in _retrieval_calls(chunks)] == ["property_search"]
             mock_retrieve.assert_called_once_with(query, analysis, k=3)
 
     @pytest.mark.asyncio
@@ -329,7 +343,9 @@ class TestHybridPropertyAgent:
             extracted_filters={},
         )
         chunks = [chunk async for chunk in agent._astream_with_rag("q", analysis)]
-        assert chunks == ['{"content": "RAG Chunk"}']
+        # The retrieval itself is reported as a property_search call.
+        assert chunks[0] == '{"content": "RAG Chunk"}'
+        assert _retrieval_calls(chunks) == [{"name": "property_search", "args": '{"query": "q"}'}]
 
     @pytest.mark.asyncio
     async def test_astream_with_agent_uses_rag_context(self, agent):
@@ -388,7 +404,8 @@ class TestHybridPropertyAgent:
         )
         agent.rag_chain.ainvoke = AsyncMock(return_value={"answer": "RAG Answer"})
         chunks = [chunk async for chunk in agent._astream_hybrid("q", analysis)]
-        assert chunks == ['{"content": "RAG Answer"}']
+        assert chunks[-1] == '{"content": "RAG Answer"}'
+        assert [c["name"] for c in _retrieval_calls(chunks)] == ["property_search"]
 
     @pytest.mark.asyncio
     async def test_aretrieve_documents_with_filters_falls_back_without_async_filter(self, agent):
