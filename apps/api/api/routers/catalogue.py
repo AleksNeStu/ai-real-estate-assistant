@@ -10,6 +10,7 @@ ingestion pipeline. The JSON cache of the ingestion pipeline is read as a
 fallback, for a deployment that has a catalogue file but no vector store yet.
 """
 
+import time
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -105,6 +106,44 @@ def count_catalogue(store: Any) -> CatalogueCounts:
         sources=sources,
         recent_24h=recent_24h,
     )
+
+
+_CITY_NAMES_TTL_SECONDS = 300.0
+_city_names_cache: dict[int, tuple[float, list[str]]] = {}
+
+
+def catalogue_city_names(store: Any) -> list[str]:
+    """The cities the catalogue holds, as the catalogue spells them.
+
+    The search reads the place out of a query against this list. Reading the
+    catalogue is not free, so the answer is kept for a few minutes per store.
+    A store that cannot be read gives the catalogue file's cities, and an
+    empty answer when there is neither.
+    """
+    key = id(store)
+    now = time.monotonic()
+    cached = _city_names_cache.get(key)
+    if cached and now - cached[0] < _CITY_NAMES_TTL_SECONDS:
+        return cached[1]
+
+    names: list[str] = []
+    try:
+        collection = getattr(getattr(store, "vector_store", None), "_collection", None)
+        if collection is not None:
+            raw = collection.get(include=["metadatas"], limit=_COUNT_SAMPLE_LIMIT)
+            metadatas = raw.get("metadatas") if isinstance(raw, dict) else None
+            if isinstance(metadatas, list):
+                names = sorted(
+                    {str(md["city"]) for md in metadatas if isinstance(md, dict) and md.get("city")}
+                )
+    except Exception:  # noqa: BLE001 - a missing vocabulary must not fail a search
+        names = []
+    if not names:
+        _, cities, _ = _count_from_cache()
+        names = sorted(cities)
+
+    _city_names_cache[key] = (now, names)
+    return names
 
 
 def _count_from_cache() -> tuple[int, Counter[str], set[str]]:

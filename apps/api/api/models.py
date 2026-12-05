@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Annotated, Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -91,7 +91,7 @@ class SearchRequest(BaseModel):
     """Search request model."""
 
     query: str
-    limit: int = 10
+    limit: int = Field(10, ge=1, le=100)
     filters: Optional[Dict[str, Any]] = None
     alpha: float = 0.7
 
@@ -109,7 +109,9 @@ class SearchRequest(BaseModel):
     )
 
     # Polygon filter for drawn areas (GeoJSON polygon coordinates)
-    polygon: Optional[List[List[float]]] = Field(
+    # Each vertex is exactly one [lon, lat] pair: a vertex with one number
+    # used to reach the area formula and answer 500.
+    polygon: Optional[List[Annotated[List[float], Field(min_length=2, max_length=2)]]] = Field(
         None,
         description="GeoJSON polygon coordinates for geo-search (list of [lon, lat] pairs)",
     )
@@ -134,11 +136,28 @@ class SearchResultItem(BaseModel):
     )
 
 
+class SearchParsed(BaseModel):
+    """What the server read out of the query and applied to the search."""
+
+    city: Optional[str] = Field(None, description="The catalogue city the search was limited to")
+    unmatched_location: Optional[str] = Field(
+        None, description="A place the query names that the catalogue does not hold"
+    )
+    min_price: Optional[float] = None
+    max_price: Optional[float] = None
+    rooms: Optional[float] = None
+    property_type: Optional[str] = None
+    listing_type: Optional[Literal["sale", "rent"]] = None
+
+
 class SearchResponse(BaseModel):
     """Search response model."""
 
     results: List[SearchResultItem]
     count: int
+    parsed: SearchParsed = Field(
+        default_factory=SearchParsed, description="What the server applied to the search"
+    )
 
 
 class ChatRequest(BaseModel):
