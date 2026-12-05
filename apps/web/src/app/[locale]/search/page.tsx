@@ -3,14 +3,9 @@
 import { useState, useMemo, useCallback, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import {
-  Search as SearchIcon,
-  MapPin,
-  Download,
-  Pencil,
-} from 'lucide-react';
+import { Search as SearchIcon, MapPin, Download, Pencil } from 'lucide-react';
 import { searchProperties, exportPropertiesBySearch, ApiError } from '@/lib/api';
-import { SearchResultItem } from '@/lib/types';
+import type { SearchParsed, SearchResultItem } from '@/lib/types';
 import { warn } from '@/lib/logger';
 import { extractMapPoints, type PropertyMapPoint } from '@/components/search/property-map-utils';
 import type { PolygonCoordinates } from '@/components/search/geo-draw-control';
@@ -34,7 +29,10 @@ import { ResultsLedger } from '@/components/search/results-ledger';
 import { AreaAnalyticsCard } from '@/components/search/area-analytics-card';
 import { useTrackSearchDebounced } from '@/hooks/useLeadTracking';
 import type { FilterPreset } from '@/lib/types';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, priceCurrency } from '@/lib/format';
+import { userErrorMessage } from '@/lib/api/error-message';
+import { useCatalogueCities } from './use-catalogue-cities';
+import type { MapHandle } from '@/components/search/property-map-utils';
 
 const PropertyMap = dynamic(() => import('@/components/search/property-map'), {
   ssr: false,
@@ -88,13 +86,24 @@ function SearchPageContent() {
   const tCommon = useTranslations('common');
   const tPage = useTranslations('pages.search');
 
-  // Example queries for empty state
-  const exampleQueries = [
-    t('examples.madrid'),
-    t('examples.houseGarden'),
-    t('examples.studioCity'),
-    t('examples.luxuryParking'),
-  ];
+  const tError = useTranslations('error');
+  const tCard = useTranslations('property.card');
+
+  // The cities the catalogue actually holds: the examples and the "not in
+  // this catalogue" sentence name them, never a city the demo never had.
+  const catalogueCities = useCatalogueCities();
+  const exampleQueries = useMemo(() => {
+    if (catalogueCities.length === 0) {
+      return [t('examples.houseGarden'), t('examples.studioCity'), t('examples.luxuryParking')];
+    }
+    const [first, second = first, third = first] = catalogueCities;
+    return [
+      t('examples.twoRoomsIn', { city: first }),
+      t('examples.houseGardenIn', { city: second }),
+      t('examples.studioIn', { city: third }),
+      t('examples.parkingIn', { city: first }),
+    ];
+  }, [catalogueCities, t]);
   const { trackSearchDebounced, flushSearch } = useTrackSearchDebounced(1000);
 
   // A pending search must not be lost when the visitor leaves the page.
@@ -119,6 +128,10 @@ function SearchPageContent() {
   const [error, setError] = useState<string | null>(null);
   const [requestId, setRequestId] = useState<string | undefined>();
   const [hasSearched, setHasSearched] = useState(false);
+  /** What the server says it applied - null on a server that does not report it. */
+  const [parsed, setParsed] = useState<SearchParsed | null>(null);
+  /** The filters the last request sent, for a server that does not report `parsed`. */
+  const [sentFilters, setSentFilters] = useState<Record<string, unknown> | undefined>();
   const [minPrice, setMinPrice] = useState<string>('');
   const [maxPrice, setMaxPrice] = useState<string>('');
   const [rooms, setRooms] = useState<string>('');
@@ -131,7 +144,7 @@ function SearchPageContent() {
    * speak in it - a Polish market is filtered in zloty, not in dollars.
    */
   const resultCurrency = useMemo(
-    () => results.find((item) => item.property?.currency)?.property?.currency,
+    () => priceCurrency(results.find((item) => item.property?.currency)?.property?.currency),
     [results]
   );
   const [exportFormat, setExportFormat] = useState<string>('csv');
@@ -237,8 +250,22 @@ function SearchPageContent() {
       const [min, max] = mapFilterOptions.priceRange;
       points = points.filter((p) => p.price !== undefined && p.price >= min && p.price <= max);
     }
+    // The map's own property-type filter: it used to be stored and ignored.
+    if (mapFilterOptions.propertyType) {
+      const wanted = mapFilterOptions.propertyType.toLowerCase();
+      points = points.filter((p) => (p.property_type ?? '').toLowerCase() === wanted);
+    }
     return points;
-  }, [mapPoints, mapFilterOptions.priceRange]);
+  }, [mapPoints, mapFilterOptions.priceRange, mapFilterOptions.propertyType]);
+
+  /** The prices on the map, for the price bands the map's filter offers. */
+  const mapPrices = useMemo(
+    () => mapPoints.map((p) => p.price).filter((p): p is number => typeof p === 'number'),
+    [mapPoints]
+  );
+
+  // The page's own zoom and fit buttons drive whichever map is drawing.
+  const [mapHandle, setMapHandle] = useState<MapHandle | null>(null);
 
   // Filter points by drawn polygon
   const filteredByPolygon = useMemo(() => {
@@ -272,54 +299,54 @@ function SearchPageContent() {
   }, [filteredMapPoints, drawnPolygon]);
 
   /**
-   * The city the results stand in. It is read from the catalogue, not from
-   * the sentence: the sentence is parsed by the model on the server, and
-   * what came back is the only truth about where the listings are.
+   * The city of the search is the one the server applied - read from the
+   * sentence or sent as a filter. It is never guessed from the results: the
+   * most common city among the rows said "Kraków" for a question about Rome.
    */
-  const city = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const item of results) {
-      const name = item.property?.city;
-      if (!name) continue;
-      counts.set(name, (counts.get(name) ?? 0) + 1);
-    }
-    let best: string | undefined;
-    let bestCount = 0;
-    counts.forEach((count, name) => {
-      if (count > bestCount) {
-        best = name;
-        bestCount = count;
-      }
-    });
-    return best;
-  }, [results]);
+  const city = parsed?.city ?? (sentFilters?.['city'] as string | undefined) ?? undefined;
 
   const listingsInCity = useMemo(
-    () => results.filter((item) => item.property?.city === city).length,
+    () => (city ? results.filter((item) => item.property?.city === city).length : 0),
     [results, city]
   );
 
   /**
-   * The chips of the parsed sentence: the filters that are in force, written
-   * the way the landing's instrument writes them.
+   * The chips of the parsed sentence: what the server applied when it says
+   * so, otherwise the filters the request sent. Nothing else is drawn.
    */
   const chips = useMemo(() => {
-    const list: string[] = [];
-    if (city) list.push(`city = ${city}`);
-
-    const amount = (value: string) => {
-      const parsed = Number(value);
-      if (!Number.isFinite(parsed)) return value;
-      return formatPrice(parsed, resultCurrency ?? 'PLN', locale);
+    if (!hasSearched) return [];
+    const applied = {
+      city,
+      min_price: parsed ? parsed.min_price : (sentFilters?.['min_price'] as number | undefined),
+      max_price: parsed ? parsed.max_price : (sentFilters?.['max_price'] as number | undefined),
+      rooms: parsed ? parsed.rooms : (sentFilters?.['rooms'] as number | undefined),
+      property_type: parsed
+        ? parsed.property_type
+        : (sentFilters?.['property_type'] as string | undefined),
+      listing_type: parsed?.listing_type ?? null,
     };
-
-    if (minPrice.trim()) list.push(`price ≥ ${amount(minPrice.trim())}`);
-    if (maxPrice.trim()) list.push(`price ≤ ${amount(maxPrice.trim())}`);
-    if (rooms.trim()) list.push(`rooms = ${rooms.trim()}`);
-    if (propertyType.trim()) list.push(`type = ${propertyType.trim().toLowerCase()}`);
-
+    const money = (value: number) => formatPrice(value, resultCurrency, locale);
+    const list: string[] = [];
+    if (applied.city) list.push(t('parsed.city', { value: applied.city }));
+    if (typeof applied.min_price === 'number')
+      list.push(t('parsed.minPrice', { value: money(applied.min_price) }));
+    if (typeof applied.max_price === 'number')
+      list.push(t('parsed.maxPrice', { value: money(applied.max_price) }));
+    if (typeof applied.rooms === 'number') list.push(t('parsed.rooms', { value: applied.rooms }));
+    if (applied.property_type)
+      list.push(t('parsed.type', { value: String(applied.property_type).toLowerCase() }));
+    if (applied.listing_type)
+      list.push(
+        t('parsed.listing', {
+          value: applied.listing_type === 'rent' ? tCard('rentTag') : tCard('saleTag'),
+        })
+      );
     return list;
-  }, [city, minPrice, maxPrice, rooms, propertyType, resultCurrency, locale]);
+  }, [hasSearched, city, parsed, sentFilters, resultCurrency, locale, t, tCard]);
+
+  /** A place the sentence named that the catalogue does not hold. */
+  const unmatchedLocation = parsed?.unmatched_location ?? null;
 
   const buildFilters = (): { filters?: Record<string, unknown>; error?: string } => {
     const min = minPrice.trim() ? Number(minPrice) : undefined;
@@ -384,11 +411,14 @@ function SearchPageContent() {
       setResults(response.results);
       setTotal(response.count ?? response.results.length);
       setLimit(wanted);
+      setParsed(response.parsed ?? null);
+      setSentFilters(filters);
     } catch (err) {
       setResults([]);
       setTotal(0);
+      setParsed(null);
       if (err instanceof ApiError) {
-        setError(err.message);
+        setError(userErrorMessage(err, tError));
         setRequestId(err.request_id);
       } else {
         setError(t('errors.genericSearch'));
@@ -455,7 +485,7 @@ function SearchPageContent() {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       if (err instanceof ApiError) {
-        setExportError(`${err.message}${err.request_id ? ` (request_id=${err.request_id})` : ''}`);
+        setExportError(userErrorMessage(err, tError));
       } else {
         setExportError(t('errors.exportFailed'));
       }
@@ -627,9 +657,7 @@ function SearchPageContent() {
             <div className="flex flex-col gap-1.5">
               <span className={LABEL_CLASS}>{t('filters.city')}</span>
               <div className="flex h-9 items-center justify-between gap-2 rounded-md border border-input bg-background px-2.5">
-                <span className="truncate font-mono text-label text-foreground">
-                  {city ?? '—'}
-                </span>
+                <span className="truncate font-mono text-label text-foreground">{city ?? ''}</span>
                 {city ? (
                   <MonoAnnotation className="shrink-0">
                     {t('filters.inResults', { count: listingsInCity })}
@@ -874,9 +902,7 @@ function SearchPageContent() {
           <div className="flex flex-col gap-2 border-b border-border px-6 py-2.5">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <p className="min-w-0 text-app">
-                {city ? (
-                  <span className="font-semibold text-foreground">{city}</span>
-                ) : null}
+                {city ? <span className="font-semibold text-foreground">{city}</span> : null}
                 <span className="text-muted-foreground">
                   {city ? ' · ' : ''}
                   {t('results.summarySort', { sort: sortLabel })}
@@ -891,30 +917,25 @@ function SearchPageContent() {
                   role="group"
                   aria-label={t('view.label')}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('list')}
-                    className={[
-                      'rounded-sm px-2.5 py-1 text-annot focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
-                      viewMode === 'list' ? 'bg-muted font-medium' : 'text-muted-foreground',
-                    ].join(' ')}
-                    aria-pressed={viewMode === 'list'}
-                    aria-label={t('view.list')}
-                  >
-                    {t('view.list')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('map')}
-                    className={[
-                      'rounded-sm px-2.5 py-1 text-annot focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
-                      viewMode === 'map' ? 'bg-muted font-medium' : 'text-muted-foreground',
-                    ].join(' ')}
-                    aria-pressed={viewMode === 'map'}
-                    aria-label={t('view.map')}
-                  >
-                    {t('view.map')}
-                  </button>
+                  {(['list', 'map'] as const).map((mode) => (
+                    <Button
+                      key={mode}
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setViewMode(mode)}
+                      className={[
+                        'h-auto rounded-sm px-2.5 py-1 text-annot',
+                        viewMode === mode
+                          ? 'bg-muted font-medium text-foreground'
+                          : 'font-normal text-muted-foreground',
+                      ].join(' ')}
+                      aria-pressed={viewMode === mode}
+                      aria-label={t(`view.${mode}`)}
+                    >
+                      {t(`view.${mode}`)}
+                    </Button>
+                  ))}
                 </div>
               </div>
             </div>
@@ -963,6 +984,7 @@ function SearchPageContent() {
             {!hasSearched && !loading && !error && (
               <EmptyState
                 icon={SearchIcon}
+                className="px-6"
                 title={t('emptyState.title')}
                 description={t('emptyState.description')}
                 action={
@@ -972,18 +994,19 @@ function SearchPageContent() {
                     </p>
                     <div className="flex flex-col items-start gap-1">
                       {exampleQueries.map((example, idx) => (
-                        <button
+                        <Button
                           key={idx}
                           type="button"
+                          variant="link"
                           onClick={() => handleExampleQuery(example)}
-                          className="text-left text-app text-foreground hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                          className="h-auto p-0 text-left text-app font-normal text-foreground"
                           disabled={loading}
                         >
                           &ldquo;{example}&rdquo;
-                        </button>
+                        </Button>
                       ))}
                     </div>
-                    <MonoAnnotation>{t('emptyState.exportHint')}</MonoAnnotation>
+                    <p className="text-annot text-muted-foreground">{t('emptyState.exportHint')}</p>
                   </div>
                 }
               />
@@ -994,18 +1017,15 @@ function SearchPageContent() {
                 the old condition never showed the skeletons. The results of a
                 finished search stay on the screen while the next one runs. */}
             {loading && results.length === 0 && (
-              <div
-                role="status"
-                aria-live="polite"
-                aria-label={tCommon('loading')}
-              >
-                <LoadingState variant="rows" rows={6} />
+              <div role="status" aria-live="polite" aria-label={tCommon('loading')}>
+                <LoadingState variant="rows" rows={6} className="px-6 py-4" />
               </div>
             )}
 
             {/* STATE 3: Error state */}
             {error && !loading && (
               <ErrorState
+                className="px-6"
                 title={t('errors.searchFailed')}
                 description={error}
                 onRetry={() => handleSearch()}
@@ -1022,7 +1042,19 @@ function SearchPageContent() {
 
             {/* STATE 4: Populated state. The ledger knows how to say that it
                 is empty, so the whole result set goes to it. */}
-            {!loading && hasSearched && !error && (
+            {!loading && hasSearched && !error && unmatchedLocation ? (
+              <EmptyState
+                icon={MapPin}
+                className="px-6"
+                title={t('unmatched.title', { place: unmatchedLocation })}
+                description={
+                  catalogueCities.length
+                    ? t('unmatched.description', { cities: catalogueCities.join(', ') })
+                    : t('unmatched.descriptionUnknown')
+                }
+              />
+            ) : null}
+            {!loading && hasSearched && !error && !unmatchedLocation && (
               <ResultsLedger results={results} query={query} />
             )}
 
@@ -1053,15 +1085,11 @@ function SearchPageContent() {
             both - and a phone visitor is not pushed under a map to reach
             the results. */}
         {showMap ? (
-          <section
-            data-testid="search-map"
-            ref={mapPaneRef}
-            className="relative order-3"
-          >
+          <section data-testid="search-map" ref={mapPaneRef} className="relative order-3">
             <div className="lg:sticky lg:top-0">
               {shownMapPoints.length ? (
-                useMapbox && canUseMapbox ? (
-                  <>
+                <>
+                  {useMapbox && canUseMapbox ? (
                     <PropertyMapboxMap
                       points={shownMapPoints}
                       mapboxToken={mapboxToken}
@@ -1074,36 +1102,31 @@ function SearchPageContent() {
                       onMarkerClick={handlePropertyClick}
                       onPolygonDraw={handlePolygonDraw}
                       onPolygonClear={handlePolygonClear}
+                      onReady={setMapHandle}
                     />
-                    <MapControls
-                      options={mapFilterOptions}
-                      onChange={setMapFilterOptions}
-                      currency={resultCurrency}
-                      onZoomIn={() => {
-                        /* Handled by Mapbox */
-                      }}
-                      onZoomOut={() => {
-                        /* Handled by Mapbox */
-                      }}
-                      onFitBounds={() => {
-                        /* Handled by Mapbox */
-                      }}
-                    />
-                  </>
-                ) : (
-                  <PropertyMap points={filteredMapPoints} />
-                )
+                  ) : (
+                    <PropertyMap points={shownMapPoints} onReady={setMapHandle} />
+                  )}
+                  {/* One set of zoom and fit buttons for both maps, and they
+                      call the map that is drawing. */}
+                  <MapControls
+                    options={mapFilterOptions}
+                    onChange={setMapFilterOptions}
+                    currency={resultCurrency}
+                    prices={mapPrices}
+                    onZoomIn={() => mapHandle?.zoomIn()}
+                    onZoomOut={() => mapHandle?.zoomOut()}
+                    onFitBounds={() => mapHandle?.fitAll()}
+                    className="z-[1000]"
+                  />
+                </>
               ) : (
                 <div className="flex h-105 items-center justify-center border-b border-border bg-muted/40 px-6">
                   <EmptyState
                     icon={MapPin}
-                    title={
-                      results.length ? t('map.noMappableResults') : t('map.noResultsToMap')
-                    }
+                    title={results.length ? t('map.noMappableResults') : t('map.noResultsToMap')}
                     description={
-                      results.length
-                        ? t('map.noMappableResultsHint')
-                        : t('map.noResultsToMapHint')
+                      results.length ? t('map.noMappableResultsHint') : t('map.noResultsToMapHint')
                     }
                     className="w-full"
                   />
@@ -1112,8 +1135,11 @@ function SearchPageContent() {
 
               {results.length > 0 ? <AreaAnalyticsCard results={results} /> : null}
 
-              {shownMapPoints.length ? (
-                <div className="absolute right-4 top-4 z-[1000] flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5">
+              {/* The map's own toolbar stands at the bottom: the area card holds
+                  the top-left corner and the zoom buttons the top-right, and at
+                  390px a third box in the top row covered the card. */}
+              {shownMapPoints.length && (canUseMapbox || drawnPolygon) ? (
+                <div className="absolute bottom-4 left-4 z-[1000] flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5">
                   {canUseMapbox ? (
                     <label className="flex items-center gap-2 text-annot text-foreground">
                       <input
@@ -1137,9 +1163,7 @@ function SearchPageContent() {
                           setDrawnPolygon(null);
                         }
                       }}
-                      aria-label={
-                        enableDrawing ? t('map.disableDrawing') : t('map.enableDrawing')
-                      }
+                      aria-label={enableDrawing ? t('map.disableDrawing') : t('map.enableDrawing')}
                       className="h-7 text-annot"
                     >
                       <Pencil className="mr-1 size-3" aria-hidden="true" />

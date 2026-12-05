@@ -69,9 +69,7 @@ jest.mock('@/components/property', () => ({
       <div>{property.price ? `$${property.price.toLocaleString()}` : 'Price on request'}</div>
       <div>{[property.city, property.country].filter(Boolean).join(', ')}</div>
       {property.area_sqm ? <div>{`${property.area_sqm} m²`}</div> : null}
-      {property.id ? (
-        <button data-testid={`heart-${property.id}`}>Heart</button>
-      ) : null}
+      {property.id ? <button data-testid={`heart-${property.id}`}>Heart</button> : null}
       {footer}
     </article>
   ),
@@ -189,7 +187,9 @@ describe('SearchPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Modern Apartment')).toBeInTheDocument();
-      expect(screen.getByText('$500,000')).toBeInTheDocument();
+      // A listing that names no currency is priced in the catalogue's (PLN);
+      // the old expectation of dollars encoded the defect.
+      expect(screen.getByText(/PLN\s500,000/)).toBeInTheDocument();
       expect(screen.getByText('Downtown, US')).toBeInTheDocument();
     });
   });
@@ -586,17 +586,13 @@ describe('SearchPage', () => {
     });
 
     // The ledger holds twenty rows to a page.
-    expect(mockSearchProperties).toHaveBeenCalledWith(
-      expect.objectContaining({ limit: 20 })
-    );
+    expect(mockSearchProperties).toHaveBeenCalledWith(expect.objectContaining({ limit: 20 }));
 
     // The page is full, so there may be more of the ranking.
     fireEvent.click(screen.getByTestId('search-load-more'));
 
     await waitFor(() => {
-      expect(mockSearchProperties).toHaveBeenLastCalledWith(
-        expect.objectContaining({ limit: 40 })
-      );
+      expect(mockSearchProperties).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 40 }));
     });
   });
 
@@ -628,5 +624,75 @@ describe('SearchPage', () => {
     });
 
     expect(screen.queryByTestId('search-load-more')).not.toBeInTheDocument();
+  });
+
+  it('draws the chips the server applied, not a city guessed from the rows', async () => {
+    mockSearchProperties.mockResolvedValueOnce({
+      results: [
+        {
+          property: { id: '1', title: 'Flat', price: 400000, city: 'Kraków', currency: 'PLN' },
+          score: 0.9,
+        },
+        {
+          property: { id: '2', title: 'Flat 2', price: 420000, city: 'Kraków', currency: 'PLN' },
+          score: 0.8,
+        },
+      ],
+      count: 2,
+      parsed: {
+        city: null,
+        unmatched_location: null,
+        min_price: null,
+        max_price: 500000,
+        rooms: 2,
+        property_type: null,
+        listing_type: 'sale',
+      },
+    });
+
+    render(<SearchPage />);
+    fireEvent.change(screen.getByLabelText('Search query'), {
+      target: { value: '2 rooms under 500k' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /search/i }));
+
+    await waitFor(() => expect(screen.getByText('rooms = 2')).toBeInTheDocument());
+    expect(screen.getByText('listing = sale')).toBeInTheDocument();
+    expect(screen.getByText(/price ≤ PLN\s500,000/)).toBeInTheDocument();
+    // The rows are all in Kraków, but the server applied no city.
+    expect(screen.queryByText('city = Kraków')).not.toBeInTheDocument();
+  });
+
+  it('says that a place outside the catalogue is not in it', async () => {
+    mockSearchProperties.mockResolvedValueOnce({
+      results: [],
+      count: 0,
+      parsed: {
+        city: null,
+        unmatched_location: 'Rome',
+        min_price: null,
+        max_price: null,
+        rooms: null,
+        property_type: null,
+        listing_type: null,
+      },
+    });
+
+    render(<SearchPage />);
+    fireEvent.change(screen.getByLabelText('Search query'), {
+      target: { value: 'flat in Rome' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /search/i }));
+
+    await waitFor(() =>
+      expect(screen.getByText('Rome is not in this catalogue')).toBeInTheDocument()
+    );
+    expect(screen.queryByText('No Results Found')).not.toBeInTheDocument();
+  });
+
+  it('offers no example in a city the catalogue never held', () => {
+    render(<SearchPage />);
+    expect(screen.queryByText(/Madrid/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$500,000/)).not.toBeInTheDocument();
   });
 });

@@ -43,6 +43,7 @@ export function ResultsLedger({ results, className }: ResultsLedgerProps) {
     return (
       <div className={className}>
         <EmptyState
+          className="px-6"
           title={tSearch('results.noResults')}
           description={tSearch('results.noResultsHint')}
         />
