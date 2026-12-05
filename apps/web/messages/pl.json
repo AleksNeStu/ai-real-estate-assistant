@@ -587,6 +587,12 @@
         "database": "Baza danych",
         "api": "API",
         "unknown": "Źródło"
+      },
+      "none": "Ta odpowiedź nie ma źródeł.",
+      "confidenceLevels": {
+        "high": "Wysoka pewność",
+        "medium": "Średnia pewność",
+        "low": "Niska pewność"
       }
     },
     "retry": {

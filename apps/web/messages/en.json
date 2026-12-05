@@ -1531,7 +1531,7 @@
     "sources": {
       "title": "Citations",
       "titleWithCount": "Citations ({count})",
-      "truncated": "(truncated)",
+      "truncated": "truncated",
       "showSnippet": "Show snippet",
       "hideSnippet": "Hide snippet",
       "snippetLength": "({chars} chars)",
@@ -1555,6 +1555,12 @@
         "database": "Database",
         "api": "API",
         "unknown": "Source"
+      },
+      "none": "No sources for this answer.",
+      "confidenceLevels": {
+        "high": "High confidence",
+        "medium": "Medium confidence",
+        "low": "Low confidence"
       }
     },
     "retry": {

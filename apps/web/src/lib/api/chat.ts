@@ -42,6 +42,11 @@ export async function streamChatMessage(
     enableBuffer?: boolean;
     /** Session ID for buffer persistence */
     bufferSessionId?: string;
+    /**
+     * One call the agent made, as it is made (`event: tool_call`). The data is
+     * the call itself - `{name, args?, result?}` - and is handed over as is.
+     */
+    onToolCall?: (call: unknown) => void;
   }
 ): Promise<void> {
   const enableHeartbeat = options?.enableHeartbeat ?? true;
@@ -176,6 +181,11 @@ export async function streamChatMessage(
                 : undefined,
             });
           }
+          continue;
+        }
+
+        if (eventName === 'tool_call') {
+          options?.onToolCall?.(parsed);
           continue;
         }
 

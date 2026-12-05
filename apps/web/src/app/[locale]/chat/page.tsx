@@ -2,9 +2,10 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Loader2, Lightbulb, RefreshCw, Info } from 'lucide-react';
-import { streamChatMessage, ApiError } from '@/lib/api';
-import type { ChatResponse, EnhancedCitation, CitationStats } from '@/lib/types';
-import CitationDisplay from '@/components/CitationDisplay';
+import { streamChatMessage } from '@/lib/api';
+import { userErrorMessage } from '@/lib/api/error-message';
+import type { ChatResponse, CitationStats } from '@/lib/types';
+import CitationDisplay, { type DisplayCitation } from '@/components/CitationDisplay';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
@@ -12,8 +13,13 @@ import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { ToolCard } from '@/components/ui/tool-card';
 import { ContextPane } from '@/components/chat/context-pane';
 import { ToolResult } from '@/components/chat/tool-result';
-import { parseStructuredToolCalls, parseToolCalls, type ToolCall } from '@/components/chat/tool-calls';
-import { MarkdownMessage, PlainMessage } from '@/components/chat/markdown-message';
+import {
+  parseStructuredToolCalls,
+  parseToolCalls,
+  type ToolCall,
+} from '@/components/chat/tool-calls';
+import { MarkdownMessage } from '@/components/chat/markdown-message';
+import { ErrorState } from '@/components/ui/states';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -24,8 +30,73 @@ interface Message {
   intermediateSteps?: ChatResponse['intermediate_steps'];
   /** The calls the agent made to answer this turn. */
   toolCalls?: ToolCall[];
+  /** The stream of this answer has ended; what is missing now is missing. */
+  done?: boolean;
   isError?: boolean;
   requestId?: string;
+}
+
+/** The meta event of a stream, as `streamChatMessage` hands it over. */
+type StreamMeta = Parameters<NonNullable<Parameters<typeof streamChatMessage>[3]>>[0];
+
+/** Change the last message when it is the assistant's answer in progress. */
+function updateLastAssistant(
+  messages: Message[],
+  change: (message: Message) => Message
+): Message[] {
+  const lastIdx = messages.length - 1;
+  if (lastIdx < 0 || messages[lastIdx].role !== 'assistant' || messages[lastIdx].isError) {
+    return messages;
+  }
+  const updated = [...messages];
+  updated[lastIdx] = change(updated[lastIdx]);
+  return updated;
+}
+
+/** The request id an error carries, when it carries one. */
+function requestIdOf(error: unknown): string | undefined {
+  if (error && typeof error === 'object' && 'request_id' in error) {
+    const id = (error as { request_id?: unknown }).request_id;
+    if (typeof id === 'string' && id) return id;
+  }
+  if (error instanceof Error) {
+    const match = error.message.match(/request_id=([A-Za-z0-9_-]+)/i);
+    if (match && match[1]) return match[1];
+  }
+  return undefined;
+}
+
+/**
+ * A source as the citation list draws it.
+ *
+ * Nothing is invented: a source that carries no confidence is shown without
+ * one, never with a made-up "medium" or a 50 % score.
+ */
+function toCitation(source: NonNullable<ChatResponse['sources']>[number]): DisplayCitation {
+  const metadata = (source.metadata || {}) as Record<string, unknown>;
+  const confidence = metadata.confidence;
+  const score = metadata.confidence_score;
+  return {
+    source: metadata.source as string | undefined,
+    chunk_index: metadata.chunk_index as number | undefined,
+    page_number: metadata.page_number as number | undefined,
+    paragraph_number: metadata.paragraph_number as number | undefined,
+    source_type: (metadata.source_type as DisplayCitation['source_type']) || 'unknown',
+    confidence:
+      confidence === 'high' || confidence === 'medium' || confidence === 'low'
+        ? confidence
+        : undefined,
+    confidence_score: typeof score === 'number' && Number.isFinite(score) ? score : undefined,
+    content_snippet: source.content || null,
+    source_url: metadata.source_url as string | undefined,
+    source_title:
+      (metadata.source_title as string | undefined) ||
+      (metadata.title as string | undefined) ||
+      (metadata.source as string | undefined),
+    citation_hash: metadata.citation_hash as string | undefined,
+    is_duplicate: metadata.is_duplicate === true,
+    validated: metadata.validated === true,
+  };
 }
 
 export default function ChatPage() {
@@ -41,9 +112,6 @@ export default function ChatPage() {
     t('examplePrompts.gardens'),
   ];
 
-  // Track if user has sent any message (for empty state)
-  const [hasStarted, setHasStarted] = useState(false);
-
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -52,6 +120,7 @@ export default function ChatPage() {
   const [debugMode, setDebugMode] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const hasStarted = messages.length > 0;
 
   // Every call the assistant made, in the order it made them. The context
   // pane indexes them; the cards in the conversation are the same calls.
@@ -66,55 +135,6 @@ export default function ChatPage() {
     [messages]
   );
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const applyStreamError = (error: unknown, isRetry: boolean = false) => {
-    let message = tError('generic');
-    let requestId: string | undefined = undefined;
-
-    if (error instanceof ApiError) {
-      message = error.message;
-      requestId = error.request_id;
-    } else if (error instanceof Error) {
-      message = error.message;
-      // Try to extract request_id from error message
-      const match = message.match(/request_id=([A-Za-z0-9_-]+)/i);
-      if (match && match[1]) {
-        requestId = match[1];
-      }
-    }
-
-    setMessages((prev) => {
-      const updated = [...prev];
-      const lastIdx = updated.length - 1;
-
-      if (isRetry) {
-        // Replace the temporary loading message with error
-        if (lastIdx >= 0 && updated[lastIdx].role === 'assistant' && !updated[lastIdx].content) {
-          updated[lastIdx] = {
-            ...updated[lastIdx],
-            content: t('errors.apology', { error: message }),
-            isError: true,
-            requestId,
-          };
-          return updated;
-        }
-      }
-
-      return [
-        ...updated,
-        {
-          role: 'assistant',
-          content: t('errors.apology', { error: message }),
-          isError: true,
-          requestId,
-        },
-      ];
-    });
-  };
-
   const handleSuggestedPrompt = (prompt: string) => {
     setInput(prompt);
     setTimeout(() => {
@@ -123,7 +143,7 @@ export default function ChatPage() {
   };
 
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
   useEffect(() => {
@@ -132,137 +152,118 @@ export default function ChatPage() {
     setDebugMode(params.get('debug') === '1');
   }, []);
 
+  /**
+   * Ask one question and stream its answer into a new assistant turn.
+   *
+   * A failed stream takes its empty turn away and leaves one error line with
+   * a retry in its place - never an empty bubble next to an apology.
+   */
+  const runStream = async (question: string, sid: string | undefined) => {
+    setIsLoading(true);
+    setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
+
+    const applyMeta = ({
+      sources,
+      sourcesTruncated,
+      sessionId: returnedSessionId,
+      intermediateSteps,
+      toolCalls: structuredCalls,
+    }: StreamMeta) => {
+      if (returnedSessionId && !sessionId) setSessionId(returnedSessionId);
+      setMessages((prev) =>
+        updateLastAssistant(prev, (message) => {
+          // The backend's structured calls win; the parser is the fallback
+          // for a path that does not send them yet.
+          const structured = parseStructuredToolCalls(structuredCalls);
+          const calls = structured.length ? structured : parseToolCalls(intermediateSteps);
+          return {
+            ...message,
+            sources: sources && sources.length ? sources : message.sources,
+            sourcesTruncated:
+              typeof sourcesTruncated === 'boolean' ? sourcesTruncated : message.sourcesTruncated,
+            intermediateSteps:
+              intermediateSteps && intermediateSteps.length
+                ? intermediateSteps
+                : message.intermediateSteps,
+            toolCalls: calls.length ? calls : message.toolCalls,
+          };
+        })
+      );
+    };
+
+    try {
+      await streamChatMessage(
+        { message: question, session_id: sid, include_intermediate_steps: true },
+        (chunk) => {
+          setMessages((prev) =>
+            updateLastAssistant(prev, (message) => ({
+              ...message,
+              content: message.content + chunk,
+            }))
+          );
+        },
+        undefined,
+        applyMeta,
+        {
+          onToolCall: (call) => {
+            const [parsed] = parseStructuredToolCalls([call]);
+            if (!parsed) return;
+            setMessages((prev) =>
+              updateLastAssistant(prev, (message) => ({
+                ...message,
+                toolCalls: [...(message.toolCalls ?? []), parsed],
+              }))
+            );
+          },
+        }
+      );
+      setMessages((prev) => updateLastAssistant(prev, (message) => ({ ...message, done: true })));
+    } catch (error) {
+      const failure: Message = {
+        role: 'assistant',
+        content: userErrorMessage(error, tError),
+        isError: true,
+        requestId: requestIdOf(error),
+      };
+      setMessages((prev) => {
+        const lastIdx = prev.length - 1;
+        const last = prev[lastIdx];
+        // The turn that never got a word is replaced by the error line; a
+        // turn that got part of an answer keeps it, and the error follows.
+        if (last && last.role === 'assistant' && !last.isError && !last.content) {
+          return [...prev.slice(0, lastIdx), failure];
+        }
+        return [...prev, failure];
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
 
     const userMessage = input.trim();
     setInput('');
-    setHasStarted(true);
     setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
-    setIsLoading(true);
     setLastUserMessage(userMessage);
 
-    try {
-      const sid =
-        sessionId ??
-        (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : undefined);
-      if (sid && !sessionId) {
-        setSessionId(sid);
-      }
+    const sid =
+      sessionId ??
+      (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : undefined);
+    if (sid && !sessionId) setSessionId(sid);
 
-      // Add empty assistant message that will be filled with streamed content
-      setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
-
-      await streamChatMessage(
-        { message: userMessage, session_id: sid, include_intermediate_steps: true },
-        (chunk) => {
-          setMessages((prev) => {
-            const updated = [...prev];
-            const lastIdx = updated.length - 1;
-            if (lastIdx >= 0 && updated[lastIdx].role === 'assistant') {
-              updated[lastIdx] = { ...updated[lastIdx], content: updated[lastIdx].content + chunk };
-            }
-            return updated;
-          });
-        },
-        () => {
-          // requestId is available but not currently displayed
-        },
-        ({
-          sources,
-          sourcesTruncated,
-          sessionId: returnedSessionId,
-          intermediateSteps,
-          toolCalls: structuredCalls,
-        }) => {
-          if (returnedSessionId && !sessionId) setSessionId(returnedSessionId);
-          setMessages((prev) => {
-            const updated = [...prev];
-            const lastIdx = updated.length - 1;
-            if (lastIdx >= 0 && updated[lastIdx].role === 'assistant') {
-              // The backend's structured calls win; the parser is the
-              // fallback for a path that does not send them yet.
-              const structured = parseStructuredToolCalls(structuredCalls);
-              const toolCalls = structured.length ? structured : parseToolCalls(intermediateSteps);
-              updated[lastIdx] = {
-                ...updated[lastIdx],
-                sources: sources && sources.length ? sources : updated[lastIdx].sources,
-                sourcesTruncated:
-                  typeof sourcesTruncated === 'boolean'
-                    ? sourcesTruncated
-                    : updated[lastIdx].sourcesTruncated,
-                intermediateSteps:
-                  intermediateSteps && intermediateSteps.length
-                    ? intermediateSteps
-                    : updated[lastIdx].intermediateSteps,
-                toolCalls: toolCalls.length ? toolCalls : updated[lastIdx].toolCalls,
-              };
-            }
-            return updated;
-          });
-        }
-      );
-    } catch (error) {
-      applyStreamError(error);
-    } finally {
-      setIsLoading(false);
-    }
+    await runStream(userMessage, sid);
   };
 
   const handleRetry = async () => {
     if (!lastUserMessage || isLoading) return;
-    setIsLoading(true);
-    setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
-
-    try {
-      await streamChatMessage(
-        { message: lastUserMessage, session_id: sessionId, include_intermediate_steps: true },
-        (chunk) => {
-          setMessages((prev) => {
-            const updated = [...prev];
-            const lastIdx = updated.length - 1;
-            if (lastIdx >= 0 && updated[lastIdx].role === 'assistant') {
-              updated[lastIdx] = { ...updated[lastIdx], content: updated[lastIdx].content + chunk };
-            }
-            return updated;
-          });
-        },
-        () => {
-          // requestId is available but not currently displayed
-        },
-        ({ sources, sourcesTruncated, intermediateSteps, toolCalls: structuredCalls }) => {
-          setMessages((prev) => {
-            const updated = [...prev];
-            const lastIdx = updated.length - 1;
-            if (lastIdx >= 0 && updated[lastIdx].role === 'assistant') {
-              // The backend's structured calls win; the parser is the
-              // fallback for a path that does not send them yet.
-              const structured = parseStructuredToolCalls(structuredCalls);
-              const toolCalls = structured.length ? structured : parseToolCalls(intermediateSteps);
-              updated[lastIdx] = {
-                ...updated[lastIdx],
-                sources: sources && sources.length ? sources : updated[lastIdx].sources,
-                sourcesTruncated:
-                  typeof sourcesTruncated === 'boolean'
-                    ? sourcesTruncated
-                    : updated[lastIdx].sourcesTruncated,
-                intermediateSteps:
-                  intermediateSteps && intermediateSteps.length
-                    ? intermediateSteps
-                    : updated[lastIdx].intermediateSteps,
-                toolCalls: toolCalls.length ? toolCalls : updated[lastIdx].toolCalls,
-              };
-            }
-            return updated;
-          });
-        }
-      );
-    } catch (error) {
-      applyStreamError(error, true);
-    } finally {
-      setIsLoading(false);
-    }
+    // The error line gives way to the new attempt.
+    setMessages((prev) =>
+      prev.length > 0 && prev[prev.length - 1].isError ? prev.slice(0, -1) : prev
+    );
+    await runStream(lastUserMessage, sessionId);
   };
 
   return (
@@ -272,7 +273,7 @@ export default function ChatPage() {
           stays in the document either way: hidden once the conversation
           starts. */}
       <h1 className="sr-only">{t('title')}</h1>
-      <main className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-1 overflow-y-auto">
           <div className="mx-auto flex w-full max-w-read flex-col gap-7 px-6 py-7">
             {/* The demo banner: the honest note about the model behind the answer. */}
@@ -315,25 +316,6 @@ export default function ChatPage() {
                     ))}
                   </div>
                 </div>
-                <p className="m-0 max-w-md text-annot text-muted-foreground">
-                  {t('poweredBy.description')}
-                </p>
-              </div>
-            )}
-
-            {/* STATE 2: Loading state (streaming) - thinking indicator */}
-            {isLoading && (
-              <div
-                className="flex items-center gap-3"
-                role="status"
-                aria-live="polite"
-                aria-label={t('loading.thinking')}
-              >
-                <AssistantMark />
-                <div className="flex items-center gap-2">
-                  <Loader2 className="size-4 animate-spin text-muted-foreground" />
-                  <span className="text-app text-muted-foreground">{t('loading.thinking')}</span>
-                </div>
               </div>
             )}
 
@@ -348,24 +330,55 @@ export default function ChatPage() {
                     {message.content}
                   </p>
                 </div>
+              ) : message.isError ? (
+                /* A failed answer is one error line with a quiet retry: the
+                   sentence is the visitor's language, never the server's. */
+                <div key={index} data-testid="chat-error">
+                  <ErrorState
+                    className="py-4"
+                    title={message.content}
+                    action={
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleRetry}
+                          disabled={isLoading}
+                          className="gap-2"
+                        >
+                          <RefreshCw className="size-3" aria-hidden="true" />
+                          {t('retry.button')}
+                        </Button>
+                        {message.requestId ? (
+                          <MonoAnnotation>
+                            {t('retry.requestId', { id: message.requestId })}
+                          </MonoAnnotation>
+                        ) : null}
+                      </div>
+                    }
+                  />
+                </div>
               ) : (
                 <div
                   key={index}
                   data-testid="chat-assistant-message"
                   className="grid grid-cols-[28px_minmax(0,1fr)] gap-3.5"
-                  role={message.isError ? 'alert' : undefined}
-                  aria-live={message.isError ? 'assertive' : 'polite'}
+                  aria-live="polite"
                 >
                   <AssistantMark />
                   <div className="flex min-w-0 flex-col gap-3">
                     <div className="min-w-0 break-words">
-                      {!message.content ? (
-                        <span className="text-app text-muted-foreground">{t('loading.thinking')}</span>
-                      ) : message.isError ? (
-                        /* The apology is a sentence about a failure, not a
-                           document: it is rendered as plain text, so it can
-                           carry no markup. */
-                        <PlainMessage>{message.content}</PlainMessage>
+                      {!message.content && !message.done ? (
+                        /* The one thinking indicator: the turn itself. */
+                        <span
+                          className="flex items-center gap-2 text-app text-muted-foreground"
+                          role="status"
+                          aria-label={t('loading.thinking')}
+                        >
+                          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                          {t('loading.thinking')}
+                        </span>
                       ) : (
                         <MarkdownMessage>{message.content}</MarkdownMessage>
                       )}
@@ -393,54 +406,22 @@ export default function ChatPage() {
                       </div>
                     ) : null}
 
-                    {/* The sources belong to the answer, not to a card. */}
-                    {message.sources && message.sources.length > 0 && (
+                    {/* The sources belong to the answer, not to a card. An
+                        answer that arrived without any says so. */}
+                    {message.sources && message.sources.length > 0 ? (
                       <CitationDisplay
-                        citations={message.sources.map((source): EnhancedCitation => {
-                          const metadata = source.metadata || {};
-                          // Check if already enhanced citation format
-                          if ('source_type' in metadata && 'confidence' in metadata) {
-                            return {
-                              source: metadata.source as string | undefined,
-                              chunk_index: metadata.chunk_index as number | undefined,
-                              page_number: metadata.page_number as number | undefined,
-                              paragraph_number: metadata.paragraph_number as number | undefined,
-                              source_type:
-                                (metadata.source_type as EnhancedCitation['source_type']) || 'unknown',
-                              confidence:
-                                (metadata.confidence as EnhancedCitation['confidence']) || 'medium',
-                              confidence_score: (metadata.confidence_score as number) || 0.5,
-                              content_snippet: source.content || null,
-                              source_url: metadata.source_url as string | undefined,
-                              source_title: metadata.source_title as string | undefined,
-                              citation_hash: metadata.citation_hash as string | undefined,
-                              is_duplicate: (metadata.is_duplicate as boolean) || false,
-                              validated: (metadata.validated as boolean) || false,
-                            };
-                          }
-                          // Legacy format - convert to enhanced
-                          return {
-                            source: metadata.source as string | undefined,
-                            chunk_index: metadata.chunk_index as number | undefined,
-                            page_number: metadata.page_number as number | undefined,
-                            paragraph_number: metadata.paragraph_number as number | undefined,
-                            source_type: 'unknown',
-                            confidence: 'medium',
-                            confidence_score: 0.5,
-                            content_snippet: source.content || null,
-                            source_url: undefined,
-                            source_title:
-                              (metadata.title as string | undefined) ||
-                              (metadata.source as string | undefined),
-                            citation_hash: undefined,
-                            is_duplicate: false,
-                            validated: false,
-                          };
-                        })}
+                        citations={message.sources.map(toCitation)}
                         stats={message.citationStats}
                         truncated={message.sourcesTruncated}
                       />
-                    )}
+                    ) : message.done && message.content ? (
+                      <p
+                        className="m-0 text-annot text-muted-foreground"
+                        data-testid="chat-no-sources"
+                      >
+                        {t('sources.none')}
+                      </p>
+                    ) : null}
 
                     {/* Intermediate steps (debug mode) */}
                     {debugMode &&
@@ -456,27 +437,8 @@ export default function ChatPage() {
                         </details>
                       )}
 
-                    {/* Error retry button */}
-                    {message.isError && (
-                      <div className="flex items-center gap-3">
-                        {message.requestId && (
-                          <MonoAnnotation>{t('retry.requestId', { id: message.requestId })}</MonoAnnotation>
-                        )}
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={handleRetry}
-                          disabled={isLoading}
-                          className="gap-2"
-                        >
-                          <RefreshCw className="size-3" aria-hidden="true" />
-                          {t('retry.button')}
-                        </Button>
-                      </div>
-                    )}
-
                     {/* The disclosure the law asks for, at the end of the answer. */}
-                    {message.content && !message.isError ? (
+                    {message.content ? (
                       <div className="flex items-start gap-2 text-annot text-muted-foreground">
                         <Info className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
                         <p className="m-0">{t('aiDisclaimer')}</p>
@@ -515,12 +477,15 @@ export default function ChatPage() {
               disabled={isLoading || !input.trim()}
               className="size-12 shrink-0 rounded-lg"
             >
-              {isLoading ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+              {isLoading ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Send className="size-4" />
+              )}
             </Button>
           </div>
-          <MonoAnnotation className="truncate">{t('poweredBy.description')}</MonoAnnotation>
         </form>
-      </main>
+      </div>
 
       <ContextPane
         className="hidden lg:flex"
@@ -539,7 +504,14 @@ function AssistantMark() {
       className="flex size-7 shrink-0 select-none items-center justify-center rounded-md bg-foreground text-background"
       aria-hidden="true"
     >
-      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <svg
+        viewBox="0 0 16 16"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      >
         <path d="M3 10.5 8 5l5 5.5" strokeLinecap="round" strokeLinejoin="round" />
         <circle cx="8" cy="12.5" r="1.4" fill="currentColor" stroke="none" />
       </svg>
