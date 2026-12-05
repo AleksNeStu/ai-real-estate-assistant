@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { HeartButton, ListingGenerator } from '@/components/property';
-import { RelevanceRating } from '@/components/search/relevance-rating';
+import { HeartButton } from '@/components/property';
+import { ListingKindTag } from '@/components/search/listing-kind-tag';
 import { EmptyState } from '@/components/ui/states';
-import { formatPrice, resolveLocale } from '@/lib/format';
+import { formatPrice, isRentalListing, priceCurrency, resolveLocale } from '@/lib/format';
 import { formatMonthlyPayment } from '@/lib/mortgage';
 import type { SearchResultItem } from '@/lib/types';
 
@@ -25,15 +25,16 @@ import type { SearchResultItem } from '@/lib/types';
 
 export interface ResultsLedgerProps {
   results: SearchResultItem[];
-  /** The sentence the results answered. */
-  query: string;
+  /** The sentence the results answered (kept for the callers; the rows no longer vote on it). */
+  query?: string;
   className?: string;
 }
 
-export function ResultsLedger({ results, query, className }: ResultsLedgerProps) {
+export function ResultsLedger({ results, className }: ResultsLedgerProps) {
   const t = useTranslations('property.card');
   const tSearch = useTranslations('search');
   const tLanding = useTranslations('landing.hero');
+  const tProperty = useTranslations('property');
   const locale = useLocale();
 
   // A list that knows how to say it is empty. The route hands the whole
@@ -53,9 +54,14 @@ export function ResultsLedger({ results, query, className }: ResultsLedgerProps)
     <div className={className}>
       {results.map((item, index) => {
         const property = item.property;
-        const currency = property.currency || 'USD';
-        const price = formatPrice(property.price, currency, locale);
+        const currency = priceCurrency(property.currency);
+        const isRent = isRentalListing(property);
+        const amount = formatPrice(property.price, currency, locale);
+        // A rent is a monthly figure, and the row says so.
+        const price = amount && isRent ? t('perMonth', { price: amount }) : amount;
         const title = property.title || t('untitled');
+        // The address already names the district, the city and the country,
+        // so it is written once and nothing is appended to it.
         const location =
           property.address ||
           [property.city, property.country].filter(Boolean).join(', ') ||
@@ -66,8 +72,10 @@ export function ResultsLedger({ results, query, className }: ResultsLedgerProps)
           property.area_sqm ? `${property.area_sqm} ${t('areaUnit')}` : null,
         ].filter(Boolean);
 
+        // A price per m² is a sale figure: a monthly rent divided by the
+        // area is a different quantity, and it never stands next to one.
         const perSqm =
-          property.price && property.area_sqm
+          !isRent && property.price && property.area_sqm
             ? tLanding('instrumentPerSqm', {
                 amount: Math.round(property.price / property.area_sqm).toLocaleString(
                   resolveLocale(locale)
@@ -76,13 +84,10 @@ export function ResultsLedger({ results, query, className }: ResultsLedgerProps)
               })
             : null;
 
-        // The facts and the price per square meter share the row's detail
-        // line - the prototype carries the same numbers there.
         const details = [...facts, perSqm].filter(Boolean);
 
         // A rented flat is priced per month already; a sold one is priced
         // once, and the estimate says what that price costs per month.
-        const isRent = property.listing_type === 'rent';
         const monthly =
           !isRent && property.price
             ? formatMonthlyPayment(property.price, {
@@ -99,48 +104,39 @@ export function ResultsLedger({ results, query, className }: ResultsLedgerProps)
             })
           : null;
 
+        const photo = property.images?.[0];
+
         return (
           <article
             key={`${property.id ?? 'unknown'}-${index}`}
             data-testid="property-card"
             aria-label={title}
-            className="grid grid-cols-[minmax(0,1fr)] gap-y-2 border-b border-border px-6 py-4 md:grid-cols-[128px_minmax(0,1fr)] md:gap-x-4"
+            className={[
+              'grid grid-cols-[minmax(0,1fr)] gap-y-2 border-b border-border px-6 py-4',
+              photo ? 'md:grid-cols-[128px_minmax(0,1fr)] md:gap-x-4' : '',
+            ].join(' ')}
           >
-            {/* The photo slot.
-                The design's row opens with the picture: the prototype draws a
-                placeholder where the photograph would be, 128 pixels wide,
-                and the catalogue the demo serves holds no photographs - so
-                the slot draws the placeholder, in the same form the other
-                photo slots of the product use, and it draws the photograph
-                itself the day a listing carries one. */}
-            <div className="relative hidden h-24 w-full self-start overflow-hidden rounded-md border border-border bg-muted md:block">
-              {property.images?.[0] ? (
-                <img
-                  src={property.images[0]}
-                  alt=""
-                  loading="lazy"
-                  className="size-full object-cover"
-                />
-              ) : (
-                <span className="absolute bottom-2 left-2 font-mono text-micro leading-4 text-muted-foreground">
-                  {t('imagePlaceholder')}
-                </span>
-              )}
-            </div>
+            {/* The photo slot is drawn only for a listing that has a photo:
+                a grey box that says "Property image" is not information. */}
+            {photo ? (
+              <div className="relative hidden h-24 w-full self-start overflow-hidden rounded-md border border-border bg-muted md:block">
+                <img src={photo} alt="" loading="lazy" className="size-full object-cover" />
+              </div>
+            ) : null}
 
-            {/* The listing.
-                The price is the first line of the column and the monthly
-                estimate stands at its end, the way the prototype's row
-                carries them: the picture took the width the price column
-                used to hold, and the listing's sentence needs the room
-                more than a third column of numbers does. */}
             <div className="min-w-0">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-mono text-body font-semibold leading-5 text-foreground">
-                  {price || t('priceOnRequest')}
+                <span className="flex min-w-0 items-baseline gap-2">
+                  <span className="font-mono text-body font-semibold leading-5 text-foreground">
+                    {price || t('priceOnRequest')}
+                  </span>
+                  <ListingKindTag listing={property} />
                 </span>
                 {monthlyLabel ? (
-                  <span className="font-mono text-annot leading-4 text-success">
+                  <span
+                    className="font-mono text-annot leading-4 text-success"
+                    title={tProperty('estimateTitle', { down: 20, years: 30, rate: 6.5 })}
+                  >
                     {monthlyLabel}
                   </span>
                 ) : null}
@@ -157,9 +153,7 @@ export function ResultsLedger({ results, query, className }: ResultsLedgerProps)
                   {title}
                 </p>
               )}
-              <p className="mt-1 truncate text-annot leading-4 text-muted-foreground">
-                {location}
-              </p>
+              <p className="mt-1 truncate text-annot leading-4 text-muted-foreground">{location}</p>
               {details.length ? (
                 <p className="mt-1 text-annot leading-4 text-muted-foreground">
                   {details.join(' • ')}
@@ -167,11 +161,12 @@ export function ResultsLedger({ results, query, className }: ResultsLedgerProps)
               ) : null}
             </div>
 
+            {/* The buyer's list keeps one control per row: saving it. The
+                listing generator and the relevance vote are tools of the
+                agent and of the evaluation, not of the buyer reading a list. */}
             {property.id ? (
-              <div className="flex items-center gap-2 md:col-start-1 md:col-span-2">
+              <div className="flex items-center gap-2 md:col-span-full">
                 <HeartButton propertyId={property.id} size="sm" />
-                <ListingGenerator propertyId={property.id} compact />
-                <RelevanceRating query={query} propertyId={property.id} />
               </div>
             ) : null}
           </article>

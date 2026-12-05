@@ -7,6 +7,7 @@ import type {
   SearchResponse,
   ExportFormat,
   ExportPropertiesRequest,
+  CatalogueStats,
 } from '../types';
 
 import { getApiUrl, buildHeaders, safeFetch, handleResponse, ApiError } from './client';
@@ -89,4 +90,17 @@ export async function submitFeedback(
     body: JSON.stringify({ query, property_id: propertyId, rating }),
   });
   return handleResponse<{ id: string }>(response);
+}
+
+/**
+ * What the catalogue holds: the total, the agents and the cities with their
+ * counts (and, on a server that splits them, the sale and rent medians).
+ *
+ * It answers without an account, so the landing and the search use it too.
+ */
+export async function getCatalogueStats(): Promise<CatalogueStats> {
+  const response = await safeFetch(`${getApiUrl()}/catalogue/stats`, {
+    headers: buildHeaders(),
+  });
+  return handleResponse<CatalogueStats>(response);
 }

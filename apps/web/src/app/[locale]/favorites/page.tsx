@@ -14,7 +14,8 @@ import { Modal } from '@/components/ui/modal';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import { EmptyState } from '@/components/ui/states';
-import { formatPrice, resolveLocale } from '@/lib/format';
+import { formatPrice, isRentalListing, priceCurrency, resolveLocale } from '@/lib/format';
+import { ListingKindTag } from '@/components/search/listing-kind-tag';
 import { formatMonthlyPayment } from '@/lib/mortgage';
 import type { FavoriteWithProperty } from '@/lib/types';
 
@@ -52,20 +53,20 @@ function FavoriteCard({
         data-testid="favorite-card"
         className="flex flex-col justify-center gap-1 rounded-lg border border-border bg-card p-4"
       >
-        <span className="text-app font-medium text-foreground">
-          {t('list.unavailable')}
-        </span>
+        <span className="text-app font-medium text-foreground">{t('list.unavailable')}</span>
         <MonoAnnotation>ID: {favorite.property_id}</MonoAnnotation>
       </article>
     );
   }
 
-  const currency = property.currency || 'USD';
-  const price = property.price ? formatPrice(property.price, currency, locale) : null;
+  const currency = priceCurrency(property.currency);
+  const isRent = isRentalListing(property);
+  const amount = property.price ? formatPrice(property.price, currency, locale) : null;
+  // A rent reads per month; a sale reads once.
+  const price = amount && isRent ? tCard('perMonth', { price: amount }) : amount;
 
   // A rented flat is priced per month already; a sold one is priced once,
   // and the estimate says what that price costs per month.
-  const isRent = property.listing_type === 'rent';
   const monthly =
     !isRent && property.price
       ? formatMonthlyPayment(property.price, {
@@ -85,7 +86,9 @@ function FavoriteCard({
   const facts = [
     property.rooms ? tCard('beds', { count: property.rooms }) : null,
     property.area_sqm ? `${property.area_sqm} ${tCard('areaUnit')}` : null,
-    property.district || property.neighborhood || property.city || null,
+    // The address already names the district and the city; the place is
+    // written here only for a listing without one.
+    property.address ? null : property.district || property.neighborhood || null,
   ].filter(Boolean);
 
   const street =
@@ -115,8 +118,11 @@ function FavoriteCard({
 
       <div className="flex flex-1 flex-col gap-1 p-3.5">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="font-mono text-body font-semibold leading-5 text-foreground">
-            {price || tCard('priceOnRequest')}
+          <span className="flex items-baseline gap-2">
+            <span className="font-mono text-body font-semibold leading-5 text-foreground">
+              {price || tCard('priceOnRequest')}
+            </span>
+            <ListingKindTag listing={property} />
           </span>
           {monthlyLabel ? (
             <span className="font-mono text-annot leading-4 text-success">{monthlyLabel}</span>
@@ -210,9 +216,7 @@ export default function FavoritesPage() {
     return (
       <div className="mx-auto max-w-app px-6 py-8">
         <PageHeader title={t('title')} description={t('description')} />
-        <p className="mt-6 max-w-xl text-body text-muted-foreground">
-          {t('auth.description')}
-        </p>
+        <p className="mt-6 max-w-xl text-body text-muted-foreground">{t('auth.description')}</p>
         <Button asChild className="mt-4">
           <Link href={`/${locale}/auth/login`}>{t('auth.signIn')}</Link>
         </Button>
@@ -245,7 +249,9 @@ export default function FavoritesPage() {
   const railButtonClass = (active: boolean) =>
     [
       'flex w-full items-baseline justify-between gap-3 rounded-md border-0 px-2.5 py-2 text-left text-app leading-5 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
-      active ? 'bg-muted font-medium text-foreground' : 'bg-transparent text-foreground hover:bg-muted/60',
+      active
+        ? 'bg-muted font-medium text-foreground'
+        : 'bg-transparent text-foreground hover:bg-muted/60',
     ].join(' ');
 
   return (
@@ -255,11 +261,7 @@ export default function FavoritesPage() {
           title={t('title')}
           description={t('description')}
           actions={
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowNewCollectionModal(true)}
-            >
+            <Button type="button" variant="outline" onClick={() => setShowNewCollectionModal(true)}>
               <FolderPlus className="mr-2 h-4 w-4" aria-hidden="true" />
               {t('newCollection')}
             </Button>
@@ -343,11 +345,7 @@ export default function FavoritesPage() {
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {favorites.map((favorite) => (
-                <FavoriteCard
-                  key={favorite.id}
-                  favorite={favorite}
-                  onRemove={handleRemove}
-                />
+                <FavoriteCard key={favorite.id} favorite={favorite} onRemove={handleRemove} />
               ))}
             </div>
           )}

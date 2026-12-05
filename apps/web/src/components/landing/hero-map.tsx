@@ -6,6 +6,7 @@ import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import { useTranslations } from 'next-intl';
 
 import { MapTileTheme } from '@/components/ui/map-tile-theme';
+import { priceCurrency } from '@/lib/format';
 import { pinLabel, pricePin } from '@/lib/map-pin';
 import { cn } from '@/lib/utils';
 
@@ -28,6 +29,8 @@ export type HeroMapPoint = {
   lon: number;
   price?: number;
   currency?: string;
+  /** The pin's text when the caller has already written it (a rent reads per month). */
+  label?: string;
 };
 
 function FitBounds({ bounds }: { bounds: LatLngBoundsExpression | null }) {
@@ -74,7 +77,7 @@ export default function HeroMap({
   const icons = useMemo(
     () =>
       points.map((point, index) =>
-        pricePin(pinLabel(point.price, point.currency ?? 'PLN'), index === 0)
+        pricePin(point.label ?? pinLabel(point.price, priceCurrency(point.currency)), index === 0)
       ),
     [points]
   );

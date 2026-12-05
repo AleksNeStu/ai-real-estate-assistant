@@ -8,7 +8,8 @@ import { MortgageEstimate } from './MortgageEstimate';
 import { CommuteBadge } from '@/components/commute';
 import { Card, CardContent } from '@/components/ui/card';
 import { useLeadTracking } from '@/hooks/useLeadTracking';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, isRentalListing, priceCurrency } from '@/lib/format';
+import { ListingKindTag } from '@/components/search/listing-kind-tag';
 import { cn } from '@/lib/utils';
 import type { Property, CommuteTimeResult, CommuteMode } from '@/lib/types';
 
@@ -51,7 +52,11 @@ export function PropertyCard({
   const stopTrackingRef = useRef<(() => void) | null>(null);
 
   const title = property.title || t('untitled');
-  const price = formatPrice(property.price, property.currency || 'USD', locale);
+  const currency = priceCurrency(property.currency);
+  const isRent = isRentalListing(property);
+  const amount = formatPrice(property.price, currency, locale);
+  // A rent is a monthly figure; it reads "/mo" and carries no mortgage estimate.
+  const price = amount && isRent ? t('perMonth', { price: amount }) : amount;
 
   // Lead tracking: a property view is only recorded once the card is actually
   // on screen, so a grid of results does not inflate the engagement score.
@@ -147,10 +152,10 @@ export function PropertyCard({
           <h3 className="font-sans text-lede font-semibold leading-snug tracking-tight line-clamp-2">
             {title}
           </h3>
-          {showMortgageEstimate && property.price ? (
+          {showMortgageEstimate && property.price && !isRent ? (
             <MortgageEstimate
               price={property.price}
-              currency={property.currency || 'USD'}
+              currency={currency}
               locale={locale}
               className="shrink-0"
             />
@@ -158,12 +163,14 @@ export function PropertyCard({
         </div>
 
         <p className="text-app text-muted-foreground">
-          {property.address ||
-            [property.city, property.country].filter(Boolean).join(', ')}
+          {property.address || [property.city, property.country].filter(Boolean).join(', ')}
         </p>
 
-        <p className="font-mono text-lede font-semibold tabular-nums tracking-tight">
-          {price || t('priceOnRequest')}
+        <p className="flex items-baseline gap-2">
+          <span className="font-mono text-lede font-semibold tabular-nums tracking-tight">
+            {price || t('priceOnRequest')}
+          </span>
+          <ListingKindTag listing={property} />
         </p>
 
         <p className="text-app text-muted-foreground">

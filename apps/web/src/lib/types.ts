@@ -47,6 +47,23 @@ export interface SearchResultItem {
 export interface SearchResponse {
   results: SearchResultItem[];
   count: number;
+  /**
+   * What the server actually applied: the filters it read out of the
+   * sentence plus the ones the request sent. Older servers do not send it.
+   */
+  parsed?: SearchParsed | null;
+}
+
+/** The filters a search applied, as the server reports them. */
+export interface SearchParsed {
+  city?: string | null;
+  /** A place the sentence named that the catalogue does not hold. */
+  unmatched_location?: string | null;
+  min_price?: number | null;
+  max_price?: number | null;
+  rooms?: number | null;
+  property_type?: string | null;
+  listing_type?: 'sale' | 'rent' | null;
 }
 
 export interface SearchRequest {
@@ -1137,11 +1154,7 @@ export interface SavedDestination {
 
 // Task #53: Market Anomaly Detection
 export type AnomalyType =
-  | 'price_spike'
-  | 'price_drop'
-  | 'volume_spike'
-  | 'volume_drop'
-  | 'unusual_pattern';
+  'price_spike' | 'price_drop' | 'volume_spike' | 'volume_drop' | 'unusual_pattern';
 
 export type AnomalySeverity = 'low' | 'medium' | 'high' | 'critical';
 
@@ -1374,11 +1387,7 @@ export interface ScoringStatistics {
 // =============================================================================
 
 export type DealStatus =
-  | 'offer_submitted'
-  | 'offer_accepted'
-  | 'contract_signed'
-  | 'closed'
-  | 'fell_through';
+  'offer_submitted' | 'offer_accepted' | 'contract_signed' | 'closed' | 'fell_through';
 export type DealType = 'sale' | 'rent';
 export type CommissionStatus = 'pending' | 'approved' | 'paid' | 'clawed_back';
 export type CommissionType = 'primary' | 'split' | 'referral';
@@ -1823,14 +1832,7 @@ export interface ExpiringDocumentsResponse {
 
 export type TemplateType = 'rental_agreement' | 'purchase_offer' | 'lease_renewal' | 'custom';
 export type TemplateCategory =
-  | 'rental'
-  | 'purchase'
-  | 'lease'
-  | 'custom'
-  | 'default'
-  | 'user_created'
-  | 'system'
-  | 'builtin';
+  'rental' | 'purchase' | 'lease' | 'custom' | 'default' | 'user_created' | 'system' | 'builtin';
 export type ESignatureProvider = 'hellosign' | 'docusign';
 export type SignatureRequestStatus =
   | 'draft'
@@ -2411,4 +2413,37 @@ export interface CMAReportListResponse {
   total: number;
   page: number;
   page_size: number;
+}
+
+/** The sale side of one city in the catalogue. Sales and rents are never mixed. */
+export interface CatalogueCitySale {
+  count: number;
+  median_price: number | null;
+  median_price_per_sqm: number | null;
+  min_price: number | null;
+  max_price: number | null;
+}
+
+/** The rent side of one city in the catalogue. */
+export interface CatalogueCityRent {
+  count: number;
+  median_rent: number | null;
+}
+
+export interface CatalogueCityStats {
+  name: string;
+  count: number;
+  /** Present once the server splits the catalogue by kind of listing. */
+  sale?: CatalogueCitySale | null;
+  rent?: CatalogueCityRent | null;
+  currency?: string;
+  period?: { from: string | null; to: string | null } | null;
+}
+
+/** GET /catalogue/stats */
+export interface CatalogueStats {
+  total: number;
+  agents: number;
+  cities: CatalogueCityStats[];
+  currencies: string[];
 }

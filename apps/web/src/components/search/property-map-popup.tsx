@@ -4,7 +4,7 @@ import { Heart, ExternalLink, BedDouble, Maximize, MapPin } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
-import { formatCompactPrice, formatPrice } from '@/lib/format';
+import { formatCompactPrice, formatPrice, isRentalListing, priceCurrency } from '@/lib/format';
 
 import type { PropertyMapPoint } from './property-map-utils';
 
@@ -25,11 +25,17 @@ function renderPrice(
   price: number | undefined,
   currency: string | undefined,
   locale: string,
-  priceOnRequest: string
+  priceOnRequest: string,
+  perMonth?: (amount: string) => string
 ): string {
   if (price === undefined) return priceOnRequest;
-  if (price >= 1000000) return formatCompactPrice(price, currency, locale);
-  return formatPrice(price, currency, locale);
+  // A listing that names no currency is in the catalogue's, never in dollars.
+  const resolved = priceCurrency(currency);
+  const amount =
+    price >= 1000000
+      ? formatCompactPrice(price, resolved, locale)
+      : formatPrice(price, resolved, locale);
+  return perMonth ? perMonth(amount) : amount;
 }
 
 export function PropertyMapPopup({
@@ -39,7 +45,6 @@ export function PropertyMapPopup({
   isFavorited = false,
 }: PropertyMapPopupProps) {
   const t = useTranslations('property');
-  const tSearch = useTranslations('search');
   const locale = useLocale();
   const handleViewDetails = () => {
     onViewDetails?.(point.id);
@@ -51,19 +56,7 @@ export function PropertyMapPopup({
   };
 
   return (
-    <div
-      className="min-w-55 max-w-70"
-      role="dialog"
-      aria-label={point.title || t('details.title')}
-    >
-      {/* Image placeholder */}
-      <div
-        className="w-full h-24 bg-muted rounded-t-md flex items-center justify-center"
-        aria-hidden="true"
-      >
-        <span className="text-annot text-muted-foreground">{t('card.imagePlaceholder')}</span>
-      </div>
-
+    <div className="min-w-55 max-w-70" role="dialog" aria-label={point.title || t('details.title')}>
       {/* Content */}
       <div className="p-3 space-y-2">
         {/* Title */}
@@ -80,7 +73,13 @@ export function PropertyMapPopup({
 
         {/* Price */}
         <div className="text-lede font-bold text-primary">
-          {renderPrice(point.price, point.currency, locale, t('card.priceOnRequest'))}
+          {renderPrice(
+            point.price,
+            point.currency,
+            locale,
+            t('card.priceOnRequest'),
+            isRentalListing(point) ? (amount) => t('card.perMonth', { price: amount }) : undefined
+          )}
         </div>
 
         {/* Specs */}
@@ -103,7 +102,7 @@ export function PropertyMapPopup({
         {/* Price per sqm */}
         {point.price_per_sqm !== undefined && (
           <div className="text-annot text-muted-foreground">
-            {formatPrice(point.price_per_sqm, point.currency, locale)}/m²
+            {formatPrice(point.price_per_sqm, priceCurrency(point.currency), locale)}/m²
           </div>
         )}
 
@@ -120,18 +119,19 @@ export function PropertyMapPopup({
             </Button>
           )}
           {onToggleFavorite && (
-            <button type="button"
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
               onClick={handleToggleFavorite}
               className={[
-                'p-1.5 rounded-md border border-border transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
-                isFavorited ? 'bg-destructive/10 border-destructive/30 text-destructive' : 'hover:bg-muted',
+                'size-7',
+                isFavorited ? 'border-destructive/30 bg-destructive/10 text-destructive' : '',
               ].join(' ')}
-              aria-label={
-                isFavorited ? t('card.removeFromFavorites') : t('card.addToFavorites')
-              }
+              aria-label={isFavorited ? t('card.removeFromFavorites') : t('card.addToFavorites')}
             >
               <Heart className={['h-4 w-4', isFavorited ? 'fill-current' : ''].join(' ')} />
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -150,10 +150,18 @@ export function generatePopupHTML(
     locationUnavailable: string;
     beds: string;
     locale: string;
+    /** "{price} /mo" with the amount filled in - for a rent. */
+    perMonth?: (amount: string) => string;
   }
 ): string {
   const price = (value: number | undefined): string =>
-    renderPrice(value, point.currency, copy.locale, copy.priceOnRequest);
+    renderPrice(
+      value,
+      point.currency,
+      copy.locale,
+      copy.priceOnRequest,
+      isRentalListing(point) ? copy.perMonth : undefined
+    );
 
   const specs = [
     point.rooms !== undefined ? `${point.rooms} ${copy.beds}` : null,
@@ -176,7 +184,7 @@ export function generatePopupHTML(
           ${price(point.price)}
         </div>
         ${specs ? `<div style="font-size:12px;color:hsl(var(--muted-foreground));margin-bottom:4px;">${specs}</div>` : ''}
-        ${point.price_per_sqm !== undefined ? `<div style="font-size:11px;color:hsl(var(--muted-foreground));">${formatPrice(point.price_per_sqm, point.currency, copy.locale)}/m²</div>` : ''}
+        ${point.price_per_sqm !== undefined ? `<div style="font-size:11px;color:hsl(var(--muted-foreground));">${formatPrice(point.price_per_sqm, priceCurrency(point.currency), copy.locale)}/m²</div>` : ''}
       </div>
     </div>
   `;
