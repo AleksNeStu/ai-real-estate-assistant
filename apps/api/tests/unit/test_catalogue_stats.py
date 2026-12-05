@@ -188,3 +188,86 @@ async def test_the_agent_count_is_read_from_the_table(db_session):
         stats = await catalogue.catalogue_stats(session=db_session)
 
     assert stats.agents == 0
+
+
+class TestCityPrices:
+    """Each city reports its sales and its rents apart, as medians."""
+
+    async def test_sale_and_rent_are_never_mixed(self, db_session):
+        from data.schemas import ListingType
+
+        def listing(price: float, kind: ListingType, area: float = 50) -> Property:
+            data = _property("Kraków", price).model_dump()
+            data.update(
+                id=f"{kind.value}-{price}", listing_type=kind, area_sqm=area, price_per_sqm=None
+            )
+            return Property(**data)
+
+        collection = _collection(
+            listing(400000, ListingType.SALE),
+            listing(600000, ListingType.SALE, area=60),
+            listing(900000, ListingType.SALE, area=100),
+            listing(3000, ListingType.RENT),
+            listing(5000, ListingType.RENT),
+            listing(1200, ListingType.ROOM),
+        )
+
+        with patch.object(catalogue, "load_collection", return_value=collection):
+            stats = await catalogue.catalogue_stats(session=db_session)
+
+        city = stats.cities[0]
+        assert city.count == 6
+        assert city.currency == "PLN"
+        assert city.sale is not None
+        assert city.sale.count == 3
+        assert city.sale.median_price == 600000
+        assert city.sale.median_price_per_sqm == 9000
+        assert city.sale.min_price == 400000
+        assert city.sale.max_price == 900000
+        # The room is neither a sale nor a flat's rent.
+        assert city.rent is not None
+        assert city.rent.count == 2
+        assert city.rent.median_rent == 4000
+
+    async def test_a_city_without_rentals_has_no_rent_block(self, db_session):
+        from data.schemas import ListingType
+
+        prop = _property("Gdańsk", 500000).model_copy(update={"listing_type": ListingType.SALE})
+        with patch.object(catalogue, "load_collection", return_value=_collection(prop)):
+            stats = await catalogue.catalogue_stats(session=db_session)
+
+        assert stats.cities[0].rent is None
+        assert stats.cities[0].sale is not None
+
+    def test_one_currency_per_city(self):
+        rows = [
+            {"city": "Kraków", "price": 500000, "currency": "PLN", "listing_type": "sale"},
+            {"city": "Kraków", "price": 700000, "currency": "PLN", "listing_type": "sale"},
+            {"city": "Kraków", "price": 100000, "currency": "EUR", "listing_type": "sale"},
+        ]
+        city = catalogue.city_price_stats(rows)["Kraków"]
+        assert city.currency == "PLN"
+        assert city.sale is not None
+        assert city.sale.count == 2
+        assert city.sale.median_price == 600000
+
+    def test_the_period_comes_from_the_listing_dates(self):
+        rows = [
+            {"city": "A", "price": 1, "listing_type": "sale", "scraped_at": "2026-01-02T10:00:00"},
+            {"city": "A", "price": 2, "listing_type": "sale", "listed_at": "2025-06-01"},
+            # A register row's load stamp is not a market date.
+            {
+                "city": "A",
+                "price": 3,
+                "listing_type": "sale",
+                "source_platform": "rcn",
+                "scraped_at": "2027-01-01T00:00:00",
+            },
+        ]
+        period = catalogue.city_price_stats(rows)["A"].period
+        assert str(period.from_) == "2025-06-01"
+        assert str(period.to) == "2026-01-02"
+        assert period.model_dump(by_alias=True) == {
+            "from": period.from_,
+            "to": period.to,
+        }

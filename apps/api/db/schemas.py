@@ -1,11 +1,11 @@
 """Pydantic schemas for authentication API."""
 
 import re
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from enum import Enum
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class UserCreate(BaseModel):
@@ -811,11 +811,41 @@ class LeadDetailResponse(LeadWithScoreResponse):
 # = Lead Interaction Schemas =
 
 
+class CitySaleStats(BaseModel):
+    """The sale prices of a city - never mixed with rents."""
+
+    count: int = Field(0, ge=0, description="Sale listings the numbers are read from")
+    median_price: Optional[float] = Field(None, description="Median sale price")
+    median_price_per_sqm: Optional[float] = Field(None, description="Median price per m²")
+    min_price: Optional[float] = Field(None, description="Lowest sale price")
+    max_price: Optional[float] = Field(None, description="Highest sale price")
+
+
+class CityRentStats(BaseModel):
+    """The rents of a city - never mixed with sale prices."""
+
+    count: int = Field(0, ge=0, description="Rent listings the numbers are read from")
+    median_rent: Optional[float] = Field(None, description="Median monthly rent")
+
+
+class CityPeriod(BaseModel):
+    """The dates the city's listings span."""
+
+    from_: Optional[date] = Field(None, alias="from", description="Earliest listing date")
+    to: Optional[date] = Field(None, description="Latest listing date")
+
+    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
+
+
 class CityCount(BaseModel):
-    """How many properties a city holds."""
+    """How many properties a city holds, and what they cost."""
 
     name: str = Field(..., description="City name")
     count: int = Field(0, ge=0, description="Properties in the city")
+    sale: Optional[CitySaleStats] = Field(None, description="Sale prices, null without sales")
+    rent: Optional[CityRentStats] = Field(None, description="Rents, null without rentals")
+    currency: Optional[str] = Field(None, description="The currency the prices are in")
+    period: CityPeriod = Field(default_factory=CityPeriod, description="The dates spanned")
 
 
 class CatalogueStatsResponse(BaseModel):

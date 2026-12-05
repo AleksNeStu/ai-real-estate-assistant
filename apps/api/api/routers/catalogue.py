@@ -10,10 +10,12 @@ ingestion pipeline. The JSON cache of the ingestion pipeline is read as a
 fallback, for a deployment that has a catalogue file but no vector store yet.
 """
 
+import asyncio
+import statistics
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends
@@ -23,7 +25,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.dependencies import get_vector_store
 from db.database import get_db
 from db.models import AgentProfile
-from db.schemas import CatalogueStatsResponse, CityCount
+from db.schemas import (
+    CatalogueStatsResponse,
+    CityCount,
+    CityPeriod,
+    CityRentStats,
+    CitySaleStats,
+)
 from utils.property_cache import load_collection
 
 router = APIRouter(prefix="/catalogue", tags=["Catalogue"])
@@ -46,6 +54,7 @@ class CatalogueCounts:
     currencies: set[str] = field(default_factory=set)
     sources: Counter[str] = field(default_factory=Counter)
     recent_24h: int = 0
+    city_prices: dict[str, CityCount] = field(default_factory=dict)
 
 
 def _parse_timestamp(value: Any) -> Optional[datetime]:
@@ -59,6 +68,104 @@ def _parse_timestamp(value: Any) -> Optional[datetime]:
     except ValueError:
         return None
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+# The register's rows are stamped with the day they were loaded, not the day
+# of the deed: that stamp is not a date of the market and never dates it.
+_REGISTER_SOURCE = "rcn"
+# A listing's own date, in the order it is trusted.
+_DATE_FIELDS = ("transaction_date", "listed_at")
+
+
+def _number(value: Any) -> Optional[float]:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number > 0 else None
+
+
+def _listing_date(metadata: dict) -> Optional[date]:
+    fields = list(_DATE_FIELDS)
+    if metadata.get("source_platform") != _REGISTER_SOURCE:
+        fields.append("scraped_at")
+    for name in fields:
+        value = metadata.get(name)
+        if isinstance(value, date) and not isinstance(value, datetime):
+            return value
+        parsed = _parse_timestamp(value)
+        if parsed is not None:
+            return parsed.date()
+    return None
+
+
+def city_price_stats(metadatas: list[Any]) -> dict[str, CityCount]:
+    """What each city's listings cost: sales and rents apart, medians, not means.
+
+    A city's prices are read in its most common currency only - two
+    currencies in one median would be a number that means nothing. A rent is
+    a listing of type "rent"; rooms and subleases are not mixed into it.
+    """
+    rows: dict[str, list[dict]] = defaultdict(list)
+    for metadata in metadatas:
+        if isinstance(metadata, dict) and metadata.get("city"):
+            rows[str(metadata["city"])].append(metadata)
+
+    result: dict[str, CityCount] = {}
+    for city, city_rows in rows.items():
+        currencies = Counter(str(r["currency"]) for r in city_rows if r.get("currency"))
+        currency = currencies.most_common(1)[0][0] if currencies else None
+        priced = [r for r in city_rows if currency is None or str(r.get("currency")) == currency]
+
+        sale_prices: list[float] = []
+        sale_per_sqm: list[float] = []
+        rents: list[float] = []
+        for row in priced:
+            kind = getattr(row.get("listing_type"), "value", row.get("listing_type"))
+            price = _number(row.get("price"))
+            if price is None:
+                continue
+            if kind == "sale":
+                sale_prices.append(price)
+                per_sqm = _number(row.get("price_per_sqm"))
+                area = _number(row.get("area_sqm"))
+                if per_sqm is None and area is not None:
+                    per_sqm = price / area
+                if per_sqm is not None:
+                    sale_per_sqm.append(per_sqm)
+            elif kind == "rent":
+                rents.append(price)
+
+        dates = [d for d in (_listing_date(r) for r in city_rows) if d is not None]
+        result[city] = CityCount(
+            name=city,
+            count=len(city_rows),
+            sale=(
+                CitySaleStats(
+                    count=len(sale_prices),
+                    median_price=round(statistics.median(sale_prices), 2),
+                    median_price_per_sqm=(
+                        round(statistics.median(sale_per_sqm), 2) if sale_per_sqm else None
+                    ),
+                    min_price=min(sale_prices),
+                    max_price=max(sale_prices),
+                )
+                if sale_prices
+                else None
+            ),
+            rent=(
+                CityRentStats(count=len(rents), median_rent=round(statistics.median(rents), 2))
+                if rents
+                else None
+            ),
+            currency=currency,
+            period=CityPeriod(
+                **{"from": min(dates) if dates else None, "to": max(dates) if dates else None}
+            ),
+        )
+    return result
 
 
 def count_catalogue(store: Any) -> CatalogueCounts:
@@ -105,6 +212,7 @@ def count_catalogue(store: Any) -> CatalogueCounts:
         currencies=currencies,
         sources=sources,
         recent_24h=recent_24h,
+        city_prices=city_price_stats(metadatas),
     )
 
 
@@ -148,12 +256,22 @@ def catalogue_city_names(store: Any) -> list[str]:
 
 def _count_from_cache() -> tuple[int, Counter[str], set[str]]:
     """The total, the cities and the currencies of the catalogue file."""
+    counts = _counts_from_cache()
+    return counts.total, counts.cities, counts.currencies
+
+
+def _counts_from_cache() -> CatalogueCounts:
+    """What the catalogue file holds, for a deployment without a vector store."""
     collection = load_collection()
     properties = list(collection.properties) if collection else []
     cities: Counter[str] = Counter(prop.city for prop in properties if prop.city)
     currencies: set[str] = set(str(prop.currency) for prop in properties if prop.currency)
-
-    return len(properties), cities, currencies
+    return CatalogueCounts(
+        total=len(properties),
+        cities=cities,
+        currencies=currencies,
+        city_prices=city_price_stats([prop.model_dump(mode="json") for prop in properties]),
+    )
 
 
 @router.get(
@@ -171,19 +289,19 @@ async def catalogue_stats(
     store: Optional[Any] = Depends(get_vector_store),
 ) -> CatalogueStatsResponse:
     """The numbers the landing shows."""
-    counts = count_catalogue(store)
-    total, cities, currencies = counts.total, counts.cities, counts.currencies
-    if total == 0:
-        total, cities, currencies = _count_from_cache()
+    # The vector store is a blocking client: it is read off the event loop.
+    counts = await asyncio.to_thread(count_catalogue, store)
+    if counts.total == 0:
+        counts = await asyncio.to_thread(_counts_from_cache)
 
     agents: Optional[int] = await session.scalar(select(func.count()).select_from(AgentProfile))
 
     return CatalogueStatsResponse(
-        total=total,
+        total=counts.total,
         agents=int(agents or 0),
         cities=[
-            CityCount(name=name, count=count)
-            for name, count in sorted(cities.items(), key=lambda item: (-item[1], item[0]))
+            counts.city_prices.get(name) or CityCount(name=name, count=count)
+            for name, count in sorted(counts.cities.items(), key=lambda item: (-item[1], item[0]))
         ],
-        currencies=sorted(currencies),
+        currencies=sorted(counts.currencies),
     )
