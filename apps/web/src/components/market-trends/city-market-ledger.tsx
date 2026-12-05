@@ -58,33 +58,31 @@ export interface CityMarketLedgerProps {
   className?: string;
 }
 
-export function CityMarketLedger({
-  cities,
-  selected,
-  onSelect,
-  className,
-}: CityMarketLedgerProps) {
+export function CityMarketLedger({ cities, selected, onSelect, className }: CityMarketLedgerProps) {
   const t = useTranslations('pages.cityOverview');
   const locale = useLocale();
 
   // The unit the prices of this catalogue are written in. It is stated once,
   // under the ledger, so the numbers in the columns stay bare.
   const unit = currencyUnit(cities.find((city) => city.currency)?.currency);
+  // Sales and rents apart, or only the count when the catalogue cannot say.
+  const split = cities.some((city) => city.split);
+  const COLUMNS = 'md:grid-cols-[1.2fr_.6fr_1fr_.9fr_.6fr_.9fr]';
 
   return (
     <div className={className}>
       <div
-        className="hidden gap-3 border-b border-foreground px-6 pb-2 text-annot leading-4 text-muted-foreground md:grid md:grid-cols-[1.2fr_.6fr_1fr_1fr_1fr_.9fr]"
+        className={`hidden gap-3 border-b border-foreground px-6 pb-2 text-annot leading-4 text-muted-foreground md:grid ${COLUMNS}`}
         aria-hidden="true"
       >
         <span>{t('table.city')}</span>
         <span className="text-right">{t('table.listings')}</span>
-        <span className="text-right">{t('table.average')}</span>
-        <span className="text-right">{t('table.min')}</span>
-        <span className="text-right">{t('table.max')}</span>
+        <span className="text-right">{t('table.saleMedian')}</span>
         <span className="text-right">
           {unit}/{t('table.perSqmUnit')}
         </span>
+        <span className="text-right">{t('table.sample')}</span>
+        <span className="text-right">{t('table.rentMedian')}</span>
       </div>
 
       <div>
@@ -99,10 +97,8 @@ export function CityMarketLedger({
               data-testid="city-row"
               data-city={city.city}
               className={[
-                'grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 border-b border-border px-6 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 md:grid-cols-[1.2fr_.6fr_1fr_1fr_1fr_.9fr]',
-                isSelected
-                  ? 'bg-muted shadow-[inset_2px_0_0_0_hsl(var(--foreground))]'
-                  : '',
+                `grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 border-b border-border px-6 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 ${COLUMNS}`,
+                isSelected ? 'bg-muted shadow-[inset_2px_0_0_0_hsl(var(--foreground))]' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -127,20 +123,22 @@ export function CityMarketLedger({
 
               <span className="col-span-2 flex flex-wrap gap-x-4 gap-y-1 md:contents">
                 <span className="font-mono text-label leading-5 text-foreground md:text-right">
-                  <span className="text-muted-foreground md:hidden">{t('table.average')} </span>
-                  {compact(city.avgPrice, locale)}
+                  <span className="text-muted-foreground md:hidden">{t('table.saleMedian')} </span>
+                  {compact(city.split ? city.medianPrice : null, locale)}
                 </span>
                 <span className="font-mono text-label leading-5 text-foreground md:text-right">
-                  <span className="text-muted-foreground md:hidden">{t('table.min')} </span>
-                  {compact(city.minPrice, locale)}
+                  <span className="text-muted-foreground md:hidden">
+                    {t('table.perSqmMedian')}{' '}
+                  </span>
+                  {plain(city.split ? city.pricePerSqm : null, locale)}
                 </span>
                 <span className="font-mono text-label leading-5 text-foreground md:text-right">
-                  <span className="text-muted-foreground md:hidden">{t('table.max')} </span>
-                  {compact(city.maxPrice, locale)}
+                  <span className="text-muted-foreground md:hidden">{t('table.sample')} </span>
+                  {city.split && city.saleCount !== null ? city.saleCount : '—'}
                 </span>
                 <span className="font-mono text-label leading-5 text-foreground md:text-right">
-                  <span className="text-muted-foreground md:hidden">{t('table.perSqm')} </span>
-                  {plain(city.pricePerSqm, locale)}
+                  <span className="text-muted-foreground md:hidden">{t('table.rentMedian')} </span>
+                  {plain(city.split ? city.rentMedian : null, locale)}
                 </span>
               </span>
             </button>
@@ -149,7 +147,7 @@ export function CityMarketLedger({
       </div>
 
       <p className="px-6 py-3 text-annot text-muted-foreground">
-        {t('ledger.note', { unit })}
+        {split ? t('ledger.noteSplit', { unit }) : t('ledger.pending')}
       </p>
     </div>
   );

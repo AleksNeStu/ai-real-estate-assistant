@@ -1,4 +1,5 @@
-import type { SearchResultItem } from '@/lib/types';
+import { isRentalListing } from '@/lib/format';
+import type { CatalogueStats, SearchResultItem } from '@/lib/types';
 
 /**
  * The catalogue of cities the overview reads.
@@ -39,12 +40,29 @@ export interface CityMarketSummary {
   country: string;
   /** How many listings the catalogue holds for the city. */
   listingCount: number;
-  /** The average asking price of those listings, or null when there are none. */
+  /** The average asking price of the SALES, or null when there are none. */
   avgPrice: number | null;
+  /** The median asking price of the sales - the figure the ledger shows. */
+  medianPrice: number | null;
+  /** The cheapest and the dearest sale. */
   minPrice: number | null;
   maxPrice: number | null;
-  /** The average price per m², or null when no listing carries an area. */
+  /** The median sale price per m², or null when no sale carries an area. */
   pricePerSqm: number | null;
+  /** How many of the listings are sales - the sample behind the medians. */
+  saleCount: number | null;
+  /** The median monthly rent, kept apart from the sales. */
+  rentMedian: number | null;
+  rentCount: number | null;
+  /** When the listings behind the figures were listed. */
+  periodFrom?: string | null;
+  periodTo?: string | null;
+  /**
+   * Whether sales and rents are known apart. A catalogue that reports only
+   * a count leaves this false, and the ledger shows the count alone - never
+   * an average over sales and rents mixed together.
+   */
+  split: boolean;
   /** The currency the listings of this city are priced in. */
   currency?: string;
   lat: number;
@@ -94,6 +112,14 @@ export function listingsInCity(
  * The count of the listings is the catalogue's own when it is given: the
  * search answers with what it found, not with what the city holds.
  */
+/** The median of a list of numbers; an even count takes the middle pair. */
+export function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
 export function summariseCity(
   city: string,
   results: SearchResultItem[],
@@ -106,11 +132,16 @@ export function summariseCity(
     lon: 21.0122,
   };
 
-  const prices = results
+  // A rent and a sale are different quantities: every price figure below is
+  // taken over the sales only, and the rents get their own median.
+  const sales = results.filter((item) => !isRentalListing(item.property));
+  const rents = results.filter((item) => isRentalListing(item.property));
+
+  const prices = sales
     .map((item) => item.property?.price)
     .filter((price): price is number => typeof price === 'number' && price > 0);
 
-  const perSqm = results
+  const perSqm = sales
     .map((item) => item.property)
     .filter(
       (property): property is NonNullable<typeof property> =>
@@ -121,7 +152,12 @@ export function summariseCity(
     )
     .map((property) => (property.price as number) / (property.area_sqm as number));
 
+  const rentPrices = rents
+    .map((item) => item.property?.price)
+    .filter((price): price is number => typeof price === 'number' && price > 0);
+
   const currency = results.find((item) => item.property?.currency)?.property?.currency;
+  const perSqmMedian = median(perSqm);
 
   return {
     city: entry.name,
@@ -129,15 +165,59 @@ export function summariseCity(
     country: results[0]?.property?.country ?? 'Poland',
     listingCount: listingCount ?? results.length,
     avgPrice: prices.length ? Math.round(prices.reduce((a, b) => a + b, 0) / prices.length) : null,
+    medianPrice: median(prices),
     minPrice: prices.length ? Math.min(...prices) : null,
     maxPrice: prices.length ? Math.max(...prices) : null,
-    pricePerSqm: perSqm.length
-      ? Math.round(perSqm.reduce((a, b) => a + b, 0) / perSqm.length)
-      : null,
+    pricePerSqm: perSqmMedian === null ? null : Math.round(perSqmMedian),
+    saleCount: sales.length,
+    rentMedian: median(rentPrices),
+    rentCount: rents.length,
+    split: true,
     currency,
     lat: entry.lat,
     lon: entry.lon,
   };
+}
+
+/**
+ * The summaries straight from the catalogue's own statistics.
+ *
+ * One request instead of a search per city: the server reports each city's
+ * count, and - once it splits them - the sale and the rent figures apart.
+ * A server that reports only the count gives rows with the count and no
+ * price at all (`split: false`), never an average of sales and rents mixed.
+ */
+export function summariseFromStats(stats: CatalogueStats | null | undefined): CityMarketSummary[] {
+  const byKey = new Map((stats?.cities ?? []).map((city) => [cityKey(city.name), city]));
+  return CITY_CATALOGUE.map((entry) => {
+    const row = byKey.get(cityKey(entry.name)) ?? byKey.get(cityKey(entry.label));
+    const split = Boolean(row && ('sale' in row || 'rent' in row));
+    const sale = row?.sale ?? null;
+    const rent = row?.rent ?? null;
+    return {
+      city: entry.name,
+      label: entry.label,
+      country: 'Poland',
+      listingCount: row?.count ?? 0,
+      avgPrice: null,
+      medianPrice: sale?.median_price ?? null,
+      minPrice: sale?.min_price ?? null,
+      maxPrice: sale?.max_price ?? null,
+      pricePerSqm:
+        typeof sale?.median_price_per_sqm === 'number'
+          ? Math.round(sale.median_price_per_sqm)
+          : null,
+      saleCount: split ? (sale?.count ?? 0) : null,
+      rentMedian: rent?.median_rent ?? null,
+      rentCount: split ? (rent?.count ?? 0) : null,
+      periodFrom: row?.period?.from ?? null,
+      periodTo: row?.period?.to ?? null,
+      split,
+      currency: row?.currency ?? stats?.currencies?.[0],
+      lat: entry.lat,
+      lon: entry.lon,
+    };
+  });
 }
 
 /**
