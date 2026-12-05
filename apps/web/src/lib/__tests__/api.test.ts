@@ -262,7 +262,7 @@ describe("API Client", () => {
         } catch (e) {
           expect(e).toBeInstanceOf(ApiError);
           if (e instanceof ApiError) {
-            expect(e.message).toBe("API request failed");
+            expect(e.message).toBe("HTTP 503");
             expect(e.status).toBe(503);
             expect(e.request_id).toBeUndefined();
           }

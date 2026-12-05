@@ -196,9 +196,10 @@ describe('MarketTrendsPage', () => {
 
     render(<MarketTrendsPage />);
 
-    // The page shows a spinner when loading and no trends - multiple loaders exist (button + main)
-    const loaders = screen.getAllByTestId('loader-icon');
-    expect(loaders.length).toBeGreaterThan(0);
+    // The page holds the space with skeleton rows while nothing has loaded yet,
+    // and the Apply button carries its own spinner.
+    expect(screen.getAllByRole('status').length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('loader-icon').length).toBeGreaterThan(0);
   });
 
   it('renders market indicators after data loads', async () => {

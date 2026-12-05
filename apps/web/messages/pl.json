@@ -806,7 +806,17 @@
     "pageNotFoundDescription": "Strona, której szukasz, nie istnieje lub została przeniesiona.",
     "searchProperties": "Szukaj nieruchomości",
     "errorId": "Identyfikator błędu: {id}",
-    "unexpectedError": "Podczas ładowania tej strony wystąpił nieoczekiwany błąd."
+    "unexpectedError": "Podczas ładowania tej strony wystąpił nieoczekiwany błąd.",
+    "categories": {
+      "network": "Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.",
+      "timeout": "Serwer odpowiadał zbyt długo. Spróbuj ponownie.",
+      "auth": "To wymaga zalogowanego konta.",
+      "validation": "Niektóre wartości są nieprawidłowe. Sprawdź formularz i spróbuj ponownie.",
+      "not_found": "Nic nie znaleziono dla tego zapytania.",
+      "rate_limit": "Zbyt wiele zapytań w krótkim czasie. Odczekaj minutę i spróbuj ponownie.",
+      "server": "Serwer nie mógł obsłużyć tego zapytania. Spróbuj za chwilę.",
+      "unknown": "Coś poszło nie tak. Spróbuj za chwilę."
+    }
   },
   "favorites": {
     "title": "Moje ulubione",
@@ -2668,6 +2678,10 @@
         "hottestHint": "Najwyższe średnie ceny",
         "affordable": "Najtańsze",
         "affordableHint": "Najniższe średnie ceny"
+      },
+      "empty": {
+        "title": "Brak historii cen dla tego wyboru",
+        "description": "Katalog nie zawiera ofert z datą dla tego miasta i okresu. Wydłuż okres lub wyczyść miasto."
       }
     },
     "cityOverview": {

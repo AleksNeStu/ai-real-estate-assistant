@@ -100,7 +100,6 @@ async def get_market_trends(
     district: Optional[str] = Query(default=None, description="Filter by district"),
     interval: IntervalType = Query(default="month", description="Interval: month, quarter, year"),
     months_back: int = Query(default=12, ge=1, le=60, description="Months of history"),
-    user: User = Depends(get_current_active_user),
 ) -> MarketTrendsResponse:
     """Get market trend data."""
     # Load properties from cache
@@ -174,7 +173,6 @@ async def get_market_trends(
 async def get_market_indicators(
     request: Request,
     city: Optional[str] = Query(default=None, description="Filter by city"),
-    user: User = Depends(get_current_active_user),
     session: AsyncSession = Depends(get_db),
 ) -> MarketIndicatorsResponse:
     """Get market indicators."""
@@ -276,7 +274,6 @@ async def compare_areas(
     request: Request,
     city1: str = Query(..., description="First city to compare"),
     city2: str = Query(..., description="Second city to compare"),
-    user: User = Depends(get_current_active_user),
 ) -> AreaComparisonResponse:
     """Compare market metrics between two areas."""
 
@@ -401,7 +398,6 @@ async def compare_areas(
 async def get_area_insights(
     city: str,
     request: Request,
-    user: User = Depends(get_current_active_user),
 ) -> AreaInsightsResponse:
     """Get detailed market insights for a specific area."""
     from db.schemas import AreaInsightsResponse

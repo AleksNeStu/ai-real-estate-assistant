@@ -1992,7 +1992,17 @@
     "pageNotFoundDescription": "The page you are looking for does not exist or has been moved.",
     "searchProperties": "Search properties",
     "errorId": "Error ID: {id}",
-    "unexpectedError": "An unexpected error occurred while loading this page."
+    "unexpectedError": "An unexpected error occurred while loading this page.",
+    "categories": {
+      "network": "The server cannot be reached. Check the connection and try again.",
+      "timeout": "The server took too long to answer. Try again.",
+      "auth": "This needs a signed-in account.",
+      "validation": "Some of the values are not valid. Check the form and try again.",
+      "not_found": "Nothing was found for this request.",
+      "rate_limit": "Too many requests in a short time. Wait a minute and try again.",
+      "server": "The server could not answer this request. Try again in a moment.",
+      "unknown": "Something went wrong. Try again in a moment."
+    }
   },
   "validation": {
     "required": "This field is required",
@@ -2668,6 +2678,10 @@
         "hottestHint": "Highest average prices",
         "affordable": "Most Affordable",
         "affordableHint": "Lowest average prices"
+      },
+      "empty": {
+        "title": "No price history for this selection",
+        "description": "The catalogue holds no dated listings for this city and period. Widen the period or clear the city."
       }
     },
     "cityOverview": {

@@ -166,15 +166,21 @@ class TestMarketAPI:
         assert response.status_code == 401
 
     @pytest.mark.asyncio
-    async def test_market_trends_requires_auth(self, unauth_client):
-        """Test that market trends endpoint requires authentication."""
-        response = await unauth_client.get("/api/v1/market/trends")
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/api/v1/market/trends",
+            "/api/v1/market/indicators",
+            "/api/v1/market/compare?city1=Warsaw&city2=Krakow",
+            "/api/v1/market/area/Warsaw",
+        ],
+    )
+    async def test_market_overview_is_public(self, unauth_client, path):
+        """The market pages are on the public journey: a visitor reads them without an account.
 
-        assert response.status_code == 401
+        PRODUCT.md invariant 2 - only the account routes are gated. The price history of one
+        listing stays an account feature (above).
+        """
+        response = await unauth_client.get(path)
 
-    @pytest.mark.asyncio
-    async def test_market_indicators_requires_auth(self, unauth_client):
-        """Test that market indicators endpoint requires authentication."""
-        response = await unauth_client.get("/api/v1/market/indicators")
-
-        assert response.status_code == 401
+        assert response.status_code != 401, response.text

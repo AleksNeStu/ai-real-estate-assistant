@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 
-import { getMarketTrends, getMarketIndicators, ApiError } from '@/lib/api';
+import { getMarketTrends, getMarketIndicators } from '@/lib/api';
+import { userErrorMessage } from '@/lib/api/error-message';
 import { MarketTrends, MarketIndicators, MarketTrendPoint } from '@/lib/types';
 import { AreaComparisonComponent } from '@/components/analytics/area-comparison';
 import { PageHeader } from '@/components/ui/page-header';
@@ -14,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
-import { ErrorState } from '@/components/ui/states';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import {
   Select,
   SelectContent,
@@ -47,6 +48,8 @@ export default function MarketTrendsPage() {
   // the `search` and `cma` namespaces of the catalogue, so they are read from
   // there instead of being written out again here.
   const tSearch = useTranslations('search');
+  const tError = useTranslations('error');
+  const tCommon = useTranslations('common');
   const locale = useLocale();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,36 +61,48 @@ export default function MarketTrendsPage() {
   const [interval, setInterval] = useState<'month' | 'quarter' | 'year'>('month');
   const [monthsBack, setMonthsBack] = useState<number>(12);
 
-  const fetchData = async () => {
+  // The two requests are independent: a failure of the indicators must not
+  // cost the visitor the curve, and the other way round.
+  const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
-    try {
-      const [trendsData, indicatorsData] = await Promise.all([
-        getMarketTrends({
-          city: city || undefined,
-          interval,
-          months_back: monthsBack,
-        }),
-        getMarketIndicators(city || undefined),
-      ]);
-      setTrends(trendsData);
-      setIndicators(indicatorsData);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
-      } else if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError(t('errors.load'));
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+    const [trendsResult, indicatorsResult] = await Promise.allSettled([
+      getMarketTrends({
+        city: city || undefined,
+        interval,
+        months_back: monthsBack,
+      }),
+      getMarketIndicators(city || undefined),
+    ]);
 
+    if (trendsResult.status === 'fulfilled') setTrends(trendsResult.value);
+    if (indicatorsResult.status === 'fulfilled') setIndicators(indicatorsResult.value);
+
+    const failure =
+      trendsResult.status === 'rejected'
+        ? trendsResult.reason
+        : indicatorsResult.status === 'rejected'
+          ? indicatorsResult.reason
+          : null;
+    setError(failure ? userErrorMessage(failure, tError) : null);
+    setLoading(false);
+  }, [city, interval, monthsBack, tError]);
+
+  // The first load runs at once; after that the interval and the months
+  // refetch when the typing stops, and the city waits for "Apply" so each
+  // keystroke is not a request.
+  const firstLoad = useRef(true);
   useEffect(() => {
-    fetchData();
+    if (firstLoad.current) {
+      firstLoad.current = false;
+      void fetchData();
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void fetchData();
+    }, 400);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [interval, monthsBack]);
 
@@ -105,10 +120,7 @@ export default function MarketTrendsPage() {
 
   // The currency the prices of this market are in. It is what the districts
   // are quoted in as well - they come from the same catalogue.
-  const currency = useMemo(
-    () => chartData.find((point) => point.currency)?.currency,
-    [chartData]
-  );
+  const currency = useMemo(() => chartData.find((point) => point.currency)?.currency, [chartData]);
 
   // The price per m² of the last period - the one number of the curve that
   // belongs on the indicators panel.
@@ -123,11 +135,16 @@ export default function MarketTrendsPage() {
   });
   const chartCaption = t('chartCaption', {
     months: monthsBack,
-    interval: t(`filters.${interval === 'month' ? 'monthly' : interval === 'quarter' ? 'quarterly' : 'yearly'}`),
+    interval: t(
+      `filters.${interval === 'month' ? 'monthly' : interval === 'quarter' ? 'quarterly' : 'yearly'}`
+    ),
   });
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col" aria-live="polite">
+    <div
+      className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col"
+      aria-live="polite"
+    >
       <div className="border-b border-border px-6 pb-5 pt-6">
         <PageHeader
           title={t('title')}
@@ -175,11 +192,14 @@ export default function MarketTrendsPage() {
               min={1}
               max={60}
               value={monthsBack}
-              onChange={(e) => setMonthsBack(parseInt(e.target.value) || 12)}
+              onChange={(e) => {
+                const value = parseInt(e.target.value, 10);
+                setMonthsBack(Number.isFinite(value) ? Math.min(60, Math.max(1, value)) : 12);
+              }}
             />
           </div>
           <div>
-            <Button onClick={fetchData} disabled={loading} className="h-9">
+            <Button onClick={() => void fetchData()} disabled={loading} className="h-9">
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
               {tSearch('filters.applyFilters')}
             </Button>
@@ -189,23 +209,30 @@ export default function MarketTrendsPage() {
 
       {error ? (
         <div className="px-6 pt-6">
-          <ErrorState title={error} />
+          <ErrorState
+            title={t('errors.load')}
+            description={error}
+            onRetry={() => void fetchData()}
+            retryLabel={tError('retry')}
+          />
         </div>
       ) : null}
 
       {loading && !trends ? (
-        <div className="flex items-center justify-center px-6 py-16" role="status">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
+        <div className="px-6 py-6" role="status" aria-label={tCommon('loading')}>
+          <LoadingState rows={4} />
         </div>
       ) : (
         <div className="grid flex-1 grid-cols-1 gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <main className="flex min-w-0 flex-col gap-6">
+          <div className="flex min-w-0 flex-col gap-6">
             {trends && trends.data_points.length > 0 ? (
               <MarketTrendsChartsLazy chartData={chartData} caption={chartCaption} />
+            ) : trends && !error ? (
+              <EmptyState title={t('empty.title')} description={t('empty.description')} />
             ) : null}
 
             <AreaComparisonComponent />
-          </main>
+          </div>
 
           <aside className="flex min-w-0 flex-col gap-4">
             {indicators ? (
@@ -216,9 +243,7 @@ export default function MarketTrendsPage() {
               />
             ) : null}
 
-            {indicators ? (
-              <DistrictsLedger indicators={indicators} currency={currency} />
-            ) : null}
+            {indicators ? <DistrictsLedger indicators={indicators} currency={currency} /> : null}
 
             <Link
               href={`/${locale}/cma`}

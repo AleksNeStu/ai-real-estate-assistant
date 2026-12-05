@@ -227,7 +227,7 @@ describe('api.ts Core Utility Functions', () => {
       } catch (error) {
         expect(error).toBeInstanceOf(ApiError);
         if (error instanceof ApiError) {
-          expect(error.message).toBe('API request failed');
+          expect(error.message).toBe('HTTP 503');
         }
       }
     });
