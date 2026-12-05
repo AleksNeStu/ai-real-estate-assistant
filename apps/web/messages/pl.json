@@ -1640,7 +1640,10 @@
       "removeFromFavorites": "Usuń z ulubionych",
       "loginRequired": "Zaloguj się, aby zapisać tę nieruchomość",
       "viewDetails": "Zobacz szczegóły",
-      "bedsUnit": "pokoi"
+      "bedsUnit": "pokoi",
+      "rentTag": "wynajem",
+      "saleTag": "sprzedaż",
+      "perMonth": "{price} /mies."
     },
     "favorite": {
       "add": "Dodaj do ulubionych",
@@ -1817,7 +1820,13 @@
     },
     "parsed": {
       "note": "Odczytane z Twojego zdania — zmień dowolny filtr.",
-      "empty": "Zdanie decyduje — dodaj własne filtry."
+      "empty": "Zdanie decyduje — dodaj własne filtry.",
+      "city": "miasto = {value}",
+      "minPrice": "cena ≥ {value}",
+      "maxPrice": "cena ≤ {value}",
+      "rooms": "pokoje = {value}",
+      "type": "typ = {value}",
+      "listing": "oferta = {value}"
     },
     "sortOptions": {
       "relevance": "Trafność",
@@ -1861,7 +1870,9 @@
       "medianYearBuilt": "rok budowy",
       "note": "z ogłoszeń na ekranie",
       "empty": "Nie ma jeszcze czego analizować",
-      "cityOverview": "Przegląd miasta →"
+      "cityOverview": "Przegląd miasta →",
+      "noteSales": "tylko sprzedaż w widoku",
+      "noSales": "Brak ofert sprzedaży w widoku — najmu nie uśrednia się ze sprzedażą."
     },
     "export": {
       "title": "Eksportuj wyniki",
@@ -1958,10 +1969,13 @@
       "thumbsUp": "Kciuk w górę — trafiony wynik"
     },
     "examples": {
-      "madrid": "Mieszkanie z 2 pokojami poniżej 500 000 $ w Madrycie",
       "houseGarden": "Dom z ogrodem w Krakowie",
       "studioCity": "Apartament typu studio w centrum miasta",
-      "luxuryParking": "Luksusowe mieszkanie z miejscem parkingowym w Warszawie"
+      "luxuryParking": "Luksusowe mieszkanie z miejscem parkingowym w Warszawie",
+      "twoRoomsIn": "Mieszkanie 2-pokojowe, {city}",
+      "houseGardenIn": "Dom z ogrodem, {city}",
+      "studioIn": "Kawalerka blisko centrum, {city}",
+      "parkingIn": "Mieszkanie z parkingiem, {city}"
     },
     "mapControls": {
       "controls": "Sterowanie mapą",
@@ -2004,6 +2018,18 @@
     "mapAttribution": "OpenStreetMap",
     "page": {
       "requestId": "Identyfikator żądania: {id}"
+    },
+    "unmatched": {
+      "title": "{place} nie ma w tym katalogu",
+      "description": "Katalog obejmuje: {cities}.",
+      "descriptionUnknown": "Katalog demo obejmuje stały zestaw polskich miast."
+    },
+    "heatmapLegend": {
+      "density": "Gęstość ofert",
+      "price": "Cena",
+      "pricePerSqm": "Cena za m²",
+      "yield": "Rentowność najmu",
+      "aria": "Legenda: {label}"
     }
   },
   "settings": {
@@ -2695,10 +2721,16 @@
         "min": "Min",
         "max": "Max",
         "perSqm": "za m²",
-        "perSqmUnit": "m²"
+        "perSqmUnit": "m²",
+        "saleMedian": "Mediana sprzedaży",
+        "sample": "Sprzedaż",
+        "rentMedian": "Najem /mies.",
+        "perSqmMedian": "mediana /m²"
       },
       "ledger": {
-        "note": "Ceny w {unit}. „—” oznacza, że katalog nie ma tam ofert; podłączony dostawca danych je uzupełni."
+        "note": "Ceny w {unit}. „—” oznacza, że katalog nie ma tam ofert; podłączony dostawca danych je uzupełni.",
+        "noteSplit": "Mediany w {unit}. Sprzedaż i najem liczone osobno; „—” oznacza, że katalog nie ma tam ofert tego rodzaju.",
+        "pending": "Katalog nie podaje jeszcze sprzedaży i najmu osobno, więc pokazana jest tylko liczba ofert."
       },
       "detail": {
         "listings": "{count, plural, one {# oferta} few {# oferty} many {# ofert} other {# oferty}}",
@@ -2707,7 +2739,13 @@
         "searchCta": "Szukaj: {city}",
         "trendsCta": "Trendy rynku →",
         "empty": "Katalog nie ma ofert w mieście {city}. Na własnym wdrożeniu podłącz dostawcę danych z Twoim kluczem w Admin → Źródła danych i ten wiersz wypełni się sam.",
-        "dataSourcesCta": "Otwórz źródła danych →"
+        "dataSourcesCta": "Otwórz źródła danych →",
+        "median": "mediana {value}",
+        "rentMedian": "mediana najmu {value} /mies.",
+        "period": "wystawione {from} – {to}",
+        "sample": "{count, plural, one {# sprzedaż} few {# sprzedaże} many {# sprzedaży} other {# sprzedaży}}",
+        "noSales": "Katalog nie ma ofert sprzedaży w mieście {city}, więc cena sprzedaży nie jest pokazana.",
+        "emptyNoAdmin": "Katalog nie ma ofert w mieście {city}. Własne wdrożenie wypełnia ten wiersz z własnego źródła danych."
       },
       "errors": {
         "noData": "Brak danych miasta. Baza nieruchomości może być pusta albo API jest niedostępne."
@@ -4084,7 +4122,11 @@
       "instrumentPerMonth": "≈{amount}/mies.",
       "instrumentPerSqm": "{amount} {currency}/m²",
       "matches": "{count} dopasowań",
-      "mapLabel": "Dopasowania na mapie"
+      "mapLabel": "Dopasowania na mapie",
+      "instrumentRooms": "{rooms, plural, one {# pokój} few {# pokoje} many {# pokoi} other {# pokoju}}",
+      "instrumentArea": "{area} m²",
+      "instrumentFailed": "Katalog na żywo nie odpowiedział. Otwórz wyszukiwanie, aby spróbować ponownie.",
+      "instrumentEmpty": "Nic w katalogu nie pasuje teraz do tego pytania."
     },
     "chips": {
       "label": "Spróbuj jednego z tych:",
@@ -4159,7 +4201,20 @@
         "Hałas",
         "Transport",
         "Jakość powietrza"
-      ]
+      ],
+      "regions": {
+        "poland": "Polska",
+        "eu": "Unia Europejska",
+        "uk": "Wielka Brytania",
+        "us": "Stany Zjednoczone",
+        "elsewhere": "Gdziekolwiek indziej"
+      },
+      "regionSubs": {
+        "poland": "katalog demo",
+        "eu": "DE · ES · IT · PT · FR · …",
+        "elsewhere": "o jedno źródło danych dalej"
+      },
+      "failed": "Katalog nie odpowiedział, więc jego liczby nie są pokazane."
     },
     "limits": {
       "title": "Czym to demo jest, a czym nie jest.",

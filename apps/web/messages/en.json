@@ -222,7 +222,10 @@
       "removeFromFavorites": "Remove from favorites",
       "loginRequired": "Log in to save this property",
       "viewDetails": "View Details",
-      "bedsUnit": "beds"
+      "bedsUnit": "beds",
+      "rentTag": "rent",
+      "saleTag": "sale",
+      "perMonth": "{price} /mo"
     },
     "favorite": {
       "add": "Add to favorites",
@@ -297,7 +300,13 @@
     },
     "parsed": {
       "note": "Read from your sentence — change any of them in the filters.",
-      "empty": "The sentence decides — add filters of your own."
+      "empty": "The sentence decides — add filters of your own.",
+      "city": "city = {value}",
+      "minPrice": "price ≥ {value}",
+      "maxPrice": "price ≤ {value}",
+      "rooms": "rooms = {value}",
+      "type": "type = {value}",
+      "listing": "listing = {value}"
     },
     "sortOptions": {
       "relevance": "Relevance",
@@ -341,7 +350,9 @@
       "medianYearBuilt": "year built",
       "note": "from the listings in view",
       "empty": "Nothing to analyse yet",
-      "cityOverview": "City overview →"
+      "cityOverview": "City overview →",
+      "noteSales": "sales in view only",
+      "noSales": "No sale listings in view — rents are not averaged with sales."
     },
     "export": {
       "title": "Export Results",
@@ -438,10 +449,13 @@
     "propertyMap": "Property map",
     "propertyMapWithMapbox": "Property map with Mapbox",
     "examples": {
-      "madrid": "2-bedroom apartment under $500,000 in Madrid",
       "houseGarden": "House with garden in Krakow",
       "studioCity": "Studio apartment near city center",
-      "luxuryParking": "Luxury apartment with parking in Warsaw"
+      "luxuryParking": "Luxury apartment with parking in Warsaw",
+      "twoRoomsIn": "2-room apartment in {city}",
+      "houseGardenIn": "House with garden in {city}",
+      "studioIn": "Studio near the centre of {city}",
+      "parkingIn": "Apartment with parking in {city}"
     },
     "mapControls": {
       "controls": "Map controls",
@@ -484,6 +498,18 @@
     "mapAttribution": "OpenStreetMap",
     "page": {
       "requestId": "Request ID: {id}"
+    },
+    "unmatched": {
+      "title": "{place} is not in this catalogue",
+      "description": "The catalogue covers {cities}.",
+      "descriptionUnknown": "The demo catalogue covers a fixed set of Polish cities."
+    },
+    "heatmapLegend": {
+      "density": "Property density",
+      "price": "Price",
+      "pricePerSqm": "Price per m²",
+      "yield": "Rental yield",
+      "aria": "{label} legend"
     }
   },
   "mortgage": {
@@ -2695,10 +2721,16 @@
         "min": "Min",
         "max": "Max",
         "perSqm": "per m²",
-        "perSqmUnit": "m²"
+        "perSqmUnit": "m²",
+        "saleMedian": "Sale median",
+        "sample": "Sales",
+        "rentMedian": "Rent /mo",
+        "perSqmMedian": "median /m²"
       },
       "ledger": {
-        "note": "Prices in {unit}. \"—\" means the catalogue holds no listings there; a connected data provider fills it."
+        "note": "Prices in {unit}. \"—\" means the catalogue holds no listings there; a connected data provider fills it.",
+        "noteSplit": "Medians in {unit}. Sales and rents are counted apart; \"—\" means the catalogue holds none of that kind there.",
+        "pending": "The catalogue does not report sales and rents apart yet, so only the listing count is shown."
       },
       "detail": {
         "listings": "{count, plural, one {# listing} other {# listings}}",
@@ -2707,7 +2739,13 @@
         "searchCta": "Search {city}",
         "trendsCta": "Market trends →",
         "empty": "The catalogue holds no listings in {city}. On your own deployment, connect a data provider with your key in Admin → Data sources and this row fills itself.",
-        "dataSourcesCta": "Open data sources →"
+        "dataSourcesCta": "Open data sources →",
+        "median": "median {value}",
+        "rentMedian": "rent median {value} /mo",
+        "period": "listed {from} – {to}",
+        "sample": "{count, plural, one {# sale} other {# sales}}",
+        "noSales": "The catalogue holds no sale listings in {city}, so no sale price is shown.",
+        "emptyNoAdmin": "The catalogue holds no listings in {city}. A self-hosted deployment fills this row from its own data source."
       },
       "errors": {
         "noData": "No city data available. The property database may be empty or the API is unreachable."
@@ -4084,7 +4122,11 @@
       "instrumentPerMonth": "≈{amount}/mo",
       "instrumentPerSqm": "{amount} {currency}/m²",
       "matches": "{count} matches",
-      "mapLabel": "The matches on the map"
+      "mapLabel": "The matches on the map",
+      "instrumentRooms": "{rooms, plural, one {# room} other {# rooms}}",
+      "instrumentArea": "{area} m²",
+      "instrumentFailed": "The live catalogue did not answer. Open the search to try again.",
+      "instrumentEmpty": "Nothing in the catalogue matches this question right now."
     },
     "chips": {
       "label": "Try one of these:",
@@ -4159,7 +4201,20 @@
         "Noise",
         "Transport",
         "Air quality"
-      ]
+      ],
+      "regions": {
+        "poland": "Poland",
+        "eu": "European Union",
+        "uk": "United Kingdom",
+        "us": "United States",
+        "elsewhere": "Anywhere else"
+      },
+      "regionSubs": {
+        "poland": "the demo catalogue",
+        "eu": "DE · ES · IT · PT · FR · …",
+        "elsewhere": "a data source away"
+      },
+      "failed": "The catalogue did not answer, so its numbers are not shown."
     },
     "limits": {
       "title": "What the demo is, and what it is not.",
