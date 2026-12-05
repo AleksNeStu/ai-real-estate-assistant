@@ -46,9 +46,6 @@ export function NeighborhoodSummary({
       return;
     }
     let cancelled = false;
-    // Prop-driven fetch is the natural pattern here; setting state directly
-    // is intentional.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     setError(null);
     neighborhoodSummaryApi({

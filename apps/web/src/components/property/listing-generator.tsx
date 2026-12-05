@@ -2,19 +2,41 @@
 
 import React, { useState } from 'react';
 import { Sparkles, Copy, Check, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ListingGenerationRequest, ListingGenerationResult } from '@/lib/types';
+import type {
+  ListingGenerationRequest,
+  ListingGenerationResult,
+  ListingLanguage,
+} from '@/lib/types';
 import { generateListing } from '@/lib/api';
+import { userErrorMessage } from '@/lib/api/error-message';
 
 interface ListingGeneratorProps {
   propertyId: string;
   className?: string;
   compact?: boolean;
+}
+
+/** The languages the generator writes in; a page in another one gets English. */
+const LISTING_LANGUAGES: readonly ListingLanguage[] = [
+  'en',
+  'pl',
+  'es',
+  'de',
+  'fr',
+  'it',
+  'pt',
+  'ru',
+];
+
+function listingLanguage(locale: string): ListingLanguage {
+  const code = locale.slice(0, 2).toLowerCase() as ListingLanguage;
+  return LISTING_LANGUAGES.includes(code) ? code : 'en';
 }
 
 // Platform character limits for display
@@ -31,6 +53,9 @@ export function ListingGenerator({
   compact = false,
 }: ListingGeneratorProps) {
   const t = useTranslations();
+  const tError = useTranslations('error');
+  // The listing is written in the language of the page it is asked from.
+  const locale = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +73,7 @@ export function ListingGenerator({
     const request: ListingGenerationRequest = {
       property_id: propertyId,
       tone: 'professional',
-      language: 'en',
+      language: listingLanguage(locale),
       generate_description: true,
       generate_headlines: true,
       headline_count: 5,
@@ -66,7 +91,7 @@ export function ListingGenerator({
         setIsOpen(true);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('listingGenerator.failed'));
+      setError(userErrorMessage(err, tError));
     } finally {
       setIsLoading(false);
     }
@@ -212,7 +237,9 @@ export function ListingGenerator({
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-app text-muted-foreground">
-                        {t('listingGenerator.headlinesGenerated', { count: result.headlines.length })}
+                        {t('listingGenerator.headlinesGenerated', {
+                          count: result.headlines.length,
+                        })}
                       </span>
                       <Button
                         variant="ghost"
@@ -241,7 +268,9 @@ export function ListingGenerator({
                         >
                           <span className="text-app">{headline}</span>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className={cn('text-annot', getCharCountColor(headline.length, 80))}>
+                            <span
+                              className={cn('text-annot', getCharCountColor(headline.length, 80))}
+                            >
                               {headline.length}c
                             </span>
                             <Button
@@ -316,9 +345,7 @@ export function ListingGenerator({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-muted-foreground text-app">
-                    {t('listingGenerator.noSocial')}
-                  </p>
+                  <p className="text-muted-foreground text-app">{t('listingGenerator.noSocial')}</p>
                 )}
               </TabsContent>
             </Tabs>

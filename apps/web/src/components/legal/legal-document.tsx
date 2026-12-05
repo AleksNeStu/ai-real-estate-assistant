@@ -18,24 +18,18 @@ export function LegalDocumentView({
   children?: ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-read px-4 md:px-6 py-10">
+    <div className="mx-auto w-full max-w-read px-4 md:px-6 py-10">
       <div>
         <header className="space-y-2 border-b border-border pb-6">
-          <h1 className="text-title font-semibold text-foreground">
-            {document.title}
-          </h1>
-          <p className="text-annot text-muted-foreground">
-            Last changed {document.updated}
-          </p>
+          <h1 className="text-title font-semibold text-foreground">{document.title}</h1>
+          <p className="text-annot text-muted-foreground">Last changed {document.updated}</p>
           {children}
         </header>
 
         <div className="space-y-8 py-8">
           {document.sections.map((section) => (
             <section key={section.heading} id={section.id} className="scroll-mt-20 space-y-3">
-              <h2 className="text-h3 font-semibold text-foreground">
-                {section.heading}
-              </h2>
+              <h2 className="text-h3 font-semibold text-foreground">{section.heading}</h2>
               {section.paragraphs.map((paragraph) => (
                 <p key={paragraph} className="text-body text-muted-foreground">
                   {paragraph}
@@ -65,6 +59,6 @@ export function LegalDocumentView({
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }
