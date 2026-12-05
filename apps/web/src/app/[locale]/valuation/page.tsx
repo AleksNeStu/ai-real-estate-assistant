@@ -16,7 +16,7 @@ import { RegisterValuation } from '@/components/valuation/register-valuation';
 import { ValuationShare } from '@/components/valuation/valuation-share';
 import { priceForecastApi, valuationApi } from '@/lib/api';
 import type { PriceForecastResponse, ValuationResponse } from '@/lib/api/tools';
-import { formatPrice } from '@/lib/format';
+import { DEFAULT_CURRENCY, formatPrice, priceCurrency } from '@/lib/format';
 import { absoluteUrl } from '@/lib/site';
 import { encodeValuationSlug } from '@/lib/valuation-slug';
 
@@ -39,7 +39,7 @@ const DEFAULT_FORM: FeatureForm = {
   rooms: '',
   year_built: '',
   price: '',
-  currency: 'EUR',
+  currency: DEFAULT_CURRENCY,
 };
 
 const HORIZON_OPTIONS = [1, 3, 5, 10];
@@ -205,7 +205,9 @@ export default function ValuationPage() {
           title={t('title')}
           description={t('description')}
           actions={
-            <MonoAnnotation>{mode === 'address' ? t('registerSource') : t('source')}</MonoAnnotation>
+            <MonoAnnotation>
+              {mode === 'address' ? t('registerSource') : t('source')}
+            </MonoAnnotation>
           }
         />
       </div>
@@ -369,38 +371,40 @@ export default function ValuationPage() {
           )}
 
           {mode === 'address' ? null : (
-          <div className="flex flex-col gap-1.5">
-            <span className="text-annot font-medium text-foreground">{t('horizons.title')}</span>
-            <div className="flex flex-wrap gap-1.5">
-              {HORIZON_OPTIONS.map((years) => {
-                const active = horizons.includes(years);
-                return (
-                  <button
-                    key={years}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => toggleHorizon(years)}
-                    disabled={loading}
-                    className={[
-                      'h-8 flex-1 rounded-md border px-2 font-mono text-label font-medium transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
-                      active
-                        ? 'border-foreground bg-foreground text-background'
-                        : 'border-border bg-background text-foreground hover:bg-muted',
-                    ].join(' ')}
-                  >
-                    {t('horizons.short', { years })}
-                  </button>
-                );
-              })}
+            <div className="flex flex-col gap-1.5">
+              <span className="text-annot font-medium text-foreground">{t('horizons.title')}</span>
+              <div className="flex flex-wrap gap-1.5">
+                {HORIZON_OPTIONS.map((years) => {
+                  const active = horizons.includes(years);
+                  return (
+                    <button
+                      key={years}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleHorizon(years)}
+                      disabled={loading}
+                      className={[
+                        'h-8 flex-1 rounded-md border px-2 font-mono text-label font-medium transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+                        // Selected is a marked chip on the chrome, not a second
+                        // primary button beside the teal one.
+                        active
+                          ? 'border-ring bg-muted text-foreground'
+                          : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground',
+                      ].join(' ')}
+                    >
+                      {t('horizons.short', { years })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
           )}
 
           <Button
             type="submit"
             disabled={loading || !canSubmit}
             data-testid="valuation-submit"
-            className="w-full"
+            className="w-full gap-2 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
           >
             {loading ? (
               <>
@@ -435,9 +439,7 @@ export default function ValuationPage() {
           {registerResult ? (
             <>
               <RegisterValuation result={registerResult} />
-              {shareUrl ? (
-                <ValuationShare url={shareUrl} openLabel={t('share.open')} />
-              ) : null}
+              {shareUrl ? <ValuationShare url={shareUrl} openLabel={t('share.open')} /> : null}
             </>
           ) : result ? (
             <>
@@ -479,7 +481,11 @@ export default function ValuationPage() {
                   {result.median_price_per_sqm ? (
                     <p className="text-annot text-muted-foreground">
                       {t('result.cityMedian')}:{' '}
-                      {formatPrice(result.median_price_per_sqm, result.currency || 'EUR', locale)}
+                      {formatPrice(
+                        result.median_price_per_sqm,
+                        priceCurrency(result.currency),
+                        locale
+                      )}
                       /m²
                     </p>
                   ) : null}
@@ -488,16 +494,14 @@ export default function ValuationPage() {
                       {t('result.neighborhoodMedian')}:{' '}
                       {formatPrice(
                         result.neighborhood_median_price_per_sqm,
-                        result.currency || 'EUR',
+                        priceCurrency(result.currency),
                         locale
                       )}
                       /m²
                     </p>
                   ) : null}
                   {result.explanation ? (
-                    <p className="text-app leading-5 text-muted-foreground">
-                      {result.explanation}
-                    </p>
+                    <p className="text-app leading-5 text-muted-foreground">{result.explanation}</p>
                   ) : null}
                   <p className="text-annot text-muted-foreground">{result.disclaimer}</p>
                   <Link
@@ -512,7 +516,9 @@ export default function ValuationPage() {
           ) : (
             <EmptyState
               title={mode === 'address' ? t('empty.titleAddress') : t('empty.title')}
-              description={mode === 'address' ? t('empty.descriptionAddress') : t('empty.description')}
+              description={
+                mode === 'address' ? t('empty.descriptionAddress') : t('empty.description')
+              }
             />
           )}
         </div>

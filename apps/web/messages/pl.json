@@ -3162,7 +3162,8 @@
         "sampleCount": "{count, plural, one {# zarejestrowana sprzedaż} few {# zarejestrowane sprzedaże} other {# zarejestrowanych sprzedaży}}",
         "period": "Okres",
         "confidence": "Pewność",
-        "sales": "Sprzedaże, na których opiera się wycena"
+        "sales": "Sprzedaże, na których opiera się wycena",
+        "noEstimate": "Za mało zarejestrowanych transakcji, by oszacować wartość."
       },
       "registerSource": "RCN · Rejestr Cen Nieruchomości — oficjalne ceny notarialne",
       "page": {
@@ -3183,6 +3184,11 @@
         "copied": "Skopiowano",
         "share": "Udostępnij",
         "open": "Otwórz wycenę"
+      },
+      "confidenceLevels": {
+        "high": "Wysoka",
+        "medium": "Średnia",
+        "low": "Niska"
       }
     },
     "usage": {

@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 
 import { ChartFrame } from '@/components/ui/chart-frame';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, priceCurrency } from '@/lib/format';
 import type { ForecastPoint, PriceForecastResponse } from '@/lib/api/tools';
 
 /**
@@ -39,7 +39,7 @@ export interface ForecastChartProps {
 export function ForecastChart({ result, className }: ForecastChartProps) {
   const t = useTranslations('pages.valuation');
   const locale = useLocale();
-  const currency = result.currency || 'EUR';
+  const currency = priceCurrency(result.currency);
 
   const points: PlotPoint[] = [
     {
@@ -74,11 +74,8 @@ export function ForecastChart({ result, className }: ForecastChartProps) {
   const span = Math.max(maxY - minY, 1);
 
   const x = (years: number) =>
-    PADDING_X +
-    ((years - minX) / Math.max(maxX - minX, 1)) * (VIEW_WIDTH - 2 * PADDING_X);
-  const y = (value: number) =>
-    BASELINE_Y -
-    ((value - minY) / span) * (BASELINE_Y - PADDING_Y - 8);
+    PADDING_X + ((years - minX) / Math.max(maxX - minX, 1)) * (VIEW_WIDTH - 2 * PADDING_X);
+  const y = (value: number) => BASELINE_Y - ((value - minY) / span) * (BASELINE_Y - PADDING_Y - 8);
 
   const upperPath = points.map((point) => `${x(point.years_ahead)},${y(point.upper)}`);
   const lowerPath = [...points]

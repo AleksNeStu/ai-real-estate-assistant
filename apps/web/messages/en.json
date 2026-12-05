@@ -3162,7 +3162,8 @@
         "sampleCount": "{count, plural, one {# registered sale} other {# registered sales}}",
         "period": "Period",
         "confidence": "Confidence",
-        "sales": "The sales behind the estimate"
+        "sales": "The sales behind the estimate",
+        "noEstimate": "Not enough registered sales to estimate a value."
       },
       "registerSource": "RCN · Rejestr Cen Nieruchomości — official notarial prices",
       "page": {
@@ -3183,6 +3184,11 @@
         "copied": "Copied",
         "share": "Share",
         "open": "Open the answer"
+      },
+      "confidenceLevels": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
       }
     },
     "usage": {

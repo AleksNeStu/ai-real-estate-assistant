@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { formatPrice as formatPriceInLocale } from '@/lib/format';
+import { formatPrice as formatPriceInLocale, priceCurrency } from '@/lib/format';
 import { StatTile } from '@/components/ui/stat-tile';
 import type { CMAComparable } from '@/lib/types';
 
@@ -19,10 +19,7 @@ interface StepAdjustmentsProps {
  * API's own - a factor the reader changes is changed in place, and the
  * adjusted price follows.
  */
-export function StepAdjustments({
-  comparables,
-  onComparablesChange,
-}: StepAdjustmentsProps) {
+export function StepAdjustments({ comparables, onComparablesChange }: StepAdjustmentsProps) {
   const locale = useLocale();
   const t = useTranslations('cma.adjustments');
 
@@ -71,7 +68,7 @@ export function StepAdjustments({
   const formatCurrency = (value: number, currency?: string) => {
     // The wizard used to force every price into euros with German separators,
     // whatever the listing said and whatever language the reader picked.
-    return formatPriceInLocale(value, currency || 'EUR', locale);
+    return formatPriceInLocale(value, priceCurrency(currency), locale);
   };
 
   const getTotalAdjustments = (comp: CMAComparable): number => {
@@ -156,11 +153,7 @@ export function StepAdjustments({
                       className="w-16 rounded-sm border border-input bg-background px-1.5 py-1 text-right font-mono text-annot text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
                       value={adj.adjustment_percent}
                       onChange={(e) =>
-                        handleAdjustmentChange(
-                          compIndex,
-                          adjIndex,
-                          parseFloat(e.target.value) || 0
-                        )
+                        handleAdjustmentChange(compIndex, adjIndex, parseFloat(e.target.value) || 0)
                       }
                     />
                   </span>
@@ -213,10 +206,7 @@ export function StepAdjustments({
           )}`}
           label={t('priceRange')}
         />
-        <StatTile
-          value={formatCurrency(getMedianPrice(comparables))}
-          label={t('medianPrice')}
-        />
+        <StatTile value={formatCurrency(getMedianPrice(comparables))} label={t('medianPrice')} />
       </section>
     </div>
   );

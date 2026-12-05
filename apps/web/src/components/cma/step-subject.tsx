@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { searchProperties } from '@/lib/api';
-import { formatPrice as formatPriceInLocale } from '@/lib/format';
+import { formatPrice as formatPriceInLocale, priceCurrency } from '@/lib/format';
 import type { Property } from '@/lib/types';
 
 interface StepSubjectProps {
@@ -22,10 +22,7 @@ interface StepSubjectProps {
  * area, rooms, type. The numbers are the property's own - nothing here is
  * derived or rounded on the way to the screen.
  */
-export function StepSubject({
-  subjectProperty,
-  onPropertySelect,
-}: StepSubjectProps) {
+export function StepSubject({ subjectProperty, onPropertySelect }: StepSubjectProps) {
   const t = useTranslations('cma.subject');
   const locale = useLocale();
   const [searchQuery, setSearchQuery] = useState('');
@@ -57,7 +54,7 @@ export function StepSubject({
     if (!price) return 'N/A';
     // The wizard used to force every price into euros with German separators,
     // whatever the listing said and whatever language the reader picked.
-    return formatPriceInLocale(price, currency || subjectProperty?.currency || 'EUR', locale);
+    return formatPriceInLocale(price, priceCurrency(currency || subjectProperty?.currency), locale);
   };
 
   const facts = subjectProperty
