@@ -1,18 +1,25 @@
 'use client';
 
 import React from 'react';
-import { TrendingUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+
 import { formatMonthlyPayment } from '@/lib/mortgage';
+import { isRentalListing, priceCurrency } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 interface MortgageEstimateProps {
   /** Listing price. Component hides itself if invalid. */
   price?: number | null;
-  /** Currency code (defaults to USD). */
-  currency?: string;
+  /** The listing's currency; the deployment's when the listing has none. */
+  currency?: string | null;
+  /**
+   * The listing's kind. A rent is not bought, so a rental gets no mortgage
+   * estimate at all.
+   */
+  listingType?: string | null;
   /** Locale used by Intl.NumberFormat. */
   locale?: string;
-  /** Annual interest rate percent (default 6.5% to match a realistic EU/US average). */
+  /** Annual interest rate percent - stated on the screen, never only in a tooltip. */
   interestRate?: number;
   /** Down payment percent (default 20). */
   downPaymentPercent?: number;
@@ -23,14 +30,17 @@ interface MortgageEstimateProps {
 }
 
 /**
- * Tiny inline monthly-payment estimate for property cards.
+ * The monthly payment a purchase price implies, with its assumptions.
  *
- * Pure client-side math — no network call. Renders nothing when the
- * price is missing or invalid so it stays safe to drop into any card.
+ * Pure client-side math - no network call - so the rate, the down payment
+ * and the term it rests on are written beside the figure: a reader sees what
+ * the number assumes, not only the number. Renders nothing for a rental or a
+ * missing price.
  */
 export function MortgageEstimate({
   price,
-  currency = 'USD',
+  currency,
+  listingType,
   locale = 'en-US',
   interestRate = 6.5,
   downPaymentPercent = 20,
@@ -38,39 +48,37 @@ export function MortgageEstimate({
   className,
 }: MortgageEstimateProps) {
   const t = useTranslations('property');
-  const estimate = formatMonthlyPayment(price, {
-    currency,
-    locale,
-    interestRate,
-    downPaymentPercent,
-    loanYears,
-  });
+  const rental = isRentalListing({ listing_type: listingType });
+  const estimate = rental
+    ? null
+    : formatMonthlyPayment(price, {
+        currency: priceCurrency(currency),
+        locale,
+        interestRate,
+        downPaymentPercent,
+        loanYears,
+      });
   if (!estimate) return null;
+
+  const assumptions = t('estimate.assumptions', {
+    down: downPaymentPercent,
+    years: loanYears,
+    rate: interestRate,
+  });
 
   return (
     <div
       data-testid="mortgage-estimate"
-      className={[
-        'inline-flex items-center gap-1.5 rounded-full',
-        'bg-success/10 text-success dark:bg-chart-7/40 dark:text-chart-7-ink',
-        'px-2.5 py-1 text-annot font-medium border border-chart-7/60',
-        'dark:border-chart-7/40',
-        className ?? '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      aria-label={t('estimateLabel', { value: estimate.display })}
-      title={t('estimateTitle', {
-        down: downPaymentPercent,
-        years: loanYears,
-        rate: interestRate,
-      })}
+      className={cn('flex flex-col gap-0.5 text-annot text-muted-foreground', className)}
+      aria-label={`${t('estimateLabel', { value: estimate.display })} - ${assumptions}`}
     >
-      <TrendingUp className="h-3 w-3" aria-hidden />
-      <span>{estimate.display}</span>
-      {/* The abbreviation is text on the chip, so it carries the full ink:
-          the opacity variants measured 2.82 and 2.78 on their own surface. */}
-      <span className="text-success dark:text-chart-7-ink font-normal">{t('estimate.abbr')}</span>
+      <span className="flex items-baseline gap-1.5">
+        <span className="font-mono font-medium tabular-nums text-foreground">
+          {estimate.display}
+        </span>
+        <span>{t('estimate.abbr')}</span>
+      </span>
+      <span>{assumptions}</span>
     </div>
   );
 }

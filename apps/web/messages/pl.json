@@ -1605,7 +1605,9 @@
     "whatsNearbyExtra": {
       "categoryCount": "{count} {label}",
       "coordinates": "Współrzędne: {latitude}, {longitude}"
-    }
+    },
+    "noSummary": "Brak podsumowania dla tej okolicy.",
+    "aiLabel": "Podsumowanie AI — nie jest źródłem"
   },
   "portfolio": {
     "title": "Analiza portfela",
@@ -1684,7 +1686,11 @@
       "source": "Źródło",
       "backToSearch": "Wróć do wyszukiwania",
       "notFound": "Ta oferta nie jest już dostępna.",
-      "loadError": "Nie udało się wczytać oferty. Spróbuj ponownie za chwilę."
+      "loadError": "Nie udało się wczytać oferty. Spróbuj ponownie za chwilę.",
+      "energyRating": "Klasa energetyczna",
+      "rent": "Czynsz miesięczny",
+      "sourceLabel": "Źródło:",
+      "readOn": "odczytano"
     },
     "estimateLabel": "Szacowana rata miesięczna: {value}",
     "estimateTitle": "Szacowana rata miesięczna przy wkładzie {down}%, {years} lat stałych pod {rate}% APR. To nie jest oferta kredytowa.",
@@ -1692,7 +1698,8 @@
       "propertiesInArea": "{count, plural, one {# nieruchomość} few {# nieruchomości} many {# nieruchomości} other {# nieruchomości}} w tym obszarze"
     },
     "estimate": {
-      "abbr": "ok."
+      "abbr": "ok.",
+      "assumptions": "{down}% wkładu · {years} lat · stałe oprocentowanie {rate}%"
     },
     "mapbox": {
       "tokenMissing": "Token Mapbox nie jest skonfigurowany. Dodaj NEXT_PUBLIC_MAPBOX_TOKEN do swojego środowiska.",

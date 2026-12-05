@@ -1605,7 +1605,9 @@
     "whatsNearbyExtra": {
       "categoryCount": "{count} {label}",
       "coordinates": "Координаты: {latitude}, {longitude}"
-    }
+    },
+    "noSummary": "Для этого района нет описания.",
+    "aiLabel": "Описание ИИ — не источник"
   },
   "portfolio": {
     "title": "Анализ портфеля",
@@ -1684,7 +1686,11 @@
       "source": "Источник",
       "backToSearch": "Назад к поиску",
       "notFound": "Это объявление больше недоступно.",
-      "loadError": "Не удалось загрузить объявление. Попробуйте через минуту."
+      "loadError": "Не удалось загрузить объявление. Попробуйте через минуту.",
+      "energyRating": "Энергокласс",
+      "rent": "Аренда в месяц",
+      "sourceLabel": "Источник:",
+      "readOn": "прочитано"
     },
     "estimateLabel": "Расчётный ежемесячный платёж: {value}",
     "estimateTitle": "Расчётный ежемесячный платёж при первоначальном взносе {down}%, {years} лет под фиксированные {rate}% APR. Это не кредитное предложение.",
@@ -1692,7 +1698,8 @@
       "propertiesInArea": "{count, plural, one {# объект} few {# объекта} many {# объектов} other {# объектов}} в этом районе"
     },
     "estimate": {
-      "abbr": "ок."
+      "abbr": "ок.",
+      "assumptions": "взнос {down}% · {years} лет · фиксированная ставка {rate}%"
     },
     "mapbox": {
       "tokenMissing": "Токен Mapbox не настроен. Добавьте NEXT_PUBLIC_MAPBOX_TOKEN в переменные окружения.",

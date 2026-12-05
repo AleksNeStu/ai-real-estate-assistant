@@ -260,7 +260,11 @@
       "source": "Source",
       "backToSearch": "Back to search",
       "notFound": "This listing is no longer available.",
-      "loadError": "The listing could not be loaded. Try again in a moment."
+      "loadError": "The listing could not be loaded. Try again in a moment.",
+      "energyRating": "Energy rating",
+      "rent": "Monthly rent",
+      "sourceLabel": "Source:",
+      "readOn": "read on"
     },
     "estimateLabel": "Estimated monthly payment {value}",
     "estimateTitle": "Estimated monthly payment with {down}% down, {years}-year fixed at {rate}% APR. Not a lending offer.",
@@ -268,7 +272,8 @@
       "propertiesInArea": "{count, plural, one {# property} other {# properties}} in this area"
     },
     "estimate": {
-      "abbr": "est."
+      "abbr": "est.",
+      "assumptions": "{down}% down · {years} years · {rate}% fixed rate"
     },
     "mapbox": {
       "tokenMissing": "Mapbox token not configured. Add NEXT_PUBLIC_MAPBOX_TOKEN to your environment.",
@@ -1218,7 +1223,9 @@
     "whatsNearbyExtra": {
       "categoryCount": "{count} {label}",
       "coordinates": "Coordinates: {latitude}, {longitude}"
-    }
+    },
+    "noSummary": "No summary for this area.",
+    "aiLabel": "AI summary — not a source"
   },
   "settings": {
     "title": "Settings",

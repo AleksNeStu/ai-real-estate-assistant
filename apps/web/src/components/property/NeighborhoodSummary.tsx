@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Sparkles, Loader2 } from 'lucide-react';
+import { MessageSquareText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { neighborhoodSummaryApi } from '@/lib/api';
+import { cn } from '@/lib/utils';
 
 interface NeighborhoodSummaryProps {
   city?: string | null;
@@ -19,8 +20,10 @@ interface NeighborhoodSummaryProps {
 /**
  * 2-3 sentence AI summary of a neighborhood for a property detail page.
  *
- * Shows a skeleton while the LLM call is in flight. Falls back silently
- * to nothing if the call fails — the rest of the page still works.
+ * Shows a skeleton while the LLM call is in flight. An empty answer says
+ * there is no summary for the area, and a failure says the summary is not
+ * available - neither leaves a spinner turning. The summary is labelled as
+ * the model's words: it carries no source.
  */
 export function NeighborhoodSummary({
   city,
@@ -34,7 +37,7 @@ export function NeighborhoodSummary({
 }: NeighborhoodSummaryProps) {
   const t = useTranslations();
   const [summary, setSummary] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(city || neighborhood));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -57,9 +60,9 @@ export function NeighborhoodSummary({
       language,
       max_sentences: maxSentences,
     })
-      .then((res: { summary: string }) => {
+      .then((res: { summary?: string | null }) => {
         if (cancelled) return;
-        setSummary(res.summary);
+        setSummary(typeof res?.summary === 'string' ? res.summary : '');
       })
       .catch((err: unknown) => {
         if (cancelled) return;
@@ -79,24 +82,19 @@ export function NeighborhoodSummary({
 
   if (!city && !neighborhood) return null;
 
+  const place = [neighborhood, city].filter(Boolean).join(', ');
+
   return (
     <section
       data-testid="neighborhood-summary"
-      className={[
-        'rounded-lg border bg-card text-card-foreground p-4',
-        'flex items-start gap-3',
-        className ?? '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={cn('flex items-start gap-3 border-t border-border pt-4', className)}
       aria-live="polite"
     >
-      <Sparkles className="h-5 w-5 mt-0.5 text-chart-4-ink shrink-0" aria-hidden />
-      <div className="flex-1 min-w-0">
-        <div className="text-annot uppercase tracking-wide text-muted-foreground font-medium">
-          {neighborhood ? `${neighborhood}, ` : ''}
-          {city ?? ''}
-        </div>
+      <MessageSquareText className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <div className="min-w-0 flex-1">
+        <h2 className="text-h3 font-semibold text-foreground">{place}</h2>
+        {/* The summary is written by a model and cites nothing: it says so. */}
+        <p className="mt-0.5 text-annot text-muted-foreground">{t('neighborhood.aiLabel')}</p>
         {loading ? (
           <div
             data-testid="neighborhood-summary-loading"
@@ -108,19 +106,14 @@ export function NeighborhoodSummary({
             <div className="h-3 w-7/12 rounded bg-muted animate-pulse" />
             <span className="sr-only">{t('neighborhood.loadingSummary')}</span>
           </div>
-        ) : summary ? (
-          <p className="mt-1 text-app leading-relaxed text-foreground">
-            {summary}
-          </p>
+        ) : summary && summary.trim() ? (
+          <p className="mt-2 text-app leading-relaxed text-foreground">{summary}</p>
         ) : error ? (
-          <p className="mt-1 text-annot italic text-muted-foreground">
+          <p className="mt-2 text-app text-muted-foreground">
             {t('neighborhood.summaryUnavailable')}
           </p>
         ) : (
-          <div className="mt-1 flex items-center gap-2 text-app text-muted-foreground">
-            <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
-            <span>{t('neighborhood.preparingSummary')}</span>
-          </div>
+          <p className="mt-2 text-app text-muted-foreground">{t('neighborhood.noSummary')}</p>
         )}
       </div>
     </section>

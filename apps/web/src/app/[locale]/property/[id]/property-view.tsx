@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { ArrowLeft, MapPin } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 import { Ledger, LedgerRow, MutedText, MonoAnnotation } from '@/components/ui/ledger';
+import { PageHeader } from '@/components/ui/page-header';
 import { StatTile } from '@/components/ui/stat-tile';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 
@@ -16,7 +17,8 @@ import { NeighborhoodSummary } from '@/components/property/NeighborhoodSummary';
 import { PropertyCard } from '@/components/property/property-card';
 
 import { getProperty, getRelatedProperties } from '@/lib/api';
-import { formatPrice } from '@/lib/format';
+import { ApiError } from '@/lib/api/client';
+import { formatPrice, isRentalListing, priceCurrency } from '@/lib/format';
 import type { Property } from '@/lib/types';
 
 interface PropertyViewProps {
@@ -52,13 +54,14 @@ export default function PropertyView({
   const t = useTranslations();
   const tDetails = useTranslations('property.details');
   const tCard = useTranslations('property.card');
-  const tFeatures = useTranslations('property.details');
   const locale = useLocale();
 
   const [property, setProperty] = useState<Property | null>(initialProperty ?? null);
   const [related, setRelated] = useState<Property[]>(initialRelated ?? []);
   const [loading, setLoading] = useState(!initialProperty);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<'notFound' | 'loadError' | null>(null);
+  // Bumped by the retry, so the load runs again.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!propertyId) return;
@@ -70,7 +73,7 @@ export default function PropertyView({
     const load = async () => {
       try {
         setLoading(true);
-        setError(null);
+        setFailure(null);
 
         const propertyData = await getProperty(propertyId);
         if (cancelled) return;
@@ -85,7 +88,11 @@ export default function PropertyView({
           if (!cancelled) setRelated([]);
         }
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'loadError');
+        // "Not found" is said only when the catalogue said 404; anything
+        // else is a failure to read, and the reader can try again.
+        if (!cancelled) {
+          setFailure(err instanceof ApiError && err.status === 404 ? 'notFound' : 'loadError');
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -95,50 +102,54 @@ export default function PropertyView({
     return () => {
       cancelled = true;
     };
-  }, [propertyId, initialProperty]);
+  }, [propertyId, initialProperty, attempt]);
+
+  const backLink = (
+    <Link
+      href={`/${locale}/search`}
+      className="inline-flex items-center gap-2 text-app text-muted-foreground underline underline-offset-4"
+    >
+      <ArrowLeft className="h-4 w-4" aria-hidden />
+      {tDetails('backToSearch')}
+    </Link>
+  );
 
   if (loading) {
     return (
-      <main className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
+      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
         <LoadingState />
-      </main>
+      </div>
     );
   }
 
-  if (error || !property) {
+  if (failure || !property) {
+    const notFound = failure === 'notFound' || (!failure && !property);
     return (
-      <main className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
+      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
         <ErrorState
-          title={tDetails('notFound')}
-          description={error ?? tDetails('loadError')}
+          title={notFound ? tDetails('notFound') : tDetails('loadError')}
+          onRetry={notFound ? undefined : () => setAttempt((value) => value + 1)}
+          retryLabel={t('error.retry')}
         />
-        <div className="mt-6">
-          <Link
-            href={`/${locale}/search`}
-            className="inline-flex items-center gap-2 text-app text-muted-foreground underline underline-offset-4"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-            {tDetails('backToSearch')}
-          </Link>
-        </div>
-      </main>
+        <div className="mt-6">{backLink}</div>
+      </div>
     );
   }
 
+  const rental = isRentalListing(property);
+  const currency = priceCurrency(property.currency);
   const title = property.title || tCard('untitled');
-  const price = formatPrice(property.price, property.currency || 'USD', locale);
-  const location = [
-    property.address,
-    property.neighborhood,
-    property.district,
-    property.city,
-    property.country,
-  ]
-    .filter(Boolean)
-    .join(', ');
+  const price = formatPrice(property.price, currency, locale);
+  // The address already names the district, the city and the country; it is
+  // said once. A listing without one is located by its city.
+  const location =
+    property.address ||
+    [property.district, property.city, property.country].filter(Boolean).join(', ');
 
   const facts = [
-    property.property_type ? { label: tDetails('propertyType'), value: property.property_type } : null,
+    property.property_type
+      ? { label: tDetails('propertyType'), value: property.property_type }
+      : null,
     property.listing_type ? { label: tDetails('listingType'), value: property.listing_type } : null,
     property.rooms ? { label: tDetails('rooms'), value: String(property.rooms) } : null,
     property.bathrooms ? { label: tDetails('bathrooms'), value: String(property.bathrooms) } : null,
@@ -149,61 +160,73 @@ export default function PropertyView({
     property.total_floors
       ? { label: tDetails('totalFloors'), value: String(property.total_floors) }
       : null,
-    property.year_built ? { label: tDetails('yearBuilt'), value: String(property.year_built) } : null,
+    property.year_built
+      ? { label: tDetails('yearBuilt'), value: String(property.year_built) }
+      : null,
     property.energy_rating
-      ? { label: tDetails('heating'), value: property.energy_rating }
+      ? { label: tDetails('energyRating'), value: property.energy_rating }
       : null,
   ].filter((fact): fact is { label: string; value: string } => fact !== null);
 
   const features = [
-    property.has_parking ? tFeatures('parking') : null,
-    property.has_garden ? tFeatures('garden') : null,
-    property.has_pool ? tFeatures('pool') : null,
-    property.has_garage ? tFeatures('garage') : null,
-    property.has_bike_room ? tFeatures('bikeRoom') : null,
-    property.has_elevator ? tFeatures('elevator') : null,
+    property.has_parking ? tDetails('parking') : null,
+    property.has_garden ? tDetails('garden') : null,
+    property.has_pool ? tDetails('pool') : null,
+    property.has_garage ? tDetails('garage') : null,
+    property.has_bike_room ? tDetails('bikeRoom') : null,
+    property.has_elevator ? tDetails('elevator') : null,
   ].filter((feature): feature is string => Boolean(feature));
 
-  return (
-    <main className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
-      <div className="mb-6">
-        <Link
-          href={`/${locale}/search`}
-          className="inline-flex items-center gap-2 text-app text-muted-foreground underline underline-offset-4"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          {t('nav.search')}
-        </Link>
-      </div>
+  // A price per m² is a sale's number; a rent divided by its area is not
+  // a figure anyone quotes.
+  const pricePerSqm =
+    !rental && property.price_per_sqm
+      ? formatPrice(property.price_per_sqm, currency, locale)
+      : !rental && property.price && property.area_sqm
+        ? formatPrice(Math.round(property.price / property.area_sqm), currency, locale)
+        : null;
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+  const listedOn = property.scraped_at ? formatDate(property.scraped_at, locale) : null;
+  const sourceName = property.source_platform || tDetails('source');
+
+  return (
+    <div className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
+      <div className="mb-6">{backLink}</div>
+
+      <PageHeader
+        title={title}
+        description={location || undefined}
+        actions={property.id ? <HeartButton propertyId={property.id} /> : undefined}
+      />
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-8">
-          <header className="space-y-3">
-            <h1 className="font-sans text-title font-semibold tracking-tight">{title}</h1>
-            {location ? (
-              <p className="flex items-center gap-1.5 text-app text-muted-foreground">
-                <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-                {location}
-              </p>
+          <div className="flex flex-wrap gap-x-10 gap-y-6" data-testid="listing-stats">
+            <StatTile
+              value={
+                price ? (rental ? tCard('perMonth', { price }) : price) : tCard('priceOnRequest')
+              }
+              label={rental ? tDetails('rent') : tDetails('price')}
+            />
+            {pricePerSqm ? (
+              <StatTile value={pricePerSqm} hint="/m²" label={tDetails('pricePerSqm')} />
             ) : null}
-            <div className="flex flex-wrap items-end gap-6 pt-2">
-              <span className="font-mono text-title font-semibold tabular-nums tracking-tight">
-                {price || tCard('priceOnRequest')}
-              </span>
-              {property.price ? (
-                <MortgageEstimate
-                  price={property.price}
-                  currency={property.currency || 'USD'}
-                  locale={locale}
-                />
-              ) : null}
-              {property.id ? (
-                <div className="ml-auto">
-                  <HeartButton propertyId={property.id} />
-                </div>
-              ) : null}
-            </div>
-          </header>
+            {property.rooms ? (
+              <StatTile value={String(property.rooms)} label={tDetails('rooms')} />
+            ) : null}
+            {property.area_sqm ? (
+              <StatTile value={`${property.area_sqm} m²`} label={tDetails('area')} />
+            ) : null}
+          </div>
+
+          {!rental && property.price ? (
+            <MortgageEstimate
+              price={property.price}
+              currency={currency}
+              listingType={property.listing_type}
+              locale={locale}
+            />
+          ) : null}
 
           {property.images?.[0] ? (
             <div className="aspect-video w-full overflow-hidden rounded-lg bg-muted">
@@ -227,18 +250,23 @@ export default function PropertyView({
 
           {property.description ? (
             <section className="space-y-3">
-              <h2 className="text-app font-semibold uppercase tracking-wide text-muted-foreground">
-                {tDetails('description')}
-              </h2>
-              <p className="text-app leading-relaxed text-foreground">{property.description}</p>
+              <h2 className="text-h3 font-semibold text-foreground">{tDetails('description')}</h2>
+              <p className="text-body leading-relaxed text-foreground">{property.description}</p>
             </section>
           ) : null}
 
+          {features.length > 0 ? (
+            <section className="space-y-3">
+              <h2 className="text-h3 font-semibold text-foreground">{tDetails('amenities')}</h2>
+              <p className="text-app text-foreground">{features.join(' · ')}</p>
+            </section>
+          ) : null}
+        </div>
+
+        <aside className="space-y-6">
           {facts.length > 0 ? (
             <section className="space-y-3">
-              <h2 className="text-app font-semibold uppercase tracking-wide text-muted-foreground">
-                {tDetails('facts')}
-              </h2>
+              <h2 className="text-h3 font-semibold text-foreground">{tDetails('facts')}</h2>
               <Ledger>
                 {facts.map((fact) => (
                   <LedgerRow key={fact.label}>
@@ -250,61 +278,35 @@ export default function PropertyView({
             </section>
           ) : null}
 
-          {features.length > 0 ? (
-            <section className="space-y-3">
-              <h2 className="text-app font-semibold uppercase tracking-wide text-muted-foreground">
-                {tDetails('amenities')}
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                {features.map((feature) => (
-                  <span
-                    key={feature}
-                    className="rounded-md border border-border px-2.5 py-1 font-mono text-annot text-muted-foreground"
-                  >
-                    {feature}
-                  </span>
-                ))}
-              </div>
-            </section>
-          ) : null}
-        </div>
-
-        <aside className="space-y-6">
-          <div className="flex flex-wrap gap-6">
-            {property.rooms ? (
-              <StatTile value={String(property.rooms)} label={tCard('bedsUnit')} />
+          {/* The evidence: where the listing comes from and when it was read. */}
+          <p className="text-annot text-muted-foreground" data-testid="listing-evidence">
+            {tDetails('sourceLabel')}{' '}
+            {property.source_url ? (
+              <a
+                href={property.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground underline underline-offset-4"
+              >
+                {sourceName}
+                <span aria-hidden> ↗</span>
+              </a>
+            ) : (
+              <span className="text-foreground">{sourceName}</span>
+            )}
+            {listedOn ? (
+              <>
+                {' · '}
+                {tDetails('readOn')} <span className="font-mono">{listedOn}</span>
+              </>
             ) : null}
-            {property.area_sqm ? (
-              <StatTile value={`${property.area_sqm} m²`} label={tDetails('area')} />
-            ) : null}
-            {property.price_per_sqm ? (
-              <StatTile
-                value={formatPrice(property.price_per_sqm, property.currency || 'USD', locale)}
-                hint="/m²"
-                label={tDetails('price')}
-              />
-            ) : null}
-          </div>
-
-          {property.source_url ? (
-            <a
-              href={property.source_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-app underline underline-offset-4"
-            >
-              {property.source_platform || tDetails('location')}
-              <span aria-hidden>↗</span>
-            </a>
-          ) : null}
+          </p>
         </aside>
       </div>
 
       {related.length > 0 ? (
         <section className="mt-12 space-y-4">
-          <h2 className="text-app font-semibold uppercase tracking-wide text-muted-foreground">
-            {tDetails('related')}
-          </h2>
+          <h2 className="text-h3 font-semibold text-foreground">{tDetails('related')}</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((item) => (
               <PropertyCard key={item.id} property={item} />
@@ -312,6 +314,17 @@ export default function PropertyView({
           </div>
         </section>
       ) : null}
-    </main>
+    </div>
   );
+}
+
+/** A date the catalogue wrote, in the reader's locale; nothing when unreadable. */
+function formatDate(value: string, locale: string): string | null {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
 }
