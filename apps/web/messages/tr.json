@@ -1848,7 +1848,6 @@
     "propertyMap": "Mülk haritası",
     "propertyMapWithMapbox": "Mapboxlu mülk haritası",
     "examples": {
-      "madrid": "Madrid’de 500.000 $ altında 2+1 daire",
       "houseGarden": "Krakow’da bahçeli ev",
       "studioCity": "Şehir merkezine yakın stüdyo daire",
       "luxuryParking": "Varşova’da otoparklı lüks daire"

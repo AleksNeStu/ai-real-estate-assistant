@@ -1848,7 +1848,6 @@
     "propertyMap": "Mappa degli immobili",
     "propertyMapWithMapbox": "Mappa degli immobili con Mapbox",
     "examples": {
-      "madrid": "Appartamento di 2 locali sotto i 500.000 $ a Madrid",
       "houseGarden": "Casa con giardino a Cracovia",
       "studioCity": "Monolocale vicino al centro",
       "luxuryParking": "Appartamento di lusso con parcheggio a Varsavia"

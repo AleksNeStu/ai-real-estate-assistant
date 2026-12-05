@@ -1848,7 +1848,6 @@
     "propertyMap": "Objektkarte",
     "propertyMapWithMapbox": "Objektkarte mit Mapbox",
     "examples": {
-      "madrid": "2-Zimmer-Wohnung unter 500.000 $ in Madrid",
       "houseGarden": "Haus mit Garten in Krakau",
       "studioCity": "Studio in der Innenstadt",
       "luxuryParking": "Luxuswohnung mit Parkplatz in Warschau"

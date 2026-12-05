@@ -1848,7 +1848,6 @@
     "propertyMap": "Mapa de inmuebles",
     "propertyMapWithMapbox": "Mapa de inmuebles con Mapbox",
     "examples": {
-      "madrid": "Piso de 2 habitaciones por menos de 500.000 $ en Madrid",
       "houseGarden": "Casa con jardín en Cracovia",
       "studioCity": "Estudio cerca del centro",
       "luxuryParking": "Piso de lujo con garaje en Varsovia"
