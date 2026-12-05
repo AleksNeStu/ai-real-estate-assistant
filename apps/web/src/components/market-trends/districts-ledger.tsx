@@ -7,6 +7,8 @@ import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { formatPrice } from '@/lib/format';
 import type { MarketIndicators } from '@/lib/types';
 
+import { MissingValue } from './market-indicators';
+
 /**
  * The districts that moved.
  *
@@ -17,8 +19,9 @@ import type { MarketIndicators } from '@/lib/types';
 
 interface District {
   name: string;
-  avg_price: number;
-  count: number;
+  /** Null when the district has too few listings for an average. */
+  avg_price: number | null;
+  count: number | null;
 }
 
 export interface DistrictsLedgerProps {
@@ -72,11 +75,17 @@ export function DistrictsLedger({ indicators, currency, className }: DistrictsLe
               {district.name}
             </span>
             <span className="flex shrink-0 items-baseline gap-3">
-              <MonoAnnotation>{tCma('listings', { count: district.count })}</MonoAnnotation>
+              {typeof district.count === 'number' ? (
+                <MonoAnnotation>{tCma('listings', { count: district.count })}</MonoAnnotation>
+              ) : null}
               <span className="font-mono text-app font-semibold text-foreground">
-                {currency
-                  ? formatPrice(district.avg_price, currency, locale)
-                  : district.avg_price.toLocaleString()}
+                {typeof district.avg_price !== 'number' ? (
+                  <MissingValue label={t('notEnoughData')} />
+                ) : currency ? (
+                  formatPrice(district.avg_price, currency, locale)
+                ) : (
+                  district.avg_price.toLocaleString()
+                )}
               </span>
             </span>
           </div>

@@ -90,9 +90,7 @@ describe('MarketIndicatorsPanel', () => {
   });
 
   it('writes the price per m² when the trends carry one', () => {
-    render(
-      <MarketIndicatorsPanel indicators={indicators} city="Krakow" pricePerSqm={15260} />
-    );
+    render(<MarketIndicatorsPanel indicators={indicators} city="Krakow" pricePerSqm={15260} />);
 
     expect(screen.getByText('15,260')).toBeInTheDocument();
   });
@@ -137,5 +135,33 @@ describe('DistrictsLedger', () => {
     );
 
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('a number the API could not compute', () => {
+  const sparse = {
+    ...indicators,
+    total_listings: null,
+    new_listings_7d: null,
+    price_drops_7d: 0,
+    hottest_districts: [{ name: 'Kazimierz', avg_price: null, count: null }],
+    coldest_districts: [],
+  } as unknown as MarketIndicators;
+
+  it('is a dash with a reason in the indicators, never a zero', () => {
+    render(<MarketIndicatorsPanel indicators={sparse} city="Krakow" />);
+
+    // Two nulls and the missing price per m²: three rows say so.
+    expect(screen.getAllByText('not enough data')).toHaveLength(3);
+    // A real zero stays a zero.
+    expect(screen.getByText('0')).toBeInTheDocument();
+  });
+
+  it('is a dash with a reason in the districts ledger', () => {
+    render(<DistrictsLedger indicators={sparse} currency="PLN" />);
+
+    expect(screen.getByText('Kazimierz')).toBeInTheDocument();
+    expect(screen.getByText('not enough data')).toBeInTheDocument();
+    expect(screen.queryByText(/listings/)).not.toBeInTheDocument();
   });
 });
