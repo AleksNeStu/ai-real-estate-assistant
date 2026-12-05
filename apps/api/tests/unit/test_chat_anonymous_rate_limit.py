@@ -50,9 +50,16 @@ class TestTheAddressOfTheCaller:
         request = _request({"x-forwarded-for": "198.51.100.4"})
         assert client_ip(request) == "198.51.100.4"
 
-    def test_the_first_address_of_a_chain_is_the_caller(self):
-        request = _request({"x-forwarded-for": "198.51.100.4, 10.0.0.1"})
+    def test_the_last_hop_of_a_chain_is_the_one_a_proxy_wrote(self):
+        """The left-most entries are the browser's own claim: rotating them
+        must not buy a fresh bucket. The hop the nearest proxy appended is
+        the one read (the old test asserted the left-most, the spoofable one)."""
+        request = _request({"x-forwarded-for": "1.2.3.4, 198.51.100.4"})
         assert client_ip(request) == "198.51.100.4"
+
+    def test_the_edge_header_wins_over_the_proxy_chain(self):
+        request = _request({"cf-connecting-ip": "198.51.100.9", "x-forwarded-for": "1.2.3.4"})
+        assert client_ip(request) == "198.51.100.9"
 
     def test_the_edge_header_is_read_when_there_is_no_proxy_header(self):
         request = _request({"cf-connecting-ip": "198.51.100.9"})
@@ -73,16 +80,29 @@ class TestWhoIsAnonymous:
         assert chat._request_is_anonymous(request) is True
 
     def test_a_signed_in_visitor_is_not(self, monkeypatch):
+        """Signed in means a verified token resolved to a user."""
         monkeypatch.setattr(get_settings(), "demo_api_key_bypass", True, raising=False)
 
         request = _request(cookies={"access_token": "a-jwt"})
-        assert chat._request_is_anonymous(request) is False
+        assert chat._request_is_anonymous(request, user=object()) is False
 
-    def test_a_bearer_token_is_a_session(self, monkeypatch):
+    def test_an_unverified_token_is_not_a_session(self, monkeypatch):
+        """A header costs nothing to send: without a user behind it the
+        visitor is still counted (the old test treated the header as proof)."""
         monkeypatch.setattr(get_settings(), "demo_api_key_bypass", True, raising=False)
 
-        request = _request({"authorization": "Bearer a-jwt"})
-        assert chat._request_is_anonymous(request) is False
+        request = _request({"authorization": "Bearer a-jwt"}, cookies={"access_token": "x"})
+        assert chat._request_is_anonymous(request, user=None) is True
+
+    def test_the_spend_guard_verifies_the_token(self, monkeypatch):
+        from core.jwt import create_access_token
+        from utils.free_tier import request_is_anonymous
+
+        monkeypatch.setattr(get_settings(), "demo_api_key_bypass", True, raising=False)
+
+        assert request_is_anonymous(_request({"authorization": "Bearer forged"})) is True
+        token = create_access_token("user-1")
+        assert request_is_anonymous(_request({"authorization": f"Bearer {token}"})) is False
 
     def test_a_deployment_that_checks_the_key_needs_no_counter(self, monkeypatch):
         """Without the bypass the key dependency already rejected the visitor."""

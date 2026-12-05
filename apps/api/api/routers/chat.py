@@ -114,8 +114,8 @@ async def _check_free_tier_rate_limit(req: Request) -> None:
         )
 
 
-def _request_is_anonymous(req: Request) -> bool:
-    """True when the request carries no session of its own.
+def _request_is_anonymous(req: Request, user: Optional[User] = None) -> bool:
+    """True when the request proves no session of its own.
 
     The API key identifies the deployment, not the visitor: the frontend
     proxy injects it for every browser request, so its presence says nothing
@@ -130,14 +130,9 @@ def _request_is_anonymous(req: Request) -> bool:
     if not settings.demo_api_key_bypass:
         return False
 
-    if req.cookies.get("access_token"):
-        return False
-
-    authorization = (req.headers.get("authorization") or "").strip()
-    if authorization.lower().startswith("bearer "):
-        return False
-
-    return True
+    # A visitor is signed in when a verified token resolved to a user - not
+    # when the request merely carries a cookie or an Authorization header.
+    return user is None
 
 
 def _raise_if_the_model_failed(result: Any) -> None:
@@ -410,7 +405,7 @@ async def chat_endpoint(
     settings = get_settings()
     request_id = getattr(req.state, "request_id", None) or str(uuid.uuid4())
 
-    is_anonymous = _request_is_anonymous(req)
+    is_anonymous = _request_is_anonymous(req, user)
     if is_anonymous:
         await _check_free_tier_rate_limit(req)
 
@@ -812,7 +807,7 @@ async def chat_free_endpoint(
 
     # An anonymous visitor has no account: no memory is read and none is
     # written, and the prompt is exactly the prompt of before the memory.
-    memory_user = None if user is None or _request_is_anonymous(req) else user
+    memory_user = None if user is None or _request_is_anonymous(req, user) else user
 
     # Rate limit already checked above
     try:

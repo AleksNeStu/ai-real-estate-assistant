@@ -150,26 +150,42 @@ def client_ip(request: Request) -> str:
     against — otherwise every visitor of the public demo shares one bucket.
 
     The order is the order of trust. `cf-connecting-ip` is written by the
-    edge itself and a browser cannot override it, so it comes first. The
-    `x-forwarded-for` header is the last resort before the socket: the
-    browser can put anything into it, and a caller who does gets a fresh
-    bucket per request. The global budget is the backstop for that case.
+    edge itself and a browser cannot override it, so it comes first. In
+    `x-forwarded-for` only the RIGHT-most hop is read: it is the one the
+    nearest proxy appended. The left-most entries are whatever the browser
+    sent - a caller who rotates them would get a fresh bucket per request.
     """
-    for header in ("cf-connecting-ip", "x-real-ip", "x-forwarded-for"):
-        value = request.headers.get(header)
-        if value:
-            return value.split(",")[0].strip()
+    edge = (request.headers.get("cf-connecting-ip") or "").strip()
+    if edge:
+        return edge
+    hops = [hop.strip() for hop in (request.headers.get("x-forwarded-for") or "").split(",")]
+    hops = [hop for hop in hops if hop]
+    if hops:
+        return hops[-1]
     return request.client.host if request.client else "unknown"
 
 
 def request_is_anonymous(request: Request) -> bool:
-    """True when the request carries no session and the deployment is open."""
+    """True when the request proves no session and the deployment is open.
+
+    A token is a claim until it is verified: a request that sends
+    `Authorization: Bearer anything` is as anonymous as one that sends
+    nothing, or the limits would cost one header to escape.
+    """
     if not get_settings().demo_api_key_bypass:
         return False
-    if request.cookies.get("access_token"):
-        return False
     authorization = (request.headers.get("authorization") or "").strip()
-    return not authorization.lower().startswith("bearer ")
+    token = authorization[7:].strip() if authorization.lower().startswith("bearer ") else ""
+    token = token or (request.cookies.get("access_token") or "").strip()
+    if not token:
+        return True
+    try:
+        from core.jwt import verify_access_token
+
+        verify_access_token(token)
+    except Exception:  # noqa: BLE001 - any failure proves nothing
+        return True
+    return False
 
 
 def llm_spend_guard(cost: int = 1):

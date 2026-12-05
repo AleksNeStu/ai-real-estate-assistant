@@ -118,3 +118,44 @@ class TestRateLimitMiddleware:
         assert hasattr(app.state, "rate_limiter")
         assert app.state.rate_limiter.default_rpm > 0
         assert app.state.rate_limiter.get_stats()["enabled"] is True
+
+
+class TestTheBucketKey:
+    """The browser cannot pick its own bucket."""
+
+    @pytest.mark.asyncio
+    async def test_rotating_the_left_most_forwarded_hop_does_not_escape(self, monkeypatch):
+        from config.settings import get_settings
+
+        monkeypatch.setattr(get_settings(), "api_rate_limit_enabled", True, raising=False)
+        app = FastAPI()
+        limiter = SlidingWindowRateLimiter(default_rpm=2)
+        app.add_middleware(RateLimitMiddleware, limiter=limiter)
+        monkeypatch.setattr(RateLimitMiddleware, "_get_limit_for_path", lambda self, path: 2)
+
+        @app.get("/x")
+        async def x():
+            return {"ok": True}
+
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            codes = [
+                (
+                    await client.get("/x", headers={"x-forwarded-for": f"9.9.9.{i}, 10.0.0.1"})
+                ).status_code
+                for i in range(3)
+            ]
+        assert codes == [200, 200, 429]
+
+    @pytest.mark.asyncio
+    async def test_quiet_addresses_are_swept(self, monkeypatch):
+        import api.middleware.rate_limit as rl
+
+        limiter = SlidingWindowRateLimiter(default_rpm=5)
+        await limiter.is_allowed("1.1.1.1", 5)
+        assert limiter.get_stats()["tracked_ips"] == 1
+
+        real = rl.time.monotonic
+        monkeypatch.setattr(rl.time, "monotonic", lambda: real() + 3 * rl.WINDOW_SECONDS)
+        await limiter.is_allowed("2.2.2.2", 5)
+        assert limiter.get_stats()["tracked_ips"] == 1

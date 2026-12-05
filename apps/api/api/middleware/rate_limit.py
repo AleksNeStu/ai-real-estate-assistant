@@ -16,6 +16,7 @@ from fastapi import FastAPI, Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from config.settings import get_settings
+from utils.free_tier import client_ip as request_client_ip
 
 # Default RPM for general endpoints
 DEFAULT_RPM = 600
@@ -41,6 +42,7 @@ class SlidingWindowRateLimiter:
         # ip -> list of request timestamps
         self._requests: dict[str, list[float]] = defaultdict(list)
         self._lock = asyncio.Lock()
+        self._last_sweep = time.monotonic()
 
     async def is_allowed(self, key: str, limit: int) -> tuple[bool, int]:
         """Check if request is allowed. Returns (allowed, retry_after_seconds)."""
@@ -48,6 +50,12 @@ class SlidingWindowRateLimiter:
         cutoff = now - WINDOW_SECONDS
 
         async with self._lock:
+            # Every window, the addresses that went quiet are dropped: a
+            # dict keyed by every address ever seen only grows.
+            if now - self._last_sweep >= WINDOW_SECONDS:
+                self._sweep(cutoff)
+                self._last_sweep = now
+
             # Prune old entries
             self._requests[key] = [t for t in self._requests[key] if t > cutoff]
 
@@ -68,14 +76,16 @@ class SlidingWindowRateLimiter:
             "tracked_ips": len(self._requests),
         }
 
+    def _sweep(self, cutoff: float) -> None:
+        expired_keys = [k for k, v in self._requests.items() if all(t <= cutoff for t in v)]
+        for k in expired_keys:
+            del self._requests[k]
+
     async def cleanup(self) -> None:
-        """Remove expired entries (call periodically or on shutdown)."""
-        now = time.monotonic()
-        cutoff = now - WINDOW_SECONDS
+        """Remove expired entries (also run by is_allowed once per window)."""
+        cutoff = time.monotonic() - WINDOW_SECONDS
         async with self._lock:
-            expired_keys = [k for k, v in self._requests.items() if all(t <= cutoff for t in v)]
-            for k in expired_keys:
-                del self._requests[k]
+            self._sweep(cutoff)
 
     def reset(self) -> None:
         """Clear all tracked request timestamps."""
@@ -102,14 +112,10 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         # Determine limit for this path
         limit = self._get_limit_for_path(path)
 
-        # Use client IP as key (behind proxy: X-Forwarded-For, else direct)
-        client_ip = (
-            request.headers.get(
-                "x-forwarded-for", request.client.host if request.client else "unknown"
-            )
-            .split(",")[0]
-            .strip()
-        )
+        # The caller's address as the edge knows it: cf-connecting-ip, else
+        # the right-most X-Forwarded-For hop, else the socket. The left-most
+        # hop is the browser's own claim and would let it pick its bucket.
+        client_ip = request_client_ip(request)
 
         allowed, retry_after = await self.limiter.is_allowed(client_ip, limit)
 
