@@ -1,8 +1,9 @@
-"use client";
+'use client';
 
-import { heatmapLegendColors } from "./heatmap-colors";
-import type { HeatmapMode } from "./property-map-utils";
-import { formatCompactPrice } from "@/lib/format";
+import { heatmapLegendColors } from './heatmap-colors';
+import type { HeatmapMode } from './property-map-utils';
+import { formatCompactPrice } from '@/lib/format';
+import { useTranslations } from 'next-intl';
 
 interface HeatmapLegendProps {
   mode: HeatmapMode;
@@ -14,23 +15,12 @@ interface HeatmapLegendProps {
   className?: string;
 }
 
-const MODE_CONFIG: Record<HeatmapMode, { label: string; unit: string }> = {
-  density: {
-    label: "Property Density",
-    unit: "",
-  },
-  price: {
-    label: "Price",
-    unit: "",
-  },
-  price_per_sqm: {
-    label: "Price per m²",
-    unit: "/m²",
-  },
-  yield: {
-    label: "Rental Yield",
-    unit: "%",
-  },
+/** The message key of each mode's label (search.heatmapLegend.*). */
+const MODE_LABEL_KEY: Record<HeatmapMode, 'density' | 'price' | 'pricePerSqm' | 'yield'> = {
+  density: 'density',
+  price: 'price',
+  price_per_sqm: 'pricePerSqm',
+  yield: 'yield',
 };
 function formatValue(
   value: number | undefined,
@@ -38,10 +28,10 @@ function formatValue(
   currency: string,
   locale: string
 ): string {
-  if (value === undefined) return "-";
+  if (value === undefined) return '-';
 
-  if (mode === "density") return "";
-  if (mode === "yield") return `${value.toFixed(1)}%`;
+  if (mode === 'density') return '';
+  if (mode === 'yield') return `${value.toFixed(1)}%`;
 
   // Price and price_per_sqm, in the currency of the listings themselves -
   // the legend used to spell a dollar sign into every price.
@@ -52,23 +42,22 @@ export default function HeatmapLegend({
   mode,
   minValue,
   maxValue,
-  currency = "PLN",
-  locale = "pl-PL",
-  className = "",
+  currency = 'PLN',
+  locale = 'pl-PL',
+  className = '',
 }: HeatmapLegendProps) {
-  const config = MODE_CONFIG[mode];
+  const t = useTranslations('search.heatmapLegend');
+  const label = t(MODE_LABEL_KEY[mode]);
   // The legend paints the very same constants the map layer uses.
-  const gradientColors = heatmapLegendColors(mode).join(", ");
+  const gradientColors = heatmapLegendColors(mode).join(', ');
 
   return (
     <div
       className={`bg-background/95 backdrop-blur-sm rounded-lg border shadow-sm p-2 ${className}`}
       role="figure"
-      aria-label={`${config.label} legend`}
+      aria-label={t('aria', { label })}
     >
-      <div className="text-annot font-medium text-muted-foreground mb-1">
-        {config.label}
-      </div>
+      <div className="text-annot font-medium text-muted-foreground mb-1">{label}</div>
       <div
         className="h-3 rounded-sm"
         style={{
