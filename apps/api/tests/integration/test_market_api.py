@@ -3,9 +3,20 @@
 Task #38: Price History & Trends
 """
 
+from unittest.mock import patch
+
 import pytest
 
+from data.schemas import ListingType, Property, PropertyCollection
 from db.repositories import PriceSnapshotRepository
+
+
+def _warsaw_sales() -> PropertyCollection:
+    properties = [
+        Property(id=f"w{i}", city="Warsaw", price=500000 + i, listing_type=ListingType.SALE)
+        for i in range(3)
+    ]
+    return PropertyCollection(properties=properties, total_count=len(properties))
 
 
 class TestMarketAPI:
@@ -86,10 +97,11 @@ class TestMarketAPI:
     @pytest.mark.asyncio
     async def test_get_market_trends_with_filters(self, async_client, auth_headers):
         """Test getting market trends with filter parameters."""
-        response = await async_client.get(
-            "/api/v1/market/trends?city=Warsaw&interval=month&months_back=6",
-            headers=auth_headers,
-        )
+        with patch("api.routers.market.load_collection", return_value=_warsaw_sales()):
+            response = await async_client.get(
+                "/api/v1/market/trends?city=Warsaw&interval=month&months_back=6",
+                headers=auth_headers,
+            )
 
         assert response.status_code == 200
         data = response.json()
@@ -128,10 +140,11 @@ class TestMarketAPI:
     @pytest.mark.asyncio
     async def test_get_market_indicators_with_city(self, async_client, auth_headers):
         """Test getting market indicators for a specific city."""
-        response = await async_client.get(
-            "/api/v1/market/indicators?city=Warsaw",
-            headers=auth_headers,
-        )
+        with patch("api.routers.market.load_collection", return_value=_warsaw_sales()):
+            response = await async_client.get(
+                "/api/v1/market/indicators?city=Warsaw",
+                headers=auth_headers,
+            )
 
         assert response.status_code == 200
         data = response.json()

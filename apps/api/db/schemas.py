@@ -530,7 +530,8 @@ class FavoriteCheckResponse(BaseModel):
 
 # Price Snapshot Schemas (Task #38: Price History & Trends)
 TrendDirectionType = Literal["increasing", "decreasing", "stable", "insufficient_data"]
-MarketTrendType = Literal["rising", "falling", "stable"]
+MarketTrendType = Literal["rising", "falling", "stable", "insufficient_data"]
+MarketListingType = Literal["sale", "rent"]
 ConfidenceType = Literal["high", "medium", "low"]
 IntervalType = Literal["month", "quarter", "year"]
 
@@ -587,6 +588,8 @@ class MarketTrendsResponse(BaseModel):
     trend_direction: TrendDirectionType
     change_percent: Optional[float] = None
     confidence: ConfidenceType
+    listing_type: MarketListingType = "sale"
+    sample_size: int = Field(0, ge=0, description="Listings the trend is read from")
 
 
 class MarketIndicatorsResponse(BaseModel):
@@ -599,10 +602,13 @@ class MarketIndicatorsResponse(BaseModel):
     avg_price_change_6m: Optional[float] = None
     avg_price_change_1y: Optional[float] = None
     total_listings: int
-    new_listings_7d: int
-    price_drops_7d: int
-    hottest_districts: list[dict[str, Any]]  # Top 5 districts by activity
-    coldest_districts: list[dict[str, Any]]  # Bottom 5 districts
+    # None means "not measured", never zero.
+    new_listings_7d: Optional[int] = None
+    price_drops_7d: Optional[int] = None
+    hottest_districts: list[dict[str, Any]]  # Top 5 by median price
+    coldest_districts: list[dict[str, Any]]  # Bottom 5 by median price
+    listing_type: MarketListingType = "sale"
+    sample_size: int = Field(0, ge=0, description="Listings the indicators are read from")
 
 
 class AreaInsightsResponse(BaseModel):
@@ -610,14 +616,17 @@ class AreaInsightsResponse(BaseModel):
 
     city: str
     property_count: int
-    avg_price: float
-    median_price: float
+    # None when the area holds no listing of the asked type.
+    avg_price: Optional[float] = None
+    median_price: Optional[float] = None
     avg_price_per_sqm: Optional[float] = None
     most_common_room_count: Optional[float] = None
     amenity_availability: dict[str, float] = Field(default_factory=dict)
     price_comparison: Optional[str] = None  # "above_average", "below_average", "average"
     # The currency the prices are in - the currency of the listings themselves.
     currency: Optional[str] = None
+    district: Optional[str] = None
+    listing_type: MarketListingType = "sale"
 
 
 class AreaComparisonResponse(BaseModel):
@@ -625,10 +634,10 @@ class AreaComparisonResponse(BaseModel):
 
     area1: AreaInsightsResponse
     area2: AreaInsightsResponse
-    price_difference: float
-    price_difference_percent: float
-    cheaper_area: str
-    more_properties_area: str
+    price_difference: Optional[float] = None
+    price_difference_percent: Optional[float] = None
+    cheaper_area: Optional[str] = None
+    more_properties_area: Optional[str] = None
     comparison_timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
