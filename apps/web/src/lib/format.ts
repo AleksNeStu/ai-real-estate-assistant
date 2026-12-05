@@ -6,6 +6,36 @@
  * mortgage estimate next to it used the property's own currency.
  */
 
+/**
+ * The currency of a price that does not name its own.
+ *
+ * One rule for every surface: a listing's own currency first, then the
+ * currency of the deployment's catalogue. The surfaces used to fall back on
+ * their own - the list to USD, the map to PLN, the valuation to EUR - so one
+ * listing could read in two currencies on the same screen. The demo's
+ * catalogue is Polish; a deployment on another market sets
+ * NEXT_PUBLIC_DEFAULT_CURRENCY.
+ */
+export const DEFAULT_CURRENCY: string =
+  (process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || 'PLN').toUpperCase();
+
+/** The currency a price is shown in: its own, or the deployment's. */
+export function priceCurrency(currency?: string | null): string {
+  const value = (currency || '').trim().toUpperCase();
+  return value || DEFAULT_CURRENCY;
+}
+
+/**
+ * Whether a listing's price is a monthly rent rather than a purchase price.
+ *
+ * A rent and a sale price are different quantities: a rent carries "/mo",
+ * has no mortgage estimate and never enters a price-per-m² average of sales.
+ */
+export function isRentalListing(listing?: { listing_type?: string | null } | null): boolean {
+  const type = (listing?.listing_type || '').toLowerCase();
+  return type === 'rent' || type === 'room' || type === 'sublease';
+}
+
 const FALLBACK_LOCALES: Record<string, string> = {
   pl: 'pl-PL',
   en: 'en-US',

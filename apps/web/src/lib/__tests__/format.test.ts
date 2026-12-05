@@ -75,3 +75,23 @@ describe('formatPrice', () => {  it('writes a full price in the currency of the 
     expect(formatPrice(undefined)).toBe('');
   });
 });
+
+describe('the currency rule', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { priceCurrency, isRentalListing, DEFAULT_CURRENCY } = require('../format');
+
+  it('uses the listing currency, else the deployment currency', () => {
+    expect(priceCurrency('eur')).toBe('EUR');
+    expect(priceCurrency(undefined)).toBe(DEFAULT_CURRENCY);
+    expect(priceCurrency('')).toBe(DEFAULT_CURRENCY);
+    expect(DEFAULT_CURRENCY).toBe('PLN');
+  });
+
+  it('tells a rent from a sale', () => {
+    expect(isRentalListing({ listing_type: 'rent' })).toBe(true);
+    expect(isRentalListing({ listing_type: 'room' })).toBe(true);
+    expect(isRentalListing({ listing_type: 'sale' })).toBe(false);
+    expect(isRentalListing({})).toBe(false);
+    expect(isRentalListing(null)).toBe(false);
+  });
+});
