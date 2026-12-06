@@ -147,7 +147,9 @@ def test_tco_calculator_success(valid_headers, monkeypatch):
             "breakdown": {},
         }
 
-    monkeypatch.setattr(tools_router.TCOCalculatorTool, "calculate", staticmethod(_mock_calculate))
+    monkeypatch.setattr(
+        tools_router.finance.TCOCalculatorTool, "calculate", staticmethod(_mock_calculate)
+    )
 
     payload = {
         "property_price": 500000,
@@ -206,7 +208,7 @@ def test_tco_calculator_internal_error(valid_headers, monkeypatch):
     def _boom(**kwargs):
         raise RuntimeError("Calculation failed")
 
-    monkeypatch.setattr(tools_router.TCOCalculatorTool, "calculate", staticmethod(_boom))
+    monkeypatch.setattr(tools_router.finance.TCOCalculatorTool, "calculate", staticmethod(_boom))
 
     payload = {
         "property_price": 500000,
@@ -254,7 +256,7 @@ def test_investment_analysis_success(valid_headers, monkeypatch):
         }
 
     monkeypatch.setattr(
-        tools_router.InvestmentCalculatorTool, "calculate", staticmethod(_mock_calculate)
+        tools_router.finance.InvestmentCalculatorTool, "calculate", staticmethod(_mock_calculate)
     )
 
     payload = {
@@ -318,7 +320,9 @@ def test_investment_analysis_internal_error(valid_headers, monkeypatch):
     def _boom(**kwargs):
         raise RuntimeError("Analysis failed")
 
-    monkeypatch.setattr(tools_router.InvestmentCalculatorTool, "calculate", staticmethod(_boom))
+    monkeypatch.setattr(
+        tools_router.finance.InvestmentCalculatorTool, "calculate", staticmethod(_boom)
+    )
 
     payload = {
         "property_price": 500000,
@@ -374,7 +378,9 @@ def test_neighborhood_quality_success(valid_headers, monkeypatch):
         )
 
     monkeypatch.setattr(
-        tools_router.NeighborhoodQualityIndexTool, "calculate", staticmethod(_mock_calculate)
+        tools_router.analysis.NeighborhoodQualityIndexTool,
+        "calculate",
+        staticmethod(_mock_calculate),
     )
 
     payload = {
@@ -403,7 +409,9 @@ def test_neighborhood_quality_error(valid_headers, monkeypatch):
     def _boom(**kwargs):
         raise ValueError("Invalid coordinates")
 
-    monkeypatch.setattr(tools_router.NeighborhoodQualityIndexTool, "calculate", staticmethod(_boom))
+    monkeypatch.setattr(
+        tools_router.analysis.NeighborhoodQualityIndexTool, "calculate", staticmethod(_boom)
+    )
 
     payload = {
         "property_id": "prop1",
@@ -613,7 +621,9 @@ def test_mortgage_calculator_internal_error_returns_500(valid_headers, monkeypat
     def _boom(**_kwargs):
         raise RuntimeError("boom")
 
-    monkeypatch.setattr(tools_router.MortgageCalculatorTool, "calculate", staticmethod(_boom))
+    monkeypatch.setattr(
+        tools_router.finance.MortgageCalculatorTool, "calculate", staticmethod(_boom)
+    )
 
     response = client.post(
         "/api/v1/tools/mortgage-calculator",
