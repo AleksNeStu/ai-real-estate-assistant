@@ -3324,7 +3324,7 @@
       },
       "faq": {
         "q1": "O que é o AI Real Estate Assistant?",
-        "a1": "Uma plataforma de IA conversacional de código aberto para busca de imóveis, análise e inteligência de mercado. Pergunte em linguagem natural — por exemplo, «apartamento de 2 quartos em Cracóvia por menos de 500 mil» — e receba anúncios compatíveis. Construída com FastAPI, Next.js e ChromaDB.",
+        "a1": "Uma plataforma de IA conversacional de código aberto para busca de imóveis, análise e inteligência de mercado. Pergunte em linguagem natural, por exemplo, «apartamento de 2 quartos em Cracóvia por menos de 500 mil», e receba anúncios compatíveis. Construída com FastAPI, Next.js e ChromaDB.",
         "q2": "Como difere do Zillow, Rightmove ou Idealista?",
         "a2": "É IA-first e conversacional em vez de focado em filtros. A interface em linguagem natural, a busca híbrida semântica e por palavras-chave, a cadeia de fallback com vários provedores de LLM e a stack com licença MIT que você mesmo hospeda tornam-no uma alternativa amigável para desenvolvedores ao criar experiências imobiliárias próprias.",
         "q3": "Posso hospedar por conta própria?",
@@ -3338,7 +3338,7 @@
         "q7": "Quais provedores de LLM são suportados?",
         "a7": "OpenAI, Anthropic, Google, Grok, DeepSeek e Ollama local. A cadeia de fallback automática garante confiabilidade. A escolha do provedor é por tarefa e por usuário, com cascata de prioridades.",
         "q8": "Existe uma versão hospedada com dados reais?",
-        "a8": "Sim — o PropVector AI (propvectorai.com) oferece camadas hospedadas com dados ao vivo, contas gerenciadas e recursos corporativos. O repositório open source continua focado no motor principal e em uma demo hospedável por conta própria."
+        "a8": "Sim. O PropVector AI (propvectorai.com) oferece camadas hospedadas com dados ao vivo, contas gerenciadas e recursos corporativos. O repositório open source continua focado no motor principal e em uma demo hospedável por conta própria."
       }
     }
   },
@@ -3379,7 +3379,7 @@
       "placeholder": "Descreva o imóvel que procura",
       "ctaSearch": "Pesquisar na demo ao vivo",
       "ctaAssistant": "Pergunte ao assistente",
-      "demoNote": "A demo responde com um modelo que pagamos nós, por isso explorar não custa nada — sem cadastro, sem chaves.",
+      "demoNote": "A demo responde com um modelo que pagamos nós, por isso explorar não custa nada: sem cadastro, sem chaves.",
       "statLanguages": "9",
       "statLanguagesLabel": "idiomas de interface",
       "statProviders": "17 + Ollama",
@@ -3425,7 +3425,7 @@
       },
       "5": {
         "title": "Pergunte aos seus documentos",
-        "text": "Carregue ficheiros e faça-lhes perguntas — pesquisa sobre o seu texto, com as fontes mostradas.",
+        "text": "Carregue ficheiros e faça-lhes perguntas: pesquisa sobre o seu texto, com as fontes mostradas.",
         "route": "/knowledge"
       },
       "6": {
@@ -3436,7 +3436,7 @@
     },
     "data": {
       "title": "Dados e cobertura, à data de hoje.",
-      "body": "O motor não está preso a um país. Os anúncios que traz — uma importação CSV ou XLSX, uma fonte de dados registada, a sua própria base de dados — são pesquisados, mapeados e avaliados na moeda deles, em qualquer lugar. A demo serve um catálogo polaco semeado, e a primeira integração com um fornecedor ao vivo é polaca; o resto da UE, do Reino Unido e dos EUA vem a seguir.",
+      "body": "O motor não está preso a um país. Os anúncios que traz (uma importação CSV ou XLSX, uma fonte de dados registada, a sua própria base de dados) são pesquisados, mapeados e avaliados na moeda deles, em qualquer lugar. A demo serve um catálogo polaco semeado, e a primeira integração com um fornecedor ao vivo é polaca; o resto da UE, do Reino Unido e dos EUA vem a seguir.",
       "noLiveFeed": "Nenhum feed ao vivo corre nesta demo.",
       "catalogueTitle": "Catálogo de demonstração",
       "catalogueSummary": "{count} imóveis · {agents} agentes",
@@ -3448,7 +3448,7 @@
       "coverageLive": "Fornecedor ao vivo",
       "coverageWorks": "funciona",
       "coveragePlanned": "previsto",
-      "coverageNote": "9 idiomas de interface · cada preço na moeda do próprio anúncio — o catálogo de demonstração está em zł.",
+      "coverageNote": "9 idiomas de interface · cada preço na moeda do próprio anúncio · o catálogo de demonstração está em zł.",
       "adaptersTitle": "Adaptadores de enriquecimento",
       "adaptersNote": "Independentes do país: funcionam em quaisquer coordenadas.",
       "adapters": [
@@ -3467,7 +3467,7 @@
       },
       "2": {
         "title": "A sua própria chave",
-        "text": "Uma implantação real usa a chave de fornecedor que traz — qualquer um de 17 fornecedores, ou um Ollama local — e passa para a seguinte quando um fornecedor falha."
+        "text": "Uma implantação real usa a chave de fornecedor que traz (qualquer um de 17 fornecedores, ou um Ollama local) e passa para a seguinte quando um fornecedor falha."
       },
       "3": {
         "title": "Os seus próprios dados",
@@ -3478,7 +3478,7 @@
       "run": {
         "badge": "MIT · gratuito",
         "title": "Execute-o você mesmo",
-        "body": "O seu servidor, as suas chaves, os seus dados. Bifurque, altere, publique com o seu próprio nome — não precisa de pedir. O backlog é público; as sugestões são lidas e usadas.",
+        "body": "O seu servidor, as suas chaves, os seus dados. Bifurque, altere, publique com o seu próprio nome. Não precisa de pedir. O backlog é público; as sugestões são lidas e usadas.",
         "ctaFork": "Bifurque no GitHub",
         "ctaSuggest": "Sugira algo",
         "code1": "git clone github.com/AleksNeStu/ai-real-estate-assistant",
@@ -3504,12 +3504,12 @@
         "waitlistSuccess": "Registado. Um e-mail quando o PropVector AI arrancar.",
         "waitlistNote": "Ou leia mais em",
         "link": "propvectorai.com",
-        "waitlistNoteNoMail": "Registado — o endereço fica guardado nesta implantação; não é enviado nenhum e-mail a partir daqui."
+        "waitlistNoteNoMail": "Registado. O endereço fica guardado nesta implantação; não é enviado nenhum e-mail a partir daqui."
       },
       "studio": {
         "badge": "NestLab Tech",
         "title": "Construa-o com o estúdio",
-        "body": "A equipa que mantém este repositório constrói produtos assim para clientes — automação de fluxos de trabalho, software de IA à medida e preparação para o EU AI Act. Ou construímos algo assim juntos.",
+        "body": "A equipa que mantém este repositório constrói produtos assim para clientes: automação de fluxos de trabalho, software de IA à medida e preparação para o EU AI Act. Ou construímos algo assim juntos.",
         "body2": "Partir da versão aberta é bem-vindo: uma bifurcação que já usa é um bom briefing inicial.",
         "ctaTalk": "Fale com o estúdio",
         "ctaDiscussion": "Ou abra uma Discussion [Commercial]"
@@ -3519,8 +3519,8 @@
       "title": "O que está neste repositório e o que o nível alojado acrescenta.",
       "body": "Contas, favoritos e pesquisas guardadas não são uma funcionalidade paga: estão no código e exigem uma conta. O nível alojado vende a gestão do serviço, os dados ao vivo e as peças de empresa.",
       "legendInRepo": "Neste repositório",
-      "legendAccount": "Neste repositório — exige conta",
-      "legendKey": "Neste repositório — exige a sua chave",
+      "legendAccount": "Neste repositório: exige conta",
+      "legendKey": "Neste repositório: exige a sua chave",
       "legendHosted": "Apenas no PropVector AI",
       "columnCapability": "Funcionalidade",
       "columnRepo": "Este repositório",
@@ -3606,12 +3606,12 @@
       "title": "Quem está por trás.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "A versão alojada deste projeto — dados ao vivo, contas, CRM de IA, níveis de empresa.",
+        "body": "A versão alojada deste projeto: dados ao vivo, contas, CRM de IA, níveis de empresa.",
         "url": "propvectorai.com"
       },
       "nestlab": {
         "name": "NestLab Tech",
-        "body": "O estúdio — automação de fluxos de trabalho, software de IA à medida, preparação para o EU AI Act.",
+        "body": "O estúdio: automação de fluxos de trabalho, software de IA à medida, preparação para o EU AI Act.",
         "url": "nestlab.tech"
       }
     },
@@ -3619,11 +3619,11 @@
       "title": "Perguntas que as pessoas fazem mesmo.",
       "ask": "Faça a sua em Discussions",
       "q1": "Posso executá-lo no meu próprio servidor?",
-      "a1": "Sim — é para isso que o projeto existe. Um ficheiro compose, ou deixe o CI deste repositório fazê-lo: dê ao fluxo de trabalho de deploy self-host uma chave e um endereço como segredos do repositório, e cada tag de lançamento atualiza a sua máquina para as novas imagens.",
+      "a1": "Sim. É para isso que o projeto existe. Um ficheiro compose, ou deixe o CI deste repositório fazê-lo: dê ao fluxo de trabalho de deploy self-host uma chave e um endereço como segredos do repositório, e cada tag de lançamento atualiza a sua máquina para as novas imagens.",
       "q2": "Preciso de uma chave de API paga?",
-      "a2": "Não para dar uma volta. A demo responde com um modelo que pagamos nós, por isso explorar não custa nada. Para respostas a sério, traz a sua própria chave — qualquer um de 17 fornecedores, ou um Ollama local — e a aplicação passa para a seguinte quando um fornecedor falha.",
+      "a2": "Não para dar uma volta. A demo responde com um modelo que pagamos nós, por isso explorar não custa nada. Para respostas a sério, traz a sua própria chave (qualquer um de 17 fornecedores, ou um Ollama local) e a aplicação passa para a seguinte quando um fornecedor falha.",
       "q3": "Qual é a diferença em relação à versão alojada?",
-      "a3": "O motor é o mesmo. O nível alojado acrescenta feeds de dados ao vivo, contas, pesquisas guardadas, alertas e um CRM de IA — ver o PropVector AI.",
+      "a3": "O motor é o mesmo. O nível alojado acrescenta feeds de dados ao vivo, contas, pesquisas guardadas, alertas e um CRM de IA. Ver o PropVector AI.",
       "q4": "Que idiomas?",
       "a4": "Nove na interface: inglês, polaco, russo, alemão, espanhol, italiano, português, turco e ucraniano. A documentação parte do inglês.",
       "q5": "Os dados são meus?",
@@ -3652,7 +3652,7 @@
       "legal": "Legal",
       "privacy": "Política de privacidade",
       "terms": "Termos de uso",
-      "bottom": "O realty.kittray.com executa as imagens de lançamento em modo de demonstração. Dados de demonstração — não são imóveis reais.",
+      "bottom": "O realty.kittray.com executa as imagens de lançamento em modo de demonstração. Dados de demonstração, não são imóveis reais.",
       "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA"
     }
   },

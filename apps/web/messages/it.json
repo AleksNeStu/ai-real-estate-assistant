@@ -3324,7 +3324,7 @@
       },
       "faq": {
         "q1": "Cos'è AI Real Estate Assistant?",
-        "a1": "Una piattaforma AI conversazionale open source per la ricerca immobiliare, l'analisi e la conoscenza del mercato. Chiedi in linguaggio naturale — ad esempio «appartamento 2 locali a Cracovia sotto 500 mila» — e ottieni annunci adatti. Costruita con FastAPI, Next.js e ChromaDB.",
+        "a1": "Una piattaforma AI conversazionale open source per la ricerca immobiliare, l'analisi e la conoscenza del mercato. Chiedi in linguaggio naturale, ad esempio «appartamento 2 locali a Cracovia sotto 500 mila», e ottieni annunci adatti. Costruita con FastAPI, Next.js e ChromaDB.",
         "q2": "Come differisce da Zillow, Rightmove o Idealista?",
         "a2": "È AI-first e conversazionale, non filter-first. L'interfaccia in linguaggio naturale, la ricerca ibrida semantica e per parole chiave, la catena di fallback tra più provider LLM e lo stack con licenza MIT ospitabile in proprio lo rendono un'alternativa amichevole per sviluppatori rispetto a costruire esperienze immobiliari su misura.",
         "q3": "Posso ospitarlo in proprio?",
@@ -3338,7 +3338,7 @@
         "q7": "Quali provider LLM sono supportati?",
         "a7": "OpenAI, Anthropic, Google, Grok, DeepSeek e Ollama locale. La catena di fallback automatica garantisce l'affidabilità. La scelta del provider è per task e per utente, con una cascata di priorità.",
         "q8": "Esiste una versione ospitata con dati reali?",
-        "a8": "Sì — PropVector AI (propvectorai.com) offre livelli ospitati con dati live, account gestiti e funzionalità enterprise. Il repository open source resta focalizzato sul motore e su una demo ospitabile in proprio."
+        "a8": "Sì. PropVector AI (propvectorai.com) offre livelli ospitati con dati live, account gestiti e funzionalità enterprise. Il repository open source resta focalizzato sul motore e su una demo ospitabile in proprio."
       }
     }
   },
@@ -3379,7 +3379,7 @@
       "placeholder": "Descrivi l'immobile che stai cercando",
       "ctaSearch": "Cerca nella demo live",
       "ctaAssistant": "Chiedi all'assistente",
-      "demoNote": "La demo risponde con un modello che paghiamo noi, quindi esplorare non costa nulla — niente registrazione, niente chiavi.",
+      "demoNote": "La demo risponde con un modello che paghiamo noi, quindi esplorare non costa nulla: niente registrazione, niente chiavi.",
       "statLanguages": "9",
       "statLanguagesLabel": "lingue dell'interfaccia",
       "statProviders": "17 + Ollama",
@@ -3425,7 +3425,7 @@
       },
       "5": {
         "title": "Interroga i tuoi documenti",
-        "text": "Carica file e fai loro domande — ricerca sul tuo testo, con le fonti mostrate.",
+        "text": "Carica file e fai loro domande: ricerca sul tuo testo, con le fonti mostrate.",
         "route": "/knowledge"
       },
       "6": {
@@ -3436,7 +3436,7 @@
     },
     "data": {
       "title": "Dati e copertura, al giorno di oggi.",
-      "body": "Il motore non è legato a un Paese. Gli annunci che porti tu — un'importazione da CSV o XLSX, una fonte dati registrata, il tuo database — vengono cercati, mappati e valutati nella loro valuta, ovunque. La demo serve un catalogo polacco con dati di esempio, e la prima integrazione con un provider live è polacca; il resto dell'UE, del Regno Unito e degli Stati Uniti viene dopo.",
+      "body": "Il motore non è legato a un Paese. Gli annunci che porti tu (un'importazione da CSV o XLSX, una fonte dati registrata, il tuo database) vengono cercati, mappati e valutati nella loro valuta, ovunque. La demo serve un catalogo polacco con dati di esempio, e la prima integrazione con un provider live è polacca; il resto dell'UE, del Regno Unito e degli Stati Uniti viene dopo.",
       "noLiveFeed": "Nessun feed live gira su questa demo.",
       "catalogueTitle": "Catalogo demo",
       "catalogueSummary": "{count} immobili · {agents} agenti",
@@ -3448,7 +3448,7 @@
       "coverageLive": "Provider live",
       "coverageWorks": "funziona",
       "coveragePlanned": "in programma",
-      "coverageNote": "9 lingue dell'interfaccia · ogni prezzo nella valuta del proprio annuncio — il catalogo demo è in zł.",
+      "coverageNote": "9 lingue dell'interfaccia · ogni prezzo nella valuta del proprio annuncio · il catalogo demo è in zł.",
       "adaptersTitle": "Adattatori di arricchimento",
       "adaptersNote": "Indipendenti dal Paese: funzionano con qualsiasi coordinata.",
       "adapters": [
@@ -3467,7 +3467,7 @@
       },
       "2": {
         "title": "La tua chiave",
-        "text": "Un'installazione reale usa la chiave del provider che porti tu — uno qualsiasi dei 17 provider, o un Ollama locale — e ripiega sul successivo quando un provider fallisce."
+        "text": "Un'installazione reale usa la chiave del provider che porti tu (uno qualsiasi dei 17 provider, o un Ollama locale) e ripiega sul successivo quando un provider fallisce."
       },
       "3": {
         "title": "I tuoi dati",
@@ -3478,7 +3478,7 @@
       "run": {
         "badge": "MIT · gratis",
         "title": "Eseguilo tu",
-        "body": "Il tuo server, le tue chiavi, i tuoi dati. Fai un fork, modificalo, distribuiscilo con il tuo nome — non devi chiedere il permesso. Il backlog è pubblico; i suggerimenti vengono letti e usati.",
+        "body": "Il tuo server, le tue chiavi, i tuoi dati. Fai un fork, modificalo, distribuiscilo con il tuo nome. Non devi chiedere il permesso. Il backlog è pubblico; i suggerimenti vengono letti e usati.",
         "ctaFork": "Fai un fork su GitHub",
         "ctaSuggest": "Suggerisci qualcosa",
         "code1": "git clone github.com/AleksNeStu/ai-real-estate-assistant",
@@ -3504,12 +3504,12 @@
         "waitlistSuccess": "Registrato. Una e-mail quando PropVector AI sarà lanciato.",
         "waitlistNote": "Oppure leggi di più su",
         "link": "propvectorai.com",
-        "waitlistNoteNoMail": "Registrato — l'indirizzo resta su questa distribuzione; da qui non viene inviata alcuna e-mail."
+        "waitlistNoteNoMail": "Registrato. L'indirizzo resta su questa distribuzione; da qui non viene inviata alcuna e-mail."
       },
       "studio": {
         "badge": "NestLab Tech",
         "title": "Costruiscilo con lo studio",
-        "body": "Il team che mantiene questo repository costruisce prodotti come questo per i clienti — automazione dei flussi, software AI su misura e preparazione all'EU AI Act. Oppure costruiamo qualcosa di simile insieme.",
+        "body": "Il team che mantiene questo repository costruisce prodotti come questo per i clienti: automazione dei flussi, software AI su misura e preparazione all'EU AI Act. Oppure costruiamo qualcosa di simile insieme.",
         "body2": "Partire dalla versione aperta è benvenuto: un fork che stai già usando è un ottimo primo briefing.",
         "ctaTalk": "Parla con lo studio",
         "ctaDiscussion": "Oppure apri una discussione [Commercial]"
@@ -3519,8 +3519,8 @@
       "title": "Cosa c'è in questo repository, e cosa aggiunge il piano ospitato.",
       "body": "Account, preferiti e ricerche salvate non sono una funzione a pagamento: sono nel codice e richiedono un account. Il piano ospitato vende l'esecuzione, i dati live e i componenti enterprise.",
       "legendInRepo": "In questo repo",
-      "legendAccount": "In questo repo — richiede un account",
-      "legendKey": "In questo repo — richiede la tua chiave",
+      "legendAccount": "In questo repo: richiede un account",
+      "legendKey": "In questo repo: richiede la tua chiave",
       "legendHosted": "Solo PropVector AI",
       "columnCapability": "Funzionalità",
       "columnRepo": "Questo repository",
@@ -3606,12 +3606,12 @@
       "title": "Chi c'è dietro.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "La versione ospitata di questo progetto — dati live, account, AI CRM, piani enterprise.",
+        "body": "La versione ospitata di questo progetto: dati live, account, AI CRM, piani enterprise.",
         "url": "propvectorai.com"
       },
       "nestlab": {
         "name": "NestLab Tech",
-        "body": "Lo studio — automazione dei flussi, software AI su misura, preparazione all'EU AI Act.",
+        "body": "Lo studio: automazione dei flussi, software AI su misura, preparazione all'EU AI Act.",
         "url": "nestlab.tech"
       }
     },
@@ -3619,11 +3619,11 @@
       "title": "Le domande che le persone fanno davvero.",
       "ask": "Fai la tua in Discussions",
       "q1": "Posso eseguirlo sul mio server?",
-      "a1": "Sì — è proprio a questo che serve il progetto. Un file compose, oppure lascia che lo faccia la CI di questo repository: dai al workflow di deploy self-host una chiave e un indirizzo come repository secret, e ogni tag di rilascio porta la tua macchina sulle nuove immagini.",
+      "a1": "Sì. È proprio a questo che serve il progetto. Un file compose, oppure lascia che lo faccia la CI di questo repository: dai al workflow di deploy self-host una chiave e un indirizzo come repository secret, e ogni tag di rilascio porta la tua macchina sulle nuove immagini.",
       "q2": "Serve una chiave API a pagamento?",
-      "a2": "Non per dare un'occhiata. La demo risponde con un modello che paghiamo noi, quindi esplorare non costa nulla. Per risposte vere porti la tua chiave — uno qualsiasi dei 17 provider, o un Ollama locale — e l'app ripiega sul successivo quando un provider fallisce.",
+      "a2": "Non per dare un'occhiata. La demo risponde con un modello che paghiamo noi, quindi esplorare non costa nulla. Per risposte vere porti la tua chiave (uno qualsiasi dei 17 provider, o un Ollama locale) e l'app ripiega sul successivo quando un provider fallisce.",
       "q3": "Qual è la differenza rispetto alla versione ospitata?",
-      "a3": "Il motore è lo stesso. Il piano ospitato aggiunge feed di dati live, account, ricerche salvate, avvisi e un AI CRM — vedi PropVector AI.",
+      "a3": "Il motore è lo stesso. Il piano ospitato aggiunge feed di dati live, account, ricerche salvate, avvisi e un AI CRM. Vedi PropVector AI.",
       "q4": "Quali lingue?",
       "a4": "Nove nell'interfaccia: inglese, polacco, russo, tedesco, spagnolo, italiano, portoghese, turco e ucraino. La documentazione è prima in inglese.",
       "q5": "I dati sono miei?",
@@ -3652,7 +3652,7 @@
       "legal": "Note legali",
       "privacy": "Informativa sulla privacy",
       "terms": "Termini di utilizzo",
-      "bottom": "realty.kittray.com esegue le immagini di rilascio in modalità demo. Dati demo — non annunci reali.",
+      "bottom": "realty.kittray.com esegue le immagini di rilascio in modalità demo. Dati demo, non annunci reali.",
       "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA"
     }
   },

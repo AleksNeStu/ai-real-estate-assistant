@@ -3324,7 +3324,7 @@
       },
       "faq": {
         "q1": "AI Real Estate Assistant nedir?",
-        "a1": "Emlak arama ve pazar analitiği için açık kaynaklı, sohbet tabanlı bir yapay zekâ platformu. Doğal dilde sorun — örneğin \"Krakow'da 500 bin altında 2+1 daire\" — ve size uygun ilanları gösterir. FastAPI, Next.js ve ChromaDB ile geliştirildi.",
+        "a1": "Emlak arama ve pazar analitiği için açık kaynaklı, sohbet tabanlı bir yapay zekâ platformu. Doğal dilde sorun, örneğin \"Krakow'da 500 bin altında 2+1 daire\", ve size uygun ilanları gösterir. FastAPI, Next.js ve ChromaDB ile geliştirildi.",
         "q2": "Zillow, Rightmove veya Idealista'dan farkı ne?",
         "a2": "Filtre öncelikli değil, yapay zekâ ve sohbet öncelikli bir çözüm. Doğal dil arayüzü, anlamsal ve anahtar kelime aramasını birleştiren hibrit arama, birden fazla LLM sağlayıcısına yayılan yedek zinciri ve kendiniz barındırabileceğiniz MIT lisanslı yığın, özel emlak deneyimleri geliştirmek için geliştirici dostu bir alternatif sunar.",
         "q3": "Kendi sunucumda çalıştırabilir miyim?",
@@ -3338,7 +3338,7 @@
         "q7": "Hangi LLM sağlayıcıları destekleniyor?",
         "a7": "OpenAI, Anthropic, Google, Grok, DeepSeek ve yerel Ollama. Otomatik yedek zinciri güvenilirliği sağlar. Sağlayıcı seçimi görev ve kullanıcı bazlıdır ve öncelik kaskadıyla yapılır.",
         "q8": "Gerçek veriyle barındırılmış bir sürüm var mı?",
-        "a8": "Evet — PropVector AI (propvectorai.com) canlı veri, yönetilen hesaplar ve kurumsal özelliklerle barındırılmış katmanlar sunuyor. Açık kaynak depo çekirdek motor ve kendiniz barındırabileceğiniz demo üzerine odaklanır."
+        "a8": "Evet. PropVector AI (propvectorai.com) canlı veri, yönetilen hesaplar ve kurumsal özelliklerle barındırılmış katmanlar sunuyor. Açık kaynak depo çekirdek motor ve kendiniz barındırabileceğiniz demo üzerine odaklanır."
       }
     }
   },
@@ -3379,7 +3379,7 @@
       "placeholder": "Aradığınız emlağı tanımlayın",
       "ctaSearch": "Canlı demoda arama yapın",
       "ctaAssistant": "Asistana sorun",
-      "demoNote": "Demo bizim ödediğimiz bir modelle yanıt verir, keşfetmek hiçbir şeye mal olmaz — kayıt yok, anahtar yok.",
+      "demoNote": "Demo bizim ödediğimiz bir modelle yanıt verir, keşfetmek hiçbir şeye mal olmaz: kayıt yok, anahtar yok.",
       "statLanguages": "9",
       "statLanguagesLabel": "arayüz dili",
       "statProviders": "17 + Ollama",
@@ -3425,7 +3425,7 @@
       },
       "5": {
         "title": "Kendi belgelerinize sorun",
-        "text": "Dosyaları yükleyin ve sorular sorun — metniniz üzerinde getirme, kaynakları göstererek.",
+        "text": "Dosyaları yükleyin ve sorular sorun: metniniz üzerinde getirme, kaynakları göstererek.",
         "route": "/knowledge"
       },
       "6": {
@@ -3436,7 +3436,7 @@
     },
     "data": {
       "title": "Bugün itibarıyla veri ve kapsam.",
-      "body": "Motor ülkeye bağlı değildir. Getirdiğiniz ilanlar — CSV veya XLSX içe aktarma, kayıtlı bir veri kaynağı, kendi veritabanınız — kendi para birimleriyle, herhangi bir yerde aranır, haritalanır ve fiyatlandırılır. Demo, örnek verilerle doldurulmuş bir Polonya kataloğu sunar ve ilk canlı sağlayıcı entegrasyonu Polonya içindir; AB'nin geri kalanı, Birleşik Krallık ve ABD sırada.",
+      "body": "Motor ülkeye bağlı değildir. Getirdiğiniz ilanlar (CSV veya XLSX içe aktarma, kayıtlı bir veri kaynağı, kendi veritabanınız) kendi para birimleriyle, herhangi bir yerde aranır, haritalanır ve fiyatlandırılır. Demo, örnek verilerle doldurulmuş bir Polonya kataloğu sunar ve ilk canlı sağlayıcı entegrasyonu Polonya içindir; AB'nin geri kalanı, Birleşik Krallık ve ABD sırada.",
       "noLiveFeed": "Bu demoda canlı veri akışı çalışmıyor.",
       "catalogueTitle": "Demo kataloğu",
       "catalogueSummary": "{count} emlak · {agents} ajan",
@@ -3448,7 +3448,7 @@
       "coverageLive": "Canlı sağlayıcı",
       "coverageWorks": "çalışıyor",
       "coveragePlanned": "planlanıyor",
-      "coverageNote": "9 arayüz dili · her fiyat kendi para biriminde — demo kataloğu zł cinsindendir.",
+      "coverageNote": "9 arayüz dili · her fiyat kendi para biriminde · demo kataloğu zł cinsindendir.",
       "adaptersTitle": "Zenginleştirme bağdaştırıcıları",
       "adaptersNote": "Ülkeden bağımsız: her koordinatta çalışırlar.",
       "adapters": [
@@ -3467,7 +3467,7 @@
       },
       "2": {
         "title": "Kendi anahtarınız",
-        "text": "Gerçek bir kurulum, getirdiğiniz sağlayıcı anahtarını kullanır — 17 sağlayıcıdan herhangi biri ya da yerel bir Ollama — ve bir sağlayıcı başarısız olduğunda bir sonrakine geçer."
+        "text": "Gerçek bir kurulum, getirdiğiniz sağlayıcı anahtarını kullanır (17 sağlayıcıdan herhangi biri ya da yerel bir Ollama) ve bir sağlayıcı başarısız olduğunda bir sonrakine geçer."
       },
       "3": {
         "title": "Kendi veriniz",
@@ -3478,7 +3478,7 @@
       "run": {
         "badge": "MIT · ücretsiz",
         "title": "Kendiniz çalıştırın",
-        "body": "Kendi sunucunuz, kendi anahtarlarınız, kendi veriniz. Fork'layın, değiştirin, kendi adınızla yayınlayın — sormanız gerekmez. Yol haritası herkese açık; öneriler okunur ve kullanılır.",
+        "body": "Kendi sunucunuz, kendi anahtarlarınız, kendi veriniz. Fork'layın, değiştirin, kendi adınızla yayınlayın. Sormanız gerekmez. Yol haritası herkese açık; öneriler okunur ve kullanılır.",
         "ctaFork": "GitHub'da fork'layın",
         "ctaSuggest": "Bir öneri bırakın",
         "code1": "git clone github.com/AleksNeStu/ai-real-estate-assistant",
@@ -3504,12 +3504,12 @@
         "waitlistSuccess": "Kaydedildi. PropVector AI lansmanında tek e-posta.",
         "waitlistNote": "Veya şurada daha fazlasını okuyun:",
         "link": "propvectorai.com",
-        "waitlistNoteNoMail": "Kaydedildi — adres bu dağıtımda saklanıyor; buradan e-posta gönderilmiyor."
+        "waitlistNoteNoMail": "Kaydedildi. Adres bu dağıtımda saklanıyor; buradan e-posta gönderilmiyor."
       },
       "studio": {
         "badge": "NestLab Tech",
         "title": "Stüdyo ile birlikte geliştirin",
-        "body": "Bu depoyu sürdüren ekip, müşteriler için benzer ürünler geliştiriyor — iş akışı otomasyonu, özel AI yazılımı ve EU AI Act uyumluluğu. Ya da benzerini birlikte geliştirelim.",
+        "body": "Bu depoyu sürdüren ekip, müşteriler için benzer ürünler geliştiriyor: iş akışı otomasyonu, özel AI yazılımı ve EU AI Act uyumluluğu. Ya da benzerini birlikte geliştirelim.",
         "body2": "Açık sürümden başlamak memnuniyetle karşılanır: halihazırda çalıştırdığınız bir fork iyi bir ilk brief olur.",
         "ctaTalk": "Stüdyo ile görüşün",
         "ctaDiscussion": "Veya bir [Commercial] Tartışması açın"
@@ -3519,8 +3519,8 @@
       "title": "Bu depoda ne var ve barındırılan paket ne ekliyor.",
       "body": "Hesaplar, favoriler ve kayıtlı aramalar ücretli bir özellik değildir: kodda vardır ve hesap gerektirir. Barındırılan paket ise çalıştırmayı, canlı veriyi ve kurumsal parçaları satar.",
       "legendInRepo": "Bu depoda",
-      "legendAccount": "Bu depoda — hesap gerekir",
-      "legendKey": "Bu depoda — kendi anahtarınız gerekir",
+      "legendAccount": "Bu depoda: hesap gerekir",
+      "legendKey": "Bu depoda: kendi anahtarınız gerekir",
       "legendHosted": "Yalnızca PropVector AI",
       "columnCapability": "Yetenek",
       "columnRepo": "Bu depo",
@@ -3606,12 +3606,12 @@
       "title": "Arkasında kim var.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "Bu projenin barındırılan sürümü — canlı veri, hesaplar, AI CRM, kurumsal paketler.",
+        "body": "Bu projenin barındırılan sürümü: canlı veri, hesaplar, AI CRM, kurumsal paketler.",
         "url": "propvectorai.com"
       },
       "nestlab": {
         "name": "NestLab Tech",
-        "body": "Stüdyo — iş akışı otomasyonu, özel AI yazılımı, EU AI Act uyumluluğu.",
+        "body": "Stüdyo: iş akışı otomasyonu, özel AI yazılımı, EU AI Act uyumluluğu.",
         "url": "nestlab.tech"
       }
     },
@@ -3619,11 +3619,11 @@
       "title": "İnsanların gerçekten sorduğu sorular.",
       "ask": "Sizinkini Tartışmalar'da sorun",
       "q1": "Kendi sunucumda çalıştırabilir miyim?",
-      "a1": "Evet — proje tam bunun için var. Tek bir compose dosyası, ya da bu deponun CI'ı yapsın: self-host dağıtım iş akışına bir anahtar ve bir adresi depo sırları olarak verin; her sürüm etiketi makinenizi yeni imajlara taşır.",
+      "a1": "Evet. Proje tam bunun için var. Tek bir compose dosyası, ya da bu deponun CI'ı yapsın: self-host dağıtım iş akışına bir anahtar ve bir adresi depo sırları olarak verin; her sürüm etiketi makinenizi yeni imajlara taşır.",
       "q2": "Ücretli bir API anahtarı gerekli mi?",
-      "a2": "Keşfetmek için gerekmez. Demo bizim ödediğimiz bir modelle yanıt verir, dolayısıyla etrafı gezmek hiçbir şeye mal olmaz. Gerçek yanıtlar için kendi anahtarınızı getirirsiniz — 17 sağlayıcıdan herhangi biri ya da yerel bir Ollama — ve bir sağlayıcı başarısız olduğunda uygulama bir sonrakine geçer.",
+      "a2": "Keşfetmek için gerekmez. Demo bizim ödediğimiz bir modelle yanıt verir, dolayısıyla etrafı gezmek hiçbir şeye mal olmaz. Gerçek yanıtlar için kendi anahtarınızı getirirsiniz (17 sağlayıcıdan herhangi biri ya da yerel bir Ollama) ve bir sağlayıcı başarısız olduğunda uygulama bir sonrakine geçer.",
       "q3": "Barındırılan sürümle farkı ne?",
-      "a3": "Motor aynı. Barındırılan paket canlı veri akışlarını, hesapları, kayıtlı aramaları, alarmları ve bir AI CRM'i ekler — PropVector AI'ye bakın.",
+      "a3": "Motor aynı. Barındırılan paket canlı veri akışlarını, hesapları, kayıtlı aramaları, alarmları ve bir AI CRM'i ekler. PropVector AI'ye bakın.",
       "q4": "Hangi diller?",
       "a4": "Arayüzde dokuz dil: İngilizce, Lehçe, Rusça, Almanca, İspanyolca, İtalyanca, Portekizce, Türkçe ve Ukraynaca. Belgeler öncelikle İngilizcedir.",
       "q5": "Veri benim mi?",
@@ -3652,7 +3652,7 @@
       "legal": "Yasal",
       "privacy": "Gizlilik politikası",
       "terms": "Kullanım koşulları",
-      "bottom": "realty.kittray.com sürüm imajlarını demo modunda çalıştırır. Demo verisi — gerçek ilanlar değil.",
+      "bottom": "realty.kittray.com sürüm imajlarını demo modunda çalıştırır. Demo verisi, gerçek ilanlar değil.",
       "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA"
     }
   },

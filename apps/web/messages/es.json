@@ -3324,7 +3324,7 @@
       },
       "faq": {
         "q1": "¿Qué es AI Real Estate Assistant?",
-        "a1": "Una plataforma de IA conversacional de código abierto para la búsqueda de inmuebles, la analítica y el conocimiento del mercado. Pregunte en lenguaje natural —por ejemplo, «apartamento de 2 dormitorios en Cracovia por menos de 500 mil»— y obtenga anuncios que encajan. Construido con FastAPI, Next.js y ChromaDB.",
+        "a1": "Una plataforma de IA conversacional de código abierto para la búsqueda de inmuebles, la analítica y el conocimiento del mercado. Pregunte en lenguaje natural, por ejemplo, «apartamento de 2 dormitorios en Cracovia por menos de 500 mil», y obtenga anuncios que encajan. Construido con FastAPI, Next.js y ChromaDB.",
         "q2": "¿En qué se diferencia de Zillow, Rightmove o Idealista?",
         "a2": "Es una herramienta IA-first y conversacional, no centrada en filtros. La interfaz en lenguaje natural, la búsqueda híbrida semántica y por palabras clave, la cadena de respaldo con varios proveedores de LLM y el stack con licencia MIT que puedes alojar por tu cuenta la convierten en una alternativa amigable para desarrolladores frente a crear experiencias inmobiliarias a medida.",
         "q3": "¿Puedo alojarlo por mi cuenta?",
@@ -3338,7 +3338,7 @@
         "q7": "¿Qué proveedores de LLM se admiten?",
         "a7": "OpenAI, Anthropic, Google, Grok, DeepSeek y Ollama local. La cadena de respaldo automática garantiza la fiabilidad. La elección de proveedor es por tarea y por usuario, con una cascada de prioridades.",
         "q8": "¿Existe una versión alojada con datos reales?",
-        "a8": "Sí — PropVector AI (propvectorai.com) ofrece niveles alojados con datos en vivo, cuentas gestionadas y capacidades empresariales. El repositorio de código abierto se centra en el motor principal y en una demo que puedes alojar por tu cuenta."
+        "a8": "Sí. PropVector AI (propvectorai.com) ofrece niveles alojados con datos en vivo, cuentas gestionadas y capacidades empresariales. El repositorio de código abierto se centra en el motor principal y en una demo que puedes alojar por tu cuenta."
       }
     }
   },
@@ -3436,7 +3436,7 @@
     },
     "data": {
       "title": "Datos y cobertura, a día de hoy.",
-      "body": "El motor no está atado a un país. Los anuncios que tú aportes —una importación de CSV o XLSX, una fuente de datos registrada, tu propia base de datos— se buscan, se dibujan en el mapa y se valoran en su propia moneda, en cualquier sitio. La demo sirve un catálogo polaco con datos sembrados, y la primera integración con un proveedor en vivo es polaca; después vienen el resto de la UE, el Reino Unido y Estados Unidos.",
+      "body": "El motor no está atado a un país. Los anuncios que tú aportes (una importación de CSV o XLSX, una fuente de datos registrada, tu propia base de datos) se buscan, se dibujan en el mapa y se valoran en su propia moneda, en cualquier sitio. La demo sirve un catálogo polaco con datos sembrados, y la primera integración con un proveedor en vivo es polaca; después vienen el resto de la UE, el Reino Unido y Estados Unidos.",
       "noLiveFeed": "En esta demo no funciona ningún feed en vivo.",
       "catalogueTitle": "Catálogo de la demo",
       "catalogueSummary": "{count} inmuebles · {agents} agentes",
@@ -3448,7 +3448,7 @@
       "coverageLive": "Proveedor en vivo",
       "coverageWorks": "funciona",
       "coveragePlanned": "previsto",
-      "coverageNote": "9 idiomas de interfaz · cada precio en la moneda de su propio anuncio — el catálogo de demo está en zł.",
+      "coverageNote": "9 idiomas de interfaz · cada precio en la moneda de su propio anuncio · el catálogo de demo está en zł.",
       "adaptersTitle": "Adaptadores de enriquecimiento",
       "adaptersNote": "Independientes del país: funcionan con cualquier coordenada.",
       "adapters": [
@@ -3519,8 +3519,8 @@
       "title": "Qué hay en este repositorio y qué añade el plan alojado.",
       "body": "Las cuentas, los favoritos y las búsquedas guardadas no son una función de pago: están en el código y requieren una cuenta. El plan alojado vende el hecho de ejecutarlo, los datos en vivo y las piezas empresariales.",
       "legendInRepo": "En este repo",
-      "legendAccount": "En este repo — requiere una cuenta",
-      "legendKey": "En este repo — requiere tu propia clave",
+      "legendAccount": "En este repo: requiere una cuenta",
+      "legendKey": "En este repo: requiere tu propia clave",
       "legendHosted": "Solo PropVector AI",
       "columnCapability": "Capacidad",
       "columnRepo": "Este repositorio",

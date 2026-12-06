@@ -3969,9 +3969,9 @@
       "emptyHint": "Add your work location or other frequent destinations to check commute times."
     },
     "place": {
-      "heading": "{place} — what the register holds",
+      "heading": "{place}: what the register holds",
       "page": {
-        "title": "{place} — prices from the official register",
+        "title": "{place}: prices from the official register",
         "description": "What a square metre costs in {place}, measured on {count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices.",
         "notFoundTitle": "Place not found"
       },
@@ -4076,7 +4076,7 @@
       },
       "faq": {
         "q1": "What is AI Real Estate Assistant?",
-        "a1": "An open-source conversational AI platform for property search, analytics, and market insights. Ask in natural language — for example \"2-bedroom apartment in Kraków under 500k\" — and get matched listings. Built with FastAPI, Next.js, and ChromaDB.",
+        "a1": "An open-source conversational AI platform for property search, analytics, and market insights. Ask in natural language, for example \"2-bedroom apartment in Kraków under 500k\", and get matched listings. Built with FastAPI, Next.js, and ChromaDB.",
         "q2": "How is it different from Zillow, Rightmove, or Idealista?",
         "a2": "It is AI-first and conversational rather than filter-first. The natural-language interface, hybrid semantic + keyword search, multi-provider LLM fallback chain, and self-hostable MIT-licensed stack make it a developer-friendly alternative for building custom property experiences.",
         "q3": "Can I self-host it?",
@@ -4088,9 +4088,9 @@
         "q6": "Which languages are supported?",
         "a6": "9 languages for the UI and chat: English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, and Ukrainian. EU AI Act compliance labels are included.",
         "q7": "Which LLM providers are supported?",
-        "a7": "17 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, and local Ollama. Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.",
+        "a7": "17: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, and local Ollama. Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.",
         "q8": "Is there a hosted version with real data?",
-        "a8": "Yes — PropVector AI (propvectorai.com) offers hosted tiers with live data, managed accounts, and enterprise capabilities. The open-source repo stays focused on the core engine and a self-hostable demo experience."
+        "a8": "Yes. PropVector AI (propvectorai.com) offers hosted tiers with live data, managed accounts, and enterprise capabilities. The open-source repo stays focused on the core engine and a self-hostable demo experience."
       }
     }
   },
@@ -4129,13 +4129,13 @@
   "landing": {
     "hero": {
       "title": "Find the flat you want — and the numbers.",
-      "body": "A live assistant for property search, financial analysis and market insight. Describe the home you want — it reads the filters out of the sentence, searches the catalogue by meaning, puts the matches on a map and runs the numbers in the chat.",
+      "body": "A live assistant for property search, financial analysis and market insight. Describe the home you want. It reads the filters out of the sentence, searches the catalogue by meaning, puts the matches on a map and runs the numbers in the chat.",
       "placeholder": "Describe the property you are looking for",
       "ctaSearch": "Search the live demo",
       "ctaAssistant": "Ask the assistant",
       "ctaHosted": "Get the hosted version",
       "ctaTalk": "Talk to us",
-      "demoNote": "The demo answers with a model we pay for, so exploring costs nothing — no signup, no keys.",
+      "demoNote": "The demo answers with a model we pay for, so exploring costs nothing: no signup, no keys.",
       "statLanguages": "9",
       "statLanguagesLabel": "interface languages",
       "statProviders": "17 + Ollama",
@@ -4167,7 +4167,7 @@
     },
     "demo": {
       "title": "Six seconds of the demo.",
-      "body": "The landing, the search with its results and the assistant answering with its sources — filmed on the live deployment.",
+      "body": "The landing, the search with its results and the assistant answering with its sources, filmed on the live deployment.",
       "play": "Play the demo",
       "posterAlt": "The landing of the demo, with its search and its assistant",
       "clipAlt": "Six seconds of the demo: the landing, the search and the assistant answering"
@@ -4197,7 +4197,7 @@
       },
       "5": {
         "title": "Ask your own documents",
-        "text": "Upload files and ask them questions — retrieval over your text, with the sources shown.",
+        "text": "Upload files and ask them questions: retrieval over your text, with the sources shown.",
         "route": "/knowledge"
       },
       "6": {
@@ -4208,7 +4208,7 @@
     },
     "data": {
       "title": "Data and coverage, as of today.",
-      "body": "The engine is not tied to a country. Listings you bring — a CSV or XLSX import, a registered data source, your own database — are searched, mapped and priced in their own currency, anywhere. The demo serves a seeded Polish catalogue, and the first live provider integration is Polish; the rest of the EU, the UK and the US are next in line.",
+      "body": "The engine is not tied to a country. Listings you bring (a CSV or XLSX import, a registered data source, your own database) are searched, mapped and priced in their own currency, anywhere. The demo serves a seeded Polish catalogue, and the first live provider integration is Polish; the rest of the EU, the UK and the US are next in line.",
       "noLiveFeed": "No live feed runs on this demo.",
       "catalogueTitle": "Demo catalogue",
       "catalogueSummary": "{count} properties · {agents} agents",
@@ -4220,7 +4220,7 @@
       "coverageLive": "Live provider",
       "coverageWorks": "works",
       "coveragePlanned": "planned",
-      "coverageNote": "9 interface languages · every price in the currency of its own listing — the demo catalogue is in zł.",
+      "coverageNote": "9 interface languages · every price in the currency of its own listing · the demo catalogue is in zł.",
       "adaptersTitle": "Enrichment adapters",
       "adaptersNote": "Country-agnostic: they run on any coordinates.",
       "adapters": [
@@ -4252,7 +4252,7 @@
       },
       "2": {
         "title": "Your own key",
-        "text": "A real deployment uses the provider key you bring — any of 17 providers, or a local Ollama — and falls back to the next one when a provider fails."
+        "text": "A real deployment uses the provider key you bring (any of 17 providers, or a local Ollama) and falls back to the next one when a provider fails."
       },
       "3": {
         "title": "Your own data",
@@ -4263,7 +4263,7 @@
       "run": {
         "badge": "MIT · free",
         "title": "Run it yourself",
-        "body": "Your server, your keys, your data. It ships the official notarial transaction prices from the Rejestr Cen Nieruchomości, the valuation with its evidence, the buyer memory, alerts on saved searches, and 17 LLM providers you bring the keys for — fork it, change it, ship it under your own name; you do not need to ask. The backlog is public; suggestions are read and used.",
+        "body": "Your server, your keys, your data. It ships the official notarial transaction prices from the Rejestr Cen Nieruchomości, the valuation with its evidence, the buyer memory, alerts on saved searches, and 17 LLM providers you bring the keys for. Fork it, change it, ship it under your own name; you do not need to ask. The backlog is public; suggestions are read and used.",
         "ctaFork": "Fork it on GitHub",
         "ctaSuggest": "Suggest something",
         "code1": "git clone github.com/AleksNeStu/ai-real-estate-assistant",
@@ -4289,12 +4289,12 @@
         "waitlistSuccess": "Noted. One e-mail when PropVector AI launches.",
         "waitlistNote": "Or read more at",
         "link": "propvectorai.com",
-        "waitlistNoteNoMail": "Noted — the address is stored on this deployment; no e-mail is sent from here."
+        "waitlistNoteNoMail": "Noted. The address is stored on this deployment; no e-mail is sent from here."
       },
       "studio": {
         "badge": "NestLab Tech",
         "title": "Build it with the studio",
-        "body": "The team that maintains this repository builds products like it for clients — workflow automation, custom AI software and EU AI Act readiness. Or let’s build something like this together.",
+        "body": "The team that maintains this repository builds products like it for clients: workflow automation, custom AI software and EU AI Act readiness. Or let’s build something like this together.",
         "body2": "Starting from the open version is welcome: a fork you already run is a good first brief.",
         "ctaTalk": "Talk to the studio",
         "ctaDiscussion": "Or open a [Commercial] Discussion"
@@ -4302,14 +4302,14 @@
     },
     "opensource": {
       "title": "Open source, and who is behind it.",
-      "body": "Collaboration, not a locked door. The repository stays complete enough to run, read, extend and put in front of your own users, and the backlog is public — suggestions are read and used."
+      "body": "Collaboration, not a locked door. The repository stays complete enough to run, read, extend and put in front of your own users, and the backlog is public; suggestions are read and used."
     },
     "compare": {
       "title": "What is in this repository, and what the hosted tier adds.",
       "body": "Accounts, favourites and saved searches are not a paid feature: they are in the code and need an account. The hosted tier sells running it, live data, and the enterprise pieces.",
       "legendInRepo": "In this repo",
-      "legendAccount": "In this repo — needs an account",
-      "legendKey": "In this repo — needs your own key",
+      "legendAccount": "In this repo: needs an account",
+      "legendKey": "In this repo: needs your own key",
       "legendHosted": "PropVector AI only",
       "columnCapability": "Capability",
       "columnRepo": "This repository",
@@ -4395,22 +4395,22 @@
       "title": "Who is behind it.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "The hosted version of this project — live data, accounts, AI CRM, enterprise tiers.",
+        "body": "The hosted version of this project: live data, accounts, AI CRM, enterprise tiers.",
         "url": "propvectorai.com"
       },
       "nestlab": {
         "name": "NestLab Tech",
-        "body": "The studio — workflow automation, custom AI software, EU AI Act readiness.",
+        "body": "The studio: workflow automation, custom AI software, EU AI Act readiness.",
         "url": "nestlab.tech"
       },
       "author": {
         "name": "Aleksandr Nesterovich",
-        "body": "The author — every repository, every contribution, on GitHub.",
+        "body": "The author: every repository, every contribution, on GitHub.",
         "url": "github.com/AleksNeStu"
       },
       "org": {
         "name": "NestLab Tech on GitHub",
-        "body": "The studio’s organisation — what it publishes in the open.",
+        "body": "The studio’s organisation: what it publishes in the open.",
         "url": "github.com/NestLab-Tech"
       }
     },
@@ -4418,11 +4418,11 @@
       "title": "Questions people actually ask.",
       "ask": "Ask yours in Discussions",
       "q1": "Can I run it on my own server?",
-      "a1": "Yes — that is what the project is for. One compose file, or let this repository’s CI do it: give the self-host deploy workflow a key and an address as repository secrets, and every release tag rolls your machine onto the new images.",
+      "a1": "Yes. That is what the project is for. One compose file, or let this repository’s CI do it: give the self-host deploy workflow a key and an address as repository secrets, and every release tag rolls your machine onto the new images.",
       "q2": "Do I need a paid API key?",
-      "a2": "Not to look around. The demo answers with a model we pay for, so it costs nothing to explore. For real answers you bring your own key — any of 17 providers, or a local Ollama — and the app falls back to the next one when a provider fails.",
+      "a2": "Not to look around. The demo answers with a model we pay for, so it costs nothing to explore. For real answers you bring your own key (any of 17 providers, or a local Ollama) and the app falls back to the next one when a provider fails.",
       "q3": "What is the difference to the hosted version?",
-      "a3": "The engine is the same. The hosted tier adds live data feeds, accounts, saved searches, alerts and an AI CRM — see PropVector AI.",
+      "a3": "The engine is the same. The hosted tier adds live data feeds, accounts, saved searches, alerts and an AI CRM. See PropVector AI.",
       "q4": "Which languages?",
       "a4": "Nine in the interface: English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish and Ukrainian. The documentation is English-first.",
       "q5": "Is the data mine?",
@@ -4451,7 +4451,7 @@
       "legal": "Legal",
       "privacy": "Privacy policy",
       "terms": "Terms of use",
-      "bottom": "realty.kittray.com runs the release images in demo mode. Demo data — not real listings.",
+      "bottom": "realty.kittray.com runs the release images in demo mode. Demo data, not real listings.",
       "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA"
     }
   },
