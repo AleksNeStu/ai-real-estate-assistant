@@ -34,11 +34,19 @@ export interface DistrictsLedgerProps {
    * would be a guess.
    */
   currency?: string;
+  /** The market is rents: every median is a monthly figure and reads "/mo". */
+  perMonth?: boolean;
   className?: string;
 }
 
-export function DistrictsLedger({ indicators, currency, className }: DistrictsLedgerProps) {
+export function DistrictsLedger({
+  indicators,
+  currency,
+  perMonth = false,
+  className,
+}: DistrictsLedgerProps) {
   const t = useTranslations('pages.marketTrends');
+  const tCard = useTranslations('property.card');
   const tCma = useTranslations('cma.preview');
   const locale = useLocale();
 
@@ -46,6 +54,8 @@ export function DistrictsLedger({ indicators, currency, className }: DistrictsLe
   const coldest = indicators.coldest_districts ?? [];
 
   if (hottest.length === 0 && coldest.length === 0) return null;
+
+  const monthly = (price: string): string => (perMonth ? tCard('perMonth', { price }) : price);
 
   const renderList = (
     title: string,
@@ -81,10 +91,12 @@ export function DistrictsLedger({ indicators, currency, className }: DistrictsLe
               <span className="font-mono text-app font-semibold text-foreground">
                 {typeof district.median_price !== 'number' ? (
                   <MissingValue label={t('notEnoughData')} />
-                ) : currency ? (
-                  formatPrice(district.median_price, currency, locale)
                 ) : (
-                  district.median_price.toLocaleString()
+                  monthly(
+                    currency
+                      ? formatPrice(district.median_price, currency, locale)
+                      : district.median_price.toLocaleString()
+                  )
                 )}
               </span>
             </span>

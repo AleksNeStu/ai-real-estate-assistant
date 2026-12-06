@@ -2427,7 +2427,11 @@
         "monthly": "Aylık",
         "quarterly": "Üç aylık",
         "yearly": "Yıllık",
-        "monthsBack": "Geriye dönük ay"
+        "monthsBack": "Geriye dönük ay",
+        "market": "Piyasa",
+        "sale": "Satılık",
+        "rent": "Kiralık",
+        "rentCaption": "Aylık kira"
       },
       "stats": {
         "overallTrend": "Genel eğilim",

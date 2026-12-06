@@ -2687,7 +2687,11 @@
         "monthly": "Miesięcznie",
         "quarterly": "Kwartalnie",
         "yearly": "Rocznie",
-        "monthsBack": "Miesięcy wstecz"
+        "monthsBack": "Miesięcy wstecz",
+        "market": "Rynek",
+        "sale": "Sprzedaż",
+        "rent": "Najem",
+        "rentCaption": "Najem miesięcznie"
       },
       "stats": {
         "overallTrend": "Trend ogólny",

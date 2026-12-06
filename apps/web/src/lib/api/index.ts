@@ -135,6 +135,7 @@ export {
 } from './favorites';
 
 // Market: price history, trends, indicators, area comparison, anomalies
+export type { MarketListingType } from './market';
 export {
   getPriceHistory,
   getMarketTrends,

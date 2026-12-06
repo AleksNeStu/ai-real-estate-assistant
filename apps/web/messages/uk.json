@@ -2427,7 +2427,11 @@
         "monthly": "Щомісяця",
         "quarterly": "Щокварталу",
         "yearly": "Щороку",
-        "monthsBack": "Місяців тому"
+        "monthsBack": "Місяців тому",
+        "market": "Ринок",
+        "sale": "Продаж",
+        "rent": "Оренда",
+        "rentCaption": "Оренда на місяць"
       },
       "stats": {
         "overallTrend": "Загальна тенденція",

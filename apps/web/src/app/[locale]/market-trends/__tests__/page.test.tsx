@@ -327,4 +327,65 @@ describe('MarketTrendsPage', () => {
       expect(mockGetMarketTrends).toHaveBeenCalledTimes(2);
     });
   });
+
+  describe('the market switch', () => {
+    afterEach(() => {
+      window.history.replaceState(null, '', '/');
+    });
+
+    it('loads the sales market by default, in both requests', async () => {
+      await act(async () => {
+        render(<MarketTrendsPage />);
+      });
+
+      expect(mockGetMarketTrends).toHaveBeenCalledWith(
+        expect.objectContaining({ listing_type: 'sale' })
+      );
+      expect(mockGetMarketIndicators).toHaveBeenCalledWith(undefined, 'sale');
+      expect(screen.getByTestId('market-sale')).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText(/^Sales · all cities/)).toBeInTheDocument();
+    });
+
+    it('switches to rents at once, names the market and writes it into the address', async () => {
+      await act(async () => {
+        render(<MarketTrendsPage />);
+      });
+      mockGetMarketTrends.mockClear();
+      mockGetMarketIndicators.mockClear();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('market-rent'));
+      });
+
+      expect(mockGetMarketTrends).toHaveBeenCalledTimes(1);
+      expect(mockGetMarketTrends).toHaveBeenCalledWith(
+        expect.objectContaining({ listing_type: 'rent' })
+      );
+      expect(mockGetMarketIndicators).toHaveBeenCalledWith(undefined, 'rent');
+      expect(screen.getByTestId('market-rent')).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText(/^Rents per month · all cities/)).toBeInTheDocument();
+      expect(window.location.search).toBe('?market=rent');
+      // A district median of a rent market is a monthly figure.
+      await waitFor(() => {
+        expect(screen.getAllByText(/\/mo/).length).toBeGreaterThan(0);
+      });
+    });
+
+    it('opens on the market the address names', async () => {
+      window.history.replaceState(null, '', '/?market=rent');
+
+      await act(async () => {
+        render(<MarketTrendsPage />);
+      });
+
+      await waitFor(() => {
+        expect(mockGetMarketTrends).toHaveBeenCalledWith(
+          expect.objectContaining({ listing_type: 'rent' })
+        );
+      });
+      expect(mockGetMarketTrends).not.toHaveBeenCalledWith(
+        expect.objectContaining({ listing_type: 'sale' })
+      );
+    });
+  });
 });

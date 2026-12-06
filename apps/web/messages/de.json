@@ -2427,7 +2427,11 @@
         "monthly": "Monatlich",
         "quarterly": "Vierteljährlich",
         "yearly": "Jährlich",
-        "monthsBack": "Monate zurück"
+        "monthsBack": "Monate zurück",
+        "market": "Markt",
+        "sale": "Verkauf",
+        "rent": "Miete",
+        "rentCaption": "Miete pro Monat"
       },
       "stats": {
         "overallTrend": "Gesamttrend",

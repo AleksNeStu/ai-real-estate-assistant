@@ -2679,7 +2679,11 @@
         "monthly": "Ежемесячно",
         "quarterly": "Ежеквартально",
         "yearly": "Ежегодно",
-        "monthsBack": "Месяцев назад"
+        "monthsBack": "Месяцев назад",
+        "market": "Рынок",
+        "sale": "Продажа",
+        "rent": "Аренда",
+        "rentCaption": "Аренда в месяц"
       },
       "stats": {
         "overallTrend": "Общий тренд",

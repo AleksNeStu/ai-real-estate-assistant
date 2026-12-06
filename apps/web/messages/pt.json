@@ -2427,7 +2427,11 @@
         "monthly": "Mensal",
         "quarterly": "Trimestral",
         "yearly": "Anual",
-        "monthsBack": "Meses atrás"
+        "monthsBack": "Meses atrás",
+        "market": "Mercado",
+        "sale": "Venda",
+        "rent": "Arrendamento",
+        "rentCaption": "Arrendamento mensal"
       },
       "stats": {
         "overallTrend": "Tendência geral",

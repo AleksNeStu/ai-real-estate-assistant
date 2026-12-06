@@ -2687,7 +2687,11 @@
         "monthly": "Monthly",
         "quarterly": "Quarterly",
         "yearly": "Yearly",
-        "monthsBack": "Months Back"
+        "monthsBack": "Months Back",
+        "market": "Market",
+        "sale": "Sales",
+        "rent": "Rents",
+        "rentCaption": "Rents per month"
       },
       "stats": {
         "overallTrend": "Overall Trend",
