@@ -131,19 +131,40 @@ class RcnValuationProvider:
     def __init__(self, session: AsyncSession):
         self._session = session
 
-    async def _transactions(self, city: str, street: str = "") -> List[Any]:
-        """The sales of a place: the street first, the city when it is too thin."""
+    async def _district_streets(self, city: str, district: str) -> Optional[tuple[str, List[str]]]:
+        """The district's name and its streets, when the place knows the district."""
+        from data.places import find_district, find_place
         from data.rcn.rcn_models import normalize_text
-        from db.property_transaction_repo import transactions_for
+
+        place = find_place(city) if district else None
+        entry = find_district(place, district) if place is not None else None
+        if entry is None:
+            return None
+        return f"{entry.name}, {place.name}", [normalize_text(s) for s in entry.streets]
+
+    async def _transactions(self, city: str, street: str = "", district: str = "") -> List[Any]:
+        """The sales of a place: the street (or the district) first, the city when too thin."""
+        from data.rcn.rcn_models import normalize_text
+        from db.property_transaction_repo import transactions_for, transactions_for_streets
         from services.rcn_valuation import MAX_MONTHS, MIN_COMPARABLE_SAMPLE
 
         city_norm = normalize_text(city)
         street_norm = normalize_text(street) or None
         since = date.today() - timedelta(days=365 * MAX_MONTHS)
 
-        transactions = await transactions_for(
-            self._session, city_norm, street_norm, since=since, limit=STREET_LIMIT
+        district_streets = (
+            await self._district_streets(city, district) if district and not street_norm else None
         )
+        if district_streets is not None:
+            # The register knows streets, not districts: a district's sales
+            # are the sales on the streets it stands on.
+            transactions = await transactions_for_streets(
+                self._session, city_norm, district_streets[1], since=since, limit=STREET_LIMIT
+            )
+        else:
+            transactions = await transactions_for(
+                self._session, city_norm, street_norm, since=since, limit=STREET_LIMIT
+            )
         if len(transactions) < MIN_COMPARABLE_SAMPLE:
             # The street alone is too thin: the city is the wider comparison.
             wider = await transactions_for(
@@ -161,6 +182,7 @@ class RcnValuationProvider:
 
         city = str(property_data.get("city") or "").strip()
         street = str(property_data.get("street") or "").strip()
+        district = str(property_data.get("district") or "").strip()
         if not city:
             return ValuationOutcome(source="rcn", notes=["The address does not name a city."])
 
@@ -173,9 +195,14 @@ class RcnValuationProvider:
             rooms=int(rooms) if rooms else None,
         )
 
-        transactions = await self._transactions(city, street)
+        transactions = await self._transactions(city, street, district)
 
         result = value_transactions(transactions, subject)
+        comparison_area = result.comparison_area
+        if district and not street:
+            named = await self._district_streets(city, district)
+            if named is not None and transactions:
+                comparison_area = named[0]
 
         return ValuationOutcome(
             estimated_value=result.estimate,
@@ -183,7 +210,7 @@ class RcnValuationProvider:
             high=result.high,
             price_per_sqm_median=result.price_per_sqm_median,
             sample_size=result.sample_size,
-            comparison_area=result.comparison_area,
+            comparison_area=comparison_area,
             period_start=result.period_start,
             period_end=result.period_end,
             confidence=result.confidence,

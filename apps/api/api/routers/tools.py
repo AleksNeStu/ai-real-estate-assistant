@@ -1,3 +1,5 @@
+import asyncio
+import logging
 from typing import Annotated, List, Optional
 import statistics
 
@@ -68,6 +70,7 @@ from tools.property_tools import (
     create_property_tools,
 )
 from config.settings import settings
+from core.security_utils import sanitize_for_log
 from data.location_defaults import get_location_defaults, get_available_locations
 from tools.negotiation_tool import NegotiationTool
 from tools.portfolio_tools import (
@@ -83,6 +86,8 @@ from tools.listing_generator_tools import (
 from tools.llm_resolution import resolve_tool_llm
 from utils.free_tier import llm_spend_guard
 from vector_store.chroma_store import ChromaPropertyStore
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["Tools"])
 
@@ -137,9 +142,11 @@ async def calculate_mortgage(input_data: MortgageInput):
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
+        # The exception text stays in the log; the caller gets a sentence.
+        logger.error("Calculation failed: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Calculation failed: {str(e)}",
+            detail="Calculation failed. Please try again.",
         ) from e
 
 
@@ -166,9 +173,11 @@ async def calculate_tco(input_data: TCOInput):
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
+        # The exception text stays in the log; the caller gets a sentence.
+        logger.error("Calculation failed: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Calculation failed: {str(e)}",
+            detail="Calculation failed. Please try again.",
         ) from e
 
 
@@ -200,9 +209,11 @@ async def compare_tco(input_data: TCOComparisonInput):
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
+        # The exception text stays in the log; the caller gets a sentence.
+        logger.error("Comparison failed: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Comparison failed: {str(e)}",
+            detail="Comparison failed. Please try again.",
         ) from e
 
 
@@ -257,9 +268,11 @@ async def get_tco_location_defaults(country: str, region: str | None = None):
             currency=defaults.get("currency", "USD"),
         )
     except Exception as e:
+        # The exception text stays in the log; the caller gets a sentence.
+        logger.error("Failed to get location defaults: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get location defaults: {str(e)}",
+            detail="Failed to get location defaults. Please try again.",
         ) from e
 
 
@@ -277,9 +290,11 @@ async def list_tco_available_locations():
     try:
         return AvailableLocationsResponse(locations=get_available_locations())
     except Exception as e:
+        # The exception text stays in the log; the caller gets a sentence.
+        logger.error("Failed to get available locations: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get available locations: {str(e)}",
+            detail="Failed to get available locations. Please try again.",
         ) from e
 
 
@@ -307,9 +322,11 @@ async def calculate_investment_analysis(input_data: InvestmentAnalysisInput):
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
+        # The exception text stays in the log; the caller gets a sentence.
+        logger.error("Calculation failed: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Calculation failed: {str(e)}",
+            detail="Calculation failed. Please try again.",
         ) from e
 
 
@@ -347,9 +364,11 @@ async def calculate_advanced_investment(input_data: AdvancedInvestmentInput):
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
+        # The exception text stays in the log; the caller gets a sentence.
+        logger.error("Advanced analysis failed: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Advanced analysis failed: {str(e)}",
+            detail="Advanced analysis failed. Please try again.",
         ) from e
 
 
@@ -372,9 +391,11 @@ async def analyze_portfolio(input_data: PortfolioAnalysisInput):
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
+        # The exception text stays in the log; the caller gets a sentence.
+        logger.error("Portfolio analysis failed: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Portfolio analysis failed: {str(e)}",
+            detail="Portfolio analysis failed. Please try again.",
         ) from e
 
 
@@ -416,9 +437,11 @@ async def calculate_rent_vs_buy(input_data: RentVsBuyInput):
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
+        # The exception text stays in the log; the caller gets a sentence.
+        logger.error("Rent vs Buy calculation failed: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Rent vs Buy calculation failed: {str(e)}",
+            detail="Rent vs Buy calculation failed. Please try again.",
         ) from e
 
 
@@ -476,9 +499,11 @@ async def neighborhood_quality(input_data: NeighborhoodQualityInput):
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
+        # The exception text stays in the log; the caller gets a sentence.
+        logger.error("Neighborhood quality calculation failed: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Neighborhood quality calculation failed: {str(e)}",
+            detail="Neighborhood quality calculation failed. Please try again.",
         ) from e
 
 
@@ -665,17 +690,45 @@ async def valuation(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="property_id is required",
         )
-    docs = store.get_properties_by_ids([pid])
+    docs = await asyncio.to_thread(store.get_properties_by_ids, [pid])
     if not docs:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Property not found",
         )
     md = docs[0].metadata or {}
+    _refuse_a_rental(md)
     area = md.get("area_sqm")
     price_per_sqm = md.get("price_per_sqm")
     value = provider.estimate_value({"area": area, "price_per_sqm": price_per_sqm})
-    return ValuationResponse(property_id=pid, estimated_value=value)
+    return ValuationResponse(
+        property_id=pid,
+        estimated_value=value,
+        currency=str(md.get("currency") or "PLN"),
+        source="listing",
+        sample_size=1,
+        comparison_area=str(md.get("district") or md.get("city") or "") or None,
+        notes=[
+            "Read from this listing's own asking price per square metre - "
+            "no comparable sale was read."
+        ],
+    )
+
+
+_RENTAL_TYPES = {"rent", "room", "sublease"}
+
+
+def _refuse_a_rental(metadata: dict) -> None:
+    """A monthly rent is not a price: a rental listing has no sale value to estimate."""
+    kind = str(metadata.get("listing_type") or "").strip().lower()
+    if kind in _RENTAL_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                "This listing is a rental: its price is a monthly rent, so it "
+                "cannot be valued as a sale. Value the flat by its address instead."
+            ),
+        )
 
 
 async def _valuation_from_register(
@@ -694,12 +747,16 @@ async def _valuation_from_register(
     rooms = request.rooms
     property_id = (request.property_id or "").strip() or None
 
+    district = ""
     if not city and property_id and store:
-        docs = store.get_properties_by_ids([property_id])
+        docs = await asyncio.to_thread(store.get_properties_by_ids, [property_id])
         if docs:
             md = docs[0].metadata or {}
+            _refuse_a_rental(md)
             city = str(md.get("city") or "").strip()
-            street = street or str(md.get("neighborhood") or "").strip()
+            # The district is the area the flat is compared with - it is not
+            # a street, and passing it as one compared it with nothing.
+            district = str(md.get("district") or md.get("neighborhood") or "").strip()
             area = area if area is not None else md.get("area_sqm")
 
     if not city:
@@ -709,7 +766,7 @@ async def _valuation_from_register(
         )
 
     outcome = await provider.outcome(
-        {"city": city, "street": street, "area_sqm": area, "rooms": rooms}
+        {"city": city, "street": street, "district": district, "area_sqm": area, "rooms": rooms}
     )
     if outcome.estimated_value is None:
         if outcome.sample_size:
@@ -1084,9 +1141,11 @@ async def osrm_commute_analysis(request: OSRMCommuteRequest):
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
+        # The exception text stays in the log; the caller gets a sentence.
+        logger.error("Commute analysis failed: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Commute analysis failed: {str(e)}",
+            detail="Commute analysis failed. Please try again.",
         ) from e
 
 
@@ -1317,7 +1376,8 @@ async def generate_listing(
                     error = social_content
 
     except Exception as e:
-        error = f"Generation failed: {str(e)}"
+        logger.error("Listing generation failed: %s", sanitize_for_log(e))
+        error = "Generation failed. Please try again."
 
     return ListingGenerationResponse(
         description=description,

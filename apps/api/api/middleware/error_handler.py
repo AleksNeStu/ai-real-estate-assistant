@@ -36,11 +36,22 @@ SAFE_ERROR_MESSAGES = {
 }
 
 
+# The environments where a developer reads the response: only these see the
+# exception text. Every other name - "production", "staging", "demo", a typo,
+# an unset value read as something else - gets the safe message.
+_DETAIL_ENVIRONMENTS = frozenset({"development", "dev", "test", "testing", "local"})
+
+
 def _is_production() -> bool:
-    """Check if running in production environment."""
+    """True unless the environment is one where exception text may be shown.
+
+    The check is an allow-list: a deployment named anything but a developer
+    environment is treated as production, so a staging or demo server never
+    sends a stack's message to a visitor.
+    """
     settings = get_settings()
     environment = getattr(settings, "environment", "development")
-    return str(environment).strip().lower() == "production"
+    return str(environment).strip().lower() not in _DETAIL_ENVIRONMENTS
 
 
 def _get_request_id(request: Request) -> str:

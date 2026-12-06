@@ -31,7 +31,10 @@ class InvestmentAnalysisInput(BaseModel):
 
     # Financing
     interest_rate: float = Field(
-        default=4.5, description="Annual interest rate as percentage (e.g., 4.5 for 4.5%)", ge=0
+        default=4.5,
+        description="Annual interest rate as percentage (e.g., 4.5 for 4.5%)",
+        ge=0,
+        le=100,
     )
     loan_years: int = Field(default=30, description="Loan term in years", gt=0, le=50)
 
@@ -329,7 +332,7 @@ class AdvancedInvestmentInput(BaseModel):
 
     # Financing
     down_payment_percent: float = Field(default=20.0, ge=0, le=100)
-    interest_rate: float = Field(default=4.5, ge=0)
+    interest_rate: float = Field(default=4.5, ge=0, le=100)
     loan_years: int = Field(default=30, gt=0, le=50)
 
     # Operating expenses (monthly)

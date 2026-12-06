@@ -33,6 +33,7 @@ class TCOInput(BaseModel):
             "Omit it to use the NBP reference rate, which is read at request time."
         ),
         ge=0,
+        le=100,
     )
     loan_years: int = Field(default=30, description="Loan term in years", gt=0, le=50)
 
@@ -263,7 +264,7 @@ class RentVsBuyInput(BaseModel):
         default=20.0, description="Down payment as percentage", ge=0, le=100
     )
     interest_rate: float = Field(
-        default=6.5, description="Annual interest rate as percentage", ge=0
+        default=6.5, description="Annual interest rate as percentage", ge=0, le=100
     )
     loan_years: int = Field(default=30, description="Loan term in years", gt=0, le=50)
 

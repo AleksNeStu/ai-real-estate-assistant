@@ -1246,7 +1246,9 @@ class TestValuationFromTheRegister:
         # The catalogue listing knows its own city, street and area.
         asked = provider.outcome.await_args.args[0]
         assert asked["city"] == "Berlin"
-        assert asked["street"] == "Mitte"
+        # The neighbourhood is the comparison area, not a street.
+        assert asked["street"] == ""
+        assert asked["district"] == "Mitte"
         assert asked["area_sqm"] == 60
 
     @pytest.mark.asyncio
@@ -2023,7 +2025,9 @@ class TestGenerateListing:
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["error"] is not None
-        assert "Boom" in data["error"]
+        # The exception text stays in the log.
+        assert "Boom" not in data["error"]
+        assert "Generation failed" in data["error"]
 
 
 class TestGenerateListingWithoutAProvider:

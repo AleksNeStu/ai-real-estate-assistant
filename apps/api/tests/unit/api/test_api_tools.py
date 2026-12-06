@@ -1251,3 +1251,58 @@ def test_commute_ranking_no_valid_coordinates(valid_headers):
     assert response.status_code == 400
 
     app.dependency_overrides = {}
+
+
+def test_valuation_refuses_a_rental(valid_headers):
+    """A monthly rent is not a sale price: the listing cannot be valued."""
+    store = _FakeVectorStore()
+    store.add_doc(
+        Document(
+            page_content="a",
+            metadata={"id": "r1", "area_sqm": 50, "price_per_sqm": 60, "listing_type": "rent"},
+        )
+    )
+    app.dependency_overrides[get_vector_store] = lambda: store
+    app.dependency_overrides[get_valuation_provider] = lambda: type(
+        "_Provider", (), {"estimate_value": staticmethod(lambda _data: 3000.0)}
+    )()
+    try:
+        response = client.post(
+            "/api/v1/tools/valuation", json={"property_id": "r1"}, headers=valid_headers
+        )
+        assert response.status_code == 422
+        assert "rental" in response.json()["detail"]
+    finally:
+        app.dependency_overrides = {}
+
+
+def test_valuation_from_the_listing_says_where_it_came_from(valid_headers):
+    store = _FakeVectorStore()
+    store.add_doc(
+        Document(
+            page_content="a",
+            metadata={
+                "id": "s1",
+                "area_sqm": 50,
+                "price_per_sqm": 10000,
+                "listing_type": "sale",
+                "district": "Podgórze",
+            },
+        )
+    )
+    app.dependency_overrides[get_vector_store] = lambda: store
+    app.dependency_overrides[get_valuation_provider] = lambda: type(
+        "_Provider",
+        (),
+        {"estimate_value": staticmethod(lambda d: float(d["area"]) * float(d["price_per_sqm"]))},
+    )()
+    try:
+        data = client.post(
+            "/api/v1/tools/valuation", json={"property_id": "s1"}, headers=valid_headers
+        ).json()
+        assert data["source"] == "listing"
+        assert data["sample_size"] == 1
+        assert data["comparison_area"] == "Podgórze"
+        assert data["notes"]
+    finally:
+        app.dependency_overrides = {}

@@ -808,7 +808,9 @@ class InvestmentAnalysisRequest(BaseModel):
     )
     closing_costs: float = Field(default=0.0, ge=0, description="Closing costs (one-time)")
     renovation_costs: float = Field(default=0.0, ge=0, description="Renovation costs (one-time)")
-    interest_rate: float = Field(default=4.5, ge=0, description="Annual interest rate percentage")
+    interest_rate: float = Field(
+        default=4.5, ge=0, le=100, description="Annual interest rate percentage"
+    )
     loan_years: int = Field(default=30, gt=0, le=50, description="Loan term in years")
     property_tax_monthly: float = Field(default=0.0, ge=0, description="Monthly property tax")
     insurance_monthly: float = Field(default=0.0, ge=0, description="Monthly insurance")

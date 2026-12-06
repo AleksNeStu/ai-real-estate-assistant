@@ -86,7 +86,9 @@ def _document_to_property(doc: Any) -> dict[str, Any]:
 )
 async def list_properties(
     limit: int = Query(default=50, ge=1, le=500),
-    offset: int = Query(default=0, ge=0),
+    # The store is asked for offset + limit rows: an unbounded offset is an
+    # unbounded read.
+    offset: int = Query(default=0, ge=0, le=10000),
     city: Optional[str] = Query(default=None),
     store: Optional[Any] = Depends(get_vector_store),
 ) -> dict[str, Any]:
