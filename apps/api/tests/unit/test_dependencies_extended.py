@@ -59,7 +59,8 @@ class _FakeProvider:
     """Minimal fake provider for testing."""
 
     def __init__(self, models=None, model_result=None, validate_result=None):
-        self._models = models or [types.SimpleNamespace(id="fake-model")]
+        # An explicit empty list means "no models" - `or` turned it into the default.
+        self._models = [types.SimpleNamespace(id="fake-model")] if models is None else models
         self._model_result = model_result or types.SimpleNamespace(
             stream=True, model_id="fake-model"
         )
@@ -298,20 +299,20 @@ class TestCreateLlmWithApiKey:
                 del os.environ[env_var]
 
     @pytest.mark.asyncio
-    @pytest.mark.xfail(reason="Mock provider factory caching makes this edge case hard to test")
     async def test_raises_when_no_models_available(self, monkeypatch):
         """When provider has no models and no model_id given, should raise RuntimeError."""
         fake = _FakeProvider(models=[])
+        # get_provider is replaced directly: the factory's own instance cache
+        # otherwise hands back a provider built by an earlier test.
         monkeypatch.setattr(
-            ModelProviderFactory, "_PROVIDERS", {"openai": lambda config=None: fake}
+            ModelProviderFactory, "get_provider", lambda name, config=None, use_cache=True: fake
         )
-        monkeypatch.setattr(ModelProviderFactory, "_instances", {})
 
         # Ensure no ollama_default_model interferes with the non-ollama path
         old_ollama_default = settings.ollama_default_model
         settings.ollama_default_model = None
         try:
-            with pytest.raises((RuntimeError, ValueError, Exception)):
+            with pytest.raises(RuntimeError, match="No models available"):
                 await _create_llm_with_api_key("openai", None, "sk-test")
         finally:
             settings.ollama_default_model = old_ollama_default

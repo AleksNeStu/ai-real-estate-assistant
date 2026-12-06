@@ -27,6 +27,9 @@ router = APIRouter(tags=["Monitoring"])
 
 
 @router.get("/health", tags=["Monitoring"])
+# The same probe under the API prefix: clients that only know the API base
+# (the frontend proxy, an uptime monitor pointed at /api/v1) reach it too.
+@router.get("/api/v1/health", tags=["Monitoring"])
 async def health_check():
     """
     Liveness probe - checks if the service is alive.

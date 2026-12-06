@@ -106,7 +106,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
         # Skip rate limiting for health and metrics endpoints
         path = request.url.path
-        if path in ("/health", "/metrics", "/docs", "/openapi.json", "/redoc"):
+        if path in ("/health", "/api/v1/health", "/metrics", "/docs", "/openapi.json", "/redoc"):
             return await call_next(request)  # type: ignore[no-any-return]
 
         # Determine limit for this path
