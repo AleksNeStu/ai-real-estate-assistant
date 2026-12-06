@@ -203,19 +203,7 @@ export default function ChatPage() {
           );
         },
         undefined,
-        applyMeta,
-        {
-          onToolCall: (call) => {
-            const [parsed] = parseStructuredToolCalls([call]);
-            if (!parsed) return;
-            setMessages((prev) =>
-              updateLastAssistant(prev, (message) => ({
-                ...message,
-                toolCalls: [...(message.toolCalls ?? []), parsed],
-              }))
-            );
-          },
-        }
+        applyMeta
       );
       setMessages((prev) => updateLastAssistant(prev, (message) => ({ ...message, done: true })));
     } catch (error) {

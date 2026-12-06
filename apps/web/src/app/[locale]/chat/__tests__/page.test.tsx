@@ -275,10 +275,14 @@ describe('ChatPage', () => {
     );
   });
 
-  it('lists the tool calls the stream announces as they are made', async () => {
-    mockStream.mockImplementation(async (_req, onChunk, _onStart, _onMeta, options) => {
-      options?.onToolCall?.({ name: 'property_search', args: { city: 'Kraków' } });
+  it('lists the tool calls the meta event carries', async () => {
+    mockStream.mockImplementation(async (_req, onChunk, _onStart, onMeta) => {
       onChunk('Found two.');
+      onMeta?.({
+        toolCalls: [
+          { name: 'property_search', args: '{"query": "Kraków"}', result: '2 listings found' },
+        ],
+      });
     });
 
     render(<ChatPage />);
