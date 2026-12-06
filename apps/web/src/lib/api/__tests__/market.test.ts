@@ -216,10 +216,11 @@ describe('market.ts API', () => {
     it('encodes city name', async () => {
       mockFetch.mockResolvedValueOnce(createMockResponse({}));
 
-      await getMarketIndicators('New York');
+      await getMarketIndicators('New York', 'rent');
 
       const calledUrl = mockFetch.mock.calls[0][0] as string;
-      expect(calledUrl).toContain('city=New%20York');
+      expect(new URL(calledUrl, 'http://x').searchParams.get('city')).toBe('New York');
+      expect(new URL(calledUrl, 'http://x').searchParams.get('listing_type')).toBe('rent');
     });
 
     it('throws on error', async () => {

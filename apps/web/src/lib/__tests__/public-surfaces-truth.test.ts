@@ -128,13 +128,17 @@ describe('the public surfaces do not contradict the deployment', () => {
 
   describe('the message catalogues the JSON-LD is built from', () => {
     it('the English catalogue carries the same answer', () => {
-      expect(faqAnswer('en')).toMatch(/MiniMax/);
+      // A real model answers, and the visitor chooses which: no single
+      // provider is promised (round 02).
+      expect(faqAnswer('en')).toMatch(/real language model/);
+      expect(faqAnswer('en')).toMatch(/choose the provider/);
       expect(faqAnswer('en')).toMatch(/Rejestr Cen Nieruchomości/);
       expect(faqAnswer('en')).not.toMatch(/simulated AI responses|mock data/i);
     });
 
     it('the Polish catalogue carries the same claim in Polish', () => {
-      expect(faqAnswer('pl')).toMatch(/MiniMax/);
+      expect(faqAnswer('pl')).toMatch(/prawdziwym modelem językowym/);
+      expect(faqAnswer('pl')).toMatch(/wybrać dostawcę/);
       expect(faqAnswer('pl')).toMatch(/Rejestr Cen Nieruchomości/);
       expect(faqAnswer('pl')).not.toMatch(/symulowanych odpowiedzi AI/i);
     });
@@ -147,7 +151,7 @@ describe('the public surfaces do not contradict the deployment', () => {
       for (const locale of ['en', 'pl']) {
         const answer = faqProviderAnswer(locale);
         const overrides = PROVIDER_NAMES_BY_LOCALE[locale] ?? {};
-        expect(answer).toMatch(/^17 — /);
+        expect(answer).toMatch(/^17: /);
         for (const [key, name] of Object.entries(PROVIDER_NAMES)) {
           expect(answer).toContain(overrides[key] ?? name);
         }
