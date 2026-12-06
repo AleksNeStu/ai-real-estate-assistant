@@ -1502,7 +1502,8 @@ class AgentProfileResponse(BaseModel):
     """Schema for agent profile response."""
 
     id: str
-    user_id: str
+    # None in a public payload: the account behind the profile is not public.
+    user_id: Optional[str] = None
     # User info (joined)
     name: Optional[str] = None
     email: Optional[str] = None

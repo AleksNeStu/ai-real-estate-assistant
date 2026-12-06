@@ -141,7 +141,7 @@ class TestTheBucketKey:
         async with AsyncClient(transport=transport, base_url="http://test") as client:
             codes = [
                 (
-                    await client.get("/x", headers={"x-forwarded-for": f"9.9.9.{i}, 10.0.0.1"})
+                    await client.get("/x", headers={"x-forwarded-for": f"9.9.9.{i}, 203.0.113.50"})
                 ).status_code
                 for i in range(3)
             ]

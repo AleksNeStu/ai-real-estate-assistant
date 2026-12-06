@@ -57,6 +57,10 @@ class TestTheAddressOfTheCaller:
         request = _request({"x-forwarded-for": "1.2.3.4, 198.51.100.4"})
         assert client_ip(request) == "198.51.100.4"
 
+    def test_an_internal_proxy_hop_is_skipped(self):
+        request = _request({"x-forwarded-for": "1.2.3.4, 198.51.100.4, 172.18.0.5"})
+        assert client_ip(request) == "198.51.100.4"
+
     def test_the_edge_header_wins_over_the_proxy_chain(self):
         request = _request({"cf-connecting-ip": "198.51.100.9", "x-forwarded-for": "1.2.3.4"})
         assert client_ip(request) == "198.51.100.9"

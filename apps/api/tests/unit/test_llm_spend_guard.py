@@ -44,9 +44,9 @@ class TestClientIp:
         assert client_ip(request) == "203.0.113.5"
 
     def test_forwarded_for_is_the_fallback(self):
-        # The right-most hop is the one the nearest proxy wrote; the
-        # left-most is the browser's own claim.
-        assert client_ip(_request({"x-forwarded-for": "198.51.100.1, 10.0.0.1"})) == "10.0.0.1"
+        # Read from the right, skipping the deployment's own network: the
+        # 10.x hop is an internal proxy, the next one is the visitor.
+        assert client_ip(_request({"x-forwarded-for": "198.51.100.1, 10.0.0.1"})) == "198.51.100.1"
 
     def test_socket_is_the_last_resort(self):
         assert client_ip(_request()) == "10.0.0.9"

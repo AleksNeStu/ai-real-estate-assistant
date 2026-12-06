@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.deps.auth import get_current_active_user, get_current_user_optional
+from api.middleware.rate_limit import per_ip_route_limit
 from db.database import get_db
 from db.models import User
 from db.repositories import (
@@ -34,6 +35,11 @@ from db.schemas import (
 
 router = APIRouter(prefix="/agents", tags=["Agents"])
 
+# The two anonymous forms of an agent page each write a row and notify a
+# person: five per minute per address.
+_CONTACT_LIMIT = per_ip_route_limit(5, "agent-contact")
+_VIEWING_LIMIT = per_ip_route_limit(5, "agent-viewing")
+
 
 # =============================================================================
 # Helper Functions
@@ -44,6 +50,7 @@ async def _build_agent_response(
     profile: Any,
     user: Any = None,
     listings_count: Optional[int] = None,
+    public: bool = False,
 ) -> AgentProfileResponse:
     """Build agent response with user info.
 
@@ -66,11 +73,14 @@ async def _build_agent_response(
                 "email": user.email,
             }
 
+    # A public payload names the agent and their professional contact, never
+    # the account behind it: the login e-mail and the user id are the
+    # agent's own business (the /profile endpoints return them).
     return AgentProfileResponse(
         id=profile.id,
-        user_id=profile.user_id,
+        user_id=None if public else profile.user_id,
         name=user_data.get("name") if user_data else None,
-        email=user_data.get("email") if user_data else None,
+        email=None if public else (user_data.get("email") if user_data else None),
         agency_name=profile.agency_name,
         license_number=profile.license_number,
         license_state=profile.license_state,
@@ -179,6 +189,7 @@ async def list_agents(
             await _build_agent_response(
                 agent,
                 listings_count=listings_counts.get(agent.id, 0),
+                public=True,
             )
         )
 
@@ -190,218 +201,6 @@ async def list_agents(
         page=page,
         page_size=page_size,
         total_pages=total_pages,
-    )
-
-
-@router.get(
-    "/{agent_id}",
-    response_model=AgentProfileResponse,
-    summary="Get agent details",
-    description="Get detailed agent profile by ID.",
-)
-async def get_agent(
-    agent_id: str,
-    session: AsyncSession = Depends(get_db),
-) -> AgentProfileResponse:
-    """Get agent profile details."""
-    agent_repo = AgentProfileRepository(session)
-
-    profile = await agent_repo.get_by_id(agent_id)
-    if not profile or not profile.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Agent not found",
-        )
-
-    return await _build_agent_response(profile)
-
-
-@router.get(
-    "/{agent_id}/listings",
-    response_model=AgentListingListResponse,
-    summary="Get agent listings",
-    description="Get properties listed by an agent.",
-)
-async def get_agent_listings(
-    agent_id: str,
-    listing_type: Optional[str] = Query(None, description="Filter by listing type (sale/rent)"),
-    limit: int = Query(50, ge=1, le=100, description="Max results"),
-    offset: int = Query(0, ge=0, description="Offset for pagination"),
-    session: AsyncSession = Depends(get_db),
-) -> AgentListingListResponse:
-    """Get agent's property listings."""
-    agent_repo = AgentProfileRepository(session)
-    listing_repo = AgentListingRepository(session)
-
-    # Verify agent exists
-    profile = await agent_repo.get_by_id(agent_id)
-    if not profile or not profile.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Agent not found",
-        )
-
-    listings = await listing_repo.get_by_agent(
-        agent_id=agent_id,
-        listing_type=listing_type,
-        active_only=True,
-        limit=limit,
-        offset=offset,
-    )
-
-    total = await listing_repo.count_for_agent(agent_id, active_only=True)
-
-    # Build response with property data
-    items = []
-    for listing in listings:
-        items.append(
-            AgentListingResponse(
-                id=listing.id,
-                agent_id=listing.agent_id,
-                property_id=listing.property_id,
-                listing_type=listing.listing_type,
-                is_primary=listing.is_primary,
-                is_active=listing.is_active,
-                commission_rate=listing.commission_rate,
-                created_at=listing.created_at,
-                property=None,  # Would need to fetch from ChromaDB
-            )
-        )
-
-    return AgentListingListResponse(
-        items=items,
-        total=total,
-    )
-
-
-@router.post(
-    "/{agent_id}/contact",
-    response_model=AgentInquiryResponse,
-    status_code=status.HTTP_201_CREATED,
-    summary="Contact agent",
-    description="Send an inquiry to an agent (contact form).",
-)
-async def contact_agent(
-    agent_id: str,
-    body: AgentInquiryCreate,
-    request: Request,
-    session: AsyncSession = Depends(get_db),
-) -> AgentInquiryResponse:
-    """Send an inquiry to an agent."""
-    agent_repo = AgentProfileRepository(session)
-    inquiry_repo = AgentInquiryRepository(session)
-
-    # Verify agent exists
-    profile = await agent_repo.get_by_id(agent_id)
-    if not profile or not profile.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Agent not found",
-        )
-
-    # Get optional user info
-    user = await get_current_user_optional(request)
-    user_id = user.id if user else None
-    visitor_id = None  # Could extract from cookie/header
-
-    # Create inquiry
-    inquiry = await inquiry_repo.create(
-        agent_id=agent_id,
-        name=body.name,
-        email=body.email,
-        phone=body.phone,
-        property_id=body.property_id,
-        inquiry_type=body.inquiry_type,
-        message=body.message,
-        user_id=user_id,
-        visitor_id=visitor_id,
-    )
-
-    return AgentInquiryResponse(
-        id=inquiry.id,
-        agent_id=inquiry.agent_id,
-        user_id=inquiry.user_id,
-        visitor_id=inquiry.visitor_id,
-        name=inquiry.name,
-        email=inquiry.email,
-        phone=inquiry.phone,
-        property_id=inquiry.property_id,
-        inquiry_type=inquiry.inquiry_type,
-        message=inquiry.message,
-        status=inquiry.status,
-        created_at=inquiry.created_at,
-        read_at=inquiry.read_at,
-        responded_at=inquiry.responded_at,
-    )
-
-
-@router.post(
-    "/{agent_id}/schedule-viewing",
-    response_model=ViewingAppointmentResponse,
-    status_code=status.HTTP_201_CREATED,
-    summary="Schedule viewing",
-    description="Request a property viewing appointment with an agent.",
-)
-async def schedule_viewing(
-    agent_id: str,
-    body: ViewingAppointmentCreate,
-    request: Request,
-    session: AsyncSession = Depends(get_db),
-) -> ViewingAppointmentResponse:
-    """Request a viewing appointment."""
-    agent_repo = AgentProfileRepository(session)
-    appointment_repo = ViewingAppointmentRepository(session)
-
-    # Verify agent exists
-    profile = await agent_repo.get_by_id(agent_id)
-    if not profile or not profile.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Agent not found",
-        )
-
-    # Validate proposed datetime is in the future
-    if body.proposed_datetime <= datetime.now(UTC):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Proposed datetime must be in the future",
-        )
-
-    # Get optional user info
-    user = await get_current_user_optional(request)
-    user_id = user.id if user else None
-
-    # Create appointment
-    appointment = await appointment_repo.create(
-        agent_id=agent_id,
-        property_id=body.property_id,
-        proposed_datetime=body.proposed_datetime,
-        duration_minutes=body.duration_minutes,
-        client_name=body.client_name,
-        client_email=body.client_email,
-        client_phone=body.client_phone,
-        notes=body.notes,
-        user_id=user_id,
-    )
-
-    return ViewingAppointmentResponse(
-        id=appointment.id,
-        agent_id=appointment.agent_id,
-        user_id=appointment.user_id,
-        visitor_id=appointment.visitor_id,
-        client_name=appointment.client_name,
-        client_email=appointment.client_email,
-        client_phone=appointment.client_phone,
-        property_id=appointment.property_id,
-        proposed_datetime=appointment.proposed_datetime,
-        confirmed_datetime=appointment.confirmed_datetime,
-        duration_minutes=appointment.duration_minutes,
-        status=appointment.status,
-        notes=appointment.notes,
-        cancellation_reason=appointment.cancellation_reason,
-        created_at=appointment.created_at,
-        updated_at=appointment.updated_at,
-        agent_name=profile.user.full_name if profile.user else None,
     )
 
 
@@ -761,4 +560,226 @@ async def update_appointment(
         created_at=appointment.created_at,
         updated_at=appointment.updated_at,
         agent_name=user.full_name,
+    )
+
+
+# =============================================================================
+# Public endpoints keyed by an agent id. They come AFTER the static paths
+# (/profile, /inquiries, /appointments): FastAPI matches in order, and a
+# "/{agent_id}" declared first answered GET /agents/profile as an agent
+# called "profile".
+# =============================================================================
+
+
+@router.get(
+    "/{agent_id}",
+    response_model=AgentProfileResponse,
+    summary="Get agent details",
+    description="Get detailed agent profile by ID.",
+)
+async def get_agent(
+    agent_id: str,
+    session: AsyncSession = Depends(get_db),
+) -> AgentProfileResponse:
+    """Get agent profile details."""
+    agent_repo = AgentProfileRepository(session)
+
+    profile = await agent_repo.get_by_id(agent_id)
+    if not profile or not profile.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Agent not found",
+        )
+
+    return await _build_agent_response(profile, public=True)
+
+
+@router.get(
+    "/{agent_id}/listings",
+    response_model=AgentListingListResponse,
+    summary="Get agent listings",
+    description="Get properties listed by an agent.",
+)
+async def get_agent_listings(
+    agent_id: str,
+    listing_type: Optional[str] = Query(None, description="Filter by listing type (sale/rent)"),
+    limit: int = Query(50, ge=1, le=100, description="Max results"),
+    offset: int = Query(0, ge=0, description="Offset for pagination"),
+    session: AsyncSession = Depends(get_db),
+) -> AgentListingListResponse:
+    """Get agent's property listings."""
+    agent_repo = AgentProfileRepository(session)
+    listing_repo = AgentListingRepository(session)
+
+    # Verify agent exists
+    profile = await agent_repo.get_by_id(agent_id)
+    if not profile or not profile.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Agent not found",
+        )
+
+    listings = await listing_repo.get_by_agent(
+        agent_id=agent_id,
+        listing_type=listing_type,
+        active_only=True,
+        limit=limit,
+        offset=offset,
+    )
+
+    total = await listing_repo.count_for_agent(agent_id, active_only=True)
+
+    # Build response with property data
+    items = []
+    for listing in listings:
+        items.append(
+            AgentListingResponse(
+                id=listing.id,
+                agent_id=listing.agent_id,
+                property_id=listing.property_id,
+                listing_type=listing.listing_type,
+                is_primary=listing.is_primary,
+                is_active=listing.is_active,
+                commission_rate=listing.commission_rate,
+                created_at=listing.created_at,
+                property=None,  # Would need to fetch from ChromaDB
+            )
+        )
+
+    return AgentListingListResponse(
+        items=items,
+        total=total,
+    )
+
+
+@router.post(
+    "/{agent_id}/contact",
+    response_model=AgentInquiryResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Contact agent",
+    description="Send an inquiry to an agent (contact form).",
+)
+async def contact_agent(
+    agent_id: str,
+    body: AgentInquiryCreate,
+    request: Request,
+    session: AsyncSession = Depends(get_db),
+    _limit: None = Depends(_CONTACT_LIMIT),
+) -> AgentInquiryResponse:
+    """Send an inquiry to an agent."""
+    agent_repo = AgentProfileRepository(session)
+    inquiry_repo = AgentInquiryRepository(session)
+
+    # Verify agent exists
+    profile = await agent_repo.get_by_id(agent_id)
+    if not profile or not profile.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Agent not found",
+        )
+
+    # Get optional user info
+    user = await get_current_user_optional(request)
+    user_id = user.id if user else None
+    visitor_id = None  # Could extract from cookie/header
+
+    # Create inquiry
+    inquiry = await inquiry_repo.create(
+        agent_id=agent_id,
+        name=body.name,
+        email=body.email,
+        phone=body.phone,
+        property_id=body.property_id,
+        inquiry_type=body.inquiry_type,
+        message=body.message,
+        user_id=user_id,
+        visitor_id=visitor_id,
+    )
+
+    return AgentInquiryResponse(
+        id=inquiry.id,
+        agent_id=inquiry.agent_id,
+        user_id=inquiry.user_id,
+        visitor_id=inquiry.visitor_id,
+        name=inquiry.name,
+        email=inquiry.email,
+        phone=inquiry.phone,
+        property_id=inquiry.property_id,
+        inquiry_type=inquiry.inquiry_type,
+        message=inquiry.message,
+        status=inquiry.status,
+        created_at=inquiry.created_at,
+        read_at=inquiry.read_at,
+        responded_at=inquiry.responded_at,
+    )
+
+
+@router.post(
+    "/{agent_id}/schedule-viewing",
+    response_model=ViewingAppointmentResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Schedule viewing",
+    description="Request a property viewing appointment with an agent.",
+)
+async def schedule_viewing(
+    agent_id: str,
+    body: ViewingAppointmentCreate,
+    request: Request,
+    session: AsyncSession = Depends(get_db),
+    _limit: None = Depends(_VIEWING_LIMIT),
+) -> ViewingAppointmentResponse:
+    """Request a viewing appointment."""
+    agent_repo = AgentProfileRepository(session)
+    appointment_repo = ViewingAppointmentRepository(session)
+
+    # Verify agent exists
+    profile = await agent_repo.get_by_id(agent_id)
+    if not profile or not profile.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Agent not found",
+        )
+
+    # Validate proposed datetime is in the future
+    if body.proposed_datetime <= datetime.now(UTC):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Proposed datetime must be in the future",
+        )
+
+    # Get optional user info
+    user = await get_current_user_optional(request)
+    user_id = user.id if user else None
+
+    # Create appointment
+    appointment = await appointment_repo.create(
+        agent_id=agent_id,
+        property_id=body.property_id,
+        proposed_datetime=body.proposed_datetime,
+        duration_minutes=body.duration_minutes,
+        client_name=body.client_name,
+        client_email=body.client_email,
+        client_phone=body.client_phone,
+        notes=body.notes,
+        user_id=user_id,
+    )
+
+    return ViewingAppointmentResponse(
+        id=appointment.id,
+        agent_id=appointment.agent_id,
+        user_id=appointment.user_id,
+        visitor_id=appointment.visitor_id,
+        client_name=appointment.client_name,
+        client_email=appointment.client_email,
+        client_phone=appointment.client_phone,
+        property_id=appointment.property_id,
+        proposed_datetime=appointment.proposed_datetime,
+        confirmed_datetime=appointment.confirmed_datetime,
+        duration_minutes=appointment.duration_minutes,
+        status=appointment.status,
+        notes=appointment.notes,
+        cancellation_reason=appointment.cancellation_reason,
+        created_at=appointment.created_at,
+        updated_at=appointment.updated_at,
+        agent_name=profile.user.full_name if profile.user else None,
     )

@@ -163,3 +163,38 @@ def add_rate_limit_middleware(app: FastAPI) -> None:
     limiter = SlidingWindowRateLimiter(default_rpm=rpm)
     app.state.rate_limiter = limiter
     app.add_middleware(RateLimitMiddleware, limiter=limiter)
+
+
+# Per-route limits for the anonymous forms that write a row or send a message
+# (agent contact, viewing request, visitor lead). The middleware's budget is
+# per minute for everything; a form that writes to the database gets its own,
+# much smaller one, counted per address.
+_route_limiters: list[SlidingWindowRateLimiter] = []
+
+
+def per_ip_route_limit(limit_per_minute: int, scope: str):
+    """FastAPI dependency: at most `limit_per_minute` calls per address to one route."""
+    from fastapi import HTTPException, status
+
+    limiter = SlidingWindowRateLimiter(default_rpm=limit_per_minute)
+    _route_limiters.append(limiter)
+
+    async def _guard(request: Request) -> None:
+        if not get_settings().api_rate_limit_enabled:
+            return
+        key = f"{scope}:{request_client_ip(request)}"
+        allowed, retry_after = await limiter.is_allowed(key, limit_per_minute)
+        if not allowed:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many requests from this address. Please wait a minute and try again.",
+                headers={"Retry-After": str(retry_after)},
+            )
+
+    return _guard
+
+
+def reset_route_limits() -> None:
+    """Forget every per-route count (tests start from a clean slate)."""
+    for limiter in _route_limiters:
+        limiter.reset()

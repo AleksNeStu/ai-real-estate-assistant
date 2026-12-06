@@ -12,6 +12,7 @@ limit, an outage — must not end the request; the next provider takes over.
 """
 
 import asyncio
+import ipaddress
 import logging
 import time
 from collections import defaultdict
@@ -160,9 +161,39 @@ def client_ip(request: Request) -> str:
         return edge
     hops = [hop.strip() for hop in (request.headers.get("x-forwarded-for") or "").split(",")]
     hops = [hop for hop in hops if hop]
+    # A hop inside the deployment's own network (the frontend container, a
+    # reverse proxy on the node) is not the visitor: it is skipped from the
+    # right, or every visitor would share the proxy's bucket.
+    for hop in reversed(hops):
+        if not _is_internal_address(hop):
+            return hop
     if hops:
         return hops[-1]
     return request.client.host if request.client else "unknown"
+
+
+_INTERNAL_NETWORKS = tuple(
+    ipaddress.ip_network(net)
+    for net in (
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "100.64.0.0/10",
+        "127.0.0.0/8",
+        "169.254.0.0/16",
+        "::1/128",
+        "fc00::/7",
+        "fe80::/10",
+    )
+)
+
+
+def _is_internal_address(value: str) -> bool:
+    try:
+        address = ipaddress.ip_address(value)
+    except ValueError:
+        return False
+    return any(address in net for net in _INTERNAL_NETWORKS)
 
 
 def request_is_anonymous(request: Request) -> bool:
