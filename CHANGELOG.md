@@ -7,6 +7,75 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.9.0] - 2026-12-06
+
+### Added
+- **The legal pages name the operator of the deployment.** A deployment that
+  declares its operator in the environment (`OPERATOR_NAME`, `OPERATOR_ADDRESS`
+  and `OPERATOR_EMAIL`, with `OPERATOR_PERSON`, `OPERATOR_DSAR_EMAIL` and
+  `OPERATOR_IMPRINT_URL` optional) gets a "Who runs this deployment" section in
+  the privacy policy and a "Who we are" section in the terms; a deployment that
+  declares none keeps the deployment-agnostic wording. The identity is read at
+  runtime, so one image serves any deployment.
+- **A visitor chooses which provider answers.** The provider picker groups the
+  providers by region, and the capabilities endpoint names the provider that
+  answers a visitor and publishes the access, internet, valuation and limit
+  flags.
+- **Sales and rents are told apart.** The market trends and the city overview
+  carry a switch between the two markets, and each city reports its sale prices
+  and its rents apart, as medians with a sample and a period.
+- **The search applies what it reads.** The place, price, rooms and
+  rent-or-sale a visitor types are applied by the search and reported back in
+  `parsed`, and the chips are what the server applied.
+- **An answer cites the documents it was built from and shows the search it
+  ran**, and a pipe table in an answer renders as a ledger table.
+- **`security.txt`** is published for the demo.
+
+### Design
+- **Two design rounds on the public pages** — photo slots on the cards, a
+  reading measure near 75 characters, balanced page titles, one currency, the
+  market switch and the provider choice by region. The hero instrument
+  computes each estimate and shows only the filters it applied.
+
+### Security
+- **No exception text reaches a visitor**, inputs are bounded, the public agent
+  payloads carry no account fields, and the web fetch re-checks every redirect
+  hop.
+
+### Fixed
+- **A number the data cannot give is a dash with its reason, never a zero.**
+  An unknown market says so instead of "stable", a valuation refuses a rent,
+  and no source shows a confidence it never had.
+- **The market pages answer a visitor without an account**, and the proxy
+  resolves the visitor from `cf-connecting-ip` or the right-most forwarded hop
+  instead of forwarding the header to the backend.
+- **A rate limit is a session's, not a header's.** The auth limiter keys on
+  the same address as every other limiter, and the browser cannot pick its
+  bucket.
+- **Blocking calls leave the event loop.** Store, rate and tool calls run off
+  it, and a failing store answers 503 instead of stalling the request.
+- **Tool calls arrive only in the meta event** of the chat stream, and a
+  failed answer is one error line.
+- **The drawn-area filter no longer spins forever**, and a purchase budget
+  asks for sales.
+- **Every listing surface prices in the catalogue currency** and reads a rent
+  per month; the calculators speak the deployment currency, not dollars.
+- **The FAQ answer about the demo's model is true in every language**, and the
+  listing generator writes in the page's language.
+- **The author card carries the studio's public name.** The studio strip named
+  the author by their civil name and the live deployment served it on every
+  page, the legal pages included; the card reads the name the studio
+  publishes.
+
+### Changed
+- **The tools router is a package.** The 1472-line router is split into
+  `api.routers.tools`, the search route into `useSearchQuery`,
+  `usePolygonFilter`, `useExport` and five panes, and the tool console into
+  sections with one call hook and one form shell.
+- **One set of mortgage defaults** for every client estimate.
+- **`/api/v1/health`** answers under its alias, and three tests that were
+  expected to fail now pass.
+
 ## [5.8.2] - 2026-12-02
 
 ### Fixed
