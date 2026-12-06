@@ -2994,7 +2994,11 @@
         "generating": "Создаём...",
         "copy": "Копировать",
         "output": "Результат шаблона",
-        "variable": "Переменная {name}"
+        "variable": "Переменная {name}",
+        "loading": "Загрузка шаблонов",
+        "empty": "Нет доступных шаблонов.",
+        "copied": "Скопировано",
+        "copyFailed": "Не удалось скопировать в буфер обмена."
       },
       "valuation": {
         "title": "Оценка (заглушка CE)",
@@ -3058,6 +3062,10 @@
         "ready": "готов",
         "needsConfig": "нужна настройка",
         "needsAccount": "account"
+      },
+      "validation": {
+        "required": "Заполните поле: {field}.",
+        "number": "Введите число в поле: {field}."
       }
     },
     "analytics": {

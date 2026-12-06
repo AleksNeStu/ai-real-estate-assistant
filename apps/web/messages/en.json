@@ -3010,7 +3010,11 @@
         "generating": "Generating...",
         "copy": "Copy",
         "output": "Rendered template output",
-        "variable": "Variable {name}"
+        "variable": "Variable {name}",
+        "loading": "Loading templates",
+        "empty": "No templates are available.",
+        "copied": "Copied",
+        "copyFailed": "Could not copy to the clipboard."
       },
       "valuation": {
         "title": "Valuation (CE Stub)",
@@ -3063,7 +3067,11 @@
         "legalCheck": "Configure on the backend: set LEGAL_CHECK_MODE=basic and restart the API.",
         "vectorStore": "Load/initialize the vector store (Chroma) before running this tool."
       },
-      "analyze": "Analyze"
+      "analyze": "Analyze",
+      "validation": {
+        "required": "Fill in {field}.",
+        "number": "Enter a number for {field}."
+      }
     },
     "analytics": {
       "title": "Analytics",

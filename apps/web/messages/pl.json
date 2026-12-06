@@ -3010,7 +3010,11 @@
         "generating": "Tworzymy...",
         "copy": "Kopiuj",
         "output": "Wynik szablonu",
-        "variable": "Zmienna {name}"
+        "variable": "Zmienna {name}",
+        "loading": "Wczytywanie szablonów",
+        "empty": "Brak dostępnych szablonów.",
+        "copied": "Skopiowano",
+        "copyFailed": "Nie udało się skopiować do schowka."
       },
       "valuation": {
         "title": "Wycena (zaślepka CE)",
@@ -3063,7 +3067,11 @@
         "legalCheck": "Skonfiguruj na backendzie: ustaw LEGAL_CHECK_MODE=basic i zrestartuj API.",
         "vectorStore": "Wczytaj i zainicjuj magazyn wektorowy (Chroma) przed uruchomieniem narzędzia."
       },
-      "analyze": "Analizuj"
+      "analyze": "Analizuj",
+      "validation": {
+        "required": "Uzupełnij pole: {field}.",
+        "number": "Wpisz liczbę w polu: {field}."
+      }
     },
     "analytics": {
       "title": "Analityka",

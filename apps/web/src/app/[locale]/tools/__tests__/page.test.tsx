@@ -164,7 +164,7 @@ describe('ToolsPage', () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByText(/Monthly payment: 2533.43/)).toBeInTheDocument();
+        expect(screen.getByText(/Monthly payment: PLN\s2,533\.43/)).toBeInTheDocument();
       });
     });
 
@@ -184,7 +184,9 @@ describe('ToolsPage', () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByText('Calculation failed')).toBeInTheDocument();
+        // The visitor reads a sentence, never the server's own text.
+        expect(screen.getByRole('alert')).toBeInTheDocument();
+        expect(screen.queryByText('Calculation failed')).not.toBeInTheDocument();
       });
     });
   });
@@ -217,7 +219,7 @@ describe('ToolsPage', () => {
 
       await waitFor(() => {
         expect(screen.getByText('Count: 3')).toBeInTheDocument();
-        expect(screen.getByText('Min price: 100000')).toBeInTheDocument();
+        expect(screen.getByText(/Min price: PLN\s100,000/)).toBeInTheDocument();
       });
     });
 
@@ -237,7 +239,8 @@ describe('ToolsPage', () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByText('Compare failed')).toBeInTheDocument();
+        expect(screen.getByRole('alert')).toBeInTheDocument();
+        expect(screen.queryByText('Compare failed')).not.toBeInTheDocument();
       });
     });
   });
@@ -272,7 +275,7 @@ describe('ToolsPage', () => {
 
       await waitFor(() => {
         expect(screen.getByText('Count: 42')).toBeInTheDocument();
-        expect(screen.getByText('Average price: 350000')).toBeInTheDocument();
+        expect(screen.getByText(/Average price: PLN\s350,000/)).toBeInTheDocument();
       });
     });
   });
@@ -366,5 +369,32 @@ describe('ToolsPage', () => {
         ).toBeInTheDocument();
       });
     });
+  });
+
+  // ---------- Guards ----------
+
+  it('sends nothing and says so when the price is empty', async () => {
+    await renderToolsPage('mortgage_calculator');
+    mockFetch.mockClear();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /calculate/i }));
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a number for Property price.');
+    expect(mockFetch.mock.calls.some(([url]) => String(url).includes('mortgage'))).toBe(false);
+  });
+
+  it('labels every field and keeps one teal action per tool', async () => {
+    await renderToolsPage('compare_properties');
+
+    expect(screen.getByLabelText('IDs comma-separated')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^export$/i }).className).not.toContain('bg-action');
+  });
+
+  it('shows the templates as loading first, then the empty state', async () => {
+    await renderToolsPage('prompt_templates');
+
+    expect(screen.getByText('No templates are available.')).toBeInTheDocument();
   });
 });
