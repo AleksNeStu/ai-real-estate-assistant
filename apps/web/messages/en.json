@@ -211,7 +211,6 @@
   "property": {
     "card": {
       "untitled": "Untitled Property",
-      "imagePlaceholder": "Property image",
       "priceOnRequest": "Price on request",
       "beds": "{count, plural, one {# bed} other {# beds}}",
       "baths": "{count, plural, one {# bath} other {# baths}}",

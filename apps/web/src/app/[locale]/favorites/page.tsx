@@ -101,20 +101,17 @@ function FavoriteCard({
       data-testid="favorite-card"
       className="flex flex-col overflow-hidden rounded-lg border border-border bg-card"
     >
-      <div className="relative aspect-video w-full bg-muted">
-        {property.images?.[0] ? (
+      {/* No photo, no slot: a grey box that says "Property image" is not information. */}
+      {property.images?.[0] ? (
+        <div className="relative aspect-video w-full bg-muted">
           <img
             src={property.images[0]}
             alt={property.title || tCard('untitled')}
             className="size-full object-cover"
             loading="lazy"
           />
-        ) : (
-          <span className="absolute bottom-2 left-2 font-mono text-micro leading-4 text-muted-foreground">
-            {tCard('imagePlaceholder')}
-          </span>
-        )}
-      </div>
+        </div>
+      ) : null}
 
       <div className="flex flex-1 flex-col gap-1 p-3.5">
         <div className="flex items-baseline justify-between gap-3">

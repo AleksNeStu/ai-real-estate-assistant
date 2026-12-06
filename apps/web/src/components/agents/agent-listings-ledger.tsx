@@ -75,9 +75,15 @@ export function AgentListingsLedger({
               selected ? 'bg-muted' : 'hover:bg-muted/60',
             ].join(' ')}
           >
+            {/* The column keeps the rows aligned; a row without a photo leaves
+                it blank instead of drawing an empty grey tile. */}
             <span
               aria-hidden="true"
-              className="h-14 w-full overflow-hidden rounded-md border border-border bg-muted"
+              className={
+                property?.images?.[0]
+                  ? 'h-14 w-full overflow-hidden rounded-md border border-border bg-muted'
+                  : 'h-14 w-full'
+              }
             >
               {property?.images?.[0] ? (
                 <img

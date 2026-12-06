@@ -167,6 +167,16 @@ describe('FavoritesPage', () => {
     expect(screen.getByText('Main St 1')).toBeInTheDocument();
   });
 
+  it('draws no photo slot for a favourite without a photo', () => {
+    mockFavoritesState = { ...mockFavoritesState, favorites: [favourite] };
+
+    render(<FavoritesPage />);
+
+    const card = screen.getByTestId('favorite-card');
+    expect(card.querySelector('.aspect-video')).toBeNull();
+    expect(screen.queryByText('Property image')).not.toBeInTheDocument();
+  });
+
   it('removes a favourite when the remove button is pressed', async () => {
     mockFavoritesState = { ...mockFavoritesState, favorites: [favourite] };
 

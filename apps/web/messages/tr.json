@@ -1536,7 +1536,6 @@
   "property": {
     "card": {
       "untitled": "İsimsiz emlak",
-      "imagePlaceholder": "Emlak görseli",
       "priceOnRequest": "Fiyat sorun",
       "beds": "{count, plural, one {# yatak odası} other {# yatak odası}}",
       "baths": "{count, plural, one {# banyo} other {# banyo}}",

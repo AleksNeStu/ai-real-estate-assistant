@@ -1536,7 +1536,6 @@
   "property": {
     "card": {
       "untitled": "Imóvel sem título",
-      "imagePlaceholder": "Imagem do imóvel",
       "priceOnRequest": "Preço sob consulta",
       "beds": "{count, plural, one {# quarto} other {# quartos}}",
       "baths": "{count, plural, one {# casa de banho} other {# casas de banho}}",

@@ -1637,7 +1637,6 @@
   "property": {
     "card": {
       "untitled": "Nieruchomość bez nazwy",
-      "imagePlaceholder": "Zdjęcie nieruchomości",
       "priceOnRequest": "Cena do uzgodnienia",
       "beds": "{count, plural, one {# pokój} few {# pokoje} other {# pokoi}}",
       "baths": "{count, plural, one {# łazienka} few {# łazienki} other {# łazienek}}",

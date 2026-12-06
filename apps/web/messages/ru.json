@@ -1637,7 +1637,6 @@
   "property": {
     "card": {
       "untitled": "Объект без названия",
-      "imagePlaceholder": "Фото объекта",
       "priceOnRequest": "Цена по запросу",
       "beds": "{count, plural, one {# комната} few {# комнаты} other {# комнат}}",
       "baths": "{count, plural, one {# ванная} few {# ванные} other {# ванных}}",
