@@ -67,7 +67,7 @@ dependencies = [
     "joserfc>=1.7.5",  # high: unbounded JWE recipients array
     "dnspython>=2.9.0",  # high: from_wire_parser() excessive CPU use
     "msgpack>=1.2.3",  # high: unbounded memory leak in the C extension
-    "filelock>=4.2.1",  # high: ReadWriteLock symlink/journal overwrite
+    "filelock>=4.3.0",  # high: ReadWriteLock symlink/journal overwrite
     "virtualenv>=21.14.9",  # high: activation scripts execute commands from env names
     # 0.9.1 is the first fastembed release that allows pillow<14; earlier releases cap pillow<13.
     "fastembed>=0.9.1,<1.0.0",

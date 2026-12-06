@@ -510,7 +510,7 @@ class QueryAnalyzer:
     # Actually, let's keep the pattern but filter results later.
     PRICE_PATTERN = re.compile(r"\$?\d{1,5}(?:,\d{3})*(?:\.\d{2})?")
     ROOMS_PATTERN = re.compile(
-        r"(\d+)[- ](?:bed(?:room)?|room|pok(?:oj|ój)|комнат|odalı)", re.IGNORECASE
+        r"(?<!\d)(\d{1,2})[- ](?:bed(?:room)?|room|pok(?:oj|ój)|комнат|odalı)", re.IGNORECASE
     )
     CITY_PATTERN = re.compile(
         r"\b(warsaw|krakow|gdansk|wroclaw|poznan|warszawa|kraków|gdańsk|wrocław|poznań|варшав|краков|гданьск|вроцлав|познан|varşova)\w*",
