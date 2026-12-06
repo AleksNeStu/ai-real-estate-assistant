@@ -232,6 +232,10 @@
   --container-page: var(--measure-page);
   --container-app: var(--measure-app);
   --container-read: var(--measure-read);
+  /* The prose measure. Tailwind's 65ch is the width of 65 zeros; Geist sets
+     an average line of 65ch at 87-95 characters, past the 80 a reader can
+     track. 55ch lands the lines at about 75. */
+  --container-prose: 55ch;
 
   /* Type scale. Geist carries the hierarchy through weight and size; the
      display sizes tighten their tracking as they grow. */
