@@ -128,7 +128,8 @@ test.describe('Chat Flows', () => {
       // Should show timeout error
       await expect(authenticatedChatPage.errorMessage).toBeVisible({ timeout: 10000 });
       const errorText = await authenticatedChatPage.getErrorMessage();
-      expect(errorText.toLowerCase()).toContain('timeout');
+      // The interface words a 504 in its own sentence, never the server's text.
+      expect(errorText.toLowerCase()).toMatch(/took too long|timeout/);
     });
   });
 

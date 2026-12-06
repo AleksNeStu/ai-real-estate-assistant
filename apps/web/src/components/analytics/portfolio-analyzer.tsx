@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { analyzePortfolio, ApiError } from '@/lib/api';
+import { analyzePortfolio } from '@/lib/api';
 import { formatSignedMoney } from '@/lib/format';
 import type { PortfolioAnalysisResult, PropertyHolding } from '@/lib/types';
 import { extractErrorState, type ErrorState } from '@/lib/error-utils';
@@ -111,20 +111,19 @@ export function PortfolioAnalyzer() {
 
   return (
     <div className="space-y-6">
-      {/* Empty state hint */}
-      {!result && !errorState && !loading && (
-        <div
-          className="rounded-lg border bg-muted/30 p-4 text-center"
-          role="status"
-          aria-live="polite"
-        >
-          <p className="text-app text-muted-foreground">{t('emptyHint')}</p>
-        </div>
-      )}
-
-      <div className={result || errorState || loading ? 'grid gap-6 lg:grid-cols-2' : 'grid gap-6'}>
-        {/* Property Input Form - centered when no results, left column when results present */}
-        <Card className={result || errorState || loading ? undefined : 'mx-auto w-full max-w-2xl'}>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        {/* Empty state hint */}
+        {!result && !errorState && !loading && (
+          <div
+            className="border-t border-border pt-4 lg:order-last"
+            role="status"
+            aria-live="polite"
+          >
+            <p className="text-app text-muted-foreground">{t('emptyHint')}</p>
+          </div>
+        )}
+        {/* Property Input Form - the left column; the answer (or the hint) is the right one */}
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <span>{t('addProperty')}</span>

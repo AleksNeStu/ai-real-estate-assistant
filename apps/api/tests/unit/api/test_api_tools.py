@@ -147,7 +147,9 @@ def test_tco_calculator_success(valid_headers, monkeypatch):
             "breakdown": {},
         }
 
-    monkeypatch.setattr(tools_router.TCOCalculatorTool, "calculate", staticmethod(_mock_calculate))
+    monkeypatch.setattr(
+        tools_router.finance.TCOCalculatorTool, "calculate", staticmethod(_mock_calculate)
+    )
 
     payload = {
         "property_price": 500000,
@@ -206,7 +208,7 @@ def test_tco_calculator_internal_error(valid_headers, monkeypatch):
     def _boom(**kwargs):
         raise RuntimeError("Calculation failed")
 
-    monkeypatch.setattr(tools_router.TCOCalculatorTool, "calculate", staticmethod(_boom))
+    monkeypatch.setattr(tools_router.finance.TCOCalculatorTool, "calculate", staticmethod(_boom))
 
     payload = {
         "property_price": 500000,
@@ -254,7 +256,7 @@ def test_investment_analysis_success(valid_headers, monkeypatch):
         }
 
     monkeypatch.setattr(
-        tools_router.InvestmentCalculatorTool, "calculate", staticmethod(_mock_calculate)
+        tools_router.finance.InvestmentCalculatorTool, "calculate", staticmethod(_mock_calculate)
     )
 
     payload = {
@@ -318,7 +320,9 @@ def test_investment_analysis_internal_error(valid_headers, monkeypatch):
     def _boom(**kwargs):
         raise RuntimeError("Analysis failed")
 
-    monkeypatch.setattr(tools_router.InvestmentCalculatorTool, "calculate", staticmethod(_boom))
+    monkeypatch.setattr(
+        tools_router.finance.InvestmentCalculatorTool, "calculate", staticmethod(_boom)
+    )
 
     payload = {
         "property_price": 500000,
@@ -374,7 +378,9 @@ def test_neighborhood_quality_success(valid_headers, monkeypatch):
         )
 
     monkeypatch.setattr(
-        tools_router.NeighborhoodQualityIndexTool, "calculate", staticmethod(_mock_calculate)
+        tools_router.analysis.NeighborhoodQualityIndexTool,
+        "calculate",
+        staticmethod(_mock_calculate),
     )
 
     payload = {
@@ -403,7 +409,9 @@ def test_neighborhood_quality_error(valid_headers, monkeypatch):
     def _boom(**kwargs):
         raise ValueError("Invalid coordinates")
 
-    monkeypatch.setattr(tools_router.NeighborhoodQualityIndexTool, "calculate", staticmethod(_boom))
+    monkeypatch.setattr(
+        tools_router.analysis.NeighborhoodQualityIndexTool, "calculate", staticmethod(_boom)
+    )
 
     payload = {
         "property_id": "prop1",
@@ -613,7 +621,9 @@ def test_mortgage_calculator_internal_error_returns_500(valid_headers, monkeypat
     def _boom(**_kwargs):
         raise RuntimeError("boom")
 
-    monkeypatch.setattr(tools_router.MortgageCalculatorTool, "calculate", staticmethod(_boom))
+    monkeypatch.setattr(
+        tools_router.finance.MortgageCalculatorTool, "calculate", staticmethod(_boom)
+    )
 
     response = client.post(
         "/api/v1/tools/mortgage-calculator",
@@ -1251,3 +1261,58 @@ def test_commute_ranking_no_valid_coordinates(valid_headers):
     assert response.status_code == 400
 
     app.dependency_overrides = {}
+
+
+def test_valuation_refuses_a_rental(valid_headers):
+    """A monthly rent is not a sale price: the listing cannot be valued."""
+    store = _FakeVectorStore()
+    store.add_doc(
+        Document(
+            page_content="a",
+            metadata={"id": "r1", "area_sqm": 50, "price_per_sqm": 60, "listing_type": "rent"},
+        )
+    )
+    app.dependency_overrides[get_vector_store] = lambda: store
+    app.dependency_overrides[get_valuation_provider] = lambda: type(
+        "_Provider", (), {"estimate_value": staticmethod(lambda _data: 3000.0)}
+    )()
+    try:
+        response = client.post(
+            "/api/v1/tools/valuation", json={"property_id": "r1"}, headers=valid_headers
+        )
+        assert response.status_code == 422
+        assert "rental" in response.json()["detail"]
+    finally:
+        app.dependency_overrides = {}
+
+
+def test_valuation_from_the_listing_says_where_it_came_from(valid_headers):
+    store = _FakeVectorStore()
+    store.add_doc(
+        Document(
+            page_content="a",
+            metadata={
+                "id": "s1",
+                "area_sqm": 50,
+                "price_per_sqm": 10000,
+                "listing_type": "sale",
+                "district": "Podgórze",
+            },
+        )
+    )
+    app.dependency_overrides[get_vector_store] = lambda: store
+    app.dependency_overrides[get_valuation_provider] = lambda: type(
+        "_Provider",
+        (),
+        {"estimate_value": staticmethod(lambda d: float(d["area"]) * float(d["price_per_sqm"]))},
+    )()
+    try:
+        data = client.post(
+            "/api/v1/tools/valuation", json={"property_id": "s1"}, headers=valid_headers
+        ).json()
+        assert data["source"] == "listing"
+        assert data["sample_size"] == 1
+        assert data["comparison_area"] == "Podgórze"
+        assert data["notes"]
+    finally:
+        app.dependency_overrides = {}

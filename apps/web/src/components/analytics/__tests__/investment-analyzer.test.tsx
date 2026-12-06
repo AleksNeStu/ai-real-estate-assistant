@@ -1,10 +1,10 @@
-import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { InvestmentAnalyzer } from "../investment-analyzer";
-import { calculateInvestment } from "@/lib/api";
-import en from "../../../../messages/en.json";
+import React from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { InvestmentAnalyzer } from '../investment-analyzer';
+import { calculateInvestment } from '@/lib/api';
+import en from '../../../../messages/en.json';
 
-jest.mock("@/lib/api");
+jest.mock('@/lib/api');
 
 /**
  * Resolve a message from the English catalogue. The key is the fallback: that is
@@ -48,35 +48,35 @@ describe('InvestmentAnalyzer', () => {
     (calculateInvestment as jest.Mock).mockReset();
   });
 
-  it("renders the form", () => {
+  it('renders the form', () => {
     render(<InvestmentAnalyzer />);
 
     expect(screen.getByLabelText(/Purchase Price/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Monthly Rent/i)).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
-        name: copy("investment", "analyzer.analyze"),
+        name: copy('investment', 'analyzer.analyze'),
       })
     ).toBeInTheDocument();
     // Check that the card title exists (using getAllByText since there are two instances)
-    expect(screen.getAllByText("Investment Property Analyzer").length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Investment Property Analyzer').length).toBeGreaterThan(0);
   });
 
-  it("calculates investment analysis on submit", async () => {
+  it('calculates investment analysis on submit', async () => {
     (calculateInvestment as jest.Mock).mockResolvedValueOnce(mockInvestmentResult);
 
     render(<InvestmentAnalyzer />);
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: copy("investment", "analyzer.analyze"),
+        name: copy('investment', 'analyzer.analyze'),
       })
     );
 
     await waitFor(() => {
       expect(screen.getByText(en.investment.results.title)).toBeInTheDocument();
-      // Check for rounded monthly cash flow (could be $250 or $251 depending on rounding)
-      expect(screen.getAllByText(/\$25[01]/).length).toBeGreaterThan(0);
+      // Check for rounded monthly cash flow (could be PLN 250 or PLN 251 depending on rounding)
+      expect(screen.getAllByText(/PLN\s25[01]/).length).toBeGreaterThan(0);
     });
 
     expect(calculateInvestment).toHaveBeenCalledWith({
@@ -96,14 +96,14 @@ describe('InvestmentAnalyzer', () => {
     });
   });
 
-  it("displays investment score with correct color", async () => {
+  it('displays investment score with correct color', async () => {
     (calculateInvestment as jest.Mock).mockResolvedValueOnce(mockInvestmentResult);
 
     render(<InvestmentAnalyzer />);
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: copy("investment", "analyzer.analyze"),
+        name: copy('investment', 'analyzer.analyze'),
       })
     );
 
@@ -113,7 +113,7 @@ describe('InvestmentAnalyzer', () => {
     });
   });
 
-  it("displays excellent score for high values", async () => {
+  it('displays excellent score for high values', async () => {
     const excellentResult = { ...mockInvestmentResult, investment_score: 85 };
     (calculateInvestment as jest.Mock).mockResolvedValueOnce(excellentResult);
 
@@ -121,7 +121,7 @@ describe('InvestmentAnalyzer', () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: copy("investment", "analyzer.analyze"),
+        name: copy('investment', 'analyzer.analyze'),
       })
     );
 
@@ -131,7 +131,7 @@ describe('InvestmentAnalyzer', () => {
     });
   });
 
-  it("displays poor score for low values", async () => {
+  it('displays poor score for low values', async () => {
     const poorResult = { ...mockInvestmentResult, investment_score: 30 };
     (calculateInvestment as jest.Mock).mockResolvedValueOnce(poorResult);
 
@@ -139,7 +139,7 @@ describe('InvestmentAnalyzer', () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: copy("investment", "analyzer.analyze"),
+        name: copy('investment', 'analyzer.analyze'),
       })
     );
 
@@ -149,30 +149,30 @@ describe('InvestmentAnalyzer', () => {
     });
   });
 
-  it("handles errors", async () => {
-    (calculateInvestment as jest.Mock).mockRejectedValueOnce(new Error("API Error"));
+  it('handles errors', async () => {
+    (calculateInvestment as jest.Mock).mockRejectedValueOnce(new Error('API Error'));
 
     render(<InvestmentAnalyzer />);
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: copy("investment", "analyzer.analyze"),
+        name: copy('investment', 'analyzer.analyze'),
       })
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Analysis failed")).toBeInTheDocument();
+      expect(screen.getByText('Analysis failed')).toBeInTheDocument();
     });
   });
 
-  it("shows financing options when toggled", () => {
+  it('shows financing options when toggled', () => {
     render(<InvestmentAnalyzer />);
 
     expect(screen.queryByLabelText(/Down Payment/i)).not.toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: copy("investment", "analyzer.showFinancing"),
+        name: copy('investment', 'analyzer.showFinancing'),
       })
     );
 
@@ -181,14 +181,14 @@ describe('InvestmentAnalyzer', () => {
     expect(screen.getByLabelText(/Loan Term/i)).toBeInTheDocument();
   });
 
-  it("shows operating expenses when toggled", () => {
+  it('shows operating expenses when toggled', () => {
     render(<InvestmentAnalyzer />);
 
     expect(screen.queryByLabelText(/Property Tax/i)).not.toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: copy("investment", "analyzer.showExpenses"),
+        name: copy('investment', 'analyzer.showExpenses'),
       })
     );
 
@@ -197,48 +197,48 @@ describe('InvestmentAnalyzer', () => {
     expect(screen.getByLabelText(/HOA Fees/i)).toBeInTheDocument();
   });
 
-  it("updates inputs", () => {
+  it('updates inputs', () => {
     render(<InvestmentAnalyzer />);
 
     const priceInput = screen.getByLabelText(/Purchase Price/i);
-    fireEvent.change(priceInput, { target: { value: "300000" } });
+    fireEvent.change(priceInput, { target: { value: '300000' } });
     expect(priceInput).toHaveValue(300000);
 
     const rentInput = screen.getByLabelText(/Monthly Rent/i);
-    fireEvent.change(rentInput, { target: { value: "2500" } });
+    fireEvent.change(rentInput, { target: { value: '2500' } });
     expect(rentInput).toHaveValue(2500);
   });
 
-  it("displays monthly cash flow breakdown", async () => {
+  it('displays monthly cash flow breakdown', async () => {
     (calculateInvestment as jest.Mock).mockResolvedValueOnce(mockInvestmentResult);
 
     render(<InvestmentAnalyzer />);
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: copy("investment", "analyzer.analyze"),
+        name: copy('investment', 'analyzer.analyze'),
       })
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Monthly Cash Flow Breakdown")).toBeInTheDocument();
+      expect(screen.getByText('Monthly Cash Flow Breakdown')).toBeInTheDocument();
       expect(screen.getByText(/Monthly Income \(Rent\)/i)).toBeInTheDocument();
     });
   });
 
-  it("displays investment metrics", async () => {
+  it('displays investment metrics', async () => {
     (calculateInvestment as jest.Mock).mockResolvedValueOnce(mockInvestmentResult);
 
     render(<InvestmentAnalyzer />);
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: copy("investment", "analyzer.analyze"),
+        name: copy('investment', 'analyzer.analyze'),
       })
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Investment Metrics")).toBeInTheDocument();
+      expect(screen.getByText('Investment Metrics')).toBeInTheDocument();
       expect(screen.getByText(/Total Investment/i)).toBeInTheDocument();
       expect(screen.getByText(/Annual Cash Flow/i)).toBeInTheDocument();
     });

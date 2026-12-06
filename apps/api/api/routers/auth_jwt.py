@@ -91,11 +91,12 @@ def _check_auth_rate_limit(
 
 
 def _get_client_ip(request: Request) -> str:
-    """Get client IP from request."""
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
+    """Get client IP from request - the same key every limiter uses
+    (cf-connecting-ip, then the right-most external X-Forwarded-For hop,
+    then the socket; a client-sent x-real-ip is never trusted)."""
+    from utils.free_tier import client_ip
+
+    return client_ip(request)
 
 
 def auth_rate_limit(max_requests: int, window_seconds: int = 60):

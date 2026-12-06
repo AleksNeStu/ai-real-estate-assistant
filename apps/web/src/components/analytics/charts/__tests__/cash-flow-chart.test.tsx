@@ -45,9 +45,7 @@ describe('CashFlowChart', () => {
     render(<CashFlowChart data={[year()]} />);
 
     expect(screen.getByText(copy('investment', 'charts.cashFlow.title'))).toBeInTheDocument();
-    expect(
-      screen.getByText(copy('investment', 'charts.cashFlow.description'))
-    ).toBeInTheDocument();
+    expect(screen.getByText(copy('investment', 'charts.cashFlow.description'))).toBeInTheDocument();
     expect(screen.getByRole('img')).toHaveAttribute(
       'aria-label',
       copy('investment', 'charts.cashFlow.ariaLabel')
@@ -56,21 +54,17 @@ describe('CashFlowChart', () => {
 
   it('prints a negative total with the sign outside the currency symbol', () => {
     // "$-5,000" is a shape no locale prints.
-    render(
-      <CashFlowChart
-        data={[year({ cumulative_cash_flow: -5000, equity: -12000 })]}
-      />
-    );
+    render(<CashFlowChart data={[year({ cumulative_cash_flow: -5000, equity: -12000 })]} />);
 
-    expect(screen.getByText('-$5,000')).toBeInTheDocument();
-    expect(screen.getByText('-$12,000')).toBeInTheDocument();
+    expect(screen.getByText('-PLN 5,000')).toBeInTheDocument();
+    expect(screen.getByText('-PLN 12,000')).toBeInTheDocument();
   });
 
   it('prints a positive total the way it always has', () => {
     render(<CashFlowChart data={[year({ cumulative_cash_flow: 5000, equity: 12000 })]} />);
 
-    expect(screen.getByText('$5,000')).toBeInTheDocument();
-    expect(screen.getByText('$12,000')).toBeInTheDocument();
+    expect(screen.getByText('PLN 5,000')).toBeInTheDocument();
+    expect(screen.getByText('PLN 12,000')).toBeInTheDocument();
   });
 
   it('renders an empty chart without a blank', () => {
@@ -81,6 +75,6 @@ describe('CashFlowChart', () => {
 
     // Without a year to summarise, the totals read zero - not a leftover
     // number and not a blank.
-    expect(screen.getAllByText('$0')).toHaveLength(2);
+    expect(screen.getAllByText('PLN 0')).toHaveLength(2);
   });
 });

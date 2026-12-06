@@ -93,13 +93,7 @@ jest.mock('@/components/ui/label', () => ({
 }));
 
 jest.mock('@/components/ui/select', () => ({
-  Select: ({
-    children,
-    value,
-  }: {
-    children: React.ReactNode;
-    value: string;
-  }) => (
+  Select: ({ children, value }: { children: React.ReactNode; value: string }) => (
     <div data-testid="select" data-value={value}>
       {children}
     </div>
@@ -169,8 +163,8 @@ const mockIndicators = {
   total_listings: 1500,
   new_listings_7d: 42,
   price_drops_7d: 18,
-  hottest_districts: [{ name: 'Mitte', avg_price: 650000, count: 200 }],
-  coldest_districts: [{ name: 'Marzahn', avg_price: 280000, count: 150 }],
+  hottest_districts: [{ name: 'Mitte', median_price: 650000, count: 200 }],
+  coldest_districts: [{ name: 'Marzahn', median_price: 280000, count: 150 }],
 };
 
 describe('MarketTrendsPage', () => {
@@ -187,7 +181,9 @@ describe('MarketTrendsPage', () => {
     render(<MarketTrendsPage />);
 
     expect(screen.getByText('Market Trends')).toBeInTheDocument();
-    expect(screen.getByText(/Price history, listing volume and market indicators/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Price history, listing volume and market indicators/)
+    ).toBeInTheDocument();
   });
 
   it('shows loading state initially', () => {
@@ -196,9 +192,10 @@ describe('MarketTrendsPage', () => {
 
     render(<MarketTrendsPage />);
 
-    // The page shows a spinner when loading and no trends - multiple loaders exist (button + main)
-    const loaders = screen.getAllByTestId('loader-icon');
-    expect(loaders.length).toBeGreaterThan(0);
+    // The page holds the space with skeleton rows while nothing has loaded yet,
+    // and the Apply button carries its own spinner.
+    expect(screen.getAllByRole('status').length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('loader-icon').length).toBeGreaterThan(0);
   });
 
   it('renders market indicators after data loads', async () => {
@@ -328,6 +325,67 @@ describe('MarketTrendsPage', () => {
 
     await waitFor(() => {
       expect(mockGetMarketTrends).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('the market switch', () => {
+    afterEach(() => {
+      window.history.replaceState(null, '', '/');
+    });
+
+    it('loads the sales market by default, in both requests', async () => {
+      await act(async () => {
+        render(<MarketTrendsPage />);
+      });
+
+      expect(mockGetMarketTrends).toHaveBeenCalledWith(
+        expect.objectContaining({ listing_type: 'sale' })
+      );
+      expect(mockGetMarketIndicators).toHaveBeenCalledWith(undefined, 'sale');
+      expect(screen.getByTestId('market-sale')).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText(/^Sales · all cities/)).toBeInTheDocument();
+    });
+
+    it('switches to rents at once, names the market and writes it into the address', async () => {
+      await act(async () => {
+        render(<MarketTrendsPage />);
+      });
+      mockGetMarketTrends.mockClear();
+      mockGetMarketIndicators.mockClear();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('market-rent'));
+      });
+
+      expect(mockGetMarketTrends).toHaveBeenCalledTimes(1);
+      expect(mockGetMarketTrends).toHaveBeenCalledWith(
+        expect.objectContaining({ listing_type: 'rent' })
+      );
+      expect(mockGetMarketIndicators).toHaveBeenCalledWith(undefined, 'rent');
+      expect(screen.getByTestId('market-rent')).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText(/^Rents per month · all cities/)).toBeInTheDocument();
+      expect(window.location.search).toBe('?market=rent');
+      // A district median of a rent market is a monthly figure.
+      await waitFor(() => {
+        expect(screen.getAllByText(/\/mo/).length).toBeGreaterThan(0);
+      });
+    });
+
+    it('opens on the market the address names', async () => {
+      window.history.replaceState(null, '', '/?market=rent');
+
+      await act(async () => {
+        render(<MarketTrendsPage />);
+      });
+
+      await waitFor(() => {
+        expect(mockGetMarketTrends).toHaveBeenCalledWith(
+          expect.objectContaining({ listing_type: 'rent' })
+        );
+      });
+      expect(mockGetMarketTrends).not.toHaveBeenCalledWith(
+        expect.objectContaining({ listing_type: 'sale' })
+      );
     });
   });
 });

@@ -2,8 +2,9 @@
 Free tier rate limiting and LLM cascade for unauthenticated/demo users.
 
 Provides hourly/daily request limits and cascades through the providers the
-deployment can afford, in the order the cascade is configured:
-MiniMax → Ollama (local, on our own VPS) → OpenRouter free models.
+deployment can afford, in the order the cascade is configured
+(FREE_TIER_PROVIDER_CASCADE; DEFAULT_FREE_TIER_CASCADE when it names none).
+A visitor may put one provider of that cascade first (free_tier_choices).
 
 The cascade is walked twice: once to find the providers whose client can be
 built, and once more, at call time, to find the one that can actually
@@ -12,6 +13,8 @@ limit, an outage — must not end the request; the next provider takes over.
 """
 
 import asyncio
+import contextvars
+import ipaddress
 import logging
 import time
 from collections import defaultdict
@@ -32,6 +35,44 @@ SWEEP_EVERY_CHECKS = 100
 
 # How long a provider that could not be built stays out of the cascade.
 PROVIDER_UNAVAILABLE_TTL_SECONDS = 300
+
+# The cascade a deployment walks when it names none of its own.
+DEFAULT_FREE_TIER_CASCADE = ["minimax", "groq", "google", "ollama", "openrouter"]
+
+# Where each provider of the cascade answers from, so a visitor can choose an
+# aggregator or a region. The region is where the provider is based and
+# serves its API from, as the provider states it; it is a label for the
+# visitor's choice, not a legal statement about data residency.
+PROVIDER_REGIONS: dict[str, tuple[str, str]] = {
+    "openrouter": ("aggregator", "OpenRouter"),
+    "mistral": ("eu", "Mistral"),
+    "groq": ("us", "Groq"),
+    "google": ("us", "Google Gemini"),
+    "minimax": ("cn", "MiniMax"),
+    "deepseek": ("cn", "DeepSeek"),
+    "ollama": ("local", "Ollama"),
+}
+
+# The provider that answered the current request. The chat route puts a fresh
+# holder here for each request and the cascade writes the name into it; the
+# holder is a mutable dict so the name survives the copied contexts LangChain
+# runs callbacks in.
+_ANSWERED_BY: contextvars.ContextVar[Optional[dict[str, str]]] = contextvars.ContextVar(
+    "free_tier_answered_by", default=None
+)
+
+
+def track_answering_provider() -> dict[str, str]:
+    """Start recording which provider answers this request; returns the record."""
+    holder: dict[str, str] = {}
+    _ANSWERED_BY.set(holder)
+    return holder
+
+
+def _record_answer(name: str) -> None:
+    holder = _ANSWERED_BY.get()
+    if holder is not None:
+        holder["provider"] = name
 
 
 class FreeTierRateLimiter:
@@ -150,26 +191,72 @@ def client_ip(request: Request) -> str:
     against — otherwise every visitor of the public demo shares one bucket.
 
     The order is the order of trust. `cf-connecting-ip` is written by the
-    edge itself and a browser cannot override it, so it comes first. The
-    `x-forwarded-for` header is the last resort before the socket: the
-    browser can put anything into it, and a caller who does gets a fresh
-    bucket per request. The global budget is the backstop for that case.
+    edge itself and a browser cannot override it, so it comes first. In
+    `x-forwarded-for` only the RIGHT-most hop is read: it is the one the
+    nearest proxy appended. The left-most entries are whatever the browser
+    sent - a caller who rotates them would get a fresh bucket per request.
     """
-    for header in ("cf-connecting-ip", "x-real-ip", "x-forwarded-for"):
-        value = request.headers.get(header)
-        if value:
-            return value.split(",")[0].strip()
+    edge = (request.headers.get("cf-connecting-ip") or "").strip()
+    if edge:
+        return edge
+    hops = [hop.strip() for hop in (request.headers.get("x-forwarded-for") or "").split(",")]
+    hops = [hop for hop in hops if hop]
+    # A hop inside the deployment's own network (the frontend container, a
+    # reverse proxy on the node) is not the visitor: it is skipped from the
+    # right, or every visitor would share the proxy's bucket.
+    for hop in reversed(hops):
+        if not _is_internal_address(hop):
+            return hop
+    if hops:
+        return hops[-1]
     return request.client.host if request.client else "unknown"
 
 
+_INTERNAL_NETWORKS = tuple(
+    ipaddress.ip_network(net)
+    for net in (
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "100.64.0.0/10",
+        "127.0.0.0/8",
+        "169.254.0.0/16",
+        "::1/128",
+        "fc00::/7",
+        "fe80::/10",
+    )
+)
+
+
+def _is_internal_address(value: str) -> bool:
+    try:
+        address = ipaddress.ip_address(value)
+    except ValueError:
+        return False
+    return any(address in net for net in _INTERNAL_NETWORKS)
+
+
 def request_is_anonymous(request: Request) -> bool:
-    """True when the request carries no session and the deployment is open."""
+    """True when the request proves no session and the deployment is open.
+
+    A token is a claim until it is verified: a request that sends
+    `Authorization: Bearer anything` is as anonymous as one that sends
+    nothing, or the limits would cost one header to escape.
+    """
     if not get_settings().demo_api_key_bypass:
         return False
-    if request.cookies.get("access_token"):
-        return False
     authorization = (request.headers.get("authorization") or "").strip()
-    return not authorization.lower().startswith("bearer ")
+    token = authorization[7:].strip() if authorization.lower().startswith("bearer ") else ""
+    token = token or (request.cookies.get("access_token") or "").strip()
+    if not token:
+        return True
+    try:
+        from core.jwt import verify_access_token
+
+        verify_access_token(token)
+    except Exception:  # noqa: BLE001 - any failure proves nothing
+        return True
+    return False
 
 
 def llm_spend_guard(cost: int = 1):
@@ -304,12 +391,51 @@ def _try_create_ollama() -> Optional[BaseChatModel]:
         return None
 
 
+def _try_create_mistral() -> Optional[BaseChatModel]:
+    """Try to create an LLM using Mistral, the EU choice.
+
+    Built only when the deployment holds a Mistral key AND names "mistral" in
+    its cascade: a key in the environment is not a licence for the public to
+    spend it.
+    """
+    settings = get_settings()
+    if not settings.mistral_api_key:
+        return None
+
+    try:
+        from models.provider_factory import ModelProviderFactory
+
+        provider = ModelProviderFactory.get_provider("mistral")
+        return provider.create_model(
+            model_id="mistral-small-latest", temperature=0.0, max_tokens=2048
+        )
+    except Exception:
+        return None
+
+
+def _try_create_deepseek() -> Optional[BaseChatModel]:
+    """Try to create an LLM using DeepSeek; offered only when the cascade names it."""
+    settings = get_settings()
+    if not settings.deepseek_api_key:
+        return None
+
+    try:
+        from models.provider_factory import ModelProviderFactory
+
+        provider = ModelProviderFactory.get_provider("deepseek")
+        return provider.create_model(model_id="deepseek-chat", temperature=0.0, max_tokens=2048)
+    except Exception:
+        return None
+
+
 _PROVIDERS_BY_NAME = {
     "minimax": _try_create_minimax,
     "groq": _try_create_groq,
     "google": _try_create_google_flash,
     "ollama": _try_create_ollama,
     "openrouter": _try_create_openrouter_free,
+    "mistral": _try_create_mistral,
+    "deepseek": _try_create_deepseek,
 }
 
 
@@ -400,6 +526,7 @@ class CascadingFreeTierModel(BaseChatModel):
             except Exception as exc:  # noqa: BLE001 - the cascade is the point
                 failures.append(self._failed(name, exc))
                 continue
+            _record_answer(name)
             return ChatResult(generations=[ChatGeneration(message=message)])
         raise FreeTierProvidersUnavailable(failures)
 
@@ -417,6 +544,7 @@ class CascadingFreeTierModel(BaseChatModel):
             except Exception as exc:  # noqa: BLE001 - the cascade is the point
                 failures.append(self._failed(name, exc))
                 continue
+            _record_answer(name)
             return ChatResult(generations=[ChatGeneration(message=message)])
         raise FreeTierProvidersUnavailable(failures)
 
@@ -468,11 +596,41 @@ def _build_provider(provider_name: str) -> Optional[BaseChatModel]:
     return client
 
 
-def get_llm_for_free_user() -> Optional[BaseChatModel]:
+def _cascade(settings: Any) -> list[str]:
+    """The providers this deployment's free tier walks, in order."""
+    # Every provider that can answer is in this list. The order is the
+    # order they are tried in, and a provider that fails at call time
+    # hands the request over to the next one.
+    return list(settings.free_tier_provider_cascade or DEFAULT_FREE_TIER_CASCADE)
+
+
+def free_tier_choices() -> list[dict[str, str]]:
+    """The providers a visitor may choose: the deployment's cascade, buildable now.
+
+    Each one carries its id, a label and a region (``aggregator``, ``eu``,
+    ``us``, ``cn``, ``local``) and nothing else - never a key, never a model a
+    visitor cannot get. A demo deployment answers with the canned model, so it
+    offers no choice.
+    """
+    settings = get_settings()
+    if settings.demo_llm_mode or not settings.free_tier_enabled:
+        return []
+    choices: list[dict[str, str]] = []
+    for name in _cascade(settings):
+        if _build_provider(name) is None:
+            continue
+        region, label = PROVIDER_REGIONS.get(name, ("other", name))
+        choices.append({"id": name, "label": label, "region": region})
+    return choices
+
+
+def get_llm_for_free_user(preferred: Optional[str] = None) -> Optional[BaseChatModel]:
     """Cascade through free LLM providers in configured order.
 
     Returns a model that tries the providers in order at call time and
     moves on when one fails, or None if no provider can be built at all.
+    ``preferred`` - the visitor's choice - goes first when it is part of the
+    cascade; the rest still follow, so a choice never costs an answer.
     """
     settings = get_settings()
     if settings.demo_llm_mode:
@@ -485,12 +643,9 @@ def get_llm_for_free_user() -> Optional[BaseChatModel]:
     if not settings.free_tier_enabled:
         return None
 
-    cascade = settings.free_tier_provider_cascade
-    if not cascade:
-        # Every provider that can answer is in this list. The order is the
-        # order they are tried in, and a provider that fails at call time
-        # hands the request over to the next one.
-        cascade = ["minimax", "groq", "google", "ollama", "openrouter"]
+    cascade = _cascade(settings)
+    if preferred and preferred in cascade:
+        cascade = [preferred] + [name for name in cascade if name != preferred]
 
     providers: list[tuple[str, BaseChatModel]] = []
     for provider_name in cascade:

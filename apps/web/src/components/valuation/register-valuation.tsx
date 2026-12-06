@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 
-import { formatPrice } from '@/lib/format';
+import { formatPrice, priceCurrency } from '@/lib/format';
 import type { ValuationResponse } from '@/lib/api/tools';
 
 /**
@@ -23,16 +23,16 @@ export interface RegisterValuationProps {
 export function RegisterValuation({ result, className }: RegisterValuationProps) {
   const t = useTranslations('pages.valuation');
   const locale = useLocale();
-  const currency = result.currency || 'PLN';
+  const currency = priceCurrency(result.currency);
+  const hasEstimate =
+    typeof result.estimated_value === 'number' && Number.isFinite(result.estimated_value);
 
   const facts = [
     { label: t('register.comparisonArea'), value: result.comparison_area || '—' },
     {
       label: t('register.sample'),
       value:
-        result.sample_size != null
-          ? t('register.sampleCount', { count: result.sample_size })
-          : '—',
+        result.sample_size != null ? t('register.sampleCount', { count: result.sample_size }) : '—',
     },
     {
       label: t('register.period'),
@@ -41,20 +41,32 @@ export function RegisterValuation({ result, className }: RegisterValuationProps)
           ? `${result.period_start} → ${result.period_end}`
           : '—',
     },
-    { label: t('register.confidence'), value: result.confidence || '—' },
+    { label: t('register.confidence'), value: confidenceLabel(result.confidence, t) },
   ];
 
   return (
-    <div className={['flex flex-col gap-6', className].filter(Boolean).join(' ')} data-testid="register-valuation">
+    <div
+      className={['flex flex-col gap-6', className].filter(Boolean).join(' ')}
+      data-testid="register-valuation"
+    >
       <div className="grid grid-cols-1 gap-x-4 border-t border-foreground sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-0.5 border-b border-border py-3 pr-2">
           <span className="text-annot leading-4 text-muted-foreground">
             {t('register.estimate')}
           </span>
-          <span className="font-mono text-h3 font-semibold leading-6 text-foreground">
-            {formatPrice(result.estimated_value, currency, locale)}
-          </span>
-          {result.low != null && result.high != null ? (
+          {hasEstimate ? (
+            <span className="font-mono text-h3 font-semibold leading-6 text-foreground">
+              {formatPrice(result.estimated_value, currency, locale)}
+            </span>
+          ) : (
+            <>
+              <span className="font-mono text-h3 font-semibold leading-6 text-foreground">—</span>
+              <span className="text-annot leading-4 text-muted-foreground">
+                {t('register.noEstimate')}
+              </span>
+            </>
+          )}
+          {hasEstimate && result.low != null && result.high != null ? (
             <span className="font-mono text-annot leading-4 text-muted-foreground">
               {formatPrice(result.low, currency, locale)} –{' '}
               {formatPrice(result.high, currency, locale)}
@@ -100,9 +112,7 @@ export function RegisterValuation({ result, className }: RegisterValuationProps)
                 key={`${comparable.deed_reference ?? 'sale'}-${index}`}
                 className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border py-2.5"
               >
-                <span className="text-app leading-5 text-foreground">
-                  {comparable.address}
-                </span>
+                <span className="text-app leading-5 text-foreground">{comparable.address}</span>
                 <span className="font-mono text-annot leading-5 text-muted-foreground">
                   {comparable.area_sqm.toFixed(1)} m² ·{' '}
                   {formatPrice(comparable.price, currency, locale)} (
@@ -117,4 +127,16 @@ export function RegisterValuation({ result, className }: RegisterValuationProps)
       ) : null}
     </div>
   );
+}
+
+/** A confidence the register states, in the reader's words. */
+export function confidenceLabel(
+  value: string | null | undefined,
+  t: (key: string) => string
+): string {
+  const level = (value || '').trim().toLowerCase();
+  if (level === 'high' || level === 'medium' || level === 'low') {
+    return t(`confidenceLevels.${level}`);
+  }
+  return value || '—';
 }

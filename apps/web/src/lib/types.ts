@@ -47,6 +47,23 @@ export interface SearchResultItem {
 export interface SearchResponse {
   results: SearchResultItem[];
   count: number;
+  /**
+   * What the server actually applied: the filters it read out of the
+   * sentence plus the ones the request sent. Older servers do not send it.
+   */
+  parsed?: SearchParsed | null;
+}
+
+/** The filters a search applied, as the server reports them. */
+export interface SearchParsed {
+  city?: string | null;
+  /** A place the sentence named that the catalogue does not hold. */
+  unmatched_location?: string | null;
+  min_price?: number | null;
+  max_price?: number | null;
+  rooms?: number | null;
+  property_type?: string | null;
+  listing_type?: 'sale' | 'rent' | null;
 }
 
 export interface SearchRequest {
@@ -67,6 +84,8 @@ export interface ChatRequest {
   session_id?: string;
   stream?: boolean;
   include_intermediate_steps?: boolean;
+  /** The visitor's choice of provider, one of `capabilities.llm.choices`. */
+  provider?: string;
 }
 
 export interface ChatResponse {
@@ -78,6 +97,8 @@ export interface ChatResponse {
   sources_truncated?: boolean;
   session_id?: string;
   intermediate_steps?: Array<Record<string, unknown>>;
+  /** The free-tier provider that answered, when the cascade answered. */
+  provider?: string;
   /** The tool calls the agent made, as data. */
   tool_calls?: Array<{
     name: string;
@@ -856,24 +877,30 @@ export interface MarketTrends {
 
 export interface MarketIndicators {
   city?: string;
-  overall_trend: 'rising' | 'falling' | 'stable';
+  /** `insufficient_data` when the sample is too small to call a direction. */
+  overall_trend: 'rising' | 'falling' | 'stable' | 'insufficient_data';
   avg_price_change_1m?: number | null;
   avg_price_change_3m?: number | null;
   avg_price_change_6m?: number | null;
   avg_price_change_1y?: number | null;
-  total_listings: number;
-  new_listings_7d: number;
-  price_drops_7d: number;
-  hottest_districts: Array<{ name: string; avg_price: number; count: number }>;
-  coldest_districts: Array<{ name: string; avg_price: number; count: number }>;
+  total_listings: number | null;
+  /** The catalogue keeps no listing dates, so this is always null today. */
+  new_listings_7d: number | null;
+  price_drops_7d: number | null;
+  hottest_districts: Array<{ name: string; median_price: number | null; count: number | null }>;
+  coldest_districts: Array<{ name: string; median_price: number | null; count: number | null }>;
+  sample_size?: number | null;
+  listing_type?: 'sale' | 'rent';
 }
 
 // Area Comparison types for Task #84
 export interface AreaInsights {
   city: string;
   property_count: number;
-  avg_price: number;
-  median_price: number;
+  avg_price: number | null;
+  median_price: number | null;
+  district?: string | null;
+  listing_type?: 'sale' | 'rent';
   avg_price_per_sqm?: number;
   most_common_room_count?: number;
   amenity_availability: Record<string, number>;
@@ -885,10 +912,10 @@ export interface AreaInsights {
 export interface AreaComparison {
   area1: AreaInsights;
   area2: AreaInsights;
-  price_difference: number;
-  price_difference_percent: number;
-  cheaper_area: string;
-  more_properties_area: string;
+  price_difference: number | null;
+  price_difference_percent: number | null;
+  cheaper_area: string | null;
+  more_properties_area: string | null;
   comparison_timestamp: string;
 }
 
@@ -1137,11 +1164,7 @@ export interface SavedDestination {
 
 // Task #53: Market Anomaly Detection
 export type AnomalyType =
-  | 'price_spike'
-  | 'price_drop'
-  | 'volume_spike'
-  | 'volume_drop'
-  | 'unusual_pattern';
+  'price_spike' | 'price_drop' | 'volume_spike' | 'volume_drop' | 'unusual_pattern';
 
 export type AnomalySeverity = 'low' | 'medium' | 'high' | 'critical';
 
@@ -1374,11 +1397,7 @@ export interface ScoringStatistics {
 // =============================================================================
 
 export type DealStatus =
-  | 'offer_submitted'
-  | 'offer_accepted'
-  | 'contract_signed'
-  | 'closed'
-  | 'fell_through';
+  'offer_submitted' | 'offer_accepted' | 'contract_signed' | 'closed' | 'fell_through';
 export type DealType = 'sale' | 'rent';
 export type CommissionStatus = 'pending' | 'approved' | 'paid' | 'clawed_back';
 export type CommissionType = 'primary' | 'split' | 'referral';
@@ -1823,14 +1842,7 @@ export interface ExpiringDocumentsResponse {
 
 export type TemplateType = 'rental_agreement' | 'purchase_offer' | 'lease_renewal' | 'custom';
 export type TemplateCategory =
-  | 'rental'
-  | 'purchase'
-  | 'lease'
-  | 'custom'
-  | 'default'
-  | 'user_created'
-  | 'system'
-  | 'builtin';
+  'rental' | 'purchase' | 'lease' | 'custom' | 'default' | 'user_created' | 'system' | 'builtin';
 export type ESignatureProvider = 'hellosign' | 'docusign';
 export type SignatureRequestStatus =
   | 'draft'
@@ -2411,4 +2423,37 @@ export interface CMAReportListResponse {
   total: number;
   page: number;
   page_size: number;
+}
+
+/** The sale side of one city in the catalogue. Sales and rents are never mixed. */
+export interface CatalogueCitySale {
+  count: number;
+  median_price: number | null;
+  median_price_per_sqm: number | null;
+  min_price: number | null;
+  max_price: number | null;
+}
+
+/** The rent side of one city in the catalogue. */
+export interface CatalogueCityRent {
+  count: number;
+  median_rent: number | null;
+}
+
+export interface CatalogueCityStats {
+  name: string;
+  count: number;
+  /** Present once the server splits the catalogue by kind of listing. */
+  sale?: CatalogueCitySale | null;
+  rent?: CatalogueCityRent | null;
+  currency?: string;
+  period?: { from: string | null; to: string | null } | null;
+}
+
+/** GET /catalogue/stats */
+export interface CatalogueStats {
+  total: number;
+  agents: number;
+  cities: CatalogueCityStats[];
+  currencies: string[];
 }

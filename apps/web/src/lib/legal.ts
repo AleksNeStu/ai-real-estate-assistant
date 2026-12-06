@@ -18,7 +18,19 @@
  * The consent screen of the Google sign-in asks for a privacy policy and a
  * terms of service before the app can be published to the public - these are
  * those two pages.
+ *
+ * THE OPERATOR IS NOT IN THE TEXT EITHER
+ *
+ * The two documents below name "the operator of the deployment", because the
+ * repository is public and anyone may deploy it - one operator's name in the
+ * source would be published on every self-hoster's deployment as well. The
+ * operator of the deployment that serves the page is read from the runtime
+ * environment instead (see `@/lib/operator`) and composed into the document
+ * by `privacyDocument()` and `termsDocument()`. A deployment that declares no
+ * operator keeps the wording below unchanged.
  */
+
+import { operatorIdentity, operatorPhrase } from '@/lib/operator';
 
 /** One section of a legal document. */
 export interface LegalSection {
@@ -210,3 +222,119 @@ export const TERMS: LegalDocument = {
     },
   ],
 };
+
+/**
+ * The opening words of the privacy policy's "Who can read it" section.
+ *
+ * A deployment that declares an operator names it here, so the section says
+ * WHO can read the data and not only that somebody can.
+ */
+const WHO_CAN_READ_LEAD = 'The operator of the deployment';
+
+/**
+ * The date both documents carry after the operator section was added.
+ */
+const OPERATOR_SECTION_DATE = '6 December 2026';
+
+/**
+ * Insert a section after another one, by heading.
+ *
+ * The section lands where a reader expects it: the operator right after the
+ * paragraph that already talks about the operator, so the two are read
+ * together.
+ */
+function insertAfter(
+  sections: LegalSection[],
+  heading: string,
+  section: LegalSection,
+): LegalSection[] {
+  const index = sections.findIndex((candidate) => candidate.heading === heading);
+  if (index === -1) return [...sections, section];
+  const next = [...sections];
+  next.splice(index + 1, 0, section);
+  return next;
+}
+
+/**
+ * The privacy policy as this deployment serves it.
+ *
+ * Two changes to the base text, and only when the deployment declares an
+ * operator: the "Who can read it" section names the operator instead of
+ * saying "the operator of the deployment", and a section that identifies the
+ * operator follows it - the controller identity and the contact details that
+ * GDPR Art. 13(1)(a) asks for. The address, the contact address and the
+ * data-subject address are the operator's own; the full provider information
+ * is a pointer to the operator's imprint.
+ */
+export function privacyDocument(): LegalDocument {
+  const operator = operatorIdentity();
+  if (!operator) return PRIVACY;
+
+  const named = PRIVACY.sections.map((section) =>
+    section.heading === 'Who can read it'
+      ? {
+          ...section,
+          paragraphs: section.paragraphs.map((paragraph) =>
+            paragraph.replace(
+              WHO_CAN_READ_LEAD,
+              `The operator of this deployment - ${operatorPhrase(operator)} -`,
+            ),
+          ),
+        }
+      : section,
+  );
+
+  const paragraphs = [
+    `This site is run by ${operatorPhrase(operator)}. The operator runs the server, so it is the controller of the personal data this site stores, and it is the one that answers a request about it.`,
+    `Postal address: ${operator.address}.`,
+    `General contact: ${operator.email}.`,
+  ];
+  if (operator.dsarEmail) {
+    paragraphs.push(
+      `A request about your data - access, rectification, erasure, restriction, portability or objection - goes to ${operator.dsarEmail}.`,
+    );
+  }
+
+  const points = operator.imprintUrl ? [operator.imprintUrl] : undefined;
+
+  return {
+    ...PRIVACY,
+    updated: OPERATOR_SECTION_DATE,
+    sections: insertAfter(named, 'Who can read it', {
+      heading: 'Who runs this deployment',
+      paragraphs,
+      points,
+    }),
+  };
+}
+
+/**
+ * The terms of use as this deployment serves it.
+ *
+ * The base text has no "who we are" section: a deployment that declares no
+ * operator has nobody to name. A deployment that declares one gets the
+ * section that the Polish Act on Services Provided by Electronic Means
+ * (UŚUDE art. 8) asks for in the rules of the service - who provides it,
+ * where, and how to reach it.
+ */
+export function termsDocument(): LegalDocument {
+  const operator = operatorIdentity();
+  if (!operator) return TERMS;
+
+  const paragraphs = [
+    `This site is run by ${operatorPhrase(operator)}. The operator runs the server and provides this deployment, and these terms are the terms it offers.`,
+    `Postal address: ${operator.address}.`,
+    `General contact: ${operator.email}.`,
+  ];
+  const points = operator.imprintUrl ? [operator.imprintUrl] : undefined;
+
+  return {
+    ...TERMS,
+    updated: OPERATOR_SECTION_DATE,
+    sections: insertAfter(TERMS.sections, 'What this is', {
+      heading: 'Who we are',
+      paragraphs,
+      points,
+    }),
+  };
+}

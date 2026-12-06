@@ -42,36 +42,47 @@ export function MarketIndicatorsPanel({
   const trendTone =
     trend === 'rising' ? 'success' : trend === 'falling' ? 'destructive' : 'neutral';
   const changeTone =
-    change === undefined ? 'neutral' : change > 0 ? 'success' : change < 0 ? 'destructive' : 'neutral';
+    change === undefined
+      ? 'neutral'
+      : change > 0
+        ? 'success'
+        : change < 0
+          ? 'destructive'
+          : 'neutral';
 
-  const rows: Array<{ label: string; value: string; tone?: 'success' | 'destructive' }> = [
+  // A count the API could not compute arrives as null: it is a dash with a
+  // reason, never a zero.
+  const count = (value: number | null | undefined): string | null =>
+    typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString() : null;
+
+  const rows: Array<{ label: string; value: string | null; tone?: 'success' | 'destructive' }> = [
     {
       label: t('stats.overallTrend'),
-      value: t(`trend.${trend}`),
+      value: trend && trend !== 'insufficient_data' ? t(`trend.${trend}`) : null,
       ...(trendTone === 'neutral' ? {} : { tone: trendTone }),
     },
     {
       label: t('stats.change12m'),
-      value: change === undefined ? '—' : `${change > 0 ? '+' : ''}${change.toFixed(1)}%`,
+      value: change === undefined ? null : `${change > 0 ? '+' : ''}${change.toFixed(1)}%`,
       ...(changeTone === 'neutral' ? {} : { tone: changeTone }),
     },
     {
       label: t('stats.totalListings'),
-      value: indicators.total_listings.toLocaleString(),
+      value: count(indicators.total_listings),
     },
     {
       label: t('stats.new7d'),
-      value: indicators.new_listings_7d.toLocaleString(),
+      value: count(indicators.new_listings_7d),
     },
     {
       label: t('stats.priceDrops7d'),
-      value: indicators.price_drops_7d.toLocaleString(),
+      value: count(indicators.price_drops_7d),
     },
     {
       label: t('stats.pricePerSqm'),
       value:
         pricePerSqm === null || pricePerSqm === undefined
-          ? '—'
+          ? null
           : Math.round(pricePerSqm).toLocaleString(),
     },
   ];
@@ -95,20 +106,32 @@ export function MarketIndicatorsPanel({
             <MonoAnnotation
               className={[
                 'text-body font-semibold',
-                row.tone === 'success' ? 'text-success' : row.tone === 'destructive' ? 'text-destructive' : '',
+                row.tone === 'success'
+                  ? 'text-success'
+                  : row.tone === 'destructive'
+                    ? 'text-destructive'
+                    : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
             >
-              {row.value}
+              {row.value ?? <MissingValue label={t('notEnoughData')} />}
             </MonoAnnotation>
           </div>
         ))}
       </div>
 
-      <p className="px-4 py-3 text-annot text-muted-foreground">
-        {t('panels.indicatorsNote')}
-      </p>
+      <p className="px-4 py-3 text-annot text-muted-foreground">{t('panels.indicatorsNote')}</p>
     </Card>
+  );
+}
+
+/** A number the data cannot give: a dash, and why. */
+export function MissingValue({ label }: { label: string }) {
+  return (
+    <span className="inline-flex items-baseline gap-2">
+      <span className="font-sans text-annot font-normal text-muted-foreground">{label}</span>
+      <span aria-hidden="true">—</span>
+    </span>
   );
 }

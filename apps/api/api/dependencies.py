@@ -56,24 +56,41 @@ except Exception as e:
     KnowledgeStore = None  # type: ignore
 
 
-@lru_cache()
+_vector_store_instance: Optional["ChromaPropertyStore"] = None
+
+
 def get_vector_store() -> Optional[ChromaPropertyStore]:
     """
     Get cached vector store instance for API.
     Returns None if embeddings are not available.
+
+    Only a store that opened is cached. A failed start (the volume not yet
+    mounted, the embedder still downloading) is tried again on the next
+    request instead of answering "no store" until the process restarts.
     """
+    global _vector_store_instance
+    if _vector_store_instance is not None:
+        return _vector_store_instance
     if ChromaPropertyStore is None:
         return None
     try:
-        store = ChromaPropertyStore(
+        _vector_store_instance = ChromaPropertyStore(
             persist_directory=str(settings.chroma_dir),
             collection_name="properties",
             embedding_model=settings.embedding_model,
         )
-        return store
+        return _vector_store_instance
     except Exception as e:
         logger.warning("Vector store initialization failed: %s", e)
         return None
+
+
+def _clear_vector_store_cache() -> None:
+    global _vector_store_instance
+    _vector_store_instance = None
+
+
+get_vector_store.cache_clear = _clear_vector_store_cache  # type: ignore[attr-defined]
 
 
 # The environment variable that carries a provider's key. Derived from the
@@ -415,7 +432,7 @@ def clear_vector_store_cache() -> None:
     Useful for testing to ensure fresh state between tests.
     Prevents lru_cache pollution when tests run in parallel.
     """
-    get_vector_store.cache_clear()
+    _clear_vector_store_cache()
 
 
 def clear_knowledge_store_cache() -> None:

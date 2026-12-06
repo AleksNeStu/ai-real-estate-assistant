@@ -16,11 +16,26 @@ import {
   mockMarketIndicators,
   mockMarketTrends,
 } from '../mocks/market.mock';
-import { mockSearchSuccess } from '../mocks/api.mock';
+import { TEST_SEARCH_RESULTS } from '../fixtures/properties';
 
 test.describe('The Primitives', () => {
   test('the stat tile states a number and what it is about', async ({ page }) => {
-    await page.route('**/api/v1/search*', mockSearchSuccess);
+    // The area panel takes its medians over sales only: rents are not averaged
+    // with them. The shared fixtures are rents, so this test serves sales.
+    await page.route('**/api/v1/search*', async (route) => {
+      const body = {
+        results: TEST_SEARCH_RESULTS.map((item) => ({
+          ...item,
+          property: { ...item.property, listing_type: 'sale' },
+        })),
+        count: TEST_SEARCH_RESULTS.length,
+      };
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    });
 
     await page.goto('/en/search');
     await page.getByTestId('search-input').fill('apartment in Berlin');

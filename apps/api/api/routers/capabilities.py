@@ -250,6 +250,35 @@ async def _register_readable(session: AsyncSession) -> Optional[bool]:
     return readable
 
 
+def _answering_provider(settings: Any) -> str:
+    """The provider the chat resolves for an anonymous visitor."""
+    if settings.demo_llm_mode:
+        return "local-model"
+    if settings.demo_api_key_bypass and settings.free_tier_enabled:
+        from utils.free_tier import DEFAULT_FREE_TIER_CASCADE, _build_provider
+
+        cascade = settings.free_tier_provider_cascade or DEFAULT_FREE_TIER_CASCADE
+        for name in cascade:
+            try:
+                if _build_provider(name) is not None:
+                    return name
+            except Exception:  # noqa: BLE001 - a capability read never fails
+                continue
+    return str(settings.default_provider)
+
+
+def _provider_choices(settings: Any) -> list[dict[str, str]]:
+    """The free-tier providers an anonymous visitor may choose from."""
+    if settings.demo_llm_mode or not (settings.demo_api_key_bypass and settings.free_tier_enabled):
+        return []
+    try:
+        from utils.free_tier import free_tier_choices
+
+        return free_tier_choices()
+    except Exception:  # noqa: BLE001 - a capability read never fails
+        return []
+
+
 def build_capabilities(
     *,
     email_enabled: bool,
@@ -340,8 +369,31 @@ def build_capabilities(
             # "local-model" means the canned answers; "provider" means a real
             # model answers and the interface may say so.
             "mode": "local-model" if settings.demo_llm_mode else "provider",
-            "provider": settings.default_provider,
+            # The provider that answers a visitor - the one the chat actually
+            # resolves - not DEFAULT_PROVIDER: on an open deployment the
+            # anonymous chat walks the free-tier cascade instead.
+            "provider": _answering_provider(settings),
+            "default_provider": settings.default_provider,
             "model": settings.default_model,
+            # The providers a visitor may put first: the deployment's free
+            # cascade, buildable now, each with a region - never a key.
+            "choices": _provider_choices(settings),
+        },
+        "access": {
+            # True: the API key is not checked, every visitor reaches the API.
+            "demo_api_key_bypass": bool(settings.demo_api_key_bypass),
+        },
+        "internet_enabled": bool(getattr(settings, "internet_enabled", False)),
+        "valuation_mode": str(getattr(settings, "valuation_mode", "simple")),
+        "rate_limits": {
+            "enabled": bool(settings.api_rate_limit_enabled),
+            "requests_per_minute": int(settings.api_rate_limit_rpm),
+            "forms_per_minute": 5,
+        },
+        "free_tier": {
+            "enabled": bool(settings.free_tier_enabled),
+            "hourly_limit": int(settings.free_tier_hourly_limit),
+            "daily_limit": int(settings.free_tier_daily_limit),
         },
         "data": {
             # True means the catalogue of the deployment is the seeded demo

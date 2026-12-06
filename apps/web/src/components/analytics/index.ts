@@ -7,7 +7,6 @@ export {
 
 export { InvestmentAnalyzer } from './investment-analyzer';
 export { MortgageCalculator } from './mortgage-calculator';
-export { PriceHistoryChart } from './price-history-chart';
 export { AdvancedInvestmentAnalyzer } from './advanced-investment-analyzer';
 export { PortfolioAnalyzer } from './portfolio-analyzer';
 

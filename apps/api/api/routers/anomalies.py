@@ -88,39 +88,6 @@ async def get_anomaly_stats(
     return AnomalyStatsResponse.model_validate(await anomaly_service.get_anomaly_stats())
 
 
-@router.get("/{anomaly_id}", response_model=AnomalyResponse)
-async def get_anomaly(
-    anomaly_id: str,
-    current_user: dict = Depends(get_current_active_user),
-    db: AsyncSession = Depends(get_db),
-) -> AnomalyResponse:
-    """Get a specific anomaly by ID."""
-    anomaly_service = get_anomaly_service(db)
-    anomaly = await anomaly_service.get_anomaly_by_id(anomaly_id)
-    if not anomaly:
-        raise HTTPException(status_code=404, detail="Anomaly not found")
-    return AnomalyResponse.model_validate(anomaly)
-
-
-@router.post("/{anomaly_id}/dismiss")
-async def dismiss_anomaly(
-    anomaly_id: str,
-    request: AnomalyDismissRequest,
-    current_user: UserResponse = Depends(get_current_active_user),
-    db: AsyncSession = Depends(get_db),
-) -> dict[str, Any]:
-    """Dismiss an anomaly."""
-    anomaly_service = get_anomaly_service(db)
-    user_id = current_user.id if current_user else None
-    success = await anomaly_service.dismiss_anomaly(
-        anomaly_id=anomaly_id,
-        dismissed_by=user_id,
-    )
-    if not success:
-        raise HTTPException(status_code=404, detail="Anomaly not found")
-    return {"success": True, "message": f"Anomaly {anomaly_id} dismissed"}
-
-
 @router.get("/stream")
 async def stream_anomalies(
     current_user: dict = Depends(get_current_active_user),
@@ -215,3 +182,37 @@ async def stream_anomalies(
             "X-Stream-Timeout": str(settings.stream_timeout_seconds),
         },
     )
+
+
+# Declared after /stream: "/{anomaly_id}" first would answer /stream as an id.
+@router.get("/{anomaly_id}", response_model=AnomalyResponse)
+async def get_anomaly(
+    anomaly_id: str,
+    current_user: dict = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> AnomalyResponse:
+    """Get a specific anomaly by ID."""
+    anomaly_service = get_anomaly_service(db)
+    anomaly = await anomaly_service.get_anomaly_by_id(anomaly_id)
+    if not anomaly:
+        raise HTTPException(status_code=404, detail="Anomaly not found")
+    return AnomalyResponse.model_validate(anomaly)
+
+
+@router.post("/{anomaly_id}/dismiss")
+async def dismiss_anomaly(
+    anomaly_id: str,
+    request: AnomalyDismissRequest,
+    current_user: UserResponse = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Dismiss an anomaly."""
+    anomaly_service = get_anomaly_service(db)
+    user_id = current_user.id if current_user else None
+    success = await anomaly_service.dismiss_anomaly(
+        anomaly_id=anomaly_id,
+        dismissed_by=user_id,
+    )
+    if not success:
+        raise HTTPException(status_code=404, detail="Anomaly not found")
+    return {"success": True, "message": f"Anomaly {anomaly_id} dismissed"}

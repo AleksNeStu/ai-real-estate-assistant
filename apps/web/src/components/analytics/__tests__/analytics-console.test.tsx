@@ -46,10 +46,7 @@ describe('AnalyticsConsole', () => {
     await waitFor(() => {
       expect(screen.getByTestId('mortgage-calculator')).toBeInTheDocument();
     });
-    expect(screen.getByRole('tab', { name: 'Mortgage' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
+    expect(screen.getByRole('tab', { name: 'Mortgage' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('shows one tool at a time', async () => {
@@ -68,7 +65,8 @@ describe('AnalyticsConsole', () => {
       expect(screen.getByTestId('mortgage-calculator')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Investment analyzer' }));
+    // The shared tabs activate on pointer down, the way a native tab does.
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Investment analyzer' }), { button: 0 });
 
     await waitFor(() => {
       expect(screen.getByTestId('investment-analyzer')).toBeInTheDocument();
@@ -80,11 +78,27 @@ describe('AnalyticsConsole', () => {
     );
   });
 
-  it('says that the tools are deterministic', () => {
+  it('adds no second title above the calculator', () => {
     render(<AnalyticsConsole />);
 
+    // The page header carries the note and each calculator carries its own
+    // title; the console repeats neither.
     expect(
-      screen.getAllByText('deterministic · no model needed · currency follows the listing').length
-    ).toBeGreaterThan(0);
+      screen.queryByText('deterministic · no model needed · prices in the deployment currency')
+    ).not.toBeInTheDocument();
+    // The only heading the console adds is the outline level between the page
+    // head (h1) and the calculator's title (h3) - read by assistive technology,
+    // never drawn.
+    const sectionHeading = screen.getByRole('heading', { level: 2, name: 'Mortgage' });
+    expect(sectionHeading).toHaveClass('sr-only');
+  });
+
+  it('draws the tabs with the shared primitive: one panel, named by its tab', () => {
+    render(<AnalyticsConsole />);
+
+    const tab = screen.getByRole('tab', { name: 'Mortgage' });
+    const panel = screen.getByRole('tabpanel');
+    expect(tab).toHaveAttribute('aria-controls', panel.id);
+    expect(panel).toHaveAttribute('aria-labelledby', tab.id);
   });
 });

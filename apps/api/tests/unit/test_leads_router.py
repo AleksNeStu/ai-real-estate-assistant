@@ -43,6 +43,10 @@ def _make_lead(lead_id="lead-1", email="lead@test.com", status="new", score=50):
     lead.updated_at = datetime.now(UTC)
     lead.consent_given = True
     lead.consent_at = datetime.now(UTC)
+    # A MagicMock answers every attribute with another mock: the optional
+    # fields LeadResponse reads must be set, or validation fails.
+    lead.assigned_agent_id = None
+    lead.assigned_agent_name = None
     return lead
 
 
@@ -111,7 +115,6 @@ class TestTrackInteraction:
 
 
 class TestCreateVisitor:
-    @pytest.mark.xfail(reason="LeadResponse model requires fields not on mock lead")
     @pytest.mark.asyncio
     async def test_create_visitor_success(self, mock_db):
         with patch("api.routers.leads.LeadTrackingService") as mock_svc_cls:
@@ -124,9 +127,10 @@ class TestCreateVisitor:
             async with AsyncClient(transport=transport, base_url="http://test") as c:
                 resp = await c.post(
                     "/leads/visitor",
+                    # "web" is not a lead source the schema accepts.
                     json={
                         "visitor_id": "vis-1",
-                        "source": "web",
+                        "source": "organic",
                     },
                 )
                 assert resp.status_code == 201
@@ -284,7 +288,6 @@ class TestUpdateLeadStatus:
             resp = await c.patch("/leads/lead-1/status?status=invalid_status")
             assert resp.status_code == 400
 
-    @pytest.mark.xfail(reason="LeadResponse model requires fields not on mock lead")
     @pytest.mark.asyncio
     async def test_valid_status(self, auth_admin, mock_db):
         with patch("api.routers.leads.LeadTrackingService") as mock_svc_cls:

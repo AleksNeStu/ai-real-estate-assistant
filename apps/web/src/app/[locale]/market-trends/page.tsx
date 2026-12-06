@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 
-import { getMarketTrends, getMarketIndicators, ApiError } from '@/lib/api';
+import { getMarketTrends, getMarketIndicators, type MarketListingType } from '@/lib/api';
+import { userErrorMessage } from '@/lib/api/error-message';
 import { MarketTrends, MarketIndicators, MarketTrendPoint } from '@/lib/types';
 import { AreaComparisonComponent } from '@/components/analytics/area-comparison';
 import { PageHeader } from '@/components/ui/page-header';
@@ -14,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
-import { ErrorState } from '@/components/ui/states';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import {
   Select,
   SelectContent,
@@ -41,12 +42,30 @@ const CONTROL_CLASS =
   'h-9 w-full rounded-md border border-input bg-background px-2.5 text-label text-foreground';
 const LABEL_CLASS = 'text-annot font-medium text-foreground';
 
+const MARKETS: MarketListingType[] = ['sale', 'rent'];
+
+/** The market the address names: `?market=rent` shares a view of the rents. */
+function marketFromUrl(): MarketListingType {
+  if (typeof window === 'undefined') return 'sale';
+  return new URLSearchParams(window.location.search).get('market') === 'rent' ? 'rent' : 'sale';
+}
+
+/** Write the market into the address without a navigation; sale is the default. */
+function writeMarketToUrl(market: MarketListingType): void {
+  const url = new URL(window.location.href);
+  if (market === 'rent') url.searchParams.set('market', 'rent');
+  else url.searchParams.delete('market');
+  window.history.replaceState(window.history.state, '', url);
+}
+
 export default function MarketTrendsPage() {
   const t = useTranslations('pages.marketTrends');
   // "Apply Filters" and the listing counter are shared copy — they live in
   // the `search` and `cma` namespaces of the catalogue, so they are read from
   // there instead of being written out again here.
   const tSearch = useTranslations('search');
+  const tError = useTranslations('error');
+  const tCommon = useTranslations('common');
   const locale = useLocale();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,39 +76,81 @@ export default function MarketTrendsPage() {
   const [city, setCity] = useState<string>('');
   const [interval, setInterval] = useState<'month' | 'quarter' | 'year'>('month');
   const [monthsBack, setMonthsBack] = useState<number>(12);
+  // Sales and rents are two markets: a rent is a monthly figure and is never
+  // averaged with a sale price.
+  const [market, setMarket] = useState<MarketListingType>('sale');
 
-  const fetchData = async () => {
+  // The two requests are independent: a failure of the indicators must not
+  // cost the visitor the curve, and the other way round.
+  const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
-    try {
-      const [trendsData, indicatorsData] = await Promise.all([
-        getMarketTrends({
-          city: city || undefined,
-          interval,
-          months_back: monthsBack,
-        }),
-        getMarketIndicators(city || undefined),
-      ]);
-      setTrends(trendsData);
-      setIndicators(indicatorsData);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
-      } else if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError(t('errors.load'));
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+    const [trendsResult, indicatorsResult] = await Promise.allSettled([
+      getMarketTrends({
+        city: city || undefined,
+        interval,
+        months_back: monthsBack,
+        listing_type: market,
+      }),
+      getMarketIndicators(city || undefined, market),
+    ]);
 
+    if (trendsResult.status === 'fulfilled') setTrends(trendsResult.value);
+    if (indicatorsResult.status === 'fulfilled') setIndicators(indicatorsResult.value);
+
+    const failure =
+      trendsResult.status === 'rejected'
+        ? trendsResult.reason
+        : indicatorsResult.status === 'rejected'
+          ? indicatorsResult.reason
+          : null;
+    // A 404 means the city is not in the catalogue - said as such, not as a failure.
+    const notFound =
+      failure && typeof failure === 'object' && (failure as { status?: unknown }).status === 404;
+    setError(
+      failure
+        ? notFound
+          ? t('notInCatalogue', { city: city || '—' })
+          : userErrorMessage(failure, tError)
+        : null
+    );
+    setLoading(false);
+  }, [city, interval, monthsBack, market, t, tError]);
+
+  // The first load runs at once, on the market the address names; a change
+  // of market refetches at once as well. The interval and the months refetch
+  // when the typing stops, and the city waits for "Apply" so each keystroke
+  // is not a request.
+  const loadedMarket = useRef<MarketListingType | null>(null);
   useEffect(() => {
-    fetchData();
+    if (loadedMarket.current === null) {
+      loadedMarket.current = market;
+      const fromUrl = marketFromUrl();
+      if (fromUrl !== market) {
+        setMarket(fromUrl);
+        return;
+      }
+      void fetchData();
+      return;
+    }
+    if (loadedMarket.current !== market) {
+      loadedMarket.current = market;
+      void fetchData();
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void fetchData();
+    }, 400);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [interval, monthsBack]);
+  }, [interval, monthsBack, market]);
+
+  const chooseMarket = (next: MarketListingType) => {
+    if (next === market) return;
+    setMarket(next);
+    writeMarketToUrl(next);
+  };
 
   const chartData = useMemo(
     () =>
@@ -105,10 +166,7 @@ export default function MarketTrendsPage() {
 
   // The currency the prices of this market are in. It is what the districts
   // are quoted in as well - they come from the same catalogue.
-  const currency = useMemo(
-    () => chartData.find((point) => point.currency)?.currency,
-    [chartData]
-  );
+  const currency = useMemo(() => chartData.find((point) => point.currency)?.currency, [chartData]);
 
   // The price per m² of the last period - the one number of the curve that
   // belongs on the indicators panel.
@@ -117,17 +175,25 @@ export default function MarketTrendsPage() {
     return last?.avg_price_per_sqm ?? null;
   }, [trends]);
 
-  const scope = t('scope', {
+  // Every number on the page belongs to one market, so the scope line and
+  // the chart caption name it.
+  const marketLabel = market === 'rent' ? t('filters.rentCaption') : t('filters.sale');
+  const scope = `${marketLabel} · ${t('scope', {
     city: city || t('scopeAllCities'),
     months: monthsBack,
-  });
-  const chartCaption = t('chartCaption', {
+  })}`;
+  const chartCaption = `${marketLabel} · ${t('chartCaption', {
     months: monthsBack,
-    interval: t(`filters.${interval === 'month' ? 'monthly' : interval === 'quarter' ? 'quarterly' : 'yearly'}`),
-  });
+    interval: t(
+      `filters.${interval === 'month' ? 'monthly' : interval === 'quarter' ? 'quarterly' : 'yearly'}`
+    ),
+  })}`;
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col" aria-live="polite">
+    <div
+      className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col"
+      aria-live="polite"
+    >
       <div className="border-b border-border px-6 pb-5 pt-6">
         <PageHeader
           title={t('title')}
@@ -136,7 +202,35 @@ export default function MarketTrendsPage() {
         />
 
         {/* Filters */}
-        <div className="mt-5 grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_160px_120px_auto]">
+        <div className="mt-5 grid items-end gap-3 sm:grid-cols-[auto_minmax(0,1fr)_160px_120px_auto]">
+          <div className="space-y-1.5">
+            <span id="market-label" className={`block ${LABEL_CLASS}`}>
+              {t('filters.market')}
+            </span>
+            <div
+              role="group"
+              aria-labelledby="market-label"
+              className="inline-flex h-9 rounded-md border border-input bg-background p-0.5"
+            >
+              {MARKETS.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={market === option}
+                  data-testid={`market-${option}`}
+                  onClick={() => chooseMarket(option)}
+                  className={[
+                    'rounded-sm px-3 text-label transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+                    market === option
+                      ? 'bg-muted font-medium text-foreground'
+                      : 'text-muted-foreground hover:text-foreground',
+                  ].join(' ')}
+                >
+                  {t(`filters.${option}`)}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="city" className={LABEL_CLASS}>
               {t('filters.city')}
@@ -175,11 +269,14 @@ export default function MarketTrendsPage() {
               min={1}
               max={60}
               value={monthsBack}
-              onChange={(e) => setMonthsBack(parseInt(e.target.value) || 12)}
+              onChange={(e) => {
+                const value = parseInt(e.target.value, 10);
+                setMonthsBack(Number.isFinite(value) ? Math.min(60, Math.max(1, value)) : 12);
+              }}
             />
           </div>
           <div>
-            <Button onClick={fetchData} disabled={loading} className="h-9">
+            <Button onClick={() => void fetchData()} disabled={loading} className="h-9">
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
               {tSearch('filters.applyFilters')}
             </Button>
@@ -189,23 +286,30 @@ export default function MarketTrendsPage() {
 
       {error ? (
         <div className="px-6 pt-6">
-          <ErrorState title={error} />
+          <ErrorState
+            title={t('errors.load')}
+            description={error}
+            onRetry={() => void fetchData()}
+            retryLabel={tError('retry')}
+          />
         </div>
       ) : null}
 
       {loading && !trends ? (
-        <div className="flex items-center justify-center px-6 py-16" role="status">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
+        <div className="px-6 py-6" role="status" aria-label={tCommon('loading')}>
+          <LoadingState rows={4} />
         </div>
       ) : (
         <div className="grid flex-1 grid-cols-1 gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <main className="flex min-w-0 flex-col gap-6">
+          <div className="flex min-w-0 flex-col gap-6">
             {trends && trends.data_points.length > 0 ? (
               <MarketTrendsChartsLazy chartData={chartData} caption={chartCaption} />
+            ) : trends && !error ? (
+              <EmptyState title={t('empty.title')} description={t('empty.description')} />
             ) : null}
 
             <AreaComparisonComponent />
-          </main>
+          </div>
 
           <aside className="flex min-w-0 flex-col gap-4">
             {indicators ? (
@@ -217,7 +321,11 @@ export default function MarketTrendsPage() {
             ) : null}
 
             {indicators ? (
-              <DistrictsLedger indicators={indicators} currency={currency} />
+              <DistrictsLedger
+                indicators={indicators}
+                currency={currency}
+                perMonth={market === 'rent'}
+              />
             ) : null}
 
             <Link

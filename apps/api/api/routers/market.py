@@ -3,13 +3,18 @@
 Task #38: Price History & Trends
 """
 
+import logging
+import statistics
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from agents.search_criteria import fold
 from analytics.market_insights import MarketInsights
 from api.deps.auth import get_current_active_user
+from core.security_utils import sanitize_for_log
+from data.schemas import Property, PropertyCollection
 from db.database import get_db
 from db.models import User
 from db.repositories import PriceSnapshotRepository
@@ -18,6 +23,7 @@ from db.schemas import (
     AreaInsightsResponse,
     IntervalType,
     MarketIndicatorsResponse,
+    MarketListingType,
     MarketTrendPoint,
     MarketTrendsResponse,
     PriceHistoryResponse,
@@ -25,6 +31,8 @@ from db.schemas import (
 )
 from utils.property_cache import load_collection
 from utils.response_cache import cached_response
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/market", tags=["Market Analytics"])
 
@@ -87,11 +95,85 @@ async def get_price_history(
     )
 
 
+ListingTypeQuery = Query(
+    default="sale",
+    description="The market to read: sale prices or monthly rents, never both together",
+)
+
+
+def _market_listings(listing_type: str) -> list[Property]:
+    """The catalogue's listings of one market (sale or rent)."""
+    collection = load_collection()
+    if not collection or not collection.properties:
+        return []
+    return [
+        prop
+        for prop in collection.properties
+        if str(getattr(prop.listing_type, "value", prop.listing_type)).lower() == listing_type
+    ]
+
+
+def _all_cities() -> dict[str, str]:
+    """Folded name -> the catalogue's spelling, over every listing type."""
+    collection = load_collection()
+    if not collection or not collection.properties:
+        return {}
+    return {fold(prop.city): prop.city for prop in collection.properties if prop.city}
+
+
+def _resolve_city(city: str) -> str:
+    """The catalogue's own spelling of a city, or 404 when it holds none."""
+    found = _all_cities().get(fold(city.strip()))
+    if found is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"The catalogue holds no listings in {city}.",
+        )
+    return found
+
+
+def _in_area(
+    listings: list[Property], city: Optional[str], district: Optional[str]
+) -> list[Property]:
+    """The listings of a city and, when asked, of one of its districts."""
+    if city:
+        listings = [p for p in listings if p.city == city]
+    if district:
+        wanted = fold(district.strip())
+        in_district = [
+            p for p in listings if fold(str(p.district or p.neighborhood or "")) == wanted
+        ]
+        if not in_district and not any(
+            fold(str(p.district or p.neighborhood or "")) == wanted
+            for p in (
+                load_collection() or PropertyCollection(properties=[], total_count=0)
+            ).properties
+            if not city or p.city == city
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"The catalogue holds no listings in the district {district}.",
+            )
+        listings = in_district
+    return listings
+
+
+def _insights(listings: list[Property], listing_type: str) -> MarketInsights:
+    return MarketInsights(
+        PropertyCollection(properties=listings, total_count=len(listings)),
+        listing_type=listing_type,
+    )
+
+
 @router.get(
     "/trends",
     response_model=MarketTrendsResponse,
     summary="Get market trend data",
-    description="Get average prices by city/district over time.",
+    description=(
+        "Prices by city/district over time, for one market (sale or rent). An "
+        "unknown city or district answers 404; too few listings answer "
+        "insufficient_data, never a made-up trend."
+    ),
 )
 @cached_response(ttl_seconds=3600)  # Cache for 1 hour
 async def get_market_trends(
@@ -100,44 +182,35 @@ async def get_market_trends(
     district: Optional[str] = Query(default=None, description="Filter by district"),
     interval: IntervalType = Query(default="month", description="Interval: month, quarter, year"),
     months_back: int = Query(default=12, ge=1, le=60, description="Months of history"),
-    user: User = Depends(get_current_active_user),
+    listing_type: MarketListingType = ListingTypeQuery,
 ) -> MarketTrendsResponse:
     """Get market trend data."""
-    # Load properties from cache
-    properties = load_collection()
-    if not properties or not properties.properties:
-        return MarketTrendsResponse(
-            city=city,
-            district=district,
-            interval=interval,
-            data_points=[],
-            trend_direction="insufficient_data",
-            confidence="low",
-        )
+    city_name = _resolve_city(city) if city else None
+    listings = _in_area(_market_listings(listing_type), city_name, district)
 
-    # Use existing MarketInsights class
-    insights = MarketInsights(properties)
+    empty = MarketTrendsResponse(
+        city=city_name,
+        district=district,
+        interval=interval,
+        data_points=[],
+        trend_direction="insufficient_data",
+        confidence="low",
+        listing_type=listing_type,
+        sample_size=len(listings),
+    )
+    if not listings:
+        return empty
 
-    # Get historical trends
+    insights = _insights(listings, listing_type)
     try:
         historical = insights.get_historical_price_trends(
             interval=interval,
-            city=city,
             months_back=months_back,
         )
-    except Exception:
-        historical = []
-
-    # Get overall trend
-    try:
-        price_trend = insights.get_price_trend(city=city)
-        trend_direction = price_trend.direction.value
-        change_percent = price_trend.change_percent
-        confidence = price_trend.confidence
-    except Exception:
-        trend_direction = "stable"
-        change_percent = None
-        confidence = "low"
+        price_trend = insights.get_price_trend()
+    except Exception as exc:  # noqa: BLE001 - the page says "not enough data"
+        logger.warning("Market trends could not be computed: %s", sanitize_for_log(exc))
+        return empty
 
     data_points = [
         MarketTrendPoint(
@@ -152,116 +225,117 @@ async def get_market_trends(
         )
         for point in historical
     ]
-
+    insufficient = price_trend.direction.value == "insufficient_data"
     return MarketTrendsResponse(
-        city=city,
+        city=city_name,
         district=district,
         interval=interval,
         data_points=data_points,
-        trend_direction=trend_direction,
-        change_percent=change_percent,
-        confidence=confidence,
+        trend_direction=price_trend.direction.value,
+        change_percent=None if insufficient else price_trend.change_percent,
+        confidence=price_trend.confidence,
+        listing_type=listing_type,
+        sample_size=len(listings),
     )
+
+
+def _rank_areas(listings: list[Property], by_district: bool) -> list[dict[str, Any]]:
+    """Areas ranked by their median price, with the sample each is read from."""
+    groups: dict[str, list[float]] = {}
+    for prop in listings:
+        name = (prop.district or prop.neighborhood) if by_district else prop.city
+        if name and prop.price:
+            groups.setdefault(str(name), []).append(float(prop.price))
+    ranked = [
+        {"name": name, "median_price": float(statistics.median(prices)), "count": len(prices)}
+        for name, prices in groups.items()
+    ]
+    return sorted(ranked, key=lambda area: (-area["median_price"], area["name"]))
 
 
 @router.get(
     "/indicators",
     response_model=MarketIndicatorsResponse,
     summary="Get market indicators",
-    description="Get current market health indicators (rising/falling/stable).",
+    description=(
+        "Market health for one market (sale or rent). What is not measured "
+        "answers null, never zero or stable."
+    ),
 )
 @cached_response(ttl_seconds=1800)  # Cache for 30 minutes
 async def get_market_indicators(
     request: Request,
     city: Optional[str] = Query(default=None, description="Filter by city"),
-    user: User = Depends(get_current_active_user),
+    listing_type: MarketListingType = ListingTypeQuery,
     session: AsyncSession = Depends(get_db),
 ) -> MarketIndicatorsResponse:
     """Get market indicators."""
-    # Get price snapshots for trend calculation
-    repo = PriceSnapshotRepository(session)
+    city_name = _resolve_city(city) if city else None
+    listings = _in_area(_market_listings(listing_type), city_name, None)
 
-    # Get recent price drops from snapshots
+    # Price drops come from the price snapshots; a failure is "not measured".
+    price_drops_7d: Optional[int]
     try:
-        drops = await repo.get_properties_with_price_drops(
+        drops = await PriceSnapshotRepository(session).get_properties_with_price_drops(
             threshold_percent=5.0,
             days_back=7,
         )
         price_drops_7d = len(drops)
-    except Exception:
-        price_drops_7d = 0
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Price drops could not be read: %s", sanitize_for_log(exc))
+        price_drops_7d = None
 
-    # Load properties and get market insights
-    properties = load_collection()
+    overall_trend = "insufficient_data"
+    if listings:
+        try:
+            direction = _insights(listings, listing_type).get_price_trend().direction.value
+            overall_trend = {
+                "increasing": "rising",
+                "decreasing": "falling",
+                "stable": "stable",
+            }.get(direction, "insufficient_data")
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Market trend could not be computed: %s", sanitize_for_log(exc))
 
-    if not properties or not properties.properties:
-        return MarketIndicatorsResponse(
-            city=city,
-            overall_trend="stable",
-            total_listings=0,
-            new_listings_7d=0,
-            price_drops_7d=price_drops_7d,
-            hottest_districts=[],
-            coldest_districts=[],
-        )
-
-    try:
-        insights = MarketInsights(properties)
-        price_trend = insights.get_price_trend(city=city)
-        overall_trend = price_trend.direction.value if price_trend else "stable"
-
-        # Map trend direction to market trend type
-        if overall_trend == "increasing":
-            overall_trend = "rising"
-        elif overall_trend == "decreasing":
-            overall_trend = "falling"
-        else:
-            overall_trend = "stable"
-    except Exception:
-        overall_trend = "stable"
-
-    # Get district-level data
-    hottest_districts: list[dict[str, Any]] = []
-    coldest_districts: list[dict[str, Any]] = []
-
-    try:
-        city_indices = insights.get_city_price_indices()
-        if city_indices is not None and not city_indices.empty:
-            # Sort by average price
-            sorted_cities = city_indices.sort_values("avg_price", ascending=False)
-
-            hottest_districts = [
-                {
-                    "name": str(row.get("city", "Unknown")),
-                    "avg_price": float(row.get("avg_price", 0)),
-                    "count": int(row.get("count", 0)),
-                }
-                for _, row in sorted_cities.head(5).iterrows()
-            ]
-
-            coldest_districts = [
-                {
-                    "name": str(row.get("city", "Unknown")),
-                    "avg_price": float(row.get("avg_price", 0)),
-                    "count": int(row.get("count", 0)),
-                }
-                for _, row in sorted_cities.tail(5).iterrows()
-            ]
-    except Exception:
-        pass
-
+    ranked = _rank_areas(listings, by_district=city_name is not None)
     return MarketIndicatorsResponse(
-        city=city,
+        city=city_name,
         overall_trend=overall_trend,
-        avg_price_change_1m=None,  # Would need snapshot data comparison
-        avg_price_change_3m=None,
-        avg_price_change_6m=None,
-        avg_price_change_1y=None,
-        total_listings=properties.total_count if properties else 0,
-        new_listings_7d=0,  # Would need comparison with previous state
+        total_listings=len(listings),
+        # The catalogue keeps no history of when a listing first appeared.
+        new_listings_7d=None,
         price_drops_7d=price_drops_7d,
-        hottest_districts=hottest_districts,
-        coldest_districts=coldest_districts,
+        hottest_districts=ranked[:5],
+        coldest_districts=list(reversed(ranked[-5:])) if len(ranked) > 5 else [],
+        listing_type=listing_type,
+        sample_size=len(listings),
+    )
+
+
+def _area_response(
+    insights: MarketInsights,
+    city: str,
+    district: Optional[str],
+    listing_type: str,
+) -> AreaInsightsResponse:
+    location = None if insights.df.empty else insights.get_location_insights(city)
+    if location is None:
+        # The area exists but holds no listing of this market.
+        return AreaInsightsResponse(
+            city=city, district=district, property_count=0, listing_type=listing_type
+        )
+    return AreaInsightsResponse(
+        city=location.city,
+        district=district,
+        property_count=location.property_count,
+        avg_price=location.avg_price,
+        median_price=location.median_price,
+        avg_price_per_sqm=location.avg_price_per_sqm,
+        most_common_room_count=location.most_common_room_count,
+        amenity_availability=location.amenity_availability,
+        price_comparison=location.price_comparison,
+        currency=location.currency,
+        listing_type=listing_type,
     )
 
 
@@ -269,184 +343,59 @@ async def get_market_indicators(
     "/compare",
     response_model=AreaComparisonResponse,
     summary="Compare two areas",
-    description="Compare market metrics between two cities/areas side by side.",
+    description=(
+        "Compare two cities side by side, in one market (sale or rent). An "
+        "unknown city answers 404."
+    ),
 )
 @cached_response(ttl_seconds=3600)  # Cache for 1 hour
 async def compare_areas(
     request: Request,
     city1: str = Query(..., description="First city to compare"),
     city2: str = Query(..., description="Second city to compare"),
-    user: User = Depends(get_current_active_user),
+    listing_type: MarketListingType = ListingTypeQuery,
 ) -> AreaComparisonResponse:
     """Compare market metrics between two areas."""
+    name1, name2 = _resolve_city(city1), _resolve_city(city2)
+    listings = _market_listings(listing_type)
+    insights = _insights(listings, listing_type)
+    area1 = _area_response(insights, name1, None, listing_type)
+    area2 = _area_response(insights, name2, None, listing_type)
 
-    from db.schemas import AreaComparisonResponse, AreaInsightsResponse
+    if area1.median_price is None or area2.median_price is None:
+        # Nothing to compare: say so with nulls rather than with zeros.
+        return AreaComparisonResponse(area1=area1, area2=area2)
 
-    # Load properties from cache
-    properties = load_collection()
-
-    if not properties or not properties.properties:
-        # Return empty comparison if no data
-        return AreaComparisonResponse(
-            area1=AreaInsightsResponse(
-                city=city1,
-                property_count=0,
-                avg_price=0,
-                median_price=0,
-            ),
-            area2=AreaInsightsResponse(
-                city=city2,
-                property_count=0,
-                avg_price=0,
-                median_price=0,
-            ),
-            price_difference=0,
-            price_difference_percent=0,
-            cheaper_area=city1,
-            more_properties_area=city1,
-        )
-
-    # Use MarketInsights for comparison
-    insights = MarketInsights(properties)
-
-    try:
-        comparison = insights.compare_locations(city1, city2)
-
-        if "error" in comparison:
-            # One or both cities not found
-            comparison.get("city1", city1)
-            comparison.get("city2", city2)
-
-            return AreaComparisonResponse(
-                area1=AreaInsightsResponse(
-                    city=city1,
-                    property_count=0,
-                    avg_price=0,
-                    median_price=0,
-                ),
-                area2=AreaInsightsResponse(
-                    city=city2,
-                    property_count=0,
-                    avg_price=0,
-                    median_price=0,
-                ),
-                price_difference=0,
-                price_difference_percent=0,
-                cheaper_area=city1,
-                more_properties_area=city1,
-            )
-
-        # Build response from comparison data
-        area1_insights = comparison.get("city1", {})
-        area2_insights = comparison.get("city2", {})
-
-        return AreaComparisonResponse(
-            area1=AreaInsightsResponse(
-                city=area1_insights.get("city", city1),
-                property_count=area1_insights.get("property_count", 0),
-                avg_price=area1_insights.get("avg_price", 0),
-                median_price=area1_insights.get("median_price", 0),
-                avg_price_per_sqm=area1_insights.get("avg_price_per_sqm"),
-                most_common_room_count=area1_insights.get("most_common_room_count"),
-                amenity_availability=area1_insights.get("amenity_availability", {}),
-                price_comparison=area1_insights.get("price_comparison"),
-                currency=area1_insights.get("currency"),
-            ),
-            area2=AreaInsightsResponse(
-                city=area2_insights.get("city", city2),
-                property_count=area2_insights.get("property_count", 0),
-                avg_price=area2_insights.get("avg_price", 0),
-                median_price=area2_insights.get("median_price", 0),
-                avg_price_per_sqm=area2_insights.get("avg_price_per_sqm"),
-                most_common_room_count=area2_insights.get("most_common_room_count"),
-                amenity_availability=area2_insights.get("amenity_availability", {}),
-                price_comparison=area2_insights.get("price_comparison"),
-                currency=area2_insights.get("currency"),
-            ),
-            price_difference=comparison.get("price_difference", 0),
-            price_difference_percent=comparison.get("price_difference_percent", 0),
-            cheaper_area=comparison.get("cheaper_area", city1),
-            more_properties_area=comparison.get("more_properties", city1),
-        )
-
-    except Exception:
-        # Fallback response on error
-        return AreaComparisonResponse(
-            area1=AreaInsightsResponse(
-                city=city1,
-                property_count=0,
-                avg_price=0,
-                median_price=0,
-            ),
-            area2=AreaInsightsResponse(
-                city=city2,
-                property_count=0,
-                avg_price=0,
-                median_price=0,
-            ),
-            price_difference=0,
-            price_difference_percent=0,
-            cheaper_area=city1,
-            more_properties_area=city1,
-        )
+    difference = float(area1.median_price) - float(area2.median_price)
+    return AreaComparisonResponse(
+        area1=area1,
+        area2=area2,
+        price_difference=difference,
+        price_difference_percent=(
+            difference / float(area2.median_price) * 100 if area2.median_price else None
+        ),
+        cheaper_area=name1 if area1.median_price < area2.median_price else name2,
+        more_properties_area=name1 if area1.property_count > area2.property_count else name2,
+    )
 
 
 @router.get(
     "/area/{city}",
     response_model=AreaInsightsResponse,
     summary="Get insights for a single area",
-    description="Get detailed market insights for a specific city/area.",
+    description=(
+        "Market insights for one city (optionally one of its districts), in "
+        "one market (sale or rent). An unknown city or district answers 404."
+    ),
 )
 @cached_response(ttl_seconds=3600)  # Cache for 1 hour
 async def get_area_insights(
     city: str,
     request: Request,
-    user: User = Depends(get_current_active_user),
+    district: Optional[str] = Query(default=None, description="Limit to one district"),
+    listing_type: MarketListingType = ListingTypeQuery,
 ) -> AreaInsightsResponse:
     """Get detailed market insights for a specific area."""
-    from db.schemas import AreaInsightsResponse
-
-    # Load properties from cache
-    properties = load_collection()
-
-    if not properties or not properties.properties:
-        return AreaInsightsResponse(
-            city=city,
-            property_count=0,
-            avg_price=0,
-            median_price=0,
-        )
-
-    # Use MarketInsights for area data
-    insights = MarketInsights(properties)
-
-    try:
-        location_insights = insights.get_location_insights(city)
-
-        if location_insights is None:
-            return AreaInsightsResponse(
-                city=city,
-                property_count=0,
-                avg_price=0,
-                median_price=0,
-            )
-
-        return AreaInsightsResponse(
-            city=location_insights.city,
-            property_count=location_insights.property_count,
-            avg_price=location_insights.avg_price,
-            median_price=location_insights.median_price,
-            avg_price_per_sqm=location_insights.avg_price_per_sqm,
-            most_common_room_count=location_insights.most_common_room_count,
-            amenity_availability=location_insights.amenity_availability,
-            price_comparison=location_insights.price_comparison,
-            currency=location_insights.currency,
-        )
-
-    except Exception:
-        return AreaInsightsResponse(
-            city=city,
-            property_count=0,
-            avg_price=0,
-            median_price=0,
-        )
+    name = _resolve_city(city)
+    listings = _in_area(_market_listings(listing_type), name, district)
+    return _area_response(_insights(listings, listing_type), name, district, listing_type)

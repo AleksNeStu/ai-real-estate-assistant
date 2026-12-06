@@ -16,6 +16,7 @@ from api.deps.auth import (
     get_current_active_user,
     get_current_user_optional,
 )
+from api.middleware.rate_limit import per_ip_route_limit
 from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.models import User
@@ -60,6 +61,11 @@ from services.lead_tracking import LeadTrackingService
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/leads", tags=["Lead Scoring"])
+
+# The visitor forms (the waitlist, the footer, a lead) write a row each and
+# take no account: five per minute per address.
+_VISITOR_LIMIT = per_ip_route_limit(5, "lead-visitor")
+_LEAD_LIMIT = per_ip_route_limit(5, "lead-create")
 
 
 # =============================================================================
@@ -275,6 +281,7 @@ async def get_or_create_visitor(
     request: Request,
     session: AsyncSession = Depends(get_db),
     user: Optional[User] = Depends(get_current_user_optional),
+    _limit: None = Depends(_VISITOR_LIMIT),
 ) -> LeadResponse:
     """Get or create a visitor lead record."""
     tracking_service = LeadTrackingService(session)
@@ -323,6 +330,7 @@ async def create_and_score_lead(
     body: CreateAndScoreLeadRequest,
     session: AsyncSession = Depends(get_db),
     user: Optional[User] = Depends(get_current_user_optional),
+    _limit: None = Depends(_LEAD_LIMIT),
 ) -> LeadWithScoreResponse:
     """Create a lead and score it in one request."""
     tracking_service = LeadTrackingService(session)
@@ -971,7 +979,7 @@ async def bulk_assign_leads(
     session: AsyncSession = Depends(get_db),
 ) -> BulkOperationResponse:
     """Bulk assign leads to an agent."""
-    if user.role not in ("admin", "superuser"):
+    if user.role not in ("admin", "superuser") or _is_demo_actor(user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can bulk assign leads",
@@ -1021,7 +1029,7 @@ async def assign_agent(
     # used to let any agent move any lead to any other agent, which is the
     # same object-level hole as the rest of this router: assignment decides
     # who may read and change the lead afterwards.
-    if user.role not in ("admin", "superuser"):
+    if user.role not in ("admin", "superuser") or _is_demo_actor(user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can assign leads",
@@ -1061,7 +1069,7 @@ async def bulk_update_status(
     session: AsyncSession = Depends(get_db),
 ) -> BulkOperationResponse:
     """Bulk update lead status."""
-    if user.role not in ("admin", "superuser"):
+    if user.role not in ("admin", "superuser") or _is_demo_actor(user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can bulk update lead status",
@@ -1107,7 +1115,7 @@ async def recalculate_scores(
     session: AsyncSession = Depends(get_db),
 ) -> RecalculateScoresResponse:
     """Recalculate lead scores."""
-    if user.role not in ("admin", "superuser"):
+    if user.role not in ("admin", "superuser") or _is_demo_actor(user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can recalculate scores",

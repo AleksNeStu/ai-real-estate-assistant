@@ -37,7 +37,7 @@ export function PageHeader({
       )}
     >
       <div className="space-y-1.5">
-        <h1 className="text-title font-semibold tracking-tight text-foreground">{title}</h1>
+        <h1 className="text-balance text-title font-semibold tracking-tight text-foreground">{title}</h1>
         {description ? (
           <p className="max-w-2xl text-app text-muted-foreground">{description}</p>
         ) : null}

@@ -35,7 +35,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={cn('border-t border-foreground px-0 py-8', className)}
+      className={cn('border-t border-foreground py-8', className)}
       role="status"
       aria-live="polite"
     >
@@ -77,7 +77,7 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <div
-      className={cn('border-t border-destructive px-0 py-8', className)}
+      className={cn('border-t border-destructive py-8', className)}
       role="alert"
     >
       <div className="flex flex-col items-start gap-3">

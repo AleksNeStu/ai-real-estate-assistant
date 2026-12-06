@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { LegalDocumentView } from '@/components/legal/legal-document';
-import { PRIVACY } from '@/lib/legal';
+import { PRIVACY, privacyDocument } from '@/lib/legal';
 import { pageMetadata } from '@/lib/metadata';
 
 /**
@@ -15,7 +15,13 @@ import { pageMetadata } from '@/lib/metadata';
  * carries its own title and description (the catalogue does not translate a
  * legal document), and the canonical plus the hreflang map, so the page
  * claims one URL in every language instead of nine.
+ *
+ * THE PAGE IS RENDERED PER REQUEST, on purpose: the document names the
+ * operator of the deployment, and the operator is read from the runtime
+ * environment. A page built once would carry the identity of the machine
+ * that built it.
  */
+export const dynamic = 'force-dynamic';
 export async function generateMetadata({
   params,
 }: {
@@ -35,9 +41,10 @@ export default async function PrivacyPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const document = privacyDocument();
 
   return (
-    <LegalDocumentView document={PRIVACY}>
+    <LegalDocumentView document={document}>
       <p className="text-app text-muted-foreground">
         The terms of use are on the{' '}
         <a

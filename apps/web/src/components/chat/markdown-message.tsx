@@ -2,7 +2,7 @@ import { Fragment, createElement, type ReactNode } from 'react';
 import { ExternalLink } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-import { inspectHref, parseMarkdown, type MdBlock, type MdInline } from './markdown';
+import { inspectHref, parseMarkdown, type MdAlign, type MdBlock, type MdInline } from './markdown';
 
 /**
  * The answer, drawn as the document the model wrote.
@@ -109,11 +109,7 @@ export function PlainMessage({ children, className }: PlainMessageProps) {
   );
 }
 
-function renderBlocks(
-  blocks: MdBlock[],
-  key: string,
-  outline: OutlineEntry[]
-): ReactNode[] {
+function renderBlocks(blocks: MdBlock[], key: string, outline: OutlineEntry[]): ReactNode[] {
   return blocks.map((block, index) => renderBlock(block, `${key}-${index}`, outline));
 }
 
@@ -188,7 +184,91 @@ function renderBlock(block: MdBlock, key: string, outline: OutlineEntry[]): Reac
 
     case 'rule':
       return <hr key={key} className="border-t border-border" />;
+
+    case 'table':
+      return renderTable(block, key);
   }
+}
+
+/** The text of a cell, to tell a number from a word. */
+function inlineText(nodes: MdInline[]): string {
+  return nodes
+    .map((node) => {
+      if (node.type === 'text' || node.type === 'code') return node.value;
+      if (node.type === 'break') return ' ';
+      return inlineText(node.children);
+    })
+    .join('')
+    .trim();
+}
+
+/** A cell that is a figure: a number, a price, a share. */
+const NUMERIC_CELL = /^[-+−~≈]?[$€£zł]?\s?[0-9][0-9\s., ]*(?:%|[a-zA-Złę²/]{0,6}|\s?[A-Z]{3})?$/;
+
+function cellAlign(align: MdAlign, numeric: boolean): string {
+  if (align === 'center') return 'text-center';
+  if (align === 'right') return 'text-right';
+  if (align === 'left') return 'text-left';
+  return numeric ? 'text-right' : 'text-left';
+}
+
+/**
+ * A table in the answer, drawn as a ledger: a rule between the rows, the
+ * figures right-aligned in mono, and a scroll of its own on a narrow screen
+ * so the page never scrolls sideways.
+ */
+function renderTable(block: Extract<MdBlock, { type: 'table' }>, key: string): ReactNode {
+  // A column whose every body cell is a figure reads as figures.
+  const numericColumn = block.align.map(
+    (_, column) =>
+      block.rows.length > 0 &&
+      block.rows.every((row) => {
+        const text = inlineText(row[column] ?? []);
+        return text === '' || NUMERIC_CELL.test(text);
+      }) &&
+      block.rows.some((row) => inlineText(row[column] ?? []) !== '')
+  );
+
+  return (
+    <div key={key} className="-mx-1 overflow-x-auto px-1" data-testid="markdown-table">
+      <table className="w-full border-collapse text-app text-foreground">
+        <thead>
+          <tr className="border-b border-border">
+            {block.header.map((cell, column) => (
+              <th
+                key={`${key}-h-${column}`}
+                scope="col"
+                className={cn(
+                  'whitespace-nowrap px-2 py-1.5 font-medium text-muted-foreground first:pl-0 last:pr-0',
+                  cellAlign(block.align[column], numericColumn[column])
+                )}
+              >
+                {renderInlines(cell, `${key}-h-${column}`)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {block.rows.map((row, rowIndex) => (
+            <tr key={`${key}-r-${rowIndex}`} className="border-b border-border last:border-b-0">
+              {row.map((cell, column) => (
+                <td
+                  key={`${key}-r-${rowIndex}-${column}`}
+                  className={cn(
+                    'px-2 py-1.5 align-top first:pl-0 last:pr-0',
+                    numericColumn[column] && 'whitespace-nowrap font-mono tabular-nums',
+                    cellAlign(block.align[column], numericColumn[column])
+                  )}
+                >
+                  {renderInlines(cell, `${key}-r-${rowIndex}-${column}`)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 function renderInlines(nodes: MdInline[], key: string): ReactNode[] {

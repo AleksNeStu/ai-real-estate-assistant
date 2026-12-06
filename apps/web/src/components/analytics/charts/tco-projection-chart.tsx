@@ -12,7 +12,7 @@ import {
 } from 'recharts';
 import type { TooltipProps } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatCompactPrice } from '@/lib/format';
+import { DEFAULT_CURRENCY, formatCompactPrice } from '@/lib/format';
 import type { TCOProjection } from '@/lib/types';
 import { useTranslations } from 'next-intl';
 
@@ -65,7 +65,10 @@ export function TCOProjectionChart({
             const ink = seriesInk[String(entry.dataKey)];
             return (
               <p key={index} className="text-app" style={ink ? { color: ink } : undefined}>
-                {entry.name}: {entry.value !== undefined ? formatCompactPrice(entry.value) : 'N/A'}
+                {entry.name}:{' '}
+                {entry.value !== undefined
+                  ? formatCompactPrice(entry.value, DEFAULT_CURRENCY)
+                  : 'N/A'}
               </p>
             );
           })}
@@ -85,11 +88,7 @@ export function TCOProjectionChart({
         <CardDescription>{t('charts.projection.description')}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div
-          className="h-72"
-          role="img"
-          aria-label={t('charts.projection.ariaLabel')}
-        >
+        <div className="h-72" role="img" aria-label={t('charts.projection.ariaLabel')}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
@@ -102,7 +101,7 @@ export function TCOProjectionChart({
               <YAxis
                 tick={{ fontSize: 11 }}
                 tickLine={false}
-                tickFormatter={(value) => formatCompactPrice(value)}
+                tickFormatter={(value) => formatCompactPrice(value, DEFAULT_CURRENCY)}
                 domain={['auto', 'auto']}
               />
               <Tooltip content={renderTooltip} />
@@ -152,13 +151,13 @@ export function TCOProjectionChart({
               </p>
               <div className="mt-1 space-y-1">
                 <p className="text-annot text-muted-foreground">
-                  {`${t('charts.projection.cost')} ${formatCompactPrice(point.cumulative_cost)}`}
+                  {`${t('charts.projection.cost')} ${formatCompactPrice(point.cumulative_cost, DEFAULT_CURRENCY)}`}
                 </p>
                 <p className="text-annot text-muted-foreground">
-                  {`${t('charts.projection.equity')} ${formatCompactPrice(point.cumulative_equity)}`}
+                  {`${t('charts.projection.equity')} ${formatCompactPrice(point.cumulative_equity, DEFAULT_CURRENCY)}`}
                 </p>
                 <p className="text-annot text-muted-foreground">
-                  {`${t('charts.projection.value')} ${formatCompactPrice(point.property_value_estimate)}`}
+                  {`${t('charts.projection.value')} ${formatCompactPrice(point.property_value_estimate, DEFAULT_CURRENCY)}`}
                 </p>
               </div>
             </div>

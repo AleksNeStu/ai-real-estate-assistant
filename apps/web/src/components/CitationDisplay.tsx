@@ -5,8 +5,17 @@ import { useTranslations } from 'next-intl';
 
 import type { CitationConfidence, CitationStats, EnhancedCitation, SourceType } from '@/lib/types';
 
+/**
+ * A citation as the list draws it. A source that carries no confidence is
+ * drawn without one - the list never shows a confidence nobody measured.
+ */
+export type DisplayCitation = Omit<EnhancedCitation, 'confidence' | 'confidence_score'> & {
+  confidence?: CitationConfidence;
+  confidence_score?: number;
+};
+
 interface CitationDisplayProps {
-  citations: EnhancedCitation[];
+  citations: DisplayCitation[];
   stats?: CitationStats | null;
   truncated?: boolean;
   defaultExpanded?: boolean;
@@ -33,7 +42,7 @@ const CONFIDENCE_COLORS: Record<CitationConfidence, string> = {
 function SourceTypeIcon({ type, label }: { type: SourceType; label: string }) {
   const config = SOURCE_TYPE_CONFIG[type] || SOURCE_TYPE_CONFIG.unknown;
   return (
-    <span className={config.color} title={label}>
+    <span className={config.color} title={label} aria-hidden="true">
       {config.icon}
     </span>
   );
@@ -45,21 +54,25 @@ function ConfidenceBadge({
   t,
 }: {
   confidence: CitationConfidence;
-  score: number;
+  score?: number;
   t: (key: string, params?: Record<string, string | number | Date>) => string;
 }) {
-  const colorClass = CONFIDENCE_COLORS[confidence] || CONFIDENCE_COLORS.medium;
+  const colorClass = CONFIDENCE_COLORS[confidence];
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded text-annot font-medium border ${colorClass}`}
-      title={t('confidenceScore', { score: (score * 100).toFixed(0) })}
+      className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-annot font-medium ${colorClass}`}
+      title={
+        typeof score === 'number'
+          ? t('confidenceScore', { score: (score * 100).toFixed(0) })
+          : undefined
+      }
     >
-      {confidence}
+      {t('confidenceLevels.' + confidence)}
     </span>
   );
 }
 
-function SingleCitation({ citation, index }: { citation: EnhancedCitation; index: number }) {
+function SingleCitation({ citation, index }: { citation: DisplayCitation; index: number }) {
   const t = useTranslations('chat.sources');
   const [expanded, setExpanded] = useState(false);
 
@@ -71,7 +84,7 @@ function SingleCitation({ citation, index }: { citation: EnhancedCitation; index
     <li className="space-y-1 py-2 border-b border-border last:border-b-0">
       {/* Header row */}
       <div className="flex items-start gap-2">
-        <span className="text-muted-foreground text-annot mt-0.5">[{index + 1}]</span>
+        <span className="mt-0.5 font-mono text-annot text-muted-foreground">[{index + 1}]</span>
         <div className="flex-1 min-w-0">
           {/* Title and type */}
           <div className="flex items-center gap-2 flex-wrap">
@@ -79,24 +92,28 @@ function SingleCitation({ citation, index }: { citation: EnhancedCitation; index
               type={citation.source_type}
               label={t('types.' + citation.source_type)}
             />
+            <span className="sr-only">{t('types.' + citation.source_type)}:</span>
             <span className="text-app font-medium break-words">{title}</span>
             {citation.is_duplicate && (
-              <span className="text-annot text-muted-foreground italic">({t('duplicate')})</span>
+              <span className="text-annot text-muted-foreground">({t('duplicate')})</span>
             )}
             {citation.validated && (
               <span className="text-annot text-success" title={t('validated')}>
-                ✓
+                <span aria-hidden="true">✓</span>
+                <span className="sr-only">{t('validated')}</span>
               </span>
             )}
           </div>
 
           {/* Confidence and metadata */}
           <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <ConfidenceBadge
-              confidence={citation.confidence}
-              score={citation.confidence_score}
-              t={t}
-            />
+            {citation.confidence ? (
+              <ConfidenceBadge
+                confidence={citation.confidence}
+                score={citation.confidence_score}
+                t={t}
+              />
+            ) : null}
             {citation.page_number && (
               <span className="text-annot text-muted-foreground">
                 {t('page', { page: citation.page_number })}
@@ -132,7 +149,7 @@ function SingleCitation({ citation, index }: { citation: EnhancedCitation; index
             className="flex items-center gap-1 rounded-sm text-annot text-muted-foreground hover:text-foreground/70 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
             aria-expanded={expanded}
           >
-            {expanded ? '▼' : '▶'}
+            <span aria-hidden="true">{expanded ? '▼' : '▶'}</span>
             {expanded ? t('hideSnippet') : t('showSnippet')}
             {snippetLength > 200 && t('snippetLength', { chars: snippetLength })}
           </button>
@@ -189,7 +206,7 @@ export function CitationDisplay({
     >
       <summary className="cursor-pointer select-none font-medium flex items-center gap-2">
         <span>{t('titleWithCount', { count: citations.length })}</span>
-        {truncated && <span className="text-muted-foreground italic">({t('truncated')})</span>}
+        {truncated && <span className="text-muted-foreground">({t('truncated')})</span>}
       </summary>
 
       {/* Stats summary */}

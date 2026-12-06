@@ -31,6 +31,18 @@ class TestIsProduction:
             mock_settings.return_value = MagicMock(environment="local")
             assert _is_production() is False
 
+    def test_staging_and_unknown_names_do_not_expose_details(self):
+        """Only a developer environment sees exception text."""
+        for name in ("staging", "demo", "prod", ""):
+            with patch("api.middleware.error_handler.get_settings") as mock_settings:
+                mock_settings.return_value = MagicMock(environment=name)
+                assert _is_production() is True, name
+
+    def test_test_environment_exposes_details(self):
+        with patch("api.middleware.error_handler.get_settings") as mock_settings:
+            mock_settings.return_value = MagicMock(environment="test")
+            assert _is_production() is False
+
     def test_production_case_insensitive(self):
         """Handles uppercase/mixed case 'PRODUCTION'."""
         with patch("api.middleware.error_handler.get_settings") as mock_settings:

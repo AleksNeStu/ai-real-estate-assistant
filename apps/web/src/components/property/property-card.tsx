@@ -8,7 +8,8 @@ import { MortgageEstimate } from './MortgageEstimate';
 import { CommuteBadge } from '@/components/commute';
 import { Card, CardContent } from '@/components/ui/card';
 import { useLeadTracking } from '@/hooks/useLeadTracking';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, isRentalListing, priceCurrency } from '@/lib/format';
+import { ListingKindTag } from '@/components/search/listing-kind-tag';
 import { cn } from '@/lib/utils';
 import type { Property, CommuteTimeResult, CommuteMode } from '@/lib/types';
 
@@ -51,7 +52,16 @@ export function PropertyCard({
   const stopTrackingRef = useRef<(() => void) | null>(null);
 
   const title = property.title || t('untitled');
-  const price = formatPrice(property.price, property.currency || 'USD', locale);
+  const currency = priceCurrency(property.currency);
+  const isRent = isRentalListing(property);
+  const amount = formatPrice(property.price, currency, locale);
+  // A rent is a monthly figure; it reads "/mo" and carries no mortgage estimate.
+  const price = amount && isRent ? t('perMonth', { price: amount }) : amount;
+  const photo = property.images?.[0];
+  const heart =
+    showFavoriteButton && property.id ? <HeartButton propertyId={property.id} /> : null;
+  const commute =
+    showCommuteBadge && commuteData && commuteData.duration_seconds > 0 ? commuteData : null;
 
   // Lead tracking: a property view is only recorded once the card is actually
   // on screen, so a grid of results does not inflate the engagement score.
@@ -110,60 +120,60 @@ export function PropertyCard({
       aria-label={title}
       className={cn('group flex flex-col overflow-hidden', className)}
     >
-      <div className="aspect-video w-full bg-muted relative">
-        {property.images?.[0] ? (
-          <img
-            src={property.images[0]}
-            alt={title}
-            className="size-full object-cover"
-            loading="lazy"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-app text-muted-foreground">
-            {t('imagePlaceholder')}
-          </div>
-        )}
+      {/* The photo slot is drawn only for a listing that has a photo: a grey
+          box that says "Property image" is not information. Without one, the
+          heart and the commute time sit in the card body instead. */}
+      {photo ? (
+        <div className="relative aspect-video w-full bg-muted">
+          <img src={photo} alt={title} className="size-full object-cover" loading="lazy" />
 
-        {showFavoriteButton && property.id && (
-          <div className="absolute top-2 right-2">
-            <HeartButton propertyId={property.id} />
-          </div>
-        )}
+          {heart ? <div className="absolute top-2 right-2">{heart}</div> : null}
 
-        {/* Commute time badge on the card */}
-        {showCommuteBadge && commuteData && commuteData.duration_seconds > 0 && (
-          <div className="absolute bottom-2 left-2">
-            <CommuteBadge
-              duration={commuteData.duration_seconds}
-              mode={commuteData.mode as CommuteMode}
-              className="bg-background/95 backdrop-blur-sm"
-            />
-          </div>
-        )}
-      </div>
+          {commute ? (
+            <div className="absolute bottom-2 left-2">
+              <CommuteBadge
+                duration={commute.duration_seconds}
+                mode={commute.mode as CommuteMode}
+                className="bg-background/95 backdrop-blur-sm"
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <CardContent className="flex flex-1 flex-col gap-2 p-6">
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-sans text-lede font-semibold leading-snug tracking-tight line-clamp-2">
             {title}
           </h3>
-          {showMortgageEstimate && property.price ? (
+          {showMortgageEstimate && property.price && !isRent ? (
             <MortgageEstimate
               price={property.price}
-              currency={property.currency || 'USD'}
+              currency={currency}
               locale={locale}
               className="shrink-0"
             />
           ) : null}
+          {!photo && heart ? <div className="shrink-0">{heart}</div> : null}
         </div>
 
         <p className="text-app text-muted-foreground">
-          {property.address ||
-            [property.city, property.country].filter(Boolean).join(', ')}
+          {property.address || [property.city, property.country].filter(Boolean).join(', ')}
         </p>
 
-        <p className="font-mono text-lede font-semibold tabular-nums tracking-tight">
-          {price || t('priceOnRequest')}
+        {!photo && commute ? (
+          <CommuteBadge
+            duration={commute.duration_seconds}
+            mode={commute.mode as CommuteMode}
+            className="self-start"
+          />
+        ) : null}
+
+        <p className="flex items-baseline gap-2">
+          <span className="font-mono text-lede font-semibold tabular-nums tracking-tight">
+            {price || t('priceOnRequest')}
+          </span>
+          <ListingKindTag listing={property} />
         </p>
 
         <p className="text-app text-muted-foreground">

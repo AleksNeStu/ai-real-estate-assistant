@@ -8,6 +8,7 @@ sources required, which keeps the feature working in demo mode.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any, Dict, Optional
 
@@ -201,7 +202,8 @@ class NeighborhoodSummaryTool(BaseTool):
         max_sentences: int = 3,
         **_kwargs: Any,
     ) -> str:
-        return self._run(
+        return await asyncio.to_thread(
+            self._run,
             city=city,
             neighborhood=neighborhood,
             property_type=property_type,

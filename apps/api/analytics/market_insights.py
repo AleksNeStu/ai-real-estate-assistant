@@ -137,15 +137,23 @@ class MarketInsights:
     location comparisons, and property type analytics.
     """
 
-    def __init__(self, properties: PropertyCollection):
+    def __init__(self, properties: PropertyCollection, listing_type: Optional[str] = None):
         """
         Initialize market insights with property data.
 
         Args:
             properties: Collection of properties to analyze
+            listing_type: "sale" or "rent" to read one market only. A sale price
+                and a monthly rent averaged together describe no market, so
+                every price statistic of the market pages asks for one.
         """
         self.properties = properties
+        self.listing_type = listing_type
         self.df = self._to_dataframe()
+        if listing_type and "listing_type" in self.df.columns:
+            self.df = self.df[
+                self.df["listing_type"].astype(str).str.lower() == listing_type.lower()
+            ].reset_index(drop=True)
 
     def _to_dataframe(self) -> pd.DataFrame:
         """Convert properties to pandas DataFrame for analysis."""
@@ -343,17 +351,23 @@ class MarketInsights:
             confidence=confidence,
         )
 
-    def get_location_insights(self, city: str) -> Optional[LocationInsights]:
+    def get_location_insights(
+        self, city: str, listing_type: Optional[str] = None
+    ) -> Optional[LocationInsights]:
         """
         Get detailed insights for a specific location.
 
         Args:
             city: City name to analyze
+            listing_type: "sale" or "rent" to read one market only
 
         Returns:
             LocationInsights or None if city not found
         """
-        city_df = self.df[self.df["city"] == city]
+        market = self.df
+        if listing_type and "listing_type" in market.columns:
+            market = market[market["listing_type"].astype(str).str.lower() == listing_type.lower()]
+        city_df = market[market["city"] == city]
 
         if len(city_df) == 0:
             return None
@@ -382,7 +396,7 @@ class MarketInsights:
         }
 
         # Price comparison to overall market
-        overall_avg = float(self.df["price"].mean())
+        overall_avg = float(market["price"].mean())
         city_avg = float(city_df["price"].mean())
 
         if city_avg > overall_avg * 1.1:
@@ -869,7 +883,9 @@ class MarketInsights:
             return [r for r in records if isinstance(r, dict)]
         return []
 
-    def compare_locations(self, city1: str, city2: str) -> Dict[str, Any]:
+    def compare_locations(
+        self, city1: str, city2: str, listing_type: Optional[str] = None
+    ) -> Dict[str, Any]:
         """
         Compare two locations side by side.
 
@@ -880,8 +896,8 @@ class MarketInsights:
         Returns:
             Dictionary with comparison metrics
         """
-        insights1 = self.get_location_insights(city1)
-        insights2 = self.get_location_insights(city2)
+        insights1 = self.get_location_insights(city1, listing_type)
+        insights2 = self.get_location_insights(city2, listing_type)
 
         if insights1 is None or insights2 is None:
             return {"error": "One or both cities not found", "city1": city1, "city2": city2}

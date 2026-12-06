@@ -26,11 +26,13 @@ jest.mock('@/lib/api', () => {
 jest.mock('next-intl', () => {
   const messages = jest.requireActual<Record<string, unknown>>('../../../../../messages/en.json');
   const resolve = (path: string): unknown =>
-    path.split('.').reduce<unknown>(
-      (acc, part) =>
-        acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[part] : undefined,
-      messages
-    );
+    path
+      .split('.')
+      .reduce<unknown>(
+        (acc, part) =>
+          acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[part] : undefined,
+        messages
+      );
   const interpolate = (template: string, params?: Record<string, unknown>) =>
     params
       ? template.replace(/\{(\w+)\}/g, (match, name) =>
@@ -38,12 +40,10 @@ jest.mock('next-intl', () => {
         )
       : template;
   return {
-    useTranslations:
-      (namespace?: string) =>
-      (key: string, params?: Record<string, unknown>) => {
-        const value = resolve(namespace ? `${namespace}.${key}` : key);
-        return typeof value === 'string' ? interpolate(value, params) : key;
-      },
+    useTranslations: (namespace?: string) => (key: string, params?: Record<string, unknown>) => {
+      const value = resolve(namespace ? `${namespace}.${key}` : key);
+      return typeof value === 'string' ? interpolate(value, params) : key;
+    },
     useLocale: () => 'en',
     useMessages: () => messages,
     NextIntlClientProvider: ({ children }: { children: React.ReactNode }) => children,
@@ -151,13 +151,14 @@ describe('ChatPage', () => {
     fireEvent.change(input, { target: { value: 'Error' } });
     fireEvent.click(sendButton);
 
+    // The visitor reads a sentence in their language, never the server's text,
+    // and the turn that never got a word is gone - one error line remains.
     await waitFor(() => {
-      expect(
-        screen.getByText(
-          'I apologize, but I encountered an error: Failed to start stream. Please try again.'
-        )
-      ).toBeInTheDocument();
+      expect(screen.getByRole('alert')).toBeInTheDocument();
     });
+    expect(screen.queryByText(/Failed to start stream/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('chat-assistant-message')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('chat-error')).toHaveLength(1);
     expect(screen.getByText('request_id=req-xyz')).toBeInTheDocument();
     expect(warnSpy).not.toHaveBeenCalled();
     warnSpy.mockRestore();
@@ -188,11 +189,15 @@ describe('ChatPage', () => {
     });
     expect(screen.getByText('request_id=req-123')).toBeInTheDocument();
 
+    // The retry is quiet: the page's one teal action stays the send button.
+    expect(screen.getByRole('button', { name: /retry/i }).className).not.toContain('bg-action');
+
     fireEvent.click(screen.getByRole('button', { name: /retry/i }));
 
     await waitFor(() => {
       expect(screen.getByText(/Recovered response/)).toBeInTheDocument();
     });
+    expect(screen.queryByTestId('chat-error')).not.toBeInTheDocument();
     expect(warnSpy).not.toHaveBeenCalled();
     warnSpy.mockRestore();
   });
@@ -223,12 +228,88 @@ describe('ChatPage', () => {
     });
 
     expect(screen.getByText('Citations (1)')).toBeInTheDocument();
-    expect(screen.getByText('((truncated))')).toBeInTheDocument();
+    expect(screen.getByText('(truncated)')).toBeInTheDocument();
     // The citation itself is listed; the snippet stays collapsed until expanded.
     expect(screen.getByText('Source 1')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /show snippet/i }));
     expect(screen.getByText('Doc')).toBeInTheDocument();
+  });
+
+  it('draws a citation without an invented confidence', async () => {
+    mockStream.mockImplementation(async (_req, onChunk, _onStart, onMeta) => {
+      onChunk('Answer');
+      onMeta?.({
+        sources: [
+          { content: 'A', metadata: { source: 'register.csv' } },
+          { content: 'B', metadata: { source: 'web', confidence: 'high', confidence_score: 0.9 } },
+        ],
+      });
+    });
+
+    render(<ChatPage />);
+    fireEvent.change(screen.getByPlaceholderText('Type your question here to get started...'), {
+      target: { value: 'Sources please' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /send message/i }));
+
+    await waitFor(() => expect(screen.getByText('Citations (2)')).toBeInTheDocument());
+    expect(screen.getAllByText('High confidence')).toHaveLength(1);
+    expect(screen.queryByText('Medium confidence')).not.toBeInTheDocument();
+    expect(screen.queryByText('medium')).not.toBeInTheDocument();
+  });
+
+  it('says so when an answer has no sources', async () => {
+    mockStream.mockImplementation(async (_req, onChunk) => {
+      onChunk('An answer with nothing behind it');
+    });
+
+    render(<ChatPage />);
+    fireEvent.change(screen.getByPlaceholderText('Type your question here to get started...'), {
+      target: { value: 'Anything' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /send message/i }));
+
+    await waitFor(() =>
+      expect(screen.getByText('No sources for this answer.')).toBeInTheDocument()
+    );
+  });
+
+  it('lists the tool calls the meta event carries', async () => {
+    mockStream.mockImplementation(async (_req, onChunk, _onStart, onMeta) => {
+      onChunk('Found two.');
+      onMeta?.({
+        toolCalls: [
+          { name: 'property_search', args: '{"query": "Kraków"}', result: '2 listings found' },
+        ],
+      });
+    });
+
+    render(<ChatPage />);
+    fireEvent.change(screen.getByPlaceholderText('Type your question here to get started...'), {
+      target: { value: 'Flats in Kraków' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /send message/i }));
+
+    await waitFor(() => expect(screen.getByText('Found two.')).toBeInTheDocument());
+    expect(screen.getAllByText('property_search').length).toBeGreaterThan(0);
+  });
+
+  it('shows the model note once and one thinking indicator', async () => {
+    mockStream.mockImplementation(() => new Promise<void>(() => {}));
+
+    render(<ChatPage />);
+    expect(screen.getAllByText(/Multi-provider LLM routing with tool integrations/)).toHaveLength(
+      1
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('Type your question here to get started...'), {
+      target: { value: 'Hello' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /send message/i }));
+
+    await waitFor(() => expect(screen.getAllByLabelText('Thinking...')).toHaveLength(1));
+    expect(document.querySelectorAll('main')).toHaveLength(0);
   });
 
   it('does not submit empty message', async () => {

@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.deps.auth import get_current_active_user
 from api.routers import market
-from data.schemas import Property, PropertyCollection, PropertyType
+from data.schemas import ListingType, Property, PropertyCollection, PropertyType
 from db.database import get_db
 
 
@@ -39,6 +39,7 @@ def sample_properties():
             rooms=3,
             area_sqm=60,
             property_type=PropertyType.APARTMENT,
+            listing_type=ListingType.SALE,
             latitude=52.23,
             longitude=21.01,
         ),
@@ -49,6 +50,7 @@ def sample_properties():
             rooms=4,
             area_sqm=70,
             property_type=PropertyType.APARTMENT,
+            listing_type=ListingType.SALE,
             latitude=52.24,
             longitude=21.02,
         ),
@@ -59,6 +61,7 @@ def sample_properties():
             rooms=2,
             area_sqm=50,
             property_type=PropertyType.APARTMENT,
+            listing_type=ListingType.SALE,
             latitude=50.06,
             longitude=19.94,
         ),
@@ -69,6 +72,7 @@ def sample_properties():
             rooms=3,
             area_sqm=55,
             property_type=PropertyType.APARTMENT,
+            listing_type=ListingType.SALE,
             latitude=50.07,
             longitude=19.95,
         ),
@@ -185,8 +189,10 @@ class TestGetMarketIndicators:
 
             assert response.status_code == 200
             data = response.json()
-            assert data["overall_trend"] == "stable"
+            # No listings is "not enough data", never a "stable" market.
+            assert data["overall_trend"] == "insufficient_data"
             assert data["total_listings"] == 0
+            assert data["new_listings_7d"] is None
 
     @pytest.mark.asyncio
     async def test_get_indicators_with_data(
@@ -223,11 +229,7 @@ class TestCompareAreas:
                 params={"city1": "Warsaw", "city2": "Krakow"},
             )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["area1"]["city"] == "Warsaw"
-            assert data["area2"]["city"] == "Krakow"
-            assert data["area1"]["property_count"] == 0
+            assert response.status_code == 404
 
     @pytest.mark.asyncio
     async def test_compare_areas_with_data(
@@ -271,10 +273,7 @@ class TestGetAreaInsights:
         with patch("api.routers.market.load_collection", return_value=None):
             response = await market_client.get("/api/v1/market/area/Warsaw")
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["city"] == "Warsaw"
-            assert data["property_count"] == 0
+            assert response.status_code == 404
 
     @pytest.mark.asyncio
     async def test_get_area_insights_with_data(
@@ -309,10 +308,8 @@ class TestGetAreaInsights:
         ):
             response = await market_client.get("/api/v1/market/area/NonExistent")
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["city"] == "NonExistent"
-            assert data["property_count"] == 0
+            assert response.status_code == 404
+            assert "NonExistent" in response.json()["detail"]
 
 
 class TestPriceHistory:
@@ -338,3 +335,85 @@ class TestPriceHistory:
             assert data["property_id"] == "prop-123"
             assert data["total"] == 0
             assert data["trend"] == "insufficient_data"
+
+
+class TestMarketTruth:
+    """Sale and rent are separate markets; unknowns are said, not invented."""
+
+    @pytest.fixture
+    def mixed(self):
+        def prop(pid, city, price, kind, district=None):
+            return Property(id=pid, city=city, price=price, listing_type=kind, district=district)
+
+        return PropertyCollection(
+            properties=[
+                prop("s1", "Kraków", 500000, ListingType.SALE, "Podgórze"),
+                prop("s2", "Kraków", 700000, ListingType.SALE, "Krowodrza"),
+                prop("r1", "Kraków", 3000, ListingType.RENT, "Podgórze"),
+                prop("r2", "Kraków", 4000, ListingType.RENT, "Krowodrza"),
+            ],
+            total_count=4,
+        )
+
+    @pytest.mark.asyncio
+    async def test_area_defaults_to_sale_prices(self, market_client, mixed):
+        with patch("api.routers.market.load_collection", return_value=mixed):
+            sale = (await market_client.get("/api/v1/market/area/krakow")).json()
+            rent = (
+                await market_client.get(
+                    "/api/v1/market/area/Krakow", params={"listing_type": "rent"}
+                )
+            ).json()
+        assert sale["city"] == "Kraków"
+        assert sale["listing_type"] == "sale"
+        assert sale["median_price"] == 600000
+        assert rent["median_price"] == 3500
+
+    @pytest.mark.asyncio
+    async def test_district_is_applied_or_rejected(self, market_client, mixed):
+        with patch("api.routers.market.load_collection", return_value=mixed):
+            one = await market_client.get(
+                "/api/v1/market/area/Kraków", params={"district": "podgorze"}
+            )
+            unknown = await market_client.get(
+                "/api/v1/market/area/Kraków", params={"district": "Nowhere"}
+            )
+        assert one.json()["median_price"] == 500000
+        assert one.json()["district"] == "podgorze"
+        assert unknown.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_unknown_city_trends_is_404(self, market_client, mixed):
+        with patch("api.routers.market.load_collection", return_value=mixed):
+            resp = await market_client.get("/api/v1/market/trends", params={"city": "Berlin"})
+        assert resp.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_indicators_report_the_sample_and_no_invented_counts(self, market_client, mixed):
+        with patch("api.routers.market.load_collection", return_value=mixed):
+            data = (
+                await market_client.get("/api/v1/market/indicators", params={"city": "Kraków"})
+            ).json()
+        assert data["sample_size"] == 2
+        assert data["total_listings"] == 2
+        assert data["new_listings_7d"] is None
+        assert data["overall_trend"] == "insufficient_data"
+        assert [d["name"] for d in data["hottest_districts"]] == ["Krowodrza", "Podgórze"]
+
+    @pytest.mark.asyncio
+    async def test_compare_names_the_cheaper_area(self, market_client, mixed):
+        extra = PropertyCollection(
+            properties=[
+                *mixed.properties,
+                Property(id="w1", city="Warsaw", price=900000, listing_type=ListingType.SALE),
+            ],
+            total_count=5,
+        )
+        with patch("api.routers.market.load_collection", return_value=extra):
+            data = (
+                await market_client.get(
+                    "/api/v1/market/compare", params={"city1": "Warsaw", "city2": "Kraków"}
+                )
+            ).json()
+        assert data["cheaper_area"] == "Kraków"
+        assert data["price_difference"] == 300000

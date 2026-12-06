@@ -7,11 +7,16 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { MapTileTheme } from '@/components/ui/map-tile-theme';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, isRentalListing, priceCurrency } from '@/lib/format';
 import { pinLabel, pricePin } from '@/lib/map-pin';
 import { cn } from '@/lib/utils';
 
-import { computeBounds, computeCenter, type PropertyMapPoint } from './property-map-utils';
+import {
+  computeBounds,
+  computeCenter,
+  type MapHandle,
+  type PropertyMapPoint,
+} from './property-map-utils';
 import {
   clusterMapPoints,
   getClusterColor,
@@ -34,6 +39,29 @@ function FitBounds({ bounds }: { bounds: LatLngBoundsExpression | null }) {
     if (!bounds) return;
     map.fitBounds(bounds, { padding: [24, 24] });
   }, [bounds, map]);
+  return null;
+}
+
+/** Hands the page the buttons' handle once Leaflet's map exists. */
+function MapReady({
+  bounds,
+  onReady,
+}: {
+  bounds: LatLngBoundsExpression | null;
+  onReady?: (handle: MapHandle | null) => void;
+}) {
+  const map = useMap();
+  useEffect(() => {
+    if (!onReady) return;
+    onReady({
+      zoomIn: () => map.zoomIn(),
+      zoomOut: () => map.zoomOut(),
+      fitAll: () => {
+        if (bounds) map.fitBounds(bounds, { padding: [24, 24] });
+      },
+    });
+    return () => onReady(null);
+  }, [map, bounds, onReady]);
   return null;
 }
 
@@ -82,9 +110,12 @@ function ClusterMarker({
 export default function PropertyMap({
   points,
   className,
+  onReady,
 }: {
   points: PropertyMapPoint[];
   className?: string;
+  /** Receives the handle the page's zoom and fit buttons drive. */
+  onReady?: (handle: MapHandle | null) => void;
 }) {
   const t = useTranslations('property');
   const tSearch = useTranslations('search');
@@ -105,15 +136,20 @@ export default function PropertyMap({
   const iconCache = useMemo(() => new Map<string, ReturnType<typeof pricePin>>(), []);
 
   const markerIcon = useCallback(
-    (price?: number, currency?: string) => {
-      const key = `${price ?? 'none'}|${currency ?? 'PLN'}`;
+    (price?: number, currency?: string, rent = false) => {
+      const resolved = priceCurrency(currency);
+      const key = `${price ?? 'none'}|${resolved}|${rent ? 'rent' : 'sale'}`;
       const cached = iconCache.get(key);
       if (cached) return cached;
-      const icon = pricePin(pinLabel(price, currency ?? 'PLN', locale), false);
+      const amount = pinLabel(price, resolved, locale);
+      // A rent pin reads per month, like the row it belongs to.
+      const label =
+        rent && typeof price === 'number' ? t('card.perMonth', { price: amount }) : amount;
+      const icon = pricePin(label, false);
       iconCache.set(key, icon);
       return icon;
     },
-    [iconCache, locale]
+    [iconCache, locale, t]
   );
 
   const getClusterIcon = useCallback(
@@ -139,6 +175,7 @@ export default function PropertyMap({
           center={[center.lat, center.lon]}
           zoom={12}
           scrollWheelZoom={false}
+          zoomControl={!onReady}
           className="h-full w-full"
         >
           <TileLayer
@@ -146,13 +183,18 @@ export default function PropertyMap({
             url="/api/tiles/{z}/{x}/{y}"
           />
           <FitBounds bounds={bounds as LatLngBoundsExpression | null} />
+          <MapReady bounds={bounds as LatLngBoundsExpression | null} onReady={onReady} />
           <ZoomTracker onZoomChange={onZoomChange} />
           <MapTileTheme />
           {items.map((item) => {
             if (item.kind === 'point') {
               const p = item.point;
               return (
-                <Marker key={p.id} position={[p.lat, p.lon]} icon={markerIcon(p.price, p.currency)}>
+                <Marker
+                  key={p.id}
+                  position={[p.lat, p.lon]}
+                  icon={markerIcon(p.price, p.currency, isRentalListing(p))}
+                >
                   <Popup>
                     <div className="space-y-1">
                       <div className="font-semibold">{p.title ?? t('card.untitled')}</div>
@@ -162,7 +204,11 @@ export default function PropertyMap({
                       </div>
                       <div className="text-app font-medium">
                         {typeof p.price === 'number'
-                          ? formatPrice(p.price, p.currency, locale)
+                          ? isRentalListing(p)
+                            ? t('card.perMonth', {
+                                price: formatPrice(p.price, priceCurrency(p.currency), locale),
+                              })
+                            : formatPrice(p.price, priceCurrency(p.currency), locale)
                           : t('card.priceOnRequest')}
                       </div>
                       {p.id ? (
@@ -189,10 +235,7 @@ export default function PropertyMap({
                 key={item.id}
                 cluster={item}
                 zoom={zoom}
-                icon={getClusterIcon(
-                  item.count,
-                  getClusterColor(item.dominantType, item.isMixed)
-                )}
+                icon={getClusterIcon(item.count, getClusterColor(item.dominantType, item.isMixed))}
               >
                 <Popup>
                   <div className="space-y-2">

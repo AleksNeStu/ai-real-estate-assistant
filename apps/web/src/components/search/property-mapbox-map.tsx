@@ -1,6 +1,6 @@
 'use client';
 
-import { heatmapColorExpression } from "./heatmap-colors";
+import { heatmapColorExpression } from './heatmap-colors';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import mapboxgl, { type LngLatBoundsLike, type Map as MapboxMap } from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -9,6 +9,7 @@ import type { FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
 import {
   computeBounds,
   computeCenter,
+  type MapHandle,
   type PropertyMapPoint,
   type HeatmapMode,
 } from './property-map-utils';
@@ -38,13 +39,14 @@ interface MapboxPropertyMapProps {
   onMarkerClick?: (point: PropertyMapPoint) => void;
   onPolygonDraw?: (coordinates: PolygonCoordinates[]) => void;
   onPolygonClear?: () => void;
+  /** Receives the handle the page's zoom and fit buttons drive. */
+  onReady?: (handle: MapHandle | null) => void;
   className?: string;
   height?: string | number;
   mobileHeight?: string | number;
 }
 
 const DEFAULT_CENTER: [number, number] = [21.0122, 52.2297]; // [lon, lat] for Warsaw
-
 
 // Calculate weight based on heatmap mode
 function calculateWeight(point: PropertyMapPoint, mode: HeatmapMode): number {
@@ -115,6 +117,7 @@ export default function PropertyMapboxMap({
   onMarkerClick,
   onPolygonDraw,
   onPolygonClear,
+  onReady,
   className = '',
   height = '420px',
   mobileHeight = '60vh',
@@ -130,6 +133,7 @@ export default function PropertyMapboxMap({
   const [zoom, setZoom] = useState(12);
   const [debouncedZoom, setDebouncedZoom] = useState(12);
   const zoomTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const externalControls = useRef(Boolean(onReady));
 
   const center = useMemo(() => {
     const computed = computeCenter(points);
@@ -168,8 +172,11 @@ export default function PropertyMapboxMap({
       map.current = mapInstance;
       setMapInstance(mapInstance);
 
-      // Add navigation controls
-      mapInstance.addControl(new mapboxgl.NavigationControl(), 'top-right');
+      // The library's own zoom buttons, unless the page draws its own
+      // (two sets of zoom buttons in one corner is one too many).
+      if (!externalControls.current) {
+        mapInstance.addControl(new mapboxgl.NavigationControl(), 'top-right');
+      }
     });
 
     mapInstance.on('zoom', () => {
@@ -196,6 +203,23 @@ export default function PropertyMapboxMap({
       map.current = null;
     };
   }, [mapboxToken, center]);
+
+  // The page's own zoom and fit buttons drive this map.
+  useEffect(() => {
+    if (!onReady) return;
+    if (!mapInstance) {
+      onReady(null);
+      return;
+    }
+    onReady({
+      zoomIn: () => mapInstance.zoomIn(),
+      zoomOut: () => mapInstance.zoomOut(),
+      fitAll: () => {
+        if (bounds) mapInstance.fitBounds(bounds, { padding: 50, maxZoom: 15 });
+      },
+    });
+    return () => onReady(null);
+  }, [mapInstance, bounds, onReady]);
 
   // Fit bounds when points change
   useEffect(() => {
@@ -283,6 +307,7 @@ export default function PropertyMapboxMap({
                 locationUnavailable: t('card.locationUnavailable'),
                 beds: t('card.bedsUnit'),
                 locale,
+                perMonth: (amount) => t('card.perMonth', { price: amount }),
               })
             )
           )

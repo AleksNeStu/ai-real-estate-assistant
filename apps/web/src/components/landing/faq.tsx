@@ -44,7 +44,9 @@ export async function Faq() {
                   +
                 </span>
               </summary>
-              <p className="m-0 pr-14 pb-5 text-muted-foreground">{t(`faq.a${index}`)}</p>
+              <p className="m-0 max-w-prose pr-14 pb-5 text-muted-foreground">
+                {t(`faq.a${index}`)}
+              </p>
             </details>
           ))}
         </div>

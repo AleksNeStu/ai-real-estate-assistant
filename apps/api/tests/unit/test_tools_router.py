@@ -405,7 +405,9 @@ class TestTCOComparison:
             priority_score_b=60.0,
         )
 
-        with patch("api.routers.tools.TCOComparisonTool.calculate", return_value=mock_result):
+        with patch(
+            "api.routers.tools.finance.TCOComparisonTool.calculate", return_value=mock_result
+        ):
             payload = {
                 "scenario_a": {
                     "property_price": 300000,
@@ -1246,7 +1248,9 @@ class TestValuationFromTheRegister:
         # The catalogue listing knows its own city, street and area.
         asked = provider.outcome.await_args.args[0]
         assert asked["city"] == "Berlin"
-        assert asked["street"] == "Mitte"
+        # The neighbourhood is the comparison area, not a street.
+        assert asked["street"] == ""
+        assert asked["district"] == "Mitte"
         assert asked["area_sqm"] == 60
 
     @pytest.mark.asyncio
@@ -1838,11 +1842,15 @@ class TestGenerateListing:
 
         with (
             patch(
-                "api.routers.tools.PropertyDescriptionGeneratorTool", return_value=mock_desc_tool
+                "api.routers.tools.listing.PropertyDescriptionGeneratorTool",
+                return_value=mock_desc_tool,
             ),
-            patch("api.routers.tools.HeadlineGeneratorTool", return_value=mock_headline_tool),
             patch(
-                "api.routers.tools.SocialMediaContentGeneratorTool", return_value=mock_social_tool
+                "api.routers.tools.listing.HeadlineGeneratorTool", return_value=mock_headline_tool
+            ),
+            patch(
+                "api.routers.tools.listing.SocialMediaContentGeneratorTool",
+                return_value=mock_social_tool,
             ),
         ):
             transport = ASGITransport(app=app)
@@ -1950,10 +1958,11 @@ class TestGenerateListing:
 
         with (
             patch(
-                "api.routers.tools.PropertyDescriptionGeneratorTool", return_value=mock_desc_tool
+                "api.routers.tools.listing.PropertyDescriptionGeneratorTool",
+                return_value=mock_desc_tool,
             ),
-            patch("api.routers.tools.HeadlineGeneratorTool"),
-            patch("api.routers.tools.SocialMediaContentGeneratorTool"),
+            patch("api.routers.tools.listing.HeadlineGeneratorTool"),
+            patch("api.routers.tools.listing.SocialMediaContentGeneratorTool"),
         ):
             transport = ASGITransport(app=app)
             async with AsyncClient(transport=transport, base_url="http://test") as c:
@@ -1977,10 +1986,11 @@ class TestGenerateListing:
 
         with (
             patch(
-                "api.routers.tools.PropertyDescriptionGeneratorTool", return_value=mock_desc_tool
+                "api.routers.tools.listing.PropertyDescriptionGeneratorTool",
+                return_value=mock_desc_tool,
             ),
-            patch("api.routers.tools.HeadlineGeneratorTool"),
-            patch("api.routers.tools.SocialMediaContentGeneratorTool"),
+            patch("api.routers.tools.listing.HeadlineGeneratorTool"),
+            patch("api.routers.tools.listing.SocialMediaContentGeneratorTool"),
         ):
             transport = ASGITransport(app=app)
             async with AsyncClient(transport=transport, base_url="http://test") as c:
@@ -2009,10 +2019,11 @@ class TestGenerateListing:
 
         with (
             patch(
-                "api.routers.tools.PropertyDescriptionGeneratorTool", return_value=mock_desc_tool
+                "api.routers.tools.listing.PropertyDescriptionGeneratorTool",
+                return_value=mock_desc_tool,
             ),
-            patch("api.routers.tools.HeadlineGeneratorTool"),
-            patch("api.routers.tools.SocialMediaContentGeneratorTool"),
+            patch("api.routers.tools.listing.HeadlineGeneratorTool"),
+            patch("api.routers.tools.listing.SocialMediaContentGeneratorTool"),
         ):
             transport = ASGITransport(app=app)
             async with AsyncClient(transport=transport, base_url="http://test") as c:
@@ -2023,7 +2034,9 @@ class TestGenerateListing:
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["error"] is not None
-        assert "Boom" in data["error"]
+        # The exception text stays in the log.
+        assert "Boom" not in data["error"]
+        assert "Generation failed" in data["error"]
 
 
 class TestGenerateListingWithoutAProvider:
@@ -2043,10 +2056,10 @@ class TestGenerateListingWithoutAProvider:
 
         with (
             patch(
-                "api.routers.tools.get_optional_llm",
+                "api.routers.tools.listing.get_optional_llm",
                 AsyncMock(return_value=None),
             ),
-            patch("api.routers.tools.resolve_tool_llm", return_value=None),
+            patch("api.routers.tools.listing.resolve_tool_llm", return_value=None),
         ):
             transport = ASGITransport(app=app)
             async with AsyncClient(transport=transport, base_url="http://test") as c:
@@ -2065,10 +2078,10 @@ class TestGenerateListingWithoutAProvider:
 
         with (
             patch(
-                "api.routers.tools.get_optional_llm",
+                "api.routers.tools.listing.get_optional_llm",
                 AsyncMock(return_value=None),
             ),
-            patch("api.routers.tools.resolve_tool_llm", return_value=None),
+            patch("api.routers.tools.listing.resolve_tool_llm", return_value=None),
             patch("tools.listing_generator_tools.resolve_tool_llm", return_value=None),
         ):
             transport = ASGITransport(app=app)

@@ -141,8 +141,9 @@ test.describe('Market Trends', () => {
       await marketPage.setInterval('quarter');
       await marketPage.waitForLoad();
 
-      // Verify a new API call was made (interval change auto-fetches)
-      expect(trendsCalls).toBeGreaterThan(initialCalls);
+      // The interval refetches once the typing stops (400 ms debounce), so
+      // the call arrives after the select closes: poll for it.
+      await expect.poll(() => trendsCalls, { timeout: 10000 }).toBeGreaterThan(initialCalls);
     });
 
     test('should clear city filter and show default data', async ({ authenticatedPage }) => {

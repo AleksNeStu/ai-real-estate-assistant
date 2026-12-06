@@ -44,6 +44,8 @@ class TestClientIp:
         assert client_ip(request) == "203.0.113.5"
 
     def test_forwarded_for_is_the_fallback(self):
+        # Read from the right, skipping the deployment's own network: the
+        # 10.x hop is an internal proxy, the next one is the visitor.
         assert client_ip(_request({"x-forwarded-for": "198.51.100.1, 10.0.0.1"})) == "198.51.100.1"
 
     def test_socket_is_the_last_resort(self):
@@ -116,6 +118,23 @@ class TestGuardDependency:
         assert "Retry-After" in caught.value.headers
 
     def test_a_signed_in_caller_is_not_counted(self, monkeypatch):
+        from core.jwt import create_access_token
+
+        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings())
+        guard = llm_spend_guard()
+        # A verified token, not any string after "Bearer".
+        token = create_access_token("user-1")
+
+        async def run():
+            for _ in range(5):
+                await guard(_request({"authorization": f"Bearer {token}"}))
+
+        asyncio.run(run())
+
+    def test_a_forged_token_is_counted(self, monkeypatch):
+        import pytest
+        from fastapi import HTTPException
+
         monkeypatch.setattr(free_tier, "get_settings", lambda: _settings())
         guard = llm_spend_guard()
 
@@ -123,7 +142,8 @@ class TestGuardDependency:
             for _ in range(5):
                 await guard(_request({"authorization": "Bearer abc"}))
 
-        asyncio.run(run())
+        with pytest.raises(HTTPException):
+            asyncio.run(run())
 
     def test_the_canned_model_costs_nothing_so_nothing_is_counted(self, monkeypatch):
         monkeypatch.setattr(free_tier, "get_settings", lambda: _settings(demo_llm_mode=True))

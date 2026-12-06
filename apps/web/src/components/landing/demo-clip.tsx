@@ -62,8 +62,8 @@ export function DemoClip({ locale }: { locale: string }) {
           )}
         </div>
 
-        {/* One teal action: the play button of the section. It is the only
-            way into the clip, and it is gone once the clip is running. */}
+        {/* The play button is ink, not teal: the hero's search is the one
+            teal action of the first view, and this clip sits next to it. */}
         {!playing && !reduced ? (
           <button
             type="button"
@@ -71,7 +71,7 @@ export function DemoClip({ locale }: { locale: string }) {
             aria-label={t('demo.play')}
             className="absolute inset-0 flex items-center justify-center rounded-xl focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-action text-action-foreground shadow-[0_4px_16px_rgb(9_9_11/0.45)] transition-transform hover:scale-105">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-foreground text-background shadow-[0_4px_16px_rgb(9_9_11/0.45)] transition-transform hover:scale-105">
               <Play className="ml-0.5 h-6 w-6" aria-hidden="true" />
             </span>
           </button>

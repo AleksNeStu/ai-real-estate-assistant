@@ -100,12 +100,27 @@ def fetch_url_text(
     if not _url_is_safe(url, allowlist_domains):
         return None
     try:
-        with requests.get(
-            url,
-            timeout=timeout_seconds,
-            stream=True,
-            headers={"User-Agent": "ai-real-estate-assistant/1.0"},
-        ) as resp:
+        # Redirects are followed by hand, at most three, and every hop is
+        # checked again: a safe URL that redirects to an internal address
+        # would otherwise be fetched without a check.
+        for _ in range(4):
+            hop = requests.get(
+                url,
+                timeout=timeout_seconds,
+                stream=True,
+                allow_redirects=False,
+                headers={"User-Agent": "ai-real-estate-assistant/1.0"},
+            )
+            if hop.status_code not in (301, 302, 303, 307, 308):
+                break
+            location = hop.headers.get("location") or ""
+            hop.close()
+            url = requests.compat.urljoin(url, location)
+            if not location or not _url_is_safe(url, allowlist_domains):
+                return None
+        else:
+            return None
+        with hop as resp:
             if resp.status_code != 200:
                 return None
             content_type = (resp.headers.get("content-type") or "").lower()

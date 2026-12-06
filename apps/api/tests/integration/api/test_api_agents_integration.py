@@ -127,10 +127,10 @@ class TestAgentsAPI:
     @pytest.mark.asyncio
     async def test_get_own_profile_not_found(self, client):
         """Returns 404 when agent profile not found by agent_id=profile."""
-        # NOTE: /agents/profile matches /{agent_id} with agent_id="profile"
-        # because the {agent_id} route is registered before /profile in the router.
-        # This test verifies 404 behavior when no agent with id "profile" exists.
+        # /agents/profile is the caller's own profile, not an agent called
+        # "profile" (the old route order answered it as one).
         mock_repo = MagicMock()
+        mock_repo.get_by_user_id = AsyncMock(return_value=None)
         mock_repo.get_by_id = AsyncMock(return_value=None)
 
         with patch("api.routers.agents.AgentProfileRepository", return_value=mock_repo):

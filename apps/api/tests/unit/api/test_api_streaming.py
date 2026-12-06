@@ -142,3 +142,41 @@ def test_chat_streaming_unauthorized():
     payload = {"message": "Hello", "stream": True}
     response = client.post("/api/v1/chat", json=payload)
     assert response.status_code == 401
+
+
+def test_chat_streaming_sources_are_the_documents_the_answer_used(valid_headers):
+    """The citations are the agent's own documents, not a second retrieval."""
+    import json
+
+    mock_agent = MagicMock()
+
+    async def mock_stream(query):
+        mock_agent.last_source_documents = [
+            Document(page_content="Used", metadata={"id": "used-1"})
+        ]
+        yield json.dumps({"tool_call": {"name": "property_search", "args": "{}"}})
+        yield '{"content": "Answer"}'
+
+    mock_agent.astream_query = mock_stream
+    mock_agent.last_source_documents = []
+    mock_agent.get_sources_for_query = MagicMock(
+        return_value=[Document(page_content="Other", metadata={"id": "other-1"})]
+    )
+
+    mock_store = MagicMock()
+    mock_store.get_retriever.return_value = MagicMock()
+    app.dependency_overrides[get_vector_store] = lambda: mock_store
+    app.dependency_overrides[get_llm] = lambda: MagicMock()
+
+    try:
+        with patch("api.routers.chat.create_hybrid_agent", return_value=mock_agent):
+            response = client.post(
+                "/api/v1/chat", json={"message": "Hi", "stream": True}, headers=valid_headers
+            )
+        meta_line = response.text.split("event: meta\n", 1)[1].split("\n", 1)[0]
+        meta = json.loads(meta_line.removeprefix("data: "))
+        assert [s["metadata"]["id"] for s in meta["sources"]] == ["used-1"]
+        mock_agent.get_sources_for_query.assert_not_called()
+        assert [c["name"] for c in meta["tool_calls"]] == ["property_search"]
+    finally:
+        app.dependency_overrides = {}

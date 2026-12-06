@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { LegalDocumentView } from '@/components/legal/legal-document';
-import { TERMS } from '@/lib/legal';
+import { TERMS, termsDocument } from '@/lib/legal';
 import { pageMetadata } from '@/lib/metadata';
 
 /**
@@ -9,7 +9,13 @@ import { pageMetadata } from '@/lib/metadata';
  *
  * The second of the two documents the Google consent screen asks for. The
  * text is English on purpose - see the note in `@/lib/legal`.
+ *
+ * THE PAGE IS RENDERED PER REQUEST, on purpose: the document names the
+ * operator of the deployment, and the operator is read from the runtime
+ * environment. A page built once would carry the identity of the machine
+ * that built it.
  */
+export const dynamic = 'force-dynamic';
 export async function generateMetadata({
   params,
 }: {
@@ -29,9 +35,10 @@ export default async function TermsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const document = termsDocument();
 
   return (
-    <LegalDocumentView document={TERMS}>
+    <LegalDocumentView document={document}>
       <p className="text-app text-muted-foreground">
         What the deployment stores is on the{' '}
         <a

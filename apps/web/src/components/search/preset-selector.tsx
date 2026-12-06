@@ -158,9 +158,12 @@ export function PresetSelector({ onPresetSelect, currentFilters, className }: Pr
                 </div>
                 <div className="flex items-center gap-1 ml-2">
                   {!preset.is_default && (
-                    <button type="button"
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={(e) => handleSetDefault(preset, e)}
-                      className="p-1 hover:bg-muted rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                      className="size-6"
                       title={t('preset.setDefault')}
                       aria-label={`${t('preset.setDefault')} — ${preset.name}`}
                     >
@@ -168,11 +171,14 @@ export function PresetSelector({ onPresetSelect, currentFilters, className }: Pr
                         className="h-3 w-3 text-muted-foreground hover:text-warning"
                         aria-hidden="true"
                       />
-                    </button>
+                    </Button>
                   )}
-                  <button type="button"
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
                     onClick={(e) => handleDeletePreset(preset, e)}
-                    className="p-1 hover:bg-muted rounded focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="size-6"
                     disabled={deletingId === preset.id}
                     title={t('preset.deleteAria')}
                     aria-label={`${t('preset.deleteAria')} — ${preset.name}`}
@@ -181,7 +187,7 @@ export function PresetSelector({ onPresetSelect, currentFilters, className }: Pr
                       className="h-3 w-3 text-muted-foreground hover:text-destructive"
                       aria-hidden="true"
                     />
-                  </button>
+                  </Button>
                 </div>
               </DropdownMenuItem>
             ))

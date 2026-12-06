@@ -10,15 +10,18 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from agents.search_criteria import ParsedSearch, parse_search_query
 from api.dependencies import get_vector_store
 from api.deps.auth import get_optional_user
 from api.models import (
     RankingExplanation,
+    SearchParsed,
     SearchRequest,
     SearchResponse,
     SearchResultItem,
     SortField,
 )
+from api.routers.catalogue import catalogue_city_names
 from core.circuit_breaker import ServiceDegradedError, get_breaker
 from core.security_utils import sanitize_for_log
 from data.schemas import Property, normalize_property_metadata
@@ -132,6 +135,52 @@ def _convert_explanation_to_response(
     )
 
 
+_PARSED_FILTER_KEYS = ("city", "min_price", "max_price", "rooms", "property_type", "listing_type")
+
+
+async def _apply_query_criteria(
+    store: ChromaPropertyStore, request_body: SearchRequest, query: str
+) -> tuple[Optional[dict], ParsedSearch]:
+    """Read the query's own criteria and merge them into the request's filters.
+
+    A filter the page sent explicitly wins over what the text says. A drawn
+    area or a point replaces the place in the text, so no place is read then.
+    """
+    filters = dict(request_body.filters or {})
+    known_cities = await asyncio.to_thread(catalogue_city_names, store)
+    parsed = parse_search_query(query, known_cities)
+
+    geo_given = bool(
+        request_body.polygon or request_body.lat is not None or request_body.min_lat is not None
+    )
+    if geo_given or "city" in filters:
+        parsed.city = None
+        parsed.unmatched_location = None
+
+    for key, value in parsed.as_filters().items():
+        filters.setdefault(key, value)
+
+    # The parsed record reports what was applied, wherever it came from.
+    applied = ParsedSearch(unmatched_location=parsed.unmatched_location)
+    for key in _PARSED_FILTER_KEYS:
+        value = filters.get(key)
+        if value is None:
+            continue
+        if key in ("min_price", "max_price", "rooms"):
+            try:
+                value = float(value)
+            except (TypeError, ValueError):
+                continue
+        elif key == "listing_type":
+            value = getattr(value, "value", value)
+            if value not in ("sale", "rent"):
+                continue
+        else:
+            value = str(getattr(value, "value", value))
+        setattr(applied, key, value)
+    return (filters or None), applied
+
+
 @router.post("/search", response_model=SearchResponse, tags=["Search"])
 async def search_properties(
     request_body: SearchRequest,
@@ -194,6 +243,14 @@ async def search_properties(
                 detail=f"Invalid polygon: {polygon_error}",
             )
 
+    filters, parsed = await _apply_query_criteria(store, request_body, sanitized_query)
+    parsed_model = SearchParsed(**parsed.to_dict())
+
+    if parsed.unmatched_location:
+        # The query names a place the catalogue does not hold. Listings from
+        # other cities are not an answer to it: say so with an empty result.
+        return SearchResponse(results=[], count=0, parsed=parsed_model)
+
     try:
         # Perform hybrid search (Vector + Keyword) with circuit breaker
         async def _do_search():
@@ -205,7 +262,7 @@ async def search_properties(
                 store.hybrid_search,
                 query=sanitized_query,
                 k=request_body.limit,
-                filters=request_body.filters,
+                filters=filters,
                 alpha=request_body.alpha,
                 lat=request_body.lat,
                 lon=request_body.lon,
@@ -254,10 +311,11 @@ async def search_properties(
         explanations = []
         if request_body.include_explanation:
             explainer = create_ranking_explainer()
-            explanations = explainer.explain_results(
+            explanations = await asyncio.to_thread(
+                explainer.explain_results,
                 results=results,
                 query=sanitized_query,
-                user_criteria=request_body.filters,
+                user_criteria=filters,
             )
 
         items = []
@@ -315,7 +373,7 @@ async def search_properties(
                 )
                 continue
 
-        response = SearchResponse(results=items, count=len(items))
+        response = SearchResponse(results=items, count=len(items), parsed=parsed_model)
 
         # Store in cache (Task #55). A signed-in buyer's results are not
         # cached: they depend on a memory that changes.
@@ -337,5 +395,5 @@ async def search_properties(
         logger.error("Search failed: %s", sanitize_for_log(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Search operation failed: {str(e)}",
+            detail="The search could not be completed. Please try again.",
         ) from e

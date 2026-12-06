@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 
-import { formatPrice, resolveLocale } from '@/lib/format';
+import { formatPrice, priceCurrency, resolveLocale } from '@/lib/format';
 import type { ForecastPoint, PriceForecastResponse } from '@/lib/api/tools';
 
 /**
@@ -49,11 +49,7 @@ function currencySymbol(currency: string, locale: string): string {
 }
 
 /** The band under a value: the two edges the model is uncertain between. */
-export function formatBand(
-  point: ForecastPoint,
-  currency: string,
-  locale: string
-): string {
+export function formatBand(point: ForecastPoint, currency: string, locale: string): string {
   const symbol = currencySymbol(currency, locale);
   const low = compactNumber(point.lower_bound, locale);
   const high = compactNumber(point.upper_bound, locale);
@@ -68,7 +64,7 @@ export interface ForecastLedgerProps {
 export function ForecastLedger({ result, className }: ForecastLedgerProps) {
   const t = useTranslations('pages.valuation');
   const locale = useLocale();
-  const currency = result.currency || 'EUR';
+  const currency = priceCurrency(result.currency);
 
   return (
     <div
@@ -81,9 +77,7 @@ export function ForecastLedger({ result, className }: ForecastLedgerProps) {
       data-testid="valuation-forecast-ledger"
     >
       <div className="flex flex-col gap-0.5 border-b border-border py-3 pr-2">
-        <span className="text-annot leading-4 text-muted-foreground">
-          {t('result.today')}
-        </span>
+        <span className="text-annot leading-4 text-muted-foreground">{t('result.today')}</span>
         <span className="font-mono text-h3 font-semibold leading-6 text-foreground">
           {formatPrice(result.current_estimate, currency, locale)}
         </span>

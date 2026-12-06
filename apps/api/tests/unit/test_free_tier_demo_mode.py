@@ -67,7 +67,9 @@ class TestFreeTierDemoMode:
 
         free_tier.get_llm_for_free_user()
 
-        assert built == list(free_tier._PROVIDERS_BY_NAME)
+        # The default cascade is walked; the opt-in providers (mistral,
+        # deepseek) are reached only when the deployment names them.
+        assert built == free_tier.DEFAULT_FREE_TIER_CASCADE
 
 
 class TestGoogleFallbackModel:

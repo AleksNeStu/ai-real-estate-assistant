@@ -219,7 +219,7 @@ The code path, from the endpoint down:
 
 | Layer | File |
 |---|---|
-| HTTP endpoint | `apps/api/api/routers/tools.py` → `POST /tools/valuation` |
+| HTTP endpoint | `apps/api/api/routers/tools/analysis.py` → `POST /tools/valuation` |
 | The comparison | `apps/api/services/rcn_valuation.py` |
 | The register | `apps/api/data/rcn/rcn_client.py` (export download + cache), `apps/api/data/rcn/rcn_ingest.py` |
 | The tool the assistant calls | `apps/api/tools/rcn_valuation_tool.py` |

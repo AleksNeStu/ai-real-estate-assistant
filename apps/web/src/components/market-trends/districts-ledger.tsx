@@ -7,6 +7,8 @@ import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { formatPrice } from '@/lib/format';
 import type { MarketIndicators } from '@/lib/types';
 
+import { MissingValue } from './market-indicators';
+
 /**
  * The districts that moved.
  *
@@ -17,8 +19,9 @@ import type { MarketIndicators } from '@/lib/types';
 
 interface District {
   name: string;
-  avg_price: number;
-  count: number;
+  /** Null when the district has too few listings for a median. */
+  median_price: number | null;
+  count: number | null;
 }
 
 export interface DistrictsLedgerProps {
@@ -31,11 +34,19 @@ export interface DistrictsLedgerProps {
    * would be a guess.
    */
   currency?: string;
+  /** The market is rents: every median is a monthly figure and reads "/mo". */
+  perMonth?: boolean;
   className?: string;
 }
 
-export function DistrictsLedger({ indicators, currency, className }: DistrictsLedgerProps) {
+export function DistrictsLedger({
+  indicators,
+  currency,
+  perMonth = false,
+  className,
+}: DistrictsLedgerProps) {
   const t = useTranslations('pages.marketTrends');
+  const tCard = useTranslations('property.card');
   const tCma = useTranslations('cma.preview');
   const locale = useLocale();
 
@@ -43,6 +54,8 @@ export function DistrictsLedger({ indicators, currency, className }: DistrictsLe
   const coldest = indicators.coldest_districts ?? [];
 
   if (hottest.length === 0 && coldest.length === 0) return null;
+
+  const monthly = (price: string): string => (perMonth ? tCard('perMonth', { price }) : price);
 
   const renderList = (
     title: string,
@@ -72,11 +85,19 @@ export function DistrictsLedger({ indicators, currency, className }: DistrictsLe
               {district.name}
             </span>
             <span className="flex shrink-0 items-baseline gap-3">
-              <MonoAnnotation>{tCma('listings', { count: district.count })}</MonoAnnotation>
+              {typeof district.count === 'number' ? (
+                <MonoAnnotation>{tCma('listings', { count: district.count })}</MonoAnnotation>
+              ) : null}
               <span className="font-mono text-app font-semibold text-foreground">
-                {currency
-                  ? formatPrice(district.avg_price, currency, locale)
-                  : district.avg_price.toLocaleString()}
+                {typeof district.median_price !== 'number' ? (
+                  <MissingValue label={t('notEnoughData')} />
+                ) : (
+                  monthly(
+                    currency
+                      ? formatPrice(district.median_price, currency, locale)
+                      : district.median_price.toLocaleString()
+                  )
+                )}
               </span>
             </span>
           </div>

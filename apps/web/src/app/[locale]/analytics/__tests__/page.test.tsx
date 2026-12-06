@@ -45,9 +45,7 @@ jest.mock('@/components/analytics/advanced-investment-analyzer', () => ({
 }));
 
 jest.mock('@/components/analytics/portfolio-analyzer', () => ({
-  PortfolioAnalyzer: () => (
-    <div data-testid="portfolio-analyzer">Portfolio Analyzer Component</div>
-  ),
+  PortfolioAnalyzer: () => <div data-testid="portfolio-analyzer">Portfolio Analyzer Component</div>,
 }));
 
 jest.mock('@/components/analytics/rent-vs-buy-calculator', () => ({
@@ -84,7 +82,8 @@ describe('AnalyticsPage', () => {
   it('says that the tools are deterministic', () => {
     render(<AnalyticsPage />);
     expect(
-      screen.getAllByText('deterministic · no model needed · currency follows the listing').length
+      screen.getAllByText('deterministic · no model needed · prices in the deployment currency')
+        .length
     ).toBeGreaterThan(0);
   });
 });

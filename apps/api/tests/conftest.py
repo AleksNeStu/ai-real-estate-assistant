@@ -205,6 +205,17 @@ def clear_lru_caches() -> Iterator[None]:
 
 
 @pytest.fixture(scope="function", autouse=True)
+def reset_per_route_limits() -> Iterator[None]:
+    """The per-address form limits count across the process: every test
+    starts with a clean count, or the sixth contact-form test of a worker
+    would answer 429."""
+    from api.middleware.rate_limit import reset_route_limits
+
+    reset_route_limits()
+    yield
+
+
+@pytest.fixture(scope="function", autouse=True)
 def restore_dependency_overrides() -> Iterator[None]:
     """The dependency overrides of the application are process-wide state.
 

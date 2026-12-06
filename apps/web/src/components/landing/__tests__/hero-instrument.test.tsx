@@ -16,11 +16,7 @@ import { formatMapPinPrice } from '@/lib/format';
 
 jest.mock('@/components/landing/hero-map', () => ({
   __esModule: true,
-  default: ({
-    points,
-  }: {
-    points: { id: string; lat: number; lon: number }[];
-  }) => (
+  default: ({ points }: { points: { id: string; lat: number; lon: number }[] }) => (
     <div data-testid="hero-map" data-count={points.length}>
       {points.map((point) => `${point.id}@${point.lat},${point.lon}`).join(' ')}
     </div>
@@ -125,5 +121,65 @@ describe('the pin on the map', () => {
 
   it('never leaves the pin empty', () => {
     expect(formatMapPinPrice(undefined, 'PLN', 'en')).toBe('—');
+  });
+});
+
+describe('the rows and the chips of the hero instrument', () => {
+  function respond(body: unknown, ok = true) {
+    global.fetch = jest.fn(async () => ({
+      ok,
+      status: ok ? 200 : 503,
+      json: async () => body,
+    })) as unknown as typeof fetch;
+  }
+
+  it('computes the monthly estimate per sale row instead of a fixed figure', async () => {
+    respond({
+      count: 1,
+      results: [{ property: { ...RESULTS[0].property, listing_type: 'sale' }, score: 0.9 }],
+    });
+    render(<HeroInstrument query="flat in Kraków" locale="en" />);
+
+    await waitFor(() => expect(screen.getByTestId('instrument-row')).toBeInTheDocument());
+    const row = screen.getByTestId('instrument-row');
+    expect(row.textContent).not.toContain('2 473');
+    // 322 000 at 20% down, 30 years, 6.5% is about 1 628 a month.
+    expect(row.textContent).toMatch(/≈PLN\s?1,628\/mo/);
+  });
+
+  it('reads a rent per month with no estimate and no price per m²', async () => {
+    respond({
+      count: 1,
+      results: [{ property: { ...RESULTS[1].property, listing_type: 'rent' }, score: 0.9 }],
+    });
+    render(<HeroInstrument query="flat in Kraków" locale="en" />);
+
+    await waitFor(() => expect(screen.getByTestId('instrument-row')).toBeInTheDocument());
+    const row = screen.getByTestId('instrument-row');
+    expect(row.textContent).toContain('/mo');
+    expect(row.textContent).not.toContain('≈');
+    expect(row.textContent).not.toContain('/m²');
+  });
+
+  it('draws only the chips that were applied', async () => {
+    respond({
+      count: 1,
+      results: [{ property: { ...RESULTS[0].property, listing_type: 'sale' }, score: 0.9 }],
+      parsed: { city: 'Kraków', max_price: 500000, rooms: null, property_type: null },
+    });
+    render(<HeroInstrument query="flat in Kraków" locale="en" />);
+
+    await waitFor(() => expect(screen.getByText('city = Kraków')).toBeInTheDocument());
+    expect(screen.queryByText(/rooms =/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/type =/)).not.toBeInTheDocument();
+  });
+
+  it('says so in a sentence when the catalogue does not answer', async () => {
+    respond({}, false);
+    render(<HeroInstrument query="flat in Kraków" locale="en" />);
+
+    await waitFor(() =>
+      expect(screen.getByTestId('instrument-state')).toHaveTextContent(/did not answer/)
+    );
   });
 });

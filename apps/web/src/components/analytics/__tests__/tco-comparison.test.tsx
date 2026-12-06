@@ -1,3 +1,4 @@
+import { formatSignedMoney } from '@/lib/format';
 /**
  * Tests for the TCO comparison component (Task #96).
  *
@@ -33,9 +34,8 @@ const copy = (namespace: string, key: string): string => {
   return typeof value === 'string' ? value : key;
 };
 
-/** The currency shape the component prints: whole dollars, no cents. */
-const usd = (value: number): string =>
-  `$${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+/** The currency shape the component prints: the deployment currency, no cents. */
+const usd = (value: number): string => formatSignedMoney(value);
 
 const scenarioA: EnhancedTCOResult = {
   monthly_payment: 2533.43,
@@ -170,6 +170,10 @@ const comparisonResult: TCOComparisonResult = {
   priority_score_b: 0.7,
 };
 
+/** The money as a matcher: the space Intl writes is a space to the reader. */
+const moneyText = (text: string) => (content: string) =>
+  content.replace(/\s/g, ' ') === text.replace(/\s/g, ' ');
+
 describe('TCOComparison', () => {
   beforeEach(() => {
     (compareTCO as jest.Mock).mockReset();
@@ -190,9 +194,7 @@ describe('TCOComparison', () => {
 
     // The empty state: the form is there, the answer is not.
     expect(screen.queryByText(copy('mortgage', 'tco.comparisonSummary'))).not.toBeInTheDocument();
-    expect(
-      screen.queryByText(copy('mortgage', 'charts.projection.title'))
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(copy('mortgage', 'charts.projection.title'))).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: copy('investment', 'tcoComparison.compareScenarios') })
     ).toBeEnabled();
@@ -220,8 +222,8 @@ describe('TCOComparison', () => {
     );
 
     // The summary rows carry the numbers the API returned.
-    expect(screen.getByText('+$690')).toBeInTheDocument();
-    expect(screen.getByText('+$2,500')).toBeInTheDocument();
+    expect(screen.getByText(moneyText('+PLN 690'))).toBeInTheDocument();
+    expect(screen.getByText(moneyText('+PLN 2,500'))).toBeInTheDocument();
     expect(screen.getByText('7.5 years')).toBeInTheDocument();
 
     // The recommendation and its reason.
@@ -231,14 +233,14 @@ describe('TCOComparison', () => {
     expect(screen.getByText(/More space for the money/)).toBeInTheDocument();
 
     // The scenario cards carry their own values.
-    expect(screen.getByText(usd(scenarioA.monthly_tco))).toBeInTheDocument();
-    expect(screen.getByText(usd(scenarioB.monthly_tco))).toBeInTheDocument();
-    expect(screen.getByText(usd(scenarioA.annual_tco))).toBeInTheDocument();
-    expect(screen.getByText(usd(scenarioB.annual_tco))).toBeInTheDocument();
-    expect(screen.getByText(usd(scenarioA.total_ownership_cost))).toBeInTheDocument();
-    expect(screen.getByText(usd(scenarioB.total_ownership_cost))).toBeInTheDocument();
-    expect(screen.getByText(usd(scenarioA.down_payment))).toBeInTheDocument();
-    expect(screen.getByText(usd(scenarioB.down_payment))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(usd(scenarioA.monthly_tco)))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(usd(scenarioB.monthly_tco)))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(usd(scenarioA.annual_tco)))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(usd(scenarioB.annual_tco)))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(usd(scenarioA.total_ownership_cost)))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(usd(scenarioB.total_ownership_cost)))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(usd(scenarioA.down_payment)))).toBeInTheDocument();
+    expect(screen.getByText(moneyText(usd(scenarioB.down_payment)))).toBeInTheDocument();
 
     // The recommended scenario is marked as such.
     expect(screen.getByText(copy('mortgage', 'tco.recommended'))).toBeInTheDocument();
@@ -255,14 +257,12 @@ describe('TCOComparison', () => {
     });
 
     // The milestone numbers come from the projections of scenario A.
-    expect(screen.getByText('Cost: $250K')).toBeInTheDocument();
-    expect(screen.getByText('Equity: $80K')).toBeInTheDocument();
-    expect(screen.getByText('Value: $450K')).toBeInTheDocument();
+    expect(screen.getByText(moneyText('Cost: PLN 250K'))).toBeInTheDocument();
+    expect(screen.getByText(moneyText('Equity: PLN 80K'))).toBeInTheDocument();
+    expect(screen.getByText(moneyText('Value: PLN 450K'))).toBeInTheDocument();
 
     // The chart says whose projections it draws.
-    const header = screen
-      .getByText(copy('mortgage', 'charts.projection.title'))
-      .closest('div');
+    const header = screen.getByText(copy('mortgage', 'charts.projection.title')).closest('div');
     expect(header).not.toBeNull();
     expect(within(header as HTMLElement).getByText('Central Apartment')).toBeInTheDocument();
   });
@@ -282,8 +282,8 @@ describe('TCOComparison', () => {
     });
 
     // "$-1,200" is not a shape any locale prints.
-    expect(screen.getByText('-$1,200')).toBeInTheDocument();
-    expect(screen.getByText('-$2,500')).toBeInTheDocument();
+    expect(screen.getByText(moneyText('-PLN 1,200'))).toBeInTheDocument();
+    expect(screen.getByText(moneyText('-PLN 2,500'))).toBeInTheDocument();
   });
 
   it('renders no projection chart when the scenario carries no projections', async () => {
@@ -299,11 +299,9 @@ describe('TCOComparison', () => {
       expect(screen.getByText(copy('mortgage', 'tco.comparisonSummary'))).toBeInTheDocument();
     });
 
-    expect(
-      screen.queryByText(copy('mortgage', 'charts.projection.title'))
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(copy('mortgage', 'charts.projection.title'))).not.toBeInTheDocument();
     // The rest of the answer is still there.
-    expect(screen.getByText('+$690')).toBeInTheDocument();
+    expect(screen.getByText(moneyText('+PLN 690'))).toBeInTheDocument();
   });
 
   it('shows the error state when the comparison fails', async () => {
