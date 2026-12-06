@@ -309,7 +309,7 @@
       "city": "city = {value}",
       "minPrice": "price ≥ {value}",
       "maxPrice": "price ≤ {value}",
-      "rooms": "rooms = {value}",
+      "rooms": "rooms ≥ {value}",
       "type": "type = {value}",
       "listing": "listing = {value}"
     },

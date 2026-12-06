@@ -1837,7 +1837,7 @@
       "city": "город = {value}",
       "minPrice": "цена ≥ {value}",
       "maxPrice": "цена ≤ {value}",
-      "rooms": "комнаты = {value}",
+      "rooms": "комнат ≥ {value}",
       "type": "тип = {value}",
       "listing": "сделка = {value}"
     },

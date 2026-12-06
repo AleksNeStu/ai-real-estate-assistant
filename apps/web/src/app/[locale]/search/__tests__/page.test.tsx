@@ -656,7 +656,7 @@ describe('SearchPage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /search/i }));
 
-    await waitFor(() => expect(screen.getByText('rooms = 2')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('rooms ≥ 2')).toBeInTheDocument());
     expect(screen.getByText('listing = sale')).toBeInTheDocument();
     expect(screen.getByText(/price ≤ PLN\s500,000/)).toBeInTheDocument();
     // The rows are all in Kraków, but the server applied no city.

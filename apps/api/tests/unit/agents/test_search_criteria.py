@@ -100,3 +100,20 @@ def test_listing_type(query, listing_type):
 )
 def test_property_type(query, ptype):
     assert parse_search_query(query, CATALOGUE).property_type == ptype
+
+
+def test_a_purchase_budget_asks_for_sales_only():
+    """'under 500k' is a price to buy, so rents (all under 500k) are not matched."""
+    parsed = parse_search_query("2-bedroom apartment in Krakow under 500k", ["Kraków"])
+    assert parsed.max_price == 500000
+    assert parsed.listing_type == "sale"
+
+
+def test_a_rent_sized_budget_stays_undecided():
+    parsed = parse_search_query("flat in Krakow under 3000", ["Kraków"])
+    assert parsed.listing_type is None
+
+
+def test_an_explicit_rent_wins_over_the_budget_rule():
+    parsed = parse_search_query("house for rent in Krakow under 500k", ["Kraków"])
+    assert parsed.listing_type == "rent"

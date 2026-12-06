@@ -309,6 +309,10 @@ def _find_foreign_place(query: str, folded_query: str) -> Optional[str]:
     return None
 
 
+# The smallest budget read as a purchase price rather than a monthly rent.
+PURCHASE_BUDGET_FLOOR = 50_000.0
+
+
 def parse_search_query(query: str, known_cities: Iterable[str]) -> ParsedSearch:
     """Read the place, price, rooms, property type and rent-or-sale out of a query."""
     parsed = ParsedSearch()
@@ -338,5 +342,13 @@ def parse_search_query(query: str, known_cities: Iterable[str]) -> ParsedSearch:
     is_sale = bool(_SALE_WORDS.search(folded))
     if is_rent != is_sale:
         parsed.listing_type = "rent" if is_rent else "sale"
+    elif not is_rent and not is_sale:
+        # A budget of this size is a purchase price, never a monthly rent: no
+        # rent in the catalogue's currencies comes near it. Without this,
+        # "under 500k" matched every rent (they are all under 500k) and the
+        # visitor who asked for a flat to buy was shown flats to rent.
+        budget = max(parsed.min_price or 0.0, parsed.max_price or 0.0)
+        if budget >= PURCHASE_BUDGET_FLOOR:
+            parsed.listing_type = "sale"
 
     return parsed

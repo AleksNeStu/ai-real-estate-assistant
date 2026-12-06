@@ -1837,7 +1837,7 @@
       "city": "miasto = {value}",
       "minPrice": "cena ≥ {value}",
       "maxPrice": "cena ≤ {value}",
-      "rooms": "pokoje = {value}",
+      "rooms": "pokoje ≥ {value}",
       "type": "typ = {value}",
       "listing": "oferta = {value}"
     },
