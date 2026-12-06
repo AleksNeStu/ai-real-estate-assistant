@@ -432,7 +432,7 @@ def clear_vector_store_cache() -> None:
     Useful for testing to ensure fresh state between tests.
     Prevents lru_cache pollution when tests run in parallel.
     """
-    get_vector_store.cache_clear()
+    _clear_vector_store_cache()
 
 
 def clear_knowledge_store_cache() -> None:

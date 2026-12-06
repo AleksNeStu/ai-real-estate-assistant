@@ -138,7 +138,7 @@ class RcnValuationProvider:
 
         place = find_place(city) if district else None
         entry = find_district(place, district) if place is not None else None
-        if entry is None:
+        if place is None or entry is None:
             return None
         return f"{entry.name}, {place.name}", [normalize_text(s) for s in entry.streets]
 
