@@ -41,6 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **No exception text reaches a visitor**, inputs are bounded, the public agent
   payloads carry no account fields, and the web fetch re-checks every redirect
   hop.
+- **`dompurify` 3.5.0 closes the `SAFE_FOR_TEMPLATES` bypass alerts.** The
+  override in `apps/web/package.json` moves from 3.4.17 to the patched version,
+  and the web lockfile with it.
 
 ### Fixed
 - **A number the data cannot give is a dash with its reason, never a zero.**
