@@ -99,7 +99,9 @@ async def test_hybrid_property_agent_astream_query_hybrid_path():
     agent.rag_chain.ainvoke = AsyncMock(return_value={"answer": "RAG Answer"})
 
     chunks = [chunk async for chunk in agent.astream_query("q")]
-    assert chunks == ['{"content": "RAG Answer"}']
+    # The retrieval is reported as a property_search tool call besides the text.
+    assert [c for c in chunks if "tool_call" not in c] == ['{"content": "RAG Answer"}']
+    assert any('"property_search"' in c for c in chunks)
 
 
 @pytest.mark.asyncio
@@ -168,7 +170,9 @@ async def test_hybrid_property_agent_astream_with_rag_emits_chunk():
     )
 
     chunks = [chunk async for chunk in agent._astream_with_rag("q", analysis)]
-    assert chunks == ['{"content": "RAG Chunk"}']
+    # The retrieval is reported as a property_search tool call besides the text.
+    assert [c for c in chunks if "tool_call" not in c] == ['{"content": "RAG Chunk"}']
+    assert any('"property_search"' in c for c in chunks)
 
 
 @pytest.mark.asyncio
