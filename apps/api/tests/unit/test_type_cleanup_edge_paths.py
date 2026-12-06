@@ -34,7 +34,7 @@ from utils.free_tier import _try_create_openrouter_free
 @pytest.mark.asyncio
 async def test_the_tco_comparison_answers_with_both_scenarios():
     """The comparison is made between the two scenarios it was given."""
-    result = await tools.compare_tco(
+    result = await tools.finance.compare_tco(
         TCOComparisonInput(
             scenario_a=TCOInput(property_price=300_000.0),
             scenario_b=TCOInput(property_price=450_000.0),
