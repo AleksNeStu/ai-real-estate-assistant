@@ -32,6 +32,7 @@ export async function streamChatMessage(
     sessionId?: string;
     intermediateSteps?: ChatResponse['intermediate_steps'];
     toolCalls?: ChatResponse['tool_calls'];
+    provider?: string;
   }) => void,
   options?: {
     /** Enable heartbeat monitoring (default: true) */
@@ -163,7 +164,9 @@ export async function streamChatMessage(
             const intermediateSteps = (parsed as { intermediate_steps?: unknown })
               .intermediate_steps;
             const toolCalls = (parsed as { tool_calls?: unknown }).tool_calls;
+            const provider = (parsed as { provider?: unknown }).provider;
             onMeta({
+              provider: typeof provider === 'string' && provider ? provider : undefined,
               sources: Array.isArray(sources) ? (sources as ChatResponse['sources']) : undefined,
               sourcesTruncated:
                 typeof sourcesTruncated === 'boolean' ? sourcesTruncated : undefined,

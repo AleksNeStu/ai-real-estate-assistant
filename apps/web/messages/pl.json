@@ -503,6 +503,19 @@
     "send": "Wyślij",
     "aiLabel": "Asystent AI",
     "aiDisclaimer": "Ta odpowiedź została wygenerowana przez AI. Zweryfikuj ważne informacje niezależnie.",
+    "provider": {
+      "label": "Model",
+      "auto": "Auto (kolejność wdrożenia)",
+      "regions": {
+        "aggregator": "Agregator",
+        "eu": "UE",
+        "us": "USA",
+        "cn": "Chiny",
+        "local": "Lokalnie",
+        "other": "Inne"
+      },
+      "answeredBy": "odpowiedział {provider}"
+    },
     "aiDisclosureNotice": "Treść generowana przez AI może nie być zawsze dokładna. W przypadku ważnych decyzji skonsultuj się z profesjonalnym pośrednikiem lub doradcą nieruchomości.",
     "context": {
       "toolsUsed": "Użyte narzędzia",
@@ -4086,7 +4099,7 @@
         "q3": "Czy mogę uruchomić je samodzielnie?",
         "a3": "Tak. Licencja MIT, Docker Compose, 5-minutowy start i pełny kod na GitHubie. Dodaj własne klucze API LLM (OpenAI, Anthropic, Google, Grok, DeepSeek lub lokalny Ollama) oraz dane oparte na ChromaDB.",
         "q4": "Czy działające demo jest prawdziwe?",
-        "a4": "Działające demo odpowiada prawdziwym modelem językowym — na wdrożonej instancji działa MiniMax — a wycenę bierze z oficjalnego rejestru cen notarialnych (Rejestr Cen Nieruchomości), który od 13 lutego 2026 jest bezpłatny na mocy prawa: przy każdej wycenie widać sprzedaże porównawcze, okres i obszar porównania, na których opiera się wynik. Katalog 250 przygotowanych ofert służy do przeglądania — to nie jest strumień ofert na żywo.",
+        "a4": "Działające demo odpowiada prawdziwym modelem językowym (odwiedzający może wybrać dostawcę spośród oferowanych przez wdrożenie, pogrupowanych według regionu), a wycenę bierze z oficjalnego rejestru cen notarialnych (Rejestr Cen Nieruchomości), który od 13 lutego 2026 jest bezpłatny na mocy prawa: przy każdej wycenie widać sprzedaże porównawcze, okres i obszar porównania, na których opiera się wynik. Katalog 250 przygotowanych ofert służy do przeglądania — to nie jest strumień ofert na żywo.",
         "q5": "Czym różni się od PropVector AI?",
         "a5": "PropVector AI (propvectorai.com) to hostowana wersja SaaS zbudowana na tym otwartym kodzie, z zarządzanymi kontami, strumieniami danych na żywo, CRM AI i funkcjami dla enterprise. Repozytorium pozostaje open-core: silnik jest darmowy, a funkcje komercyjne żyją w produkcie hostowanym.",
         "q6": "Które języki są obsługiwane?",

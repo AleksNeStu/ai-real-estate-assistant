@@ -48,6 +48,11 @@ export interface DeploymentCapabilities {
     mode: 'local-model' | 'provider';
     provider: string;
     model: string;
+    /**
+     * The providers an anonymous visitor may put first: the deployment's
+     * free cascade, buildable now. Absent or empty means no choice.
+     */
+    choices?: ProviderChoice[];
   };
   data: {
     /** True means the catalogue of the deployment is the seeded demo one. */
@@ -114,6 +119,13 @@ export interface DeploymentCapabilities {
  * The caller decides what to do when the request itself fails: a network
  * error must not hide the UI, it must only keep the optimistic rendering.
  */
+/** One provider a visitor may choose, with where it answers from. */
+export interface ProviderChoice {
+  id: string;
+  label: string;
+  region: 'aggregator' | 'eu' | 'us' | 'cn' | 'local' | 'other';
+}
+
 export async function getCapabilities(): Promise<DeploymentCapabilities> {
   const response = await safeFetch(`${getApiUrl()}/capabilities`, {
     method: 'GET',

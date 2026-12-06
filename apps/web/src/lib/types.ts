@@ -84,6 +84,8 @@ export interface ChatRequest {
   session_id?: string;
   stream?: boolean;
   include_intermediate_steps?: boolean;
+  /** The visitor's choice of provider, one of `capabilities.llm.choices`. */
+  provider?: string;
 }
 
 export interface ChatResponse {
@@ -95,6 +97,8 @@ export interface ChatResponse {
   sources_truncated?: boolean;
   session_id?: string;
   intermediate_steps?: Array<Record<string, unknown>>;
+  /** The free-tier provider that answered, when the cascade answered. */
+  provider?: string;
   /** The tool calls the agent made, as data. */
   tool_calls?: Array<{
     name: string;

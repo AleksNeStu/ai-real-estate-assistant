@@ -434,6 +434,19 @@
     "send": "Senden",
     "aiLabel": "KI-Assistent",
     "aiDisclaimer": "Diese Antwort wurde von KI erzeugt. Prüfe wichtige Informationen eigenständig.",
+    "provider": {
+      "label": "Modell",
+      "auto": "Auto (Reihenfolge der Installation)",
+      "regions": {
+        "aggregator": "Aggregator",
+        "eu": "EU",
+        "us": "USA",
+        "cn": "China",
+        "local": "Lokal",
+        "other": "Andere"
+      },
+      "answeredBy": "beantwortet von {provider}"
+    },
     "aiDisclosureNotice": "KI-generierte Inhalte sind nicht immer korrekt. Lass dich bei wichtigen Entscheidungen von einem professionellen Immobilienmakler oder Berater beraten.",
     "emptyState": {
       "title": "Starte ein Gespräch",

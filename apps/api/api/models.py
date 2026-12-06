@@ -167,6 +167,16 @@ class ChatRequest(BaseModel):
     session_id: Optional[str] = None
     stream: bool = False
     include_intermediate_steps: bool = False
+    provider: Optional[str] = Field(
+        None,
+        max_length=32,
+        pattern=r"^[a-z0-9-]+$",
+        description=(
+            "An anonymous visitor's choice of provider: one id of the deployment's "
+            "free-tier choices (GET /capabilities, llm.choices). It answers first; "
+            "the rest of the cascade still follows."
+        ),
+    )
 
 
 class ChatResponse(BaseModel):
@@ -178,6 +188,9 @@ class ChatResponse(BaseModel):
     citation_stats: Optional["CitationStats"] = Field(None, description="Citation statistics")
     session_id: Optional[str] = None
     intermediate_steps: Optional[List[Dict[str, Any]]] = None
+    provider: Optional[str] = Field(
+        None, description="The free-tier provider that answered, when the cascade answered."
+    )
 
 
 class RagCitation(BaseModel):

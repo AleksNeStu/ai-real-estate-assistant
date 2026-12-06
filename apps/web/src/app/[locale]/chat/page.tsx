@@ -20,6 +20,12 @@ import {
 } from '@/components/chat/tool-calls';
 import { MarkdownMessage } from '@/components/chat/markdown-message';
 import { ErrorState } from '@/components/ui/states';
+import {
+  AUTO_PROVIDER,
+  ProviderPicker,
+  rememberedProvider,
+} from '@/components/chat/provider-picker';
+import { useCapabilities } from '@/hooks/useCapabilities';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -34,6 +40,8 @@ interface Message {
   done?: boolean;
   isError?: boolean;
   requestId?: string;
+  /** The provider that answered this turn, when the deployment says. */
+  answeredBy?: string;
 }
 
 /** The meta event of a stream, as `streamChatMessage` hands it over. */
@@ -112,6 +120,16 @@ export default function ChatPage() {
     t('examplePrompts.gardens'),
   ];
 
+  // Which provider answers first: the deployment's offer, the visitor's choice.
+  const { capabilities } = useCapabilities();
+  const providerChoices = useMemo(() => capabilities?.llm?.choices ?? [], [capabilities]);
+  const [provider, setProvider] = useState<string>(AUTO_PROVIDER);
+  useEffect(() => {
+    if (providerChoices.length) setProvider(rememberedProvider(providerChoices));
+  }, [providerChoices]);
+  const providerLabel = (id: string) =>
+    providerChoices.find((choice) => choice.id === id)?.label ?? id;
+
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -168,6 +186,7 @@ export default function ChatPage() {
       sessionId: returnedSessionId,
       intermediateSteps,
       toolCalls: structuredCalls,
+      provider: answeredBy,
     }: StreamMeta) => {
       if (returnedSessionId && !sessionId) setSessionId(returnedSessionId);
       setMessages((prev) =>
@@ -178,6 +197,7 @@ export default function ChatPage() {
           const calls = structured.length ? structured : parseToolCalls(intermediateSteps);
           return {
             ...message,
+            answeredBy: answeredBy ?? message.answeredBy,
             sources: sources && sources.length ? sources : message.sources,
             sourcesTruncated:
               typeof sourcesTruncated === 'boolean' ? sourcesTruncated : message.sourcesTruncated,
@@ -193,7 +213,12 @@ export default function ChatPage() {
 
     try {
       await streamChatMessage(
-        { message: question, session_id: sid, include_intermediate_steps: true },
+        {
+          message: question,
+          session_id: sid,
+          include_intermediate_steps: true,
+          ...(provider !== AUTO_PROVIDER ? { provider } : {}),
+        },
         (chunk) => {
           setMessages((prev) =>
             updateLastAssistant(prev, (message) => ({
@@ -429,7 +454,19 @@ export default function ChatPage() {
                     {message.content ? (
                       <div className="flex items-start gap-2 text-annot text-muted-foreground">
                         <Info className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
-                        <p className="m-0">{t('aiDisclaimer')}</p>
+                        <p className="m-0">
+                          {t('aiDisclaimer')}
+                          {message.answeredBy ? (
+                            <>
+                              {' '}
+                              <MonoAnnotation data-testid="chat-answered-by">
+                                {t('provider.answeredBy', {
+                                  provider: providerLabel(message.answeredBy),
+                                })}
+                              </MonoAnnotation>
+                            </>
+                          ) : null}
+                        </p>
                       </div>
                     ) : null}
                   </div>
@@ -472,6 +509,12 @@ export default function ChatPage() {
               )}
             </Button>
           </div>
+          <ProviderPicker
+            choices={providerChoices}
+            value={provider}
+            onChange={setProvider}
+            disabled={isLoading}
+          />
         </form>
       </div>
 

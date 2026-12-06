@@ -434,6 +434,19 @@
     "send": "Enviar",
     "aiLabel": "Assistente de IA",
     "aiDisclaimer": "Esta resposta foi gerada por IA. Verifica as informações importantes de forma independente.",
+    "provider": {
+      "label": "Modelo",
+      "auto": "Auto (ordem da instalação)",
+      "regions": {
+        "aggregator": "Agregador",
+        "eu": "UE",
+        "us": "EUA",
+        "cn": "China",
+        "local": "Local",
+        "other": "Outro"
+      },
+      "answeredBy": "respondido por {provider}"
+    },
     "aiDisclosureNotice": "O conteúdo gerado por IA nem sempre é preciso. Para decisões importantes, consulta um agente imobiliário ou consultor profissional.",
     "emptyState": {
       "title": "Começa uma conversa",

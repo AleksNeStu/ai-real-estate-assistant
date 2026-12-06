@@ -434,6 +434,19 @@
     "send": "Gönder",
     "aiLabel": "Yapay Zekâ Asistanı",
     "aiDisclaimer": "Bu yanıt yapay zekâ tarafından üretildi. Önemli bilgileri bağımsız olarak doğrula.",
+    "provider": {
+      "label": "Model",
+      "auto": "Otomatik (kurulumun sırası)",
+      "regions": {
+        "aggregator": "Toplayıcı",
+        "eu": "AB",
+        "us": "ABD",
+        "cn": "Çin",
+        "local": "Yerel",
+        "other": "Diğer"
+      },
+      "answeredBy": "yanıtlayan: {provider}"
+    },
     "aiDisclosureNotice": "Yapay zekâ tarafından üretilen içerik her zaman doğru olmayabilir. Önemli kararlar için bir profesyonel emlak danışmanına başvur.",
     "emptyState": {
       "title": "Bir sohbet başlat",
