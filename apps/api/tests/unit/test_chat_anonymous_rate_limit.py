@@ -69,6 +69,18 @@ class TestTheAddressOfTheCaller:
         request = _request({"cf-connecting-ip": "198.51.100.9"})
         assert client_ip(request) == "198.51.100.9"
 
+    def test_a_client_x_real_ip_is_not_trusted(self):
+        """x-real-ip is whatever the caller sent: it never picks the bucket."""
+        assert client_ip(_request({"x-real-ip": "6.6.6.6"})) == "203.0.113.7"
+        request = _request({"x-real-ip": "6.6.6.6", "x-forwarded-for": "198.51.100.4"})
+        assert client_ip(request) == "198.51.100.4"
+
+    def test_the_auth_limiter_uses_the_same_key(self):
+        from api.routers.auth_jwt import _get_client_ip
+
+        request = _request({"x-real-ip": "6.6.6.6", "x-forwarded-for": "1.2.3.4, 198.51.100.4"})
+        assert _get_client_ip(request) == "198.51.100.4"
+
 
 class TestWhoIsAnonymous:
     def test_a_visitor_without_a_session_is_anonymous(self, monkeypatch):
