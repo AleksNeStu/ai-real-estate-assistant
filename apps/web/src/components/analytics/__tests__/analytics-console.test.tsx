@@ -86,7 +86,11 @@ describe('AnalyticsConsole', () => {
     expect(
       screen.queryByText('deterministic · no model needed · prices in the deployment currency')
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Mortgage' })).not.toBeInTheDocument();
+    // The only heading the console adds is the outline level between the page
+    // head (h1) and the calculator's title (h3) - read by assistive technology,
+    // never drawn.
+    const sectionHeading = screen.getByRole('heading', { level: 2, name: 'Mortgage' });
+    expect(sectionHeading).toHaveClass('sr-only');
   });
 
   it('draws the tabs with the shared primitive: one panel, named by its tab', () => {

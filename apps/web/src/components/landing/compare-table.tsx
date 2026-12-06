@@ -35,7 +35,7 @@ export async function CompareTable() {
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <h2 className="text-section font-semibold">{t('compare.title')}</h2>
-          <p className="max-w-read text-muted-foreground">{t('compare.body')}</p>
+          <p className="max-w-prose text-muted-foreground">{t('compare.body')}</p>
           <div className="mt-2 flex flex-col gap-1.5 text-label">
             {legend.map((entry) => (
               <span key={entry.label} className="flex items-center gap-2">

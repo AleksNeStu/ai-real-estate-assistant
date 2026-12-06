@@ -94,9 +94,12 @@ export function AnalyticsConsole() {
           </TabsTrigger>
         ))}
       </TabsList>
-      {tools.map(({ id, Component }) => (
+      {tools.map(({ id, label, Component }) => (
         <TabsContent key={id} value={id} className="pt-4">
-          {/* The calculator carries its own title; the console adds none. */}
+          {/* The calculator carries its visible title; the outline still needs
+              the level between the page head and that title, so the tab's
+              name is the section heading for assistive technology. */}
+          <h2 className="sr-only">{label}</h2>
           {id === active ? <Component /> : null}
         </TabsContent>
       ))}

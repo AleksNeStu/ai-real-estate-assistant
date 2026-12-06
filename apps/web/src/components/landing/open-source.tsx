@@ -21,7 +21,7 @@ export async function OpenSource() {
 
   return (
     <section id="open" className="mx-auto max-w-page scroll-mt-16 px-6 pt-24">
-      <div className="mb-8 flex max-w-read flex-col gap-3">
+      <div className="mb-8 flex max-w-prose flex-col gap-3">
         <h2 className="text-section font-semibold">{t('opensource.title')}</h2>
         <p className="text-muted-foreground">{t('opensource.body')}</p>
       </div>
@@ -44,7 +44,7 @@ export async function OpenSource() {
             ))}
           </div>
 
-          <p className="text-app text-muted-foreground">{t('exits.run.body')}</p>
+          <p className="max-w-prose text-app text-muted-foreground">{t('exits.run.body')}</p>
 
           <div className="mt-auto flex flex-col items-start gap-2">
             <OutboundLink
@@ -89,7 +89,7 @@ export async function OpenSource() {
             </span>
           </div>
 
-          <p className="text-app text-muted-foreground">{t('exits.studio.body')}</p>
+          <p className="max-w-prose text-app text-muted-foreground">{t('exits.studio.body')}</p>
           <p className="text-app">{t('exits.studio.body2')}</p>
 
           <div className="mt-auto flex flex-col items-start gap-2">
