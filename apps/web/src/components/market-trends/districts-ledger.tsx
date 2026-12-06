@@ -19,8 +19,8 @@ import { MissingValue } from './market-indicators';
 
 interface District {
   name: string;
-  /** Null when the district has too few listings for an average. */
-  avg_price: number | null;
+  /** Null when the district has too few listings for a median. */
+  median_price: number | null;
   count: number | null;
 }
 
@@ -79,12 +79,12 @@ export function DistrictsLedger({ indicators, currency, className }: DistrictsLe
                 <MonoAnnotation>{tCma('listings', { count: district.count })}</MonoAnnotation>
               ) : null}
               <span className="font-mono text-app font-semibold text-foreground">
-                {typeof district.avg_price !== 'number' ? (
+                {typeof district.median_price !== 'number' ? (
                   <MissingValue label={t('notEnoughData')} />
                 ) : currency ? (
-                  formatPrice(district.avg_price, currency, locale)
+                  formatPrice(district.median_price, currency, locale)
                 ) : (
-                  district.avg_price.toLocaleString()
+                  district.median_price.toLocaleString()
                 )}
               </span>
             </span>

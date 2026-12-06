@@ -18,8 +18,8 @@ const indicators: MarketIndicators = {
   total_listings: 1500,
   new_listings_7d: 42,
   price_drops_7d: 18,
-  hottest_districts: [{ name: 'Mitte', avg_price: 650000, count: 200 }],
-  coldest_districts: [{ name: 'Marzahn', avg_price: 280000, count: 150 }],
+  hottest_districts: [{ name: 'Mitte', median_price: 650000, count: 200 }],
+  coldest_districts: [{ name: 'Marzahn', median_price: 280000, count: 150 }],
 };
 
 describe('MarketIndicatorsPanel', () => {
@@ -144,7 +144,7 @@ describe('a number the API could not compute', () => {
     total_listings: null,
     new_listings_7d: null,
     price_drops_7d: 0,
-    hottest_districts: [{ name: 'Kazimierz', avg_price: null, count: null }],
+    hottest_districts: [{ name: 'Kazimierz', median_price: null, count: null }],
     coldest_districts: [],
   } as unknown as MarketIndicators;
 
@@ -163,5 +163,19 @@ describe('a number the API could not compute', () => {
     expect(screen.getByText('Kazimierz')).toBeInTheDocument();
     expect(screen.getByText('not enough data')).toBeInTheDocument();
     expect(screen.queryByText(/listings/)).not.toBeInTheDocument();
+  });
+});
+
+describe('a sample too small to call a direction', () => {
+  it('says not enough data instead of a trend', () => {
+    render(
+      <MarketIndicatorsPanel
+        indicators={{ ...indicators, overall_trend: 'insufficient_data' }}
+        city="Krakow"
+      />
+    );
+
+    expect(screen.queryByText('insufficient_data')).not.toBeInTheDocument();
+    expect(screen.getAllByText('not enough data').length).toBeGreaterThan(0);
   });
 });

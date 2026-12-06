@@ -93,13 +93,7 @@ jest.mock('@/components/ui/label', () => ({
 }));
 
 jest.mock('@/components/ui/select', () => ({
-  Select: ({
-    children,
-    value,
-  }: {
-    children: React.ReactNode;
-    value: string;
-  }) => (
+  Select: ({ children, value }: { children: React.ReactNode; value: string }) => (
     <div data-testid="select" data-value={value}>
       {children}
     </div>
@@ -169,8 +163,8 @@ const mockIndicators = {
   total_listings: 1500,
   new_listings_7d: 42,
   price_drops_7d: 18,
-  hottest_districts: [{ name: 'Mitte', avg_price: 650000, count: 200 }],
-  coldest_districts: [{ name: 'Marzahn', avg_price: 280000, count: 150 }],
+  hottest_districts: [{ name: 'Mitte', median_price: 650000, count: 200 }],
+  coldest_districts: [{ name: 'Marzahn', median_price: 280000, count: 150 }],
 };
 
 describe('MarketTrendsPage', () => {
@@ -187,7 +181,9 @@ describe('MarketTrendsPage', () => {
     render(<MarketTrendsPage />);
 
     expect(screen.getByText('Market Trends')).toBeInTheDocument();
-    expect(screen.getByText(/Price history, listing volume and market indicators/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Price history, listing volume and market indicators/)
+    ).toBeInTheDocument();
   });
 
   it('shows loading state initially', () => {

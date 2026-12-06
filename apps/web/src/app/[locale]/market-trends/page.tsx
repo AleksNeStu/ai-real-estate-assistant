@@ -85,9 +85,18 @@ export default function MarketTrendsPage() {
         : indicatorsResult.status === 'rejected'
           ? indicatorsResult.reason
           : null;
-    setError(failure ? userErrorMessage(failure, tError) : null);
+    // A 404 means the city is not in the catalogue - said as such, not as a failure.
+    const notFound =
+      failure && typeof failure === 'object' && (failure as { status?: unknown }).status === 404;
+    setError(
+      failure
+        ? notFound
+          ? t('notInCatalogue', { city: city || '—' })
+          : userErrorMessage(failure, tError)
+        : null
+    );
     setLoading(false);
-  }, [city, interval, monthsBack, tError]);
+  }, [city, interval, monthsBack, t, tError]);
 
   // The first load runs at once; after that the interval and the months
   // refetch when the typing stops, and the city waits for "Apply" so each

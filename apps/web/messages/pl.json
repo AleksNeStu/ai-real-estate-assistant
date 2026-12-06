@@ -2722,7 +2722,8 @@
         "title": "Brak historii cen dla tego wyboru",
         "description": "Katalog nie zawiera ofert z datą dla tego miasta i okresu. Wydłuż okres lub wyczyść miasto."
       },
-      "notEnoughData": "za mało danych"
+      "notEnoughData": "za mało danych",
+      "notInCatalogue": "{city} nie ma w tym katalogu."
     },
     "cityOverview": {
       "title": "Przegląd miasta",

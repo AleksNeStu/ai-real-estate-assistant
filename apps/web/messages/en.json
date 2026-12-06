@@ -2722,7 +2722,8 @@
         "title": "No price history for this selection",
         "description": "The catalogue holds no dated listings for this city and period. Widen the period or clear the city."
       },
-      "notEnoughData": "not enough data"
+      "notEnoughData": "not enough data",
+      "notInCatalogue": "{city} is not in this catalogue."
     },
     "cityOverview": {
       "title": "City Overview",

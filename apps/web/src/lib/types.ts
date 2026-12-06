@@ -873,24 +873,30 @@ export interface MarketTrends {
 
 export interface MarketIndicators {
   city?: string;
-  overall_trend: 'rising' | 'falling' | 'stable';
+  /** `insufficient_data` when the sample is too small to call a direction. */
+  overall_trend: 'rising' | 'falling' | 'stable' | 'insufficient_data';
   avg_price_change_1m?: number | null;
   avg_price_change_3m?: number | null;
   avg_price_change_6m?: number | null;
   avg_price_change_1y?: number | null;
-  total_listings: number;
-  new_listings_7d: number;
-  price_drops_7d: number;
-  hottest_districts: Array<{ name: string; avg_price: number; count: number }>;
-  coldest_districts: Array<{ name: string; avg_price: number; count: number }>;
+  total_listings: number | null;
+  /** The catalogue keeps no listing dates, so this is always null today. */
+  new_listings_7d: number | null;
+  price_drops_7d: number | null;
+  hottest_districts: Array<{ name: string; median_price: number | null; count: number | null }>;
+  coldest_districts: Array<{ name: string; median_price: number | null; count: number | null }>;
+  sample_size?: number | null;
+  listing_type?: 'sale' | 'rent';
 }
 
 // Area Comparison types for Task #84
 export interface AreaInsights {
   city: string;
   property_count: number;
-  avg_price: number;
-  median_price: number;
+  avg_price: number | null;
+  median_price: number | null;
+  district?: string | null;
+  listing_type?: 'sale' | 'rent';
   avg_price_per_sqm?: number;
   most_common_room_count?: number;
   amenity_availability: Record<string, number>;
@@ -902,10 +908,10 @@ export interface AreaInsights {
 export interface AreaComparison {
   area1: AreaInsights;
   area2: AreaInsights;
-  price_difference: number;
-  price_difference_percent: number;
-  cheaper_area: string;
-  more_properties_area: string;
+  price_difference: number | null;
+  price_difference_percent: number | null;
+  cheaper_area: string | null;
+  more_properties_area: string | null;
   comparison_timestamp: string;
 }
 

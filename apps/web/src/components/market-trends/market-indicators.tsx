@@ -58,7 +58,7 @@ export function MarketIndicatorsPanel({
   const rows: Array<{ label: string; value: string | null; tone?: 'success' | 'destructive' }> = [
     {
       label: t('stats.overallTrend'),
-      value: trend ? t(`trend.${trend}`) : null,
+      value: trend && trend !== 'insufficient_data' ? t(`trend.${trend}`) : null,
       ...(trendTone === 'neutral' ? {} : { tone: trendTone }),
     },
     {
