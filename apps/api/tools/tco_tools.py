@@ -9,6 +9,7 @@ when the caller does not supply one, and every answer names the rate it used
 and the date that rate was published.
 """
 
+import asyncio
 import math
 from typing import Any, Dict, List, Optional
 
@@ -532,7 +533,7 @@ TOTAL ALL-IN COST:       ${result.total_all_costs:,.2f}
 
     async def _arun(self, *args: Any, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(*args, **kwargs)
+        return await asyncio.to_thread(self._run, *args, **kwargs)
 
 
 # Task #52: TCO Comparison Tool
@@ -995,7 +996,7 @@ Priority Scores: {scenario_a_name}={result.priority_score_a}, \
 
     async def _arun(self, *args: Any, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(*args, **kwargs)
+        return await asyncio.to_thread(self._run, *args, **kwargs)
 
 
 # Task #42: Rent vs Buy Calculator Tool
@@ -1261,4 +1262,4 @@ Net Buying Advantage:  ${result.net_buying_advantage:,.2f}
 
     async def _arun(self, *args: Any, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(*args, **kwargs)
+        return await asyncio.to_thread(self._run, *args, **kwargs)

@@ -311,7 +311,8 @@ async def search_properties(
         explanations = []
         if request_body.include_explanation:
             explainer = create_ranking_explainer()
-            explanations = explainer.explain_results(
+            explanations = await asyncio.to_thread(
+                explainer.explain_results,
                 results=results,
                 query=sanitized_query,
                 user_criteria=filters,

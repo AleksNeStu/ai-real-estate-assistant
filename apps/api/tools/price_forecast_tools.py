@@ -18,6 +18,7 @@ assumed.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import statistics
@@ -595,7 +596,8 @@ class PriceForecastTool(BaseTool):
         horizon_years: Optional[List[int]] = None,
         **_kwargs: Any,
     ) -> str:
-        return self._run(
+        return await asyncio.to_thread(
+            self._run,
             property_id=property_id,
             property_features=property_features,
             horizon_years=horizon_years,

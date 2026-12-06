@@ -133,7 +133,9 @@ async def calculate_mortgage(input_data: MortgageInput):
     Calculate mortgage payments.
     """
     try:
-        return MortgageCalculatorTool.calculate(
+        # May read the NBP reference rate over the network: off the event loop.
+        return await asyncio.to_thread(
+            MortgageCalculatorTool.calculate,
             property_price=input_data.property_price,
             down_payment_percent=input_data.down_payment_percent,
             interest_rate=input_data.interest_rate,
@@ -157,7 +159,9 @@ async def calculate_tco(input_data: TCOInput):
     Includes mortgage, property taxes, insurance, HOA fees, utilities, maintenance, and parking.
     """
     try:
-        return TCOCalculatorTool.calculate(
+        # May read the NBP reference rate over the network: off the event loop.
+        return await asyncio.to_thread(
+            TCOCalculatorTool.calculate,
             property_price=input_data.property_price,
             down_payment_percent=input_data.down_payment_percent,
             interest_rate=input_data.interest_rate,
@@ -195,7 +199,9 @@ async def compare_tco(input_data: TCOComparisonInput):
     - Priority-weighted recommendation based on user preferences
     """
     try:
-        return TCOComparisonTool.calculate(
+        # May read the NBP reference rate over the network: off the event loop.
+        return await asyncio.to_thread(
+            TCOComparisonTool.calculate,
             input_data.scenario_a,
             input_data.scenario_b,
             scenario_a_name=input_data.scenario_a_name,
@@ -529,7 +535,7 @@ async def compare_properties(
             detail="At least one property_id is required",
         )
 
-    docs = store.get_properties_by_ids(property_ids)
+    docs = await asyncio.to_thread(store.get_properties_by_ids, property_ids)
     if not docs:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -583,7 +589,7 @@ async def price_analysis(
             detail="query is required",
         )
 
-    results = store.search(query, k=20)
+    results = await asyncio.to_thread(store.search, query, k=20)
     if not results:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -638,7 +644,7 @@ async def location_analysis(
             detail="property_id is required",
         )
 
-    docs = store.get_properties_by_ids([property_id])
+    docs = await asyncio.to_thread(store.get_properties_by_ids, [property_id])
     if not docs:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -887,7 +893,7 @@ async def commute_time_analysis(
         )
 
     # Get property coordinates
-    docs = store.get_properties_by_ids([property_id])
+    docs = await asyncio.to_thread(store.get_properties_by_ids, [property_id])
     if not docs:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -982,7 +988,7 @@ async def commute_ranking(
         )
 
     # Get property coordinates
-    docs = store.get_properties_by_ids(property_ids)
+    docs = await asyncio.to_thread(store.get_properties_by_ids, property_ids)
     if not docs:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -1245,7 +1251,7 @@ async def generate_listing(
         )
 
     # Fetch property from vector store
-    docs = store.get_properties_by_ids([property_id])
+    docs = await asyncio.to_thread(store.get_properties_by_ids, [property_id])
     if not docs:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

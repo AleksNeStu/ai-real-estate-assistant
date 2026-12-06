@@ -9,6 +9,7 @@ request time. Every answer names the rate it used and the date that rate
 was published.
 """
 
+import asyncio
 import math
 from typing import Any, Dict, Optional
 
@@ -176,4 +177,4 @@ Breakdown:
 
     async def _arun(self, *args: Any, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(*args, **kwargs)
+        return await asyncio.to_thread(self._run, *args, **kwargs)

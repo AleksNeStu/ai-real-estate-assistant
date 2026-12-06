@@ -13,6 +13,8 @@ The page is public: a visitor who clicks a listing on the search page is
 nobody until they sign in, so the data it needs is readable without a session.
 """
 
+import asyncio
+import logging
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -22,6 +24,8 @@ from api.dependencies import get_vector_store
 from data.schemas import normalize_property_metadata
 from db.analytics_repos import PriceSnapshotRepository
 from db.database import get_db
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/properties", tags=["Properties"])
 
@@ -108,9 +112,15 @@ async def list_properties(
         # cannot say whether there IS a next page, and the answer was always
         # "no" - a client paging through the catalogue stopped at the first
         # page.
-        found = store.search_by_metadata(city=city, k=offset + limit + 1)
-    except Exception:
-        found = []
+        found = await asyncio.to_thread(store.search_by_metadata, city=city, k=offset + limit + 1)
+    except Exception as exc:
+        # A store that fails is not an empty catalogue: the page must say
+        # "try again", not "no properties".
+        logger.warning("Catalogue read failed: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The catalogue could not be read. Please try again in a moment.",
+        ) from exc
 
     window = found[offset : offset + limit]
     properties = [_document_to_property(doc) for doc in window]
@@ -149,7 +159,7 @@ async def get_property(
             detail="Vector store unavailable",
         )
 
-    docs = store.get_properties_by_ids([cleaned])
+    docs = await asyncio.to_thread(store.get_properties_by_ids, [cleaned])
     if not docs:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -225,7 +235,7 @@ async def get_related_properties(
             detail="Vector store unavailable",
         )
 
-    docs = store.get_properties_by_ids([cleaned])
+    docs = await asyncio.to_thread(store.get_properties_by_ids, [cleaned])
     if not docs:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -240,7 +250,7 @@ async def get_related_properties(
         return {"properties": [], "count": 0}
 
     try:
-        found = store.search_by_metadata(city=city, k=max(limit * 3, 20))
+        found = await asyncio.to_thread(store.search_by_metadata, city=city, k=max(limit * 3, 20))
     except Exception:
         return {"properties": [], "count": 0}
 

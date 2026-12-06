@@ -5,6 +5,7 @@ Provides standard and advanced investment calculators with ROI,
 cap rate, cash flow projections, tax implications, and risk assessment.
 """
 
+import asyncio
 from typing import Any, Dict, List, Optional
 
 from langchain_core.tools import BaseTool
@@ -319,7 +320,7 @@ Annual Cash Flow:      ${result.annual_cash_flow:,.2f}
 
     async def _arun(self, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(**kwargs)
+        return await asyncio.to_thread(self._run, **kwargs)
 
 
 # Task #39: Advanced Investment Analytics
@@ -591,4 +592,4 @@ class AdvancedInvestmentTool(BaseTool):
 
     async def _arun(self, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(**kwargs)
+        return await asyncio.to_thread(self._run, **kwargs)

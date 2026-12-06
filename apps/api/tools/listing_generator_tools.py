@@ -5,6 +5,7 @@ This module provides tools for generating property descriptions, headlines,
 and social media content using LLMs.
 """
 
+import asyncio
 import logging
 from typing import Any, Dict, List, Optional
 
@@ -241,7 +242,7 @@ Write the property description now:"""
         max_words: int = 150,
     ) -> str:
         """Async version."""
-        return self._run(property_data, tone, language, max_words)
+        return await asyncio.to_thread(self._run, property_data, tone, language, max_words)
 
 
 class HeadlineGeneratorTool(BaseTool):
@@ -370,7 +371,7 @@ Generate {count} unique headlines now:"""
         language: str = "en",
     ) -> str:
         """Async version."""
-        return self._run(property_data, count, style, language)
+        return await asyncio.to_thread(self._run, property_data, count, style, language)
 
 
 class SocialMediaContentGeneratorTool(BaseTool):
@@ -534,8 +535,14 @@ Generate the {platform} post now:"""
         include_call_to_action: bool = True,
     ) -> str:
         """Async version."""
-        return self._run(
-            property_data, platform, tone, language, include_emojis, include_call_to_action
+        return await asyncio.to_thread(
+            self._run,
+            property_data,
+            platform,
+            tone,
+            language,
+            include_emojis,
+            include_call_to_action,
         )
 
 
