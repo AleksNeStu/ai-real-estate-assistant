@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { analyzePortfolio, ApiError } from '@/lib/api';
+import { analyzePortfolio } from '@/lib/api';
 import { formatSignedMoney } from '@/lib/format';
 import type { PortfolioAnalysisResult, PropertyHolding } from '@/lib/types';
 import { extractErrorState, type ErrorState } from '@/lib/error-utils';

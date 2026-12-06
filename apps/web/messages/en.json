@@ -3076,7 +3076,7 @@
     "analytics": {
       "title": "Analytics",
       "description": "Five calculators — the same ones the assistant calls in chat.",
-      "note": "deterministic · no model needed · currency follows the listing",
+      "note": "deterministic · no model needed · prices in the deployment currency",
       "tools": {
         "label": "Tools",
         "mortgage": "Mortgage",

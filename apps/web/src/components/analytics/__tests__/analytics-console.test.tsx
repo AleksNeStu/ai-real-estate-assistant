@@ -84,7 +84,7 @@ describe('AnalyticsConsole', () => {
     // The page header carries the note and each calculator carries its own
     // title; the console repeats neither.
     expect(
-      screen.queryByText('deterministic · no model needed · currency follows the listing')
+      screen.queryByText('deterministic · no model needed · prices in the deployment currency')
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Mortgage' })).not.toBeInTheDocument();
   });

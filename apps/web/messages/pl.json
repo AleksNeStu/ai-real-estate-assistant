@@ -3076,7 +3076,7 @@
     "analytics": {
       "title": "Analityka",
       "description": "Pięć kalkulatorów — te same, które asystent wywołuje na czacie.",
-      "note": "deterministyczne · bez modelu · waluta z oferty",
+      "note": "deterministyczne · bez modelu · ceny w walucie wdrożenia",
       "tools": {
         "label": "Narzędzia",
         "mortgage": "Kredyt",
