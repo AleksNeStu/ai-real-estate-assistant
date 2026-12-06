@@ -167,7 +167,7 @@ describe("API v1 proxy route", () => {
     expect(headers.get("x-real-ip")).toBe("198.51.100.4");
   });
 
-  it("falls back to the first x-forwarded-for entry when no edge header is present", async () => {
+  it("falls back to the right-most x-forwarded-for hop, which the browser cannot write", async () => {
     (global.fetch as unknown as jest.Mock).mockResolvedValueOnce(
       new Response(JSON.stringify({ ok: true }), {
         status: 200,
@@ -190,8 +190,50 @@ describe("API v1 proxy route", () => {
 
     const [, init] = (global.fetch as unknown as jest.Mock).mock.calls[0] as [string, RequestInit & { headers?: Headers }];
     const headers = init.headers as Headers;
-    expect(headers.get("x-forwarded-for")).toBe("198.51.100.7");
-    expect(headers.get("x-real-ip")).toBe("198.51.100.7");
+    // The first entry is whatever the browser sent; the right-most hop is
+    // the one the last proxy appended. The old expectation trusted the former.
+    expect(headers.get("x-forwarded-for")).toBe("10.0.0.1");
+    expect(headers.get("x-real-ip")).toBe("10.0.0.1");
+  });
+
+  it("ignores a spoofed x-forwarded-for and x-real-ip when cf-connecting-ip is present", async () => {
+    (global.fetch as unknown as jest.Mock).mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: true }), { status: 200 })
+    );
+    const request = makeRequest({
+      url: "http://localhost/api/v1/chat",
+      method: "POST",
+      headers: {
+        "cf-connecting-ip": "203.0.113.9",
+        "X-Forwarded-For": "1.2.3.4, 203.0.113.9",
+        "X-Real-IP": "1.2.3.4",
+      },
+    });
+
+    await POST(request, { params: Promise.resolve({ path: ["chat"] }) });
+
+    const [, init] = (global.fetch as unknown as jest.Mock).mock.calls[0] as [string, RequestInit & { headers?: Headers }];
+    const headers = init.headers as Headers;
+    expect(headers.get("x-forwarded-for")).toBe("203.0.113.9");
+    expect(headers.get("x-real-ip")).toBe("203.0.113.9");
+  });
+
+  it("does not trust a browser-written x-real-ip and forwards no address it cannot resolve", async () => {
+    (global.fetch as unknown as jest.Mock).mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: true }), { status: 200 })
+    );
+    const request = makeRequest({
+      url: "http://localhost/api/v1/chat",
+      method: "POST",
+      headers: { "X-Real-IP": "1.2.3.4" },
+    });
+
+    await POST(request, { params: Promise.resolve({ path: ["chat"] }) });
+
+    const [, init] = (global.fetch as unknown as jest.Mock).mock.calls[0] as [string, RequestInit & { headers?: Headers }];
+    const headers = init.headers as Headers;
+    expect(headers.get("x-forwarded-for")).toBeNull();
+    expect(headers.get("x-real-ip")).toBeNull();
   });
 
   it("forwards the CORS headers so a preflight reaches the backend intact", async () => {

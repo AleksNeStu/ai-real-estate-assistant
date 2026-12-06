@@ -45,24 +45,27 @@ const FORWARDED_REQUEST_HEADERS = [
 ] as const;
 
 // The address of the visitor, as the edge that fronts this deployment
-// sees it.
+// sees it - in the order the backend trusts (`apps/api/utils/free_tier.py`).
 //
-// `cf-connecting-ip` is the value Cloudflare writes on the request it
-// forwards to the origin, and a browser cannot override it — so it is the
-// first thing to look at. `x-real-ip` is what a reverse proxy in front of
-// the app sets, and the first entry of `x-forwarded-for` is what a plain
-// proxy chain leaves behind. The order mirrors the one the backend itself
-// trusts (`apps/api/utils/free_tier.py`).
+// 1. `cf-connecting-ip`: Cloudflare writes it on the request it forwards,
+//    and a browser cannot override it.
+// 2. The RIGHT-MOST `x-forwarded-for` hop: the one the last proxy in front
+//    of the app appended. The first entry is whatever the browser sent, so
+//    trusting it let any caller pick the address a rate limit counts.
+// 3. The socket peer: a Next.js route handler is not given it, so there is
+//    no third source here and the address is left unset.
+//
+// `x-real-ip` is not read: on a deployment without a proxy that sets it, it
+// is a header the browser writes.
 function resolveVisitorAddress(original: Headers): string | undefined {
   const connectingIp = original.get('cf-connecting-ip')?.trim();
   if (connectingIp) return connectingIp;
 
-  const realIp = original.get('x-real-ip')?.trim();
-  if (realIp) return realIp;
-
-  const forwardedFor = original.get('x-forwarded-for');
-  const firstEntry = forwardedFor?.split(',')[0]?.trim();
-  return firstEntry || undefined;
+  const hops = (original.get('x-forwarded-for') ?? '')
+    .split(',')
+    .map((hop) => hop.trim())
+    .filter(Boolean);
+  return hops.length ? hops[hops.length - 1] : undefined;
 }
 
 function isProductionRuntime(): boolean {
@@ -138,7 +141,8 @@ function buildBackendRequestHeaders(original: Headers): Headers {
   }
 
   // The address of the visitor, re-expressed under the headers the backend
-  // already trusts (`x-real-ip`, then `x-forwarded-for`).
+  // reads. Both are written here from the resolved address only: the
+  // browser's own `x-forwarded-for` / `x-real-ip` never pass through as sent.
   //
   // `cf-connecting-ip` is deliberately NOT forwarded. It is the marker
   // Cloudflare writes on a request it forwards to an origin, and Cloudflare
