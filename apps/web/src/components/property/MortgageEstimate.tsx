@@ -3,7 +3,7 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 
-import { formatMonthlyPayment } from '@/lib/mortgage';
+import { MORTGAGE_DEFAULTS, formatMonthlyPayment } from '@/lib/mortgage';
 import { isRentalListing, priceCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -42,9 +42,9 @@ export function MortgageEstimate({
   currency,
   listingType,
   locale = 'en-US',
-  interestRate = 6.5,
-  downPaymentPercent = 20,
-  loanYears = 30,
+  interestRate = MORTGAGE_DEFAULTS.interestRate,
+  downPaymentPercent = MORTGAGE_DEFAULTS.downPaymentPercent,
+  loanYears = MORTGAGE_DEFAULTS.loanYears,
   className,
 }: MortgageEstimateProps) {
   const t = useTranslations('property');
