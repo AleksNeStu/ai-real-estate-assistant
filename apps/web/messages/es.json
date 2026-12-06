@@ -3347,7 +3347,7 @@
         "q3": "¿Puedo alojarlo por mi cuenta?",
         "a3": "Sí. Licencia MIT, Docker Compose, puesta en marcha en 5 minutos y código fuente completo en GitHub. Añada sus propias claves de API de LLM (OpenAI, Anthropic, Google, Grok, DeepSeek u Ollama local) y datos basados en ChromaDB.",
         "q4": "¿La demo en vivo es real?",
-        "a4": "La demo en vivo usa respuestas de IA simuladas y datos de prueba seleccionados para poder explorarla de inmediato, sin registro. Un despliegue en producción con anuncios reales requiere claves de API y su propia fuente de datos.",
+        "a4": "La demo en vivo responde con un modelo de lenguaje real (el visitante puede elegir el proveedor entre los que ofrece el despliegue, agrupados por región) y su valoración procede del registro oficial de precios notariales de transacciones (Rejestr Cen Nieruchomości), gratuito por ley desde el 13 de febrero de 2026: cada estimación muestra las ventas comparables, el periodo y la zona de comparación. El catálogo de 250 inmuebles de ejemplo sirve para explorar; no es un feed de anuncios en vivo.",
         "q5": "¿Cuál es la diferencia con PropVector AI?",
         "a5": "PropVector AI (propvectorai.com) es un nivel SaaS alojado construido sobre este código abierto, con cuentas gestionadas, feeds de datos en vivo, CRM con IA y capacidades empresariales. El repositorio sigue siendo open-core: el motor es gratuito y las funciones comerciales viven en el producto alojado.",
         "q6": "¿Qué idiomas se admiten?",

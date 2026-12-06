@@ -3347,7 +3347,7 @@
         "q3": "Kendi sunucumda çalıştırabilir miyim?",
         "a3": "Evet. MIT lisansı, Docker Compose, 5 dakikada başlangıç ve GitHub'da eksiksiz kaynak kodu. Kendi LLM API anahtarlarınızı (OpenAI, Anthropic, Google, Grok, DeepSeek veya yerel Ollama) ve ChromaDB destekli verileri ekleyin.",
         "q4": "Canlı demo gerçek mi?",
-        "a4": "Canlı demo, kayıt olmadan hemen inceleyebilmeniz için simüle edilmiş yapay zekâ yanıtları ve hazırlanmış test verileri kullanır. Gerçek ilanlarla üretim ortamı için API anahtarları ve kendi veri kaynağınız gerekir.",
+        "a4": "Canlı demo gerçek bir dil modeliyle yanıt verir (ziyaretçi, kurulumun sunduğu ve bölgeye göre gruplanan sağlayıcılar arasından seçim yapabilir); değerleme ise 13 Şubat 2026 itibarıyla yasa gereği ücretsiz olan resmi noter işlem fiyatları sicilinden (Rejestr Cen Nieruchomości) gelir: her tahmin, dayandığı emsal satışları, dönemi ve karşılaştırma bölgesini gösterir. 250 örnek mülklük katalog göz atmak içindir, canlı ilan akışı değildir.",
         "q5": "PropVector AI ile farkı ne?",
         "a5": "PropVector AI (propvectorai.com), bu açık kaynak kodu üzerine kurulmuş, yönetilen hesaplar, canlı veri akışları, yapay zekâ CRM ve kurumsal özellikler sunan barındırılmış bir SaaS katmanıdır. Depo open-core olarak kalır: motor ücretsizdir, ticari özellikler barındırılan üründe yaşar.",
         "q6": "Hangi diller destekleniyor?",
