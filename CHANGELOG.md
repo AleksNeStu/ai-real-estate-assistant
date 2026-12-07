@@ -43,6 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   footer carries the short commit, so it no longer overflows at 320.
 - **The address is valid before it is stored.** The waitlist rejects
   `alex@` instead of keeping it, and its hint and its error are announced.
+- **The map asks for the tiles of the view it keeps.** The search map asked
+  for the tiles of its first view and moved a moment later, and the browser
+  cancelled every one of them — requests that went nowhere.
 
 ## [5.9.0] - 2026-12-06
 
