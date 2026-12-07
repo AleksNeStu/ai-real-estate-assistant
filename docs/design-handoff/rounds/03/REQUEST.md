@@ -16,7 +16,7 @@ verify_findings:
   listing_390: "0"
   static_detector: "0"
   drift: "none — check_design_system.js exits 0"
-  frontend_gate: "tsc exit 0 · eslint 0 errors · Jest 191 suites / 2036 passed / 1 skipped"
+  frontend_gate: "tsc exit 0 · eslint 0 errors · Jest 191 suites / 2038 passed / 1 skipped"
   critique_before: "20/40 (32 findings: 1 P0, 6 P1, 13 P2, 12 P3)"
   audit_before: "10/20 (24 findings: 1 P0, 6 P1, 9 P2, 8 P3)"
   cinematic_before: "16 fail, 19 pass, 2 not checked"
@@ -116,7 +116,7 @@ rather than a fix.
 **Measured after the design tier** (production build, the repository's own Docker stack):
 rendered detector 0 on the landing at 1440 and 390, the listing at both sizes and the search at
 both sizes; static detector 0; `check_design_system.js` exits 0; tsc exit 0; eslint 0 errors;
-Jest 191 suites / 2 036 passed / 1 skipped.
+Jest 191 suites / 2 038 passed / 1 skipped.
 
 **One finding the design tier introduced** — the new open-source title broke with a third-width
 last line at 1440 (`unbalanced-heading`) — was fixed with `text-balance` and re-measured to 0.
