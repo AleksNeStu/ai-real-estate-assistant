@@ -125,7 +125,7 @@ export function ContactAgentForm({
   }
 
   const fieldClass =
-    'flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50';
+    'flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring';
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
@@ -208,7 +208,7 @@ export function ContactAgentForm({
           placeholder={t('messagePlaceholder')}
           rows={4}
           required
-          className="flex w-full resize-y rounded-md border border-input bg-background px-2.5 py-2 text-app leading-5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="flex w-full resize-y rounded-md border border-input bg-background px-2.5 py-2 text-app leading-5 text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
         />
       </label>
 

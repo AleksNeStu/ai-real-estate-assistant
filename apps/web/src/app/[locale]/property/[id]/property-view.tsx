@@ -251,7 +251,7 @@ export default function PropertyView({
           {property.description ? (
             <section className="space-y-3">
               <h2 className="text-h3 font-semibold text-foreground">{tDetails('description')}</h2>
-              <p className="max-w-prose text-body leading-relaxed text-foreground">
+              <p className="max-w-measure text-body leading-relaxed text-foreground">
                 {property.description}
               </p>
             </section>

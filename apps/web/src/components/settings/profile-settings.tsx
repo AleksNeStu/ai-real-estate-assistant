@@ -289,7 +289,7 @@ export function ProfileSettings({ userEmail }: { userEmail: string | null }) {
         <SettingsRow label={t('profile.bio')} description={t('profile.charactersCount', { count: bio.length, max: 500 })}>
           <textarea
             id="bio"
-            className="flex min-h-20 max-w-md w-full rounded-md border border-input bg-background px-3 py-2 text-app placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-20 max-w-md w-full rounded-md border border-input bg-background px-3 py-2 text-app placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             placeholder={t('profile.bioPlaceholder')}

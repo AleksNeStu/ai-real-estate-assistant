@@ -74,7 +74,7 @@ export function StepSubject({ subjectProperty, onPropertySelect }: StepSubjectPr
       <div className="flex gap-2">
         <input
           type="text"
-          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 text-body text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 text-body text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           placeholder={t('searchPlaceholder')}
           aria-label={t('searchAriaLabel')}
           value={searchQuery}
@@ -130,7 +130,7 @@ export function StepSubject({ subjectProperty, onPropertySelect }: StepSubjectPr
                   key={property.id}
                   type="button"
                   onClick={() => onPropertySelect(property)}
-                  className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-border py-3 text-left focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                  className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-border py-3 text-left focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-body font-medium text-foreground">

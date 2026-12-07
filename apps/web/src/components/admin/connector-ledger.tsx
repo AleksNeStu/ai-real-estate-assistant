@@ -119,7 +119,7 @@ export function ConnectorLedger({
               <button
                 type="button"
                 onClick={() => onOpen?.(connector)}
-                className="truncate rounded-sm text-left text-app font-medium text-foreground transition-colors hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="truncate rounded-sm text-left text-app font-medium text-foreground transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {connector.display_name || connector.name}
               </button>
@@ -174,7 +174,7 @@ export function ConnectorLedger({
                     type="button"
                     onClick={() => onCheck(connector)}
                     disabled={isChecking}
-                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {isChecking ? t('checking') : t('actions.check')}
                   </button>

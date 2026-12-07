@@ -153,7 +153,7 @@ export default function MonitoringPage() {
           <button
             type="button"
             onClick={() => setTestAlertResult(null)}
-            className="ml-auto text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="ml-auto text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             aria-label={tCommon('close')}
           >
             <X className="size-4" aria-hidden="true" />

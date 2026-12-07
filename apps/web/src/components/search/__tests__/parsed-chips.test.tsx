@@ -12,7 +12,7 @@ describe('ParsedChips', () => {
   it('renders the parsed label and every chip', () => {
     render(<ParsedChips chips={['city = Kraków', 'price ≤ 500 000 zł', 'rooms = 2']} />);
 
-    expect(screen.getByText('parsed')).toBeInTheDocument();
+    expect(screen.getByText('Filters found:')).toBeInTheDocument();
     expect(screen.getByText('city = Kraków')).toBeInTheDocument();
     expect(screen.getByText('price ≤ 500 000 zł')).toBeInTheDocument();
     expect(screen.getByText('rooms = 2')).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe('ParsedChips', () => {
     expect(
       screen.getByText('The sentence decides — add filters of your own.')
     ).toBeInTheDocument();
-    expect(screen.queryByText('parsed')).not.toBeNull();
+    expect(screen.queryByText('Filters found:')).not.toBeNull();
   });
 
   it('renders the note beside the chips', () => {

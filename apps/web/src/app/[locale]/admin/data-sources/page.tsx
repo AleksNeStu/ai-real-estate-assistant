@@ -488,7 +488,7 @@ export default function DataSourcesPage() {
             <button
               type="button"
               onClick={() => setError(null)}
-              className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={tCommon('close')}
             >
               <X className="size-4" aria-hidden="true" />
@@ -524,7 +524,7 @@ export default function DataSourcesPage() {
           <button
             type="button"
             onClick={() => setResult(null)}
-            className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             aria-label={tCommon('close')}
           >
             <X className="size-4" aria-hidden="true" />
@@ -570,7 +570,7 @@ export default function DataSourcesPage() {
                     openMode === mode
                       ? 'border-foreground bg-foreground text-background'
                       : 'border-border bg-transparent text-foreground hover:bg-muted'
-                  } focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50`}
+                  } focus-visible:outline-2 focus-visible:outline-ring`}
                 >
                   {t(`importMode.${mode}`)}
                 </button>

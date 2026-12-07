@@ -161,7 +161,9 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
         ))}
         {state.count > 0 ? (
           <span className="ml-auto font-mono text-muted-foreground">
-            {t('hero.matches', { count: state.count })}
+            {state.count > state.results.length
+              ? t('hero.matchesShown', { shown: state.results.length, count: state.count })
+              : t('hero.matches', { count: state.count })}
           </span>
         ) : null}
       </div>
@@ -265,10 +267,21 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
       </div>
 
       <div className="mt-auto flex items-center justify-between gap-3 px-3.5 py-2 text-annot text-muted-foreground">
-        <span>{t('hero.instrumentNote')}</span>
+        <span className="flex flex-col gap-0.5">
+          <span>{t('hero.instrumentNote')}</span>
+          {state.results.some((property) => !isRentalListing(property)) ? (
+            <span>
+              {t('hero.instrumentAssumption', {
+                down: ESTIMATE.downPaymentPercent,
+                years: ESTIMATE.loanYears,
+                rate: ESTIMATE.interestRate,
+              })}
+            </span>
+          ) : null}
+        </span>
         <a
           href={withSlot(`/${locale}/search`, LANDING_SLOTS.instrument)}
-          className="shrink-0 text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="inline-flex min-h-11 shrink-0 items-center text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
         >
           {t('hero.instrumentOpenAll', { count: state.count })}
         </a>
