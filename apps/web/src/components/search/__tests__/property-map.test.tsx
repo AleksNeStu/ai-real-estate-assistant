@@ -10,35 +10,54 @@ jest.mock('leaflet', () => ({
   divIcon: (...args: unknown[]) => divIconMock(...args),
 }));
 
-jest.mock('react-leaflet', () => ({
-  MapContainer: ({ children }: { children: ReactNode }) => <div data-testid="map">{children}</div>,
-  TileLayer: () => <div data-testid="tile" />,
-  Marker: ({
-    children,
-    position,
-    eventHandlers,
-  }: {
-    children: ReactNode;
-    position: unknown;
-    eventHandlers?: { click?: () => void };
-  }) => (
-    <div data-testid="marker" data-position={JSON.stringify(position)}>
-      <button type="button" data-testid="marker-click" onClick={() => eventHandlers?.click?.()}>
-        click
-      </button>
-      {children}
-    </div>
-  ),
-  Popup: ({ children }: { children: ReactNode }) => <div data-testid="popup">{children}</div>,
-  // The map hands out its tile pane so the theme can filter the tiles; the
-  // double has no pane, which is what a map without a raster layer looks like.
-  useMap: () => ({ fitBounds: fitBoundsMock, setView: setViewMock, getPane: () => null }),
-  useMapEvents: () => ({ getZoom: () => 12 }),
-}));
+jest.mock('react-leaflet', () => {
+  // The map instance is one object for the life of the map. A mock that
+  // builds a new one on every render would make every effect that depends on
+  // the map run again on every render - a behaviour the real library does not
+  // have, and one that hides what the component actually does.
+  //
+  // The instance is built on first use: the factory runs before the mocks
+  // above exist.
+  let map: { fitBounds: unknown; setView: unknown; getPane: () => null } | undefined;
+  const getMap = () => {
+    if (!map) {
+      map = { fitBounds: fitBoundsMock, setView: setViewMock, getPane: () => null };
+    }
+    return map;
+  };
+  const events = { getZoom: () => 12 };
+  return {
+    MapContainer: ({ children }: { children: ReactNode }) => <div data-testid="map">{children}</div>,
+    TileLayer: () => <div data-testid="tile" />,
+    Marker: ({
+      children,
+      position,
+      eventHandlers,
+    }: {
+      children: ReactNode;
+      position: unknown;
+      eventHandlers?: { click?: () => void };
+    }) => (
+      <div data-testid="marker" data-position={JSON.stringify(position)}>
+        <button type="button" data-testid="marker-click" onClick={() => eventHandlers?.click?.()}>
+          click
+        </button>
+        {children}
+      </div>
+    ),
+    Popup: ({ children }: { children: ReactNode }) => <div data-testid="popup">{children}</div>,
+    // The map hands out its tile pane so the theme can filter the tiles; the
+    // double has no pane, which is what a map without a raster layer looks like.
+    useMap: () => getMap(),
+    useMapEvents: () => events,
+  };
+});
 
 describe('PropertyMap', () => {
   beforeEach(() => {
-    fitBoundsMock.mockClear();
+    // mockReset, not mockClear: a test that watches what the map did while it
+    // moved installs an implementation, and it must not outlive the test.
+    fitBoundsMock.mockReset();
     setViewMock.mockClear();
     divIconMock.mockClear();
   });
@@ -86,8 +105,44 @@ describe('PropertyMap', () => {
         [1, 2],
         [3, 4],
       ],
-      { padding: [24, 24] }
+      // The view moves without an animation: a view that moves under a
+      // mounted tile layer makes the browser cancel the tiles it has already
+      // asked for.
+      { padding: [24, 24], animate: false }
     );
+  });
+
+  it('mounts the tiles after the view has settled, never before it', () => {
+    // What the map looked like at the moment it moved.
+    const tilesAtFit: (Element | null)[] = [];
+    fitBoundsMock.mockImplementation(() => {
+      tilesAtFit.push(document.querySelector('[data-testid="tile"]'));
+    });
+
+    render(
+      <PropertyMap
+        points={[
+          { id: 'a', lat: 1, lon: 2 },
+          { id: 'b', lat: 3, lon: 4 },
+        ]}
+      />
+    );
+
+    // The tiles were not mounted when the map moved - they would have asked
+    // for the tiles of a view the map abandons a moment later, and the
+    // browser cancels every one of them.
+    expect(tilesAtFit).toHaveLength(1);
+    expect(tilesAtFit[0]).toBeNull();
+    // And they are mounted once the view has settled.
+    expect(screen.getByTestId('tile')).toBeInTheDocument();
+  });
+
+  it('mounts the tiles at once when there is nothing to fit', () => {
+    render(<PropertyMap points={[]} />);
+
+    // Nothing to fit means nothing to wait for: the map is never a grey box.
+    expect(screen.getByTestId('tile')).toBeInTheDocument();
+    expect(fitBoundsMock).not.toHaveBeenCalled();
   });
 
   it('does not fit bounds when no points are present', () => {
