@@ -314,7 +314,7 @@ langchain-protocol==0.0.21
     # via
     #   langchain-core
     #   langgraph-sdk
-langchain-text-splitters==1.1.3
+langchain-text-splitters==1.2.0
     # via langchain-classic
 langgraph==1.2.22
     # via langchain
