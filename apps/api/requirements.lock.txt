@@ -46,7 +46,7 @@ attrs==26.1.0
     #   aiohttp
     #   jsonschema
     #   referencing
-authlib==1.9.6
+authlib==1.9.11
     # via -r requirements.txt
 backoff==2.2.1
     # via -r requirements.txt
