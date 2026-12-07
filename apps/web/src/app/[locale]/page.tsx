@@ -80,7 +80,7 @@ export default async function Home({
       <FeatureLedger locale={locale} />
       <DataCoverage />
 
-      <section className="mx-auto max-w-page px-6 pt-24">
+      <section className="mx-auto w-full max-w-page px-6 pt-24">
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
           <h2 className="text-section font-semibold">{t('limits.title')}</h2>
           <dl className="m-0 border-t border-foreground">

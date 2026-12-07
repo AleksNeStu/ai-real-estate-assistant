@@ -314,7 +314,7 @@ export default function KnowledgePage() {
             <div className="flex gap-2">
               <input
                 type="text"
-                className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 text-body text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 text-body text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 placeholder={t('ask.placeholder')}
                 aria-label={t('ask.questionAria')}
                 value={question}
@@ -368,7 +368,7 @@ export default function KnowledgePage() {
                   placeholder={t('ask.providerPlaceholder')}
                   onChange={(event) => setProvider(event.target.value)}
                   disabled={asking}
-                  className="h-6 w-32 rounded-sm border border-border bg-background px-2 font-mono text-annot text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                  className="h-6 w-32 rounded-sm border border-border bg-background px-2 font-mono text-annot text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 />
               </label>
 
@@ -381,7 +381,7 @@ export default function KnowledgePage() {
                   placeholder={t('ask.modelPlaceholder')}
                   onChange={(event) => setModel(event.target.value)}
                   disabled={asking}
-                  className="h-6 w-32 rounded-sm border border-border bg-background px-2 font-mono text-annot text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                  className="h-6 w-32 rounded-sm border border-border bg-background px-2 font-mono text-annot text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 />
               </label>
 

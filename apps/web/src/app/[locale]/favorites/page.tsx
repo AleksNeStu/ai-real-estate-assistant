@@ -147,7 +147,7 @@ function FavoriteCard({
             type="button"
             onClick={() => onRemove(property.id as string)}
             aria-label={t('list.remove')}
-            className="inline-flex items-center gap-1.5 border-0 bg-transparent p-0 text-annot text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="inline-flex items-center gap-1.5 border-0 bg-transparent p-0 text-annot text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             <Trash2 className="size-3.5" aria-hidden="true" />
             {t('list.remove')}
@@ -245,7 +245,7 @@ export default function FavoritesPage() {
 
   const railButtonClass = (active: boolean) =>
     [
-      'flex w-full items-baseline justify-between gap-3 rounded-md border-0 px-2.5 py-2 text-left text-app leading-5 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+      'flex w-full items-baseline justify-between gap-3 rounded-md border-0 px-2.5 py-2 text-left text-app leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-ring',
       active
         ? 'bg-muted font-medium text-foreground'
         : 'bg-transparent text-foreground hover:bg-muted/60',

@@ -69,12 +69,12 @@ export function CookieConsent() {
       aria-modal="false"
       aria-labelledby={titleId}
       data-testid="cookie-consent"
-      className="fixed bottom-4 left-4 right-4 z-50 rounded-lg border border-border bg-background p-4 text-foreground shadow-lg sm:right-auto sm:max-w-md"
+      className="fixed inset-x-2 bottom-2 z-50 rounded-lg border border-border bg-background p-3 text-foreground shadow-lg sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-md sm:p-4"
     >
       <h2 id={titleId} className="text-app font-semibold">
         {t('title')}
       </h2>
-      <p className="mt-1.5 text-label text-muted-foreground">
+      <p className="mt-1 text-annot text-muted-foreground sm:mt-1.5 sm:text-label">
         {t('body')}{' '}
         <Link
           href={`/${locale}/privacy#cookies`}
@@ -108,7 +108,7 @@ export function CookieConsent() {
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className={`mt-2.5 sm:mt-3 ${choosing ? 'flex' : 'grid grid-cols-3'} items-center gap-2 sm:flex sm:flex-wrap`}>
         {choosing ? (
           <Button size="sm" variant="outline" onClick={() => answer(analytics)}>
             {t('save')}

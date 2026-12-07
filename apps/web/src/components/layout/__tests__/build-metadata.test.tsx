@@ -7,6 +7,7 @@ import { BuildMetadata } from '../build-metadata';
 // the assertions describe what the visitor sees.
 jest.mock('next-intl', () => ({
   useTranslations: () => (key: string) => `t:${key}`,
+  useLocale: () => 'en',
 }));
 
 const mockFetch = global.fetch as unknown as jest.Mock;

@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { CopyButton } from '@/components/landing/copy-button';
 import { buttonVariants } from '@/components/ui/button';
 import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { OutboundLink } from '@/components/shell/outbound-link';
@@ -20,9 +21,12 @@ export async function OpenSource() {
   const code = [t('exits.run.code1'), t('exits.run.code2'), t('exits.run.code3'), t('exits.run.code4')];
 
   return (
-    <section id="open" className="mx-auto max-w-page scroll-mt-16 px-6 pt-24">
-      <div className="mb-8 flex max-w-prose flex-col gap-3">
-        <h2 className="text-section font-semibold">{t('opensource.title')}</h2>
+    <section id="open" className="mx-auto w-full max-w-page scroll-mt-16 px-6 pt-24">
+      <div className="mb-8 flex max-w-measure flex-col gap-3">
+        {/* The title is two lines at the desktop measure, and the break falls
+            where the sentence falls — which leaves the last line a third of
+            the one above it. The heading balances its own lines instead. */}
+        <h2 className="text-section font-semibold text-balance">{t('opensource.title')}</h2>
         <p className="text-muted-foreground">{t('opensource.body')}</p>
       </div>
 
@@ -30,7 +34,7 @@ export async function OpenSource() {
         <div className="flex flex-col gap-3.5 p-6">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-h3 font-semibold">{t('exits.run.title')}</h3>
-            <span className="font-mono text-annot font-medium text-success">
+            <span className="text-annot font-medium text-success">
               {t('exits.run.badge')}
             </span>
           </div>
@@ -44,7 +48,9 @@ export async function OpenSource() {
             ))}
           </div>
 
-          <p className="max-w-prose text-app text-muted-foreground">{t('exits.run.body')}</p>
+          <CopyButton text={code.slice(0, 3).map((line) => line.replace(/^\$\s*/, '')).join('\n')} />
+
+          <p className="max-w-measure text-app text-muted-foreground">{t('exits.run.body')}</p>
 
           <div className="mt-auto flex flex-col items-start gap-2">
             <OutboundLink
@@ -56,8 +62,6 @@ export async function OpenSource() {
                 campaign: 'oss',
                 content: LANDING_SLOTS.exitFork,
               })}
-              target="_blank"
-              rel="noreferrer"
               className={buttonVariants({ variant: 'ink' })}
             >
               {t('exits.run.ctaFork')}
@@ -72,9 +76,7 @@ export async function OpenSource() {
                 campaign: 'oss',
                 content: LANDING_SLOTS.exitIssue,
               })}
-              target="_blank"
-              rel="noreferrer"
-              className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="inline-flex items-center py-2.5 text-label font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring md:py-0"
             >
               {t('exits.run.ctaSuggest')} →
             </OutboundLink>
@@ -84,13 +86,13 @@ export async function OpenSource() {
         <div className="flex flex-col gap-3.5 border-t border-border p-6 lg:border-l lg:border-t-0">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-h3 font-semibold">{t('exits.studio.title')}</h3>
-            <span className="font-mono text-annot font-medium text-muted-foreground">
+            <span className="text-annot font-medium text-muted-foreground">
               {t('exits.studio.badge')}
             </span>
           </div>
 
-          <p className="max-w-prose text-app text-muted-foreground">{t('exits.studio.body')}</p>
-          <p className="text-app">{t('exits.studio.body2')}</p>
+          <p className="max-w-measure text-app text-muted-foreground">{t('exits.studio.body')}</p>
+          <p className="max-w-measure text-app">{t('exits.studio.body2')}</p>
 
           <div className="mt-auto flex flex-col items-start gap-2">
             <OutboundLink
@@ -102,8 +104,6 @@ export async function OpenSource() {
                 campaign: 'studio',
                 content: LANDING_SLOTS.exitStudio,
               })}
-              target="_blank"
-              rel="noreferrer"
               className={buttonVariants({ variant: 'ink' })}
             >
               {t('exits.studio.ctaTalk')}
@@ -117,9 +117,7 @@ export async function OpenSource() {
                 campaign: 'studio',
                 content: LANDING_SLOTS.exitDiscussion,
               })}
-              target="_blank"
-              rel="noreferrer"
-              className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="inline-flex items-center py-2.5 text-label font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring md:py-0"
             >
               {t('exits.studio.ctaDiscussion')} →
             </OutboundLink>

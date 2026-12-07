@@ -7,6 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.10.0] - 2026-12-07
+
+### Design
+- **The code now does what the spec says.** Impeccable round 03 on the public
+  pages: the focus ring paints — the utility that hides the outline is gone from
+  the chain — the reading measure is the one Tailwind owns (55 characters, not a
+  dead 65 that never reached the utility), the tables carry their relationships,
+  and the motion respects the reduced-motion preference everywhere, not only on
+  the clip.
+- **The landing is shorter, and it is honest.** The tour stays inside the app,
+  the hero steps down on phones, the cookie notice is compact at 390, the
+  instrument says "4 of 9 matches" and names its mortgage assumptions (20% down,
+  30 years, 6.5%), the demo clip becomes a link on a phone, and the FAQ, the
+  tour and the studio copy were rewritten in all nine languages without a claim
+  nobody checked.
+- **The page asks the deployment once.** The capabilities answer is shared by
+  everyone who asks while it is on its way, an anonymous visitor is asked for no
+  account at all, and the map asks for the tiles of the view it keeps — a tile
+  that was requested and then cancelled is a request that went nowhere.
+- **The words are plain.** "Filters found:" instead of "parsed", "17 AI model
+  providers, or a local model" instead of "17 + Ollama", a FAQ that says what it
+  costs and where the data goes, the footer languages as a labelled navigation
+  in their own names, and the install block with a button that copies the
+  commands.
+
+### Fixed
+- **A consent nobody gave is no longer stored.** The waitlist and the footer
+  post `consent_given: false`: a contact request, not a marketing consent, and
+  neither form carries a checkbox.
+- **The tables say what they are.** A caption and a scope on the price table and
+  the compare table, and the row about the repository's own state no longer
+  promises a live feed this product does not have.
+- **The "Open the app" button keeps the locale**, and the build stamp in the
+  footer carries the short commit, so it no longer overflows at 320.
+- **The address is valid before it is stored.** The waitlist rejects
+  `alex@` instead of keeping it, and its hint and its error are announced.
+- **The map asks for the tiles of the view it keeps.** The search map asked
+  for the tiles of its first view and moved a moment later, and the browser
+  cancelled every one of them — requests that went nowhere.
+
 ## [5.9.0] - 2026-12-06
 
 ### Added

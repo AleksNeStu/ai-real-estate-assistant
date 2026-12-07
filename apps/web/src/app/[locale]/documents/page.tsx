@@ -162,7 +162,7 @@ export default function DocumentsPage() {
       // The same tab as the other bars of the product: the rule of the
       // active tab sits on the rule of the bar, the row wraps instead of
       // scrolling, and a label is never squeezed.
-      '-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 bg-transparent px-0 py-2.5 text-app leading-5 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+      '-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 bg-transparent px-0 py-2.5 text-app leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-ring',
       active
         ? 'border-foreground font-medium text-foreground'
         : 'border-transparent text-muted-foreground hover:text-foreground',

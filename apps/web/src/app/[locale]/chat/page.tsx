@@ -321,7 +321,7 @@ export default function ChatPage() {
                         type="button"
                         data-testid="chat-suggestion"
                         onClick={() => handleSuggestedPrompt(prompt)}
-                        className="rounded-full border border-border px-3 py-1.5 text-app text-foreground transition-colors hover:bg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                        className="rounded-full border border-border px-3 py-1.5 text-app text-foreground transition-colors hover:bg-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring"
                         disabled={isLoading}
                       >
                         {prompt}
@@ -487,7 +487,7 @@ export default function ChatPage() {
           <div className="flex gap-2">
             <input
               data-testid="chat-input"
-              className="h-12 flex-1 rounded-lg border border-input bg-background px-3.5 text-app file:border-0 file:bg-transparent file:text-app file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-12 flex-1 rounded-lg border border-input bg-background px-3.5 text-app file:border-0 file:bg-transparent file:text-app file:font-medium placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
               placeholder={hasStarted ? t('input.placeholderStarted') : t('input.placeholderEmpty')}
               value={input}
               onChange={(e) => setInput(e.target.value)}

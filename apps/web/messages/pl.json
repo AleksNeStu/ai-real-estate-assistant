@@ -2321,7 +2321,7 @@
   "tour": {
     "welcome": {
       "title": "Witamy w AI Asystencie Nieruchomości",
-      "body": "Krótki przegląd funkcji, które warto wypróbować w tym demo. Możesz pominąć — wrócisz w dowolnej chwili."
+      "body": "Pięć krótkich kroków po aplikacji. Możesz pominąć w każdej chwili."
     },
     "search": {
       "title": "Szukaj w języku naturalnym",
@@ -2329,15 +2329,15 @@
     },
     "chat": {
       "title": "Czat dla dopasowanych ofert",
-      "body": "Zadawaj pytania uzupełniające, doprecyzowuj wyniki. Kontekst wieloobrotowy z łańcuchem awaryjnym wielu dostawców LLM."
+      "body": "Zadawaj pytania uzupełniające i doprecyzowuj wyniki; asystent pamięta kontekst rozmowy."
     },
     "valuation": {
       "title": "AI-wycena z prognozą",
-      "body": "Wklej identyfikator nieruchomości lub wprowadź cechy — otrzymasz bieżącą wartość oraz prognozy na 1, 3, 5 i 10 lat z przedziałem ufności."
+      "body": "Wklej identyfikator nieruchomości lub wpisz jej cechy — otrzymasz bieżącą wartość z prognozą na 1, 3, 5 i 10 lat i przedziałem ufności."
     },
     "languages": {
       "title": "9 języków",
-      "body": "Przełącz język interfejsu i czatu w selektorze w prawym górnym rogu. Zgodność z EU AI Act w zestawie."
+      "body": "Zmień język interfejsu i czatu w selektorze języka na górnym pasku."
     },
     "skip": "Pomiń",
     "next": "Dalej",
@@ -4146,7 +4146,7 @@
   "landing": {
     "hero": {
       "title": "Znajdź mieszkanie, które chcesz — i liczby za nim.",
-      "body": "Asystent do wyszukiwania nieruchomości, analizy finansowej i rynku. Opisz mieszkanie, które chcesz. Wyciągnie z niego filtry, przeszuka katalog według znaczenia, pokaże dopasowania na mapie i policzy liczby w czacie.",
+      "body": "Opisz mieszkanie, które chcesz. Asystent zamieni zdanie na filtry, pokaże dopasowania na mapie i policzy liczby w czacie.",
       "placeholder": "Opisz nieruchomość, której szukasz",
       "ctaSearch": "Przeszukaj działające demo",
       "ctaAssistant": "Zapytaj asystenta",
@@ -4155,15 +4155,15 @@
       "demoNote": "Demo odpowiada modelem, za który płacimy my, więc przeglądanie nic nie kosztuje: bez rejestracji, bez kluczy.",
       "statLanguages": "9",
       "statLanguagesLabel": "języków interfejsu",
-      "statProviders": "17 + Ollama",
-      "statProvidersLabel": "dostawców LLM",
+      "statProviders": "17",
+      "statProvidersLabel": "dostawców modeli AI lub model lokalny",
       "statLive": "na żywo",
       "statLiveLabel": "asystent, bez rejestracji",
       "statNoKeys": "0",
-      "statNoKeysLabel": "kluczy na start",
-      "instrumentParsed": "przetworzone",
+      "statNoKeysLabel": "kont lub kluczy na start",
+      "instrumentParsed": "Znalezione filtry:",
       "instrumentOpenAll": "Otwórz wszystkie ({count})",
-      "instrumentNote": "Zasiany katalog demo, nie prawdziwe oferty · model, za który płacimy my, bez kluczy",
+      "instrumentNote": "Przykładowy katalog demo, nie prawdziwe oferty",
       "instrumentPerMonth": "≈{amount}/mies.",
       "instrumentPerSqm": "{amount} {currency}/m²",
       "matches": "{count} dopasowań",
@@ -4171,7 +4171,9 @@
       "instrumentRooms": "{rooms, plural, one {# pokój} few {# pokoje} many {# pokoi} other {# pokoju}}",
       "instrumentArea": "{area} m²",
       "instrumentFailed": "Katalog na żywo nie odpowiedział. Otwórz wyszukiwanie, aby spróbować ponownie.",
-      "instrumentEmpty": "Nic w katalogu nie pasuje teraz do tego pytania."
+      "instrumentEmpty": "Nic w katalogu nie pasuje teraz do tego pytania.",
+      "matchesShown": "{shown} z {count} dopasowań",
+      "instrumentAssumption": "≈/mies.: {down}% wkładu, {years} lat, oprocentowanie {rate}%"
     },
     "chips": {
       "label": "Spróbuj jednego z tych:",
@@ -4187,7 +4189,8 @@
       "body": "Landing, wyszukiwanie z wynikami i asystent odpowiadający ze źródłami, nagrane na działającym wdrożeniu.",
       "play": "Odtwórz demo",
       "posterAlt": "Landing demo z wyszukiwarką i asystentem",
-      "clipAlt": "Sześć sekund demo: landing, wyszukiwanie i odpowiedź asystenta"
+      "clipAlt": "Sześć sekund demo: landing, wyszukiwanie i odpowiedź asystenta",
+      "phoneLink": "Wypróbuj wyszukiwarkę na żywo"
     },
     "features": {
       "title": "Jeden asystent dla całego pytania o nieruchomości.",
@@ -4283,10 +4286,12 @@
         "body": "Twój serwer, Twoje klucze, Twoje dane. Wersja z tego repozytorium ma oficjalne ceny transakcji notarialnych z Rejestru Cen Nieruchomości, wycenę wraz z jej dowodami, pamięć kupującego, alerty dla zapisanych wyszukiwań oraz 17 dostawców LLM, do których sam dokładasz klucze. Skopiuj repozytorium, zmień je, wydaj pod własną nazwą; nie musisz o nic pytać. Backlog jest publiczny; propozycje są czytane i wykorzystywane.",
         "ctaFork": "Skopiuj na GitHubie",
         "ctaSuggest": "Zaproponuj coś",
-        "code1": "git clone github.com/AleksNeStu/ai-real-estate-assistant",
-        "code2": "cp deploy/compose/.env.example deploy/compose/.env",
+        "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
+        "code2": "cd ai-real-estate-assistant && cp deploy/compose/.env.example deploy/compose/.env",
         "code3": "docker compose -f deploy/compose/docker-compose.yml up --build",
-        "code4": "→ web :3082 · api :8082/docs · bez kluczy"
+        "code4": "→ web :3082 · api :8082/docs · bez kluczy",
+        "copy": "Kopiuj polecenia",
+        "copied": "Skopiowano"
       },
       "hosted": {
         "badge": "już wkrótce",
@@ -4298,6 +4303,7 @@
         "priceFreeValue": "$0",
         "priceProValue": "$29/mo",
         "priceEnterpriseValue": "na zamówienie",
+        "priceCaption": "Ceny PropVector AI",
         "waitlistLabel": "E-mail o starcie PropVector AI",
         "waitlistPlaceholder": "you@company.com",
         "waitlistSubmit": "Powiadom mnie",
@@ -4318,7 +4324,7 @@
       }
     },
     "opensource": {
-      "title": "Open source i to, kto za tym stoi.",
+      "title": "Open source, do uruchomienia i zmiany za darmo.",
       "body": "Współpraca, nie zamknięte drzwi. Repozytorium zostaje kompletne na tyle, by uruchomić je, przeczytać, rozbudować i postawić przed własnymi użytkownikami, a backlog jest publiczny; propozycje są czytane i wykorzystywane."
     },
     "compare": {
@@ -4331,6 +4337,7 @@
       "columnCapability": "Możliwość",
       "columnRepo": "To repozytorium",
       "columnHosted": "PropVector AI",
+      "caption": "Porównanie możliwości: to repozytorium a PropVector AI",
       "noteLeft": "Free $0 · Pro $29/mo · Enterprise (na zamówienie)",
       "noteRight": "Pakiety odzwierciedlają publiczny plan i mogą się zmienić przed premierą.",
       "rows": [
@@ -4378,8 +4385,8 @@
         },
         {
           "cap": "Żywy strumień ofert (najpierw Polska; planowane UE, UK, USA)",
-          "repo": "Wymaga własnego klucza",
-          "repoState": "key",
+          "repo": "—",
+          "repoState": "hosted",
           "pv": "Zarządzane, wiele krajów"
         },
         {
@@ -4436,14 +4443,14 @@
       "ask": "Zadaj swoje na Discussions",
       "q1": "Czy mogę uruchomić to na własnym serwerze?",
       "a1": "Tak. Po to ten projekt istnieje. Jeden plik compose albo niech zrobi to CI tego repozytorium: podaj workflow wdrożenia self-host klucz i adres jako sekrety repozytorium, a każdy tag wydania przewinie Twoją maszynę na nowe obrazy.",
-      "q2": "Czy potrzebuję płatnego klucza API?",
-      "a2": "Nie, żeby się rozejrzeć. Demo odpowiada modelem, za który płacimy my, więc przeglądanie nic nie kosztuje. Do realnych odpowiedzi przynosisz własny klucz (dowolny z 17 dostawców albo lokalny Ollama) a aplikacja przechodzi do następnego, gdy dostawca zawiedzie.",
+      "q2": "Czy wypróbowanie coś kosztuje?",
+      "a2": "Nie. Demo nie wymaga konta ani klucza. Do własnego wdrożenia podajesz klucz jednego z 17 dostawców albo używasz lokalnego Ollama; aplikacja przechodzi do kolejnego dostawcy, gdy jeden zawiedzie.",
       "q3": "Czym różni się to od wersji hostowanej?",
       "a3": "Silnik jest ten sam. Wersja hostowana dokłada żywe strumienie danych, konta, zapisane wyszukiwania, alerty i AI CRM. Zobacz PropVector AI.",
       "q4": "Które języki?",
       "a4": "Dziewięć w interfejsie: angielski, polski, rosyjski, niemiecki, hiszpański, włoski, portugalski, turecki i ukraiński. Dokumentacja jest po angielsku.",
-      "q5": "Czy dane są moje?",
-      "a5": "Tak, w przypadku wszystkiego, co uruchamiasz sam: SQLite plus indeks ChromaDB na wolumenie, który należy do Ciebie, w Twoim kraju, za Twoim własnym uwierzytelnianiem.",
+      "q5": "Dokąd trafiają moje dane?",
+      "a5": "We wdrożeniu, które sam uruchamiasz, oferty zostają na Twoim woluminie (SQLite i indeks ChromaDB), za Twoim uwierzytelnianiem. Pytanie, które wpisujesz, trafia do wybranego dostawcy modelu albo zostaje na Twoim komputerze z lokalnym Ollama. W publicznym demo trafia do modelu hostowanego, który odpowiada.",
       "q6": "Czy mogę używać tego komercyjnie?",
       "a6": "MIT. Skopiuj, zmień, wydaj. Wersja hostowana to ścieżka komercyjna dla zespołów, które wola elementy zarządzane zamiast prowadzić stos samodzielnie."
     },
@@ -4469,7 +4476,9 @@
       "privacy": "Polityka prywatności",
       "terms": "Warunki korzystania",
       "bottom": "realty.kittray.com uruchamia obrazy wydania w trybie demo. Dane demo, nie prawdziwe oferty.",
-      "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA"
+      "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA",
+      "licenceText": "Licencja MIT",
+      "localesLabel": "Język"
     }
   },
   "shell": {
@@ -4655,7 +4664,7 @@
   },
   "consent": {
     "title": "Pliki cookie",
-    "body": "Strona potrzebuje kilku plików cookie, żeby działać: sesja, język i ten wybór. Za Twoją zgodą zapamiętuje też wizytę, aby studio widziało, które strony Cię tu przyprowadziły, i nagrywa sesję błędu, żeby naprawiać usterki.",
+    "body": "Kilka plików cookie utrzymuje działanie witryny: sesja, język i ten wybór. Za Twoją zgodą zapamiętujemy też wizytę i nagrywamy sesje z błędami, aby je naprawiać.",
     "more": "Jakie pliki cookie",
     "accept": "Akceptuję",
     "reject": "Odrzucam",

@@ -76,7 +76,7 @@ export function AreaAnalyticsCard({ results, className }: AreaAnalyticsCardProps
   return (
     <div
       className={[
-        'absolute left-4 top-4 z-[1000] w-75 rounded-lg border border-border bg-background p-4 shadow-[0_1px_2px_rgb(9_9_11/0.06)]',
+        'absolute left-4 top-4 z-[1000] w-75 rounded-lg border border-border bg-background p-4 shadow-sm',
         className,
       ]
         .filter(Boolean)

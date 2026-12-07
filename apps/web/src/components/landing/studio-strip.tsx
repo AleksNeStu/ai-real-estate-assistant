@@ -50,7 +50,7 @@ export async function StudioStrip() {
   ];
 
   return (
-    <section className="mx-auto max-w-page px-6 pt-24">
+    <section className="mx-auto w-full max-w-page px-6 pt-24">
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <h2 className="text-section font-semibold">{t('studio.title')}</h2>
 
@@ -66,13 +66,11 @@ export async function StudioStrip() {
                 campaign: entry.campaign,
                 content: entry.slot,
               })}
-              target="_blank"
-              rel="noreferrer"
-              className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-4.5 transition-colors hover:bg-muted/50 sm:grid-cols-[230px_minmax(0,1fr)_150px]"
+              className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-4.5 transition-colors hover:bg-muted/50 sm:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)_auto]"
             >
               <span className="font-semibold">{entry.name}</span>
               <span className="text-body text-muted-foreground">{entry.body}</span>
-              <span className="font-mono text-label sm:text-right">
+              <span className="font-mono text-label sm:col-start-2 lg:col-start-auto lg:whitespace-nowrap lg:text-right">
                 {entry.urlLabel} ↗
               </span>
             </OutboundLink>

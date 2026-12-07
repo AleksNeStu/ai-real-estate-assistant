@@ -88,7 +88,7 @@ export function HeartButton({
         'relative size-auto rounded-full p-2 transition-all duration-200',
         'bg-background/80 text-muted-foreground backdrop-blur-sm',
         'hover:bg-accent hover:text-foreground',
-        'focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+        'focus-visible:outline-2 focus-visible:outline-ring',
         'disabled:opacity-50 disabled:cursor-not-allowed',
         className
       )}

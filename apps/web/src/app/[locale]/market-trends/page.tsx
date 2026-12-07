@@ -220,7 +220,7 @@ export default function MarketTrendsPage() {
                   data-testid={`market-${option}`}
                   onClick={() => chooseMarket(option)}
                   className={[
-                    'rounded-sm px-3 text-label transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+                    'rounded-sm px-3 text-label transition-colors focus-visible:outline-2 focus-visible:outline-ring',
                     market === option
                       ? 'bg-muted font-medium text-foreground'
                       : 'text-muted-foreground hover:text-foreground',
@@ -330,14 +330,14 @@ export default function MarketTrendsPage() {
 
             <Link
               href={`/${locale}/cma`}
-              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-app font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-app font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
             >
               {t('aside.cmaCta')}
               <span aria-hidden="true">→</span>
             </Link>
             <Link
               href={`/${locale}/valuation`}
-              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-app font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-app font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
             >
               {t('aside.valuationCta')}
               <span aria-hidden="true">→</span>

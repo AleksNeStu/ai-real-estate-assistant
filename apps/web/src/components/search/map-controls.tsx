@@ -201,7 +201,7 @@ export default function MapControls({
                 onChange={(e) =>
                   onChange({ ...options, heatmapMode: e.target.value as HeatmapMode })
                 }
-                className="w-full text-app rounded border border-input bg-background px-2 py-1 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="w-full text-app rounded border border-input bg-background px-2 py-1 focus-visible:outline-2 focus-visible:outline-ring"
                 aria-label={t('heatmapMode')}
               >
                 <option value="density">{t('density')}</option>
@@ -362,7 +362,7 @@ export default function MapControls({
             <select
               value={options.propertyType || ''}
               onChange={(e) => onChange({ ...options, propertyType: e.target.value || undefined })}
-              className="w-full text-app rounded border border-input bg-background px-2 py-1 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="w-full text-app rounded border border-input bg-background px-2 py-1 focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={tSearch('filterByPropertyType')}
             >
               <option value="">{t('allTypes')}</option>

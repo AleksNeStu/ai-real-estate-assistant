@@ -146,7 +146,7 @@ export function SavePresetDialog({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={t('descriptionPlaceholder')}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-app focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 resize-none"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-app focus-visible:outline-2 focus-visible:outline-ring resize-none"
               rows={2}
               maxLength={1000}
             />

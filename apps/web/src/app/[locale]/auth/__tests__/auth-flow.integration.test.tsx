@@ -194,6 +194,12 @@ describe('Auth Flow Integration', () => {
       // First call: getCurrentUser (success - user logged in)
       mockFetch.mockResolvedValueOnce(createMockResponse(mockUser));
 
+      // The browser holds a session: the deployment sets the readable marker
+      // beside the token, so the account is asked for on the spot. Without the
+      // marker the provider asks the deployment about itself first, and an
+      // anonymous visitor is nobody's account.
+      document.cookie = 'csrf_token=a-session';
+
       render(
         <AuthProvider>
           <LogoutComponent />

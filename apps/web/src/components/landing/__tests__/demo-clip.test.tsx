@@ -83,13 +83,19 @@ describe('the demo clip on the landing', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('shows the poster alone where motion is reduced, and never loads the clip', () => {
+  it('keeps the poster and the play button where motion is reduced, and plays with controls and no loop', () => {
     mockMatchMedia(true);
 
     const { container } = render(<DemoClip locale="en" />);
 
     expect(screen.getByAltText(POSTER_ALT)).toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(container.querySelector('video')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Play the demo' }));
+
+    const video = container.querySelector('video');
+    expect(video).not.toBeNull();
+    expect(video?.loop).toBe(false);
+    expect(video?.controls).toBe(true);
   });
 });

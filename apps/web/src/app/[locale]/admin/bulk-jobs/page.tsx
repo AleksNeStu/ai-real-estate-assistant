@@ -237,7 +237,7 @@ export default function BulkJobsPage() {
             <button
               type="button"
               onClick={() => setError(null)}
-              className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={tCommon('close')}
             >
               <X className="size-4" aria-hidden="true" />
@@ -253,7 +253,7 @@ export default function BulkJobsPage() {
           <button
             type="button"
             onClick={() => setSuccess(null)}
-            className="ml-auto text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="ml-auto text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             aria-label={tCommon('close')}
           >
             <X className="size-4" aria-hidden="true" />
@@ -276,7 +276,7 @@ export default function BulkJobsPage() {
                   importSourceType === type
                     ? 'border-foreground bg-foreground text-background'
                     : 'border-border bg-transparent text-foreground hover:bg-muted'
-                } focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50`}
+                } focus-visible:outline-2 focus-visible:outline-ring`}
               >
                 {type === 'url' && t('import.typeUrl')}
                 {type === 'file_upload' && t('import.typeFile')}
@@ -463,7 +463,7 @@ export default function BulkJobsPage() {
               setFilterStatus('');
               setPage(1);
             }}
-            className="text-label text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="text-label text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             {tCommon('clear')}
           </button>

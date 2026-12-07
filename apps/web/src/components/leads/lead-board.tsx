@@ -112,7 +112,7 @@ export function LeadBoard({ leads, onAdvance, now, className }: LeadBoardProps) 
                         <button
                           type="button"
                           onClick={() => onAdvance(lead, target)}
-                          className="rounded-sm text-annot font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                          className="rounded-sm text-annot font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                         >
                           {t('advance')}
                         </button>

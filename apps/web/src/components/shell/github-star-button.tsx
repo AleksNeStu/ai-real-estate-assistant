@@ -84,7 +84,7 @@ export function GitHubStarButton({
       rel="noopener noreferrer"
       data-testid="github-star"
       className={cn(
-        'inline-flex items-center overflow-hidden rounded-md border border-border text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+        'inline-flex items-center overflow-hidden rounded-md border border-border text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring',
         size === 'compact' ? 'h-8 text-label' : 'h-10 text-app',
         className,
       )}

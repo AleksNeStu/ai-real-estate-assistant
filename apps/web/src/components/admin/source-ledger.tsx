@@ -158,7 +158,7 @@ export function SourceLedger({
                     type="button"
                     onClick={() => onSync(source)}
                     disabled={syncing}
-                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {syncing ? t('syncing') : t('actions.sync')}
                   </button>
@@ -167,7 +167,7 @@ export function SourceLedger({
                   <button
                     type="button"
                     onClick={() => onEdit(source)}
-                    className="rounded-sm text-app text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="rounded-sm text-app text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {t('actions.edit')}
                   </button>
@@ -176,7 +176,7 @@ export function SourceLedger({
                   <button
                     type="button"
                     onClick={() => onDelete(source)}
-                    className="rounded-sm text-app text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="rounded-sm text-app text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {t('actions.delete')}
                   </button>
