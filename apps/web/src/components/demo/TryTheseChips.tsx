@@ -31,20 +31,15 @@ const PROMPT_KEYS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'] as const;
  *
  * The example queries come from the `common.tryTheseChips` namespace.
  */
-export function TryTheseChips({
-  searchHref,
-  className,
-  heading,
-}: TryTheseChipsProps) {
+export function TryTheseChips({ searchHref, className, heading }: TryTheseChipsProps) {
   const t = useTranslations('common');
   const resolvedHeading = heading ?? t('tryTheseChips.heading');
   const base = searchHref ?? '/search';
-  const hrefFor = (prompt: string) =>
-    `${base}?q=${encodeURIComponent(prompt)}`;
+  const hrefFor = (prompt: string) => `${base}?q=${encodeURIComponent(prompt)}`;
 
   return (
     <div className={className}>
-      <div className="flex items-center gap-2 text-annot uppercase tracking-wider text-muted-foreground mb-2">
+      <div className="flex items-center gap-2 text-annot text-muted-foreground mb-2">
         <Sparkles className="h-3 w-3" aria-hidden="true" />
         <span>{resolvedHeading}</span>
       </div>

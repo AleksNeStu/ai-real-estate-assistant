@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { findComparables } from '@/lib/api';
-import { formatPrice as formatPriceInLocale } from '@/lib/format';
+import { formatPrice as formatPriceInLocale, priceCurrency } from '@/lib/format';
 import type { CMAComparable, Property } from '@/lib/types';
 
 interface StepComparablesProps {
@@ -81,7 +81,7 @@ export function StepComparables({
     if (!price) return tExtra('notAvailable');
     // The wizard used to force every price into euros with German separators,
     // whatever the listing said and whatever language the reader picked.
-    return formatPriceInLocale(price, currency || 'EUR', locale);
+    return formatPriceInLocale(price, priceCurrency(currency), locale);
   };
 
   return (
@@ -91,7 +91,9 @@ export function StepComparables({
           {t('selectRange', { min: MIN_COMPARABLES, max: MAX_COMPARABLES })}
         </span>
         <div className="flex items-center gap-3">
-          <MonoAnnotation tone={selectedComparables.length < MIN_COMPARABLES ? 'warning' : 'neutral'}>
+          <MonoAnnotation
+            tone={selectedComparables.length < MIN_COMPARABLES ? 'warning' : 'neutral'}
+          >
             {t('selected')} {selectedComparables.length} / {MAX_COMPARABLES}
           </MonoAnnotation>
           <Button variant="outline" size="sm" onClick={fetchComparables} disabled={isLoading}>

@@ -60,7 +60,7 @@ export function ToolRail({ tools, selected, onSelect, className }: ToolRailProps
           >
             <MonoAnnotation className="text-app text-foreground">{tool.name}</MonoAnnotation>
             <MonoAnnotation
-              className="shrink-0 text-micro"
+              className="shrink-0 text-annot"
               tone={tool.status && tool.status !== 'ready' ? 'warning' : 'success'}
             >
               {statusLabel(tool.status)}

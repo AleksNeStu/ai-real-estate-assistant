@@ -9,6 +9,7 @@ Provides a LangChain BaseTool that:
 - Includes a legal disclaimer in every output
 """
 
+import asyncio
 import statistics
 from typing import Any, Dict, List, Optional
 
@@ -266,7 +267,8 @@ class NegotiationTool(BaseTool):
         tone: str = "formal",
     ) -> str:
         """Async execution."""
-        return self._run(
+        return await asyncio.to_thread(
+            self._run,
             property_identifier=property_identifier,
             user_budget=user_budget,
             tone=tone,

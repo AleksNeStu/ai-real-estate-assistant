@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { formatPrice } from '@/lib/format';
+import { formatPrice, priceCurrency } from '@/lib/format';
+import { confidenceLabel } from './register-valuation';
 import type { PlaceFigures } from '@/lib/api/places';
 
 /**
@@ -25,7 +26,8 @@ export interface PlaceFiguresProps {
 
 export function PlaceFiguresView({ figures, locale, className }: PlaceFiguresProps) {
   const t = useTranslations('pages.place');
-  const currency = figures.currency || 'PLN';
+  const tValuation = useTranslations('pages.valuation');
+  const currency = priceCurrency(figures.currency);
 
   const facts = [
     {
@@ -47,7 +49,7 @@ export function PlaceFiguresView({ figures, locale, className }: PlaceFiguresPro
           : '—',
     },
     { label: t('comparisonArea'), value: figures.comparison_area || '—' },
-    { label: t('confidence'), value: figures.confidence || '—' },
+    { label: t('confidence'), value: confidenceLabel(figures.confidence, tValuation) },
   ];
 
   return (
@@ -58,9 +60,7 @@ export function PlaceFiguresView({ figures, locale, className }: PlaceFiguresPro
       <div className="grid grid-cols-1 gap-x-4 border-t border-foreground sm:grid-cols-2 lg:grid-cols-4">
         {figures.median_price_per_sqm != null ? (
           <div className="flex flex-col gap-0.5 border-b border-border py-3 pr-2">
-            <span className="text-annot leading-4 text-muted-foreground">
-              {t('medianPerSqm')}
-            </span>
+            <span className="text-annot leading-4 text-muted-foreground">{t('medianPerSqm')}</span>
             <span className="font-mono text-h3 font-semibold leading-6 text-foreground">
               {formatPrice(figures.median_price_per_sqm, currency, locale)}/m²
             </span>
@@ -101,9 +101,7 @@ export function PlaceFiguresView({ figures, locale, className }: PlaceFiguresPro
                 key={`${comparable.deed_reference ?? 'sale'}-${index}`}
                 className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border py-2.5"
               >
-                <span className="text-app leading-5 text-foreground">
-                  {comparable.address}
-                </span>
+                <span className="text-app leading-5 text-foreground">{comparable.address}</span>
                 <span className="font-mono text-annot leading-5 text-muted-foreground">
                   {comparable.area_sqm.toFixed(1)} m² ·{' '}
                   {formatPrice(comparable.price, currency, locale)} (

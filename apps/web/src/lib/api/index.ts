@@ -20,6 +20,8 @@ export {
   handleResponse,
 } from './client';
 export type { ApiErrorCategory } from './client';
+export { userErrorMessage, readableDetail, isPlainSentence } from './error-message';
+export type { ErrorTranslator } from './error-message';
 
 // Settings: notifications, model catalog, model preferences, per-task model preferences
 export {
@@ -133,6 +135,7 @@ export {
 } from './favorites';
 
 // Market: price history, trends, indicators, area comparison, anomalies
+export type { MarketListingType } from './market';
 export {
   getPriceHistory,
   getMarketTrends,

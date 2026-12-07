@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
-import { formatPrice as formatPriceInLocale } from '@/lib/format';
+import { formatPrice as formatPriceInLocale, priceCurrency } from '@/lib/format';
 import { generateCMAReport } from '@/lib/api';
 import type { Property, CMAComparable } from '@/lib/types';
 
@@ -77,7 +77,7 @@ export function StepPreview({
     // whatever the listing said and whatever language the reader picked.
     // The report carries no currency of its own - the subject's is the one
     // every number in it is in.
-    return formatPriceInLocale(value, currency || subjectProperty?.currency || 'EUR', locale);
+    return formatPriceInLocale(value, priceCurrency(currency || subjectProperty?.currency), locale);
   };
 
   if (isGenerating) {
@@ -138,36 +138,30 @@ export function StepPreview({
 
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-foreground pt-3 sm:grid-cols-4">
           <div className="flex flex-col gap-0.5">
-            <dt className="text-annot leading-4 text-muted-foreground">
-              {t('estimatedValue')}
-            </dt>
+            <dt className="text-annot leading-4 text-muted-foreground">{t('estimatedValue')}</dt>
             <dd className="font-mono text-h3 font-semibold leading-6 text-foreground">
               {formatCurrency(report.valuation.estimated_value)}
             </dd>
           </div>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-annot leading-4 text-muted-foreground">
-              {t('rangeLabel')}
-            </dt>
+            <dt className="text-annot leading-4 text-muted-foreground">{t('rangeLabel')}</dt>
             <dd className="font-mono text-body font-semibold leading-6 text-foreground">
               {formatCurrency(report.valuation.value_range_low)} –{' '}
               {formatCurrency(report.valuation.value_range_high)}
             </dd>
           </div>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-annot leading-4 text-muted-foreground">
-              {t('pricePerSqm')}
-            </dt>
+            <dt className="text-annot leading-4 text-muted-foreground">{t('pricePerSqm')}</dt>
             <dd className="font-mono text-body font-semibold leading-6 text-foreground">
               {formatCurrency(report.valuation.price_per_sqm)}/m²
             </dd>
           </div>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-annot leading-4 text-muted-foreground">
-              {t('askingVsValue')}
-            </dt>
+            <dt className="text-annot leading-4 text-muted-foreground">{t('askingVsValue')}</dt>
             <dd className="font-mono text-body font-semibold leading-6 text-foreground">
-              {versusAsking === null ? '—' : `${versusAsking > 0 ? '+' : ''}${versusAsking.toFixed(1)}%`}
+              {versusAsking === null
+                ? '—'
+                : `${versusAsking > 0 ? '+' : ''}${versusAsking.toFixed(1)}%`}
             </dd>
           </div>
         </dl>
@@ -191,9 +185,7 @@ export function StepPreview({
               key={comp.property_id}
               className="grid grid-cols-[28px_minmax(0,1fr)_auto_auto] items-baseline gap-x-4 border-b border-border py-2.5"
             >
-              <span className="font-mono text-annot text-muted-foreground">
-                #{index + 1}
-              </span>
+              <span className="font-mono text-annot text-muted-foreground">#{index + 1}</span>
               <span className="truncate text-app text-foreground">
                 {t('property')} {comp.property_id.slice(0, 8)}
               </span>
@@ -212,9 +204,7 @@ export function StepPreview({
         <section className="grid grid-cols-1 gap-4 border-t border-foreground pt-3 sm:grid-cols-3">
           <div className="flex flex-col gap-0.5">
             <span className="text-annot leading-4 text-muted-foreground">{t('trend')}</span>
-            <span className="font-mono text-app text-foreground">
-              {report.market_trend ?? '—'}
-            </span>
+            <span className="font-mono text-app text-foreground">{report.market_trend ?? '—'}</span>
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="text-annot leading-4 text-muted-foreground">
@@ -227,9 +217,7 @@ export function StepPreview({
             </span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-annot leading-4 text-muted-foreground">
-              {t('inventoryDays')}
-            </span>
+            <span className="text-annot leading-4 text-muted-foreground">{t('inventoryDays')}</span>
             <span className="font-mono text-app text-foreground">
               {report.market_inventory_days ?? '—'}
             </span>

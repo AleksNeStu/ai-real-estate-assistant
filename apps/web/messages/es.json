@@ -434,6 +434,19 @@
     "send": "Enviar",
     "aiLabel": "Asistente de IA",
     "aiDisclaimer": "Esta respuesta fue generada por IA. Verifica la información importante de forma independiente.",
+    "provider": {
+      "label": "Modelo",
+      "auto": "Auto (orden del despliegue)",
+      "regions": {
+        "aggregator": "Agregador",
+        "eu": "UE",
+        "us": "EE. UU.",
+        "cn": "China",
+        "local": "Local",
+        "other": "Otros"
+      },
+      "answeredBy": "respondido por {provider}"
+    },
     "aiDisclosureNotice": "El contenido generado por IA no siempre es preciso. Para decisiones importantes, consulta con un agente inmobiliario o asesor profesional.",
     "emptyState": {
       "title": "Empieza una conversación",
@@ -1536,7 +1549,6 @@
   "property": {
     "card": {
       "untitled": "Inmueble sin título",
-      "imagePlaceholder": "Imagen del inmueble",
       "priceOnRequest": "Precio a consultar",
       "beds": "{count, plural, one {# dormitorio} other {# dormitorios}}",
       "baths": "{count, plural, one {# baño} other {# baños}}",
@@ -1848,7 +1860,6 @@
     "propertyMap": "Mapa de inmuebles",
     "propertyMapWithMapbox": "Mapa de inmuebles con Mapbox",
     "examples": {
-      "madrid": "Piso de 2 habitaciones por menos de 500.000 $ en Madrid",
       "houseGarden": "Casa con jardín en Cracovia",
       "studioCity": "Estudio cerca del centro",
       "luxuryParking": "Piso de lujo con garaje en Varsovia"
@@ -2429,7 +2440,11 @@
         "monthly": "Mensual",
         "quarterly": "Trimestral",
         "yearly": "Anual",
-        "monthsBack": "Meses atrás"
+        "monthsBack": "Meses atrás",
+        "market": "Mercado",
+        "sale": "Venta",
+        "rent": "Alquiler",
+        "rentCaption": "Alquiler mensual"
       },
       "stats": {
         "overallTrend": "Tendencia general",
@@ -3326,13 +3341,13 @@
       },
       "faq": {
         "q1": "¿Qué es AI Real Estate Assistant?",
-        "a1": "Una plataforma de IA conversacional de código abierto para la búsqueda de inmuebles, la analítica y el conocimiento del mercado. Pregunte en lenguaje natural —por ejemplo, «apartamento de 2 dormitorios en Cracovia por menos de 500 mil»— y obtenga anuncios que encajan. Construido con FastAPI, Next.js y ChromaDB.",
+        "a1": "Una plataforma de IA conversacional de código abierto para la búsqueda de inmuebles, la analítica y el conocimiento del mercado. Pregunte en lenguaje natural, por ejemplo, «apartamento de 2 dormitorios en Cracovia por menos de 500 mil», y obtenga anuncios que encajan. Construido con FastAPI, Next.js y ChromaDB.",
         "q2": "¿En qué se diferencia de Zillow, Rightmove o Idealista?",
         "a2": "Es una herramienta IA-first y conversacional, no centrada en filtros. La interfaz en lenguaje natural, la búsqueda híbrida semántica y por palabras clave, la cadena de respaldo con varios proveedores de LLM y el stack con licencia MIT que puedes alojar por tu cuenta la convierten en una alternativa amigable para desarrolladores frente a crear experiencias inmobiliarias a medida.",
         "q3": "¿Puedo alojarlo por mi cuenta?",
         "a3": "Sí. Licencia MIT, Docker Compose, puesta en marcha en 5 minutos y código fuente completo en GitHub. Añada sus propias claves de API de LLM (OpenAI, Anthropic, Google, Grok, DeepSeek u Ollama local) y datos basados en ChromaDB.",
         "q4": "¿La demo en vivo es real?",
-        "a4": "La demo en vivo usa respuestas de IA simuladas y datos de prueba seleccionados para poder explorarla de inmediato, sin registro. Un despliegue en producción con anuncios reales requiere claves de API y su propia fuente de datos.",
+        "a4": "La demo en vivo responde con un modelo de lenguaje real (el visitante puede elegir el proveedor entre los que ofrece el despliegue, agrupados por región) y su valoración procede del registro oficial de precios notariales de transacciones (Rejestr Cen Nieruchomości), gratuito por ley desde el 13 de febrero de 2026: cada estimación muestra las ventas comparables, el periodo y la zona de comparación. El catálogo de 250 inmuebles de ejemplo sirve para explorar; no es un feed de anuncios en vivo.",
         "q5": "¿Cuál es la diferencia con PropVector AI?",
         "a5": "PropVector AI (propvectorai.com) es un nivel SaaS alojado construido sobre este código abierto, con cuentas gestionadas, feeds de datos en vivo, CRM con IA y capacidades empresariales. El repositorio sigue siendo open-core: el motor es gratuito y las funciones comerciales viven en el producto alojado.",
         "q6": "¿Qué idiomas se admiten?",
@@ -3340,7 +3355,7 @@
         "q7": "¿Qué proveedores de LLM se admiten?",
         "a7": "OpenAI, Anthropic, Google, Grok, DeepSeek y Ollama local. La cadena de respaldo automática garantiza la fiabilidad. La elección de proveedor es por tarea y por usuario, con una cascada de prioridades.",
         "q8": "¿Existe una versión alojada con datos reales?",
-        "a8": "Sí — PropVector AI (propvectorai.com) ofrece niveles alojados con datos en vivo, cuentas gestionadas y capacidades empresariales. El repositorio de código abierto se centra en el motor principal y en una demo que puedes alojar por tu cuenta."
+        "a8": "Sí. PropVector AI (propvectorai.com) ofrece niveles alojados con datos en vivo, cuentas gestionadas y capacidades empresariales. El repositorio de código abierto se centra en el motor principal y en una demo que puedes alojar por tu cuenta."
       }
     }
   },
@@ -3438,7 +3453,7 @@
     },
     "data": {
       "title": "Datos y cobertura, a día de hoy.",
-      "body": "El motor no está atado a un país. Los anuncios que tú aportes —una importación de CSV o XLSX, una fuente de datos registrada, tu propia base de datos— se buscan, se dibujan en el mapa y se valoran en su propia moneda, en cualquier sitio. La demo sirve un catálogo polaco con datos sembrados, y la primera integración con un proveedor en vivo es polaca; después vienen el resto de la UE, el Reino Unido y Estados Unidos.",
+      "body": "El motor no está atado a un país. Los anuncios que tú aportes (una importación de CSV o XLSX, una fuente de datos registrada, tu propia base de datos) se buscan, se dibujan en el mapa y se valoran en su propia moneda, en cualquier sitio. La demo sirve un catálogo polaco con datos sembrados, y la primera integración con un proveedor en vivo es polaca; después vienen el resto de la UE, el Reino Unido y Estados Unidos.",
       "noLiveFeed": "En esta demo no funciona ningún feed en vivo.",
       "catalogueTitle": "Catálogo de la demo",
       "catalogueSummary": "{count} inmuebles · {agents} agentes",
@@ -3450,7 +3465,7 @@
       "coverageLive": "Proveedor en vivo",
       "coverageWorks": "funciona",
       "coveragePlanned": "previsto",
-      "coverageNote": "9 idiomas de interfaz · cada precio en la moneda de su propio anuncio — el catálogo de demo está en zł.",
+      "coverageNote": "9 idiomas de interfaz · cada precio en la moneda de su propio anuncio · el catálogo de demo está en zł.",
       "adaptersTitle": "Adaptadores de enriquecimiento",
       "adaptersNote": "Independientes del país: funcionan con cualquier coordenada.",
       "adapters": [
@@ -3521,8 +3536,8 @@
       "title": "Qué hay en este repositorio y qué añade el plan alojado.",
       "body": "Las cuentas, los favoritos y las búsquedas guardadas no son una función de pago: están en el código y requieren una cuenta. El plan alojado vende el hecho de ejecutarlo, los datos en vivo y las piezas empresariales.",
       "legendInRepo": "En este repo",
-      "legendAccount": "En este repo — requiere una cuenta",
-      "legendKey": "En este repo — requiere tu propia clave",
+      "legendAccount": "En este repo: requiere una cuenta",
+      "legendKey": "En este repo: requiere tu propia clave",
       "legendHosted": "Solo PropVector AI",
       "columnCapability": "Capacidad",
       "columnRepo": "Este repositorio",

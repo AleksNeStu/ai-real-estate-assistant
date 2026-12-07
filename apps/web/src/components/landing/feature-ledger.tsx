@@ -21,7 +21,7 @@ export async function FeatureLedger({ locale }: { locale: string }) {
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <h2 className="text-section font-semibold">{t('features.title')}</h2>
-          <p className="text-muted-foreground">{t('features.body')}</p>
+          <p className="max-w-prose text-muted-foreground">{t('features.body')}</p>
         </div>
 
         <div className="border-t border-foreground">

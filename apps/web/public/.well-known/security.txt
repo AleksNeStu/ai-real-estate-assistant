@@ -1,0 +1,8 @@
+# Security contact for the AI Real Estate Assistant demo (RFC 9116).
+# Report privately; the policy, scope and credits are in SECURITY.md.
+Contact: https://github.com/AleksNeStu/ai-real-estate-assistant/security/advisories/new
+Policy: https://github.com/AleksNeStu/ai-real-estate-assistant/blob/main/SECURITY.md
+Acknowledgments: https://github.com/AleksNeStu/ai-real-estate-assistant/blob/main/SECURITY.md
+Preferred-Languages: en, pl, ru
+Canonical: https://realty.kittray.com/.well-known/security.txt
+Expires: 2027-12-01T00:00:00.000Z

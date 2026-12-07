@@ -12,6 +12,7 @@ details. A number with nothing behind it is worse than a hole: a hole says
 the answer is missing, and a number says the answer is known.
 """
 
+import asyncio
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -1557,4 +1558,4 @@ Rating: {rating}
 
     async def _arun(self, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(**kwargs)
+        return await asyncio.to_thread(self._run, **kwargs)

@@ -4,7 +4,7 @@ import { useState, type ComponentType } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
-import { MonoAnnotation } from '@/components/ui/mono-annotation';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 /**
  * The tools of the assistant, in one console.
@@ -83,52 +83,26 @@ export function AnalyticsConsole() {
   ];
   const [active, setActive] = useState(tools[0].id);
 
-  const current = tools.find((tool) => tool.id === active) ?? tools[0];
-  const ToolComponent = current.Component;
-
   return (
-    <div>
-      <div
-        role="tablist"
-        aria-label={t('tools.label')}
-        className="flex flex-wrap gap-x-6 border-b border-border"
-      >
-        {tools.map((tool) => {
-          const isActive = tool.id === active;
-          return (
-            <button
-              key={tool.id}
-              type="button"
-              role="tab"
-              id={`analytics-tab-${tool.id}`}
-              aria-selected={isActive}
-              aria-controls="analytics-tool"
-              onClick={() => setActive(tool.id)}
-              className={[
-                '-mb-px shrink-0 whitespace-nowrap border-b-2 py-2.5 text-app font-medium transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
-                isActive
-                  ? 'border-foreground text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              ].join(' ')}
-            >
-              {tool.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        id="analytics-tool"
-        role="tabpanel"
-        aria-labelledby={`analytics-tab-${current.id}`}
-        className="pt-6"
-      >
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="text-lede font-semibold text-foreground">{current.label}</h2>
-          <MonoAnnotation>{t('note')}</MonoAnnotation>
-        </div>
-        <ToolComponent />
-      </div>
-    </div>
+    // The tab row is the shared Tabs primitive: arrow keys move between the
+    // tools, Home and End jump to the ends, and the open tool is the panel.
+    <Tabs value={active} onValueChange={setActive}>
+      <TabsList aria-label={t('tools.label')}>
+        {tools.map((tool) => (
+          <TabsTrigger key={tool.id} value={tool.id}>
+            {tool.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {tools.map(({ id, label, Component }) => (
+        <TabsContent key={id} value={id} className="pt-4">
+          {/* The calculator carries its visible title; the outline still needs
+              the level between the page head and that title, so the tab's
+              name is the section heading for assistive technology. */}
+          <h2 className="sr-only">{label}</h2>
+          {id === active ? <Component /> : null}
+        </TabsContent>
+      ))}
+    </Tabs>
   );
 }

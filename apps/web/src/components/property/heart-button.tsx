@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { Heart, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -67,8 +68,7 @@ export function HeartButton({
       const newState = await toggleFavorite(propertyId);
       onToggle?.(newState);
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : tCommon('error');
+      const message = err instanceof Error ? err.message : tCommon('error');
       setError(message);
       toast.error(message);
     } finally {
@@ -79,12 +79,13 @@ export function HeartButton({
   const label = favorited ? t('removeFromFavorites') : t('addToFavorites');
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onClick={handleClick}
       disabled={isLoading}
       className={cn(
-        'relative rounded-full p-2 transition-all duration-200',
+        'relative size-auto rounded-full p-2 transition-all duration-200',
         'bg-background/80 text-muted-foreground backdrop-blur-sm',
         'hover:bg-accent hover:text-foreground',
         'focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
@@ -115,6 +116,6 @@ export function HeartButton({
           {error}
         </span>
       )}
-    </button>
+    </Button>
   );
 }

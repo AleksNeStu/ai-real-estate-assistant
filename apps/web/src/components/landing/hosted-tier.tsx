@@ -18,7 +18,7 @@ export async function HostedTier() {
 
   return (
     <section id="hosted" className="mx-auto max-w-page scroll-mt-16 px-6 pt-24">
-      <div className="mb-8 flex max-w-read flex-col gap-3">
+      <div className="mb-8 flex max-w-prose flex-col gap-3">
         <h2 className="text-section font-semibold">{t('exits.hosted.title')}</h2>
         <p className="text-muted-foreground">{t('exits.hosted.body')}</p>
       </div>

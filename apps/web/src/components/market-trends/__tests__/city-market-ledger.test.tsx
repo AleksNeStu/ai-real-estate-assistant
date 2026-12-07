@@ -56,27 +56,28 @@ describe('CityMarketLedger', () => {
   it('writes the count and the prices of the covered city', () => {
     render(<CityMarketLedger cities={[warsaw]} selected={null} onSelect={() => {}} />);
 
-    expect(screen.getByText('3')).toBeInTheDocument();
-    // 912 000 is written compact, so the column fits.
-    expect(screen.getByText('1.3M')).toBeInTheDocument();
-    expect(screen.getByText('389K')).toBeInTheDocument();
-    expect(screen.getByText('2.5M')).toBeInTheDocument();
-    // The price per m² is written out: a rounded 14.9K is a different number.
-    expect(screen.getByText('14,921')).toBeInTheDocument();
+    // The count of listings and the sample of sales behind the medians.
+    expect(screen.getAllByText('3')).toHaveLength(2);
+    // The MEDIAN sale, written compact so the column fits - not an average
+    // that a single villa drags upwards.
+    expect(screen.getByText('912K')).toBeInTheDocument();
+    // The median price per m² is written out: a rounded 17.5K is a different number.
+    expect(screen.getByText('17,500')).toBeInTheDocument();
   });
 
   it('writes a dash for a city the catalogue holds nothing for', () => {
     render(<CityMarketLedger cities={[lublin]} selected={null} onSelect={() => {}} />);
 
-    expect(screen.getAllByText('—')).toHaveLength(4);
-    expect(screen.getByText('0')).toBeInTheDocument();
+    // The sale median, the price per m² and the rent read as a dash.
+    expect(screen.getAllByText('—')).toHaveLength(3);
+    expect(screen.getAllByText('0').length).toBeGreaterThan(0);
   });
 
   it('says the unit the prices are read in', () => {
     render(<CityMarketLedger cities={[warsaw]} selected={null} onSelect={() => {}} />);
 
     expect(screen.getByText('zł/m²')).toBeInTheDocument();
-    expect(screen.getByText(/Prices in zł/)).toBeInTheDocument();
+    expect(screen.getByText(/Medians in zł/)).toBeInTheDocument();
   });
 
   it('marks the selected row', () => {
@@ -94,5 +95,21 @@ describe('CityMarketLedger', () => {
     fireEvent.click(screen.getAllByTestId('city-row')[1]);
 
     expect(onSelect).toHaveBeenCalledWith('Lublin');
+  });
+
+  it('keeps a rent out of the sale figures', () => {
+    const mixed = summariseCity(
+      'Warsaw',
+      makeResults([
+        makeProperty({ id: 'p1', price: 600000, area_sqm: 50, listing_type: 'sale' }),
+        makeProperty({ id: 'p2', price: 4000, area_sqm: 50, listing_type: 'rent' }),
+      ])
+    );
+    render(<CityMarketLedger cities={[mixed]} selected={null} onSelect={() => {}} />);
+
+    // The sale median is the sale alone, and the rent has its own column.
+    expect(screen.getByText('600K')).toBeInTheDocument();
+    expect(screen.getByText('4,000')).toBeInTheDocument();
+    expect(screen.getByText('12,000')).toBeInTheDocument();
   });
 });

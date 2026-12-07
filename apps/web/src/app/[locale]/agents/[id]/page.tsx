@@ -15,7 +15,7 @@ import { ScheduleViewingDialog } from '@/components/agents/schedule-viewing-dial
 import { AgentListingsLedger } from '@/components/agents/agent-listings-ledger';
 
 import { getAgent, getAgentListings } from '@/lib/api';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, priceCurrency } from '@/lib/format';
 import type { AgentListing, AgentProfile } from '@/lib/types';
 import type { PropertyMapPoint } from '@/components/search/property-map-utils';
 
@@ -127,7 +127,7 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
       property.area_sqm ? `${property.area_sqm} m²` : null,
       property.district || property.neighborhood || null,
     ].filter(Boolean);
-    const price = formatPrice(property.price, property.currency || 'USD', locale);
+    const price = formatPrice(property.price, priceCurrency(property.currency), locale);
     return [...facts, property.address, price].filter(Boolean).join(' · ');
   }, [listings, selectedPropertyId, locale, t]);
 
@@ -223,22 +223,21 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
 
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-title font-semibold text-foreground">
-              {displayName}
-            </h1>
+            <h1 className="text-title font-semibold text-foreground">{displayName}</h1>
             {agent.is_verified ? (
               <span className="rounded-sm border border-border px-1.5 py-px font-mono text-annot font-medium text-success">
                 {tAgents('verified')}
               </span>
             ) : null}
           </div>
-          {meta ? (
-            <span className="text-app text-muted-foreground">{meta}</span>
-          ) : null}
+          {meta ? <span className="text-app text-muted-foreground">{meta}</span> : null}
         </div>
 
         <div className="col-span-2 flex flex-wrap items-start gap-7 sm:col-span-1">
-          <StatTile value={`★ ${rating}`} label={tAgents('reviews', { count: agent.total_reviews })} />
+          <StatTile
+            value={`★ ${rating}`}
+            label={tAgents('reviews', { count: agent.total_reviews })}
+          />
           <StatTile value={listings.length} label={tAgents('profile.activeListings')} />
           <StatTile value={agent.total_sales} label={tAgents('profile.statSales')} />
           <StatTile value={agent.total_rentals} label={tAgents('profile.statRentals')} />
@@ -250,9 +249,7 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
           {agent.bio ? (
             <p className="max-w-3xl text-app text-foreground">{agent.bio}</p>
           ) : (
-            <p className="text-app italic text-muted-foreground">
-              {tAgents('profile.noBio')}
-            </p>
+            <p className="text-app italic text-muted-foreground">{tAgents('profile.noBio')}</p>
           )}
 
           {mapPoints.length ? (

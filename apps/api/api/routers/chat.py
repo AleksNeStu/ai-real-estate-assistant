@@ -31,8 +31,10 @@ from services.personalization_service import DeclaredPreferences
 from utils.free_tier import (
     FreeTierProvidersUnavailable,
     client_ip,
+    free_tier_choices,
     get_free_tier_rate_limiter,
     get_llm_for_free_user,
+    track_answering_provider,
 )
 from utils.llm_content import content_to_text
 from utils.sanitization import (
@@ -114,8 +116,8 @@ async def _check_free_tier_rate_limit(req: Request) -> None:
         )
 
 
-def _request_is_anonymous(req: Request) -> bool:
-    """True when the request carries no session of its own.
+def _request_is_anonymous(req: Request, user: Optional[User] = None) -> bool:
+    """True when the request proves no session of its own.
 
     The API key identifies the deployment, not the visitor: the frontend
     proxy injects it for every browser request, so its presence says nothing
@@ -130,14 +132,9 @@ def _request_is_anonymous(req: Request) -> bool:
     if not settings.demo_api_key_bypass:
         return False
 
-    if req.cookies.get("access_token"):
-        return False
-
-    authorization = (req.headers.get("authorization") or "").strip()
-    if authorization.lower().startswith("bearer "):
-        return False
-
-    return True
+    # A visitor is signed in when a verified token resolved to a user - not
+    # when the request merely carries a cookie or an Authorization header.
+    return user is None
 
 
 def _raise_if_the_model_failed(result: Any) -> None:
@@ -394,6 +391,28 @@ def _astream_with_memory(agent: Any, message: str, memory_block: str) -> Any:
     return agent.astream_query(message)
 
 
+def _free_tier_llm_for(request: ChatRequest) -> tuple[Optional[BaseChatModel], dict[str, str]]:
+    """The cascade for an anonymous visitor, with their choice first, and the
+    record the cascade writes the answering provider into.
+
+    A choice outside the deployment's offer is a 422 that names the offer. A
+    demo deployment answers with the canned model and ignores the choice.
+    """
+    answered = track_answering_provider()
+    if request.provider and not get_settings().demo_llm_mode:
+        offered = [choice["id"] for choice in free_tier_choices()]
+        if request.provider not in offered:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=(
+                    f"Provider '{request.provider}' is not offered here. "
+                    f"Choose one of: {', '.join(offered) or 'none'}."
+                ),
+            )
+        return get_llm_for_free_user(preferred=request.provider), answered
+    return get_llm_for_free_user(), answered
+
+
 @router.post("/chat", response_model=ChatResponse, tags=["Chat"])
 async def chat_endpoint(
     request: ChatRequest,
@@ -410,7 +429,7 @@ async def chat_endpoint(
     settings = get_settings()
     request_id = getattr(req.state, "request_id", None) or str(uuid.uuid4())
 
-    is_anonymous = _request_is_anonymous(req)
+    is_anonymous = _request_is_anonymous(req, user)
     if is_anonymous:
         await _check_free_tier_rate_limit(req)
 
@@ -422,8 +441,9 @@ async def chat_endpoint(
     # free providers and hands the request over when one of them cannot answer
     # - a depleted plan on the first provider is a fact of the day, not a fact
     # of the deployment. A private deployment keeps its own provider.
+    answered: dict[str, str] = {}
     if is_anonymous:
-        cascade_llm = get_llm_for_free_user()
+        cascade_llm, answered = _free_tier_llm_for(request)
         if cascade_llm is not None:
             llm = cascade_llm
 
@@ -576,7 +596,23 @@ async def chat_endpoint(
                                     answer_parts.append(_answer_text_of(chunk))
                                 yield f"data: {chunk}\n\n"
 
-                            if hasattr(agent, "get_sources_for_query"):
+                            # The sources are the documents the answer was
+                            # built from. Only an agent that kept none (an
+                            # agent without the attribute, or a turn that
+                            # retrieved nothing) falls back to a second
+                            # retrieval - which is a different query and may
+                            # cite listings the answer never saw.
+                            kept = list(getattr(agent, "last_source_documents", None) or [])
+                            if kept:
+                                sources, sources_truncated = serialize_chat_sources(
+                                    kept,
+                                    max_items=sources_max_items,
+                                    max_content_chars=sources_max_content_chars,
+                                    max_total_bytes=sources_max_total_bytes,
+                                )
+                                sources_payload["sources"] = sources
+                                sources_payload["sources_truncated"] = sources_truncated
+                            elif hasattr(agent, "get_sources_for_query"):
                                 try:
                                     docs = agent.get_sources_for_query(sanitized_message)
                                     sources, sources_truncated = serialize_chat_sources(
@@ -597,7 +633,13 @@ async def chat_endpoint(
                             sources_payload.get("sources"), declared
                         )
 
-                        sources_payload["tool_calls"] = tool_calls
+                        # The calls the result reported and the calls the
+                        # stream carried are one list: neither replaces the
+                        # other.
+                        sources_payload["tool_calls"] = [
+                            *(sources_payload.get("tool_calls") or []),
+                            *tool_calls,
+                        ]
 
                         # The turn is answered: what it taught us is written
                         # to the buyer's memory.
@@ -616,6 +658,10 @@ async def chat_endpoint(
 
                         # Mark stream as completed and send metrics (Task #74)
                         stream_metrics.complete()
+
+                        # The provider that answered, when the cascade did.
+                        if answered.get("provider"):
+                            sources_payload["provider"] = answered["provider"]
 
                         # Send meta event with sources
                         yield "event: meta\n"
@@ -726,6 +772,7 @@ async def chat_endpoint(
             session_id=session_id,
             intermediate_steps=intermediate_steps,
             citation_stats=citation_stats,
+            provider=answered.get("provider"),
         )
 
     except HTTPException:
@@ -781,7 +828,7 @@ async def chat_free_endpoint(
     await _check_free_tier_rate_limit(req)
 
     # Resolve free tier LLM
-    free_llm = get_llm_for_free_user()
+    free_llm, answered = _free_tier_llm_for(request)
     if free_llm is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -790,7 +837,7 @@ async def chat_free_endpoint(
 
     # An anonymous visitor has no account: no memory is read and none is
     # written, and the prompt is exactly the prompt of before the memory.
-    memory_user = None if user is None or _request_is_anonymous(req) else user
+    memory_user = None if user is None or _request_is_anonymous(req, user) else user
 
     # Rate limit already checked above
     try:
@@ -831,6 +878,7 @@ async def chat_free_endpoint(
             sources=_without_excluded(sources, declared),
             sources_truncated=sources_truncated,
             session_id=session_id,
+            provider=answered.get("provider"),
         )
 
     except HTTPException:
@@ -856,8 +904,9 @@ async def chat_free_endpoint(
             detail=f"AI assistant is temporarily unavailable. {e}.",
         ) from e
     except Exception as e:
-        logger.error(f"Free tier chat failed: {e}")
+        # The exception text stays in the log; the visitor gets a sentence.
+        logger.error("Free tier chat failed: %s", sanitize_for_logging(str(e)))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Chat processing failed: {str(e)}",
+            detail="Chat processing failed. Please try again.",
         ) from e

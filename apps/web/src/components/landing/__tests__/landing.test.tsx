@@ -87,7 +87,7 @@ describe('the PropVector AI waitlist', () => {
     await waitFor(() => {
       expect(
         screen.getByText(
-          'Noted — the address is stored on this deployment; no e-mail is sent from here.',
+          'Noted. The address is stored on this deployment; no e-mail is sent from here.',
         ),
       ).toBeInTheDocument();
     });

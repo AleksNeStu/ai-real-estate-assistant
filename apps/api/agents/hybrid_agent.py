@@ -1116,6 +1116,25 @@ Thought: {agent_scratchpad}"""
                 content = content_to_text(event["data"]["chunk"].content)
                 if content:
                     yield json.dumps({"content": content})
+        retrieval = self._retrieval_call(query, self.last_source_documents)
+        if retrieval:
+            yield retrieval
+
+    @staticmethod
+    def _retrieval_call(query: str, documents: list[Any]) -> Optional[str]:
+        """The catalogue search a retrieval branch made, as a tool call.
+
+        The answer is built from what the search returned; the visitor sees
+        that a search ran, what it was asked and how many listings it found,
+        the same way a tool the agent chose is shown.
+        """
+        count = len(documents or [])
+        call = build_tool_call(
+            "property_search",
+            {"query": query},
+            f"{count} listing{'s' if count != 1 else ''} found",
+        )
+        return json.dumps({"tool_call": call}) if call else None
 
     async def _astream_with_agent(
         self,
@@ -1139,6 +1158,9 @@ Thought: {agent_scratchpad}"""
         elif analysis.intent not in [QueryIntent.CALCULATION, QueryIntent.GENERAL_QUESTION]:
             try:
                 context_docs = await self._aretrieve_documents(query, analysis, k=3)
+                retrieval = self._retrieval_call(query, context_docs or [])
+                if retrieval:
+                    yield retrieval
                 if context_docs:
                     # The properties the answer is built from. The caller needs
                     # to know them: a fact about a listing the buyer read in the
@@ -1192,6 +1214,9 @@ Thought: {agent_scratchpad}"""
         answer = rag_response["answer"]
         if rag_response.get("source_documents"):
             self.last_source_documents = list(rag_response["source_documents"])
+        retrieval = self._retrieval_call(query, self.last_source_documents)
+        if retrieval:
+            yield retrieval
 
         if analysis.requires_computation or analysis.complexity == Complexity.COMPLEX:
             if memory_block:

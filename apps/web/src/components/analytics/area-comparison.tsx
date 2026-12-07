@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { compareAreas, ApiError } from '@/lib/api';
 import { AreaComparison } from '@/lib/types';
 import { formatPrice, resolveLocale } from '@/lib/format';
+import { userErrorMessage } from '@/lib/api/error-message';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -39,6 +40,8 @@ const LABEL_CLASS = 'text-annot font-medium text-foreground';
 
 export function AreaComparisonComponent() {
   const t = useTranslations('marketTrends');
+  const tMarket = useTranslations('pages.marketTrends');
+  const tError = useTranslations('error');
   const tInv = useTranslations('investment');
   const tCompare = useTranslations('pages.tools.compare');
   const locale = useLocale();
@@ -62,20 +65,21 @@ export function AreaComparisonComponent() {
       const result = await compareAreas(city1.trim(), city2.trim());
       setComparison(result);
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
-      } else if (err instanceof Error) {
-        setError(err.message);
+      // A 404 names the place the catalogue does not hold; any other
+      // failure is a sentence in the reader's language, never the server's.
+      if (err instanceof ApiError && err.status === 404) {
+        const missing = notInCatalogue(err.message, [city1.trim(), city2.trim()]);
+        setError(tMarket('notInCatalogue', { city: missing }));
       } else {
-        setError(t('areaComparison.compareFailed'));
+        setError(userErrorMessage(err, tError));
       }
     } finally {
       setLoading(false);
     }
   };
 
-  const money = (value: number | undefined, currency?: string): string => {
-    if (value === undefined || value === null) return '—';
+  const money = (value: number | null | undefined, currency?: string): string => {
+    if (value === undefined || value === null) return `— ${tMarket('notEnoughData')}`;
     return formatPrice(value, currency ?? 'PLN', resolveLocale(locale));
   };
 
@@ -158,9 +162,10 @@ export function AreaComparisonComponent() {
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
             {tCompare('compare')}
           </Button>
-          {comparison ? (
+          {comparison && typeof comparison.price_difference_percent === 'number' ? (
             <MonoAnnotation>
-              {t('areaComparison.priceDifference')} {comparison.price_difference_percent.toFixed(1)}%
+              {t('areaComparison.priceDifference')} {comparison.price_difference_percent.toFixed(1)}
+              %
             </MonoAnnotation>
           ) : null}
         </div>
@@ -232,4 +237,10 @@ export function AreaComparisonComponent() {
       </div>
     </Card>
   );
+}
+
+/** Which of the asked places the 404 is about: the one its detail names, else the first. */
+function notInCatalogue(detail: string, asked: string[]): string {
+  const lower = detail.toLowerCase();
+  return asked.find((place) => place && lower.includes(place.toLowerCase())) ?? asked[0];
 }

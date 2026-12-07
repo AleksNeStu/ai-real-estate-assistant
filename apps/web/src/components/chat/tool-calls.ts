@@ -41,11 +41,24 @@ export function parseStructuredToolCalls(value: unknown): ToolCall[] {
 
     calls.push({
       name: name.trim(),
-      args: typeof record.args === 'string' ? record.args : undefined,
-      result: typeof record.result === 'string' ? record.result : undefined,
+      args: stringOrJson(record.args),
+      result: stringOrJson(record.result),
     });
   }
   return calls;
+}
+
+/** A field that is text stays text; a structured one is shown as JSON. */
+function stringOrJson(value: unknown): string | undefined {
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object') {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
 }
 
 const NAME_PATTERN = /tool='([^']*)'/;
@@ -113,7 +126,5 @@ export function parseToolCall(step: unknown): ToolCall | null {
 /** Every tool call of a trace, in the order the agent made them. */
 export function parseToolCalls(steps: unknown): ToolCall[] {
   if (!Array.isArray(steps)) return [];
-  return steps
-    .map((step) => parseToolCall(step))
-    .filter((call): call is ToolCall => call !== null);
+  return steps.map((step) => parseToolCall(step)).filter((call): call is ToolCall => call !== null);
 }

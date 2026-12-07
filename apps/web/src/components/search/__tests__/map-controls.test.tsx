@@ -145,7 +145,9 @@ describe('MapControls', () => {
     expect(mockOnChange).toHaveBeenCalledWith({ ...defaultOptions, showClusters: false });
   });
 
-  it('should filter by price range', () => {
+  const PRICES = [100000, 200000, 300000, 400000, 500000, 600000];
+
+  it('should filter by a price band cut from the prices on the map', () => {
     render(
       <MapControls
         options={defaultOptions}
@@ -153,17 +155,20 @@ describe('MapControls', () => {
         onZoomIn={mockOnZoomIn}
         onZoomOut={mockOnZoomOut}
         onFitBounds={mockOnFitBounds}
+        prices={PRICES}
       />
     );
 
     fireEvent.click(screen.getByLabelText('Toggle map filters'));
-    // The band speaks in the currency of the listings, not in dollars.
-    fireEvent.click(screen.getByLabelText('Filter under $300K'));
+    // The bands are the thirds of the prices the search returned, not a fixed
+    // 300k / 600k / 1M; a listing without a currency is in the catalogue's.
+    fireEvent.click(screen.getByLabelText('Filter under PLN 200K'));
 
     expect(mockOnChange).toHaveBeenCalledWith({
       ...defaultOptions,
-      priceRange: [0, 300000],
+      priceRange: [0, 200000],
     });
+    expect(screen.queryByLabelText(/300K/)).not.toBeInTheDocument();
   });
 
   it('should name the band in the currency of the listings', () => {
@@ -174,14 +179,32 @@ describe('MapControls', () => {
         onZoomIn={mockOnZoomIn}
         onZoomOut={mockOnZoomOut}
         onFitBounds={mockOnFitBounds}
-        currency="PLN"
+        currency="EUR"
+        prices={PRICES}
       />
     );
 
     fireEvent.click(screen.getByLabelText('Toggle map filters'));
 
-    expect(screen.getByLabelText('Filter under PLN 300K')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Filter under $300K')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Filter under €200K')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Filter under $200K')).not.toBeInTheDocument();
+  });
+
+  it('offers no price bands when the map holds too few prices to cut', () => {
+    render(
+      <MapControls
+        options={defaultOptions}
+        onChange={mockOnChange}
+        onZoomIn={mockOnZoomIn}
+        onZoomOut={mockOnZoomOut}
+        onFitBounds={mockOnFitBounds}
+        prices={[400000]}
+      />
+    );
+
+    fireEvent.click(screen.getByLabelText('Toggle map filters'));
+    expect(screen.queryByLabelText(/^Filter under/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Clear price filter')).toBeInTheDocument();
   });
 
   it('should filter by property type', () => {

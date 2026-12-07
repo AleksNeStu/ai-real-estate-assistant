@@ -58,4 +58,20 @@ describe('PropertyCard', () => {
 
     expect(screen.getByText('Untitled Property')).toBeInTheDocument();
   });
+
+  it('draws no photo slot for a listing without a photo', () => {
+    const { container } = render(<PropertyCard property={listing} />);
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('.aspect-video')).toBeNull();
+    expect(screen.queryByText('Property image')).not.toBeInTheDocument();
+  });
+
+  it('draws the photo when the listing has one', () => {
+    const { container } = render(
+      <PropertyCard property={{ ...listing, images: ['https://example.test/a.jpg'] }} />
+    );
+
+    expect(container.querySelector('img')).toHaveAttribute('src', 'https://example.test/a.jpg');
+  });
 });

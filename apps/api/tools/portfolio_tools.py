@@ -7,6 +7,7 @@ This module provides tools for:
 - Portfolio risk assessment
 """
 
+import asyncio
 from typing import Any, Dict, List, Optional
 
 from langchain_core.tools import BaseTool
@@ -198,7 +199,7 @@ class PortfolioAnalyzerTool(BaseTool):
 
     async def _arun(self, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(**kwargs)
+        return await asyncio.to_thread(self._run, **kwargs)
 
 
 def create_portfolio_tools() -> List[BaseTool]:

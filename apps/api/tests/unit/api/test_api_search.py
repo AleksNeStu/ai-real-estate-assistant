@@ -90,7 +90,9 @@ def test_search_internal_error(mock_store, valid_headers):
     response = client.post("/api/v1/search", json={"query": "crash"}, headers=valid_headers)
 
     assert response.status_code == 500
-    assert "Search operation failed" in response.json()["detail"]
+    # The exception text stays in the log: the visitor gets a sentence.
+    assert "DB Error" not in response.json()["detail"]
+    assert "could not be completed" in response.json()["detail"]
 
     app.dependency_overrides = {}
 

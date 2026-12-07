@@ -3,6 +3,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 
 import PropertyView from '../property-view';
 import * as api from '@/lib/api';
+import { ApiError } from '@/lib/api/client';
 import type { Property } from '@/lib/types';
 
 jest.mock('@/lib/api', () => ({
@@ -155,14 +156,94 @@ describe('the listing page', () => {
     });
   });
 
-  it('reports a listing the catalogue does not hold', async () => {
-    (api.getProperty as jest.Mock).mockRejectedValue(new Error('Property not found'));
+  it('reports a listing the catalogue does not hold, only on a 404', async () => {
+    (api.getProperty as jest.Mock).mockRejectedValue(new ApiError('Property not found', 404));
 
     await renderPage('missing');
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toBeInTheDocument();
     });
+    expect(screen.getByText('This listing is no longer available.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+  });
+
+  it('says the listing could not be read, in words, and lets the reader retry', async () => {
+    (api.getProperty as jest.Mock)
+      .mockRejectedValueOnce(new ApiError('<html>502 Bad Gateway</html>', 502))
+      .mockResolvedValueOnce(mockProperty);
+
+    await renderPage('listing-1');
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('The listing could not be loaded. Try again in a moment.')
+      ).toBeInTheDocument();
+    });
+    expect(screen.queryByText('This listing is no longer available.')).not.toBeInTheDocument();
+    expect(screen.queryByText(/loadError|502/)).not.toBeInTheDocument();
+
+    await act(async () => {
+      screen.getByRole('button', { name: 'Retry' }).click();
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Bright two-room apartment')).toBeInTheDocument();
+    });
+  });
+
+  it('heads the page once, with the address once and no nested main', async () => {
+    await renderPage('listing-1');
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        'Bright two-room apartment'
+      );
+    });
+    expect(screen.getAllByText(/Brzozowa 12/)).toHaveLength(1);
+    expect(screen.queryByText(/Brzozowa 12, Kazimierz/)).not.toBeInTheDocument();
+    expect(document.querySelector('main')).toBeNull();
+  });
+
+  it('shows a rent as a monthly figure, without a mortgage or a price per m²', async () => {
+    await renderPage('listing-1');
+
+    await waitFor(() => {
+      expect(screen.getByText('Bright two-room apartment')).toBeInTheDocument();
+    });
+    expect(screen.getByText(/2,800.*\/mo/)).toBeInTheDocument();
+    expect(screen.getByText('Monthly rent')).toBeInTheDocument();
+    expect(screen.queryByTestId('mortgage-estimate')).not.toBeInTheDocument();
+    expect(screen.queryByText('Price per m²')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Rooms').length).toBeGreaterThan(0);
+    expect(screen.queryByText('beds')).not.toBeInTheDocument();
+  });
+
+  it('shows a sale with its price per m² and a mortgage estimate', async () => {
+    (api.getProperty as jest.Mock).mockResolvedValue({
+      ...mockProperty,
+      listing_type: 'sale',
+      price: 540000,
+      price_per_sqm: 10000,
+    });
+
+    await renderPage('listing-1');
+
+    await waitFor(() => {
+      expect(screen.getByText('Bright two-room apartment')).toBeInTheDocument();
+    });
+    expect(screen.getByText('Price per m²')).toBeInTheDocument();
+    expect(screen.getByTestId('mortgage-estimate')).toBeInTheDocument();
+    expect(screen.queryByText(/\/mo/)).not.toBeInTheDocument();
+  });
+
+  it('labels the energy rating as what it is and names its source', async () => {
+    await renderPage('listing-1');
+
+    await waitFor(() => {
+      expect(screen.getByText('Energy rating')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('Heating')).not.toBeInTheDocument();
+    expect(screen.getByTestId('listing-evidence')).toHaveTextContent('Source: demo-portal');
   });
 
   it('keeps the page when the comparables cannot be read', async () => {

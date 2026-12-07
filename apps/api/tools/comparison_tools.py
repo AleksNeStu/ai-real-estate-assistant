@@ -5,6 +5,7 @@ Provides tools for comparing properties side-by-side, analyzing prices,
 analyzing locations, and calculating commute times.
 """
 
+import asyncio
 import statistics
 from datetime import datetime
 from typing import Any, Dict, List, Optional
@@ -139,7 +140,7 @@ class PropertyComparisonTool(BaseTool):
 
     async def _arun(self, property_ids: str) -> str:
         """Async version."""
-        return self._run(property_ids)
+        return await asyncio.to_thread(self._run, property_ids)
 
 
 class PriceAnalysisTool(BaseTool):
@@ -240,7 +241,7 @@ class PriceAnalysisTool(BaseTool):
 
     async def _arun(self, query: str) -> str:
         """Async version."""
-        return self._run(query)
+        return await asyncio.to_thread(self._run, query)
 
 
 class LocationAnalysisTool(BaseTool):
@@ -314,7 +315,7 @@ class LocationAnalysisTool(BaseTool):
 
     async def _arun(self, property_id: str) -> str:
         """Async version."""
-        return self._run(property_id)
+        return await asyncio.to_thread(self._run, property_id)
 
 
 # TASK-021: Commute Time Analysis Tools
@@ -491,7 +492,7 @@ class CommuteTimeAnalysisTool(BaseTool):
 
     async def _arun(self, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(**kwargs)
+        return await asyncio.to_thread(self._run, **kwargs)
 
 
 class CommuteRankingTool(BaseTool):
@@ -644,4 +645,4 @@ class CommuteRankingTool(BaseTool):
 
     async def _arun(self, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(**kwargs)
+        return await asyncio.to_thread(self._run, **kwargs)

@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { StatTile } from '@/components/ui/stat-tile';
-import { resolveLocale } from '@/lib/format';
+import { isRentalListing, priceCurrency, resolveLocale } from '@/lib/format';
 import type { SearchResultItem } from '@/lib/types';
 
 /**
@@ -57,12 +57,16 @@ export function AreaAnalyticsCard({ results, className }: AreaAnalyticsCardProps
     }
   }
 
-  const currency = areaListings[0]?.property.currency || 'USD';
-  const perSqmValues = areaListings
+  // The medians are taken over the sales only: a monthly rent and a
+  // purchase price are different quantities, and one median of both is
+  // neither. The rents in the area are not counted into it.
+  const sales = areaListings.filter((item) => !isRentalListing(item.property));
+  const currency = priceCurrency(sales[0]?.property.currency ?? areaListings[0]?.property.currency);
+  const perSqmValues = sales
     .map((item) => item.property)
     .filter((property) => property.price && property.area_sqm)
     .map((property) => (property.price as number) / (property.area_sqm as number));
-  const yearValues = areaListings
+  const yearValues = sales
     .map((item) => item.property.year_built)
     .filter((year): year is number => typeof year === 'number' && year > 0);
 
@@ -85,7 +89,11 @@ export function AreaAnalyticsCard({ results, className }: AreaAnalyticsCardProps
         <MonoAnnotation className="shrink-0">{t('area.label')}</MonoAnnotation>
       </div>
 
-      {areaName ? (
+      {areaName && sales.length === 0 ? (
+        <p className="mt-3 text-annot text-muted-foreground">{t('area.noSales')}</p>
+      ) : null}
+
+      {areaName && sales.length > 0 ? (
         <>
           <div className="mt-3 grid grid-cols-3 gap-3">
             <StatTile
@@ -97,7 +105,7 @@ export function AreaAnalyticsCard({ results, className }: AreaAnalyticsCardProps
               label={t('area.medianPerSqm')}
               hint={medianPerSqm !== null ? `${currency}/m²` : undefined}
             />
-            <StatTile value={areaListings.length} label={t('area.listings')} />
+            <StatTile value={sales.length} label={t('area.listings')} />
             <StatTile
               value={medianYearBuilt !== null ? Math.round(medianYearBuilt) : '—'}
               label={t('area.medianYearBuilt')}
@@ -105,7 +113,7 @@ export function AreaAnalyticsCard({ results, className }: AreaAnalyticsCardProps
           </div>
 
           <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-2.5">
-            <span className="text-annot text-muted-foreground">{t('area.note')}</span>
+            <span className="text-annot text-muted-foreground">{t('area.noteSales')}</span>
             <Link
               href={`/${locale}/city-overview`}
               className="shrink-0 text-annot text-foreground hover:underline"

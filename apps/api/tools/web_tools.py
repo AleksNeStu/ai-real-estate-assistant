@@ -1,3 +1,4 @@
+import asyncio
 import json
 from typing import Any, Optional
 
@@ -56,7 +57,7 @@ class WebSearchTool(BaseTool):
         return json.dumps(payload, ensure_ascii=False)
 
     async def _arun(self, *args: Any, **kwargs: Any) -> str:
-        return self._run(*args, **kwargs)
+        return await asyncio.to_thread(self._run, *args, **kwargs)
 
 
 class OpenUrlInput(BaseModel):
@@ -105,7 +106,7 @@ class OpenUrlTool(BaseTool):
         return json.dumps(payload, ensure_ascii=False)
 
     async def _arun(self, *args: Any, **kwargs: Any) -> str:
-        return self._run(*args, **kwargs)
+        return await asyncio.to_thread(self._run, *args, **kwargs)
 
 
 def create_web_tools(

@@ -845,6 +845,13 @@ class ChromaPropertyStore:
             val = ptype.value if hasattr(ptype, "value") else str(ptype)
             conditions.append({"property_type": val})
 
+        # Rent or sale: a rent and a sale price never answer the same search.
+        if filters.get("listing_type"):
+            ltype = filters["listing_type"]
+            conditions.append(
+                {"listing_type": ltype.value if hasattr(ltype, "value") else str(ltype)}
+            )
+
         if not conditions:
             return None
 

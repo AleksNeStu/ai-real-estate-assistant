@@ -52,6 +52,20 @@ describe('AgentListingsLedger', () => {
     expect(screen.getAllByTestId('property-card')).toHaveLength(2);
   });
 
+  it('leaves the photo column blank, not grey, for a listing without a photo', () => {
+    const { container } = render(
+      <AgentListingsLedger
+        listings={[makeListing()]}
+        selectedPropertyId={null}
+        onSelect={jest.fn()}
+        onSchedule={jest.fn()}
+      />
+    );
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('span[aria-hidden="true"].bg-muted')).toBeNull();
+  });
+
   it('shows the price of the listing', () => {
     render(
       <AgentListingsLedger

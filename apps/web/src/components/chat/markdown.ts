@@ -30,7 +30,16 @@ export type MdBlock =
   | { type: 'code'; value: string }
   | { type: 'list'; ordered: boolean; start: number; items: MdBlock[][] }
   | { type: 'quote'; children: MdBlock[] }
-  | { type: 'rule' };
+  | { type: 'rule' }
+  | {
+      type: 'table';
+      align: MdAlign[];
+      header: MdInline[][];
+      rows: MdInline[][][];
+    };
+
+/** How a column of a table is aligned, as its delimiter row says. */
+export type MdAlign = 'left' | 'center' | 'right' | null;
 
 /** The schemes a link may carry. Everything else is text. */
 const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
@@ -154,6 +163,13 @@ function parseBlocks(lines: string[]): MdBlock[] {
       continue;
     }
 
+    if (isTableStart(lines, index)) {
+      const table = parseTable(lines, index);
+      blocks.push(table.node);
+      index = table.next;
+      continue;
+    }
+
     if (isRule(line)) {
       blocks.push({ type: 'rule' });
       index++;
@@ -189,6 +205,7 @@ function parseBlocks(lines: string[]): MdBlock[] {
       const current = lines[index];
       if (current.trim() === '') break;
       if (isBlockStart(current)) break;
+      if (isTableStart(lines, index)) break;
       paragraph.push(current);
       index++;
     }
@@ -196,6 +213,103 @@ function parseBlocks(lines: string[]): MdBlock[] {
   }
 
   return blocks;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tables                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * A pipe table starts on a row with a pipe that is followed by a delimiter
+ * row (`|---|:--:|`) with the same number of cells. While the answer is still
+ * streaming the delimiter row may not have arrived yet; until it does, the
+ * header is a paragraph, and nothing breaks.
+ */
+function isTableStart(lines: string[], index: number): boolean {
+  if (index + 1 >= lines.length) return false;
+  const header = lines[index];
+  if (!header.includes('|') || isBlockStart(header)) return false;
+  const align = parseDelimiterRow(lines[index + 1]);
+  if (!align) return false;
+  return splitTableRow(header).length === align.length;
+}
+
+function parseDelimiterRow(line: string): MdAlign[] | null {
+  if (!line.includes('-')) return null;
+  const trimmed = line.trim();
+  if (!trimmed.includes('|') && !/^:?-+:?$/.test(trimmed)) return null;
+  const cells = splitTableRow(line);
+  if (cells.length === 0) return null;
+  const align: MdAlign[] = [];
+  for (const cell of cells) {
+    const value = cell.trim();
+    if (!/^:?-+:?$/.test(value)) return null;
+    const left = value.startsWith(':');
+    const right = value.endsWith(':');
+    align.push(left && right ? 'center' : right ? 'right' : left ? 'left' : null);
+  }
+  return align;
+}
+
+/**
+ * The cells of a row. A pipe splits a cell unless it is escaped or inside a
+ * code span, so `a|b` written as code stays one cell.
+ */
+function splitTableRow(line: string): string[] {
+  let text = line.trim();
+  if (text.startsWith('|')) text = text.slice(1);
+  if (text.endsWith('|') && !text.endsWith('\\|')) text = text.slice(0, -1);
+
+  const cells: string[] = [];
+  let cell = '';
+  let index = 0;
+  while (index < text.length) {
+    const character = text[index];
+    if (character === '\\' && text[index + 1] === '|') {
+      // The escape stays for the inline parser, which turns `\|` into `|`.
+      cell += '\\|';
+      index += 2;
+      continue;
+    }
+    if (character === '`') {
+      const run = countRun(text, index, '`');
+      const close = findRun(text, index + run, '`', run);
+      if (close !== -1) {
+        cell += text.slice(index, close + run);
+        index = close + run;
+        continue;
+      }
+    }
+    if (character === '|') {
+      cells.push(cell.trim());
+      cell = '';
+      index++;
+      continue;
+    }
+    cell += character;
+    index++;
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+function parseTable(lines: string[], start: number): { node: MdBlock; next: number } {
+  const align = parseDelimiterRow(lines[start + 1]) ?? [];
+  const width = align.length;
+  const fit = (cells: string[]): MdInline[][] =>
+    Array.from({ length: width }, (_, column) => parseInline(cells[column] ?? ''));
+
+  const header = fit(splitTableRow(lines[start]));
+  const rows: MdInline[][][] = [];
+  let index = start + 2;
+  while (index < lines.length) {
+    const current = lines[index];
+    if (current.trim() === '' || isBlockStart(current) || !current.includes('|')) break;
+    rows.push(fit(splitTableRow(current)));
+    index++;
+  }
+
+  return { node: { type: 'table', align, header, rows }, next: index };
 }
 
 /** The marker of a list item: its kind, its number and where its text starts. */
@@ -427,10 +541,7 @@ export function parseInline(text: string): MdInline[] {
   return nodes;
 }
 
-function parseEmphasis(
-  text: string,
-  start: number
-): { node: MdInline; end: number } | null {
+function parseEmphasis(text: string, start: number): { node: MdInline; end: number } | null {
   const marker = text[start];
   const run = countRun(text, start, marker);
   const strong = run >= 2;
@@ -465,11 +576,7 @@ function findClosingDelimiter(
     if (run < delimiter.length) continue;
     if (index > 0 && /\s/.test(text[index - 1])) continue;
     // `_` does not close inside a word either.
-    if (
-      marker === '_' &&
-      index + run < text.length &&
-      /[0-9A-Za-z]/.test(text[index + run])
-    ) {
+    if (marker === '_' && index + run < text.length && /[0-9A-Za-z]/.test(text[index + run])) {
       continue;
     }
     return index;

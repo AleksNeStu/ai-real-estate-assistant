@@ -75,7 +75,7 @@ describe('CityMarketDetail', () => {
     render(<CityMarketDetail city={warsaw} scale={1000000} />);
 
     expect(screen.getByText('400,000')).toBeInTheDocument();
-    expect(screen.getByText('avg 500,000')).toBeInTheDocument();
+    expect(screen.getByText('median 500,000')).toBeInTheDocument();
     expect(screen.getByText('600,000')).toBeInTheDocument();
   });
 
@@ -96,10 +96,9 @@ describe('CityMarketDetail', () => {
     render(<CityMarketDetail city={lublin} scale={1000000} />);
 
     expect(screen.getByText(/holds no listings in Lublin/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open data sources →' })).toHaveAttribute(
-      'href',
-      '/en/admin#data-sources'
-    );
+    // A visitor cannot connect a data source, so the panel does not send
+    // them to the administration.
+    expect(screen.queryByRole('link', { name: 'Open data sources →' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('price-range')).not.toBeInTheDocument();
   });
 });

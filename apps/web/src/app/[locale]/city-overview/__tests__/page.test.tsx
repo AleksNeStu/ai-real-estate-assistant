@@ -1,32 +1,6 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import CityOverviewPage from '../page';
 
-// Spy on console.error to suppress expected errors during tests
-const originalError = console.error;
-beforeAll(() => {
-  console.error = jest.fn();
-});
-
-afterAll(() => {
-  console.error = originalError;
-});
-
-afterEach(() => {
-  (console.error as jest.Mock).mockClear();
-});
-
-interface MockProperty {
-  id: string;
-  title?: string;
-  city?: string;
-  country?: string;
-  price?: number;
-  currency?: string;
-  area_sqm?: number;
-  latitude?: number;
-  longitude?: number;
-}
-
 // The map is a pane of its own: the test does not drive Leaflet, it checks
 // that the route draws one and hands the pick back.
 jest.mock('@/components/market-trends/city-market-map', () => ({
@@ -46,39 +20,50 @@ jest.mock('@/components/market-trends/city-market-map', () => ({
   ),
 }));
 
-// Mock the API
-jest.mock('@/lib/api', () => ({
-  searchProperties: jest.fn(),
+jest.mock('@/lib/api/search', () => ({
+  getCatalogueStats: jest.fn(),
 }));
 
-import { searchProperties } from '@/lib/api';
+import { getCatalogueStats } from '@/lib/api/search';
 
-const warsawListing = {
-  property: {
-    id: '1',
-    title: 'Warsaw Apartment',
-    city: 'Warsaw',
-    country: 'Poland',
-    price: 300000,
-    currency: 'PLN',
-    area_sqm: 50,
-    latitude: 52.2297,
-    longitude: 21.0122,
-  },
+const mockStats = getCatalogueStats as jest.Mock;
+
+/** A catalogue that reports sales and rents apart (the split contract). */
+const SPLIT = {
+  total: 7,
+  agents: 2,
+  currencies: ['PLN'],
+  cities: [
+    {
+      name: 'Warsaw',
+      count: 5,
+      currency: 'PLN',
+      sale: {
+        count: 3,
+        median_price: 912000,
+        median_price_per_sqm: 17500,
+        min_price: 389000,
+        max_price: 2450000,
+      },
+      rent: { count: 2, median_rent: 4100 },
+      period: { from: '2026-01-01', to: '2026-11-30' },
+    },
+    {
+      name: 'Kraków',
+      count: 2,
+      currency: 'PLN',
+      sale: null,
+      rent: { count: 2, median_rent: 3600 },
+    },
+  ],
 };
 
-const krakowListing = {
-  property: {
-    id: '2',
-    title: 'Krakow Apartment',
-    city: 'Krakow',
-    country: 'Poland',
-    price: 250000,
-    currency: 'PLN',
-    area_sqm: 40,
-    latitude: 50.0647,
-    longitude: 19.945,
-  },
+/** A catalogue that reports only the count (the server before the split). */
+const COUNT_ONLY = {
+  total: 1,
+  agents: 1,
+  currencies: ['PLN'],
+  cities: [{ name: 'Warsaw', count: 1 }],
 };
 
 describe('CityOverviewPage', () => {
@@ -86,136 +71,79 @@ describe('CityOverviewPage', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the catalogue as a ledger of cities', async () => {
-    (searchProperties as jest.Mock).mockResolvedValue({ results: [warsawListing] });
+  it('reads the catalogue once and draws a row for every city', async () => {
+    mockStats.mockResolvedValue(SPLIT);
 
     render(<CityOverviewPage />);
 
-    await waitFor(() => {
-      expect(screen.getAllByTestId('city-row').length).toBeGreaterThan(0);
-    });
-
+    await waitFor(() => expect(screen.getAllByTestId('city-row')).toHaveLength(8));
+    expect(mockStats).toHaveBeenCalledTimes(1);
     expect(screen.getByText('City Overview')).toBeInTheDocument();
-    // Every city of the catalogue gets a row - the ones it holds nothing
-    // for included.
-    expect(screen.getAllByTestId('city-row')).toHaveLength(8);
-    expect(screen.getAllByText('Warsaw').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Lublin').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('city-market-map')).toBeInTheDocument();
   });
 
-  it('renders the map beside the ledger', async () => {
-    (searchProperties as jest.Mock).mockResolvedValue({ results: [warsawListing] });
+  it('shows the sale median, the price per m², the sample and the rent apart', async () => {
+    mockStats.mockResolvedValue(SPLIT);
 
     render(<CityOverviewPage />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('city-market-map')).toBeInTheDocument();
-    });
+    await waitFor(() => expect(screen.getAllByTestId('city-row')).toHaveLength(8));
+    const warsaw = screen
+      .getAllByTestId('city-row')
+      .find((row) => row.getAttribute('data-city') === 'Warsaw') as HTMLElement;
+    expect(warsaw).toHaveTextContent('912K');
+    expect(warsaw).toHaveTextContent('17,500');
+    expect(warsaw).toHaveTextContent('4,100');
+    // The detail opens on Warsaw: the median of the sales, not an average.
+    expect(screen.getByText('median 912,000')).toBeInTheDocument();
+    expect(screen.getByText('rent median 4,100 /mo')).toBeInTheDocument();
   });
 
-  it('opens on a city the catalogue holds listings for', async () => {
-    (searchProperties as jest.Mock).mockResolvedValue({ results: [warsawListing] });
+  it('says a city with only rents has no sale price', async () => {
+    mockStats.mockResolvedValue(SPLIT);
 
     render(<CityOverviewPage />);
 
-    await waitFor(() => {
-      expect(screen.getAllByTestId('city-row').length).toBeGreaterThan(0);
-    });
-
-    // The detail panel is open on the covered city.
-    expect(screen.getByText('1 listing')).toBeInTheDocument();
-  });
-
-  it('says that a city the catalogue holds nothing for is empty', async () => {
-    // The catalogue answers for Warsaw and holds nothing for the rest.
-    (searchProperties as jest.Mock).mockImplementation((request: { query: string }) =>
-      request.query.includes('Warsaw')
-        ? Promise.resolve({ results: [warsawListing] })
-        : Promise.resolve({ results: [] })
+    await waitFor(() => expect(screen.getAllByTestId('city-row')).toHaveLength(8));
+    fireEvent.click(
+      screen
+        .getAllByTestId('city-row')
+        .find((row) => row.getAttribute('data-city') === 'Krakow') as HTMLElement
     );
+    expect(screen.getByText(/no sale listings in Kraków/)).toBeInTheDocument();
+  });
+
+  it('shows the count alone when the catalogue does not split sales and rents', async () => {
+    mockStats.mockResolvedValue(COUNT_ONLY);
 
     render(<CityOverviewPage />);
 
-    await waitFor(() => {
-      expect(screen.getAllByTestId('city-row').length).toBeGreaterThan(0);
-    });
+    await waitFor(() => expect(screen.getAllByTestId('city-row')).toHaveLength(8));
+    expect(screen.getAllByText(/does not report sales and rents apart/).length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('price-range')).not.toBeInTheDocument();
+  });
 
-    // The uncovered city keeps its row, and its numbers read as a dash.
-    const lublin = screen.getAllByTestId('city-row').find(
-      (row) => row.getAttribute('data-city') === 'Lublin'
+  it('does not send a visitor to the administration for an empty city', async () => {
+    mockStats.mockResolvedValue(SPLIT);
+
+    render(<CityOverviewPage />);
+
+    await waitFor(() => expect(screen.getAllByTestId('city-row')).toHaveLength(8));
+    fireEvent.click(
+      screen
+        .getAllByTestId('city-row')
+        .find((row) => row.getAttribute('data-city') === 'Lublin') as HTMLElement
     );
-    expect(lublin).toBeDefined();
-    expect(lublin?.textContent).toContain('—');
+    expect(screen.getByText(/holds no listings in Lublin/)).toBeInTheDocument();
+    expect(document.querySelector('a[href*="/admin"]')).toBeNull();
   });
 
-  it('picks the city the row names', async () => {
-    (searchProperties as jest.Mock).mockResolvedValue({ results: [warsawListing] });
+  it('renders the error state when the catalogue does not answer', async () => {
+    mockStats.mockRejectedValue(new Error('API Error'));
 
     render(<CityOverviewPage />);
 
-    await waitFor(() => {
-      expect(screen.getAllByTestId('city-row').length).toBeGreaterThan(0);
-    });
-
-    const rows = screen.getAllByTestId('city-row');
-    fireEvent.click(rows[rows.length - 1]);
-
-    await waitFor(() => {
-      expect(screen.getAllByTestId('city-row').length).toBeGreaterThan(0);
-    });
-  });
-
-  it('renders the error state when no city in the catalogue has listings', async () => {
-    (searchProperties as jest.Mock).mockRejectedValue(new Error('API Error'));
-
-    render(<CityOverviewPage />);
-
-    await waitFor(() => {
-      expect(screen.getByText('No City Data Available')).toBeInTheDocument();
-    });
-  });
-
-  it('keeps the cities that answered when another one fails', async () => {
-    let callCount = 0;
-    (searchProperties as jest.Mock).mockImplementation(() => {
-      callCount++;
-      if (callCount === 1) {
-        return Promise.reject(new Error('First city failed'));
-      }
-      return Promise.resolve({ results: [krakowListing] });
-    });
-
-    render(<CityOverviewPage />);
-
-    await waitFor(() => {
-      expect(screen.getAllByTestId('city-row').length).toBeGreaterThan(0);
-    });
-
-    // The row for Kraków carries its listing.
-    expect(screen.getAllByText('Kraków').length).toBeGreaterThan(0);
-  });
-
-  it('handles properties without location data', async () => {
-    (searchProperties as jest.Mock).mockResolvedValue({
-      results: [
-        {
-          property: {
-            id: '1',
-            title: 'Apartment Without Location',
-            city: 'Warsaw',
-            country: 'Poland',
-            price: 300000,
-          },
-        },
-      ],
-    });
-
-    render(<CityOverviewPage />);
-
-    await waitFor(() => {
-      expect(screen.getAllByTestId('city-row').length).toBeGreaterThan(0);
-    });
-
-    expect(screen.getByText('City Overview')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('No City Data Available')).toBeInTheDocument());
   });
 });

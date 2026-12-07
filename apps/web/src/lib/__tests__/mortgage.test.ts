@@ -1,8 +1,8 @@
-import { calculateMortgage, formatMonthlyPayment } from '../mortgage';
+import { MORTGAGE_DEFAULTS, calculateMortgage, formatMonthlyPayment } from '../mortgage';
 
 describe('calculateMortgage', () => {
   it('matches the backend formula for the canonical 30y/20%/4.5% case', () => {
-    const res = calculateMortgage({ propertyPrice: 500_000 });
+    const res = calculateMortgage({ propertyPrice: 500_000, interestRate: 4.5 });
     // 500k * 80% = 400k loan, 4.5% / 12 monthly, 360 months
     // Standard formula yields ~$2,027/month on a 400k loan
     expect(res.loanAmount).toBeCloseTo(400_000, 0);
@@ -24,15 +24,13 @@ describe('calculateMortgage', () => {
 
   it('throws on invalid input', () => {
     expect(() => calculateMortgage({ propertyPrice: 0 })).toThrow(/positive/);
-    expect(() =>
-      calculateMortgage({ propertyPrice: 100_000, downPaymentPercent: 150 })
-    ).toThrow(/Down payment/);
-    expect(() =>
-      calculateMortgage({ propertyPrice: 100_000, interestRate: -1 })
-    ).toThrow(/Interest rate/);
-    expect(() =>
-      calculateMortgage({ propertyPrice: 100_000, loanYears: 0 })
-    ).toThrow(/Loan term/);
+    expect(() => calculateMortgage({ propertyPrice: 100_000, downPaymentPercent: 150 })).toThrow(
+      /Down payment/
+    );
+    expect(() => calculateMortgage({ propertyPrice: 100_000, interestRate: -1 })).toThrow(
+      /Interest rate/
+    );
+    expect(() => calculateMortgage({ propertyPrice: 100_000, loanYears: 0 })).toThrow(/Loan term/);
   });
 
   it('respects custom down payment', () => {
@@ -67,5 +65,13 @@ describe('formatMonthlyPayment', () => {
     const out = formatMonthlyPayment(400_000, { currency: 'EUR', locale: 'de-DE' });
     expect(out).not.toBeNull();
     expect(out!.display).toContain('€');
+  });
+});
+describe('MORTGAGE_DEFAULTS', () => {
+  it('is the one set of assumptions: 20% down, 6.5%, 30 years', () => {
+    expect(MORTGAGE_DEFAULTS).toEqual({ downPaymentPercent: 20, interestRate: 6.5, loanYears: 30 });
+    const implicit = calculateMortgage({ propertyPrice: 500_000 });
+    const explicit = calculateMortgage({ propertyPrice: 500_000, ...MORTGAGE_DEFAULTS });
+    expect(implicit.monthlyPayment).toBe(explicit.monthlyPayment);
   });
 });

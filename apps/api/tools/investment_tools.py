@@ -5,6 +5,7 @@ Provides standard and advanced investment calculators with ROI,
 cap rate, cash flow projections, tax implications, and risk assessment.
 """
 
+import asyncio
 from typing import Any, Dict, List, Optional
 
 from langchain_core.tools import BaseTool
@@ -31,7 +32,10 @@ class InvestmentAnalysisInput(BaseModel):
 
     # Financing
     interest_rate: float = Field(
-        default=4.5, description="Annual interest rate as percentage (e.g., 4.5 for 4.5%)", ge=0
+        default=4.5,
+        description="Annual interest rate as percentage (e.g., 4.5 for 4.5%)",
+        ge=0,
+        le=100,
     )
     loan_years: int = Field(default=30, description="Loan term in years", gt=0, le=50)
 
@@ -316,7 +320,7 @@ Annual Cash Flow:      ${result.annual_cash_flow:,.2f}
 
     async def _arun(self, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(**kwargs)
+        return await asyncio.to_thread(self._run, **kwargs)
 
 
 # Task #39: Advanced Investment Analytics
@@ -329,7 +333,7 @@ class AdvancedInvestmentInput(BaseModel):
 
     # Financing
     down_payment_percent: float = Field(default=20.0, ge=0, le=100)
-    interest_rate: float = Field(default=4.5, ge=0)
+    interest_rate: float = Field(default=4.5, ge=0, le=100)
     loan_years: int = Field(default=30, gt=0, le=50)
 
     # Operating expenses (monthly)
@@ -588,4 +592,4 @@ class AdvancedInvestmentTool(BaseTool):
 
     async def _arun(self, **kwargs: Any) -> str:
         """Async version."""
-        return self._run(**kwargs)
+        return await asyncio.to_thread(self._run, **kwargs)

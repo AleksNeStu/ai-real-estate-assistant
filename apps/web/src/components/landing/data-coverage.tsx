@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { buildHeaders, getApiUrl } from '@/lib/api/client';
+import type { CatalogueStats } from '@/lib/types';
 
 /**
  * The data and coverage section.
@@ -13,24 +14,22 @@ import { buildHeaders, getApiUrl } from '@/lib/api/client';
  * country. Nothing here is typed in by hand.
  */
 
-interface CatalogueStats {
-  total: number;
-  agents: number;
-  cities: { name: string; count: number }[];
-  currencies: string[];
-}
-
+/**
+ * The regions, keyed into the messages. Each row says whether your own data
+ * and a live provider work there; the words are the interface language's.
+ */
 const COVERAGE = [
-  { name: 'Poland', sub: 'DE · ES · IT · PT · FR · …', yours: 'works', live: 'works', liveTone: 'ok' },
-  { name: 'European Union', sub: 'DE · ES · IT · PT · FR · …', yours: 'planned', live: 'planned', liveTone: 'planned' },
-  { name: 'United Kingdom', sub: '', yours: 'planned', live: 'planned', liveTone: 'planned' },
-  { name: 'United States', sub: '', yours: 'planned', live: 'planned', liveTone: 'planned' },
-  { name: 'Anywhere else', sub: 'a data source away', yours: 'planned', live: 'planned', liveTone: 'planned' },
+  { key: 'poland', sub: true, yours: 'works', live: 'works' },
+  { key: 'eu', sub: true, yours: 'planned', live: 'planned' },
+  { key: 'uk', sub: false, yours: 'planned', live: 'planned' },
+  { key: 'us', sub: false, yours: 'planned', live: 'planned' },
+  { key: 'elsewhere', sub: true, yours: 'planned', live: 'planned' },
 ] as const;
 
 export function DataCoverage() {
   const t = useTranslations('landing');
   const [stats, setStats] = useState<CatalogueStats | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,7 +43,8 @@ export function DataCoverage() {
         const data = (await response.json()) as CatalogueStats;
         if (!cancelled) setStats(data);
       } catch {
-        // The section still renders; the numbers stay empty.
+        // The section still renders, and says why its numbers are missing.
+        if (!cancelled) setFailed(true);
       }
     }
 
@@ -62,7 +62,7 @@ export function DataCoverage() {
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <h2 className="text-section font-semibold">{t('data.title')}</h2>
-          <p className="text-muted-foreground">{t('data.body')}</p>
+          <p className="max-w-prose text-muted-foreground">{t('data.body')}</p>
           <div className="mt-2 flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-label">
             <span className="h-2 w-2 shrink-0 rounded-full bg-warning" />
             {t('data.noLiveFeed')}
@@ -76,10 +76,18 @@ export function DataCoverage() {
               <span className="font-mono text-annot text-muted-foreground">
                 {stats
                   ? t('data.catalogueSummary', { count: stats.total, agents: stats.agents })
-                  : '—'}
+                  : ''}
               </span>
             </div>
             <div className="border-t border-foreground">
+              {failed ? (
+                <p
+                  className="border-b border-border py-2 text-app text-muted-foreground"
+                  role="status"
+                >
+                  {t('data.failed')}
+                </p>
+              ) : null}
               {cities.map((city) => (
                 <div
                   key={city.name}
@@ -112,13 +120,15 @@ export function DataCoverage() {
               </div>
               {COVERAGE.map((row) => (
                 <div
-                  key={row.name}
+                  key={row.key}
                   className="grid grid-cols-[minmax(0,1fr)_92px_112px] items-center gap-2.5 border-b border-border py-2"
                 >
                   <span className="flex flex-col">
-                    <span>{row.name}</span>
+                    <span>{t(`data.regions.${row.key}`)}</span>
                     {row.sub ? (
-                      <span className="text-annot text-muted-foreground">{row.sub}</span>
+                      <span className="text-annot text-muted-foreground">
+                        {t(`data.regionSubs.${row.key}`)}
+                      </span>
                     ) : null}
                   </span>
                   <span className="flex items-center gap-1.5">
@@ -126,17 +136,17 @@ export function DataCoverage() {
                       <span className="h-1.5 w-1.5 rounded-full bg-success" />
                     ) : null}
                     <span className={row.yours === 'works' ? '' : 'text-muted-foreground'}>
-                      {row.yours}
+                      {row.yours === 'works' ? t('data.coverageWorks') : t('data.coveragePlanned')}
                     </span>
                   </span>
                   <span className="flex items-center gap-1.5">
-                    {row.liveTone === 'ok' ? (
+                    {row.live === 'works' ? (
                       <span className="h-1.5 w-1.5 rounded-full bg-success" />
                     ) : (
                       <span className="h-1.5 w-1.5 rounded-full border border-muted-foreground" />
                     )}
-                    <span className={row.liveTone === 'ok' ? '' : 'text-muted-foreground'}>
-                      {row.live}
+                    <span className={row.live === 'works' ? '' : 'text-muted-foreground'}>
+                      {row.live === 'works' ? t('data.coverageWorks') : t('data.coveragePlanned')}
                     </span>
                   </span>
                 </div>
@@ -147,7 +157,10 @@ export function DataCoverage() {
             <span className="mt-3 font-semibold">{t('data.adaptersTitle')}</span>
             <div className="flex flex-wrap gap-1.5">
               {(t.raw('data.adapters') as string[]).map((adapter) => (
-                <span key={adapter} className="rounded-sm border border-border px-2 py-0.75 text-label">
+                <span
+                  key={adapter}
+                  className="rounded-sm border border-border px-2 py-0.75 text-label"
+                >
                   {adapter}
                 </span>
               ))}

@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Search } from 'lucide-react';
 
 import { HeroInstrument } from '@/components/landing/hero-instrument';
+import { Button } from '@/components/ui/button';
 import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withSlot, withUtm } from '@/lib/utm';
@@ -23,7 +24,10 @@ export async function Hero({ locale }: { locale: string }) {
 
   const chips = [1, 2, 3, 4, 5, 6].map((index) => ({
     label: t(`chips.${index}`),
-    href: withSlot(`/${locale}/search?q=${encodeURIComponent(t(`chips.${index}`))}`, LANDING_SLOTS.chips),
+    href: withSlot(
+      `/${locale}/search?q=${encodeURIComponent(t(`chips.${index}`))}`,
+      LANDING_SLOTS.chips
+    ),
   }));
 
   const stats = [
@@ -57,12 +61,10 @@ export async function Hero({ locale }: { locale: string }) {
                   className="w-full border-0 bg-transparent text-body text-foreground outline-none placeholder:text-muted-foreground"
                 />
               </label>
-              <button
-                type="submit"
-                className="inline-flex h-11 items-center gap-2 rounded-md bg-action px-4.5 text-body font-medium text-action-foreground transition-colors hover:bg-action/95 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
-              >
+              {/* The one teal action of the first view. */}
+              <Button type="submit" className="h-11 gap-2 px-4.5 text-body">
                 {t('hero.ctaSearch')} →
-              </button>
+              </Button>
             </form>
 
             <div className="flex flex-wrap items-center gap-4.5 text-app font-medium">

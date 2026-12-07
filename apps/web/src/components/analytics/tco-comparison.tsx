@@ -195,8 +195,7 @@ interface ResultCardProps {
 
 function ResultCard({ result, name, isRecommended }: ResultCardProps) {
   const t = useTranslations('mortgage');
-  const formatCurrency = (value: number) =>
-    `$${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  const formatCurrency = (value: number) => formatSignedMoney(value);
 
   return (
     <Card className={isRecommended ? 'border-success border-2' : ''}>
@@ -360,7 +359,9 @@ export function TCOComparison({ className }: TCOComparisonProps) {
               <div className="grid md:grid-cols-3 gap-6">
                 {/* Cost Difference */}
                 <div className="text-center">
-                  <p className="text-app text-muted-foreground mb-2">{t('tco.monthlyDifference')}</p>
+                  <p className="text-app text-muted-foreground mb-2">
+                    {t('tco.monthlyDifference')}
+                  </p>
                   <p
                     className={`text-title font-bold ${
                       result.monthly_cost_difference > 0 ? 'text-destructive' : 'text-success'

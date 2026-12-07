@@ -27,7 +27,7 @@ describe('formatCompactPrice', () => {
   it('never pads a whole number with a zero', () => {
     // The currency style asks for two decimals by default. The compact
     // notation has no room for them, and the runtimes disagree about
-    // whether to pad - "$300K" on one, "$300.0K" on another. The filters
+    // whether to pad - "PLN 300K" on one, "PLN 300.0K" on another. The filters
     // of the map carried both spellings into the tests.
     expect(formatCompactPrice(300000, 'USD', 'en')).not.toContain('.0');
     expect(formatCompactPrice(300000, 'PLN', 'en')).not.toContain('.0');
@@ -42,28 +42,29 @@ describe('formatCompactPrice', () => {
 describe('formatSignedMoney', () => {
   it('keeps the sign outside the currency symbol', () => {
     // "$-1,200" is a shape no locale prints.
-    expect(formatSignedMoney(-1200)).toBe('-$1,200');
+    expect(readable(formatSignedMoney(-1200))).toBe('-PLN 1,200');
   });
 
   it('prints a positive amount the way it always has', () => {
-    expect(formatSignedMoney(1200)).toBe('$1,200');
+    expect(readable(formatSignedMoney(1200))).toBe('PLN 1,200');
   });
 
   it('prints zero as zero', () => {
-    expect(formatSignedMoney(0)).toBe('$0');
+    expect(readable(formatSignedMoney(0))).toBe('PLN 0');
   });
 
   it('rounds the cents away, the way the calculators do', () => {
-    expect(formatSignedMoney(-1200.41)).toBe('-$1,200');
+    expect(readable(formatSignedMoney(-1200.41))).toBe('-PLN 1,200');
   });
 
   it('returns an empty string for a missing amount', () => {
-    expect(formatSignedMoney(undefined)).toBe('');
-    expect(formatSignedMoney(null)).toBe('');
+    expect(readable(formatSignedMoney(undefined))).toBe('');
+    expect(readable(formatSignedMoney(null))).toBe('');
   });
 });
 
-describe('formatPrice', () => {  it('writes a full price in the currency of the listing', () => {
+describe('formatPrice', () => {
+  it('writes a full price in the currency of the listing', () => {
     expect(readable(formatPrice(620000, 'PLN', 'en'))).toBe('PLN 620,000');
   });
 
@@ -73,5 +74,25 @@ describe('formatPrice', () => {  it('writes a full price in the currency of the 
 
   it('returns an empty string for a missing price', () => {
     expect(formatPrice(undefined)).toBe('');
+  });
+});
+
+describe('the currency rule', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { priceCurrency, isRentalListing, DEFAULT_CURRENCY } = require('../format');
+
+  it('uses the listing currency, else the deployment currency', () => {
+    expect(priceCurrency('eur')).toBe('EUR');
+    expect(priceCurrency(undefined)).toBe(DEFAULT_CURRENCY);
+    expect(priceCurrency('')).toBe(DEFAULT_CURRENCY);
+    expect(DEFAULT_CURRENCY).toBe('PLN');
+  });
+
+  it('tells a rent from a sale', () => {
+    expect(isRentalListing({ listing_type: 'rent' })).toBe(true);
+    expect(isRentalListing({ listing_type: 'room' })).toBe(true);
+    expect(isRentalListing({ listing_type: 'sale' })).toBe(false);
+    expect(isRentalListing({})).toBe(false);
+    expect(isRentalListing(null)).toBe(false);
   });
 });

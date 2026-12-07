@@ -117,34 +117,34 @@ class TestMarketAPI:
 
     @pytest.mark.asyncio
     async def test_compare_areas_no_data(self, client):
-        """Returns comparison with zeroed values when cache is empty."""
+        """An empty catalogue holds neither city: 404, never a comparison of zeros."""
         with patch("api.routers.market.load_collection", return_value=None):
             resp = await client.get(
                 "/api/v1/market/compare",
                 params={"city1": "Krakow", "city2": "Warsaw"},
             )
-            assert resp.status_code == 200
-            data = resp.json()
-            assert data["area1"]["city"] == "Krakow"
-            assert data["area2"]["city"] == "Warsaw"
-            assert data["price_difference"] == 0
+            assert resp.status_code == 404
+            assert "Krakow" in resp.json()["detail"]
 
     @pytest.mark.asyncio
     async def test_get_area_insights_no_data(self, client):
-        """Returns insights with zeroed values when cache is empty."""
+        """An empty catalogue holds no city: 404, never zeros."""
         with patch("api.routers.market.load_collection", return_value=None):
             resp = await client.get("/api/v1/market/area/Krakow")
-            assert resp.status_code == 200
-            data = resp.json()
-            assert data["city"] == "Krakow"
-            assert data["property_count"] == 0
+            assert resp.status_code == 404
 
     @pytest.mark.asyncio
     async def test_get_area_insights_with_data(self, client):
-        """Returns area insights when properties exist."""
+        """The fixture's listings are rentals: the rent market reports them,
+        the sale market (the default) reports the city with no sale prices."""
         with patch("api.routers.market.load_collection", return_value=_make_collection()):
-            resp = await client.get("/api/v1/market/area/Krakow")
+            resp = await client.get("/api/v1/market/area/Krakow", params={"listing_type": "rent"})
             assert resp.status_code == 200
             data = resp.json()
             assert data["city"] == "Krakow"
             assert data["property_count"] > 0
+            assert data["listing_type"] == "rent"
+
+            sale = (await client.get("/api/v1/market/area/Krakow")).json()
+            assert sale["property_count"] == 0
+            assert sale["median_price"] is None

@@ -7,6 +7,19 @@
 > Sources: `README.md`, `CLAUDE.md`, `DESIGN.md`, `docs/adr/`,
 > `docs/plans/plan-mode/typed-tickling-frog.md`, and the code itself.
 
+<!-- impeccable:product-schema 1 -->
+
+> **Schema 1 sections (2026-12-06).** Platform, Positioning, Operating
+> Context, Evidence on Hand and Product Principles were added without an
+> interview, by the operator's choice. Every line in them restates a fact this
+> file or `CLAUDE.md` already records, and names it; a line marked
+> *(inferred, unconfirmed)* is a reading of those facts the operator has not
+> confirmed yet.
+
+## Platform
+
+web
+
 ## One sentence
 
 An open-source conversational assistant for property search: you ask in plain
@@ -68,6 +81,57 @@ named as such.
 6. **The interface keeps both themes.** The visitor chooses light or dark.
    The *materials* the studio publishes (README images, screenshots, the social
    preview, the clips) are dark only.
+
+## Positioning
+
+- The valuation rests on the **official notarial transaction prices** of the
+  Rejestr Cen Nieruchomości, free by law since 13 Feb 2026, and every estimate
+  shows its comparables, period and area (§The two tiers, invariant 4).
+- It runs on the reader's own machine with the reader's own keys: 17 LLM
+  providers or a local Ollama, MIT-licensed (`CLAUDE.md` §Business purpose).
+- On the public demo the visitor chooses the provider by region or through an
+  aggregator, and the answer names who answered (round 02).
+- *(inferred, unconfirmed)* What a neighbouring listing site cannot truthfully
+  copy is the combination: a public register as the price evidence, inside an
+  open engine the reader hosts.
+
+## Operating Context
+
+- Self-hosting: one compose file, or the repository's tag-driven deploy
+  workflow rolling the reader's machine (landing FAQ; `CLAUDE.md` §Deployment).
+- The public demo at `https://realty.kittray.com`, no login, seeded catalogue,
+  real register prices (§Who it is for).
+- The launch kit in `docs/marketing/` is published by the operator, never by an
+  agent; the growth ledger is in `docs/community/` (`CLAUDE.md` §Where the work is).
+- Releases are cut from `dev` by tag after a green CI; `main` moves only by the
+  operator's promotion (`CLAUDE.md` Rules 2 and 7).
+
+## Evidence on Hand
+
+- The register catalogue the demo serves, and the seeded listing catalogue
+  (§The honest limits).
+- Dark screenshots of every public and account surface in `assets/screenshots/`.
+- The repository's own metrics and experiment ledger in `docs/community/`.
+- The design rounds with their measured before/after in
+  `docs/design/impeccable-rounds/`.
+- **Absent, and never to be invented:** testimonials, named customers, case
+  studies, benchmarks against other products, press. The Pro and Enterprise
+  prices are a public roadmap, not a sales record.
+
+## Product Principles
+
+1. **Evidence before a number.** No figure without its source, sample and
+   period; a missing value reads as missing, never as zero (invariant 4).
+2. **The public journey needs nothing from the visitor** — no account, no key,
+   no install (invariant 2).
+3. **The deployment says only what it can do** — capabilities, copy and the
+   README describe the running instance (invariant 3, Definition of done).
+4. **The free engine stays whole.** What needs a paid feed, a payment or a CRM
+   is the hosted tier's, and it is named out of scope, not half-built here
+   (§The two tiers).
+5. *(inferred, unconfirmed)* **The visitor keeps the choice** — theme,
+   language, and now the provider: the product does not decide for them what
+   it can let them decide.
 
 ## Funnel
 

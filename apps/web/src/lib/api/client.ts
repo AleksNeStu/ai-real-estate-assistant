@@ -4,6 +4,8 @@
  * All domain modules import from this file for shared infrastructure.
  */
 
+import { readableDetail } from './error-detail';
+
 /**
  * Error category for classification and handling.
  */
@@ -180,26 +182,7 @@ export async function handleResponse<T>(response: Response): Promise<T> {
       headers && typeof headers.get === 'function'
         ? headers.get('X-Request-ID') || undefined
         : undefined;
-    let message = 'API request failed';
-    if (errorText) {
-      try {
-        const parsed: unknown = JSON.parse(errorText);
-        if (parsed && typeof parsed === 'object') {
-          const detail = (parsed as { detail?: unknown }).detail;
-          if (typeof detail === 'string' && detail.trim()) {
-            message = detail.trim();
-          } else if (detail !== undefined) {
-            message = JSON.stringify(detail);
-          } else {
-            message = errorText;
-          }
-        } else {
-          message = errorText;
-        }
-      } catch {
-        message = errorText;
-      }
-    }
+    const message = readableDetail(errorText, response.status);
     throw new ApiError(message, response.status, requestId || undefined);
   }
   return response.json();

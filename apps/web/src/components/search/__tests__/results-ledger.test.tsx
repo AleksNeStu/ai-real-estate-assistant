@@ -72,7 +72,9 @@ describe('ResultsLedger', () => {
   it('renders the price once', () => {
     render(
       <ResultsLedger
-        results={makeResults([makeProperty({ price: 500000, currency: 'USD' })])}
+        results={makeResults([
+          makeProperty({ price: 500000, currency: 'USD', listing_type: 'sale' }),
+        ])}
         query="Berlin"
       />
     );
@@ -84,10 +86,7 @@ describe('ResultsLedger', () => {
 
   it('renders the price of a listing without one as a request', () => {
     render(
-      <ResultsLedger
-        results={makeResults([makeProperty({ price: undefined })])}
-        query="Berlin"
-      />
+      <ResultsLedger results={makeResults([makeProperty({ price: undefined })])} query="Berlin" />
     );
 
     expect(screen.getByText('Price on request')).toBeInTheDocument();
@@ -95,10 +94,7 @@ describe('ResultsLedger', () => {
 
   it('names a listing without a title', () => {
     render(
-      <ResultsLedger
-        results={makeResults([makeProperty({ title: undefined })])}
-        query="Berlin"
-      />
+      <ResultsLedger results={makeResults([makeProperty({ title: undefined })])} query="Berlin" />
     );
 
     expect(screen.getByText('Untitled Property')).toBeInTheDocument();
@@ -118,25 +114,79 @@ describe('ResultsLedger', () => {
     expect(screen.getByText(/75 m²/)).toBeInTheDocument();
   });
 
-  it('opens the row with the photo slot the design draws', () => {
-    // The design's row opens with the picture: the prototype draws a
-    // placeholder where the photograph would be, and the demo catalogue
-    // holds no photographs. The slot is there either way, and it carries
-    // the photograph itself the day a listing has one.
+  it('draws the photo slot only for a listing that has a photo', () => {
+    // A grey box that says "Property image" is not information: the row
+    // opens with a picture only when the listing carries one.
     render(
       <ResultsLedger
-        results={makeResults([makeProperty({ id: 'p1' }), makeProperty({ id: 'p2', images: ['https://example.test/flat.jpg'] })])}
+        results={makeResults([
+          makeProperty({ id: 'p1' }),
+          makeProperty({ id: 'p2', images: ['https://example.test/flat.jpg'] }),
+        ])}
         query="Berlin"
       />
     );
 
     const rows = screen.getAllByTestId('property-card');
-    // The placeholder of the listing without a photograph.
-    expect(rows[0]).toHaveTextContent('Property image');
-    // The photograph of the listing that carries one.
+    expect(rows[0]).not.toHaveTextContent('Property image');
+    expect(rows[0].querySelector('img')).toBeNull();
     const photo = rows[1].querySelector('img');
     expect(photo).not.toBeNull();
     expect(photo).toHaveAttribute('src', 'https://example.test/flat.jpg');
+  });
+
+  it('reads a rent as a monthly price with a rent tag, and no price per m² or estimate', () => {
+    render(
+      <ResultsLedger
+        results={makeResults([
+          makeProperty({ listing_type: 'rent', price: 4100, currency: 'PLN' }),
+        ])}
+        query="Krakow"
+      />
+    );
+
+    const row = screen.getByTestId('property-card');
+    expect(row).toHaveTextContent('/mo');
+    expect(screen.getByTestId('listing-kind-tag')).toHaveTextContent('rent');
+    expect(row).not.toHaveTextContent('/m²');
+    expect(row).not.toHaveTextContent('≈');
+  });
+
+  it('reads a sale with a sale tag, its price per m² and the monthly estimate', () => {
+    render(
+      <ResultsLedger
+        results={makeResults([
+          makeProperty({ listing_type: 'sale', price: 600000, currency: 'PLN' }),
+        ])}
+        query="Krakow"
+      />
+    );
+
+    const row = screen.getByTestId('property-card');
+    expect(screen.getByTestId('listing-kind-tag')).toHaveTextContent('sale');
+    expect(row).toHaveTextContent('/m²');
+    expect(row).toHaveTextContent('≈');
+  });
+
+  it('prices a listing without a currency in the catalogue currency, not in dollars', () => {
+    render(
+      <ResultsLedger
+        results={makeResults([
+          makeProperty({ listing_type: 'sale', price: 500000, currency: undefined }),
+        ])}
+        query="Krakow"
+      />
+    );
+
+    expect(screen.getByTestId('property-card')).not.toHaveTextContent('$');
+  });
+
+  it('keeps the listing generator and the relevance vote out of the buyer list', () => {
+    render(<ResultsLedger results={makeResults([makeProperty({ id: 'p1' })])} query="Berlin" />);
+
+    expect(screen.getByTestId('heart-p1')).toBeInTheDocument();
+    expect(screen.queryByTestId('listing-p1')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('rating-p1')).not.toBeInTheDocument();
   });
 
   it('renders the empty state when there is nothing to list', () => {

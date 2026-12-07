@@ -232,20 +232,19 @@ export function AdvancedInvestmentAnalyzer() {
 
   return (
     <div className="space-y-6">
-      {/* Empty state hint */}
-      {!result && !errorState && !loading && (
-        <div
-          className="rounded-lg border bg-muted/30 p-4 text-center"
-          role="status"
-          aria-live="polite"
-        >
-          <p className="text-app text-muted-foreground">{t('advancedAnalyzer.emptyHint')}</p>
-        </div>
-      )}
-
-      <div className={result || errorState || loading ? 'grid gap-6 lg:grid-cols-2' : 'grid gap-6'}>
-        {/* Form - centered when no results, left column when results present */}
-        <Card className={result || errorState || loading ? undefined : 'mx-auto w-full max-w-2xl'}>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        {/* Empty state hint */}
+        {!result && !errorState && !loading && (
+          <div
+            className="border-t border-border pt-4 lg:order-last"
+            role="status"
+            aria-live="polite"
+          >
+            <p className="text-app text-muted-foreground">{t('advancedAnalyzer.emptyHint')}</p>
+          </div>
+        )}
+        {/* Form - the left column; the answer (or the hint) is the right one */}
+        <Card>
           <CardHeader>
             <CardTitle>{t('advanced.propertyDetails')}</CardTitle>
             <CardDescription>{t('advancedAnalyzer.formIntro')}</CardDescription>
@@ -657,10 +656,7 @@ export function AdvancedInvestmentAnalyzer() {
                           {t('advanced.annualDepreciation')}
                         </p>
                         <p className="text-h3 font-semibold">
-                          $
-                          {result.annual_depreciation.toLocaleString(undefined, {
-                            maximumFractionDigits: 0,
-                          })}
+                          {formatSignedMoney(result.annual_depreciation)}
                         </p>
                       </div>
                       <div>
@@ -668,10 +664,7 @@ export function AdvancedInvestmentAnalyzer() {
                           {t('advanced.totalTaxDeductions')}
                         </p>
                         <p className="text-h3 font-semibold text-info">
-                          $
-                          {result.total_tax_deductions.toLocaleString(undefined, {
-                            maximumFractionDigits: 0,
-                          })}
+                          {formatSignedMoney(result.total_tax_deductions)}
                         </p>
                       </div>
                       <div className="col-span-2">
@@ -679,10 +672,7 @@ export function AdvancedInvestmentAnalyzer() {
                           {t('advanced.annualTaxBenefit')}
                         </p>
                         <p className="text-title font-bold text-success">
-                          $
-                          {result.tax_benefit.toLocaleString(undefined, {
-                            maximumFractionDigits: 0,
-                          })}
+                          {formatSignedMoney(result.tax_benefit)}
                         </p>
                       </div>
                     </div>

@@ -2,7 +2,8 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 
-import { formatPrice, resolveLocale } from '@/lib/format';
+import { formatPrice, isRentalListing, priceCurrency, resolveLocale } from '@/lib/format';
+import { ListingKindTag } from '@/components/search/listing-kind-tag';
 import type { AgentListing } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 
@@ -46,18 +47,19 @@ export function AgentListingsLedger({
       {listings.map((listing) => {
         const property = listing.property;
         const selected = listing.property_id === selectedPropertyId;
-        const currency = property?.currency || 'USD';
-        const price = formatPrice(property?.price, currency, locale);
+        const currency = priceCurrency(property?.currency);
+        const isRent = isRentalListing(property);
+        const amount = formatPrice(property?.price, currency, locale);
+        const price = amount && isRent ? tCard('perMonth', { price: amount }) : amount;
         const title = property?.title || tCard('untitled');
         const location =
           property?.address ||
           [property?.city, property?.country].filter(Boolean).join(', ') ||
           tCard('locationUnavailable');
+        // A price per m² is a sale figure only.
         const perSqm =
-          property?.price && property?.area_sqm
-            ? Math.round(property.price / property.area_sqm).toLocaleString(
-                resolveLocale(locale)
-              )
+          !isRent && property?.price && property?.area_sqm
+            ? Math.round(property.price / property.area_sqm).toLocaleString(resolveLocale(locale))
             : null;
 
         return (
@@ -73,9 +75,15 @@ export function AgentListingsLedger({
               selected ? 'bg-muted' : 'hover:bg-muted/60',
             ].join(' ')}
           >
+            {/* The column keeps the rows aligned; a row without a photo leaves
+                it blank instead of drawing an empty grey tile. */}
             <span
               aria-hidden="true"
-              className="h-14 w-full overflow-hidden rounded-md border border-border bg-muted"
+              className={
+                property?.images?.[0]
+                  ? 'h-14 w-full overflow-hidden rounded-md border border-border bg-muted'
+                  : 'h-14 w-full'
+              }
             >
               {property?.images?.[0] ? (
                 <img
@@ -87,8 +95,11 @@ export function AgentListingsLedger({
               ) : null}
             </span>
 
-            <span className="font-mono text-body font-semibold text-foreground">
-              {price || tCard('priceOnRequest')}
+            <span className="flex flex-col items-start gap-0.5">
+              <span className="font-mono text-body font-semibold text-foreground">
+                {price || tCard('priceOnRequest')}
+              </span>
+              {property ? <ListingKindTag listing={property} /> : null}
             </span>
 
             <span className="col-span-2 flex min-w-0 flex-col md:col-span-1">

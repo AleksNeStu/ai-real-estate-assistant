@@ -203,8 +203,8 @@ Every release publishes both images to GitHub Container Registry, multi-arch
 (amd64 and arm64):
 
 ```bash
-docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.8.2
-docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:5.8.2
+docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.9.0
+docker pull ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:5.9.0
 ```
 
 The full guide — the memory footprint per setup, the published tags and the
@@ -212,22 +212,23 @@ Kubernetes variant — is in the [deployment guide](docs/deployment/DEPLOYMENT.m
 
 ## What's new
 
-**`v5.8.2`** — the demo answers again, the register's own listings are back, and the
-release gate stops blocking a release over a README.
+**`v5.9.0`** — the legal pages name the operator of the deployment, sales and
+rents are told apart, and a number the data cannot give is a dash with its
+reason.
 
-- **One design, everywhere** — one type scale, three page widths, the same
-  buttons, flat cards and spacing on every screen; no page stretches across a
-  wide monitor, and the top bar fits a phone. A lint rule keeps it that way.
-- **Sign in with GitHub, Microsoft, LinkedIn or an e-mailed link**, next to
-  Google. An account is linked to an existing one only when the provider has
-  verified the address. Each provider switches on with its own keys.
-- **Cookies, asked first** — the visitor id and the error tracker's session
-  replay run only after a yes; reject and accept are the same button. The
-  privacy page lists every cookie.
-- **Star the repository** — a star button with the live count in the top bar,
-  the hero and the open-source section.
+- **Who runs this deployment** — a privacy notice has to identify its
+  controller, so the legal pages read the operator from the deployment's
+  environment and name it; a deployment that declares none keeps the generic
+  wording.
+- **Sales or rents, one market at a time** — a switch on the market pages, and
+  every figure carries its sample and its period.
+- **Nothing is invented where the data has no answer** — a dash with the
+  reason it is missing, never a zero and never "stable" where nothing is
+  known.
+- **A visitor chooses which provider answers**, grouped by region, and the
+  answer names the provider that served it.
 
-Full notes: [v5.8.2 release](https://github.com/AleksNeStu/ai-real-estate-assistant/releases/tag/v5.8.2) ·
+Full notes: [v5.9.0 release](https://github.com/AleksNeStu/ai-real-estate-assistant/releases/tag/v5.9.0) ·
 [changelog](CHANGELOG.md).
 
 **`v5.7.4`** — a lead is only the caller's to read and change. Reported by

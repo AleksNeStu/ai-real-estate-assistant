@@ -922,8 +922,8 @@ describe('agents.ts API', () => {
       } catch (error) {
         expect(error).toBeInstanceOf(ApiError);
         expect((error as ApiError).category).toBe('validation');
-        // detail is not a string, so the stringified version should be used
-        expect((error as ApiError).message).toContain('field');
+        // detail is an object: its message is read, the object is never dumped
+        expect((error as ApiError).message).toBe('Invalid email');
       }
     });
 
@@ -944,8 +944,8 @@ describe('agents.ts API', () => {
         fail('Expected ApiError');
       } catch (error) {
         expect(error).toBeInstanceOf(ApiError);
-        // When no detail field, the raw text is used as message
-        expect((error as ApiError).message).toBe(JSON.stringify(body));
+        // No detail field: a plain `error` string is read, never the raw JSON
+        expect((error as ApiError).message).toBe('unknown');
       }
     });
   });

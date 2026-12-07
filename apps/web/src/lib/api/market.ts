@@ -21,6 +21,9 @@ import { getApiUrl, buildHeaders, safeFetch, handleResponse } from './client';
 export type { ApiErrorCategory } from './client';
 export { ApiError } from './client';
 
+/** The two markets the catalogue keeps apart: sale prices and monthly rents. */
+export type MarketListingType = 'sale' | 'rent';
+
 // Market API functions for Task #38: Price History & Trends
 export async function getPriceHistory(
   propertyId: string,
@@ -42,12 +45,15 @@ export async function getMarketTrends(params: {
   district?: string;
   interval?: 'month' | 'quarter' | 'year';
   months_back?: number;
+  /** The market: sale prices or monthly rents. The API defaults to sale. */
+  listing_type?: MarketListingType;
 }): Promise<MarketTrends> {
   const searchParams = new URLSearchParams();
   if (params.city) searchParams.append('city', params.city);
   if (params.district) searchParams.append('district', params.district);
   if (params.interval) searchParams.append('interval', params.interval);
   if (params.months_back) searchParams.append('months_back', String(params.months_back));
+  if (params.listing_type) searchParams.append('listing_type', params.listing_type);
 
   const queryString = searchParams.toString();
   const url = queryString
@@ -62,9 +68,16 @@ export async function getMarketTrends(params: {
   return handleResponse<MarketTrends>(response);
 }
 
-export async function getMarketIndicators(city?: string): Promise<MarketIndicators> {
-  const url = city
-    ? `${getApiUrl()}/market/indicators?city=${encodeURIComponent(city)}`
+export async function getMarketIndicators(
+  city?: string,
+  listingType?: MarketListingType
+): Promise<MarketIndicators> {
+  const searchParams = new URLSearchParams();
+  if (city) searchParams.append('city', city);
+  if (listingType) searchParams.append('listing_type', listingType);
+  const queryString = searchParams.toString();
+  const url = queryString
+    ? `${getApiUrl()}/market/indicators?${queryString}`
     : `${getApiUrl()}/market/indicators`;
 
   const response = await safeFetch(url, {

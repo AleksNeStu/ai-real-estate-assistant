@@ -11,7 +11,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatCompactPrice, formatSignedMoney } from '@/lib/format';
+import { DEFAULT_CURRENCY, formatCompactPrice, formatSignedMoney } from '@/lib/format';
 import type { AppreciationScenario } from '@/lib/types';
 import { useTranslations } from 'next-intl';
 
@@ -49,7 +49,7 @@ export function ScenarioChart({ scenarios, initialPrice, className }: ScenarioCh
 
   // The axis calls its formatter with the value and the tick index, so the
   // money is formatted here and not handed on.
-  const formatCurrency = (value: number) => formatCompactPrice(value);
+  const formatCurrency = (value: number) => formatCompactPrice(value, DEFAULT_CURRENCY);
 
   return (
     <Card className={className}>
@@ -58,11 +58,7 @@ export function ScenarioChart({ scenarios, initialPrice, className }: ScenarioCh
         <CardDescription>{t('charts.scenario.description')}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div
-          className="h-64"
-          role="img"
-          aria-label={t('charts.scenario.ariaLabel')}
-        >
+        <div className="h-64" role="img" aria-label={t('charts.scenario.ariaLabel')}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -110,8 +106,7 @@ export function ScenarioChart({ scenarios, initialPrice, className }: ScenarioCh
                 })}
               </p>
               <p className="text-annot text-muted-foreground mt-1">
-                {t('charts.scenario.total')}{' '}
-                {scenario.total_appreciation_percent > 0 ? '+' : ''}
+                {t('charts.scenario.total')} {scenario.total_appreciation_percent > 0 ? '+' : ''}
                 {scenario.total_appreciation_percent.toFixed(1)}%
               </p>
             </div>

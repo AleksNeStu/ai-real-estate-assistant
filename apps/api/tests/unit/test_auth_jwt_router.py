@@ -116,7 +116,9 @@ class TestGetClientIp:
         request = MagicMock()
         request.headers = {"x-forwarded-for": "1.2.3.4, 5.6.7.8"}
         request.client = None
-        assert _get_client_ip(request) == "1.2.3.4"
+        # The right-most hop is the one our proxy wrote; the left-most is the
+        # caller's own claim (the old expectation trusted it).
+        assert _get_client_ip(request) == "5.6.7.8"
 
     def test_no_header_with_client(self):
         request = MagicMock()

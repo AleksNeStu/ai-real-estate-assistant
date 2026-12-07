@@ -19,27 +19,19 @@ interface DemoDataBadgeProps {
  * Purely decorative; non-interactive. Provides tooltip via `title` for
  * accessibility on hover.
  */
-export function DemoDataBadge({
-  variant = 'card',
-  className,
-}: DemoDataBadgeProps) {
+export function DemoDataBadge({ variant = 'card', className }: DemoDataBadgeProps) {
   const t = useTranslations('demo');
   const label = t('badgeTooltip');
 
   const base =
     'inline-flex items-center gap-1 rounded-full bg-warning/10 text-warning dark:text-caution border border-caution/20';
 
-  const sizes =
-    variant === 'card' ? 'px-2 py-0.5 text-micro' : 'px-2.5 py-1 text-annot';
+  const sizes = variant === 'card' ? 'px-2 py-0.5 text-micro' : 'px-2.5 py-1 text-annot';
 
   return (
-    <span
-      className={`${base} ${sizes} ${className ?? ''}`}
-      title={label}
-      aria-label={label}
-    >
+    <span className={`${base} ${sizes} ${className ?? ''}`} title={label} aria-label={label}>
       <FlaskConical className="h-3 w-3" aria-hidden="true" />
-      <span className="font-medium uppercase tracking-wide">{t('badgeLabel')}</span>
+      <span className="font-medium">{t('badgeLabel')}</span>
     </span>
   );
 }

@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Layers, Thermometer, MapPin, ZoomIn, ZoomOut, Filter, X } from 'lucide-react';
 
-import { formatCompactPrice } from '@/lib/format';
+import { Button } from '@/components/ui/button';
+import { formatCompactPrice, priceCurrency } from '@/lib/format';
 
 import type { HeatmapMode } from './property-map-utils';
 
@@ -17,6 +18,38 @@ export const DEFAULT_CLUSTER_OPTIONS: ClusterOptions = {
   cellSizePx: 60,
   maxZoomForClustering: 15,
 };
+
+/** A number rounded to two significant digits: 412 345 -> 410 000. */
+function roundTwoDigits(value: number): number {
+  if (value <= 0) return 0;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(value)) - 1);
+  return Math.round(value / magnitude) * magnitude;
+}
+
+/**
+ * The price bands of the map's filter, cut from the prices on the map.
+ *
+ * The bands used to be fixed at 300k / 600k / 1M: a search of rents put
+ * every listing in the first band and a search of villas in none. The cuts
+ * are now the thirds of the prices the search returned, rounded to two
+ * digits. Fewer than three different prices give no bands at all.
+ */
+export function priceBands(prices: number[]): [number, number][] {
+  const sorted = [...new Set(prices.filter((p) => Number.isFinite(p) && p > 0))].sort(
+    (a, b) => a - b
+  );
+  if (sorted.length < 3) return [];
+  const at = (fraction: number) => sorted[Math.floor((sorted.length - 1) * fraction)];
+  const low = roundTwoDigits(at(1 / 3));
+  const high = roundTwoDigits(at(2 / 3));
+  const top = sorted[sorted.length - 1];
+  if (!(low > 0) || !(high > low)) return [];
+  return [
+    [0, low],
+    [low, high],
+    [high, top],
+  ];
+}
 
 export interface MapFilterOptions {
   showHeatmap: boolean;
@@ -36,6 +69,8 @@ interface MapControlsProps {
   onFitBounds: () => void;
   /** The currency the listings are priced in - the bands speak in it. */
   currency?: string;
+  /** The prices on the map; the price bands are cut from them. */
+  prices?: number[];
   className?: string;
 }
 
@@ -46,6 +81,7 @@ export default function MapControls({
   onZoomOut,
   onFitBounds,
   currency,
+  prices = [],
   className = '',
 }: MapControlsProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -59,7 +95,9 @@ export default function MapControls({
    * The bands used to print a dollar sign, so a Polish market was filtered
    * by dollars. The amounts are now the listing currency.
    */
-  const amount = (value: number): string => formatCompactPrice(value, currency, locale);
+  const amount = (value: number): string =>
+    formatCompactPrice(value, priceCurrency(currency), locale);
+  const bands = priceBands(prices);
 
   return (
     <div
@@ -68,43 +106,51 @@ export default function MapControls({
       aria-label={t('controls')}
     >
       {/* Basic zoom controls */}
-      <div className="flex flex-col gap-1 rounded-lg border border-border bg-background shadow-sm">
-        <button
+      <div className="flex flex-col rounded-lg border border-border bg-background shadow-sm">
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={onZoomIn}
-          className="p-2 hover:bg-muted rounded-t-lg transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="rounded-b-none"
           aria-label={t('zoomIn')}
           title={t('zoomIn')}
         >
           <ZoomIn className="h-4 w-4" aria-hidden="true" />
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={onZoomOut}
-          className="p-2 hover:bg-muted rounded-b-lg transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="rounded-t-none"
           aria-label={t('zoomOut')}
           title={t('zoomOut')}
         >
           <ZoomOut className="h-4 w-4" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
 
       {/* Fit bounds */}
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon"
         onClick={onFitBounds}
-        className="p-2 rounded-lg border border-border bg-background shadow-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="bg-background shadow-sm"
         aria-label={t('fitBounds')}
         title={t('fitAll')}
       >
         <MapPin className="h-4 w-4" aria-hidden="true" />
-      </button>
+      </Button>
 
       {/* Advanced filters toggle */}
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon"
         onClick={() => setShowAdvanced(!showAdvanced)}
-        className="p-2 rounded-lg border border-border bg-background shadow-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="bg-background shadow-sm"
         aria-label={t('toggleFilters')}
         aria-pressed={showAdvanced}
         title={t('mapFilters')}
@@ -114,7 +160,7 @@ export default function MapControls({
         ) : (
           <Filter className="h-4 w-4" aria-hidden="true" />
         )}
-      </button>
+      </Button>
 
       {/* Advanced controls panel */}
       {showAdvanced && (
@@ -270,44 +316,41 @@ export default function MapControls({
           <div className="space-y-2 pt-2 border-t">
             <div className="text-annot font-medium text-muted-foreground">{t('priceFilter')}</div>
             <div className="grid grid-cols-2 gap-2">
-              <button
+              {bands.map(([from, to], index) => {
+                const label =
+                  index === 0
+                    ? t('under300k', { amount: amount(to) })
+                    : t('range300k600k', { from: amount(from), to: amount(to) });
+                const aria =
+                  index === 0
+                    ? t('filterUnder300k', { amount: amount(to) })
+                    : t('filter300k600k', { from: amount(from), to: amount(to) });
+                const active = options.priceRange?.[0] === from && options.priceRange?.[1] === to;
+                return (
+                  <Button
+                    key={`${from}-${to}`}
+                    type="button"
+                    variant={active ? 'secondary' : 'outline'}
+                    size="sm"
+                    onClick={() => onChange({ ...options, priceRange: [from, to] })}
+                    className="h-auto px-2 py-1 font-mono text-annot font-normal"
+                    aria-label={aria}
+                    aria-pressed={active}
+                  >
+                    {label}
+                  </Button>
+                );
+              })}
+              <Button
                 type="button"
-                onClick={() => onChange({ ...options, priceRange: [0, 300000] })}
-                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
-                aria-label={t('filterUnder300k', { amount: amount(300000) })}
-              >
-                {t('under300k', { amount: amount(300000) })}
-              </button>
-              <button
-                type="button"
-                onClick={() => onChange({ ...options, priceRange: [300000, 600000] })}
-                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
-                aria-label={t('filter300k600k', {
-                  from: amount(300000),
-                  to: amount(600000),
-                })}
-              >
-                {t('range300k600k', { from: amount(300000), to: amount(600000) })}
-              </button>
-              <button
-                type="button"
-                onClick={() => onChange({ ...options, priceRange: [600000, 1000000] })}
-                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
-                aria-label={t('filter600k1M', {
-                  from: amount(600000),
-                  to: amount(1000000),
-                })}
-              >
-                {t('range600k1M', { from: amount(600000), to: amount(1000000) })}
-              </button>
-              <button
-                type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => onChange({ ...options, priceRange: undefined })}
-                className="text-annot px-2 py-1 rounded border border-border hover:bg-muted transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="h-auto px-2 py-1 text-annot font-normal"
                 aria-label={tSearch('clearPriceFilter')}
               >
                 {t('allPrices')}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -332,8 +375,10 @@ export default function MapControls({
           </div>
 
           {/* Reset button */}
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() =>
               onChange({
                 showHeatmap: false,
@@ -345,11 +390,11 @@ export default function MapControls({
                 propertyType: undefined,
               })
             }
-            className="w-full text-annot px-2 py-1 rounded border border-destructive text-destructive hover:bg-destructive/10 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="h-auto w-full border-destructive px-2 py-1 text-annot font-normal text-destructive hover:bg-destructive/10"
             aria-label={t('resetFilters')}
           >
             {t('resetAll')}
-          </button>
+          </Button>
         </div>
       )}
     </div>
