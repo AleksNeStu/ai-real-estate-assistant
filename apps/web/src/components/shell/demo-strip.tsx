@@ -27,10 +27,10 @@ export function DemoStrip() {
   return (
     <div
       role="status"
-      className="flex h-9 items-center justify-center gap-2.5 border-b border-border bg-muted px-6 text-label text-muted-foreground"
+      className="flex min-h-9 items-center justify-center gap-2.5 border-b border-border bg-muted px-4 py-1.5 text-label text-muted-foreground sm:px-6"
     >
-      <span className="size-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />
-      <span className="truncate">
+      <span className="size-1.5 shrink-0 self-start rounded-full bg-success mt-1.5" aria-hidden="true" />
+      <span className="min-w-0">
         <span className="font-medium text-foreground">{t('demoPill')}.</span>{' '}
         {t('demoStrip.note')}
       </span>

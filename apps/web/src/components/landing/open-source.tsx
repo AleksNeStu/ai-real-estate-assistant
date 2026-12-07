@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { CopyButton } from '@/components/landing/copy-button';
 import { buttonVariants } from '@/components/ui/button';
 import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { OutboundLink } from '@/components/shell/outbound-link';
@@ -22,7 +23,10 @@ export async function OpenSource() {
   return (
     <section id="open" className="mx-auto w-full max-w-page scroll-mt-16 px-6 pt-24">
       <div className="mb-8 flex max-w-measure flex-col gap-3">
-        <h2 className="text-section font-semibold">{t('opensource.title')}</h2>
+        {/* The title is two lines at the desktop measure, and the break falls
+            where the sentence falls — which leaves the last line a third of
+            the one above it. The heading balances its own lines instead. */}
+        <h2 className="text-section font-semibold text-balance">{t('opensource.title')}</h2>
         <p className="text-muted-foreground">{t('opensource.body')}</p>
       </div>
 
@@ -44,6 +48,8 @@ export async function OpenSource() {
             ))}
           </div>
 
+          <CopyButton text={code.slice(0, 3).map((line) => line.replace(/^\$\s*/, '')).join('\n')} />
+
           <p className="max-w-measure text-app text-muted-foreground">{t('exits.run.body')}</p>
 
           <div className="mt-auto flex flex-col items-start gap-2">
@@ -56,8 +62,6 @@ export async function OpenSource() {
                 campaign: 'oss',
                 content: LANDING_SLOTS.exitFork,
               })}
-              target="_blank"
-              rel="noreferrer"
               className={buttonVariants({ variant: 'ink' })}
             >
               {t('exits.run.ctaFork')}
@@ -72,8 +76,6 @@ export async function OpenSource() {
                 campaign: 'oss',
                 content: LANDING_SLOTS.exitIssue,
               })}
-              target="_blank"
-              rel="noreferrer"
               className="inline-flex items-center py-2.5 text-label font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring md:py-0"
             >
               {t('exits.run.ctaSuggest')} →
@@ -102,8 +104,6 @@ export async function OpenSource() {
                 campaign: 'studio',
                 content: LANDING_SLOTS.exitStudio,
               })}
-              target="_blank"
-              rel="noreferrer"
               className={buttonVariants({ variant: 'ink' })}
             >
               {t('exits.studio.ctaTalk')}
@@ -117,8 +117,6 @@ export async function OpenSource() {
                 campaign: 'studio',
                 content: LANDING_SLOTS.exitDiscussion,
               })}
-              target="_blank"
-              rel="noreferrer"
               className="inline-flex items-center py-2.5 text-label font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring md:py-0"
             >
               {t('exits.studio.ctaDiscussion')} →

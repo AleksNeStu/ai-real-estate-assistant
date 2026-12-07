@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { useCapabilities } from '@/hooks/useCapabilities';
 
@@ -16,8 +16,25 @@ import { useCapabilities } from '@/hooks/useCapabilities';
  * The house style for a build stamp: mono, small, quiet, and everything that
  * names something is a link.
  */
+/** A build moment as a person reads it: the visitor's language, UTC, no seconds. */
+function formatBuiltAt(value: string, locale: string): string {
+  const moment = new Date(value);
+  if (Number.isNaN(moment.getTime())) return value;
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'UTC',
+      timeZoneName: 'short',
+    }).format(moment);
+  } catch {
+    return value;
+  }
+}
+
 export function BuildMetadata() {
   const t = useTranslations('build');
+  const locale = useLocale();
   const { capabilities } = useCapabilities();
   const build = capabilities?.build;
 
@@ -27,7 +44,7 @@ export function BuildMetadata() {
 
   const fields: { label: string; value: string; href?: string }[] = [];
   if (build.built_at) {
-    fields.push({ label: t('builtAt'), value: build.built_at });
+    fields.push({ label: t('builtAt'), value: formatBuiltAt(build.built_at, locale) });
   }
   if (build.deploy_run_id) {
     fields.push({ label: t('deployRun'), value: build.deploy_run_id, href: build.deploy_url });

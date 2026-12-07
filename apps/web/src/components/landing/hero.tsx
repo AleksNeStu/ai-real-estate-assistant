@@ -33,7 +33,6 @@ export async function Hero({ locale }: { locale: string }) {
   const stats = [
     { value: t('hero.statLanguages'), label: t('hero.statLanguagesLabel') },
     { value: t('hero.statProviders'), label: t('hero.statProvidersLabel') },
-    { value: t('hero.statLive'), label: t('hero.statLiveLabel') },
     { value: t('hero.statNoKeys'), label: t('hero.statNoKeysLabel') },
   ];
 
@@ -42,13 +41,13 @@ export async function Hero({ locale }: { locale: string }) {
       <section className="border-b border-border">
         <div className="mx-auto grid max-w-page grid-cols-1 items-stretch gap-14 px-6 pb-16 pt-18 lg:grid-cols-[minmax(0,1fr)_600px]">
           <div className="flex flex-col gap-6 pt-3">
-            <h1 className="text-hero font-semibold">{t('hero.title')}</h1>
+            <h1 className="text-section font-semibold lg:text-hero">{t('hero.title')}</h1>
             <p className="max-w-2xl text-lede text-muted-foreground">{t('hero.body')}</p>
 
             <form
               action={`/${locale}/search`}
               method="get"
-              className="flex gap-1.5 rounded-xl border border-border bg-background p-1.5"
+              className="flex flex-col gap-1.5 rounded-xl border border-border bg-background p-1.5 sm:flex-row"
             >
               <label className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5">
                 <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -62,7 +61,7 @@ export async function Hero({ locale }: { locale: string }) {
                 />
               </label>
               {/* The one teal action of the first view. */}
-              <Button type="submit" className="h-11 gap-2 px-4.5 text-body">
+              <Button type="submit" className="h-11 w-full gap-2 px-4.5 text-body sm:w-auto">
                 {t('hero.ctaSearch')} →
               </Button>
             </form>
@@ -80,8 +79,6 @@ export async function Hero({ locale }: { locale: string }) {
                   campaign: 'studio',
                   content: LANDING_SLOTS.heroTalk,
                 })}
-                target="_blank"
-                rel="noreferrer"
                 className="inline-flex min-h-11 items-center text-foreground hover:underline sm:min-h-0"
               >
                 {t('hero.ctaTalk')} →
@@ -89,7 +86,7 @@ export async function Hero({ locale }: { locale: string }) {
               <GitHubStarButton slot={LANDING_SLOTS.heroStar} medium="landing" size="compact" />
             </div>
 
-            <div className="mt-auto grid grid-cols-4 gap-7 border-t border-border pt-5">
+            <div className="mt-auto grid grid-cols-3 gap-4 border-t border-border pt-5 sm:gap-7">
               {stats.map((stat) => (
                 <div key={stat.label} className="flex flex-col">
                   <span className="font-mono text-h3 font-semibold">{stat.value}</span>
@@ -104,11 +101,11 @@ export async function Hero({ locale }: { locale: string }) {
 
         <div className="mx-auto flex max-w-page flex-wrap items-center gap-2 px-6 pb-10">
           <span className="mr-1 text-label text-muted-foreground">{t('chips.label')}</span>
-          {chips.map((chip) => (
+          {chips.map((chip, position) => (
             <a
               key={chip.label}
               href={chip.href}
-              className="rounded-full border border-border px-3 py-1 text-label text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+              className={`${position >= 4 ? 'hidden md:inline-flex' : 'inline-flex'} items-center rounded-full border border-border px-3 py-2 text-label text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring`}
             >
               {chip.label}
             </a>

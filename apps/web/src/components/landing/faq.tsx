@@ -27,8 +27,6 @@ export async function Faq() {
               campaign: 'oss',
               content: LANDING_SLOTS.faqAsk,
             })}
-            target="_blank"
-            rel="noreferrer"
             className="inline-flex items-center py-2.5 text-app font-medium text-foreground hover:underline md:py-0"
           >
             {t('faq.ask')} →

@@ -59,8 +59,6 @@ export async function HostedTier() {
               campaign: 'propvector',
               content: LANDING_SLOTS.exitHosted,
             })}
-            target="_blank"
-            rel="noreferrer"
             className="inline-flex items-center py-2.5 text-label font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring md:py-0"
           >
             {t('exits.hosted.link')} ↗

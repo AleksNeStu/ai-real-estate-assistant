@@ -16,8 +16,10 @@ import { useTranslations } from 'next-intl';
  * click, so the landing keeps its budget on /en, and a visitor who never
  * clicks never downloads a megabyte.
  *
- * Where motion is not wanted, the poster is the whole thing: the clip is
- * never fetched and never plays.
+ * Where motion is not wanted the clip is still one click away, but it does
+ * not loop and it carries its own controls. On a phone the clip is replaced
+ * by a link into the live search: six seconds of a 1280px film shrunk to
+ * 340px is not legible, and a master is never shrunk (Rule 386 clause 3).
  */
 
 const CLIP_SRC = '/clips/demo-6s.mp4';
@@ -37,7 +39,14 @@ export function DemoClip({ locale }: { locale: string }) {
   }, []);
 
   return (
-    <figure className="m-0 flex flex-col gap-3">
+    <>
+    <a
+      href={`/${locale}/search`}
+      className="inline-flex min-h-11 items-center text-app font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring sm:hidden"
+    >
+      {t('demo.phoneLink')} →
+    </a>
+    <figure className="m-0 hidden flex-col gap-3 sm:flex">
       <div className="relative overflow-hidden rounded-xl border border-border bg-muted/40">
         <div className="aspect-[8/5] w-full">
           {playing ? (
@@ -45,9 +54,13 @@ export function DemoClip({ locale }: { locale: string }) {
               className="h-full w-full object-cover"
               src={CLIP_SRC}
               poster={POSTER_SRC}
+              // Where motion is not wanted the visitor still gets the clip,
+              // but on their terms: it starts when they press play (the
+              // click above) and does not loop, and carries its own controls.
               autoPlay
+              loop={!reduced}
+              controls={reduced}
               muted
-              loop
               playsInline
               aria-label={t('demo.clipAlt')}
             />
@@ -64,7 +77,7 @@ export function DemoClip({ locale }: { locale: string }) {
 
         {/* The play button is ink, not teal: the hero's search is the one
             teal action of the first view, and this clip sits next to it. */}
-        {!playing && !reduced ? (
+        {!playing ? (
           <button
             type="button"
             onClick={() => setPlaying(true)}
@@ -83,5 +96,6 @@ export function DemoClip({ locale }: { locale: string }) {
         /{locale}/search · /{locale}/chat
       </figcaption>
     </figure>
+    </>
   );
 }

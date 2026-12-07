@@ -2171,7 +2171,7 @@
   "tour": {
     "welcome": {
       "title": "Bienvenido al Asistente Inmobiliario con IA",
-      "body": "Un recorrido rápido por las funciones que hacen útil esta demo. Opcional — puedes volver cuando quieras."
+      "body": "Cinco pasos breves por la aplicación. Puedes omitirlo cuando quieras."
     },
     "search": {
       "title": "Búsqueda en lenguaje natural",
@@ -2179,15 +2179,15 @@
     },
     "chat": {
       "title": "Chat para encontrar listings",
-      "body": "Haz preguntas de seguimiento y obtén refinamientos. Contexto multi-turno con cadena de respaldo de LLM multi-proveedor."
+      "body": "Haz preguntas de seguimiento y afina los resultados; el asistente mantiene el contexto de la conversación."
     },
     "valuation": {
       "title": "Valoración con IA y previsión",
-      "body": "Pega el ID de una propiedad o introduce características — obtén el valor actual más proyecciones a 1, 3, 5 y 10 años con banda de confianza."
+      "body": "Pega el id de una propiedad o introduce sus características: obtendrás el valor actual con previsiones a 1, 3, 5 y 10 años y una banda de confianza."
     },
     "languages": {
       "title": "9 idiomas",
-      "body": "Cambia el idioma de la interfaz y el chat desde el selector arriba a la derecha. Etiquetas de cumplimiento con EU AI Act incluidas."
+      "body": "Cambia el idioma de la interfaz y del chat con el selector de idioma de la barra superior."
     },
     "skip": "Saltar",
     "next": "Siguiente",
@@ -3399,14 +3399,19 @@
       "demoNote": "La demo responde con un modelo que pagamos nosotros, así que explorar no cuesta nada: sin registro y sin claves.",
       "statLanguages": "9",
       "statLanguagesLabel": "idiomas de la interfaz",
-      "statProviders": "17 + Ollama",
-      "statProvidersLabel": "proveedores de LLM",
-      "instrumentParsed": "analizado",
+      "statProviders": "17",
+      "statProvidersLabel": "proveedores de modelos de IA o un modelo local",
+      "instrumentParsed": "Filtros detectados:",
       "instrumentOpenAll": "Abrir los {count}",
-      "instrumentNote": "Catálogo de demo con datos sembrados, no anuncios reales · un modelo que pagamos nosotros, sin claves",
+      "instrumentNote": "Catálogo de demostración de ejemplo, no anuncios reales",
       "instrumentPerMonth": "≈{amount}/mes",
       "instrumentPerSqm": "{amount} {currency}/m²",
-      "matches": "{count} coincidencias"
+      "matches": "{count} coincidencias",
+      "body": "Describe la vivienda que quieres. El asistente convierte tu frase en filtros, muestra las coincidencias en un mapa y hace las cuentas en el chat.",
+      "statNoKeysLabel": "cuentas o claves para probarlo",
+      "statNoKeys": "0",
+      "matchesShown": "{shown} de {count} coincidencias",
+      "instrumentAssumption": "≈/mes: {down} % de entrada, {years} años, interés del {rate} %"
     },
     "chips": {
       "label": "Prueba con una de estas:",
@@ -3498,10 +3503,12 @@
         "body": "Tu servidor, tus claves, tus datos. Haz un fork, cámbialo, publícalo con tu propio nombre: no tienes que preguntar. El backlog es público; las sugerencias se leen y se usan.",
         "ctaFork": "Haz un fork en GitHub",
         "ctaSuggest": "Sugiere algo",
-        "code1": "git clone github.com/AleksNeStu/ai-real-estate-assistant",
-        "code2": "cp deploy/compose/.env.example deploy/compose/.env",
+        "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
+        "code2": "cd ai-real-estate-assistant && cp deploy/compose/.env.example deploy/compose/.env",
         "code3": "docker compose -f deploy/compose/docker-compose.yml up --build",
-        "code4": "→ web :3082 · api :8082/docs · sin claves necesarias"
+        "code4": "→ web :3082 · api :8082/docs · sin claves necesarias",
+        "copy": "Copiar comandos",
+        "copied": "Copiado"
       },
       "hosted": {
         "badge": "próximamente",
@@ -3513,7 +3520,6 @@
         "priceFreeValue": "$0",
         "priceProValue": "$29/mo",
         "priceEnterpriseValue": "a medida",
-
         "priceCaption": "Precios de PropVector AI",
         "waitlistLabel": "Correo para el lanzamiento de PropVector AI",
         "waitlistPlaceholder": "you@company.com",
@@ -3640,14 +3646,14 @@
       "ask": "Pregunta las tuyas en Discussions",
       "q1": "¿Puedo ejecutarlo en mi propio servidor?",
       "a1": "Sí: para eso es el proyecto. Un archivo compose, o deja que lo haga el CI de este repositorio: da al flujo de despliegue self-host una clave y una dirección como secretos del repositorio, y cada etiqueta de lanzamiento actualiza tu máquina a las nuevas imágenes.",
-      "q2": "¿Necesito una clave de API de pago?",
-      "a2": "Para echar un vistazo, no. La demo responde con un modelo que pagamos nosotros, así que explorar no cuesta nada. Para respuestas reales aportas tu propia clave: cualquiera de los 17 proveedores o un Ollama local, y la aplicación pasa al siguiente cuando uno falla.",
+      "q2": "¿Cuesta algo probarlo?",
+      "a2": "No. La demo no necesita cuenta ni clave. Para tu propio despliegue aportas una clave de cualquiera de los 17 proveedores o usas un Ollama local; la app pasa al siguiente proveedor cuando uno falla.",
       "q3": "¿Cuál es la diferencia con la versión alojada?",
       "a3": "El motor es el mismo. El plan alojado añade feeds de datos en vivo, cuentas, búsquedas guardadas, alertas y un CRM de IA: mira PropVector AI.",
       "q4": "¿Qué idiomas?",
       "a4": "Nueve en la interfaz: inglés, polaco, ruso, alemán, español, italiano, portugués, turco y ucraniano. La documentación va primero en inglés.",
-      "q5": "¿Los datos son míos?",
-      "a5": "Sí, para todo lo que ejecutes tú: SQLite más un índice ChromaDB en un volumen que te pertenece, en tu país, detrás de tu propia autenticación.",
+      "q5": "¿Adónde van mis datos?",
+      "a5": "En un despliegue que ejecutas tú, tus anuncios se quedan en tu propio volumen (SQLite más un índice ChromaDB), tras tu propia autenticación. La pregunta que escribes va al proveedor de modelo que elijas, o se queda en tu equipo con un Ollama local. En la demo pública va al modelo alojado que responde.",
       "q6": "¿Puedo usarlo comercialmente?",
       "a6": "MIT. Haz un fork, cámbialo, publícalo. La versión alojada es la vía comercial para los equipos que prefieren las piezas gestionadas en lugar de ejecutar el stack."
     },
@@ -3673,7 +3679,15 @@
       "privacy": "Política de privacidad",
       "terms": "Términos de uso",
       "bottom": "realty.kittray.com ejecuta las imágenes publicadas en modo demo. Datos de demo, no anuncios reales.",
-      "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA"
+      "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA",
+      "licenceText": "Licencia MIT",
+      "localesLabel": "Idioma"
+    },
+    "demo": {
+      "phoneLink": "Prueba la búsqueda en vivo"
+    },
+    "opensource": {
+      "title": "Código abierto, gratis para ejecutar y modificar."
     }
   },
   "shell": {
@@ -3848,5 +3862,8 @@
       "install": "Instalar",
       "notNow": "Ahora no"
     }
+  },
+  "consent": {
+    "body": "Unas pocas cookies mantienen el sitio en marcha: tu sesión, tu idioma y esta elección. Con tu consentimiento, también recordamos tu visita y grabamos sesiones con errores para corregirlos."
   }
 }

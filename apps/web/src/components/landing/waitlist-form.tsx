@@ -9,6 +9,7 @@ import { isValidEmail } from '@/lib/email';
 import { getOrCreateVisitorId } from '@/lib/visitor-tracking';
 import { reportOutbound } from '@/lib/attribution';
 import { LANDING_SLOTS } from '@/lib/utm';
+import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 /**
@@ -85,14 +86,17 @@ export function WaitlistForm() {
 
   if (state === 'success') {
     return (
-      <span className="text-app text-success">
+      <p role="status" className="m-0 flex items-start gap-2 text-app text-success">
+        <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {/* The promise has to match what the deployment can keep. The
             success line used to answer with "One e-mail at launch" even when
             no mail sender is configured - a promise the deployment cannot
             keep, printed at the moment the visitor is most likely to believe
             it. */}
-        {canMail ? t('exits.hosted.waitlistSuccess') : t('exits.hosted.waitlistNoteNoMail')}
-      </span>
+        <span>
+          {canMail ? t('exits.hosted.waitlistSuccess') : t('exits.hosted.waitlistNoteNoMail')}
+        </span>
+      </p>
     );
   }
 
@@ -112,7 +116,7 @@ export function WaitlistForm() {
             ? t('exits.hosted.waitlistHint')
             : t('exits.hosted.waitlistNoteNoMail')}
       </span>
-      <div className="flex gap-1.5">
+      <div className="flex flex-col gap-1.5 sm:flex-row">
         <label htmlFor="waitlist-email" className="sr-only">
           {t('exits.hosted.waitlistLabel')}
         </label>

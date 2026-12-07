@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { usePathname } from '@/i18n/navigation';
 import { getConsent, onConsentChange } from '@/lib/consent';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -43,6 +44,7 @@ interface TourStep extends TourStepConfig {
  * Onboarding tour shown to first-time visitors.
  *
  * Behavior:
+ *  - Never shown on the landing (the marketing route); only inside the app.
  *  - Hidden until 1.5 s after mount (lets the page render first).
  *  - 5 steps with a step indicator, Next / Skip / Done actions.
  *  - Dismissed state persisted in localStorage under `onboarding-tour-dismissed-v1`.
@@ -61,9 +63,14 @@ export function OnboardingTour() {
   }));
   const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
+  // The landing is the page that asks the visitor one question: the search
+  // box. A tour that walks through the app belongs inside the app, so on the
+  // marketing route it never starts (and never takes the bottom of the
+  // screen from the cookie notice).
+  const onLanding = (usePathname() || '/') === '/';
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || onLanding) return;
     try {
       const dismissed = window.localStorage.getItem(STORAGE_KEY);
       if (dismissed) return;
@@ -88,7 +95,7 @@ export function OnboardingTour() {
       stop();
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [onLanding]);
 
   const persistDismiss = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -112,7 +119,7 @@ export function OnboardingTour() {
     }
   }, [step, dismiss]);
 
-  if (!show) return null;
+  if (!show || onLanding) return null;
 
   const current = steps[step];
   const Icon = current.icon;

@@ -57,10 +57,10 @@ export async function CompareTable() {
                 <th scope="col" className="py-2.5 text-label font-medium text-muted-foreground">
                   {t('compare.columnCapability')}
                 </th>
-                <th scope="col" className="w-65 py-2.5 font-semibold">
+                <th scope="col" className="w-1/3 py-2.5 pr-2 font-semibold sm:w-65">
                   {t('compare.columnRepo')}
                 </th>
-                <th scope="col" className="w-50 py-2.5 font-semibold">
+                <th scope="col" className="w-1/4 py-2.5 font-semibold sm:w-50">
                   {t('compare.columnHosted')}
                 </th>
               </tr>
@@ -68,11 +68,11 @@ export async function CompareTable() {
             <tbody>
               {rows.map((row) => (
                 <tr key={row.cap} className="border-b border-border">
-                  <th scope="row" className="py-2.5 pr-4 text-left font-normal">
+                  <th scope="row" className="py-2.5 pr-3 text-left text-label font-normal sm:pr-4 sm:text-app">
                     {row.cap}
                   </th>
-                  <td className="py-2.5">
-                    <span className="inline-flex items-center gap-2">
+                  <td className="py-2.5 pr-2 text-label sm:text-app">
+                    <span className="inline-flex items-baseline gap-2">
                       <span
                         className={`h-2 w-2 rounded-full ${STATE_DOT[row.repoState] ?? 'bg-foreground'}`}
                       />
@@ -85,7 +85,7 @@ export async function CompareTable() {
             </tbody>
           </table>
 
-          <div className="mt-3.5 flex items-baseline justify-between gap-6">
+          <div className="mt-3.5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
             <span className="font-mono text-label font-medium">{t('compare.noteLeft')}</span>
             <span className="text-label text-muted-foreground">{t('compare.noteRight')}</span>
           </div>
