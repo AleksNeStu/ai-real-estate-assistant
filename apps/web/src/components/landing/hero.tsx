@@ -50,7 +50,7 @@ export async function Hero({ locale }: { locale: string }) {
               method="get"
               className="flex gap-1.5 rounded-xl border border-border bg-background p-1.5"
             >
-              <label className="flex flex-1 items-center gap-2.5 px-2.5">
+              <label className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5">
                 <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span className="sr-only">{t('hero.placeholder')}</span>
                 <input
@@ -58,7 +58,7 @@ export async function Hero({ locale }: { locale: string }) {
                   type="search"
                   defaultValue={t('chips.1')}
                   placeholder={t('hero.placeholder')}
-                  className="w-full border-0 bg-transparent text-body text-foreground outline-none placeholder:text-muted-foreground"
+                  className="h-11 w-full min-w-0 border-0 bg-transparent text-body text-foreground focus-visible:outline-2 focus-visible:outline-ring placeholder:text-muted-foreground"
                 />
               </label>
               {/* The one teal action of the first view. */}
@@ -68,7 +68,7 @@ export async function Hero({ locale }: { locale: string }) {
             </form>
 
             <div className="flex flex-wrap items-center gap-4.5 text-app font-medium">
-              <a href="#hosted" className="text-foreground hover:underline">
+              <a href="#hosted" className="inline-flex min-h-11 items-center text-foreground hover:underline sm:min-h-0">
                 {t('hero.ctaHosted')} →
               </a>
               <OutboundLink
@@ -82,7 +82,7 @@ export async function Hero({ locale }: { locale: string }) {
                 })}
                 target="_blank"
                 rel="noreferrer"
-                className="text-foreground hover:underline"
+                className="inline-flex min-h-11 items-center text-foreground hover:underline sm:min-h-0"
               >
                 {t('hero.ctaTalk')} →
               </OutboundLink>
@@ -108,7 +108,7 @@ export async function Hero({ locale }: { locale: string }) {
             <a
               key={chip.label}
               href={chip.href}
-              className="rounded-full border border-border px-3 py-1 text-label text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="rounded-full border border-border px-3 py-1 text-label text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
             >
               {chip.label}
             </a>

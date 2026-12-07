@@ -89,7 +89,7 @@ export function DocumentLedger({
               <button
                 type="button"
                 onClick={() => onRemove(index)}
-                className="col-span-2 justify-self-start rounded-sm text-annot text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="col-span-2 justify-self-start rounded-sm text-annot text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {t('documents.remove')}
               </button>

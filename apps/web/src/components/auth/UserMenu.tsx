@@ -138,7 +138,7 @@ export function UserMenu() {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 rounded-full px-3 py-1.5 hover:bg-accent transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+        className="flex items-center gap-2 rounded-full px-3 py-1.5 hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-ring"
         aria-expanded={isOpen}
         aria-haspopup="true"
         // The name carries what the button shows - the avatar's initials and
@@ -183,7 +183,7 @@ export function UserMenu() {
               ref={setMenuItemRef(0)}
               href={`/${locale}/settings`}
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-ring"
               role="menuitem"
             >
               <User className="h-4 w-4" aria-hidden="true" />
@@ -193,7 +193,7 @@ export function UserMenu() {
               ref={setMenuItemRef(1)}
               href={`/${locale}/settings`}
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-ring"
               role="menuitem"
             >
               <Settings className="h-4 w-4" aria-hidden="true" />
@@ -205,7 +205,7 @@ export function UserMenu() {
               ref={setMenuItemRef(2)}
               type="button"
               onClick={handleLogout}
-              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors text-destructive focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors text-destructive focus-visible:outline-2 focus-visible:outline-ring"
               role="menuitem"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />

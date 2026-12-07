@@ -113,12 +113,6 @@ export interface DeploymentCapabilities {
   };
 }
 
-/**
- * Read what this deployment can actually do.
- *
- * The caller decides what to do when the request itself fails: a network
- * error must not hide the UI, it must only keep the optimistic rendering.
- */
 /** One provider a visitor may choose, with where it answers from. */
 export interface ProviderChoice {
   id: string;
@@ -126,7 +120,47 @@ export interface ProviderChoice {
   region: 'aggregator' | 'eu' | 'us' | 'cn' | 'local' | 'other';
 }
 
+/**
+ * The answer, asked once and shared by everyone who asks while it is on its
+ * way.
+ *
+ * Four surfaces want it - the footer, the account gate, the waitlist form and
+ * the sign-in screens - and each of them used to ask on its own, so a single
+ * page load carried the same question twice and sometimes three times.
+ *
+ * The answer is shared while the request is in flight and released when it
+ * arrives: a caller that asks later asks again, and the deployment is free to
+ * answer differently. The answer is kept in the browser only - the backend
+ * publishes the build block to a caller on the deployment's privileged list
+ * and to nobody else, so a cache that outlived a request on the server would
+ * hand the build metadata of one visitor to the next.
+ */
+let pending: Promise<DeploymentCapabilities> | null = null;
+
+/**
+ * Read what this deployment can actually do.
+ *
+ * The caller decides what to do when the request itself fails: a network
+ * error must not hide the UI, it must only keep the optimistic rendering.
+ */
 export async function getCapabilities(): Promise<DeploymentCapabilities> {
+  if (typeof window === 'undefined') {
+    return askTheDeployment();
+  }
+  if (!pending) {
+    const request = askTheDeployment();
+    pending = request;
+    // A failed question is not kept: the next caller asks again.
+    request
+      .catch(() => undefined)
+      .finally(() => {
+        if (pending === request) pending = null;
+      });
+  }
+  return pending;
+}
+
+async function askTheDeployment(): Promise<DeploymentCapabilities> {
   const response = await safeFetch(`${getApiUrl()}/capabilities`, {
     method: 'GET',
     headers: {

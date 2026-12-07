@@ -64,7 +64,10 @@ describe('the PropVector AI waitlist', () => {
       const body = JSON.parse((call?.[1]?.body as string) ?? '{}');
       expect(body.email).toBe('a@b.co');
       expect(body.source).toBe('propvector_waitlist');
-      expect(body.consent_given).toBe(true);
+      // A waitlist signup is a contact request, not a marketing consent:
+      // there is no checkbox on the form, so a stored consent would be a
+      // timestamp nobody ever gave.
+      expect(body.consent_given).toBe(false);
       expect(typeof body.visitor_id).toBe('string');
     });
   });

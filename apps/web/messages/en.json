@@ -4298,6 +4298,8 @@
         "priceFreeValue": "$0",
         "priceProValue": "$29/mo",
         "priceEnterpriseValue": "custom",
+
+        "priceCaption": "PropVector AI pricing",
         "waitlistLabel": "E-mail for the PropVector AI launch",
         "waitlistPlaceholder": "you@company.com",
         "waitlistSubmit": "Notify me",
@@ -4331,6 +4333,7 @@
       "columnCapability": "Capability",
       "columnRepo": "This repository",
       "columnHosted": "PropVector AI",
+      "caption": "Capability comparison: this repository against PropVector AI",
       "noteLeft": "Free $0 · Pro $29/mo · Enterprise (custom)",
       "noteRight": "Tiers reflect the public roadmap and may move before launch.",
       "rows": [
@@ -4378,8 +4381,8 @@
         },
         {
           "cap": "Live listing feed (Poland first; EU, UK, US planned)",
-          "repo": "Needs your own key",
-          "repoState": "key",
+          "repo": "—",
+          "repoState": "hosted",
           "pv": "Managed, many countries"
         },
         {

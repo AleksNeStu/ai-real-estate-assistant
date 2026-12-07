@@ -113,7 +113,7 @@ export function ScheduleViewingDialog({
   };
 
   const fieldClass =
-    'flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50';
+    'flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring';
 
   return (
     <div className="fixed inset-0 z-[2500] grid place-items-center bg-foreground/45 p-4">
@@ -121,7 +121,7 @@ export function ScheduleViewingDialog({
         role="dialog"
         aria-modal="true"
         aria-label={t('scheduleViewing.title')}
-        className="flex max-h-[90vh] w-full max-w-lg flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-background p-5 shadow-[0_16px_48px_rgb(9_9_11/0.25)]"
+        className="flex max-h-[90vh] w-full max-w-lg flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-background p-5 shadow-lg"
       >
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-lede font-semibold text-foreground">
@@ -280,7 +280,7 @@ export function ScheduleViewingDialog({
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   placeholder={t('scheduleViewing.notesPlaceholder')}
                   rows={2}
-                  className="flex w-full resize-y rounded-md border border-input bg-background px-2.5 py-2 text-app leading-5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                  className="flex w-full resize-y rounded-md border border-input bg-background px-2.5 py-2 text-app leading-5 text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 />
               </label>
 

@@ -3513,6 +3513,8 @@
         "priceFreeValue": "$0",
         "priceProValue": "$29/mo",
         "priceEnterpriseValue": "custom",
+
+        "priceCaption": "PropVector AI fiyatları",
         "waitlistLabel": "PropVector AI lansmanı için e-posta",
         "waitlistPlaceholder": "you@company.com",
         "waitlistSubmit": "Bana haber verin",
@@ -3542,6 +3544,7 @@
       "columnCapability": "Yetenek",
       "columnRepo": "Bu depo",
       "columnHosted": "PropVector AI",
+      "caption": "Özellik karşılaştırması: bu depo ve PropVector AI",
       "noteLeft": "Free $0 · Pro $29/mo · Enterprise (custom)",
       "noteRight": "Paketler herkese açık yol haritasını yansıtır ve lansmandan önce değişebilir.",
       "rows": [
@@ -3589,8 +3592,8 @@
         },
         {
           "cap": "Canlı ilan akışı (önce Polonya; AB, Birleşik Krallık, ABD planlanıyor)",
-          "repo": "Kendi anahtarınız gerekir",
-          "repoState": "key",
+          "repo": "—",
+          "repoState": "hosted",
           "pv": "Yönetilen, birçok ülke"
         },
         {

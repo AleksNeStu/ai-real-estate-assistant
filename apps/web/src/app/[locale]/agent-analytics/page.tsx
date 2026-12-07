@@ -304,7 +304,7 @@ export default function AgentAnalyticsPage() {
                     aria-pressed={active}
                     data-testid={`agent-period-${entry.key}`}
                     className={[
-                      'h-8 border-0 border-r border-border px-3 text-label font-medium transition-colors last:border-r-0 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+                      'h-8 border-0 border-r border-border px-3 text-label font-medium transition-colors last:border-r-0 focus-visible:outline-2 focus-visible:outline-ring',
                       active
                         ? 'bg-foreground text-background'
                         : 'bg-transparent text-foreground hover:bg-muted',

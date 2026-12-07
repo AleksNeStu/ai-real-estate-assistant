@@ -3513,6 +3513,8 @@
         "priceFreeValue": "$0",
         "priceProValue": "$29/mo",
         "priceEnterpriseValue": "individuell",
+
+        "priceCaption": "Preise von PropVector AI",
         "waitlistLabel": "E-Mail zum Start von PropVector AI",
         "waitlistPlaceholder": "you@company.com",
         "waitlistSubmit": "Benachrichtigen",
@@ -3542,6 +3544,7 @@
       "columnCapability": "Funktion",
       "columnRepo": "Dieses Repository",
       "columnHosted": "PropVector AI",
+      "caption": "Funktionsvergleich: dieses Repository gegen PropVector AI",
       "noteLeft": "Free $0 · Pro $29/mo · Enterprise (individuell)",
       "noteRight": "Die Stufen entsprechen der öffentlichen Roadmap und können sich vor dem Start ändern.",
       "rows": [
@@ -3589,8 +3592,8 @@
         },
         {
           "cap": "Live-Angebotsfeed (zuerst Polen; EU, UK, US geplant)",
-          "repo": "Braucht deinen eigenen Schlüssel",
-          "repoState": "key",
+          "repo": "—",
+          "repoState": "hosted",
           "pv": "Verwaltet, viele Länder"
         },
         {

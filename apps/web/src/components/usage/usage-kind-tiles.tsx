@@ -38,7 +38,7 @@ export function UsageKindTile({
       aria-pressed={selected}
       data-testid={`usage-kind-${kind}`}
       className={cn(
-        'flex flex-col gap-1 border-0 border-b-2 bg-transparent px-0 pb-2 pt-3 text-left transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+        'flex flex-col gap-1 border-0 border-b-2 bg-transparent px-0 pb-2 pt-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring',
         selected ? 'border-foreground' : 'border-transparent'
       )}
     >

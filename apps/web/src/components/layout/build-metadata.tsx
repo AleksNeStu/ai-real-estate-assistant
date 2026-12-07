@@ -33,7 +33,9 @@ export function BuildMetadata() {
     fields.push({ label: t('deployRun'), value: build.deploy_run_id, href: build.deploy_url });
   }
   if (build.sha) {
-    fields.push({ label: t('commit'), value: build.sha, href: build.commit_url });
+    // The short SHA: the full 40 characters pushed the stamp past the edge
+    // of a 320px viewport. The link still carries the full commit.
+    fields.push({ label: t('commit'), value: build.sha.slice(0, 7), href: build.commit_url });
   }
 
   if (fields.length === 0) {
@@ -50,7 +52,7 @@ export function BuildMetadata() {
               href={field.href}
               target="_blank"
               rel="noreferrer"
-              className="text-foreground underline underline-offset-4 hover:no-underline"
+              className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:no-underline"
             >
               {field.value}
             </a>

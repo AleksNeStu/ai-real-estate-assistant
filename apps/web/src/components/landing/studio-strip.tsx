@@ -50,7 +50,7 @@ export async function StudioStrip() {
   ];
 
   return (
-    <section className="mx-auto max-w-page px-6 pt-24">
+    <section className="mx-auto w-full max-w-page px-6 pt-24">
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <h2 className="text-section font-semibold">{t('studio.title')}</h2>
 

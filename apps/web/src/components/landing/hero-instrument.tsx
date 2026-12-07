@@ -268,7 +268,7 @@ export function HeroInstrument({ query, locale }: { query: string; locale: strin
         <span>{t('hero.instrumentNote')}</span>
         <a
           href={withSlot(`/${locale}/search`, LANDING_SLOTS.instrument)}
-          className="shrink-0 text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="inline-flex min-h-11 shrink-0 items-center text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
         >
           {t('hero.instrumentOpenAll', { count: state.count })}
         </a>

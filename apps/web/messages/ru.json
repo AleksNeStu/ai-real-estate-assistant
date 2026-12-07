@@ -4286,6 +4286,8 @@
         "priceFreeValue": "$0",
         "priceProValue": "$29/mo",
         "priceEnterpriseValue": "по запросу",
+
+        "priceCaption": "Цены PropVector AI",
         "waitlistLabel": "E-mail для запуска PropVector AI",
         "waitlistPlaceholder": "you@company.com",
         "waitlistSubmit": "Сообщить мне",
@@ -4319,6 +4321,7 @@
       "columnCapability": "Возможность",
       "columnRepo": "Этот репозиторий",
       "columnHosted": "PropVector AI",
+      "caption": "Сравнение возможностей: это репозиторий и PropVector AI",
       "noteLeft": "Free $0 · Pro $29/mo · Enterprise (по запросу)",
       "noteRight": "Тарифы отражают публичный план и могут измениться до запуска.",
       "rows": [
@@ -4366,8 +4369,8 @@
         },
         {
           "cap": "Живая лента объявлений (сначала Польша; ЕС, Великобритания и США в планах)",
-          "repo": "Нужен ваш ключ",
-          "repoState": "key",
+          "repo": "—",
+          "repoState": "hosted",
           "pv": "Управляется, много стран"
         },
         {

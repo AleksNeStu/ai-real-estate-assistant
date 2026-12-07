@@ -58,11 +58,11 @@ export function DataCoverage() {
   const widest = Math.max(...cities.map((city) => city.count), 1);
 
   return (
-    <section id="data" className="mx-auto max-w-page scroll-mt-16 px-6 pt-24">
+    <section id="data" className="mx-auto w-full max-w-page scroll-mt-16 px-6 pt-24">
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <h2 className="text-section font-semibold">{t('data.title')}</h2>
-          <p className="max-w-prose text-muted-foreground">{t('data.body')}</p>
+          <p className="max-w-measure text-muted-foreground">{t('data.body')}</p>
           <div className="mt-2 flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-label">
             <span className="h-2 w-2 shrink-0 rounded-full bg-warning" />
             {t('data.noLiveFeed')}

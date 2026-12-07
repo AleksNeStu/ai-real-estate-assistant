@@ -146,7 +146,7 @@ function SingleCitation({ citation, index }: { citation: DisplayCitation; index:
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="flex items-center gap-1 rounded-sm text-annot text-muted-foreground hover:text-foreground/70 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="flex items-center gap-1 rounded-sm text-annot text-muted-foreground hover:text-foreground/70 focus-visible:outline-2 focus-visible:outline-ring"
             aria-expanded={expanded}
           >
             <span aria-hidden="true">{expanded ? '▼' : '▶'}</span>

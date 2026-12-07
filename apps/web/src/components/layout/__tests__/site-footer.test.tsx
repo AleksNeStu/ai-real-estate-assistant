@@ -126,7 +126,10 @@ describe('SiteFooter', () => {
     const body = JSON.parse(init.body as string);
     expect(body.email).toBe('buyer@example.com');
     expect(body.visitor_id).toBe('visitor-uuid-1234');
-    expect(body.consent_given).toBe(true);
+    // The footer asks for a contact, not for a marketing consent: there is no
+    // checkbox on the form, so a stored consent would be a timestamp nobody
+    // ever gave. The address is stored and one e-mail is sent at launch.
+    expect(body.consent_given).toBe(false);
   });
 
   it('shows the success state after a successful submit', async () => {

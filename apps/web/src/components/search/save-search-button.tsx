@@ -149,7 +149,7 @@ export function SaveSearchButton({
                 id="alert-frequency"
                 value={alertFrequency}
                 onChange={(e) => setAlertFrequency(e.target.value as AlertFrequency)}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-app focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-app focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <option value="instant">{t('frequencyInstant')}</option>
                 <option value="daily">{t('frequencyDaily')}</option>

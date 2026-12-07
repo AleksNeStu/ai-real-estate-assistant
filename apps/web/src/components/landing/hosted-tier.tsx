@@ -17,19 +17,23 @@ export async function HostedTier() {
   const t = await getTranslations('landing');
 
   return (
-    <section id="hosted" className="mx-auto max-w-page scroll-mt-16 px-6 pt-24">
-      <div className="mb-8 flex max-w-prose flex-col gap-3">
+    <section id="hosted" className="mx-auto w-full max-w-page scroll-mt-16 px-6 pt-24">
+      <div className="mb-8 flex max-w-measure flex-col gap-3">
         <h2 className="text-section font-semibold">{t('exits.hosted.title')}</h2>
         <p className="text-muted-foreground">{t('exits.hosted.body')}</p>
       </div>
 
       <div className="grid grid-cols-1 overflow-hidden rounded-lg border border-border bg-muted lg:grid-cols-2">
         <div className="flex flex-col gap-5 p-6">
-          <span className="font-mono text-annot font-medium text-warning">
+          <span className="text-annot font-medium text-warning">
             {t('exits.hosted.badge')}
           </span>
 
           <table className="text-label">
+            {/* The caption names the table for a screen reader; the row
+                headers name their own row, so the price of each tier is
+                read together with the tier it belongs to (WCAG 1.3.1). */}
+            <caption className="sr-only">{t('exits.hosted.priceCaption')}</caption>
             <tbody>
               {[
                 [t('exits.hosted.priceFree'), t('exits.hosted.priceFreeValue')],
@@ -37,7 +41,9 @@ export async function HostedTier() {
                 [t('exits.hosted.priceEnterprise'), t('exits.hosted.priceEnterpriseValue')],
               ].map(([label, value], index) => (
                 <tr key={label} className={index === 2 ? 'border-y border-border' : 'border-t border-border'}>
-                  <td className="py-1.75">{label}</td>
+                  <th scope="row" className="py-1.75 text-left font-normal">
+                    {label}
+                  </th>
                   <td className="py-1.75 text-right font-mono text-label font-semibold">{value}</td>
                 </tr>
               ))}
@@ -55,7 +61,7 @@ export async function HostedTier() {
             })}
             target="_blank"
             rel="noreferrer"
-            className="text-label font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="inline-flex items-center py-2.5 text-label font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring md:py-0"
           >
             {t('exits.hosted.link')} ↗
           </OutboundLink>

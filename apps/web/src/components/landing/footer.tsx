@@ -143,7 +143,7 @@ export async function LandingFooter({ locale }: { locale: string }) {
                   slot={LANDING_SLOTS.footer}
                   href={link.href}
                   {...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                  className="text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex items-center py-2.5 text-muted-foreground transition-colors hover:text-foreground md:py-0"
                 >
                   {link.label}
                 </OutboundLink>
@@ -151,14 +151,14 @@ export async function LandingFooter({ locale }: { locale: string }) {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex items-center py-2.5 text-muted-foreground transition-colors hover:text-foreground md:py-0"
                 >
                   {link.label}
                 </a>
               )
             )}
             {column.links === legal && (
-              <CookieSettingsLink className="text-left text-muted-foreground transition-colors hover:text-foreground" />
+              <CookieSettingsLink className="inline-flex items-center py-2.5 text-left text-muted-foreground transition-colors hover:text-foreground md:py-0" />
             )}
           </div>
         ))}

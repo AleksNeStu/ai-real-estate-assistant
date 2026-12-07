@@ -147,7 +147,7 @@ export function OnboardingTour() {
             <button
               type="button"
               onClick={dismiss}
-              className="flex-shrink-0 text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="flex size-11 flex-shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={t('closeAria')}
             >
               <X className="h-4 w-4" />

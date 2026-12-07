@@ -3513,6 +3513,8 @@
         "priceFreeValue": "$0",
         "priceProValue": "$29/mo",
         "priceEnterpriseValue": "за запитом",
+
+        "priceCaption": "Ціни PropVector AI",
         "waitlistLabel": "E-mail для запуску PropVector AI",
         "waitlistPlaceholder": "you@company.com",
         "waitlistSubmit": "Повідомити мене",
@@ -3542,6 +3544,7 @@
       "columnCapability": "Можливості",
       "columnRepo": "Цей репозиторій",
       "columnHosted": "PropVector AI",
+      "caption": "Порівняння можливостей: це репозиторій і PropVector AI",
       "noteLeft": "Free $0 · Pro $29/mo · Enterprise (за запитом)",
       "noteRight": "Рівні відповідають публічному плану й можуть змінитися до запуску.",
       "rows": [
@@ -3589,8 +3592,8 @@
         },
         {
           "cap": "Жива стрічка оголошень (спершу Польща; ЄС, Великобританія, США — у планах)",
-          "repo": "Потрібен власний ключ",
-          "repoState": "key",
+          "repo": "—",
+          "repoState": "hosted",
           "pv": "Керовано, багато країн"
         },
         {

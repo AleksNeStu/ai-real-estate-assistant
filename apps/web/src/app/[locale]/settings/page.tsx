@@ -183,7 +183,7 @@ export default function SettingsPage() {
                 aria-controls="settings-panel"
                 onClick={() => setTab(id)}
                 className={[
-                  '-mb-px shrink-0 whitespace-nowrap border-b-2 py-2.5 text-app font-medium transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+                  '-mb-px shrink-0 whitespace-nowrap border-b-2 py-2.5 text-app font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring',
                   isActive
                     ? 'border-foreground text-foreground'
                     : 'border-transparent text-muted-foreground hover:text-foreground',

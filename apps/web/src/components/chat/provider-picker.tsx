@@ -64,7 +64,7 @@ export function ProviderPicker({ choices, value, onChange, disabled }: ProviderP
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        className="h-8 rounded-md border border-input bg-background px-2 text-annot text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 disabled:opacity-50"
+        className="h-8 rounded-md border border-input bg-background px-2 text-annot text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
       >
         <option value={AUTO_PROVIDER}>{t('auto')}</option>
         {groups.map((group) => (

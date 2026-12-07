@@ -48,7 +48,7 @@ export function TryTheseChips({ searchHref, className, heading }: TryTheseChipsP
           <Link
             key={key}
             href={hrefFor(t(`tryTheseChips.${key}`))}
-            className="inline-flex items-center rounded-full border border-input bg-background/60 px-3 py-1.5 text-annot text-foreground hover:bg-accent hover:text-accent-foreground transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="inline-flex items-center rounded-full border border-input bg-background/60 px-3 py-1.5 text-annot text-foreground hover:bg-accent hover:text-accent-foreground transition-colors focus-visible:outline-2 focus-visible:outline-ring"
           >
             {t(`tryTheseChips.${key}`)}
           </Link>
