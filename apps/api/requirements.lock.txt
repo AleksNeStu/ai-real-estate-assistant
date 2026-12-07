@@ -214,7 +214,7 @@ http-ece==1.2.1
     # via pywebpush
 httpcore==1.0.9
     # via httpx
-httpcore2==2.16.0 ; sys_platform != 'emscripten'
+httpcore2==2.18.0 ; sys_platform != 'emscripten'
     # via httpx2
 httplib2==0.32.1
     # via
