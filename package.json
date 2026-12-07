@@ -62,7 +62,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
-    "concurrently": "^10.0.7",
+    "concurrently": "^10.1.0",
     "eslint": "^9.39.3",
     "lint-staged": "^15.4.3",
     "prettier": "^3.10.1",
