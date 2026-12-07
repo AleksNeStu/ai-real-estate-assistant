@@ -463,7 +463,7 @@ pip-audit==2.10.1
     # via -r requirements.txt
 pip-requirements-parser==32.0.1
     # via pip-audit
-platformdirs==4.14.5
+platformdirs==4.14.9
     # via
     #   pip-audit
     #   virtualenv
