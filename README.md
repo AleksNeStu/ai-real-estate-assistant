@@ -212,6 +212,40 @@ Kubernetes variant — is in the [deployment guide](docs/deployment/DEPLOYMENT.m
 
 ## What's new
 
+**`v5.11.0`** — the legal pages name the operator of the deployment, a chart
+chip's ink stands on a tenth of its own hue, and a dependency that did nothing
+is gone.
+
+- **Who runs this deployment** — a privacy notice has to identify its
+  controller, so the legal pages read a trade name and a contact address from
+  the deployment's environment. The postal address and the natural person are
+  optional, and they are published only when the deployment declares them.
+- **A chip's ink stands on a tenth of its own hue** — the series colours
+  compiled a solid background with the tint hidden behind a `@supports`, so the
+  ink of a series stood on its own colour at about 1:1.
+- **A dependency that did nothing is gone** — `lint-staged` was unused since
+  2026-10-19, and the two lines of documentation that still promised the hook
+  now say what there is.
+
+Full notes: [v5.11.0 release](https://github.com/AleksNeStu/ai-real-estate-assistant/releases/tag/v5.11.0) ·
+[changelog](CHANGELOG.md).
+
+**`v5.10.0`** — the code does what the spec says: the focus ring paints, the
+landing is shorter and honest, and a consent nobody gave is no longer stored.
+
+- **The code now does what the spec says** — Impeccable round 03 on the public
+  pages: the focus ring paints, the reading measure is the one Tailwind owns,
+  and the motion respects the reduced-motion preference everywhere.
+- **The landing is shorter, and it is honest** — the tour stays inside the app,
+  the hero steps down on phones, and every figure carries its sample and its
+  period.
+- **A consent nobody gave is no longer stored** — the waitlist and the footer
+  post `consent_given: false`, and the end-to-end suite hands out the session
+  the backend hands out.
+
+Full notes: [v5.10.0 release](https://github.com/AleksNeStu/ai-real-estate-assistant/releases/tag/v5.10.0) ·
+[changelog](CHANGELOG.md).
+
 **`v5.9.0`** — the legal pages name the operator of the deployment, sales and
 rents are told apart, and a number the data cannot give is a dash with its
 reason.

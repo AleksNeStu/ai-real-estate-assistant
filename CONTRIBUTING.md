@@ -49,7 +49,7 @@ cd apps/api && ruff format .    # Format
 ### TypeScript (Frontend)
 
 - **Linter**: ESLint
-- **Formatter**: Prettier (via lint-staged)
+- **Formatter**: Prettier (`npx prettier --write <file>`) — the pre-commit hook that ran it was removed on 2026-10-19, so run it yourself or let `npm run lint` fix it
 
 ```bash
 cd apps/web && npm run lint     # Lint

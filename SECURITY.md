@@ -1,7 +1,7 @@
 # Security Policy — AI Real Estate Assistant
 
-**Last Updated:** 2026-12-06
-**Version:** 5.9.0
+**Last Updated:** 2026-12-08
+**Version:** 5.11.0
 
 ## Reporting Security Issues
 
@@ -68,7 +68,7 @@ Key security measures include:
 - Security headers (CSP, HSTS, X-Frame-Options)
 - Circuit breakers for LLM provider resilience
 - Request ID correlation for incident tracing
-- Pre-commit hooks (Gitleaks, Ruff, lint-staged)
+- Pre-commit hooks (Gitleaks, detect-secrets, Ruff)
 - CI security scans (Bandit, Semgrep, Trivy, pip-audit)
 
 ## Security Best Practices for Contributors

@@ -158,6 +158,16 @@ services:
       - BACKEND_API_URL=${BACKEND_API_URL:-http://backend:8000/api/v1}
       - API_ACCESS_KEY=${API_ACCESS_KEY:-dev-secret-key}
       - NEXT_PUBLIC_DEMO_MODE=${NEXT_PUBLIC_DEMO_MODE:-true}
+      # The operator of THIS deployment - the legal pages name it. Read at
+      # RUNTIME: the identity belongs to the deployment, not to the build.
+      # NAME and EMAIL make the disclosure; ADDRESS, PERSON, DSAR_EMAIL and
+      # IMPRINT_URL are optional and print only what the deployment declared.
+      - OPERATOR_NAME=${OPERATOR_NAME:-}
+      - OPERATOR_PERSON=${OPERATOR_PERSON:-}
+      - OPERATOR_ADDRESS=${OPERATOR_ADDRESS:-}
+      - OPERATOR_EMAIL=${OPERATOR_EMAIL:-}
+      - OPERATOR_DSAR_EMAIL=${OPERATOR_DSAR_EMAIL:-}
+      - OPERATOR_IMPRINT_URL=${OPERATOR_IMPRINT_URL:-}
     depends_on:
       backend:
         condition: service_healthy

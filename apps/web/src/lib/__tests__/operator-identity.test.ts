@@ -52,13 +52,29 @@ describe('the operator of a deployment', () => {
     expect(operatorIdentity()).toBeNull();
   });
 
-  it('is absent when the declaration is half a disclosure', () => {
-    // A name without an address, or an address with nobody to contact, is not
-    // a disclosure - and a partial block would read as if the operator had
-    // hidden the rest.
+  it('is absent when the declaration names nobody to reach', () => {
+    // A name with no contact is not a disclosure: there would be nowhere to
+    // ask. The postal address is NOT part of that test - a trade name and a
+    // contact address are a complete notice on their own.
     process.env.OPERATOR_NAME = OPERATOR.name;
 
     expect(operatorIdentity()).toBeNull();
+  });
+
+  it('is a disclosure without a postal address', () => {
+    // A deployment that publishes a trade name and a contact, and no postal
+    // address and no natural person, still names its operator - and the
+    // notice it gets carries neither.
+    process.env.OPERATOR_NAME = OPERATOR.name;
+    process.env.OPERATOR_EMAIL = OPERATOR.email;
+
+    const operator = operatorIdentity();
+
+    expect(operator).not.toBeNull();
+    expect(operator?.tradeName).toBe(OPERATOR.name);
+    expect(operator?.email).toBe(OPERATOR.email);
+    expect(operator?.address).toBeUndefined();
+    expect(operator?.person).toBeUndefined();
   });
 
   it('is read from the runtime environment', () => {
@@ -88,6 +104,48 @@ describe('the operator of a deployment', () => {
     process.env.OPERATOR_EMAIL = OPERATOR.email;
 
     expect(operatorPhrase(operatorIdentity()!)).toBe(OPERATOR.name);
+  });
+});
+
+describe('the legal pages of a deployment that names no person and no address', () => {
+  const saved = new Map<string, string | undefined>();
+
+  beforeEach(() => {
+    for (const key of KEYS) {
+      saved.set(key, process.env[key]);
+      delete process.env[key];
+    }
+    process.env.OPERATOR_NAME = OPERATOR.name;
+    process.env.OPERATOR_EMAIL = OPERATOR.email;
+  });
+
+  afterEach(() => {
+    for (const key of KEYS) {
+      const value = saved.get(key);
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  it('names the operator and the contact, and publishes no address', () => {
+    const privacy = privacyDocument();
+    const terms = termsDocument();
+
+    const privacySection = privacy.sections.find(
+      (candidate) => candidate.heading === 'Who runs this deployment',
+    );
+    const termsSection = terms.sections.find(
+      (candidate) => candidate.heading === 'Who we are',
+    );
+
+    for (const section of [privacySection, termsSection]) {
+      const text = [...(section?.paragraphs ?? []), ...(section?.points ?? [])].join(' ');
+      expect(text).toContain(OPERATOR.name);
+      expect(text).toContain(OPERATOR.email);
+      expect(text).not.toContain(OPERATOR.address);
+      expect(text).not.toContain(OPERATOR.person);
+      expect(text).not.toContain('Postal address');
+    }
   });
 });
 
