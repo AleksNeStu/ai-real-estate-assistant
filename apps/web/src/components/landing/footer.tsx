@@ -185,7 +185,16 @@ export async function LandingFooter({ locale }: { locale: string }) {
               href={`/${code}`}
               lang={code}
               hrefLang={code}
-              aria-label={LOCALE_NAMES[code] ?? code}
+              // The name carries the code the reader sees: a visible label
+              // that is not part of the accessible name is a violation of
+              // WCAG 2.5.3 (axe: `label-content-name-mismatch`), and the
+              // code is what the reader is looking at.
+              //
+              // The code is written after a comma rather than in brackets:
+              // axe strips a parenthetical before it compares the two, so
+              // "Polski (PL)" reads to the scanner as the name "Polski",
+              // and the visible "PL" is nowhere in it.
+              aria-label={`${LOCALE_NAMES[code] ?? code}, ${code.toUpperCase()}`}
               aria-current={code === locale ? 'true' : undefined}
               className={`inline-flex min-h-11 min-w-11 items-center justify-center hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring ${
                 code === locale ? 'font-semibold text-foreground' : ''

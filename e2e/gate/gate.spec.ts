@@ -100,6 +100,21 @@ test.describe('The Gate', () => {
         httpOnly: true,
         sameSite: 'Lax',
       },
+      // The session marker the backend sets beside the token and takes away
+      // at sign-out (`_set_auth_cookies` / `_clear_auth_cookies` in
+      // `apps/api/api/routers/auth_jwt.py`). The cookie is deliberately
+      // readable: the browser asks the deployment whether it holds a session
+      // by reading it. A cookie set without it is not a session the real
+      // backend ever hands out, and the gate would answer for an anonymous
+      // visitor.
+      {
+        name: 'csrf_token',
+        value: 'mock-csrf-token',
+        domain: 'localhost',
+        path: '/',
+        httpOnly: false,
+        sameSite: 'Lax',
+      },
     ]);
     await page.route('**/api/v1/favorites*', async (route) => {
       await route.fulfill({
