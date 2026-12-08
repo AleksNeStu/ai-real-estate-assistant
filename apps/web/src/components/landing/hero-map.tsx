@@ -118,6 +118,12 @@ export default function HeroMap({
           scrollWheelZoom={false}
           zoomControl={false}
           attributionControl={false}
+          // The map is a picture, and the picture is hidden from the tree.
+          // Leaflet makes its container focusable when the keyboard is on, and
+          // a focusable element inside an aria-hidden subtree is a violation
+          // of its own (axe: `aria-hidden-focus`). The pins are out of the tab
+          // order for the same reason.
+          keyboard={false}
           className="h-full w-full"
         >
           {/* The tiles come after the fit: a tile layer that is mounted
