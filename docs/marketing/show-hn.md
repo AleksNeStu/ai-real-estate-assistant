@@ -146,16 +146,17 @@ deployment, which now runs the build **`066f409a4`**
       (724,235.88 PLN, 146 registered sales, `2026-06-18 → 2026-10-06` — the
       number moved since the morning, because the catalogue was re-synced and
       the comparison window with it)
-- [x] **The chat answers before this post goes out.** Re-checked 2026-12-02
-      after the roll: `GET /api/v1/capabilities` answers `llm.provider:
-      groq`, `llm.model: openai/gpt-oss-20b` — Groq's free tier — and
-      `POST /api/v1/chat/free` answers a real question ("How many flats for
-      sale in Kraków are under 600000 PLN?" → "There is **one** flat for sale
-      in Kraków listed for under 600 000 PLN.", with the deed reference in the
-      sources). The backend log shows one provider call (`api.groq.com` →
-      200) and **zero** 402s; MiniMax and Google still answer 402 on that
-      node, and Groq now stands in front of them in the cascade. TaskMaster
-      #166 carried the measurement and the fix; this item is closed.
+- [x] **The chat answers before this post goes out.** Re-checked 2026-12-08
+      after the provider fix: `GET /api/v1/capabilities` answers `llm.provider:
+      minimax`, `llm.default_provider: minimax`, `llm.model:
+      MiniMax-M3.1-Flash` — and `POST /api/v1/chat` answers a real question
+      ("How many flats for sale in Kraków are under 600000 PLN?" → "There is
+      **one** flat for sale in Kraków listed for under 600 000 PLN.", with the
+      deed reference in the sources). The backend log shows the provider call
+      (`api.minimax.io` → 200) and **no** Groq call; Groq's free tier stands
+      behind MiniMax in the cascade (`minimax,groq`), so a provider that runs
+      out does not take the demo with it. TaskMaster #166 carried the
+      measurement and the fix; this item is closed.
 - [x] GitHub repo link works
 - [x] og:image renders: `https://realty.kittray.com/og-image.png` answers 200 with
       a PNG of 1200×630 (the card a Twitter validator asks for)
@@ -175,12 +176,13 @@ deployment, which now runs the build **`066f409a4`**
 - [x] Body under 400 words — 367
 - [x] First comment drafted and ready to paste immediately — 385 words
 - [x] The claims the body makes, read off the running deployment
-      (`GET /api/v1/capabilities`, re-read 2026-12-02 after the roll):
+      (`GET /api/v1/capabilities`, re-read 2026-12-08 after the provider fix):
       `auth.jwt_enabled: true`, `auth.oauth.google: true`,
       `auth.demo_user_bypass: false` — so "sign in with Google to switch on
       the buyer memory" is the truth; the provider the demo is configured with
-      is `groq` / `openai/gpt-oss-20b` (Groq's free tier — the deployment
-      pays nothing for it, and it answers); the codebase carries 17 provider
+      is `minimax` / `MiniMax-M3.1-Flash` (the studio pays a fraction of a
+      cent per answer, and it answers), with Groq's free tier behind it in the
+      cascade; the codebase carries 17 provider
       modules (`apps/api/models/providers/`) and nine locales
       (`apps/web/src/i18n/config.ts`: pl, en, ru, de, es, it, pt, tr, uk),
       English, Polish and Russian maintained and the rest frozen onto English

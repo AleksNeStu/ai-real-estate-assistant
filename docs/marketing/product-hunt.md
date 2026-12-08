@@ -42,16 +42,17 @@ on 2026-12-02, the chat frame and the clip included.
       (six seconds, dark; re-cut on 2026-12-02 from the running deployment,
       commit `4e35c1fe9` — the chat scene now captures a real answer)
 - [x] Maker profile: AleksNeStu GitHub profile pic + bio
-- [x] **The chat answers before the launch.** Re-checked on 2026-12-02 after
-      the `dev` roll: `GET /api/v1/capabilities` answers `llm.provider: groq`,
-      `llm.model: openai/gpt-oss-20b` (Groq's free tier), and
-      `POST /api/v1/chat/free` answers a real question ("How many flats for
-      sale in Kraków are under 600000 PLN?" → "There is **one** flat for sale
-      in Kraków listed for under 600 000 PLN.", with the deed reference in the
-      sources). The backend log shows one provider call (`api.groq.com` →
-      200) and **zero** 402s; MiniMax and Google still answer 402 on that
-      node, and Groq now stands in front of them in the cascade. TaskMaster
-      #166 carried the measurement and the fix; this item is closed.
+- [x] **The chat answers before the launch.** Re-checked on 2026-12-08 after
+      the provider fix: `GET /api/v1/capabilities` answers `llm.provider:
+      minimax`, `llm.default_provider: minimax`, `llm.model:
+      MiniMax-M3.1-Flash`, and `POST /api/v1/chat` answers a real question
+      ("How many flats for sale in Kraków are under 600000 PLN?" → "There is
+      **one** flat for sale in Kraków listed for under 600 000 PLN.", with the
+      deed reference in the sources). The backend log shows the provider call
+      (`api.minimax.io` → 200) and **no** Groq call; Groq's free tier stands
+      behind MiniMax in the cascade (`minimax,groq`), so a provider that runs
+      out does not take the demo with it. TaskMaster #166 carried the
+      measurement and the fix; this item is closed.
 
 ---
 
@@ -192,9 +193,9 @@ tuning, or the multi-provider routing logic.
 
 **Comment: "Is the AI accurate?"**
 
-> The demo answers with a real model — the deployment runs Groq's free tier
-> (`openai/gpt-oss-20b`) and falls back through the rest of the cascade, down
-> to a local model on the server, so the answers are not canned. The valuation
+> The demo answers with a real model — the deployment runs MiniMax's M3.1-Flash
+> and falls back through the rest of the cascade (Groq's free tier, then a
+> local model on the server), so the answers are not canned. The valuation
 > is not a model estimate at all: it is a median over the registered sales of
 > comparable flats, and every answer states how many sales it used and over
 > which period. Accuracy then depends on (a) the source data quality and (b)

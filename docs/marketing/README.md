@@ -114,16 +114,16 @@ Day +30          → Product Hunt (after audiences warmed up)
       Gdańsk/Długa ("Only 1 registered sale(s) could be found"), Łódź,
       Szczecin. Kraków, Warszawa, Wrocław, Gdańsk and Poznań all answer.
 - [x] **The anonymous chat answers — the blocker is cleared.**
-      Re-checked 2026-12-02 after the `dev` roll: `GET /api/v1/capabilities`
-      answers `llm.provider: groq`, `llm.model: openai/gpt-oss-20b` — Groq's
-      free tier, which the deployment pays nothing for — and `POST
-      /api/v1/chat/free` answers a real question ("How many flats for sale in
-      Kraków are under 600000 PLN?" → "There is **one** flat for sale in
-      Kraków listed for under 600 000 PLN.", with the deed reference in the
-      sources). The node's log shows one provider call (`api.groq.com` →
-      200) and **zero** 402s; MiniMax and Google still answer 402 on that
-      node, and Groq now stands in front of them in the cascade. TaskMaster
-      #166 carried the measurement and the fix, and the chat frame and the
+      Re-checked 2026-12-08 after the provider fix: `GET /api/v1/capabilities`
+      answers `llm.provider: minimax`, `llm.default_provider: minimax`,
+      `llm.model: MiniMax-M3.1-Flash` — and `POST /api/v1/chat` answers a real
+      question ("How many flats for sale in Kraków are under 600000 PLN?" →
+      "There is **one** flat for sale in Kraków listed for under 600 000 PLN.",
+      with the deed reference in the sources). The node's log shows the
+      provider call (`api.minimax.io` → 200) and **no** Groq call; Groq's
+      free tier stands behind MiniMax in the cascade (`minimax,groq`), so a
+      provider that runs out does not take the demo with it. TaskMaster #166
+      carried the measurement and the fix, and the chat frame and the
       six-second clip were re-cut from the running deployment (commit
       `4e35c1fe9`) — so the screenshot and the clip may be published.
 - [x] **The waitlist keeps its promise — a capture reaches the operator.**
@@ -258,8 +258,9 @@ since; every draft now carries the new truth:
 
 Also corrected, because they would not survive a reader checking them:
 `v5.1.17` → the current build; *"the demo uses simulated AI
-responses"* → the demo answers with a real provider (Groq's free tier,
-`openai/gpt-oss-20b`); *"16 supported providers"* → 17; *"9 languages with
+responses"* → the demo answers with a real provider (MiniMax's M3.1-Flash
+since the 2026-12-08 re-measure, with Groq's free tier behind it in the
+cascade); *"16 supported providers"* → 17; *"9 languages with
 EU AI Act compliance labels"* → nine locales ship, English, Polish and
 Russian are maintained, the rest fall back to English — every draft now says
 so, and the two places that still carried the older wording on 2026-12-02

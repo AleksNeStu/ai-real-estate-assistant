@@ -246,11 +246,11 @@ EMBEDDINGS    → a dedicated local embedding model
 The free-tier cascade (`POST /api/v1/chat/free`, the endpoint that needs
 no account) is a deployment variable: the repository default is MiniMax →
 Groq → Google → Ollama (local, on the server) → OpenRouter's free models.
-The public demo runs Groq first — `openai/gpt-oss-20b` on Groq's free tier,
-so the deployment pays nothing for it — with MiniMax and Google's free Flash
-behind it. The demo's own chat has its own chain — the configured provider,
-then the default one, then Ollama — so an outage upstream costs the demo
-nothing.
+The public demo runs MiniMax first — `MiniMax-M3.1-Flash`, which the studio
+pays a fraction of a cent for per answer — with Groq's free tier and Google's
+free Flash behind it. The demo's own chat has its own chain — the configured
+provider, then the default one, then Ollama — so an outage upstream costs the
+demo nothing.
 
 When the primary provider rate-limits during a Saturday demo, the next one
 in the chain picks up the chat — the primary provider, then the default

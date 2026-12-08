@@ -122,7 +122,8 @@ register — architecture deep-dive
 - The free-tier chain (`/api/v1/chat/free`): the order is a deployment
   variable — the repository default is MiniMax → Groq → Google → Ollama
   (local, on our own server) → OpenRouter free models, and the public
-  demo runs Groq first (`openai/gpt-oss-20b` on Groq's free tier)
+  demo runs MiniMax first (`MiniMax-M3.1-Flash`), with Groq's free tier
+  behind it
 - When one provider rate-limits, the demo keeps working — automatic
   fallback chain
 - Show code: provider factory + lazy import logic
