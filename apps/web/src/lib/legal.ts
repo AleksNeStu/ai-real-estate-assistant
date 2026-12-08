@@ -286,9 +286,11 @@ export function privacyDocument(): LegalDocument {
 
   const paragraphs = [
     `This site is run by ${operatorPhrase(operator)}. The operator runs the server, so it is the controller of the personal data this site stores, and it is the one that answers a request about it.`,
-    `Postal address: ${operator.address}.`,
-    `General contact: ${operator.email}.`,
   ];
+  if (operator.address) {
+    paragraphs.push(`Postal address: ${operator.address}.`);
+  }
+  paragraphs.push(`General contact: ${operator.email}.`);
   if (operator.dsarEmail) {
     paragraphs.push(
       `A request about your data - access, rectification, erasure, restriction, portability or objection - goes to ${operator.dsarEmail}.`,
@@ -323,9 +325,11 @@ export function termsDocument(): LegalDocument {
 
   const paragraphs = [
     `This site is run by ${operatorPhrase(operator)}. The operator runs the server and provides this deployment, and these terms are the terms it offers.`,
-    `Postal address: ${operator.address}.`,
-    `General contact: ${operator.email}.`,
   ];
+  if (operator.address) {
+    paragraphs.push(`Postal address: ${operator.address}.`);
+  }
+  paragraphs.push(`General contact: ${operator.email}.`);
   const points = operator.imprintUrl ? [operator.imprintUrl] : undefined;
 
   return {

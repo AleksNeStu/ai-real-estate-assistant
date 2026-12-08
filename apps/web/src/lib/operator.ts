@@ -23,14 +23,18 @@
  *
  *   OPERATOR_NAME        the trade name of the operator      (required)
  *   OPERATOR_PERSON      the natural person behind it       (optional)
- *   OPERATOR_ADDRESS     the postal address                  (required)
+ *   OPERATOR_ADDRESS     the postal address                  (optional)
  *   OPERATOR_EMAIL       the general contact address         (required)
  *   OPERATOR_DSAR_EMAIL  the data-subject contact address    (optional)
  *   OPERATOR_IMPRINT_URL the full provider information       (optional)
  *
- * All three required keys must be present: half an identity (a name without
- * an address, or an address with nobody to contact) is not a disclosure, and
- * a partial block would read as if the operator had hidden the rest.
+ * A trade name and a contact address are the disclosure: they name who runs
+ * the deployment and how to reach them. The postal address and the natural
+ * person are OPTIONAL, and a deployment that declares neither still gets a
+ * complete notice - the pages name the operator and the address a visitor
+ * writes to, and they do not publish a natural person or a postal address
+ * that the operator has not chosen to publish. A name without a contact is
+ * not a disclosure: there would be nowhere to ask.
  */
 
 /** The operator that runs the deployment this page is served from. */
@@ -39,8 +43,8 @@ export interface OperatorIdentity {
   tradeName: string;
   /** The natural person behind the trade name, where one is named. */
   person?: string;
-  /** The postal address of the operator. */
-  address: string;
+  /** The postal address of the operator, where one is published. */
+  address?: string;
   /** The general contact address. */
   email: string;
   /** The address for data-subject requests (GDPR Art. 15-22). */
@@ -70,14 +74,13 @@ function readEnv(name: string): string | undefined {
  */
 export function operatorIdentity(): OperatorIdentity | null {
   const tradeName = readEnv('OPERATOR_NAME');
-  const address = readEnv('OPERATOR_ADDRESS');
   const email = readEnv('OPERATOR_EMAIL');
-  if (!tradeName || !address || !email) return null;
+  if (!tradeName || !email) return null;
 
   return {
     tradeName,
-    address,
     email,
+    address: readEnv('OPERATOR_ADDRESS'),
     person: readEnv('OPERATOR_PERSON'),
     dsarEmail: readEnv('OPERATOR_DSAR_EMAIL'),
     imprintUrl: readEnv('OPERATOR_IMPRINT_URL'),
@@ -85,7 +88,7 @@ export function operatorIdentity(): OperatorIdentity | null {
 }
 
 /**
- * The operator as one phrase: "NestLab Tech, operated by Aleks NestLab".
+ * The operator as one phrase: "Example Studio, operated by Example Person".
  *
  * The person is named where the deployment declares one; a deployment that
  * declares a trade name alone is named by the trade name alone.
