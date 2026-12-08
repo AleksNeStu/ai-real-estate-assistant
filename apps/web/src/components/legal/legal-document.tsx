@@ -19,7 +19,11 @@ export function LegalDocumentView({
 }) {
   return (
     <div className="mx-auto w-full max-w-read px-4 md:px-6 py-10">
-      <div>
+      {/* The page frame is the read measure, but the prose inside it is the
+          prose measure: at the frame width a line of body text runs past 100
+          characters, and a reader loses their place on the way back to the
+          start. Every other page in the app measures its text the same way. */}
+      <div className="max-w-legal">
         <header className="space-y-2 border-b border-border pb-6">
           <h1 className="text-title font-semibold text-foreground">{document.title}</h1>
           <p className="text-annot text-muted-foreground">Last changed {document.updated}</p>

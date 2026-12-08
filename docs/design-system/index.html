@@ -13,7 +13,7 @@
 :root { --font-geist-sans: "Geist", sans-serif; --font-geist-mono: "Geist Mono", monospace; }
 </style>
 <style>
-/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
 @layer properties;
 @layer theme, base, components, utilities;
 @layer theme {
@@ -35,6 +35,23 @@
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     --default-font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
     --default-mono-font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+    --color-chart-1: hsl(var(--chart-1));
+    --color-chart-2: hsl(var(--chart-2));
+    --color-chart-3: hsl(var(--chart-3));
+    --color-chart-4: hsl(var(--chart-4));
+    --color-chart-5: hsl(var(--chart-5));
+    --color-chart-6: hsl(var(--chart-6));
+    --color-chart-7: hsl(var(--chart-7));
+    --color-chart-8: hsl(var(--chart-8));
+    --color-chart-1-ink: hsl(var(--chart-1-ink));
+    --color-chart-2-ink: hsl(var(--chart-2-ink));
+    --color-chart-3-ink: hsl(var(--chart-3-ink));
+    --color-chart-4-ink: hsl(var(--chart-4-ink));
+    --color-chart-5-ink: hsl(var(--chart-5-ink));
+    --color-chart-6-ink: hsl(var(--chart-6-ink));
+    --color-chart-7-ink: hsl(var(--chart-7-ink));
+    --color-chart-8-ink: hsl(var(--chart-8-ink));
+    --color-chart-7-foreground: hsl(var(--chart-7-foreground));
   }
 }
 @layer base {
@@ -635,102 +652,102 @@
     background-color: hsl(var(--caution-foreground));
   }
   .bg-chart-1 {
-    background-color: hsl(var(--chart-1));
+    background-color: var(--color-chart-1);
   }
   .bg-chart-1-ink {
-    background-color: hsl(var(--chart-1-ink));
+    background-color: var(--color-chart-1-ink);
   }
   .bg-chart-1\/10 {
-    background-color: hsl(var(--chart-1));
+    background-color: color-mix(in srgb, hsl(var(--chart-1)) 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, hsl(var(--chart-1)) 10%, transparent);
+      background-color: color-mix(in oklab, var(--color-chart-1) 10%, transparent);
     }
   }
   .bg-chart-2 {
-    background-color: hsl(var(--chart-2));
+    background-color: var(--color-chart-2);
   }
   .bg-chart-2-ink {
-    background-color: hsl(var(--chart-2-ink));
+    background-color: var(--color-chart-2-ink);
   }
   .bg-chart-2\/10 {
-    background-color: hsl(var(--chart-2));
+    background-color: color-mix(in srgb, hsl(var(--chart-2)) 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, hsl(var(--chart-2)) 10%, transparent);
+      background-color: color-mix(in oklab, var(--color-chart-2) 10%, transparent);
     }
   }
   .bg-chart-3 {
-    background-color: hsl(var(--chart-3));
+    background-color: var(--color-chart-3);
   }
   .bg-chart-3-ink {
-    background-color: hsl(var(--chart-3-ink));
+    background-color: var(--color-chart-3-ink);
   }
   .bg-chart-3\/10 {
-    background-color: hsl(var(--chart-3));
+    background-color: color-mix(in srgb, hsl(var(--chart-3)) 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, hsl(var(--chart-3)) 10%, transparent);
+      background-color: color-mix(in oklab, var(--color-chart-3) 10%, transparent);
     }
   }
   .bg-chart-4 {
-    background-color: hsl(var(--chart-4));
+    background-color: var(--color-chart-4);
   }
   .bg-chart-4-ink {
-    background-color: hsl(var(--chart-4-ink));
+    background-color: var(--color-chart-4-ink);
   }
   .bg-chart-4\/10 {
-    background-color: hsl(var(--chart-4));
+    background-color: color-mix(in srgb, hsl(var(--chart-4)) 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, hsl(var(--chart-4)) 10%, transparent);
+      background-color: color-mix(in oklab, var(--color-chart-4) 10%, transparent);
     }
   }
   .bg-chart-5 {
-    background-color: hsl(var(--chart-5));
+    background-color: var(--color-chart-5);
   }
   .bg-chart-5-ink {
-    background-color: hsl(var(--chart-5-ink));
+    background-color: var(--color-chart-5-ink);
   }
   .bg-chart-5\/10 {
-    background-color: hsl(var(--chart-5));
+    background-color: color-mix(in srgb, hsl(var(--chart-5)) 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, hsl(var(--chart-5)) 10%, transparent);
+      background-color: color-mix(in oklab, var(--color-chart-5) 10%, transparent);
     }
   }
   .bg-chart-6 {
-    background-color: hsl(var(--chart-6));
+    background-color: var(--color-chart-6);
   }
   .bg-chart-6-ink {
-    background-color: hsl(var(--chart-6-ink));
+    background-color: var(--color-chart-6-ink);
   }
   .bg-chart-6\/10 {
-    background-color: hsl(var(--chart-6));
+    background-color: color-mix(in srgb, hsl(var(--chart-6)) 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, hsl(var(--chart-6)) 10%, transparent);
+      background-color: color-mix(in oklab, var(--color-chart-6) 10%, transparent);
     }
   }
   .bg-chart-7 {
-    background-color: hsl(var(--chart-7));
+    background-color: var(--color-chart-7);
   }
   .bg-chart-7-foreground {
-    background-color: hsl(var(--chart-7-foreground));
+    background-color: var(--color-chart-7-foreground);
   }
   .bg-chart-7-ink {
-    background-color: hsl(var(--chart-7-ink));
+    background-color: var(--color-chart-7-ink);
   }
   .bg-chart-7\/10 {
-    background-color: hsl(var(--chart-7));
+    background-color: color-mix(in srgb, hsl(var(--chart-7)) 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, hsl(var(--chart-7)) 10%, transparent);
+      background-color: color-mix(in oklab, var(--color-chart-7) 10%, transparent);
     }
   }
   .bg-chart-8 {
-    background-color: hsl(var(--chart-8));
+    background-color: var(--color-chart-8);
   }
   .bg-chart-8-ink {
-    background-color: hsl(var(--chart-8-ink));
+    background-color: var(--color-chart-8-ink);
   }
   .bg-chart-8\/10 {
-    background-color: hsl(var(--chart-8));
+    background-color: color-mix(in srgb, hsl(var(--chart-8)) 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, hsl(var(--chart-8)) 10%, transparent);
+      background-color: color-mix(in oklab, var(--color-chart-8) 10%, transparent);
     }
   }
   .bg-critical {
@@ -1028,28 +1045,28 @@
     color: hsl(var(--card-foreground));
   }
   .text-chart-1-ink {
-    color: hsl(var(--chart-1-ink));
+    color: var(--color-chart-1-ink);
   }
   .text-chart-2-ink {
-    color: hsl(var(--chart-2-ink));
+    color: var(--color-chart-2-ink);
   }
   .text-chart-3-ink {
-    color: hsl(var(--chart-3-ink));
+    color: var(--color-chart-3-ink);
   }
   .text-chart-4-ink {
-    color: hsl(var(--chart-4-ink));
+    color: var(--color-chart-4-ink);
   }
   .text-chart-5-ink {
-    color: hsl(var(--chart-5-ink));
+    color: var(--color-chart-5-ink);
   }
   .text-chart-6-ink {
-    color: hsl(var(--chart-6-ink));
+    color: var(--color-chart-6-ink);
   }
   .text-chart-7-ink {
-    color: hsl(var(--chart-7-ink));
+    color: var(--color-chart-7-ink);
   }
   .text-chart-8-ink {
-    color: hsl(var(--chart-8-ink));
+    color: var(--color-chart-8-ink);
   }
   .text-destructive {
     color: hsl(var(--destructive));
@@ -1109,7 +1126,7 @@
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .ring-0 {
-    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .transition-all {
@@ -1135,10 +1152,10 @@
     -webkit-user-select: none;
     user-select: none;
   }
-  .peer-disabled\:cursor-not-allowed:is(:where(.peer):disabled ~ *) {
+  :is(:where(.peer):disabled ~ .peer-disabled\:cursor-not-allowed) {
     cursor: not-allowed;
   }
-  .peer-disabled\:opacity-70:is(:where(.peer):disabled ~ *) {
+  :is(:where(.peer):disabled ~ .peer-disabled\:opacity-70) {
     opacity: 70%;
   }
   .file\:border-0::file-selector-button {
@@ -1167,8 +1184,8 @@
   }
   .backdrop\:backdrop-blur-sm::backdrop {
     --tw-backdrop-blur: blur(var(--blur-sm));
-    -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
-    backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+    -webkit-backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
+    backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
   }
   .open\:animate-in:is([open], :popover-open, :open) {
     animation-name: enter;
@@ -2294,7 +2311,7 @@ svg.leaflet-zoom-animated {
   }
 }
 @layer properties {
-  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
     *, ::before, ::after, ::backdrop {
       --tw-translate-x: 0;
       --tw-translate-y: 0;
@@ -3255,23 +3272,6 @@ svg.leaflet-zoom-animated {
     "color-caution-foreground": "hsl(var(--caution-foreground))",
     "color-critical": "hsl(var(--critical))",
     "color-critical-foreground": "hsl(var(--critical-foreground))",
-    "color-chart-1": "hsl(var(--chart-1))",
-    "color-chart-2": "hsl(var(--chart-2))",
-    "color-chart-3": "hsl(var(--chart-3))",
-    "color-chart-4": "hsl(var(--chart-4))",
-    "color-chart-5": "hsl(var(--chart-5))",
-    "color-chart-6": "hsl(var(--chart-6))",
-    "color-chart-7": "hsl(var(--chart-7))",
-    "color-chart-8": "hsl(var(--chart-8))",
-    "color-chart-1-ink": "hsl(var(--chart-1-ink))",
-    "color-chart-2-ink": "hsl(var(--chart-2-ink))",
-    "color-chart-3-ink": "hsl(var(--chart-3-ink))",
-    "color-chart-4-ink": "hsl(var(--chart-4-ink))",
-    "color-chart-5-ink": "hsl(var(--chart-5-ink))",
-    "color-chart-6-ink": "hsl(var(--chart-6-ink))",
-    "color-chart-7-ink": "hsl(var(--chart-7-ink))",
-    "color-chart-8-ink": "hsl(var(--chart-8-ink))",
-    "color-chart-7-foreground": "hsl(var(--chart-7-foreground))",
     "color-border": "hsl(var(--border))",
     "color-input": "hsl(var(--input))",
     "color-ring": "hsl(var(--ring))",

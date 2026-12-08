@@ -88,7 +88,7 @@
       "specialtyPlaceholder": "z. B. Wohnimmobilien, Gewerbe...",
       "anyRating": "Beliebige Bewertung",
       "any": "Beliebig",
-      "stars": "{count}+ Sterne"
+      "stars": "{count}+"
     },
     "profile": {
       "title": "Agentenprofil",

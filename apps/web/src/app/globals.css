@@ -200,23 +200,6 @@
   --color-caution-foreground: hsl(var(--caution-foreground));
   --color-critical: hsl(var(--critical));
   --color-critical-foreground: hsl(var(--critical-foreground));
-  --color-chart-1: hsl(var(--chart-1));
-  --color-chart-2: hsl(var(--chart-2));
-  --color-chart-3: hsl(var(--chart-3));
-  --color-chart-4: hsl(var(--chart-4));
-  --color-chart-5: hsl(var(--chart-5));
-  --color-chart-6: hsl(var(--chart-6));
-  --color-chart-7: hsl(var(--chart-7));
-  --color-chart-8: hsl(var(--chart-8));
-  --color-chart-1-ink: hsl(var(--chart-1-ink));
-  --color-chart-2-ink: hsl(var(--chart-2-ink));
-  --color-chart-3-ink: hsl(var(--chart-3-ink));
-  --color-chart-4-ink: hsl(var(--chart-4-ink));
-  --color-chart-5-ink: hsl(var(--chart-5-ink));
-  --color-chart-6-ink: hsl(var(--chart-6-ink));
-  --color-chart-7-ink: hsl(var(--chart-7-ink));
-  --color-chart-8-ink: hsl(var(--chart-8-ink));
-  --color-chart-7-foreground: hsl(var(--chart-7-foreground));
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
@@ -241,6 +224,15 @@
      declared here, so `max-w-prose` kept rendering 65ch. A name Tailwind
      does not own cannot be shadowed that way. */
   --container-measure: 55ch;
+
+  /* The legal measure. A legal document is the one page whose paragraphs run
+     the full width of the text block, so the prose measure's 55ch puts a line
+     of Geist at about 86 characters - past the 80 a reader can track. 48ch
+     lands the same text at about 75.
+
+     The name is `legal`, so it is a measure of the design and not an ad-hoc
+     width on one element. */
+  --container-legal: 48ch;
 
   /* Type scale. Geist carries the hierarchy through weight and size; the
      display sizes tighten their tracking as they grow. */
@@ -282,6 +274,39 @@
      decorative serif. */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* The series colours sit outside the inline theme on purpose. A series is
+   painted twice: the ramp is the mark (legend swatch, chart stroke), and the
+   INK of the series is the text that stands on a chip of the ramp at a tenth
+   of its own hue - `bg-chart-1/10 text-chart-1-ink`. Registered inline, that
+   `/10` compiled to the SOLID ramp colour with a color-mix override behind
+   an `@supports`: the chip fell back to the series colour itself, and the ink
+   of the series then stood on its own colour at 1.1:1. A plain theme entry
+   lets Tailwind compile the alpha into the declaration itself, so the chip is
+   a tenth of the hue everywhere - and a browser without color-mix paints no
+   tint at all instead of an unreadable one.
+
+   The variable chain still follows the theme: the entries below resolve
+   `--chart-N` at the element, so the dark theme's own values win. */
+@theme {
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+  --color-chart-6: hsl(var(--chart-6));
+  --color-chart-7: hsl(var(--chart-7));
+  --color-chart-8: hsl(var(--chart-8));
+  --color-chart-1-ink: hsl(var(--chart-1-ink));
+  --color-chart-2-ink: hsl(var(--chart-2-ink));
+  --color-chart-3-ink: hsl(var(--chart-3-ink));
+  --color-chart-4-ink: hsl(var(--chart-4-ink));
+  --color-chart-5-ink: hsl(var(--chart-5-ink));
+  --color-chart-6-ink: hsl(var(--chart-6-ink));
+  --color-chart-7-ink: hsl(var(--chart-7-ink));
+  --color-chart-8-ink: hsl(var(--chart-8-ink));
+  --color-chart-7-foreground: hsl(var(--chart-7-foreground));
 }
 
 @layer base {

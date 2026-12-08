@@ -2095,7 +2095,7 @@
       "specialtyPlaceholder": "e.g., Residential, Commercial...",
       "anyRating": "Any rating",
       "any": "Any",
-      "stars": "{count}+ Stars"
+      "stars": "{count}+"
     },
     "profile": {
       "title": "Agent Profile",

@@ -48,7 +48,7 @@ describe('AgentFilters', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: '4.5+ Stars' }));
+    fireEvent.click(screen.getByRole('button', { name: '4.5+' }));
 
     expect(onChange).toHaveBeenCalledWith({ ...EMPTY_AGENT_FILTERS, minRating: 4.5 });
   });
