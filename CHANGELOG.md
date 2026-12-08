@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.11.0] - 2026-12-08
+
+### Legal
+- **The legal pages name the operator of the deployment.** A privacy notice has
+  to identify its controller, so the pages read a trade name and a contact
+  address from the deployment's environment and publish them. The postal address
+  and the natural person are optional: a deployment that declares neither still
+  gets a complete notice, and one that declares them publishes exactly what it
+  chose — never a name the deployment did not.
+
+### Fixed
+- **A chip's ink stands on a tenth of its own hue.** The eight series colours
+  were registered with Tailwind's inline theme, so a `/10` background compiled to
+  a solid colour with the real tint hidden behind an `@supports` — and the ink of
+  a series stood on its own colour at about 1:1. They now compile a real alpha,
+  the chip is a tenth of the hue everywhere, and the contrast findings on the
+  design system are gone.
+
+### Changed
+- **A dependency that did nothing is gone.** `lint-staged` was removed from the
+  pre-commit run on 2026-10-19, but the dependency and its configuration block
+  stayed; the two lines of documentation that still promised the hook now say
+  what there is.
+
 ## [5.10.0] - 2026-12-07
 
 ### Design
