@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **The build metadata survives a manual restart of the demo.** The deploy
+  delivered the commit, the build time and the run id through the environment of
+  the roll, so they reached the containers that time and nowhere else: a later
+  `docker compose up` — one an operator runs by hand — started them without the
+  build metadata, and the footer's build line was gone. They are now written
+  into the deployment's own `.env`, the way the version pin already is, so a
+  restart keeps them.
+
 ## [5.11.0] - 2026-12-08
 
 ### Legal

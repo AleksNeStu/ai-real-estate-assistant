@@ -500,6 +500,33 @@ jobs:
             else
               echo "WARNING: the pin in $PIN_FILE does not name $IMAGE_TAG - a manual restart would roll the deployment back" >&2
             fi
+
+            # The build metadata is delivered through the ENVIRONMENT of this
+            # roll, so it reaches the containers this time and nowhere else.
+            # A LATER manual `docker compose up` - one the operator runs by
+            # hand - starts the containers without it, and the footer's
+            # "which build is this" line is gone. The pin above survives that
+            # restart because it is written into the deployment's own .env;
+            # the build metadata was not, so it did not.
+            #
+            # It is written there now, the same way and with the same
+            # best-effort contract as the pin: the write never fails the
+            # roll, it only warns. A value that cannot be written is a
+            # missing annotation on a later restart, not a broken deploy.
+            for key in BUILD_SHA BUILD_AT BUILD_REPO DEPLOY_RUN_ID; do
+              value="${!key:-}"
+              [ -n "$value" ] || continue
+              escaped=$(printf '%s' "$value" | sed 's/[&|\\]/\\&/g')
+              if grep -q "^$key=" "$PIN_FILE" 2>/dev/null; then
+                sed -i "s|^$key=.*|$key=$escaped|" "$PIN_FILE" 2>/dev/null \
+                  || sudo sed -i "s|^$key=.*|$key=$escaped|" "$PIN_FILE" 2>/dev/null \
+                  || echo "WARNING: $key in $PIN_FILE could not be updated - a later restart loses the build metadata" >&2
+              else
+                printf '%s=%s\n' "$key" "$value" >> "$PIN_FILE" 2>/dev/null \
+                  || sudo sh -c "printf '%s=%s\n' '$key' '$value' >> '$PIN_FILE'" 2>/dev/null \
+                  || echo "WARNING: $key could not be written to $PIN_FILE - a later restart loses the build metadata" >&2
+              fi
+            done
           else
             echo "WARNING: $PIN_FILE does not exist - the deployment keeps no pin" >&2
           fi
