@@ -76,7 +76,7 @@ export function AgentFilters({
 
   const pill = (active: boolean) =>
     [
-      'rounded-full border px-2.5 py-1 text-annot transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+      'rounded-full border px-2.5 py-1 text-annot transition-colors focus-visible:outline-2 focus-visible:outline-ring',
       active
         ? 'border-foreground bg-foreground text-background'
         : 'border-border bg-transparent text-foreground hover:bg-muted',
@@ -89,7 +89,7 @@ export function AgentFilters({
         <button
           type="button"
           onClick={onClear}
-          className="p-0 text-annot font-normal text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+          className="p-0 text-annot font-normal text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
           {t('filters.clear')}
         </button>
@@ -165,7 +165,7 @@ export function AgentFilters({
                 onClick={() => pickRating(option.value)}
                 aria-pressed={active}
                 className={[
-                  'h-8 border-border text-annot font-medium focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+                  'h-8 border-border text-annot font-medium focus-visible:outline-2 focus-visible:outline-ring',
                   index < RATING_OPTIONS.length - 1 ? 'border-r' : '',
                   active
                     ? 'bg-foreground text-background'
@@ -197,7 +197,7 @@ export function AgentFilters({
                 onClick={() => pickSort(option)}
                 aria-pressed={active}
                 className={[
-                  'h-8 border-border px-2.5 text-left text-label focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+                  'h-8 border-border px-2.5 text-left text-label focus-visible:outline-2 focus-visible:outline-ring',
                   index < SORT_OPTIONS.length - 1 ? 'border-b' : '',
                   active ? 'bg-muted font-medium text-foreground' : 'text-foreground hover:bg-muted',
                 ].join(' ')}

@@ -145,7 +145,7 @@ export function JobLedger({ jobs, onCancel, onDelete, className }: JobLedgerProp
                   <button
                     type="button"
                     onClick={() => onCancel(job)}
-                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {t('actions.cancel')}
                   </button>
@@ -155,7 +155,7 @@ export function JobLedger({ jobs, onCancel, onDelete, className }: JobLedgerProp
                     href={job.result_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="rounded-sm text-app font-medium text-foreground transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {t('actions.download')}
                   </a>
@@ -164,7 +164,7 @@ export function JobLedger({ jobs, onCancel, onDelete, className }: JobLedgerProp
                   <button
                     type="button"
                     onClick={() => onDelete(job)}
-                    className="rounded-sm text-app text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="rounded-sm text-app text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {t('actions.delete')}
                   </button>

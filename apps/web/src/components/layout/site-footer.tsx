@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BuildMetadata } from '@/components/layout/build-metadata';
 import { getOrCreateVisitorId } from '@/lib/visitor-tracking';
+import { isValidEmail } from '@/lib/email';
 import { getCapabilities } from '@/lib/api';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
@@ -57,7 +58,7 @@ export function SiteFooter() {
     event.preventDefault();
 
     const trimmedEmail = email.trim();
-    if (!trimmedEmail) {
+    if (!isValidEmail(trimmedEmail)) {
       setState('error');
       setErrorMessage(t('errorInvalidEmail'));
       return;
@@ -74,7 +75,10 @@ export function SiteFooter() {
           visitor_id: getOrCreateVisitorId(),
           email: trimmedEmail,
           source: 'organic',
-          consent_given: true,
+          // A contact request, not a marketing consent: the address is stored
+          // and one e-mail is sent when the tier launches. Recording a consent
+          // timestamp the visitor never gave would say something nobody said.
+          consent_given: false,
         }),
       });
 
@@ -167,7 +171,7 @@ export function SiteFooter() {
             </form>
           )}
 
-          <p className="mt-6 text-annot text-muted-foreground">
+          <p className="mt-6 max-w-measure text-annot text-muted-foreground">
             {t('studioNote')}{' '}
             <OutboundLink
               outboundTarget="nestlab.tech"

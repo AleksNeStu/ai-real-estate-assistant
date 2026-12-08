@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { type LatLngBoundsExpression } from 'leaflet';
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import { useTranslations } from 'next-intl';
@@ -33,12 +33,29 @@ export type HeroMapPoint = {
   label?: string;
 };
 
-function FitBounds({ bounds }: { bounds: LatLngBoundsExpression | null }) {
+/**
+ * The view that holds every match.
+ *
+ * The fit happens before the tiles are asked for, and it happens without an
+ * animation: a view that moves under a mounted tile layer makes the browser
+ * cancel the tiles it has already asked for, and every one of them was a
+ * request that went nowhere.
+ */
+function FitBounds({
+  bounds,
+  onFitted,
+}: {
+  bounds: LatLngBoundsExpression | null;
+  onFitted: () => void;
+}) {
   const map = useMap();
+
   useEffect(() => {
     if (!bounds) return;
-    map.fitBounds(bounds, { padding: [28, 28] });
-  }, [bounds, map]);
+    map.fitBounds(bounds, { padding: [28, 28], animate: false });
+    onFitted();
+  }, [bounds, map, onFitted]);
+
   return null;
 }
 
@@ -57,6 +74,9 @@ export default function HeroMap({
   className?: string;
 }) {
   const t = useTranslations('landing.hero');
+  // The tiles are asked for after the fit, never before it.
+  const [fitted, setFitted] = useState(false);
+  const onFitted = useCallback(() => setFitted(true), []);
   const center = useMemo<[number, number]>(() => {
     if (points.length === 0) return [50.0614, 19.9366]; // Kraków, the demo's city
     const lat = points.reduce((sum, p) => sum + p.lat, 0) / points.length;
@@ -83,27 +103,53 @@ export default function HeroMap({
   );
 
   return (
-    // The same role and the same name the other two maps of the product
-    // carry, so a screen reader is told what this is in every place.
-    <div className={cn('h-full w-full', className)} role="application" aria-label={t('mapLabel')}>
-      <MapContainer
-        center={center}
-        zoom={12}
-        scrollWheelZoom={false}
-        zoomControl={false}
-        attributionControl={false}
-        className="h-full w-full"
-      >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="/api/tiles/{z}/{x}/{y}"
-        />
-        <FitBounds bounds={bounds} />
-        <MapTileTheme />
-        {points.map((point, index) => (
-          <Marker key={point.id} position={[point.lat, point.lon]} icon={icons[index]} />
-        ))}
-      </MapContainer>
+    // The map on the landing is a picture of where the matches are, not a
+    // control: the pins carry no click, no popup and no keyboard operation.
+    // Leaflet still made every pin a focusable element, so the tab walked
+    // stops a visitor could not act on (WCAG 2.1.1), and `role="application"`
+    // told a screen reader to hand the whole page over to the map. The map
+    // is now named and hidden from the tree, and the three priced rows below
+    // it carry the same prices for anyone who cannot see it.
+    <div className={cn('h-full w-full', className)} role="img" aria-label={t('mapLabel')}>
+      <div className="h-full w-full" aria-hidden="true">
+        <MapContainer
+          center={center}
+          zoom={12}
+          scrollWheelZoom={false}
+          zoomControl={false}
+          attributionControl={false}
+          // The map is a picture, and the picture is hidden from the tree.
+          // Leaflet makes its container focusable when the keyboard is on, and
+          // a focusable element inside an aria-hidden subtree is a violation
+          // of its own (axe: `aria-hidden-focus`). The pins are out of the tab
+          // order for the same reason.
+          keyboard={false}
+          className="h-full w-full"
+        >
+          {/* The tiles come after the fit: a tile layer that is mounted
+              before the view has settled asks for the tiles of a view the
+              map abandons a moment later, and the browser cancels every one
+              of them. */}
+          {fitted && (
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="/api/tiles/{z}/{x}/{y}"
+            />
+          )}
+          <FitBounds bounds={bounds} onFitted={onFitted} />
+          <MapTileTheme />
+          {points.map((point, index) => (
+            // `keyboard={false}` keeps the pin out of the tab order.
+            <Marker
+              key={point.id}
+              position={[point.lat, point.lon]}
+              icon={icons[index]}
+              keyboard={false}
+              interactive={false}
+            />
+          ))}
+        </MapContainer>
+      </div>
     </div>
   );
 }

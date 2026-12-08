@@ -104,7 +104,7 @@ export function NeighborhoodSummary({
             <span className="sr-only">{t('neighborhood.loadingSummary')}</span>
           </div>
         ) : summary && summary.trim() ? (
-          <p className="mt-2 text-app leading-relaxed text-foreground">{summary}</p>
+          <p className="mt-2 max-w-measure text-app leading-relaxed text-foreground">{summary}</p>
         ) : error ? (
           <p className="mt-2 text-app text-muted-foreground">
             {t('neighborhood.summaryUnavailable')}

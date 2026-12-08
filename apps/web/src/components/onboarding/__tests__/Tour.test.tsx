@@ -3,6 +3,11 @@ import { act, render, screen } from '@testing-library/react';
 import { OnboardingTour } from '../Tour';
 import { setConsent } from '@/lib/consent';
 
+let mockPathname = '/search';
+jest.mock('@/i18n/navigation', () => ({
+  usePathname: () => mockPathname,
+}));
+
 function clearCookies() {
   for (const part of document.cookie.split(';')) {
     const name = part.split('=')[0]?.trim();
@@ -15,6 +20,7 @@ describe('OnboardingTour and the cookie banner', () => {
     jest.useFakeTimers();
     clearCookies();
     window.localStorage.clear();
+    mockPathname = '/search';
   });
   afterEach(() => jest.useRealTimers());
 
@@ -41,5 +47,15 @@ describe('OnboardingTour and the cookie banner', () => {
       jest.advanceTimersByTime(1600);
     });
     expect(screen.getByRole('button', { name: /skip/i })).toBeInTheDocument();
+  });
+
+  it('never shows on the landing', () => {
+    mockPathname = '/';
+    setConsent(true);
+    render(<OnboardingTour />);
+    act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(screen.queryByRole('button', { name: /skip/i })).not.toBeInTheDocument();
   });
 });

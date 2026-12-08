@@ -4,9 +4,12 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { buildHeaders, getApiUrl } from '@/lib/api/client';
+import { getCapabilities } from '@/lib/api/capabilities';
+import { isValidEmail } from '@/lib/email';
 import { getOrCreateVisitorId } from '@/lib/visitor-tracking';
 import { reportOutbound } from '@/lib/attribution';
 import { LANDING_SLOTS } from '@/lib/utm';
+import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 /**
@@ -32,11 +35,9 @@ export function WaitlistForm() {
 
     async function load() {
       try {
-        const response = await fetch(`${getApiUrl()}/capabilities`, { headers: buildHeaders() });
-        if (!response.ok) throw new Error('capabilities failed');
-        const capabilities = (await response.json()) as {
-          lead_capture?: { waitlist_enabled?: boolean };
-        };
+        // The shared answer: the footer asks the same question on the same
+        // page, and two copies of one request is one request too many.
+        const capabilities = await getCapabilities();
         if (!cancelled) setCanMail(Boolean(capabilities.lead_capture?.waitlist_enabled));
       } catch {
         // Without the capabilities we make no promise about an e-mail.
@@ -52,7 +53,12 @@ export function WaitlistForm() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = email.trim();
-    if (!trimmed) {
+    // The form posts a contact request, not a marketing consent: the address
+    // is stored and one e-mail is sent when the tier launches. Storing a
+    // consent timestamp the visitor never gave would be a record that says
+    // something nobody said, so the flag is false and the promise in the
+    // copy is the one the deployment keeps.
+    if (!isValidEmail(trimmed)) {
       setState('error');
       return;
     }
@@ -66,7 +72,7 @@ export function WaitlistForm() {
           visitor_id: getOrCreateVisitorId(),
           email: trimmed,
           source: 'propvector_waitlist',
-          consent_given: true,
+          consent_given: false,
         }),
       });
       if (!response.ok) throw new Error(`waitlist failed: ${response.status}`);
@@ -80,14 +86,17 @@ export function WaitlistForm() {
 
   if (state === 'success') {
     return (
-      <span className="text-app text-success">
+      <p role="status" className="m-0 flex items-start gap-2 text-app text-success">
+        <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {/* The promise has to match what the deployment can keep. The
             success line used to answer with "One e-mail at launch" even when
             no mail sender is configured - a promise the deployment cannot
             keep, printed at the moment the visitor is most likely to believe
             it. */}
-        {canMail ? t('exits.hosted.waitlistSuccess') : t('exits.hosted.waitlistNoteNoMail')}
-      </span>
+        <span>
+          {canMail ? t('exits.hosted.waitlistSuccess') : t('exits.hosted.waitlistNoteNoMail')}
+        </span>
+      </p>
     );
   }
 
@@ -96,14 +105,18 @@ export function WaitlistForm() {
       {/* The note sits ABOVE the field, so the last row of the card is the
           control itself - the three cards of the strip then end on the same
           line, the way the other two end on their link. */}
-      <span className={`text-annot ${state === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}>
+      <span
+        id="waitlist-hint"
+        className={`text-annot ${state === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}
+        role={state === 'error' ? 'alert' : undefined}
+      >
         {state === 'error'
           ? t('exits.hosted.waitlistInvalid')
           : canMail
             ? t('exits.hosted.waitlistHint')
             : t('exits.hosted.waitlistNoteNoMail')}
       </span>
-      <div className="flex gap-1.5">
+      <div className="flex flex-col gap-1.5 sm:flex-row">
         <label htmlFor="waitlist-email" className="sr-only">
           {t('exits.hosted.waitlistLabel')}
         </label>
@@ -118,7 +131,8 @@ export function WaitlistForm() {
           placeholder={t('exits.hosted.waitlistPlaceholder')}
           aria-label={t('exits.hosted.waitlistLabel')}
           aria-invalid={state === 'error' ? 'true' : undefined}
-          className={`h-10 flex-1 rounded-md border bg-background px-3 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50 ${
+          aria-describedby="waitlist-hint"
+          className={`h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring ${
             state === 'error' ? 'border-destructive' : 'border-border'
           }`}
         />

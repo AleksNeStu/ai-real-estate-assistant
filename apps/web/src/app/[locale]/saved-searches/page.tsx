@@ -192,7 +192,7 @@ export default function SavedSearchesPage() {
             </Button>
             <Link
               href={`/${locale}/search`}
-              className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-label font-medium text-action-foreground transition-colors hover:bg-action/95 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-label font-medium text-action-foreground transition-colors hover:bg-action/95 focus-visible:outline-2 focus-visible:outline-ring"
             >
               {t('newSearch')}
             </Link>
@@ -273,7 +273,7 @@ export default function SavedSearchesPage() {
                     aria-checked={search.is_active}
                     onClick={() => handleToggleAlert(search.id, search.is_active)}
                     disabled={busy}
-                    className="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-label text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-label text-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     <span
                       className={[
@@ -297,7 +297,7 @@ export default function SavedSearchesPage() {
                     disabled={busy}
                     title={t('deleteSearch')}
                     aria-label={t('deleteSearch')}
-                    className="inline-flex items-center border-0 bg-transparent p-0 text-label text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                    className="inline-flex items-center border-0 bg-transparent p-0 text-label text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span className="ml-1.5">{t('deleteSearch')}</span>

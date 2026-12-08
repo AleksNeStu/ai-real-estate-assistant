@@ -181,7 +181,7 @@ export function CMAWizard() {
                   disabled={!reached}
                   aria-current={current ? 'step' : undefined}
                   className={[
-                    'flex w-full flex-col items-start gap-0.5 border-t-2 pt-2.5 text-left focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50',
+                    'flex w-full flex-col items-start gap-0.5 border-t-2 pt-2.5 text-left focus-visible:outline-2 focus-visible:outline-ring',
                     reached
                       ? 'border-foreground text-foreground'
                       : 'border-border text-muted-foreground',

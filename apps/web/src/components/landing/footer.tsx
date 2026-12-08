@@ -26,6 +26,22 @@ type FooterLink = {
   campaign?: UtmCampaign;
 };
 
+/** The order the footer has always shown them in. */
+const LOCALE_ORDER = ['en', 'pl', 'ru', 'de', 'es', 'it', 'pt', 'tr', 'uk'] as const;
+
+/** Each language in its own words, so the link is named for the reader who needs it. */
+const LOCALE_NAMES: Record<string, string> = {
+  en: 'English',
+  pl: 'Polski',
+  ru: 'Русский',
+  de: 'Deutsch',
+  es: 'Español',
+  it: 'Italiano',
+  pt: 'Português',
+  tr: 'Türkçe',
+  uk: 'Українська',
+};
+
 export async function LandingFooter({ locale }: { locale: string }) {
   const t = await getTranslations('landing');
 
@@ -125,10 +141,7 @@ export async function LandingFooter({ locale }: { locale: string }) {
         <div className="flex flex-col gap-3">
           <span className="font-semibold">{t('footer.brand')}</span>
           <span className="max-w-xs text-muted-foreground">{t('footer.tagline')}</span>
-          <span className="inline-flex w-fit self-start items-stretch overflow-hidden rounded-sm border border-border font-mono text-annot font-medium">
-            <span className="bg-foreground px-2 py-0.5 text-background">{t('footer.licenceLabel')}</span>
-            <span className="px-2 py-0.5">{t('footer.licence')}</span>
-          </span>
+          <span className="text-annot text-muted-foreground">{t('footer.licenceText')}</span>
         </div>
 
         {columns.map((column) => (
@@ -142,8 +155,7 @@ export async function LandingFooter({ locale }: { locale: string }) {
                   campaign={link.campaign}
                   slot={LANDING_SLOTS.footer}
                   href={link.href}
-                  {...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                  className="text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex items-center py-2.5 text-muted-foreground transition-colors hover:text-foreground md:py-0"
                 >
                   {link.label}
                 </OutboundLink>
@@ -151,14 +163,14 @@ export async function LandingFooter({ locale }: { locale: string }) {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex items-center py-2.5 text-muted-foreground transition-colors hover:text-foreground md:py-0"
                 >
                   {link.label}
                 </a>
               )
             )}
             {column.links === legal && (
-              <CookieSettingsLink className="text-left text-muted-foreground transition-colors hover:text-foreground" />
+              <CookieSettingsLink className="inline-flex items-center py-2.5 text-left text-muted-foreground transition-colors hover:text-foreground md:py-0" />
             )}
           </div>
         ))}
@@ -166,7 +178,32 @@ export async function LandingFooter({ locale }: { locale: string }) {
 
       <div className="mx-auto flex max-w-page flex-col gap-1 border-t border-border px-6 pb-16 pt-3.5 text-annot text-muted-foreground sm:flex-row sm:justify-between">
         <span>{t('footer.bottom')}</span>
-        <span className="font-mono">{t('footer.locales')}</span>
+        <nav aria-label={t('footer.localesLabel')} className="flex flex-wrap items-center font-mono">
+          {LOCALE_ORDER.map((code) => (
+            <a
+              key={code}
+              href={`/${code}`}
+              lang={code}
+              hrefLang={code}
+              // The name carries the code the reader sees: a visible label
+              // that is not part of the accessible name is a violation of
+              // WCAG 2.5.3 (axe: `label-content-name-mismatch`), and the
+              // code is what the reader is looking at.
+              //
+              // The code is written after a comma rather than in brackets:
+              // axe strips a parenthetical before it compares the two, so
+              // "Polski (PL)" reads to the scanner as the name "Polski",
+              // and the visible "PL" is nowhere in it.
+              aria-label={`${LOCALE_NAMES[code] ?? code}, ${code.toUpperCase()}`}
+              aria-current={code === locale ? 'true' : undefined}
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring ${
+                code === locale ? 'font-semibold text-foreground' : ''
+              }`}
+            >
+              {code.toUpperCase()}
+            </a>
+          ))}
+        </nav>
       </div>
 
       <div className="mx-auto max-w-page border-t border-border px-6 pb-16 pt-3.5">

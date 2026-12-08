@@ -2171,7 +2171,7 @@
   "tour": {
     "welcome": {
       "title": "AI Real Estate Assistant’a hoş geldiniz",
-      "body": "Bu demoyu faydalı kılan özelliklere kısa bir tur. Atlayabilirsiniz — istediğiniz zaman geri dönebilirsiniz."
+      "body": "Uygulamada beş kısa adım. İstediğin zaman atlayabilirsin."
     },
     "search": {
       "title": "Doğal dil ile arama",
@@ -2179,15 +2179,15 @@
     },
     "chat": {
       "title": "Eşleşen ilanlar için sohbet",
-      "body": "Takip soruları sorun, sonuçları daraltın. Çoklu tur bağlamı ve birden çok LLM sağlayıcısı için yedek zinciri."
+      "body": "Takip soruları sor ve sonuçları daralt; asistan sohbetin bağlamını korur."
     },
     "valuation": {
       "title": "Tahminli yapay zekâ değerlemesi",
-      "body": "Bir emlak kimliği yapıştırın veya özelliklerini girin — güncel değeri ve güven aralığıyla 1, 3, 5 ve 10 yıllık projeksiyonları alın."
+      "body": "Bir mülk kimliği yapıştır veya özelliklerini gir — güncel değeri, 1, 3, 5 ve 10 yıllık tahminler ve güven aralığıyla al."
     },
     "languages": {
       "title": "9 dil",
-      "body": "Arayüz ve sohbet dilini sağ üstteki seçiciden değiştirin. AB Yapay Zekâ Tüzüğü uyum etiketleri dahildir."
+      "body": "Arayüz ve sohbet dilini üst çubuktaki dil seçiciyle değiştir."
     },
     "skip": "Atla",
     "next": "İleri",
@@ -3399,14 +3399,19 @@
       "demoNote": "Demo bizim ödediğimiz bir modelle yanıt verir, keşfetmek hiçbir şeye mal olmaz: kayıt yok, anahtar yok.",
       "statLanguages": "9",
       "statLanguagesLabel": "arayüz dili",
-      "statProviders": "17 + Ollama",
-      "statProvidersLabel": "LLM sağlayıcısı",
-      "instrumentParsed": "işlendi",
+      "statProviders": "17",
+      "statProvidersLabel": "yapay zekâ modeli sağlayıcısı veya yerel bir model",
+      "instrumentParsed": "Bulunan filtreler:",
       "instrumentOpenAll": "Tümünü aç ({count})",
-      "instrumentNote": "Örnek verili demo kataloğu, gerçek ilanlar değil · bizim ödediğimiz bir model, anahtar yok",
+      "instrumentNote": "Örnek demo kataloğu, gerçek ilan değil",
       "instrumentPerMonth": "≈{amount}/mo",
       "instrumentPerSqm": "{amount} {currency}/m²",
-      "matches": "{count} eşleşme"
+      "matches": "{count} eşleşme",
+      "body": "İstediğin evi anlat. Asistan cümleni filtrelere çevirir, eşleşmeleri haritada gösterir ve sayıları sohbette hesaplar.",
+      "statNoKeysLabel": "denemek için hesap veya anahtar",
+      "statNoKeys": "0",
+      "matchesShown": "{count} eşleşmeden {shown}",
+      "instrumentAssumption": "≈/ay: %{down} peşinat, {years} yıl, %{rate} faiz"
     },
     "chips": {
       "label": "Bunlardan birini deneyin:",
@@ -3498,10 +3503,12 @@
         "body": "Kendi sunucunuz, kendi anahtarlarınız, kendi veriniz. Fork'layın, değiştirin, kendi adınızla yayınlayın. Sormanız gerekmez. Yol haritası herkese açık; öneriler okunur ve kullanılır.",
         "ctaFork": "GitHub'da fork'layın",
         "ctaSuggest": "Bir öneri bırakın",
-        "code1": "git clone github.com/AleksNeStu/ai-real-estate-assistant",
-        "code2": "cp deploy/compose/.env.example deploy/compose/.env",
+        "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
+        "code2": "cd ai-real-estate-assistant && cp deploy/compose/.env.example deploy/compose/.env",
         "code3": "docker compose -f deploy/compose/docker-compose.yml up --build",
-        "code4": "→ web :3082 · api :8082/docs · anahtar gerekmez"
+        "code4": "→ web :3082 · api :8082/docs · anahtar gerekmez",
+        "copy": "Komutları kopyala",
+        "copied": "Kopyalandı"
       },
       "hosted": {
         "badge": "yakında açılıyor",
@@ -3513,6 +3520,7 @@
         "priceFreeValue": "$0",
         "priceProValue": "$29/mo",
         "priceEnterpriseValue": "custom",
+        "priceCaption": "PropVector AI fiyatları",
         "waitlistLabel": "PropVector AI lansmanı için e-posta",
         "waitlistPlaceholder": "you@company.com",
         "waitlistSubmit": "Bana haber verin",
@@ -3542,6 +3550,7 @@
       "columnCapability": "Yetenek",
       "columnRepo": "Bu depo",
       "columnHosted": "PropVector AI",
+      "caption": "Özellik karşılaştırması: bu depo ve PropVector AI",
       "noteLeft": "Free $0 · Pro $29/mo · Enterprise (custom)",
       "noteRight": "Paketler herkese açık yol haritasını yansıtır ve lansmandan önce değişebilir.",
       "rows": [
@@ -3589,8 +3598,8 @@
         },
         {
           "cap": "Canlı ilan akışı (önce Polonya; AB, Birleşik Krallık, ABD planlanıyor)",
-          "repo": "Kendi anahtarınız gerekir",
-          "repoState": "key",
+          "repo": "—",
+          "repoState": "hosted",
           "pv": "Yönetilen, birçok ülke"
         },
         {
@@ -3637,14 +3646,14 @@
       "ask": "Sizinkini Tartışmalar'da sorun",
       "q1": "Kendi sunucumda çalıştırabilir miyim?",
       "a1": "Evet. Proje tam bunun için var. Tek bir compose dosyası, ya da bu deponun CI'ı yapsın: self-host dağıtım iş akışına bir anahtar ve bir adresi depo sırları olarak verin; her sürüm etiketi makinenizi yeni imajlara taşır.",
-      "q2": "Ücretli bir API anahtarı gerekli mi?",
-      "a2": "Keşfetmek için gerekmez. Demo bizim ödediğimiz bir modelle yanıt verir, dolayısıyla etrafı gezmek hiçbir şeye mal olmaz. Gerçek yanıtlar için kendi anahtarınızı getirirsiniz (17 sağlayıcıdan herhangi biri ya da yerel bir Ollama) ve bir sağlayıcı başarısız olduğunda uygulama bir sonrakine geçer.",
+      "q2": "Denemek bir şeye mal olur mu?",
+      "a2": "Hayır. Demo hesap veya anahtar istemez. Kendi kurulumun için 17 sağlayıcıdan birinin anahtarını getirirsin ya da yerel bir Ollama kullanırsın; bir sağlayıcı başarısız olursa uygulama sıradakine geçer.",
       "q3": "Barındırılan sürümle farkı ne?",
       "a3": "Motor aynı. Barındırılan paket canlı veri akışlarını, hesapları, kayıtlı aramaları, alarmları ve bir AI CRM'i ekler. PropVector AI'ye bakın.",
       "q4": "Hangi diller?",
       "a4": "Arayüzde dokuz dil: İngilizce, Lehçe, Rusça, Almanca, İspanyolca, İtalyanca, Portekizce, Türkçe ve Ukraynaca. Belgeler öncelikle İngilizcedir.",
-      "q5": "Veri benim mi?",
-      "a5": "Kendi çalıştırdığınız her şey için evet: SQLite ve sahibi olduğunuz bir diskte ChromaDB indeksi, kendi ülkenizde, kendi kimlik doğrulamanızın arkasında.",
+      "q5": "Verilerim nereye gidiyor?",
+      "a5": "Kendi çalıştırdığın bir kurulumda ilanların kendi diskinde (SQLite ve bir ChromaDB dizini), kendi kimlik doğrulamanın arkasında kalır. Yazdığın soru seçtiğin model sağlayıcısına gider ya da yerel Ollama ile makinende kalır. Herkese açık demoda yanıtı veren barındırılan modele gider.",
       "q6": "Ticari olarak kullanabilir miyim?",
       "a6": "MIT. Fork'layın, değiştirin, yayınlayın. Barındırılan sürüm, yığını kendileri çalıştırmak yerine yönetilen parçaları tercih eden ekipler için ticari yoldur."
     },
@@ -3670,7 +3679,15 @@
       "privacy": "Gizlilik politikası",
       "terms": "Kullanım koşulları",
       "bottom": "realty.kittray.com sürüm imajlarını demo modunda çalıştırır. Demo verisi, gerçek ilanlar değil.",
-      "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA"
+      "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA",
+      "licenceText": "MIT lisansı",
+      "localesLabel": "Dil"
+    },
+    "demo": {
+      "phoneLink": "Canlı aramayı dene"
+    },
+    "opensource": {
+      "title": "Açık kaynak: ücretsiz çalıştır ve değiştir."
     }
   },
   "shell": {
@@ -3845,5 +3862,8 @@
       "install": "Kur",
       "notNow": "Şimdi değil"
     }
+  },
+  "consent": {
+    "body": "Birkaç çerez siteyi çalışır tutar: oturumun, dilin ve bu seçim. Onayınla ziyaretini de hatırlar ve hataları düzeltmek için hatalı oturumları kaydederiz."
   }
 }

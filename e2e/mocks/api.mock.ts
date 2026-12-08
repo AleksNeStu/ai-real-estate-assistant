@@ -111,7 +111,19 @@ export async function mockRegisterSuccess(route: Route): Promise<void> {
     headers: {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
-      'Set-Cookie': 'access_token=mock-access-token; Path=/; HttpOnly',
+      // The backend sets the readable CSRF marker beside the token
+      // (`_set_auth_cookies` in `apps/api/api/routers/auth_jwt.py`), and the
+      // browser reads it to know it holds a session. A mock that sets only
+      // the token simulates a sign-in the real backend never performs.
+      //
+      // The two cookies are separated by a newline, not a comma: the
+      // response headers are a dictionary, so one header carries both, and a
+      // browser reads a comma-joined `Set-Cookie` as a single cookie whose
+      // attributes swallow the second one.
+      'Set-Cookie': [
+        'access_token=mock-access-token; Path=/; HttpOnly',
+        'csrf_token=mock-csrf-token; Path=/; SameSite=Lax',
+      ].join('\n'),
     },
     body: JSON.stringify({
       user: {
@@ -141,7 +153,10 @@ export async function mockLoginSuccess(route: Route): Promise<void> {
       'Set-Cookie': [
         'access_token=mock-access-token; Path=/; HttpOnly; SameSite=Lax',
         'refresh_token=mock-refresh-token; Path=/; HttpOnly; SameSite=Lax',
-      ].join(', '),
+        // The readable CSRF marker the backend sets beside the token; the
+        // browser reads it to know it holds a session.
+        'csrf_token=mock-csrf-token; Path=/; SameSite=Lax',
+      ].join('\n'),
     },
     body: JSON.stringify({
       access_token: 'mock-access-token',
@@ -186,9 +201,13 @@ export async function mockLogoutSuccess(route: Route): Promise<void> {
     headers: {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
-      'Set-Cookie': ['access_token=; Path=/; Max-Age=0', 'refresh_token=; Path=/; Max-Age=0'].join(
-        ', '
-      ),
+      // The backend takes the readable CSRF marker away with the token
+      // (`_clear_auth_cookies`), so a sign-out leaves no session marker.
+      'Set-Cookie': [
+        'access_token=; Path=/; Max-Age=0',
+        'refresh_token=; Path=/; Max-Age=0',
+        'csrf_token=; Path=/; Max-Age=0',
+      ].join('\n'),
     },
     body: JSON.stringify({ message: 'Logged out successfully' }),
   });

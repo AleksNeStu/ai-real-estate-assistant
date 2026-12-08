@@ -109,7 +109,7 @@ export function AgentListingsLedger({
               <button
                 type="button"
                 onClick={() => onSelect(listing.property_id)}
-                className="truncate text-left text-app font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="truncate text-left text-app font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {title}
               </button>

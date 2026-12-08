@@ -150,7 +150,7 @@ export function StepAdjustments({ comparables, onComparablesChange }: StepAdjust
                         category: adj.category,
                         index: compIndex + 1,
                       })}
-                      className="w-16 rounded-sm border border-input bg-background px-1.5 py-1 text-right font-mono text-annot text-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                      className="w-16 rounded-sm border border-input bg-background px-1.5 py-1 text-right font-mono text-annot text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                       value={adj.adjustment_percent}
                       onChange={(e) =>
                         handleAdjustmentChange(compIndex, adjIndex, parseFloat(e.target.value) || 0)

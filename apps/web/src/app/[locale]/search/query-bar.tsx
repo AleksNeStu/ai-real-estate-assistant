@@ -40,8 +40,8 @@ export function QueryBar({ model }: { model: SearchModel }) {
             className={[
               'h-11 w-full rounded-lg border border-input bg-background',
               'pl-9 pr-4 text-body',
-              'placeholder:text-muted-foreground focus-visible:outline-none',
-              'focus-visible:outline-2 focus-visible:outline-ring/50',
+              'placeholder:text-muted-foreground',
+              'focus-visible:outline-2 focus-visible:outline-ring',
               'disabled:cursor-not-allowed disabled:opacity-50',
             ].join(' ')}
             value={query}

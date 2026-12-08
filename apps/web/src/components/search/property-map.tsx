@@ -33,12 +33,30 @@ import {
  * Every map in the application uses the same primitive: `MapTileTheme`.
  */
 
-function FitBounds({ bounds }: { bounds: LatLngBoundsExpression | null }) {
+/**
+ * The view that holds every match.
+ *
+ * The fit happens before the tiles are asked for, and it happens without an
+ * animation: a view that moves under a mounted tile layer makes the browser
+ * cancel the tiles it has already asked for, and every one of them was a
+ * request that went nowhere. The search map asks for the tiles of zoom 12 on
+ * mount and moves to the matches' zoom a moment later — the abort was
+ * visible in the browser's own network log, and the gate that watches the
+ * tiles fail on it.
+ */
+function FitBounds({
+  bounds,
+  onFitted,
+}: {
+  bounds: LatLngBoundsExpression | null;
+  onFitted: () => void;
+}) {
   const map = useMap();
   useEffect(() => {
     if (!bounds) return;
-    map.fitBounds(bounds, { padding: [24, 24] });
-  }, [bounds, map]);
+    map.fitBounds(bounds, { padding: [24, 24], animate: false });
+    onFitted();
+  }, [bounds, map, onFitted]);
   return null;
 }
 
@@ -124,6 +142,9 @@ export default function PropertyMap({
   const bounds = useMemo(() => computeBounds(points), [points]);
   const [zoom, setZoom] = useState(12);
   const onZoomChange = useCallback((nextZoom: number) => setZoom(nextZoom), []);
+  // The tiles are asked for after the fit, never before it.
+  const [fitted, setFitted] = useState(false);
+  const onFitted = useCallback(() => setFitted(true), []);
   const items = useMemo(() => clusterMapPoints(points, zoom), [points, zoom]);
 
   // The pin is the price. A dot tells the visitor where a listing is; the
@@ -178,11 +199,18 @@ export default function PropertyMap({
           zoomControl={!onReady}
           className="h-full w-full"
         >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="/api/tiles/{z}/{x}/{y}"
-          />
-          <FitBounds bounds={bounds as LatLngBoundsExpression | null} />
+          {/* The tiles come after the fit: a tile layer that is mounted
+              before the view has settled asks for the tiles of a view the
+              map abandons a moment later, and the browser cancels every one
+              of them. With nothing to fit (no listing yet) the layer mounts
+              at once, so the map is never a grey box. */}
+          {(!bounds || fitted) && (
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="/api/tiles/{z}/{x}/{y}"
+            />
+          )}
+          <FitBounds bounds={bounds as LatLngBoundsExpression | null} onFitted={onFitted} />
           <MapReady bounds={bounds as LatLngBoundsExpression | null} onReady={onReady} />
           <ZoomTracker onZoomChange={onZoomChange} />
           <MapTileTheme />

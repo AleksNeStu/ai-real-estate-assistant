@@ -9,7 +9,8 @@ import React, {
   type ReactNode,
 } from 'react';
 
-import { ApiError } from '@/lib/api';
+import { ApiError, getCapabilities, type DeploymentCapabilities } from '@/lib/api';
+import { getCsrfToken } from '@/lib/api/client';
 import * as authApi from '@/lib/auth';
 import type { User } from '@/lib/auth';
 import { updateSentryUser } from '@/sentry.client';
@@ -26,6 +27,20 @@ export interface AuthContextType {
   refreshUser: () => Promise<void>;
   clearError: () => void;
   setIsDemoMode: (value: boolean) => void;
+}
+
+/**
+ * What the deployment says about itself, or nothing when it cannot be asked.
+ *
+ * A deployment that cannot be asked is not a deployment without accounts: the
+ * answer stays unknown, and the account endpoint is asked instead.
+ */
+async function askTheDeployment(): Promise<DeploymentCapabilities | null> {
+  try {
+    return await getCapabilities();
+  } catch {
+    return null;
+  }
 }
 
 // Default context value for SSR/SSG when AuthProvider is not wrapping the component
@@ -63,10 +78,27 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isDemoMode, setIsDemoMode] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch current user on mount
+  // Resolve the account on mount.
+  //
+  // An anonymous visitor needs no question: the deployment answers 401 and
+  // the browser writes that answer into the console of every page load. The
+  // browser says whether it holds a session - the deployment sets the
+  // readable marker beside the token and takes it away at sign-out - and a
+  // deployment that hands every visitor an account of its own is asked
+  // instead, because there the answer is an account without a sign-in.
   useEffect(() => {
     const fetchUser = async () => {
       try {
+        if (!getCsrfToken()) {
+          const deployment = await askTheDeployment();
+          if (deployment && deployment.auth.demo_user_bypass !== true) {
+            // No session and no shared account: nobody is signed in, and the
+            // deployment's refusal is not worth a line in the console.
+            setUser(null);
+            setIsDemoMode(true);
+            return;
+          }
+        }
         const currentUser = await authApi.getCurrentUser();
         setUser(currentUser);
         setIsDemoMode(false);
@@ -89,7 +121,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
     };
 
-    fetchUser();
+    void fetchUser();
   }, []);
 
   // Update Sentry user context when user state changes

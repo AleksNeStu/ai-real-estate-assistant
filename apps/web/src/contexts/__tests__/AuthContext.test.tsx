@@ -1,33 +1,38 @@
+/// <reference types="jest" />
 /**
  * Tests for AuthContext
  *
  * Tests cover:
  * - Initial state
+ * - The question the browser does not need to ask
  * - Login flow
  * - Logout flow
  * - Register flow
  * - Error handling
+ *
+ * The `jest` of this file is the global one, not the one imported from
+ * '@jest/globals': the compiler lifts a `jest.mock` call above the imports
+ * only when the callee is the global, and a mock that is registered after
+ * the module it mocks has been loaded is a mock that never lands.
  */
 
 import { render, screen, waitFor, act } from '@testing-library/react';
-import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import { describe, it, expect, beforeEach, afterEach } from '@jest/globals';
 
-// Mock fetch globally before any imports
-const mockFetch = jest.fn();
-(globalThis as unknown as { fetch: jest.Mock }).fetch = mockFetch;
+import { getCapabilities } from '@/lib/api';
+import { AuthProvider, useAuth } from '../AuthContext';
 
-// Mock the API error
-jest.mock('@/lib/api', () => ({
-  ApiError: class ApiError extends Error {
-    status: number;
-    constructor(message: string, status: number) {
-      super(message);
-      this.status = status;
-    }
-  },
+// The deployment's answer about itself.
+//
+// The mock sits on the module that owns the answer: the barrel above it
+// re-exports it, so the provider and this test read the same mock.
+jest.mock('@/lib/api/capabilities', () => ({
+  getCapabilities: jest.fn(),
 }));
 
-import { AuthProvider, useAuth } from '../AuthContext';
+// Mock fetch globally
+const mockFetch = jest.fn();
+(globalThis as unknown as { fetch: jest.Mock }).fetch = mockFetch;
 
 // Test component to access auth context
 function TestComponent() {
@@ -80,10 +85,38 @@ function createMockResponse(data: unknown, status = 200) {
   } as Response;
 }
 
+/**
+ * The deployment's answer about itself.
+ *
+ * A deployment that hands every visitor an account of its own answers with
+ * `demo_user_bypass`; an ordinary one does not.
+ */
+const deployment = (demoUserBypass = false) => ({
+  auth: {
+    jwt_enabled: true,
+    demo_user_bypass: demoUserBypass,
+    oauth: { google: false, apple: false },
+  },
+  email: { enabled: true, provider: 'smtp' },
+  llm: { demo_llm_mode: false, mode: 'provider', provider: 'minimax', model: 'm3' },
+  data: { demo_data_mode: true },
+  lead_capture: { waitlist_enabled: true },
+  observability: { error_tracking: false },
+});
+
+/** The marker the deployment sets beside the token: no marker, no session. */
+function setSessionMarker(value: string | null) {
+  document.cookie = value
+    ? `csrf_token=${value}`
+    : 'csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+}
+
 describe('AuthContext', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockFetch.mockReset();
+    setSessionMarker(null);
+    (getCapabilities as jest.Mock).mockResolvedValue(deployment());
   });
 
   afterEach(() => {
@@ -92,8 +125,8 @@ describe('AuthContext', () => {
 
   describe('Initial State', () => {
     it('starts with loading state', async () => {
-      // Mock getCurrentUser to never resolve
-      mockFetch.mockImplementation(() => new Promise(() => {}));
+      // The deployment's answer never settles: the state stays in flight.
+      (getCapabilities as jest.Mock).mockReturnValue(new Promise(() => {}));
 
       render(
         <AuthProvider>
@@ -104,10 +137,7 @@ describe('AuthContext', () => {
       expect(screen.getByTestId('loading').textContent).toBe('true');
     });
 
-    it('sets loading to false after fetching user', async () => {
-      // Mock getCurrentUser to return null (no user)
-      mockFetch.mockRejectedValueOnce(new Error('Not authenticated'));
-
+    it('sets loading to false after the deployment answered', async () => {
       render(
         <AuthProvider>
           <TestComponent />
@@ -120,9 +150,6 @@ describe('AuthContext', () => {
     });
 
     it('starts unauthenticated when no user', async () => {
-      // Mock getCurrentUser to fail
-      mockFetch.mockRejectedValueOnce(new Error('Not authenticated'));
-
       render(
         <AuthProvider>
           <TestComponent />
@@ -135,12 +162,86 @@ describe('AuthContext', () => {
     });
   });
 
+  describe('The question the browser does not need to ask', () => {
+    it('does not ask the account endpoint for a visitor without a session', async () => {
+      // The deployment answers 401 for an anonymous visitor, and the browser
+      // writes that refusal into the console of every page load.
+      render(
+        <AuthProvider>
+          <TestComponent />
+        </AuthProvider>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId('loading').textContent).toBe('false');
+      });
+
+      expect(mockFetch).not.toHaveBeenCalled();
+      expect(screen.getByTestId('authenticated').textContent).toBe('false');
+    });
+
+    it('asks the account endpoint when the browser holds a session', async () => {
+      setSessionMarker('a-session');
+      mockFetch.mockResolvedValueOnce(
+        createMockResponse({ id: '1', email: 'test@example.com' })
+      );
+
+      render(
+        <AuthProvider>
+          <TestComponent />
+        </AuthProvider>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId('authenticated').textContent).toBe('true');
+      });
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('user').textContent).toBe('test@example.com');
+    });
+
+    it('asks the account endpoint on a deployment that hands out accounts', async () => {
+      (getCapabilities as jest.Mock).mockResolvedValue(deployment(true));
+      mockFetch.mockResolvedValueOnce(
+        createMockResponse({ id: '1', email: 'demo@example.com' })
+      );
+
+      render(
+        <AuthProvider>
+          <TestComponent />
+        </AuthProvider>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId('authenticated').textContent).toBe('true');
+      });
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks the account endpoint when the deployment could not be asked', async () => {
+      (getCapabilities as jest.Mock).mockRejectedValue(new Error('offline'));
+      mockFetch.mockResolvedValueOnce(
+        createMockResponse({ id: '1', email: 'test@example.com' })
+      );
+
+      render(
+        <AuthProvider>
+          <TestComponent />
+        </AuthProvider>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId('authenticated').textContent).toBe('true');
+      });
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('Login Flow', () => {
     it('logs in successfully', async () => {
       const mockUser = { id: '1', email: 'test@example.com' };
-
-      // First call: getCurrentUser (fails - no user initially)
-      mockFetch.mockRejectedValueOnce(new Error('Not authenticated'));
 
       render(
         <AuthProvider>
@@ -153,7 +254,7 @@ describe('AuthContext', () => {
         expect(screen.getByTestId('loading').textContent).toBe('false');
       });
 
-      // Second call: login
+      // The login is the first request the browser makes
       mockFetch.mockResolvedValueOnce(
         createMockResponse({
           access_token: 'token',
@@ -177,9 +278,6 @@ describe('AuthContext', () => {
     });
 
     it('handles login error', async () => {
-      // First call: getCurrentUser (fails - no user initially)
-      mockFetch.mockRejectedValueOnce(new Error('Not authenticated'));
-
       render(
         <AuthProvider>
           <TestComponent />
@@ -190,7 +288,7 @@ describe('AuthContext', () => {
         expect(screen.getByTestId('loading').textContent).toBe('false');
       });
 
-      // Second call: login fails with 401
+      // Login fails with 401
       mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 401,
@@ -222,7 +320,8 @@ describe('AuthContext', () => {
     it('logs out successfully', async () => {
       const mockUser = { id: '1', email: 'test@example.com' };
 
-      // First call: getCurrentUser (success - user logged in)
+      // The browser holds a session, so the account is asked for
+      setSessionMarker('a-session');
       mockFetch.mockResolvedValueOnce(createMockResponse(mockUser));
 
       render(
@@ -254,9 +353,6 @@ describe('AuthContext', () => {
 
   describe('Error Handling', () => {
     it('clears error when clearError is called', async () => {
-      // First call: getCurrentUser (fails - no user initially)
-      mockFetch.mockRejectedValueOnce(new Error('Not authenticated'));
-
       render(
         <AuthProvider>
           <TestComponent />
@@ -267,7 +363,7 @@ describe('AuthContext', () => {
         expect(screen.getByTestId('loading').textContent).toBe('false');
       });
 
-      // Second call: login fails
+      // Login fails
       mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 401,

@@ -284,7 +284,20 @@ async function signInWithGoogle(page: Page, options: { redirectUri?: string } = 
         status: 302,
         headers: {
           Location: new URL(config.frontendCallbackRoute, route.request().url()).toString(),
-          'Set-Cookie': `access_token=${SESSION_TOKEN}; Path=/; HttpOnly; SameSite=Lax`,
+          // The session the backend hands out after the callback: the token
+          // and the readable CSRF marker beside it (`_set_auth_cookies` in
+          // `apps/api/api/routers/auth_jwt.py`). The marker is what the
+          // browser reads to know it holds a session, so a callback that set
+          // only the token left the visitor anonymous.
+          //
+          // The two cookies are separated by a newline, not a comma: the
+          // response headers are a dictionary, so one header carries both,
+          // and a browser reads a comma-joined `Set-Cookie` as a single
+          // cookie whose attributes swallow the second one.
+          'Set-Cookie': [
+            `access_token=${SESSION_TOKEN}; Path=/; HttpOnly; SameSite=Lax`,
+            'csrf_token=mock-csrf-token; Path=/; SameSite=Lax',
+          ].join('\n'),
         },
         body: '',
       });

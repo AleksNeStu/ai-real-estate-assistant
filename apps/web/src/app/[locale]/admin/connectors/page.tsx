@@ -212,7 +212,7 @@ export default function ConnectorsPage() {
             <button
               type="button"
               onClick={() => setError(null)}
-              className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+              className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={tCommon('close')}
             >
               <X className="size-4" aria-hidden="true" />
@@ -249,7 +249,7 @@ export default function ConnectorsPage() {
               </h2>
               <button
                 type="button"
-                className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-ring/50"
+                className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 onClick={() => setSelectedConnector(null)}
                 aria-label={tCommon('close')}
               >
