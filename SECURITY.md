@@ -68,7 +68,7 @@ Key security measures include:
 - Security headers (CSP, HSTS, X-Frame-Options)
 - Circuit breakers for LLM provider resilience
 - Request ID correlation for incident tracing
-- Pre-commit hooks (Gitleaks, Ruff, lint-staged)
+- Pre-commit hooks (Gitleaks, detect-secrets, Ruff)
 - CI security scans (Bandit, Semgrep, Trivy, pip-audit)
 
 ## Security Best Practices for Contributors
