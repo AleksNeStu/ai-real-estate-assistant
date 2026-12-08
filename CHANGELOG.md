@@ -46,6 +46,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The map asks for the tiles of the view it keeps.** The search map asked
   for the tiles of its first view and moved a moment later, and the browser
   cancelled every one of them — requests that went nowhere.
+- **The landing's language codes are named for what the reader sees.** The
+  codes named themselves "Polski (PL)", and the scanner reads the bracketed
+  part as a note to skip, so the visible "PL" was nowhere in the accessible
+  name — a violation of WCAG 2.5.3. The code follows the name after a comma
+  now, and the map is no longer a focusable element inside the wrapper that
+  hides it from the screen reader.
+- **The end-to-end suite hands out the session the backend hands out.** The
+  browser knows it holds a session by reading the CSRF marker the backend sets
+  beside the token, and the mocks set the token alone — so the account gate and
+  the Google sign-in answered for an anonymous visitor. The marker is delivered
+  the way the backend delivers it now.
 
 ## [5.9.0] - 2026-12-06
 
