@@ -89,7 +89,7 @@
       "specialtyPlaceholder": "например, Жилая, Коммерческая...",
       "anyRating": "Любой рейтинг",
       "any": "Любой",
-      "stars": "{count}+ звёзд"
+      "stars": "{count}+"
     },
     "profile": {
       "title": "Профиль агента",

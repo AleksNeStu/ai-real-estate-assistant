@@ -143,7 +143,10 @@ export function PropertyCard({
 
       <CardContent className="flex flex-1 flex-col gap-2 p-6">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-sans text-lede font-semibold leading-snug tracking-tight line-clamp-2">
+          {/* The title is data, not copy: a listing name wraps wherever it
+              wraps, and the second line often carries one word. Balancing the
+              lines keeps the card's two lines even. */}
+          <h3 className="font-sans text-lede font-semibold leading-snug tracking-tight text-balance line-clamp-2">
             {title}
           </h3>
           {showMortgageEstimate && property.price && !isRent ? (

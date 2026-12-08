@@ -225,6 +225,15 @@
      does not own cannot be shadowed that way. */
   --container-measure: 55ch;
 
+  /* The legal measure. A legal document is the one page whose paragraphs run
+     the full width of the text block, so the prose measure's 55ch puts a line
+     of Geist at about 86 characters - past the 80 a reader can track. 48ch
+     lands the same text at about 75.
+
+     The name is `legal`, so it is a measure of the design and not an ad-hoc
+     width on one element. */
+  --container-legal: 48ch;
+
   /* Type scale. Geist carries the hierarchy through weight and size; the
      display sizes tighten their tracking as they grow. */
   /* The not-found numeral: the one size above the hero. */

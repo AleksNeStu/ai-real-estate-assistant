@@ -24,6 +24,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a series stood on its own colour at about 1:1. They now compile a real alpha,
   the chip is a tenth of the hue everywhere, and the contrast findings on the
   design system are gone.
+- **A legal document reads at the width a legal document reads at.** The page
+  frame is the reading measure, but the prose inside it ran to the frame's full
+  width — a line of about a hundred characters, past the eighty a reader can
+  track back to the start of the line. The prose now carries its own measure
+  (48 characters, about 75 rendered), and the two legal pages are clean.
+- **A rating button says what it is.** The minimum-rating filter spelled the
+  metric out on the button ("4.5+ Stars") next to a group already labelled
+  "Minimum Rating", and the label wrapped to two lines inside a 32-pixel
+  button. The button now carries the number alone, in every language.
+- **A listing title keeps its two lines even.** A title is data, not copy: it
+  wraps where it wraps, and the second line often carried one word alone. The
+  card title now balances its lines, so the last line of a two-line title is no
+  longer a fraction of the line above it.
 
 ### Changed
 - **A dependency that did nothing is gone.** `lint-staged` was removed from the

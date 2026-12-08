@@ -88,7 +88,7 @@
       "specialtyPlaceholder": "örn. Konut, Ticari...",
       "anyRating": "Herhangi bir puan",
       "any": "Herhangi",
-      "stars": "{count}+ yıldız"
+      "stars": "{count}+"
     },
     "profile": {
       "title": "Ajan profili",
