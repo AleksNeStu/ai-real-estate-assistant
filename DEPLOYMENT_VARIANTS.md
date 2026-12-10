@@ -13,6 +13,7 @@ This document describes the supported deployment variants of the AI Real Estate 
 | **Local Docker** | Contributors, evaluators, demos | 1 GB backend + 256 MB frontend (configurable) | ✅ Yes |
 | **VPS / dedicated server** | Real users, custom domain | Whatever your server has (≥ 2 GB recommended) | ✅ Yes |
 | **Constrained single host** | Public demo link, marketing | 512 MB | ⚠️ Partial — see matrix |
+| **Floo** | Managed hosting with persistent Postgres, agent-operated deploys | Managed by Floo | ⚠️ Partial — see [docs/deployment/floo.md](docs/deployment/floo.md) |
 
 A fourth option, **Kubernetes manifests** (`deploy/k8s/`), exists for orchestrating on any Kubernetes cluster. Functionally it matches a VPS deployment with more moving parts to manage.
 
@@ -224,6 +225,21 @@ For those workloads, use a VPS.
 
 ---
 
+## Floo — managed hosting with persistent Postgres
+
+[Floo](https://getfloo.com) runs the backend and frontend as managed apps
+with a managed Postgres database, operated by your agent through Floo's
+remote MCP server. Unlike the constrained single host, the database is
+persistent, so user-generated data survives redeploys; like that variant,
+no Redis or SearXNG sidecar runs alongside, so the response cache and web
+search stay off unless you provide external instances, and ChromaDB stays
+in-memory unless you attach persistent storage.
+
+See [docs/deployment/floo.md](docs/deployment/floo.md) for the step-by-step
+setup and the environment variables for each service.
+
+---
+
 ## Choosing the right variant
 
 | Your goal | Use this |
@@ -235,6 +251,7 @@ For those workloads, use a VPS.
 | Host for real users on your own infrastructure | VPS with `docker-compose.yml` + `docker-compose.prod.yml` overlay |
 | Host on a Kubernetes cluster | `deploy/k8s/` manifests |
 | Public staging link for a PR / demo | Constrained single host (acknowledge feature limits) |
+| Managed hosting with a persistent database, deploys run by your agent | Floo (see [docs/deployment/floo.md](docs/deployment/floo.md)) |
 
 If you are unsure, start with `docker-compose.quick.yml` locally — it pulls pre-built images, takes about a minute, and gives you the full feature set without any compilation.
 
@@ -246,6 +263,7 @@ If you are unsure, start with `docker-compose.quick.yml` locally — it pulls pr
 - [LOCAL_DEMO.md](LOCAL_DEMO.md) — local demo scripts (auto-seeded data)
 - [container naming](deploy/compose/docker-compose.yml) — container naming convention
 - [docs/deployment/DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md) — main deployment guide
+- [docs/deployment/floo.md](docs/deployment/floo.md) — Floo deployment variant
 - [docs/guides/deployment.md](docs/guides/deployment.md) — Docker + Caddy VPS guide
 - [docs/guides/local-development.md](docs/guides/local-development.md) — local dev workflow
 - [docs/guides/troubleshooting.md](docs/guides/troubleshooting.md) — common issues
