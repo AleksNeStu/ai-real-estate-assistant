@@ -66,7 +66,8 @@
             "default": 4.5,
             "minimum": 0.0,
             "title": "Interest Rate",
-            "type": "number"
+            "type": "number",
+            "maximum": 100.0
           },
           "land_value_ratio": {
             "default": 0.2,
@@ -1419,7 +1420,14 @@
           },
           "user_id": {
             "title": "User Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "listings_count": {
             "anyOf": [
@@ -1435,7 +1443,6 @@
         },
         "required": [
           "id",
-          "user_id",
           "average_rating",
           "total_reviews",
           "total_sales",
@@ -1893,7 +1900,14 @@
           },
           "cheaper_area": {
             "title": "Cheaper Area",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "comparison_timestamp": {
             "format": "date-time",
@@ -1902,24 +1916,41 @@
           },
           "more_properties_area": {
             "title": "More Properties Area",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "price_difference": {
             "title": "Price Difference",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "price_difference_percent": {
             "title": "Price Difference Percent",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "area1",
-          "area2",
-          "price_difference",
-          "price_difference_percent",
-          "cheaper_area",
-          "more_properties_area"
+          "area2"
         ],
         "title": "AreaComparisonResponse",
         "type": "object"
@@ -1936,7 +1967,14 @@
           },
           "avg_price": {
             "title": "Avg Price",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "avg_price_per_sqm": {
             "anyOf": [
@@ -1955,7 +1993,14 @@
           },
           "median_price": {
             "title": "Median Price",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "most_common_room_count": {
             "anyOf": [
@@ -1993,13 +2038,31 @@
               }
             ],
             "title": "Currency"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "listing_type": {
+            "type": "string",
+            "enum": [
+              "sale",
+              "rent"
+            ],
+            "title": "Listing Type",
+            "default": "sale"
           }
         },
         "required": [
           "city",
-          "property_count",
-          "avg_price",
-          "median_price"
+          "property_count"
         ],
         "title": "AreaInsightsResponse",
         "type": "object"
@@ -3376,6 +3439,20 @@
             "default": false,
             "title": "Stream",
             "type": "boolean"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "pattern": "^[a-z0-9-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider",
+            "description": "An anonymous visitor's choice of provider: one id of the deployment's free-tier choices (GET /capabilities, llm.choices). It answers first; the rest of the cascade still follows."
           }
         },
         "required": [
@@ -3441,6 +3518,18 @@
             "default": false,
             "title": "Sources Truncated",
             "type": "boolean"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider",
+            "description": "The free-tier provider that answered, when the cascade answered."
           }
         },
         "required": [
@@ -7479,7 +7568,8 @@
             "description": "Annual interest rate as percentage (e.g., 4.5 for 4.5%)",
             "minimum": 0.0,
             "title": "Interest Rate",
-            "type": "number"
+            "type": "number",
+            "maximum": 100.0
           },
           "loan_years": {
             "default": 30,
@@ -9983,31 +10073,60 @@
           },
           "new_listings_7d": {
             "title": "New Listings 7D",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "overall_trend": {
             "enum": [
               "rising",
               "falling",
-              "stable"
+              "stable",
+              "insufficient_data"
             ],
             "title": "Overall Trend",
             "type": "string"
           },
           "price_drops_7d": {
             "title": "Price Drops 7D",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "total_listings": {
             "title": "Total Listings",
             "type": "integer"
+          },
+          "listing_type": {
+            "type": "string",
+            "enum": [
+              "sale",
+              "rent"
+            ],
+            "title": "Listing Type",
+            "default": "sale"
+          },
+          "sample_size": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sample Size",
+            "description": "Listings the indicators are read from",
+            "default": 0
           }
         },
         "required": [
           "overall_trend",
           "total_listings",
-          "new_listings_7d",
-          "price_drops_7d",
           "hottest_districts",
           "coldest_districts"
         ],
@@ -10147,6 +10266,22 @@
             ],
             "title": "Trend Direction",
             "type": "string"
+          },
+          "listing_type": {
+            "type": "string",
+            "enum": [
+              "sale",
+              "rent"
+            ],
+            "title": "Listing Type",
+            "default": "sale"
+          },
+          "sample_size": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sample Size",
+            "description": "Listings the trend is read from",
+            "default": 0
           }
         },
         "required": [
@@ -10525,7 +10660,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0.0
+                "minimum": 0.0,
+                "maximum": 100.0
               },
               {
                 "type": "null"
@@ -14712,7 +14848,8 @@
             "description": "Annual interest rate as percentage",
             "minimum": 0.0,
             "title": "Interest Rate",
-            "type": "number"
+            "type": "number",
+            "maximum": 100.0
           },
           "investment_return_rate": {
             "default": 7.0,
@@ -15233,7 +15370,9 @@
           "limit": {
             "default": 10,
             "title": "Limit",
-            "type": "integer"
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0
           },
           "lon": {
             "anyOf": [
@@ -15312,7 +15451,9 @@
                   "items": {
                     "type": "number"
                   },
-                  "type": "array"
+                  "type": "array",
+                  "maxItems": 2,
+                  "minItems": 2
                 },
                 "type": "array"
               },
@@ -15382,6 +15523,10 @@
             },
             "title": "Results",
             "type": "array"
+          },
+          "parsed": {
+            "$ref": "#/components/schemas/SearchParsed",
+            "description": "What the server applied to the search"
           }
         },
         "required": [
@@ -16422,7 +16567,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0.0
+                "minimum": 0.0,
+                "maximum": 100.0
               },
               {
                 "type": "null"
@@ -18267,6 +18413,44 @@
             "title": "Count",
             "description": "Properties in the city",
             "default": 0
+          },
+          "sale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitySaleStats"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sale prices, null without sales"
+          },
+          "rent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CityRentStats"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rents, null without rentals"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency",
+            "description": "The currency the prices are in"
+          },
+          "period": {
+            "$ref": "#/components/schemas/CityPeriod",
+            "description": "The dates spanned"
           }
         },
         "type": "object",
@@ -18274,7 +18458,7 @@
           "name"
         ],
         "title": "CityCount",
-        "description": "How many properties a city holds."
+        "description": "How many properties a city holds, and what they cost."
       },
       "OutboundClickRequest": {
         "properties": {
@@ -18780,6 +18964,217 @@
         ],
         "title": "PlaceSummaryResponse",
         "description": "One city the site knows, and the districts it stands on."
+      },
+      "CityPeriod": {
+        "properties": {
+          "from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From",
+            "description": "Earliest listing date"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To",
+            "description": "Latest listing date"
+          }
+        },
+        "type": "object",
+        "title": "CityPeriod",
+        "description": "The dates the city's listings span."
+      },
+      "CityRentStats": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count",
+            "description": "Rent listings the numbers are read from",
+            "default": 0
+          },
+          "median_rent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Rent",
+            "description": "Median monthly rent"
+          }
+        },
+        "type": "object",
+        "title": "CityRentStats",
+        "description": "The rents of a city - never mixed with sale prices."
+      },
+      "CitySaleStats": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count",
+            "description": "Sale listings the numbers are read from",
+            "default": 0
+          },
+          "median_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Price",
+            "description": "Median sale price"
+          },
+          "median_price_per_sqm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Price Per Sqm",
+            "description": "Median price per m\u00b2"
+          },
+          "min_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Price",
+            "description": "Lowest sale price"
+          },
+          "max_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Price",
+            "description": "Highest sale price"
+          }
+        },
+        "type": "object",
+        "title": "CitySaleStats",
+        "description": "The sale prices of a city - never mixed with rents."
+      },
+      "SearchParsed": {
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City",
+            "description": "The catalogue city the search was limited to"
+          },
+          "unmatched_location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unmatched Location",
+            "description": "A place the query names that the catalogue does not hold"
+          },
+          "min_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Price"
+          },
+          "max_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Price"
+          },
+          "rooms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rooms"
+          },
+          "property_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Type"
+          },
+          "listing_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sale",
+                  "rent"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Type"
+          }
+        },
+        "type": "object",
+        "title": "SearchParsed",
+        "description": "What the server read out of the query and applied to the search."
       }
     },
     "securitySchemes": {
@@ -28764,21 +29159,21 @@
     },
     "/api/v1/market/area/{city}": {
       "get": {
-        "description": "Get detailed market insights for a specific city/area.",
+        "description": "Market insights for one city (optionally one of its districts), in one market (sale or rent). An unknown city or district answers 404.",
         "operationId": "get_area_insights_api_v1_market_area__city__get",
         "parameters": [
           {
-            "in": "path",
             "name": "city",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "City",
-              "type": "string"
+              "type": "string",
+              "title": "City"
             }
           },
           {
-            "in": "cookie",
-            "name": "access_token",
+            "name": "district",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -28789,8 +29184,26 @@
                   "type": "null"
                 }
               ],
-              "title": "Access Token"
-            }
+              "description": "Limit to one district",
+              "title": "District"
+            },
+            "description": "Limit to one district"
+          },
+          {
+            "name": "listing_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sale",
+                "rent"
+              ],
+              "type": "string",
+              "description": "The market to read: sale prices or monthly rents, never both together",
+              "default": "sale",
+              "title": "Listing Type"
+            },
+            "description": "The market to read: sale prices or monthly rents, never both together"
           }
         ],
         "responses": {
@@ -28815,11 +29228,6 @@
             "description": "Validation Error"
           }
         },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
         "summary": "Get insights for a single area",
         "tags": [
           "Market Analytics"
@@ -28828,7 +29236,7 @@
     },
     "/api/v1/market/compare": {
       "get": {
-        "description": "Compare market metrics between two cities/areas side by side.",
+        "description": "Compare two cities side by side, in one market (sale or rent). An unknown city answers 404.",
         "operationId": "compare_areas_api_v1_market_compare_get",
         "parameters": [
           {
@@ -28854,20 +29262,20 @@
             }
           },
           {
-            "in": "cookie",
-            "name": "access_token",
+            "in": "query",
+            "name": "listing_type",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
+              "title": "Listing Type",
+              "enum": [
+                "sale",
+                "rent"
               ],
-              "title": "Access Token"
-            }
+              "type": "string",
+              "description": "The market to read: sale prices or monthly rents, never both together",
+              "default": "sale"
+            },
+            "description": "The market to read: sale prices or monthly rents, never both together"
           }
         ],
         "responses": {
@@ -28892,11 +29300,6 @@
             "description": "Validation Error"
           }
         },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
         "summary": "Compare two areas",
         "tags": [
           "Market Analytics"
@@ -28905,7 +29308,7 @@
     },
     "/api/v1/market/indicators": {
       "get": {
-        "description": "Get current market health indicators (rising/falling/stable).",
+        "description": "Market health for one market (sale or rent). What is not measured answers null, never zero or stable.",
         "operationId": "get_market_indicators_api_v1_market_indicators_get",
         "parameters": [
           {
@@ -28927,20 +29330,20 @@
             }
           },
           {
-            "in": "cookie",
-            "name": "access_token",
+            "in": "query",
+            "name": "listing_type",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
+              "title": "Listing Type",
+              "enum": [
+                "sale",
+                "rent"
               ],
-              "title": "Access Token"
-            }
+              "type": "string",
+              "description": "The market to read: sale prices or monthly rents, never both together",
+              "default": "sale"
+            },
+            "description": "The market to read: sale prices or monthly rents, never both together"
           }
         ],
         "responses": {
@@ -28965,11 +29368,6 @@
             "description": "Validation Error"
           }
         },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
         "summary": "Get market indicators",
         "tags": [
           "Market Analytics"
@@ -29056,7 +29454,7 @@
     },
     "/api/v1/market/trends": {
       "get": {
-        "description": "Get average prices by city/district over time.",
+        "description": "Prices by city/district over time, for one market (sale or rent). An unknown city or district answers 404; too few listings answer insufficient_data, never a made-up trend.",
         "operationId": "get_market_trends_api_v1_market_trends_get",
         "parameters": [
           {
@@ -29127,20 +29525,20 @@
             }
           },
           {
-            "in": "cookie",
-            "name": "access_token",
+            "in": "query",
+            "name": "listing_type",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
+              "title": "Listing Type",
+              "enum": [
+                "sale",
+                "rent"
               ],
-              "title": "Access Token"
-            }
+              "type": "string",
+              "description": "The market to read: sale prices or monthly rents, never both together",
+              "default": "sale"
+            },
+            "description": "The market to read: sale prices or monthly rents, never both together"
           }
         ],
         "responses": {
@@ -29165,11 +29563,6 @@
             "description": "Validation Error"
           }
         },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
         "summary": "Get market trend data",
         "tags": [
           "Market Analytics"
@@ -35688,7 +36081,8 @@
               "type": "integer",
               "minimum": 0,
               "default": 0,
-              "title": "Offset"
+              "title": "Offset",
+              "maximum": 10000
             }
           },
           {
@@ -36290,6 +36684,27 @@
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Monitoring",
+          "Monitoring"
+        ],
+        "summary": "Health Check",
+        "description": "Liveness probe - checks if the service is alive.\n\nReturns 200 if the service is running, regardless of dependencies.\nUsed by Kubernetes/Docker health checks.",
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           }

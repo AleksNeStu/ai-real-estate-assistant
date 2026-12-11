@@ -3129,6 +3129,20 @@ Increment usage count when user applies a filter preset.
 | 200 | Successful Response | FilterPresetResponse |
 | 422 | Validation Error | HTTPValidationError |
 
+## GET /api/v1/health
+
+**Summary**: Health Check
+
+**Tags**: Monitoring, Monitoring
+
+Liveness probe - checks if the service is alive. Returns 200 if the service is running, regardless of dependencies. Used by Kubernetes/Docker health checks.
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | object |
+
 ## POST /api/v1/investment/analyze
 
 **Summary**: Analyze Investment
@@ -3646,14 +3660,15 @@ Update lead status (new, contacted, qualified, converted, lost).
 
 **Tags**: Market Analytics
 
-Get detailed market insights for a specific city/area.
+Market insights for one city (optionally one of its districts), in one market (sale or rent). An unknown city or district answers 404.
 
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | city | path | string | yes |  |
-| access_token | cookie | string \| null | no |  |
+| district | query | string \| null | no | Limit to one district |
+| listing_type | query | string | no | The market to read: sale prices or monthly rents, never both together |
 
 **Responses**
 
@@ -3668,7 +3683,7 @@ Get detailed market insights for a specific city/area.
 
 **Tags**: Market Analytics
 
-Compare market metrics between two cities/areas side by side.
+Compare two cities side by side, in one market (sale or rent). An unknown city answers 404.
 
 **Parameters**
 
@@ -3676,7 +3691,7 @@ Compare market metrics between two cities/areas side by side.
 |---|---|---|---|---|
 | city1 | query | string | yes | First city to compare |
 | city2 | query | string | yes | Second city to compare |
-| access_token | cookie | string \| null | no |  |
+| listing_type | query | string | no | The market to read: sale prices or monthly rents, never both together |
 
 **Responses**
 
@@ -3691,14 +3706,14 @@ Compare market metrics between two cities/areas side by side.
 
 **Tags**: Market Analytics
 
-Get current market health indicators (rising/falling/stable).
+Market health for one market (sale or rent). What is not measured answers null, never zero or stable.
 
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | city | query | string \| null | no | Filter by city |
-| access_token | cookie | string \| null | no |  |
+| listing_type | query | string | no | The market to read: sale prices or monthly rents, never both together |
 
 **Responses**
 
@@ -3736,7 +3751,7 @@ Get historical price snapshots for a specific property.
 
 **Tags**: Market Analytics
 
-Get average prices by city/district over time.
+Prices by city/district over time, for one market (sale or rent). An unknown city or district answers 404; too few listings answer insufficient_data, never a made-up trend.
 
 **Parameters**
 
@@ -3746,7 +3761,7 @@ Get average prices by city/district over time.
 | district | query | string \| null | no | Filter by district |
 | interval | query | string | no | Interval: month, quarter, year |
 | months_back | query | integer | no | Months of history |
-| access_token | cookie | string \| null | no |  |
+| listing_type | query | string | no | The market to read: sale prices or monthly rents, never both together |
 
 **Responses**
 
