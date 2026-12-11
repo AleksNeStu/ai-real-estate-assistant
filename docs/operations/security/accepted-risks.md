@@ -1,7 +1,7 @@
 # Accepted Security Risks — `AleksNeStu/ai-real-estate-assistant`
 
-**Last reviewed:** 2026-11-06
-**Previous review:** 2026-09-12
+**Last reviewed:** 2026-12-11
+**Previous review:** 2026-11-15
 **Review cadence:** weekly on Monday, in sync with `.github/dependabot.yml` schedule
 **Owner:** Alex Nesterovich
 **Scope:** Open Dependabot alerts on the `dev` branch where the upstream fix is not yet
@@ -32,6 +32,18 @@ A risk enters when **all three** are true:
 When a fix becomes available and the path to merge is clear (either auto-merge via the
 dependabot PR or a manual security PR under frozen-policy exception), the alert leaves
 this list and is tracked under the standard `pr-triage` flow.
+
+**The second way a risk enters (added 2026-12-11).** Condition 1 above is Dependabot's
+alert. A finding does **not** need one to be real: `pip-audit` against the compiled
+closure `apps/api/requirements.lock.txt` is a gate of its own — it is what
+`scripts/ci/ci_parity.py` runs, and it is what breaks when an advisory appears in the
+closure. An advisory that pip-audit reports against the lock therefore enters this
+register on the same terms, with two adjustments:
+
+- The "first patched version" is read from the advisory itself (`fix: None` in the OSV
+  record means no release carries the fix), not from the GitHub alert.
+- The live Dependabot alert state is **NOT MEASURED** unless it was actually read, and
+  the register says so in the entry rather than implying an alert exists.
 
 ---
 
@@ -349,7 +361,79 @@ the underlying vulnerable ranges).
 
 ---
 
+## UNRATED (4) — orjson memory-safety advisories (PYSEC-2026-4403 / -4404 / -4405 / -4406)
+
+- **Package:** `orjson` 3.13.0 — a **direct** pin in `apps/api/requirements.txt` (and in the
+  compiled closure `apps/api/requirements.lock.txt`), and additionally required by
+  `chromadb` (>= 3.9.12), `langgraph-sdk` (>= 3.11.5) and `langsmith` (>= 3.9.14).
+- **Advisories and what they are:**
+
+  | Advisory | Alias | Defect |
+  |---|---|---|
+  | PYSEC-2026-4404 | CVE-2026-111186 / GHSA-gxwc-9pfr-x84p | out-of-bounds write while dumping a list or a tuple (compact encoding) |
+  | PYSEC-2026-4406 | CVE-2026-120506 / GHSA-x24x-6cph-g679 | out-of-bounds write while dumping a nested array |
+  | PYSEC-2026-4403 | CVE-2026-111182 / GHSA-8w9h-qcf8-jg86 | 64-bit key-hash cache collision while loading → the wrong key is returned |
+  | PYSEC-2026-4405 | CVE-2026-111189 / GHSA-xx49-6mph-j9xm | read of already-released memory while loading from a released C-contiguous memoryview |
+
+- **Severity:** **unrated.** OSV returns `severity: null` and an empty `severity[]` for both
+  the PYSEC ids and their CVE aliases; the GitHub advisory API returns `severity: "unknown"`
+  with no CVSS object. No CVSS vector is published for any of the four as of 2026-12-11.
+  They are recorded here as unrated rather than assigned a score of our own.
+- **Published:** 2026-12-08 (PYSEC-2026-4406) and 2026-12-10 (the other three).
+- **Vulnerable range:** every current release; **no patched version exists.** Each advisory
+  carries `fix: None` and orjson 3.13.0 is the latest release — there is no version to
+  upgrade to, so the advisory cannot be closed by an upgrade.
+- **Reachability analysis in this deployment — verified live, not inferred:**
+  - The application runs ChromaDB as an **embedded** client (`PersistentClient` over the
+    rust bindings): `client type: Client`, `is HttpClient: False`, and neither
+    `chromadb.api.fastapi` nor `chromadb.server.fastapi` is imported. Every orjson call site
+    in chromadb lives in the HTTP-client classes (`chromadb/api/base_http_client.py:116`
+    inside `_raise_chroma_error`, `api/fastapi.py`, `api/async_fastapi.py`) or in the server
+    package — none of which the embedded path reaches.
+  - `langsmith` is imported at runtime (through `langchain_core`), but its orjson use is
+    confined to the tracing client, which is constructed only when `LANGCHAIN_TRACING`,
+    `LANGCHAIN_TRACING_V2` or `LANGSMITH_TRACING` is set. This application configures none
+    of them (`LANGCHAIN_TRACING=None`, `LANGCHAIN_TRACING_V2=None`, `LANGSMITH_TRACING=None`,
+    `LANGSMITH_API_KEY=None`).
+  - `langgraph-sdk` requires orjson, but the application never imports `langgraph`.
+  - `mypy` requires orjson, but only for its build-time incremental cache, and mypy lives in
+    `requirements-dev.txt` — not in the container image.
+  - **The proof run (2026-12-11):** the real FastAPI application plus a full
+    `HybridPropertyAgent` query were executed with `orjson.dumps`, `orjson.loads` and
+    `langsmith.Client.__init__` instrumented. The positive control fired
+    (`orjson.dumps`, `orjson.loads`), the agent ran, and the recorded result was
+    **ZERO orjson calls and ZERO LangSmith client constructions** on the real application
+    and agent path. The instrumentation was proven live before its silence was read as
+    absence.
+- **Why it is not fixed:** there is no upstream patch to move to. The only way to remove
+  the dependency path is to drop chromadb, langsmith or langgraph-sdk from the closure —
+  each removes product capability, which the frozen-repo policy treats as a worse outcome
+  than an accepted, unreachable advisory.
+- **Disposition:** accepted, reachability-based, exactly like the four chromadb advisories
+  above. The CI pip-audit gate names the same four ids in
+  `scripts/ci/ci_parity.py::build_pip_audit_cmd()`.
+- **Unverified:** the live **Dependabot** alert state for these four could not be read on
+  2026-12-11 — the local `gh` token is read-only and
+  `GET /repos/AleksNeStu/ai-real-estate-assistant/dependabot/alerts` answers HTTP 403
+  ("This API operation needs the delete_repo scope"). Whether Dependabot has opened
+  alerts against `orjson` is therefore **NOT MEASURED**. What IS measured: the pip-audit
+  findings against the compiled closure, and the reachability proof above.
+- **Next review:** re-check when orjson publishes a release that carries a fix for any of
+  the four, and read the Dependabot alert state from a token with the required scope.
+
+---
+
 ## History
+
+- **2026-12-11** — Four new advisories surfaced against `orjson` 3.13.0 in the compiled
+  closure (`PYSEC-2026-4403`, `-4404`, `-4405`, `-4406`; published 2026-12-08/2026-12-10,
+  severity unrated, `fix: None` for all four). They broke the local `make ci` gate, which
+  had been green in every earlier night leg. The disposition is reachability-based and is
+  documented in the UNRATED section above: the real application path was instrumented and
+  proved to make **zero** orjson calls and construct **zero** LangSmith clients. The four
+  ids were added to the named `--ignore-vuln` list in `scripts/ci/ci_parity.py` with that
+  justification. The live Dependabot alert state was **not** readable this session (403 on
+  a read-only token).
 
 - **2026-11-15** — Five alerts were open at the session start and the repository returned to
   **0 open Dependabot alerts** on `dev`:
