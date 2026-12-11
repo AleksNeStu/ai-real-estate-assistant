@@ -248,6 +248,7 @@ If you are unsure, start with `docker-compose.quick.yml` locally — it pulls pr
 - [docs/deployment/DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md) — main deployment guide
 - [docs/guides/deployment.md](docs/guides/deployment.md) — Docker + Caddy VPS guide
 - [docs/guides/local-development.md](docs/guides/local-development.md) — local dev workflow
+- [docs/deployment/fly.md](docs/deployment/fly.md) — Fly.io (experimental, two apps)
 - [docs/guides/troubleshooting.md](docs/guides/troubleshooting.md) — common issues
 - [deploy/compose/docker-compose.yml](deploy/compose/docker-compose.yml) — local / VPS compose baseline
 - [deploy/compose/docker-compose.quick.yml](deploy/compose/docker-compose.quick.yml) — pre-built-image variant

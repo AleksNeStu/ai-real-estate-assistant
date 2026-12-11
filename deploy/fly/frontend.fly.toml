@@ -1,0 +1,36 @@
+# Fly.io config for the frontend (Next.js). Runs the published GHCR image.
+# Deploy: fly deploy -c deploy/fly/frontend.fly.toml -a <your-frontend-app>
+# See docs/deployment/fly.md for the full steps and the verification status.
+#
+# BACKEND_API_URL points at the backend app's public URL:
+#   fly secrets set BACKEND_API_URL=https://<your-backend-app>.fly.dev/api/v1 -a <your-frontend-app>
+# API_ACCESS_KEY must be the same value as on the backend.
+
+[build]
+  image = "ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:latest"
+
+[env]
+  PORT = "3000"
+  HOSTNAME = "0.0.0.0"
+  NEXT_PUBLIC_API_URL = "/api/v1"
+  NEXT_PUBLIC_DEMO_MODE = "true"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  # "/" answers 307 (locale redirect); this path is proxied to the backend and
+  # answers 200 when both are up.
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/api/v1/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
