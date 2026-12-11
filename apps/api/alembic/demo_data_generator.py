@@ -55,6 +55,14 @@ from db.models import (
 )
 from vector_store.chroma_store import ChromaPropertyStore
 
+# The demo catalogue is drawn from a seeded generator, so the demo looks the
+# same on every start: the same listings, the same prices, the same
+# screenshots. The SAST rule that flags the `random` module's `random()`
+# exists for security-relevant randomness - a demo catalogue is not that,
+# and a fixed seed is the honest way to say so.
+DEMO_DATA_SEED = 20260111
+RNG = random.Random(DEMO_DATA_SEED)
+
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
@@ -258,8 +266,8 @@ def listing_coordinates(city: str, district: str) -> tuple[float, float]:
     """The coordinates of a listing - inside its district, near its centre."""
     lat, lng = district_centre(city, district)
     return (
-        lat + random.uniform(-DISTRICT_SPREAD_LAT, DISTRICT_SPREAD_LAT),
-        lng + random.uniform(-DISTRICT_SPREAD_LNG, DISTRICT_SPREAD_LNG),
+        lat + RNG.uniform(-DISTRICT_SPREAD_LAT, DISTRICT_SPREAD_LAT),
+        lng + RNG.uniform(-DISTRICT_SPREAD_LNG, DISTRICT_SPREAD_LNG),
     )
 
 
@@ -286,57 +294,57 @@ def build_demo_listing(index: int) -> dict:
     The function is pure enough to be tested: it touches no database and no
     vector store.
     """
-    city = random.choice(list(CITIES.keys()))
+    city = RNG.choice(list(CITIES.keys()))
     city_data = CITIES[city]
-    district = random.choice(city_data["districts"])
-    prop_type = random.choice(PROPERTY_TYPES)
-    listing_type = random.choice(LISTING_TYPES)
+    district = RNG.choice(city_data["districts"])
+    prop_type = RNG.choice(PROPERTY_TYPES)
+    listing_type = RNG.choice(LISTING_TYPES)
     latitude, longitude = listing_coordinates(city, district)
 
     shape = PROPERTY_SHAPE[prop_type]
-    rooms = random.randint(*shape["rooms"])
-    area_sqm = int(round(rooms * random.uniform(*SQ_M_PER_ROOM[prop_type]) / 5) * 5)
-    bathrooms = max(1, min(rooms, random.choice([1, 1, 2])))
+    rooms = RNG.randint(*shape["rooms"])
+    area_sqm = int(round(rooms * RNG.uniform(*SQ_M_PER_ROOM[prop_type]) / 5) * 5)
+    bathrooms = max(1, min(rooms, RNG.choice([1, 1, 2])))
 
-    total_floors = random.randint(*shape["floors"])
-    floor = random.randint(1, total_floors)
+    total_floors = RNG.randint(*shape["floors"])
+    floor = RNG.randint(1, total_floors)
 
     # A house is older than a flat in a new block; a loft lives in a
     # building that was once something else.
     if prop_type in ("house", "townhouse"):
-        year_built = random.randint(1955, 1995)
+        year_built = RNG.randint(1955, 1995)
     elif prop_type == "loft":
-        year_built = random.randint(1930, 1985)
+        year_built = RNG.randint(1930, 1985)
     else:
-        year_built = random.randint(1990, 2023)
+        year_built = RNG.randint(1990, 2023)
 
     # The amenities follow from the building: a two-floor house has no
     # elevator, a flat on the first floor has no balcony.
-    has_elevator = total_floors >= 4 and random.random() < 0.75
-    has_balcony = prop_type in ("apartment", "loft") and floor > 1 and random.random() < 0.6
-    has_parking = random.random() < 0.35
-    has_garden = prop_type in ("house", "townhouse") and random.random() < 0.6
-    has_garage = prop_type == "house" and random.random() < 0.5
-    has_pool = random.random() < 0.05
-    is_furnished = listing_type == "rent" and random.random() < 0.4
-    pets_allowed = random.random() < 0.5
+    has_elevator = total_floors >= 4 and RNG.random() < 0.75
+    has_balcony = prop_type in ("apartment", "loft") and floor > 1 and RNG.random() < 0.6
+    has_parking = RNG.random() < 0.35
+    has_garden = prop_type in ("house", "townhouse") and RNG.random() < 0.6
+    has_garage = prop_type == "house" and RNG.random() < 0.5
+    has_pool = RNG.random() < 0.05
+    is_furnished = listing_type == "rent" and RNG.random() < 0.4
+    pets_allowed = RNG.random() < 0.5
 
     price_per_sqm = CITY_PRICE_PER_SQM[city] if listing_type == "sale" else CITY_RENT_PER_SQM[city]
-    price = area_sqm * price_per_sqm * random.uniform(0.85, 1.2)
+    price = area_sqm * price_per_sqm * RNG.uniform(0.85, 1.2)
     if listing_type == "sale":
         price = int(round(price / 1000.0) * 1000)
     else:
         price = int(round(price / 50.0) * 50)
 
-    street = random.choice(DISTRICT_STREETS.get(city, {}).get(district) or CITY_STREETS[city])
-    number = random.randint(1, 80)
+    street = RNG.choice(DISTRICT_STREETS.get(city, {}).get(district) or CITY_STREETS[city])
+    number = RNG.randint(1, 80)
     address = f"ul. {street} {number}, {district}, {city}, Poland"
 
     rooms_word = ROOMS_WORDS.get(rooms, f"{rooms}-room")
-    title = random.choice(TITLE_TEMPLATES[prop_type]).format(
+    title = RNG.choice(TITLE_TEMPLATES[prop_type]).format(
         district=district,
         rooms=rooms_word.lower(),
-        adjective=random.choice(TITLE_ADJECTIVES),
+        adjective=RNG.choice(TITLE_ADJECTIVES),
     )
 
     amenities = []
@@ -403,15 +411,15 @@ def build_demo_listing(index: int) -> dict:
         "floor": floor,
         "total_floors": total_floors,
         "year_built": year_built,
-        "energy_rating": random.choice(["A", "B", "C", "D"]),
-        "distance_to_transport": random.randint(80, 900),
-        "distance_to_school": random.randint(150, 1800),
+        "energy_rating": RNG.choice(["A", "B", "C", "D"]),
+        "distance_to_transport": RNG.randint(80, 900),
+        "distance_to_school": RNG.randint(150, 1800),
         "latitude": latitude,
         "longitude": longitude,
         # The moment the listing was scraped, not a moment the model does
         # not carry: the deployment's own panel counts how fresh the
         # catalogue is from it.
-        "scraped_at": (datetime.now(UTC) - timedelta(days=random.randint(1, 180))).isoformat(),
+        "scraped_at": (datetime.now(UTC) - timedelta(days=RNG.randint(1, 180))).isoformat(),
         "source_platform": "demo-seed",
     }
 
@@ -572,7 +580,7 @@ class ComprehensiveDemoDataGenerator:
                 hashed_password=hashed_password,
                 is_active=True,
                 is_verified=True,
-                created_at=datetime.now(UTC) - timedelta(days=random.randint(1, 365)),
+                created_at=datetime.now(UTC) - timedelta(days=RNG.randint(1, 365)),
                 updated_at=datetime.now(UTC),
             )
             users.append(user)
@@ -619,26 +627,26 @@ class ComprehensiveDemoDataGenerator:
         searches = []
 
         for _i in range(count):
-            user_id = random.choice(self.user_ids)
-            city = random.choice(list(CITIES.keys()))
+            user_id = RNG.choice(self.user_ids)
+            city = RNG.choice(list(CITIES.keys()))
 
             search = SavedSearchDB(
                 id=str(uuid.uuid4()),
                 user_id=user_id,
-                name=f"{city} {random.choice(['apartment', 'house', 'studio'])} search",
+                name=f"{city} {RNG.choice(['apartment', 'house', 'studio'])} search",
                 filters={
                     "city": city,
-                    "property_type": random.choice(PROPERTY_TYPES),
-                    "min_price": random.randint(100000, 300000),
-                    "max_price": random.randint(400000, 800000),
-                    "min_rooms": random.randint(1, 3),
-                    "max_rooms": random.randint(3, 5),
+                    "property_type": RNG.choice(PROPERTY_TYPES),
+                    "min_price": RNG.randint(100000, 300000),
+                    "max_price": RNG.randint(400000, 800000),
+                    "min_rooms": RNG.randint(1, 3),
+                    "max_rooms": RNG.randint(3, 5),
                 },
-                alert_frequency=random.choice(["instant", "daily", "weekly", "none"]),
-                is_active=random.choice([True, False]),
-                notify_on_new=random.choice([True, False]),
-                notify_on_price_drop=random.choice([True, False]),
-                created_at=datetime.now(UTC) - timedelta(days=random.randint(1, 90)),
+                alert_frequency=RNG.choice(["instant", "daily", "weekly", "none"]),
+                is_active=RNG.choice([True, False]),
+                notify_on_new=RNG.choice([True, False]),
+                notify_on_price_drop=RNG.choice([True, False]),
+                created_at=datetime.now(UTC) - timedelta(days=RNG.randint(1, 90)),
             )
             searches.append(search)
 
@@ -652,8 +660,8 @@ class ComprehensiveDemoDataGenerator:
         seen_combinations = set()  # Track user_id + property_id combinations
 
         for _i in range(count):
-            user_id = random.choice(self.user_ids)
-            property_id = random.choice(self.property_ids)
+            user_id = RNG.choice(self.user_ids)
+            property_id = RNG.choice(self.property_ids)
 
             # Check for duplicates using set
             combination = f"{user_id}:{property_id}"
@@ -663,8 +671,8 @@ class ComprehensiveDemoDataGenerator:
                     id=str(uuid.uuid4()),
                     user_id=user_id,
                     property_id=property_id,
-                    notes=random.choice(["", "Great location", "Needs renovation", "Good price"]),
-                    created_at=datetime.now(UTC) - timedelta(days=random.randint(1, 60)),
+                    notes=RNG.choice(["", "Great location", "Needs renovation", "Good price"]),
+                    created_at=datetime.now(UTC) - timedelta(days=RNG.randint(1, 60)),
                 )
                 favorites.append(favorite)
 
@@ -685,7 +693,7 @@ class ComprehensiveDemoDataGenerator:
         ]
 
         # Use unique users for agents to avoid UNIQUE constraint on user_id
-        agent_users = random.sample(self.user_ids, min(count, len(self.user_ids)))
+        agent_users = RNG.sample(self.user_ids, min(count, len(self.user_ids)))
 
         for i in range(count):
             if i >= len(agent_users):
@@ -704,21 +712,21 @@ class ComprehensiveDemoDataGenerator:
                 id=str(uuid.uuid4()),
                 user_id=user_id,
                 agency_name=agency_names[i % len(agency_names)],
-                license_number=f"RL-{random.randint(10000, 99999)}",
-                license_state=random.choice(["CA", "NY", "TX", "FL", "IL"]),
+                license_number=f"RL-{RNG.randint(10000, 99999)}",
+                license_state=RNG.choice(["CA", "NY", "TX", "FL", "IL"]),
                 professional_email=f"agent.{i + 1}@{agency_names[i % len(agency_names)].lower().replace(' ', '')}.com",
-                professional_phone=f"+1 {random.randint(200, 999)}-{random.randint(100, 999)}-{random.randint(1000, 9999)}",
-                office_address=f"{random.randint(100, 999)} Main St, Suite {random.randint(100, 999)}, {random.choice(['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix'])}",
+                professional_phone=f"+1 {RNG.randint(200, 999)}-{RNG.randint(100, 999)}-{RNG.randint(1000, 9999)}",
+                office_address=f"{RNG.randint(100, 999)} Main St, Suite {RNG.randint(100, 999)}, {RNG.choice(['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix'])}",
                 specialties=specialty,
-                service_areas=random.sample(list(CITIES.keys()), random.randint(2, 4)),
-                property_types=random.sample(PROPERTY_TYPES, random.randint(2, 4)),
-                languages=random.sample(["en", "es", "pl", "de", "fr"], random.randint(1, 3)),
-                average_rating=round(random.uniform(3.5, 5.0), 1),
-                total_reviews=random.randint(0, 500),
-                total_sales=random.randint(0, 200),
-                total_rentals=random.randint(0, 100),
-                is_active=random.choice([True, False]),
-                created_at=datetime.now(UTC) - timedelta(days=random.randint(30, 365)),
+                service_areas=RNG.sample(list(CITIES.keys()), RNG.randint(2, 4)),
+                property_types=RNG.sample(PROPERTY_TYPES, RNG.randint(2, 4)),
+                languages=RNG.sample(["en", "es", "pl", "de", "fr"], RNG.randint(1, 3)),
+                average_rating=round(RNG.uniform(3.5, 5.0), 1),
+                total_reviews=RNG.randint(0, 500),
+                total_sales=RNG.randint(0, 200),
+                total_rentals=RNG.randint(0, 100),
+                is_active=RNG.choice([True, False]),
+                created_at=datetime.now(UTC) - timedelta(days=RNG.randint(30, 365)),
             )
             agents.append(agent)
             self.agent_ids.append(agent.id)
@@ -737,18 +745,18 @@ class ComprehensiveDemoDataGenerator:
         """
         listings = []
         for agent_id in self.agent_ids:
-            count = random.randint(4, 12)
-            property_ids = random.sample(self.property_ids, min(count, len(self.property_ids)))
+            count = RNG.randint(4, 12)
+            property_ids = RNG.sample(self.property_ids, min(count, len(self.property_ids)))
             for index, property_id in enumerate(property_ids):
                 listings.append(
                     AgentListing(
                         id=str(uuid.uuid4()),
                         agent_id=agent_id,
                         property_id=property_id,
-                        listing_type=random.choice(["sale", "rent", "both"]),
+                        listing_type=RNG.choice(["sale", "rent", "both"]),
                         is_primary=index == 0,
                         is_active=True,
-                        created_at=datetime.now(UTC) - timedelta(days=random.randint(1, 180)),
+                        created_at=datetime.now(UTC) - timedelta(days=RNG.randint(1, 180)),
                     )
                 )
 
@@ -764,17 +772,17 @@ class ComprehensiveDemoDataGenerator:
             lead = Lead(
                 id=str(uuid.uuid4()),
                 visitor_id=f"visitor-{i + 1}",
-                user_id=random.choice(self.user_ids),
+                user_id=RNG.choice(self.user_ids),
                 email=f"lead.{i + 1}@demo.com",
-                phone=f"+48 {random.randint(100, 999)} {random.randint(100, 999)} {random.randint(100, 999)}",
+                phone=f"+48 {RNG.randint(100, 999)} {RNG.randint(100, 999)} {RNG.randint(100, 999)}",
                 name=f"Demo Lead {i + 1}",
-                budget_min=random.randint(200000, 400000),
-                budget_max=random.randint(500000, 800000),
-                preferred_locations=random.sample(list(CITIES.keys()), random.randint(1, 3)),
-                status=random.choice(LEAD_STATUSES),
-                source=random.choice(["web", "mobile", "api", "referral"]),
-                current_score=random.randint(0, 100),
-                created_at=datetime.now(UTC) - timedelta(days=random.randint(1, 90)),
+                budget_min=RNG.randint(200000, 400000),
+                budget_max=RNG.randint(500000, 800000),
+                preferred_locations=RNG.sample(list(CITIES.keys()), RNG.randint(1, 3)),
+                status=RNG.choice(LEAD_STATUSES),
+                source=RNG.choice(["web", "mobile", "api", "referral"]),
+                current_score=RNG.randint(0, 100),
+                created_at=datetime.now(UTC) - timedelta(days=RNG.randint(1, 90)),
                 updated_at=datetime.now(UTC),
             )
             leads.append(lead)
@@ -790,16 +798,16 @@ class ComprehensiveDemoDataGenerator:
         for _i in range(count):
             event = UserActivityEvent(
                 id=str(uuid.uuid4()),
-                user_id_hash=hash(random.choice(self.user_ids)),
-                session_id=f"demo-session-{random.randint(1, 100)}",
-                event_type=random.choice(ACTIVITY_TYPES),
-                event_category=random.choice(["search", "property", "favorites", "analytics"]),
+                user_id_hash=hash(RNG.choice(self.user_ids)),
+                session_id=f"demo-session-{RNG.randint(1, 100)}",
+                event_type=RNG.choice(ACTIVITY_TYPES),
+                event_category=RNG.choice(["search", "property", "favorites", "analytics"]),
                 event_data={
-                    "page": random.choice(["search", "property", "favorites", "analytics"]),
-                    "duration": random.randint(10, 300),
+                    "page": RNG.choice(["search", "property", "favorites", "analytics"]),
+                    "duration": RNG.randint(10, 300),
                 },
-                duration_ms=random.randint(50, 5000),
-                event_timestamp=datetime.now(UTC) - timedelta(days=random.randint(1, 30)),
+                duration_ms=RNG.randint(50, 5000),
+                event_timestamp=datetime.now(UTC) - timedelta(days=RNG.randint(1, 30)),
             )
             events.append(event)
 
@@ -812,27 +820,27 @@ class ComprehensiveDemoDataGenerator:
         profiles = []
 
         # user_id is UNIQUE in UserPreferenceProfile, so sample unique users
-        unique_users = random.sample(self.user_ids, min(count, len(self.user_ids)))
+        unique_users = RNG.sample(self.user_ids, min(count, len(self.user_ids)))
 
         for user_id in unique_users:
             profile = UserPreferenceProfile(
                 id=str(uuid.uuid4()),
                 user_id=user_id,
-                preferred_cities=random.sample(list(CITIES.keys()), random.randint(1, 3)),
-                preferred_price_min=float(random.randint(100000, 300000)),
-                preferred_price_max=float(random.randint(500000, 1000000)),
-                preferred_rooms=random.sample([1, 2, 3, 4, 5], random.randint(1, 3)),
-                preferred_property_types=random.sample(PROPERTY_TYPES, random.randint(1, 3)),
+                preferred_cities=RNG.sample(list(CITIES.keys()), RNG.randint(1, 3)),
+                preferred_price_min=float(RNG.randint(100000, 300000)),
+                preferred_price_max=float(RNG.randint(500000, 1000000)),
+                preferred_rooms=RNG.sample([1, 2, 3, 4, 5], RNG.randint(1, 3)),
+                preferred_property_types=RNG.sample(PROPERTY_TYPES, RNG.randint(1, 3)),
                 amenity_weights={
-                    amenity: round(random.uniform(0.3, 1.0), 1)
-                    for amenity in random.sample(
-                        ["parking", "balcony", "elevator", "garden"], random.randint(1, 3)
+                    amenity: round(RNG.uniform(0.3, 1.0), 1)
+                    for amenity in RNG.sample(
+                        ["parking", "balcony", "elevator", "garden"], RNG.randint(1, 3)
                     )
                 },
-                view_count=random.randint(0, 500),
-                favorite_count=random.randint(0, 100),
-                search_count=random.randint(0, 200),
-                created_at=datetime.now(UTC) - timedelta(days=random.randint(1, 60)),
+                view_count=RNG.randint(0, 500),
+                favorite_count=RNG.randint(0, 100),
+                search_count=RNG.randint(0, 200),
+                created_at=datetime.now(UTC) - timedelta(days=RNG.randint(1, 60)),
                 updated_at=datetime.now(UTC),
             )
             profiles.append(profile)
@@ -846,42 +854,42 @@ class ComprehensiveDemoDataGenerator:
         reports = []
 
         for _i in range(count):
-            city = random.choice(list(CITIES.keys()))
-            prop_id = random.choice(self.property_ids)
+            city = RNG.choice(list(CITIES.keys()))
+            prop_id = RNG.choice(self.property_ids)
 
             report = CMAReportDB(
                 id=str(uuid.uuid4()),
-                user_id=random.choice(self.user_ids),
+                user_id=RNG.choice(self.user_ids),
                 status="completed",
                 subject_property_id=prop_id,
                 subject_data={
                     "property_id": prop_id,
                     "city": city,
-                    "estimated_value": random.randint(300000, 700000),
+                    "estimated_value": RNG.randint(300000, 700000),
                 },
                 comparables=[
                     {
                         "property_id": cid,
-                        "similarity_score": round(random.uniform(0.7, 0.99), 2),
+                        "similarity_score": round(RNG.uniform(0.7, 0.99), 2),
                         "adjustments": [],
-                        "adjusted_price": random.randint(300000, 700000),
+                        "adjusted_price": RNG.randint(300000, 700000),
                     }
-                    for cid in random.sample(self.property_ids, random.randint(3, 6))
+                    for cid in RNG.sample(self.property_ids, RNG.randint(3, 6))
                 ],
                 valuation={
-                    "estimated_value": random.randint(300000, 700000),
-                    "value_range_low": random.randint(250000, 400000),
-                    "value_range_high": random.randint(500000, 800000),
-                    "confidence_score": round(random.uniform(0.6, 0.95), 2),
-                    "price_per_sqm": random.randint(5000, 12000),
+                    "estimated_value": RNG.randint(300000, 700000),
+                    "value_range_low": RNG.randint(250000, 400000),
+                    "value_range_high": RNG.randint(500000, 800000),
+                    "confidence_score": round(RNG.uniform(0.6, 0.95), 2),
+                    "price_per_sqm": RNG.randint(5000, 12000),
                 },
                 market_context={
-                    "avg_price_per_sqm": random.randint(5000, 12000),
-                    "median_price": random.randint(350000, 600000),
-                    "trend": random.choice(["up", "down", "stable"]),
-                    "inventory_count": random.randint(10, 200),
+                    "avg_price_per_sqm": RNG.randint(5000, 12000),
+                    "median_price": RNG.randint(350000, 600000),
+                    "trend": RNG.choice(["up", "down", "stable"]),
+                    "inventory_count": RNG.randint(10, 200),
                 },
-                created_at=datetime.now(UTC) - timedelta(days=random.randint(1, 30)),
+                created_at=datetime.now(UTC) - timedelta(days=RNG.randint(1, 30)),
             )
             reports.append(report)
 
