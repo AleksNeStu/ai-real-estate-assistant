@@ -1,4 +1,4 @@
-# Compose file for self-hosted PaaS panels (Coolify, Dokploy) - pre-built GHCR images.
+# Compose file for self-hosted PaaS panels (Coolify and comparable panels) - pre-built GHCR images.
 #
 # Differences from docker-compose.quick.yml:
 #   - no host ports and no fixed container names: the panel's reverse proxy

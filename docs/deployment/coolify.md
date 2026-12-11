@@ -1,10 +1,12 @@
-# Deploying with Coolify or Dokploy
+# Deploying with a self-hosted PaaS panel
 
-[Coolify](https://coolify.io) and [Dokploy](https://dokploy.com) are open-source,
-self-hosted PaaS panels. You install one on your own VPS, point it at this
-repository (or at a compose file), and it builds, routes a domain and issues
-HTTPS certificates for you. Both run Docker Compose stacks, so the full feature
-set of the [VPS variant](../../DEPLOYMENT_VARIANTS.md) is available.
+[Coolify](https://coolify.io) is an open-source, self-hosted PaaS panel. You
+install it on your own VPS, point it at this repository (or at a compose file),
+and it builds, routes a domain and issues HTTPS certificates for you. It runs
+Docker Compose stacks, so the full feature set of the
+[VPS variant](../../DEPLOYMENT_VARIANTS.md) is available. Other panels that
+deploy a Docker Compose stack work the same way - the compose file below is the
+part that matters, not the panel.
 
 The stack is described by one file:
 [`deploy/compose/docker-compose.paas.yml`](../../deploy/compose/docker-compose.paas.yml).
@@ -17,14 +19,14 @@ ports, and leaves routing to the panel.
 |------|--------|
 | `docker-compose.paas.yml` validates (`docker compose config`) | verified 2026-12-11 |
 | The stack starts from the GHCR images; backend, frontend and Redis report healthy; `GET /api/v1/health` answers through the frontend proxy | verified 2026-12-11, local Docker |
-| The panel steps below (UI labels, domain assignment) | **not run on a live panel**; written from the Coolify and Dokploy docs |
+| The panel steps below (UI labels, domain assignment) | **not run on a live panel**; written from the Coolify docs |
 
 If a panel step differs from what you see, the compose file is the source of
 truth and the panel docs win over this page. Corrections are welcome.
 
 ## Prerequisites
 
-- A VPS with Docker and a running Coolify or Dokploy (>= 2 GB RAM recommended;
+- A VPS with Docker and a running self-hosted panel (>= 2 GB RAM recommended;
   see the sizing table in [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md#vps--dedicated-server--full-functionality)).
   Coolify needs Docker Compose 2.25 or later on the server.
 - A domain whose DNS points at the server.
@@ -56,14 +58,10 @@ Set these in the panel's environment editor.
    the backend and Redis without a domain.
 5. Deploy.
 
-## Dokploy
-
-1. **Create service -> Compose**, source Git (or raw), compose path
-   `deploy/compose/docker-compose.paas.yml`.
-2. Add the environment variables above.
-3. In the **Domains** tab add your domain for the `frontend` service, container
-   port `3000`, HTTPS on. Dokploy writes the Traefik labels for you.
-4. Deploy.
+On another panel, the equivalent is: add a Compose service whose source is this
+repository and whose compose path is `deploy/compose/docker-compose.paas.yml`, set
+the same variables, give the `frontend` service the domain on port `3000`, and
+deploy. The compose file is the contract; the panel's own labels differ.
 
 ## Verify
 
