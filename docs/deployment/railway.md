@@ -3,7 +3,7 @@
 [Railway](https://railway.com) runs the two pre-built GHCR images as two services
 in one project: the FastAPI backend and the Next.js frontend. The frontend calls
 the backend over Railway's private network, so only the frontend gets a public
-domain. The images are the same ones the VPS and Coolify/Dokploy variants use,
+domain. The images are the same ones the VPS and the Coolify variant use,
 so nothing is built on Railway.
 
 > `railway.toml` in the repository root is a separate, older recipe (Nixpacks,
