@@ -9,7 +9,10 @@ Three things make it more than a copy of that shape:
 * the model list names the models the endpoint serves **today**. The catalogue
   turns over weekly, so a provider that lists a model the endpoint refuses
   builds nothing — the same failure the Groq provider was rewritten for. The
-  list is measured against the vendor's own model pages;
+  list is measured against the endpoint's own catalogue first —
+  ``GET https://integrate.api.nvidia.com/v1/models`` answers 200 without a key
+  and lists the ids the service serves (measured 2026-12-11) — and against the
+  vendor's own model pages for the context windows;
 * the list is **updatable without a code change** — ``NVIDIA_MODELS`` (a
   comma-separated list of model ids) is appended to the curated list, the same
   shape as ``GROQ_MODELS`` and ``MINIMAX_MODELS``;
