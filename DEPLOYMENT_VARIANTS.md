@@ -249,6 +249,7 @@ If you are unsure, start with `docker-compose.quick.yml` locally — it pulls pr
 - [docs/guides/deployment.md](docs/guides/deployment.md) — Docker + Caddy VPS guide
 - [docs/guides/local-development.md](docs/guides/local-development.md) — local dev workflow
 - [docs/guides/troubleshooting.md](docs/guides/troubleshooting.md) — common issues
+- [docs/deployment/cloud-run.md](docs/deployment/cloud-run.md) — Google Cloud Run (experimental, two services)
 - [deploy/compose/docker-compose.yml](deploy/compose/docker-compose.yml) — local / VPS compose baseline
 - [deploy/compose/docker-compose.quick.yml](deploy/compose/docker-compose.quick.yml) — pre-built-image variant
 - [deploy/compose/docker-compose.prod.yml](deploy/compose/docker-compose.prod.yml) — production overlay
