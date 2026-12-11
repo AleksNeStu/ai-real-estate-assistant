@@ -247,6 +247,7 @@ If you are unsure, start with `docker-compose.quick.yml` locally — it pulls pr
 - [container naming](deploy/compose/docker-compose.yml) — container naming convention
 - [docs/deployment/DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md) — main deployment guide
 - [docs/guides/deployment.md](docs/guides/deployment.md) — Docker + Caddy VPS guide
+- [docs/deployment/railway.md](docs/deployment/railway.md) — Railway (two Docker image services)
 - [docs/guides/local-development.md](docs/guides/local-development.md) — local dev workflow
 - [docs/guides/troubleshooting.md](docs/guides/troubleshooting.md) — common issues
 - [deploy/compose/docker-compose.yml](deploy/compose/docker-compose.yml) — local / VPS compose baseline
