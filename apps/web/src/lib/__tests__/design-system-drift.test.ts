@@ -61,6 +61,11 @@ function copyOfTheCheckedTree(): string {
     'DESIGN.md',
   ]) {
     const from = path.join(REPO_ROOT, relative);
+    // A path the checkout does not carry is skipped, the way the checker
+    // skips it: DESIGN.md is gitignored, so it is present on a developer
+    // machine and absent from a clean CI checkout. Copying it as if it were
+    // guaranteed made this test green locally and red in CI.
+    if (!fs.existsSync(from)) continue;
     const to = path.join(temp, relative);
     fs.mkdirSync(path.dirname(to), { recursive: true });
     if (fs.statSync(from).isDirectory()) {
