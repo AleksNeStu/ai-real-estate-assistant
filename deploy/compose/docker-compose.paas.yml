@@ -1,0 +1,80 @@
+# Compose file for self-hosted PaaS panels (Coolify, Dokploy) - pre-built GHCR images.
+#
+# Differences from docker-compose.quick.yml:
+#   - no host ports and no fixed container names: the panel's reverse proxy
+#     (Traefik / Caddy) routes a domain to the frontend, so nothing may bind
+#     8082 / 3082 on the host and two copies of the stack can coexist;
+#   - the image tag is a variable, so a panel can pin a release.
+#
+# Only the frontend needs a public domain (container port 3000). The browser
+# never talks to the backend: the frontend proxies /api/v1/* server-side and
+# injects API_ACCESS_KEY.
+#
+# Required variables (set them in the panel): API_ACCESS_KEY, and one LLM
+# provider key - or leave DEMO_MODE=true to run on the built-in MockLLM.
+
+services:
+  backend:
+    image: ghcr.io/aleksnestu/ai-real-estate-assistant/backend:${AIRE_IMAGE_TAG:-latest}
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - API_ACCESS_KEY=${API_ACCESS_KEY:?set API_ACCESS_KEY (openssl rand -hex 32)}
+      - DEFAULT_PROVIDER=${DEFAULT_PROVIDER:-minimax}
+      - CORS_ALLOW_ORIGINS=${CORS_ALLOW_ORIGINS:-*}
+      - DEMO_MODE=${DEMO_MODE:-true}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - MINIMAX_API_KEY=${MINIMAX_API_KEY:-}
+      - CACHE_ENABLED=${CACHE_ENABLED:-true}
+      - CACHE_REDIS_URL=${CACHE_REDIS_URL:-redis://redis:6379}
+    expose:
+      - "8000"
+    volumes:
+      - chroma_data:/app/chroma_db
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  frontend:
+    image: ghcr.io/aleksnestu/ai-real-estate-assistant/frontend:${AIRE_IMAGE_TAG:-latest}
+    environment:
+      - NEXT_PUBLIC_API_URL=/api/v1
+      - BACKEND_API_URL=http://backend:8000/api/v1
+      - API_ACCESS_KEY=${API_ACCESS_KEY:?set API_ACCESS_KEY (openssl rand -hex 32)}
+      - NEXT_PUBLIC_DEMO_MODE=${NEXT_PUBLIC_DEMO_MODE:-true}
+    expose:
+      - "3000"
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "100mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  chroma_data:
+  redis_data:

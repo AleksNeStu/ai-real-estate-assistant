@@ -246,6 +246,7 @@ If you are unsure, start with `docker-compose.quick.yml` locally — it pulls pr
 - [LOCAL_DEMO.md](LOCAL_DEMO.md) — local demo scripts (auto-seeded data)
 - [container naming](deploy/compose/docker-compose.yml) — container naming convention
 - [docs/deployment/DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md) — main deployment guide
+- [docs/deployment/coolify-dokploy.md](docs/deployment/coolify-dokploy.md) — Coolify / Dokploy (self-hosted PaaS panels)
 - [docs/guides/deployment.md](docs/guides/deployment.md) — Docker + Caddy VPS guide
 - [docs/guides/local-development.md](docs/guides/local-development.md) — local dev workflow
 - [docs/guides/troubleshooting.md](docs/guides/troubleshooting.md) — common issues
