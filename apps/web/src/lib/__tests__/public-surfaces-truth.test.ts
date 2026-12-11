@@ -16,7 +16,7 @@ import { LLMS_TXT_BASE } from '../llms-txt';
  * is still only a browse surface.
  *
  * These tests are the drift guard. They read the backend's provider registry
- * too, because "16 providers" is exactly the kind of number that rots: the
+ * too, because "18 providers" is exactly the kind of number that rots: the
  * registry grew a provider and the public copy did not.
  */
 
@@ -44,6 +44,7 @@ const PROVIDER_NAMES: Record<string, string> = {
   huggingface: 'HuggingFace',
   ollama: 'local Ollama',
   minimax: 'MiniMax',
+  nvidia: 'NVIDIA NIM',
 };
 
 /** The wording a locale uses for the providers it does not translate. */
@@ -147,11 +148,11 @@ describe('the public surfaces do not contradict the deployment', () => {
       expect(faqAnswer('pl')).not.toBe(faqAnswer('en'));
     });
 
-    it('both catalogues name the seventeen providers', () => {
+    it('both catalogues name the eighteen providers', () => {
       for (const locale of ['en', 'pl']) {
         const answer = faqProviderAnswer(locale);
         const overrides = PROVIDER_NAMES_BY_LOCALE[locale] ?? {};
-        expect(answer).toMatch(/^17: /);
+        expect(answer).toMatch(/^18: /);
         for (const [key, name] of Object.entries(PROVIDER_NAMES)) {
           expect(answer).toContain(overrides[key] ?? name);
         }

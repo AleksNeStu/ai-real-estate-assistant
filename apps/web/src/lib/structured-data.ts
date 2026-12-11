@@ -69,10 +69,10 @@ const DEFAULT_COPY: StructuredDataCopy = {
     },
     {
       question: 'Which LLM providers are supported?',
-      // The registry carries seventeen, not the six the answer used to name.
+      // The registry carries eighteen, not the six the answer used to name.
       // A count that is wrong here is the same lie the FAQ told about the demo.
       answer:
-        '17 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, and local Ollama. Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.',
+        '18 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, and local Ollama. Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.',
     },
     {
       question: 'Is there a hosted version with real data?',

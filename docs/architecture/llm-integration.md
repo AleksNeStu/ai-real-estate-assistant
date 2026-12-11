@@ -88,7 +88,7 @@ flowchart TD
 
 ## Supported Providers
 
-Sixteen providers are wired through ``ModelProviderFactory``. Most ride
+Eighteen providers are wired through ``ModelProviderFactory``. Most ride
 on the same OpenAI-compatible chat client (``ChatOpenAI``); only Anthropic
 and Google use their native SDKs. Per-provider model catalogs come from
 each provider's ``list_models()`` — the row count varies as new models ship.
@@ -111,11 +111,12 @@ each provider's ``list_models()`` — the row count varies as new models ship.
 | Fireworks AI | `fireworks` | api.fireworks.ai/inference/v1 | `FIREWORKS_API_KEY` | Sub-200ms TTFT, OpenAI-compat |
 | HuggingFace | `huggingface` | router.huggingface.co/v1 | `HUGGINGFACE_API_KEY` | 100k+ community models |
 | MiniMax | `minimax` | api.minimax.io/v1 | `REALT_MINIMAX_API_KEY` / `MINIMAX_API_KEY` | OpenAI-compat, the demo's primary |
+| NVIDIA NIM | `nvidia` | integrate.api.nvidia.com/v1 | `NVIDIA_API_KEY` | OpenAI-compat, Nemotron/GLM; free grant is trial credits |
 | Ollama | `ollama` | localhost:11434 | *(local)* | No API key, runs on host |
 
 The full model list for each provider lives in
 ``apps/api/models/providers/<slug>.py`` — those files are the source of
-truth, not this doc. The factory dynamically registers the 16 slugs via
+truth, not this doc. The factory dynamically registers the 18 slugs via
 ``ModelProviderFactory.list_providers()``.
 
 ### Configuration example (OpenAI default)

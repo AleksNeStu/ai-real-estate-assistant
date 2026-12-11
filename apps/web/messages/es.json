@@ -3399,7 +3399,7 @@
       "demoNote": "La demo responde con un modelo que pagamos nosotros, así que explorar no cuesta nada: sin registro y sin claves.",
       "statLanguages": "9",
       "statLanguagesLabel": "idiomas de la interfaz",
-      "statProviders": "17",
+      "statProviders": "18",
       "statProvidersLabel": "proveedores de modelos de IA o un modelo local",
       "instrumentParsed": "Filtros detectados:",
       "instrumentOpenAll": "Abrir los {count}",
@@ -3489,7 +3489,7 @@
       },
       "2": {
         "title": "Tu propia clave",
-        "text": "Un despliegue real usa la clave de proveedor que aportas: cualquiera de los 17 proveedores o un Ollama local, y pasa al siguiente cuando uno falla."
+        "text": "Un despliegue real usa la clave de proveedor que aportas: cualquiera de los 18 proveedores o un Ollama local, y pasa al siguiente cuando uno falla."
       },
       "3": {
         "title": "Tus propios datos",
@@ -3579,7 +3579,7 @@
           "pv": "Incluido"
         },
         {
-          "cap": "LLM en la nube (17 proveedores) · el Ollama local no necesita ninguna",
+          "cap": "LLM en la nube (18 proveedores) · el Ollama local no necesita ninguna",
           "repo": "Requiere tu propia clave",
           "repoState": "key",
           "pv": "Gestionado"
@@ -3647,7 +3647,7 @@
       "q1": "¿Puedo ejecutarlo en mi propio servidor?",
       "a1": "Sí: para eso es el proyecto. Un archivo compose, o deja que lo haga el CI de este repositorio: da al flujo de despliegue self-host una clave y una dirección como secretos del repositorio, y cada etiqueta de lanzamiento actualiza tu máquina a las nuevas imágenes.",
       "q2": "¿Cuesta algo probarlo?",
-      "a2": "No. La demo no necesita cuenta ni clave. Para tu propio despliegue aportas una clave de cualquiera de los 17 proveedores o usas un Ollama local; la app pasa al siguiente proveedor cuando uno falla.",
+      "a2": "No. La demo no necesita cuenta ni clave. Para tu propio despliegue aportas una clave de cualquiera de los 18 proveedores o usas un Ollama local; la app pasa al siguiente proveedor cuando uno falla.",
       "q3": "¿Cuál es la diferencia con la versión alojada?",
       "a3": "El motor es el mismo. El plan alojado añade feeds de datos en vivo, cuentas, búsquedas guardadas, alertas y un CRM de IA: mira PropVector AI.",
       "q4": "¿Qué idiomas?",

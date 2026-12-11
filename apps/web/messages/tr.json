@@ -3399,7 +3399,7 @@
       "demoNote": "Demo bizim ödediğimiz bir modelle yanıt verir, keşfetmek hiçbir şeye mal olmaz: kayıt yok, anahtar yok.",
       "statLanguages": "9",
       "statLanguagesLabel": "arayüz dili",
-      "statProviders": "17",
+      "statProviders": "18",
       "statProvidersLabel": "yapay zekâ modeli sağlayıcısı veya yerel bir model",
       "instrumentParsed": "Bulunan filtreler:",
       "instrumentOpenAll": "Tümünü aç ({count})",
@@ -3489,7 +3489,7 @@
       },
       "2": {
         "title": "Kendi anahtarınız",
-        "text": "Gerçek bir kurulum, getirdiğiniz sağlayıcı anahtarını kullanır (17 sağlayıcıdan herhangi biri ya da yerel bir Ollama) ve bir sağlayıcı başarısız olduğunda bir sonrakine geçer."
+        "text": "Gerçek bir kurulum, getirdiğiniz sağlayıcı anahtarını kullanır (18 sağlayıcıdan herhangi biri ya da yerel bir Ollama) ve bir sağlayıcı başarısız olduğunda bir sonrakine geçer."
       },
       "3": {
         "title": "Kendi veriniz",
@@ -3579,7 +3579,7 @@
           "pv": "Dahil"
         },
         {
-          "cap": "Bulut LLM'leri (17 sağlayıcı) · yerel Ollama hiçbir şey gerektirmez",
+          "cap": "Bulut LLM'leri (18 sağlayıcı) · yerel Ollama hiçbir şey gerektirmez",
           "repo": "Kendi anahtarınız gerekir",
           "repoState": "key",
           "pv": "Yönetilen"
@@ -3647,7 +3647,7 @@
       "q1": "Kendi sunucumda çalıştırabilir miyim?",
       "a1": "Evet. Proje tam bunun için var. Tek bir compose dosyası, ya da bu deponun CI'ı yapsın: self-host dağıtım iş akışına bir anahtar ve bir adresi depo sırları olarak verin; her sürüm etiketi makinenizi yeni imajlara taşır.",
       "q2": "Denemek bir şeye mal olur mu?",
-      "a2": "Hayır. Demo hesap veya anahtar istemez. Kendi kurulumun için 17 sağlayıcıdan birinin anahtarını getirirsin ya da yerel bir Ollama kullanırsın; bir sağlayıcı başarısız olursa uygulama sıradakine geçer.",
+      "a2": "Hayır. Demo hesap veya anahtar istemez. Kendi kurulumun için 18 sağlayıcıdan birinin anahtarını getirirsin ya da yerel bir Ollama kullanırsın; bir sağlayıcı başarısız olursa uygulama sıradakine geçer.",
       "q3": "Barındırılan sürümle farkı ne?",
       "a3": "Motor aynı. Barındırılan paket canlı veri akışlarını, hesapları, kayıtlı aramaları, alarmları ve bir AI CRM'i ekler. PropVector AI'ye bakın.",
       "q4": "Hangi diller?",

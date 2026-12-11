@@ -3399,7 +3399,7 @@
       "demoNote": "A demo responde com um modelo que pagamos nós, por isso explorar não custa nada: sem cadastro, sem chaves.",
       "statLanguages": "9",
       "statLanguagesLabel": "idiomas de interface",
-      "statProviders": "17",
+      "statProviders": "18",
       "statProvidersLabel": "provedores de modelos de IA ou um modelo local",
       "instrumentParsed": "Filtros encontrados:",
       "instrumentOpenAll": "Abrir todos os {count}",
@@ -3489,7 +3489,7 @@
       },
       "2": {
         "title": "A sua própria chave",
-        "text": "Uma implantação real usa a chave de fornecedor que traz (qualquer um de 17 fornecedores, ou um Ollama local) e passa para a seguinte quando um fornecedor falha."
+        "text": "Uma implantação real usa a chave de fornecedor que traz (qualquer um de 18 fornecedores, ou um Ollama local) e passa para a seguinte quando um fornecedor falha."
       },
       "3": {
         "title": "Os seus próprios dados",
@@ -3579,7 +3579,7 @@
           "pv": "Incluído"
         },
         {
-          "cap": "LLMs na nuvem (17 fornecedores) · o Ollama local não exige nenhuma",
+          "cap": "LLMs na nuvem (18 fornecedores) · o Ollama local não exige nenhuma",
           "repo": "Exige a sua chave",
           "repoState": "key",
           "pv": "Gerido"
@@ -3647,7 +3647,7 @@
       "q1": "Posso executá-lo no meu próprio servidor?",
       "a1": "Sim. É para isso que o projeto existe. Um ficheiro compose, ou deixe o CI deste repositório fazê-lo: dê ao fluxo de trabalho de deploy self-host uma chave e um endereço como segredos do repositório, e cada tag de lançamento atualiza a sua máquina para as novas imagens.",
       "q2": "Experimentar custa alguma coisa?",
-      "a2": "Não. A demonstração não exige conta nem chave. Para o seu próprio ambiente, você traz a chave de qualquer um dos 17 provedores ou usa um Ollama local; o app passa para o próximo provedor quando um falha.",
+      "a2": "Não. A demonstração não exige conta nem chave. Para o seu próprio ambiente, você traz a chave de qualquer um dos 18 provedores ou usa um Ollama local; o app passa para o próximo provedor quando um falha.",
       "q3": "Qual é a diferença em relação à versão alojada?",
       "a3": "O motor é o mesmo. O nível alojado acrescenta feeds de dados ao vivo, contas, pesquisas guardadas, alertas e um CRM de IA. Ver o PropVector AI.",
       "q4": "Que idiomas?",

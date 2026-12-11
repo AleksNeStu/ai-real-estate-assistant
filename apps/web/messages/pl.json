@@ -4105,7 +4105,7 @@
         "q6": "Które języki są obsługiwane?",
         "a6": "9 języków interfejsu i czatu: angielski, polski, rosyjski, niemiecki, hiszpański, włoski, portugalski, turecki i ukraiński. Dołączone są etykiety zgodności z unijnym AI Act.",
         "q7": "Którzy dostawcy LLM są obsługiwani?",
-        "a7": "17: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax oraz lokalny Ollama. Automatyczny łańcuch zapasowy zapewnia niezawodność. Wybór dostawcy odbywa się per zadanie i per użytkownik, z kaskadą priorytetów.",
+        "a7": "18: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM oraz lokalny Ollama. Automatyczny łańcuch zapasowy zapewnia niezawodność. Wybór dostawcy odbywa się per zadanie i per użytkownik, z kaskadą priorytetów.",
         "q8": "Czy istnieje wersja hostowana z prawdziwymi danymi?",
         "a8": "Tak. PropVector AI (propvectorai.com) oferuje hostowane warianty z danymi na żywo, zarządzanymi kontami i funkcjami dla enterprise. Otwarte repozytorium skupia się na rdzeniu silnika i samodzielnie uruchamialnym demo."
       }
@@ -4155,7 +4155,7 @@
       "demoNote": "Demo odpowiada modelem, za który płacimy my, więc przeglądanie nic nie kosztuje: bez rejestracji, bez kluczy.",
       "statLanguages": "9",
       "statLanguagesLabel": "języków interfejsu",
-      "statProviders": "17",
+      "statProviders": "18",
       "statProvidersLabel": "dostawców modeli AI lub model lokalny",
       "statLive": "na żywo",
       "statLiveLabel": "asystent, bez rejestracji",
@@ -4272,7 +4272,7 @@
       },
       "2": {
         "title": "Twój własny klucz",
-        "text": "Prawdziwe wdrożenie używa klucza dostawcy, którego przyniesiesz (dowolnego z 17 dostawców albo lokalnego Ollama) i przechodzi do następnego, gdy dostawca zawiedzie."
+        "text": "Prawdziwe wdrożenie używa klucza dostawcy, którego przyniesiesz (dowolnego z 18 dostawców albo lokalnego Ollama) i przechodzi do następnego, gdy dostawca zawiedzie."
       },
       "3": {
         "title": "Twoje własne dane",
@@ -4283,7 +4283,7 @@
       "run": {
         "badge": "MIT · bezpłatnie",
         "title": "Uruchom sam",
-        "body": "Twój serwer, Twoje klucze, Twoje dane. Wersja z tego repozytorium ma oficjalne ceny transakcji notarialnych z Rejestru Cen Nieruchomości, wycenę wraz z jej dowodami, pamięć kupującego, alerty dla zapisanych wyszukiwań oraz 17 dostawców LLM, do których sam dokładasz klucze. Skopiuj repozytorium, zmień je, wydaj pod własną nazwą; nie musisz o nic pytać. Backlog jest publiczny; propozycje są czytane i wykorzystywane.",
+        "body": "Twój serwer, Twoje klucze, Twoje dane. Wersja z tego repozytorium ma oficjalne ceny transakcji notarialnych z Rejestru Cen Nieruchomości, wycenę wraz z jej dowodami, pamięć kupującego, alerty dla zapisanych wyszukiwań oraz 18 dostawców LLM, do których sam dokładasz klucze. Skopiuj repozytorium, zmień je, wydaj pod własną nazwą; nie musisz o nic pytać. Backlog jest publiczny; propozycje są czytane i wykorzystywane.",
         "ctaFork": "Skopiuj na GitHubie",
         "ctaSuggest": "Zaproponuj coś",
         "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
@@ -4366,7 +4366,7 @@
           "pv": "W cenie"
         },
         {
-          "cap": "Modele w chmurze (17 dostawców) · lokalny Ollama nie wymaga klucza",
+          "cap": "Modele w chmurze (18 dostawców) · lokalny Ollama nie wymaga klucza",
           "repo": "Wymaga własnego klucza",
           "repoState": "key",
           "pv": "Zarządzane"
@@ -4444,7 +4444,7 @@
       "q1": "Czy mogę uruchomić to na własnym serwerze?",
       "a1": "Tak. Po to ten projekt istnieje. Jeden plik compose albo niech zrobi to CI tego repozytorium: podaj workflow wdrożenia self-host klucz i adres jako sekrety repozytorium, a każdy tag wydania przewinie Twoją maszynę na nowe obrazy.",
       "q2": "Czy wypróbowanie coś kosztuje?",
-      "a2": "Nie. Demo nie wymaga konta ani klucza. Do własnego wdrożenia podajesz klucz jednego z 17 dostawców albo używasz lokalnego Ollama; aplikacja przechodzi do kolejnego dostawcy, gdy jeden zawiedzie.",
+      "a2": "Nie. Demo nie wymaga konta ani klucza. Do własnego wdrożenia podajesz klucz jednego z 18 dostawców albo używasz lokalnego Ollama; aplikacja przechodzi do kolejnego dostawcy, gdy jeden zawiedzie.",
       "q3": "Czym różni się to od wersji hostowanej?",
       "a3": "Silnik jest ten sam. Wersja hostowana dokłada żywe strumienie danych, konta, zapisane wyszukiwania, alerty i AI CRM. Zobacz PropVector AI.",
       "q4": "Które języki?",

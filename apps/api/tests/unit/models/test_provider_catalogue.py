@@ -1,6 +1,6 @@
 """The provider catalogue is the list the README publishes.
 
-The README says the product answers from "17 providers" and names them.
+The README says the product answers from "18 providers" and names them.
 Nothing asserted that list: a provider dropped from the registry - or a
 module that stopped importing - would have shipped silently, and the README
 would have kept claiming a provider the product cannot reach.
@@ -16,7 +16,7 @@ import pytest
 from models.provider_factory import _PROVIDER_CLASS_NAMES, _PROVIDER_MODULES
 
 # The providers the README names, in the order it names them.
-THE_SEVENTEEN = [
+THE_EIGHTEEN = [
     "openai",
     "anthropic",
     "google",
@@ -34,6 +34,7 @@ THE_SEVENTEEN = [
     "huggingface",
     "ollama",
     "minimax",
+    "nvidia",
 ]
 
 # The environment variable of each provider. The names are not always the
@@ -57,19 +58,20 @@ THE_ENV_VARIABLE = {
     "huggingface": "HUGGINGFACE_API_KEY",
     "ollama": "OLLAMA_API_BASE",
     "minimax": "MINIMAX_API_KEY",
+    "nvidia": "NVIDIA_API_KEY",
 }
 
 
-def test_the_registry_holds_the_seventeen_providers_the_readme_names():
-    assert set(_PROVIDER_MODULES) == set(THE_SEVENTEEN)
-    assert len(_PROVIDER_MODULES) == 17
+def test_the_registry_holds_the_eighteen_providers_the_readme_names():
+    assert set(_PROVIDER_MODULES) == set(THE_EIGHTEEN)
+    assert len(_PROVIDER_MODULES) == 18
 
 
 def test_every_provider_has_a_module_and_a_class():
     assert set(_PROVIDER_CLASS_NAMES) == set(_PROVIDER_MODULES)
 
 
-@pytest.mark.parametrize("slug", THE_SEVENTEEN)
+@pytest.mark.parametrize("slug", THE_EIGHTEEN)
 def test_every_provider_module_imports_and_exposes_its_class(slug):
     module = importlib.import_module(_PROVIDER_MODULES[slug])
     class_name = _PROVIDER_CLASS_NAMES[slug]
@@ -80,7 +82,7 @@ def test_every_provider_module_imports_and_exposes_its_class(slug):
 def test_the_env_example_documents_every_provider():
     """A self-hoster has to be able to configure what the README offers.
 
-    Nine of the seventeen had no variable in the example file, so the claim
+    Nine of the eighteen had no variable in the example file, so the claim
     was true and the configuration was impossible without reading
     settings.py. The names are not always the slug in upper case: Grok is
     XAI, Qwen is DashScope, and Ollama needs no key at all.

@@ -146,6 +146,14 @@ class AppSettings(BaseModel):
         default_factory=lambda: os.getenv("HUGGINGFACE_API_KEY"),
         description="HuggingFace Inference Router API key - 100k+ community models",
     )
+    nvidia_api_key: Optional[str] = Field(
+        default_factory=lambda: os.getenv("NVIDIA_API_KEY"),
+        description=(
+            "NVIDIA NIM API key - OpenAI-compatible endpoint serving Nemotron, GLM and "
+            "other models. The free grant is TRIAL CREDITS, not an unlimited tier, so "
+            "this provider stays out of the demo's free cascade."
+        ),
+    )
 
     # Multi-Provider Failover Configuration
     provider_api_keys: dict[str, list[str]] = Field(
@@ -1204,6 +1212,9 @@ def update_api_key(provider: str, api_key: str) -> None:
     elif provider == "huggingface":
         settings.huggingface_api_key = api_key
         os.environ["HUGGINGFACE_API_KEY"] = api_key
+    elif provider == "nvidia":
+        settings.nvidia_api_key = api_key
+        os.environ["NVIDIA_API_KEY"] = api_key
 
     # Clear the provider and the LLM caches so the new key takes effect
     from api.dependencies import clear_llm_cache

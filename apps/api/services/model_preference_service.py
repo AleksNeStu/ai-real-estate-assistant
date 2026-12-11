@@ -211,6 +211,17 @@ AVAILABLE_MODELS: dict[str, list[str]] = {
         "qwen-turbo-latest",
         "qwen-max-latest",
     ],
+    "nvidia": [
+        # The models NVIDIA NIM serves today (measured 2026-12-11 on
+        # build.nvidia.com). The catalogue turns over weekly, so
+        # NVIDIA_MODELS adds to this list without a code change.
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "nvidia/nemotron-3.5-bolt-e4b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "z-ai/glm-5.3-flash",
+        "minimaxai/minimax-m3.1-flash",
+    ],
 }
 
 

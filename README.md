@@ -8,7 +8,7 @@
 
 An open-source conversational assistant for property search, financial analysis
 and market insight. Ask for *"2-bedroom apartment in Kraków under 500k"* and it
-answers from a semantic index over your own catalogue — with 17 LLM providers,
+answers from a semantic index over your own catalogue — with 18 LLM providers,
 a toolbelt behind the chat (mortgage, comparison, ROI, valuation) and nine
 languages.
 
@@ -523,7 +523,7 @@ Full notes: [v5.7.4 release](https://github.com/AleksNeStu/ai-real-estate-assist
 
 ## Why developers pick this
 
-1. **Multi-provider LLM routing** — `17` providers with an automatic fallback
+1. **Multi-provider LLM routing** — `18` providers with an automatic fallback
    chain; a per-request provider selection by header or parameter, no code
    change to switch models.
 2. **Hybrid RAG + vector search** — a query-complexity classifier routes
@@ -541,7 +541,7 @@ Full notes: [v5.7.4 release](https://github.com/AleksNeStu/ai-real-estate-assist
 | Frontend | Next.js `16` + React `19` |
 | Vector DB | ChromaDB (semantic search + MMR reranking) |
 | Relational DB | PostgreSQL / SQLite |
-| LLM providers | OpenAI, Anthropic, Google, Grok, DeepSeek, MiniMax, OpenRouter, Together AI, Fireworks AI, HuggingFace, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, local Ollama |
+| LLM providers | OpenAI, Anthropic, Google, Grok, DeepSeek, MiniMax, OpenRouter, Together AI, Fireworks AI, HuggingFace, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, NVIDIA NIM, local Ollama |
 | Container | Docker / Docker Compose |
 | CI/CD | GitHub Actions (CI, GHCR images, deploy) |
 | Monitoring | Uptime Kuma + structured logs |
@@ -688,7 +688,7 @@ the hosted tier adds on top:
 | Conversational property Q&A over your own data | Free | Included |
 | **Official notarial transaction prices** (Rejestr Cen Nieruchomości) | Free | Included |
 | Valuation with its evidence — comparables, sample size, period | Free | Included |
-| Bring your own LLM keys (`17` providers), local Ollama | Free | Included |
+| Bring your own LLM keys (`18` providers), local Ollama | Free | Included |
 | Hybrid vector + keyword search (ChromaDB) with MMR reranking | Free | Included |
 | Buyer memory — budget, ruled-out areas, liked listings | Free | Included |
 | Accounts, favourites, saved searches | Free | Included |
@@ -759,7 +759,7 @@ machine onto the new images. See [Deploy it your way](#deploy-it-your-way).
 **Do I need a paid API key?**
 Not to look around. The demo answers with a model we pay for, so it costs
 nothing to explore, and a local model takes over when the hosted one is
-unreachable. For real answers you bring your own key — any of `17` providers, or
+unreachable. For real answers you bring your own key — any of `18` providers, or
 a local Ollama — and the app falls back to the next one when a provider fails.
 
 **What is the difference to the hosted version?**

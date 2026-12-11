@@ -3399,7 +3399,7 @@
       "demoNote": "La demo risponde con un modello che paghiamo noi, quindi esplorare non costa nulla: niente registrazione, niente chiavi.",
       "statLanguages": "9",
       "statLanguagesLabel": "lingue dell'interfaccia",
-      "statProviders": "17",
+      "statProviders": "18",
       "statProvidersLabel": "provider di modelli AI o un modello locale",
       "instrumentParsed": "Filtri trovati:",
       "instrumentOpenAll": "Apri tutti ({count})",
@@ -3489,7 +3489,7 @@
       },
       "2": {
         "title": "La tua chiave",
-        "text": "Un'installazione reale usa la chiave del provider che porti tu (uno qualsiasi dei 17 provider, o un Ollama locale) e ripiega sul successivo quando un provider fallisce."
+        "text": "Un'installazione reale usa la chiave del provider che porti tu (uno qualsiasi dei 18 provider, o un Ollama locale) e ripiega sul successivo quando un provider fallisce."
       },
       "3": {
         "title": "I tuoi dati",
@@ -3579,7 +3579,7 @@
           "pv": "Incluso"
         },
         {
-          "cap": "LLM cloud (17 provider) · Ollama locale non ne richiede",
+          "cap": "LLM cloud (18 provider) · Ollama locale non ne richiede",
           "repo": "Richiede la tua chiave",
           "repoState": "key",
           "pv": "Gestito"
@@ -3647,7 +3647,7 @@
       "q1": "Posso eseguirlo sul mio server?",
       "a1": "Sì. È proprio a questo che serve il progetto. Un file compose, oppure lascia che lo faccia la CI di questo repository: dai al workflow di deploy self-host una chiave e un indirizzo come repository secret, e ogni tag di rilascio porta la tua macchina sulle nuove immagini.",
       "q2": "Provarlo costa qualcosa?",
-      "a2": "No. La demo non richiede account né chiave. Per la tua installazione porti la chiave di uno dei 17 provider o usi un Ollama locale; l'app passa al provider successivo quando uno fallisce.",
+      "a2": "No. La demo non richiede account né chiave. Per la tua installazione porti la chiave di uno dei 18 provider o usi un Ollama locale; l'app passa al provider successivo quando uno fallisce.",
       "q3": "Qual è la differenza rispetto alla versione ospitata?",
       "a3": "Il motore è lo stesso. Il piano ospitato aggiunge feed di dati live, account, ricerche salvate, avvisi e un AI CRM. Vedi PropVector AI.",
       "q4": "Quali lingue?",

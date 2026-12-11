@@ -3399,7 +3399,7 @@
       "demoNote": "Die Demo antwortet mit einem Modell, für das wir zahlen, das Herumprobieren kostet nichts: keine Anmeldung, keine Schlüssel.",
       "statLanguages": "9",
       "statLanguagesLabel": "Oberflächensprachen",
-      "statProviders": "17",
+      "statProviders": "18",
       "statProvidersLabel": "KI-Modell-Anbieter oder ein lokales Modell",
       "instrumentParsed": "Gefundene Filter:",
       "instrumentOpenAll": "Alle {count} öffnen",
@@ -3489,7 +3489,7 @@
       },
       "2": {
         "title": "Dein eigener Schlüssel",
-        "text": "Ein echter Betrieb nutzt den Anbieter-Schlüssel, den du mitbringst (einen von 17 Anbietern oder ein lokales Ollama) und fällt auf den nächsten zurück, wenn ein Anbieter ausfällt."
+        "text": "Ein echter Betrieb nutzt den Anbieter-Schlüssel, den du mitbringst (einen von 18 Anbietern oder ein lokales Ollama) und fällt auf den nächsten zurück, wenn ein Anbieter ausfällt."
       },
       "3": {
         "title": "Deine eigenen Daten",
@@ -3579,7 +3579,7 @@
           "pv": "Enthalten"
         },
         {
-          "cap": "Cloud-LLMs (17 Anbieter) · lokales Ollama braucht keinen",
+          "cap": "Cloud-LLMs (18 Anbieter) · lokales Ollama braucht keinen",
           "repo": "Braucht deinen eigenen Schlüssel",
           "repoState": "key",
           "pv": "Verwaltet"
@@ -3647,7 +3647,7 @@
       "q1": "Kann ich es auf meinem eigenen Server betreiben?",
       "a1": "Ja. Dafür ist das Projekt da. Eine Compose-Datei, oder du lässt die CI dieses Repositorys es tun: Gib dem Self-Host-Deploy-Workflow einen Schlüssel und eine Adresse als Repository-Secrets, und jedes Release-Tag bringt deine Maschine auf die neuen Images.",
       "q2": "Kostet das Ausprobieren etwas?",
-      "a2": "Nein. Die Demo braucht weder Konto noch Schlüssel. Für den eigenen Betrieb bringst du einen Schlüssel von einem der 17 Anbieter mit oder nutzt ein lokales Ollama; die App weicht auf den nächsten Anbieter aus, wenn einer ausfällt.",
+      "a2": "Nein. Die Demo braucht weder Konto noch Schlüssel. Für den eigenen Betrieb bringst du einen Schlüssel von einem der 18 Anbieter mit oder nutzt ein lokales Ollama; die App weicht auf den nächsten Anbieter aus, wenn einer ausfällt.",
       "q3": "Was ist der Unterschied zur gehosteten Version?",
       "a3": "Die Engine ist dieselbe. Die gehostete Stufe ergänzt Live-Daten-Feeds, Konten, gespeicherte Suchen, Alarme und ein KI-CRM. Siehe PropVector AI.",
       "q4": "Welche Sprachen?",

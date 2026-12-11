@@ -37,7 +37,7 @@ export const LLMS_TXT_BASE = `# AI Real Estate Assistant
 - Conversational property search with natural-language queries and automatic filter extraction (city, price, bedrooms, type).
 - AI chat interface for property discovery with multi-turn context.
 - Hybrid semantic + keyword retrieval via ChromaDB with MMR reranking (30–40% better relevance than pure vector).
-- Per-user, per-task LLM provider selection (OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, local Ollama) with automatic fallback chain.
+- Per-user, per-task LLM provider selection (OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama) with automatic fallback chain.
 
 ### Financial tools
 
@@ -77,7 +77,7 @@ export const LLMS_TXT_BASE = `# AI Real Estate Assistant
 - **Backend:** FastAPI (Python 3.12+).
 - **Frontend:** Next.js 16 + React 19.
 - **Vector Database:** ChromaDB with MMR reranking.
-- **LLM Providers:** OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, local Ollama.
+- **LLM Providers:** OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama.
 - **Database:** PostgreSQL (production) / SQLite (demo).
 - **Container:** Docker / Docker Compose.
 - **CI/CD:** GitHub Actions (CI + GHCR).
@@ -118,7 +118,7 @@ A: PropVector AI (https://propvectorai.com) is the hosted SaaS tier built on thi
 A: 9 — English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, Ukrainian. EU AI Act compliance labels included.
 
 **Q: Which LLM providers are supported?**
-A: 17 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, and local Ollama. Automatic fallback chain. Per-user and per-task selection.
+A: 18 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, and local Ollama. Automatic fallback chain. Per-user and per-task selection.
 
 **Q: Is there a hosted version with real data?**
 A: Yes — PropVector AI (https://propvectorai.com) with live data, managed accounts, and enterprise features.
