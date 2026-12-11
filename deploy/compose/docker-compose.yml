@@ -260,8 +260,8 @@ services:
       # SearXNG reads `server.secret_key` from the SEARXNG_SECRET environment
       # variable (searx/settings_defaults.py) - SEARXNG_SECRET_KEY is not a name
       # the container reads, so the generated secret never reached it and the
-      # instance kept the "change-me" default from settings.yml. The old name is
-      # still accepted as a fallback for an environment that already carries it.
+      # instance kept the placeholder default from settings.yml. The old name
+      # is still accepted as a fallback for an environment that already has it.
       - SEARXNG_SECRET=${SEARXNG_SECRET:-${SEARXNG_SECRET_KEY:-REPLACE_WITH_SECURE_SECRET}}
     volumes:
       - ../../apps/api/config/searxng:/etc/searxng:rw
