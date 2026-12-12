@@ -184,12 +184,35 @@ status = ModelProviderFactory.get_available_providers()
 
 ### Registering a new provider
 
-Two seams: drop a subclass file in ``apps/api/models/providers/`` and add
-the slug to ``_PROVIDER_MODULES`` + ``_PROVIDER_KEY_MAP`` in
-``provider_factory.py``. Add a Pydantic field + ``update_api_key()``
-branch in ``config/settings/`` for runtime key rotation. Mirror the
-``deepseek.py`` template for OpenAI-compatible providers; Anthropic and
-Google are the only two that take their own SDK path.
+The registry is the one list: ``apps/api/models/provider_factory.py``
+(``_PROVIDER_MODULES``). A provider is usable only when every step below is
+done - each step has a check that fails while it is missing, so the order
+below is the order the failures arrive in.
+
+| # | File | What changes | What fails without it |
+|---|---|---|---|
+| 1 | ``apps/api/models/providers/<slug>.py`` | the provider class. Mirror ``deepseek.py`` for an OpenAI-compatible provider; Anthropic and Google take their own SDK path. The class name is ``Capitalize(slug) + "Provider"`` unless the slug is in ``_CLASS_NAME_OVERRIDES`` | ``test_the_registry_holds_every_provider_module`` |
+| 2 | ``apps/api/models/provider_factory.py`` | ``_PROVIDER_MODULES[slug]``, ``_PROVIDER_KEY_MAP[slug]``, ``_PROVIDER_KEY_SETTINGS[slug]`` and ``PROVIDER_ENV_VARS[slug]``. ``_PROVIDER_CLASS_NAMES`` is derived from the slug | ``test_every_provider_has_a_module_and_a_class`` |
+| 3 | ``apps/api/config/settings/fields_llm_providers.py`` and ``apps/api/config/settings/models.py`` | the ``<slug>_api_key`` field, and the ``update_api_key()`` branch that rotates it in a running process | ``test_the_env_example_names_are_read_by_the_settings`` |
+| 4 | ``apps/api/utils/free_tier.py`` | ``PROVIDER_REGIONS[slug]`` (region + display name) and, for a provider that answers free, ``_PROVIDERS_BY_NAME[slug]`` with its ``_try_create_<slug>_free`` builder | the cascade skips a provider it cannot build, without saying why |
+| 5 | ``apps/api/api/health.py`` | ``check_llm_provider()`` appends the slug when its key is configured | the health endpoint reports fewer providers than the product answers from |
+| 6 | ``apps/api/utils/api_key_validator.py`` | a ``validate_<slug>`` branch and its entry in the ``validators`` map of ``validate_key()`` | the validator answers "unsupported provider" for a provider the product offers |
+| 7 | ``apps/api/.env.example`` | the key variable. The name is not always the slug in upper case: Grok is XAI, Qwen is DashScope, Zai is ZhipuAI, MiniMax answers to two names, and Ollama runs locally and needs no key at all | ``test_the_env_example_documents_every_provider`` |
+| 8 | ``apps/web/src/lib/__tests__/public-surfaces-truth.test.ts`` | the display name in ``PROVIDER_NAMES``, and in ``PROVIDER_NAMES_BY_LOCALE`` for a locale that translates it | the catalogue names the provider in English only |
+| 9 | the tracked documents that state the count: ``README.md``, ``PRODUCT.md``, ``docs/architecture/README.md``, ``docs/architecture/llm-integration.md``, ``docs/architecture/large-saas-overview.md``, ``docs/community/GROWTH_EXPERIMENTS.md``, ``docs/marketing/directory-submissions.md``, ``docs/marketing/materials.md``, ``docs/marketing/product-hunt.md``, ``docs/marketing/reddit-posts.md``, ``docs/marketing/show-hn.md``, ``docs/marketing/youtube-script.md`` | each one states the new count | the drift guard fails on every surface that still states the old number |
+| 10 | ``docs/architecture/llm-integration.md`` | the provider table, the sample output and this list | the doc names a provider the registry does not hold |
+| 11 | outside this repository: nest-solo's ``docs/architecture/credential-index.json`` | the row that names the credential - the name, the tier, the store, never the value | nobody can find where the credential lives |
+
+**What needs no edit.** ``apps/api/tests/unit/models/test_provider_catalogue.py``
+derives its expectations from the factory, so a provider added to the registry
+needs no change there: the module on disk, the class, the documented variable
+and the settings that read it are all compared against the registry itself.
+The count the public copy states belongs to the drift guard in step 8 and 9.
+
+**What the checklist cannot cover.** The four partial maps it names -
+``fields_llm_providers.py``, ``free_tier.py``, ``health.py`` and
+``api_key_validator.py`` - keep their own provider lists. This checklist is
+what keeps them from rotting; it is not a shared registry behind them.
 
 ## Dependency Integration
 
