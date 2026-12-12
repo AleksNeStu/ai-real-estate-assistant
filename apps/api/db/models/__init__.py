@@ -1,0 +1,120 @@
+"""SQLAlchemy models for the platform (split from db/models.py)."""
+
+from db.database import Base as Base
+
+from .agents import (
+    AgentGoal,
+    AgentInquiry,
+    AgentListing,
+    AgentProfile,
+    Commission,
+    Deal,
+    ViewingAppointment,
+)
+from .auth import (
+    EmailVerificationToken,
+    MagicLinkToken,
+    OAuthAccount,
+    PasswordResetToken,
+    RefreshToken,
+    User,
+)
+from .auth import _is_expired as _is_expired
+from .collections import (
+    CollectionDB,
+    FavoriteDB,
+    FilterPresetDB,
+    SavedSearchDB,
+)
+from .documents import (
+    DocumentDB,
+    DocumentTemplateDB,
+    SignatureRequestDB,
+    SignedDocumentDB,
+)
+from .insights import (
+    TASK_TYPES,
+    AuditLogEntry,
+    CMAReportDB,
+    SearchFeedback,
+    TaskModelPreference,
+    UserActivityEvent,
+)
+from .leads import (
+    AgentAssignment,
+    BuyerMemoryFact,
+    Lead,
+    LeadInteraction,
+    LeadScore,
+)
+from .market import (
+    MarketAnomaly,
+    PriceSnapshot,
+    PropertyTransaction,
+)
+from .notifications import (
+    NotificationPreferenceDB,
+    PushSubscription,
+)
+from .search import (
+    ABExperiment,
+    ABExperimentAssignment,
+    RankingConfig,
+    SearchEvent,
+    SearchResultInteraction,
+    UserPreferenceProfile,
+)
+from .sources import (
+    BulkJob,
+    DataSourceDB,
+    DataSourceSyncHistory,
+)
+
+__all__ = [
+    "ABExperiment",
+    "ABExperimentAssignment",
+    "AgentAssignment",
+    "AgentGoal",
+    "AgentInquiry",
+    "AgentListing",
+    "AgentProfile",
+    "AuditLogEntry",
+    "BulkJob",
+    "BuyerMemoryFact",
+    "CMAReportDB",
+    "CollectionDB",
+    "Commission",
+    "DataSourceDB",
+    "DataSourceSyncHistory",
+    "Deal",
+    "DocumentDB",
+    "DocumentTemplateDB",
+    "EmailVerificationToken",
+    "FavoriteDB",
+    "FilterPresetDB",
+    "Lead",
+    "LeadInteraction",
+    "LeadScore",
+    "MagicLinkToken",
+    "MarketAnomaly",
+    "NotificationPreferenceDB",
+    "OAuthAccount",
+    "PasswordResetToken",
+    "PriceSnapshot",
+    "PropertyTransaction",
+    "PushSubscription",
+    "RankingConfig",
+    "RefreshToken",
+    "SavedSearchDB",
+    "SearchEvent",
+    "SearchFeedback",
+    "SearchResultInteraction",
+    "SignatureRequestDB",
+    "SignedDocumentDB",
+    "TASK_TYPES",
+    "TaskModelPreference",
+    "User",
+    "UserActivityEvent",
+    "UserPreferenceProfile",
+    "ViewingAppointment",
+]
