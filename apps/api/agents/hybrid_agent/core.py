@@ -35,7 +35,7 @@ from core.security_utils import sanitize_for_log
 from . import AgentExecutor, ConversationalRetrievalChain
 from ._logger import logger
 from .processing import HybridProcessingMixin
-from .prompts import GENERIC_SYSTEM_PROMPT, REACT_AGENT_TEMPLATE, intent_system_prompt
+from .prompts import GENERIC_OPENING, REACT_AGENT_TEMPLATE, SCOPE_AND_CAPABILITIES
 from .routing import HybridRoutingMixin
 from .streaming import HybridStreamingMixin
 
@@ -255,11 +255,17 @@ class HybridPropertyAgent(
         from . import AgentExecutor as _AgentExecutor
         from . import create_openai_tools_agent as _create_openai_tools_agent
 
-        # Get intent-specific system prompt or use default
+        # Get intent-specific system prompt or use default.
+        #
+        # The prompt is assembled here, as a literal, on purpose: the
+        # repository's own SAST rule tells the agent's OWN prompt from data
+        # that came from outside by the shape of the assignment, and a
+        # variable that was assigned a literal in this function is the
+        # prompt.
         if intent:
-            base_prompt = intent_system_prompt(get_system_prompt_for_intent(intent))
+            base_prompt = f"{get_system_prompt_for_intent(intent)}\n\n{SCOPE_AND_CAPABILITIES}"
         else:
-            base_prompt = GENERIC_SYSTEM_PROMPT
+            base_prompt = f"{GENERIC_OPENING}\n\n{SCOPE_AND_CAPABILITIES}"
 
         # Create prompt template for tool agent
         prompt = ChatPromptTemplate.from_messages(

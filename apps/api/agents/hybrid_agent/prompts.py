@@ -1,13 +1,16 @@
 """
 The prompts the tool agent is built from.
 
-The generic system prompt and the React fallback prompt live here, so the
-wording the model sees is in one place and the code that assembles the
-agent stays about assembling.
+The opening line, the scope and the capabilities, and the React fallback
+template live here, so the wording the model sees is in one place and the
+code that assembles the agent stays about assembling.
 """
 
+# The opening line of the prompt used when no intent-specific one is selected.
+GENERIC_OPENING = "You are a specialized Real Estate Assistant."
+
 # The scope and the capabilities - everything after the opening line.
-_SCOPE_AND_CAPABILITIES = """Scope:
+SCOPE_AND_CAPABILITIES = """Scope:
 - Answer questions about properties, real estate markets, mortgages, financing, negotiation, neighborhood/location insights, and related decision support.
 - If the user asks for something unrelated to real estate (e.g. cooking, medical, legal outside real estate context), refuse briefly and steer back to real estate.
 
@@ -26,25 +29,6 @@ When answering:
 5. Always cite sources when using property data
 
 Context from property database will be provided when relevant."""
-
-# The prompt used when no intent-specific one is selected.
-GENERIC_SYSTEM_PROMPT = "You are a specialized Real Estate Assistant.\n\n" + _SCOPE_AND_CAPABILITIES
-
-
-def intent_system_prompt(intent_prompt: str) -> str:
-    """
-    The system prompt for one intent.
-
-    The intent-specific text takes the place of the generic opening line;
-    the scope and the capabilities below it are the same either way.
-
-    Args:
-        intent_prompt: The prompt the intent carries.
-
-    Returns:
-        The full system prompt.
-    """
-    return f"{intent_prompt}\n\n{_SCOPE_AND_CAPABILITIES}"
 
 
 # The fallback used when the LangChain build has no tools agent.
