@@ -9,14 +9,30 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from core.security_utils import sanitize_for_log
-
-# Load .env from project root when running from apps/api/
+# Load .env from project root when running from apps/api/.
+# This runs BEFORE any project import: config.settings snapshots the environment
+# into a module-level instance at import time, so a .env loaded later never reaches
+# DEFAULT_PROVIDER / FREE_TIER_PROVIDER_CASCADE.
 _root_env = Path(__file__).resolve().parent.parent.parent.parent / ".env"
 if _root_env.exists():
     from dotenv import load_dotenv
 
     load_dotenv(_root_env, override=False)
+
+# The Windows console code page is not UTF-8, and a print of one non-ASCII
+# character ("m²" in an answer) then raises UnicodeEncodeError inside the
+# request: the answer is replaced by that error. UTF-8 with replacement keeps
+# the loop answering, and the log stream readable.
+for _stream in (sys.stdout, sys.stderr):
+    _reconfigure = getattr(_stream, "reconfigure", None)
+    if _reconfigure is None:
+        continue
+    try:
+        _reconfigure(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001 - a stream that cannot be reconfigured is left as it is
+        pass
+
+from core.security_utils import sanitize_for_log
 
 warnings.filterwarnings(
     "ignore",
