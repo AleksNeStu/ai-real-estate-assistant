@@ -11,6 +11,16 @@ from __future__ import annotations
 class IntegrityChecks:
     """Checks that cut across the roles."""
 
+    @staticmethod
+    def _module_present(package_dir, stem: str) -> bool:
+        """
+        Say whether a module is there, as a file or as a package.
+
+        The models and the schemas are packages now; a check that looks for
+        the old file names alone would report them missing.
+        """
+        return (package_dir / stem).is_dir() or (package_dir / f"{stem}.py").is_file()
+
     def check_data_integrity(self) -> tuple[bool, list[str], list[str]]:
         """
         Check data integrity across data stores.
@@ -41,9 +51,12 @@ class IntegrityChecks:
 
         # 2. SQLAlchemy models consistency
         self._log("  Checking database models...")
-        models_file = self.root_dir / "apps" / "api" / "db" / "models.py"
-        schemas_file = self.root_dir / "apps" / "api" / "db" / "schemas.py"
-        if models_file.exists() and schemas_file.exists():
+        db_dir = self.root_dir / "apps" / "api" / "db"
+        # The models and the schemas are packages now, so the module file and
+        # the package directory are the same thing to this check.
+        models_exist = self._module_present(db_dir, "models")
+        schemas_exist = self._module_present(db_dir, "schemas")
+        if models_exist and schemas_exist:
             evidence.append("Database models and schemas exist")
         else:
             defects.append("Database models or schemas file missing")

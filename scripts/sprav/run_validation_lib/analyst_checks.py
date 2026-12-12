@@ -13,6 +13,21 @@ from .models import Role, ValidationResult, ValidationStatus
 class AnalystChecks:
     """Checks of the business analyst."""
 
+    @staticmethod
+    def _count_matches(grep_output: str) -> int:
+        """
+        Sum the counts a grep printed.
+
+        A file answers with the number of matches; a directory answers with
+        one "path:count" line per file, and the counts add up.
+        """
+        total = 0
+        for line in grep_output.splitlines():
+            tail = line.rsplit(":", 1)[-1].strip()
+            if tail.isdigit():
+                total += int(tail)
+        return total
+
     def run_analyst_checks(self) -> ValidationResult:
         """
         Run business analyst validation checks.
@@ -31,7 +46,7 @@ class AnalystChecks:
         self._log("  Checking user journey test coverage...")
         journey_markers = [
             ("Registration", "test_register", "tests/"),
-            ("Login", "test_verify_for_login", "tests/"),
+            ("Login", "test_login", "tests/"),
             ("Property Search", "test_search", "tests/"),
             ("Chat Interaction", "test_chat", "tests/"),
         ]
@@ -74,16 +89,18 @@ class AnalystChecks:
         rules_missing: list[str] = []
         for rule_name, marker, file_path in rules_to_check:
             full_path = self.root_dir / "apps" / "api" / file_path
-            if full_path.exists():
-                rc, stdout, _ = self._run_command(
-                    ["grep", "-c", marker, str(full_path)],
-                    timeout=10,
-                )
-                if rc == 0 and stdout.strip() != "0":
-                    rules_found += 1
-                    evidence.append(f"Business rule '{rule_name}': enforced")
-                else:
-                    rules_missing.append(rule_name)
+            if full_path.is_file():
+                grep_args = ["grep", "-c", marker, str(full_path)]
+            elif full_path.with_suffix("").is_dir():
+                # The module is a package now, so the marker can sit in any part.
+                grep_args = ["grep", "-rc", marker, str(full_path.with_suffix(""))]
+            else:
+                rules_missing.append(rule_name)
+                continue
+            rc, stdout, _ = self._run_command(grep_args, timeout=10)
+            if rc in (0, 1) and self._count_matches(stdout) > 0:
+                rules_found += 1
+                evidence.append(f"Business rule '{rule_name}': enforced")
             else:
                 rules_missing.append(rule_name)
 
