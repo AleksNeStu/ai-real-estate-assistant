@@ -209,6 +209,7 @@ describe('the public surfaces do not contradict the deployment', () => {
       'docs/architecture/large-saas-overview.md',
       'docs/community/GROWTH_EXPERIMENTS.md',
       'docs/marketing/directory-submissions.md',
+      'docs/marketing/materials.md',
       'docs/marketing/product-hunt.md',
       'docs/marketing/reddit-posts.md',
       'docs/marketing/show-hn.md',
@@ -218,12 +219,19 @@ describe('the public surfaces do not contradict the deployment', () => {
     /** A dated row is a historical record, not a claim about today. */
     const DATED_ROW = /\d{4}-\d{2}-\d{2}/;
 
-    /** The provider counts a document states, ignoring its dated rows. */
+    /**
+     * The provider counts a document states, ignoring its dated rows.
+     *
+     * The number may sit in backticks — the copy writes it as a mono data
+     * value — so the backtick belongs to the match. Without it the guard read
+     * `18` in a plain sentence and missed the same number written as
+     * `18` providers, which is how materials.md kept its stale count.
+     */
     function countClaims(text: string): number[] {
       const claims: number[] = [];
       for (const line of text.split('\n')) {
         if (DATED_ROW.test(line)) continue;
-        for (const match of line.matchAll(/\b(\d+)\s+(?:LLM\s+)?providers\b/gi)) {
+        for (const match of line.matchAll(/\b(\d+)`?\s+(?:LLM\s+)?providers\b/gi)) {
           claims.push(Number(match[1]));
         }
       }

@@ -85,7 +85,7 @@ application as it runs.
 The rules of the design system apply to the materials as well:
 
 1. **Mono for data.** Every number, price, route and argument is in mono —
-   `17` providers, `$29/mo`, `/en/search`. Mono is for data, never for labels.
+   `18` providers, `$29/mo`, `/en/search`. Mono is for data, never for labels.
 2. **No eyebrows.** A label states what a thing is; it does not shout.
 3. **Ledgers, not cards.** A list, a comparison or a set of features is rows
    with a rule between them. A card is for an object that is an object.
