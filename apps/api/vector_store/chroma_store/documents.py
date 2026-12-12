@@ -9,10 +9,12 @@ from langchain_core.documents import Document
 
 from data.schemas import Property
 
+from .base import ChromaStoreBase
+
 logger = logging.getLogger(__name__)
 
 
-class DocumentMixin:
+class DocumentMixin(ChromaStoreBase):
     """The conversion of a listing into a catalogue document."""
 
     def property_to_document(self, prop: Property) -> Document:

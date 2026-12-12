@@ -10,12 +10,13 @@ from core.security_utils import sanitize_for_log
 from data.schemas import Property, PropertyCollection
 
 from . import runtime
+from .base import ChromaStoreBase
 from .errors import VectorStoreUnavailable, VectorStoreWriteError
 
 logger = logging.getLogger(__name__)
 
 
-class CollectionMixin:
+class CollectionMixin(ChromaStoreBase):
     """The catalogue of listings the store holds."""
 
     def get_properties_by_ids(self, property_ids: List[str]) -> List[Document]:

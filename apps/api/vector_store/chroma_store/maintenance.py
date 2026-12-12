@@ -7,10 +7,12 @@ from typing import Any, Dict
 
 from core.security_utils import sanitize_for_log
 
+from .base import ChromaStoreBase
+
 logger = logging.getLogger(__name__)
 
 
-class MaintenanceMixin:
+class MaintenanceMixin(ChromaStoreBase):
     """The upkeep of the catalogue the store holds."""
 
     def _remove_stale_index_directories(self) -> None:

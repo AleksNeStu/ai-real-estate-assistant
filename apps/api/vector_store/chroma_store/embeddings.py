@@ -10,12 +10,13 @@ from langchain_core.embeddings import Embeddings
 from core.security_utils import sanitize_for_log
 
 from . import runtime
+from .base import ChromaStoreBase
 from .runtime import Chroma
 
 logger = logging.getLogger(__name__)
 
 
-class EmbeddingsMixin:
+class EmbeddingsMixin(ChromaStoreBase):
     """The embedding model and the collection behind the store."""
 
     def _get_vector_store(self) -> Optional[Chroma]:
@@ -71,6 +72,10 @@ class EmbeddingsMixin:
             force_persist = os.getenv("CHROMA_FORCE_PERSIST") == "1"
             settings = runtime.store_settings()
             use_persist = force_persist or bool(settings.vector_persist_enabled)
+
+            # The client is replaced at runtime, so the instance it builds is
+            # only known to be a Chroma by the contract of the factory.
+            vector_store: Chroma
 
             if use_persist:
                 vector_store = chroma(

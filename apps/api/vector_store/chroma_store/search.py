@@ -11,11 +11,12 @@ from langchain_core.retrievers import BaseRetriever
 from core.security_utils import sanitize_for_log
 
 from . import runtime
+from .base import ChromaStoreBase
 
 logger = logging.getLogger(__name__)
 
 
-class SearchMixin:
+class SearchMixin(ChromaStoreBase):
     """The search the store answers."""
 
     def _build_chroma_filter(self, filters: Dict[str, Any]) -> Optional[Dict[str, Any]]:
