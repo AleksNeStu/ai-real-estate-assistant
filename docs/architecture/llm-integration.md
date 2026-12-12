@@ -17,7 +17,7 @@ graph TB
 
     subgraph LLM Layer
         C[ModelProviderFactory]
-        D[17 Providers — see table below]
+        D[18 Providers — see table below]
     end
 
     subgraph User Preferences
@@ -157,11 +157,11 @@ class ModelProviderFactory:
 ### Factory Methods
 
 ```python
-# List all 17 providers
+# List all 18 providers
 providers = ModelProviderFactory.list_providers()
 # ['openai', 'anthropic', 'google', 'grok', 'deepseek', 'openrouter',
 #  'groq', 'mistral', 'qwen', 'zai', 'moonshot', 'opencode',
-#  'together', 'fireworks', 'huggingface', 'ollama']
+#  'together', 'fireworks', 'huggingface', 'ollama', 'minimax', 'nvidia']
 
 # Get a specific provider
 provider = ModelProviderFactory.get_provider("fireworks")

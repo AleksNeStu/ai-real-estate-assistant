@@ -41,7 +41,7 @@ machine, with your own LLM keys.
 |---|---|---|
 | Conversational search, tools, valuation, buyer memory, accounts, alerts | ✅ | ✅ |
 | **Official notarial transaction prices** (Rejestr Cen Nieruchomości) | ✅ — free by law since 13 Feb 2026 | ✅ |
-| Bring-your-own keys, 17 providers, local Ollama | ✅ | ✅ |
+| Bring-your-own keys, 18 providers, local Ollama | ✅ | ✅ |
 | **Live listing feeds** (a real feed, not the register) | ❌ | Pro |
 | More countries | ❌ | Pro |
 | AI CRM, bi-directional sync, CRM connectors | ❌ | Pro / Enterprise |
@@ -87,7 +87,7 @@ named as such.
 - The valuation rests on the **official notarial transaction prices** of the
   Rejestr Cen Nieruchomości, free by law since 13 Feb 2026, and every estimate
   shows its comparables, period and area (§The two tiers, invariant 4).
-- It runs on the reader's own machine with the reader's own keys: 17 LLM
+- It runs on the reader's own machine with the reader's own keys: 18 LLM
   providers or a local Ollama, MIT-licensed (`CLAUDE.md` §Business purpose).
 - On the public demo the visitor chooses the provider by region or through an
   aggregator, and the answer names who answered (round 02).

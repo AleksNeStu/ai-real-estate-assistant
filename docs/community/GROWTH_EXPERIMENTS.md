@@ -12,7 +12,7 @@ Read via the GitHub REST API on 2026-12-01:
 
 | Field | Value |
 |-------|-------|
-| **Description** | `Open-source AI real estate assistant: RAG + vector search over your own listings, 17 LLM providers, FastAPI + Next.js. Run it on your own server with Docker, or try the live demo.` (179 chars) |
+| **Description** | `Open-source AI real estate assistant: RAG + vector search over your own listings, 18 LLM providers, FastAPI + Next.js. Run it on your own server with Docker, or try the live demo.` (179 chars) |
 | **Homepage** | `https://realty.kittray.com` |
 | **Topics** (17) | `ai-assistant`, `artificial-intelligence`, `chatbot`, `chromadb`, `docker`, `fastapi`, `langchain`, `llm`, `nextjs`, `open-source`, `property-search`, `python`, `rag`, `real-estate`, `self-hosted`, `typescript`, `vector-search` |
 | **Default branch** | `dev` |

@@ -110,7 +110,7 @@ The system supports multiple LLM providers with automatic fallback:
 4. Settings default (`DEFAULT_PROVIDER`)
 5. Ollama fallback (if `OLLAMA_BASE_URL` configured)
 
-Supported providers: OpenAI, Anthropic, Google Gemini, Ollama (local).
+Supported providers: OpenAI, Anthropic, Google (Gemini), Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, Z.ai (Zhipu), Moonshot, OpenCode, Together, Fireworks, Hugging Face, MiniMax, Ollama (local models), NVIDIA NIM.
 
 ### Auth Dual-Mode
 

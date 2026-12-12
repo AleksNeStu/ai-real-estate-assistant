@@ -2407,8 +2407,7 @@
       "empty": {
         "title": "Mit der Wissensdatenbank starten",
         "upload": "Lade Dokumente (PDF, TXT, MD, DOCX) hoch, um deine lokale Wissensdatenbank aufzubauen.",
-        "then": "Stelle dann Fragen und erhalte Antworten mit Quellenangaben.",
-        "providers": "Unterstützte Anbieter: OpenAI, Anthropic, Google, Grok, DeepSeek und Ollama (lokal)."
+        "then": "Stelle dann Fragen und erhalte Antworten mit Quellenangaben."
       }
     },
     "documents": {

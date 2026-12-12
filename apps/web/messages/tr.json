@@ -2407,8 +2407,7 @@
       "empty": {
         "title": "Bilgi tabanıyla başlayın",
         "upload": "Yerel bilgi tabanınızı oluşturmak için belgeleri (PDF, TXT, MD, DOCX) yükleyin.",
-        "then": "Ardından sorular sorun ve kaynak gösterimli yanıtlar alın.",
-        "providers": "Desteklenen sağlayıcılar: OpenAI, Anthropic, Google, Grok, DeepSeek ve Ollama (yerel)."
+        "then": "Ardından sorular sorun ve kaynak gösterimli yanıtlar alın."
       }
     },
     "documents": {

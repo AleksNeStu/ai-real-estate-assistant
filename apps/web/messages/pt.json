@@ -2407,8 +2407,7 @@
       "empty": {
         "title": "Começa pela base de conhecimento",
         "upload": "Carrega documentos (PDF, TXT, MD, DOCX) para construir a tua base de conhecimento local.",
-        "then": "Depois faz perguntas e obtém respostas com citações das fontes.",
-        "providers": "Fornecedores suportados: OpenAI, Anthropic, Google, Grok, DeepSeek e Ollama (local)."
+        "then": "Depois faz perguntas e obtém respostas com citações das fontes."
       }
     },
     "documents": {

@@ -2644,8 +2644,7 @@
       "empty": {
         "title": "Get Started with Knowledge",
         "upload": "Upload documents (PDF, TXT, MD, DOCX) to build your local knowledge base.",
-        "then": "Then ask questions and get answers with source citations.",
-        "providers": "Supported providers: OpenAI, Anthropic, Google, Grok, DeepSeek, and Ollama (local)."
+        "then": "Then ask questions and get answers with source citations."
       },
       "source": "RAG · ChromaDB · local index",
       "documents": {

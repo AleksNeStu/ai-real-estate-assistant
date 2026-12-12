@@ -74,7 +74,7 @@ the sample and the period shown. Search in natural language. MIT.
 Alternatives (≤ 260 chars each):
 1. Open-source property search with a free valuation on official notarial
    prices. The comparable sales, the sample and the period are shown, not
-   hidden. FastAPI + Next.js + ChromaDB. 17 LLM providers. UI in 9 languages
+   hidden. FastAPI + Next.js + ChromaDB. 18 LLM providers. UI in 9 languages
    (en/pl/ru maintained). MIT, self-hostable.
 2. The open-source, AI-first alternative to filter-first property portals.
    Value an address from the government register of notarial transactions.
@@ -142,10 +142,10 @@ get matched listings. Nothing did that. So I built it.
   search reads that table back. A ruled-out area and a disliked listing are
   filters, not down-ranked results.
 - Hybrid semantic + keyword retrieval via ChromaDB with MMR reranking
-- Multi-provider LLM routing (17 providers: OpenAI, Anthropic, Google, Grok,
+- Multi-provider LLM routing (18 providers: OpenAI, Anthropic, Google, Grok,
   DeepSeek, MiniMax, local Ollama among them) with automatic fallback chain
 - Environment-conditional lazy provider loading (a memory-capped host
-  imports one provider at startup, a VPS imports all 17)
+  imports one provider at startup, a VPS imports all 18)
 - A neighbourhood index measured from OpenStreetMap — every score names the
   source it was measured from, and a factor the map cannot measure carries no
   score and says why
@@ -206,7 +206,7 @@ tuning, or the multi-provider routing logic.
 
 > Yes — MIT license, Docker Compose, 5-minute quickstart.
 > https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/development/QUICKSTART_5MIN.md
-> Bring your own LLM API keys (any of the 17 supported providers or
+> Bring your own LLM API keys (any of the 18 supported providers or
 > local Ollama). The official price register needs no key at all — it is
 > open data, and one command refreshes it.
 

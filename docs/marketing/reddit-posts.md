@@ -34,7 +34,7 @@ The stack is intentionally boring:
 - Backend: FastAPI + Python 3.12
 - Frontend: Next.js 16 + React 19
 - Vector store: ChromaDB (embedded mode for demo, scales to small VPS)
-- 17 LLM providers with automatic fallback chain
+- 18 LLM providers with automatic fallback chain
 - MIT license
 
 What makes it interesting technically:
@@ -49,7 +49,7 @@ What makes it interesting technically:
 - Hybrid semantic + keyword retrieval with MMR reranking
 - Per-task and per-user LLM provider selection with priority cascade
 - Environment-conditional lazy provider loading (a memory-capped host
-  imports one provider at startup; a VPS imports all 17)
+  imports one provider at startup; a VPS imports all 18)
 - A neighbourhood index measured from OpenStreetMap, where every score names
   the source it was measured from and a factor the map cannot measure carries
   no score and says why
@@ -106,7 +106,7 @@ Things I learned the hard way:
 3. **512 MB of RAM is brutal.** Solved with environment-conditional
    lazy provider loading — on a memory-capped host only the active
    `DEFAULT_PROVIDER` is imported at startup, the rest load on first use;
-   everywhere else all 17 load eagerly, so local dev and CI behave
+   everywhere else all 18 load eagerly, so local dev and CI behave
    exactly as they always did. Full DX on a VPS, and the demo still fits
    on a small host.
 
@@ -201,11 +201,11 @@ When one provider rate-limits, the demo keeps working. This is the
 difference between "AI demo" and "AI product."
 
 **Environment-conditional lazy loading is the difference between
-a 512 MB host and a $50/month VPS.** The factory knows 17 providers and
+a 512 MB host and a $50/month VPS.** The factory knows 18 providers and
 importing all of them costs real memory. On a memory-capped host it
 reads the `RENDER` env var and imports only the active `DEFAULT_PROVIDER`
 at startup, the rest on first use. Everywhere else — local dev, CI, our
-own VPS — all 17 load eagerly, so nothing surprises you in development.
+own VPS — all 18 load eagerly, so nothing surprises you in development.
 One code path, two memory profiles.
 
 **LangChain vs raw SDKs.** We started with LangChain for tools,
@@ -222,7 +222,7 @@ context?
 
 ## Post 4: r/ChatGPT or r/LocalLLaMA (LLM-architecture angle)
 
-**Title:** How we route 17 LLM providers (OpenAI, Anthropic, Google,
+**Title:** How we route 18 LLM providers (OpenAI, Anthropic, Google,
 Grok, DeepSeek, MiniMax, Ollama) in a self-hostable property search demo
 
 **Body:**

@@ -78,7 +78,7 @@ register — architecture deep-dive
 - Backend: FastAPI + Python 3.12
 - Frontend: Next.js 16 + React 19
 - Vector store: ChromaDB (embedded mode for demo, scales to VPS)
-- 17 LLM providers with priority cascade
+- 18 LLM providers with priority cascade
 - UI in 9 languages — English, Polish and Russian maintained, the rest frozen
   and falling back to English
 - Why this stack: boring tech, no-GPL, 1-year-old libs
@@ -159,12 +159,12 @@ register — architecture deep-dive
 
 **Section 7: Lazy loading and the host (500-545s)**
 
-- The provider factory knows 17 providers; importing all of them costs
+- The provider factory knows 18 providers; importing all of them costs
   real memory
 - A memory-capped host asks for the lazy path — the factory reads the
   `RENDER` env var and imports only the active provider at startup, the
   rest on first use
-- Everywhere else — local dev, CI, our own VPS — all 17 load eagerly, so
+- Everywhere else — local dev, CI, our own VPS — all 18 load eagerly, so
   nothing surprises you in development
 - One code path, two memory profiles
 - Show code: the `RENDER` check in `provider_factory.py`

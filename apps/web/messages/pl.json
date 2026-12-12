@@ -2644,8 +2644,7 @@
       "empty": {
         "title": "Zacznij od bazy wiedzy",
         "upload": "Wgraj dokumenty (PDF, TXT, MD, DOCX), aby zbudować lokalną bazę wiedzy.",
-        "then": "Następnie zadawaj pytania i otrzymuj odpowiedzi z odesłaniami do źródeł.",
-        "providers": "Obsługiwani dostawcy: OpenAI, Anthropic, Google, Grok, DeepSeek oraz Ollama (lokalnie)."
+        "then": "Następnie zadawaj pytania i otrzymuj odpowiedzi z odesłaniami do źródeł."
       },
       "source": "RAG · ChromaDB · lokalny indeks",
       "documents": {
