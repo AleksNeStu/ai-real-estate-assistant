@@ -246,6 +246,7 @@ If you are unsure, start with `docker-compose.quick.yml` locally — it pulls pr
 - [LOCAL_DEMO.md](LOCAL_DEMO.md) — local demo scripts (auto-seeded data)
 - [container naming](deploy/compose/docker-compose.yml) — container naming convention
 - [docs/deployment/DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md) — main deployment guide
+- [docs/deployment/cloud-run.md](docs/deployment/cloud-run.md) — Google Cloud Run (experimental, two services)
 - [docs/deployment/fly.md](docs/deployment/fly.md) — Fly.io (experimental, two apps)
 - [docs/deployment/railway.md](docs/deployment/railway.md) — Railway (two Docker image services)
 - [docs/guides/deployment.md](docs/guides/deployment.md) — Docker + Caddy VPS guide
