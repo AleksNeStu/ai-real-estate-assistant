@@ -635,7 +635,25 @@ jobs:
         with:
           node-version: '22.23.4'
           cache: 'npm'
-          cache-dependency-path: package-lock.json
+          # This job installs the root dependencies AND apps/web's, so its
+          # cache key has to cover both lockfiles. Keyed on the root
+          # lockfile alone, this job shared a cache entry with compose-stack
+          # while installing packages the other job never installs - and a
+          # run that restored that mixed entry died with
+          # "npm error code EEXIST ... rename _cacache/tmp/<id> ->
+          # content-v2/sha512/..." on the apps/web tarballs.
+          cache-dependency-path: |
+            package-lock.json
+            apps/web/package-lock.json
+
+      - name: Use npm 11 (npm/cli#7308)
+        # npm 10 names its cache temp files after a counter, so two writes
+        # of the same entry can collide; the collision surfaces as the
+        # EEXIST above and the install dies on a corrupted cache entry.
+        # npm 11 carries the upstream fix (npm/cacache#328: the temp name
+        # is a crypto.randomUUID). npm 11 needs node ^20.17.0 || >=22.9.0,
+        # and this job runs on 22.23.4.
+        run: npm install -g npm@11
 
       - name: Install root dependencies
         run: npm ci
