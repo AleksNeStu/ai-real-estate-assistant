@@ -7,6 +7,8 @@ runs the checks, aggregates the results, and builds the report.
 
 from __future__ import annotations
 
+import os
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -92,7 +94,7 @@ class SPRAVOrchestrator(
 
         try:
             result = subprocess.run(
-                cmd,
+                self._resolve_command(cmd),
                 cwd=str(cwd),
                 capture_output=True,
                 text=True,
@@ -103,6 +105,23 @@ class SPRAVOrchestrator(
             return 124, "", f"Command timed out after {timeout}s"
         except Exception as e:
             return 1, "", str(e)
+
+    @staticmethod
+    def _resolve_command(cmd: list[str]) -> list[str]:
+        """
+        Make the command runnable on this platform.
+
+        npm and npx are .cmd shims on Windows, and a subprocess cannot run
+        them by name: without this the frontend checks of the sweep report a
+        failure that never happened.
+        """
+        if os.name != "nt" or not cmd:
+            return cmd
+        executable = shutil.which(cmd[0])
+        if not executable or not executable.lower().endswith((".cmd", ".bat")):
+            return cmd
+        comspec = os.environ.get("COMSPEC", "cmd.exe")
+        return [comspec, "/c", executable, *cmd[1:]]
 
     def run_all_validations(
         self,
