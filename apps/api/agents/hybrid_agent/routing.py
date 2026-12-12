@@ -22,9 +22,10 @@ from agents.query_analyzer import (
 from core.security_utils import sanitize_for_log
 
 from ._logger import logger
+from .base import HybridAgentBase
 
 
-class HybridRoutingMixin:
+class HybridRoutingMixin(HybridAgentBase):
     """
     The routing half of the agent: the guard, the route, the metrics and
     the retrieval.

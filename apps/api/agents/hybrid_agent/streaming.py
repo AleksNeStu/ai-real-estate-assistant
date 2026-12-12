@@ -16,10 +16,11 @@ from utils.llm_content import content_to_text
 from utils.tool_calls import build_tool_call
 
 from ._logger import logger
+from .base import HybridAgentBase
 from .constants import STREAM_FAILURE_MESSAGE
 
 
-class HybridStreamingMixin:
+class HybridStreamingMixin(HybridAgentBase):
     """
     The streaming half of the agent: the same three routes, in chunks.
     """

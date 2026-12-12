@@ -14,9 +14,10 @@ from agents.web_research_agent import WebResearchConfig
 from utils.llm_content import content_to_text
 
 from ._logger import logger
+from .base import HybridAgentBase
 
 
-class HybridProcessingMixin:
+class HybridProcessingMixin(HybridAgentBase):
     """
     The answering half of the agent: the four paths a query can take.
     """
