@@ -71,6 +71,7 @@ make docker-up
 | `GOOGLE_API_KEY` | Google AI | `AI...` |
 | `XAI_API_KEY` | xAI (Grok) | `xai-...` |
 | `DEEPSEEK_API_KEY` | DeepSeek | `sk-...` |
+| `NVIDIA_API_KEY` | NVIDIA NIM | `nvapi-...` |
 | `OLLAMA_API_BASE` | Ollama (local) | `http://localhost:11434` |
 
 ### Optional Configuration

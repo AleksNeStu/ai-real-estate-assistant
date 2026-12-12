@@ -83,7 +83,7 @@ All major components are injected via FastAPI's `Depends()`:
 
 ### 3. Multi-Provider LLM System
 
-Supports 17 LLM providers with automatic fallback:
+Supports 18 LLM providers with automatic fallback:
 
 1. OpenAI
 2. Anthropic
@@ -102,6 +102,7 @@ Supports 17 LLM providers with automatic fallback:
 15. Hugging Face
 16. MiniMax
 17. Ollama (local models)
+18. NVIDIA NIM
 
 The registry lives in `apps/api/models/provider_factory.py` (`_PROVIDER_MODULES`);
 providers are imported lazily, so a deployment only loads what it uses.
