@@ -10,10 +10,11 @@ uses them to settle the pronoun.
 import re
 from typing import Any, Dict, List, Optional
 
+from .base import QueryAnalyzerBase
 from .taxonomy import QueryAnalysis, QueryIntent
 
 
-class QueryContextMixin:
+class QueryContextMixin(QueryAnalyzerBase):
     """
     The context half of the analyzer: what the conversation before the
     query adds to the classification.

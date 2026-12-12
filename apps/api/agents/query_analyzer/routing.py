@@ -9,10 +9,11 @@ WHAT TO DO with the query once the score says what it is.
 import re
 from typing import Any, Dict, List
 
+from .base import QueryAnalyzerBase
 from .taxonomy import Complexity, ProcessingStrategy, QueryIntent, RoutingThresholds, Tool
 
 
-class QueryRoutingMixin:
+class QueryRoutingMixin(QueryAnalyzerBase):
     """
     The routing half of the analyzer: legacy intent mapping, complexity,
     tool selection, processing strategy and the requirement flags.

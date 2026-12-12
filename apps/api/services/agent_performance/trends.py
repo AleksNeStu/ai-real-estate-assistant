@@ -9,12 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from db.models import AgentAssignment, Deal, User
 
+from .base import AgentPerformanceBase
 from .models import PerformanceTrend
 
 logger = logging.getLogger(__name__)
 
 
-class TrendsMixin:
+class TrendsMixin(AgentPerformanceBase):
     """The performance of an agent, and of the team, over time."""
 
     session: AsyncSession

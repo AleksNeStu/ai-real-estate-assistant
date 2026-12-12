@@ -9,11 +9,12 @@ the classifier that decides HOW SURE it is.
 import re
 from typing import Dict, List
 
+from .base import QueryAnalyzerBase
 from .keywords import _word_match
 from .taxonomy import QueryIntent
 
 
-class QueryScoringMixin:
+class QueryScoringMixin(QueryAnalyzerBase):
     """
     The scoring half of the analyzer: language, intent scores, ambiguity,
     confidence and the modifier flags.

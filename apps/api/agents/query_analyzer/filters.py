@@ -7,8 +7,10 @@ energy class are extracted with the patterns the keyword module carries.
 
 from typing import Any, Dict
 
+from .base import QueryAnalyzerBase
 
-class QueryFilterMixin:
+
+class QueryFilterMixin(QueryAnalyzerBase):
     """
     The filter half of the analyzer: what the query asks for, in fields.
     """

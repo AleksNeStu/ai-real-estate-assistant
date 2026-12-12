@@ -2,12 +2,13 @@
 
 import logging
 
+from .base import AgentPerformanceBase
 from .models import CoachingInsight
 
 logger = logging.getLogger(__name__)
 
 
-class CoachingMixin:
+class CoachingMixin(AgentPerformanceBase):
     """The insights an agent can act on."""
 
     async def get_coaching_insights(

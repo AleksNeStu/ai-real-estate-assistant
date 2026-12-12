@@ -8,12 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from db.models import AgentAssignment, Commission, Deal, Lead
 
+from .base import AgentPerformanceBase
 from .models import AgentMetrics
 
 logger = logging.getLogger(__name__)
 
 
-class MetricsMixin:
+class MetricsMixin(AgentPerformanceBase):
     """The measurement of one agent over one period."""
 
     session: AsyncSession

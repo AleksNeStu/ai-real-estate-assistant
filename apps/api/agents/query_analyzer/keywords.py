@@ -11,6 +11,8 @@ analyzer was one module.
 import re
 from typing import Dict
 
+from .base import QueryAnalyzerBase
+
 _WORD_BOUNDARY_CACHE: Dict[str, "re.Pattern[str]"] = {}
 
 
@@ -350,7 +352,7 @@ FURNISHED_KEYWORDS = {"furnished", "мебель", "меблир", "eşyalı", "
 ELEVATOR_KEYWORDS = {"elevator", "lift", "лифт", "asansör", "winda"}
 
 
-class QueryKeywordMixin:
+class QueryKeywordMixin(QueryAnalyzerBase):
     """
     The keyword vocabulary, as class attributes of the analyzer.
 

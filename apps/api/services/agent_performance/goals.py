@@ -9,10 +9,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from db.models import AgentAssignment, AgentGoal, Commission, Deal
 
+from .base import AgentPerformanceBase
+
 logger = logging.getLogger(__name__)
 
 
-class GoalsMixin:
+class GoalsMixin(AgentPerformanceBase):
     """The goals of an agent and how far along they are."""
 
     session: AsyncSession

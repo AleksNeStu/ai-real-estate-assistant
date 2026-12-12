@@ -9,12 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from db.models import AgentAssignment, Deal, User
 
+from .base import AgentPerformanceBase
 from .models import TeamComparison
 
 logger = logging.getLogger(__name__)
 
 
-class TeamMixin:
+class TeamMixin(AgentPerformanceBase):
     """The agent measured against the team it belongs to."""
 
     session: AsyncSession
