@@ -1,4 +1,4 @@
-"""Unit tests for api/routers/auth_jwt.py.
+"""Unit tests for api/routers/auth_jwt/.
 
 Tests cover: rate limiting, helper functions, cookie management, and
 endpoint-level behavior with mocked dependencies.

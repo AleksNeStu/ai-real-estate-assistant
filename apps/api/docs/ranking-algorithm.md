@@ -276,4 +276,4 @@ These metrics can be compared across ranking configurations to evaluate performa
 
 - [Ranking Tuning Guide](./ranking-tuning-guide.md) - Best practices for adjusting weights
 - [API Reference](../api/routers/ranking_config.py) - Configuration endpoints
-- [Personalization Service](../services/personalization_service.py) - User preference tracking
+- [Personalization Service](../services/personalization_service/) - User preference tracking

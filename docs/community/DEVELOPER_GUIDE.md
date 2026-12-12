@@ -229,12 +229,12 @@ Copy `.env.example` to `.env` and configure:
 
 | Task | Files to Modify |
 |------|----------------|
-| Add LLM provider | `models/provider_factory.py`, `config/settings.py` |
-| Add new tool | `tools/property_tools.py`, register in `agents/hybrid_agent.py` |
+| Add LLM provider | `models/provider_factory.py`, `config/settings/` |
+| Add new tool | `tools/property_tools.py`, register in `agents/hybrid_agent/` |
 | Add API endpoint | `api/routers/<domain>.py`, mount in `api/main.py` |
 | Add MCP connector | `mcp/connectors/<name>.py`, register in `mcp/registry.py` |
 | Add data provider | `data/<provider>.py`, register in `data/providers/factory.py` |
-| DB schema change | `db/models.py`, `db/schemas.py`, add Alembic migration |
+| DB schema change | `db/models/`, `db/schemas/`, add Alembic migration |
 | Add frontend page | `web/src/app/<route>/page.tsx` |
 | Add frontend component | `web/src/components/<category>/<Component>.tsx` |
 

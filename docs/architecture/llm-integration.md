@@ -187,7 +187,7 @@ status = ModelProviderFactory.get_available_providers()
 Two seams: drop a subclass file in ``apps/api/models/providers/`` and add
 the slug to ``_PROVIDER_MODULES`` + ``_PROVIDER_KEY_MAP`` in
 ``provider_factory.py``. Add a Pydantic field + ``update_api_key()``
-branch in ``config/settings.py`` for runtime key rotation. Mirror the
+branch in ``config/settings/`` for runtime key rotation. Mirror the
 ``deepseek.py`` template for OpenAI-compatible providers; Anthropic and
 Google are the only two that take their own SDK path.
 
@@ -261,7 +261,7 @@ prefs = MODEL_PREFS_MANAGER.get_preferences("user@example.com")
 ### Temperature and Tokens
 
 ```python
-# config/settings.py
+# config/settings/
 
 default_temperature: float = 0.7
 default_max_tokens: int = 4096

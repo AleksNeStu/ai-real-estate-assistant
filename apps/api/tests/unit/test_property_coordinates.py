@@ -1,7 +1,7 @@
 """Regression tests for the vector-store coordinate keys.
 
 The vector store writes the coordinates as `lat`/`lon` - the geo filters in
-`vector_store/chroma_store.py` query exactly those keys - while the Property
+`vector_store/chroma_store/` query exactly those keys - while the Property
 schema names them `latitude`/`longitude`. Before the normalisation every
 listing that came back from the vector store arrived with null coordinates:
 the map stayed empty and the city overview showed no average price.

@@ -51,7 +51,7 @@ change is an edit to the SVG and a re-render — never a hand-painted PNG.
 
 | On the card | Evidence |
 |-------------|----------|
-| HYBRID RAG — RAG + VECTOR SEARCH | `agents/hybrid_agent.py` — retrieval plus the ChromaDB vector store |
+| HYBRID RAG — RAG + VECTOR SEARCH | `agents/hybrid_agent/` — retrieval plus the ChromaDB vector store |
 | 8,000+ TESTS | 7,033 backend tests collected by pytest, 1,309 frontend Jest tests, 182 Playwright end-to-end tests |
 | 80%+ coverage | Backend 85.10% — the union of the unit and integration coverage artifacts of CI run 42502491594; frontend 85.18% of lines |
 | 9 LANGUAGES | `en`, `pl`, `ru`, `de`, `es`, `it`, `pt`, `tr`, `uk` |

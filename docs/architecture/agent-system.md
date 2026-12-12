@@ -361,7 +361,7 @@ Key configuration options:
 
 | Component | File |
 |-----------|------|
-| QueryAnalyzer | `apps/api/agents/query_analyzer.py` |
-| HybridAgent | `apps/api/agents/hybrid_agent.py` |
+| QueryAnalyzer | `apps/api/agents/query_analyzer/` |
+| HybridAgent | `apps/api/agents/hybrid_agent/` |
 | Property Tools | `apps/api/tools/property_tools.py` |
 | Web Research Agent | `apps/api/agents/web_research_agent.py` |

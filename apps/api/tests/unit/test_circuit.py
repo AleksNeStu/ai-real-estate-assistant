@@ -1,4 +1,4 @@
-"""Unit tests for utils/circuit.py."""
+"""Unit tests for utils/circuit/."""
 
 from datetime import UTC, datetime, timedelta
 

@@ -2,7 +2,7 @@
 Unit tests for lead scoring service, template service, and lead repositories.
 
 Tests cover:
-1. services/lead_scoring.py  - LeadScoringEngine, LeadScoringService
+1. services/lead_scoring/  - LeadScoringEngine, LeadScoringService
 2. services/template_service.py - TemplateService
 3. db/lead_repos.py - LeadRepository, LeadInteractionRepository,
                       LeadScoreRepository, AgentAssignmentRepository
@@ -992,6 +992,7 @@ class TestTemplateServicePdfWeasyprint:
 
     def test_weasyprint_not_available(self, tmp_path):
         from services import template_service
+
         with patch.object(template_service, "WEASYPRINT_AVAILABLE", False):
             output = tmp_path / "test.pdf"
             result = self.service.html_to_pdf_weasyprint("<p>Test</p>", output)
