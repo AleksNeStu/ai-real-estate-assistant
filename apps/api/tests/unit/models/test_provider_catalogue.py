@@ -104,8 +104,9 @@ def test_the_env_example_names_are_read_by_the_settings():
     """
     from pathlib import Path
 
-    settings_source = (Path(__file__).resolve().parents[3] / "config" / "settings.py").read_text(
-        encoding="utf-8"
+    settings_dir = Path(__file__).resolve().parents[3] / "config" / "settings"
+    settings_source = "\n".join(
+        path.read_text(encoding="utf-8") for path in sorted(settings_dir.glob("*.py"))
     )
 
     for slug, variable in THE_ENV_VARIABLE.items():
