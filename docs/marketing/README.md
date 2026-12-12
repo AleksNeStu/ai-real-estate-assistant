@@ -260,7 +260,7 @@ Also corrected, because they would not survive a reader checking them:
 `v5.1.17` → the current build; *"the demo uses simulated AI
 responses"* → the demo answers with a real provider (MiniMax's M3.1-Flash
 since the 2026-12-08 re-measure, with Groq's free tier behind it in the
-cascade); *"16 supported providers"* → 17; *"9 languages with
+cascade); *"16 supported providers"* → 18; *"9 languages with
 EU AI Act compliance labels"* → nine locales ship, English, Polish and
 Russian are maintained, the rest fall back to English — every draft now says
 so, and the two places that still carried the older wording on 2026-12-02
