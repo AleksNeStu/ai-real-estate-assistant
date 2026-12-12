@@ -83,6 +83,11 @@ Day +30          → Product Hunt (after audiences warmed up)
       and `auth.oauth.google: true`, `/en/auth/login` renders the Google
       button, and the anonymous path is still open (`demo_user_bypass:
       false`, so an anonymous visitor is not handed a synthetic user).
+- [x] Live demo: the demo can be signed into with Microsoft too — checked
+      2026-12-13: `GET /api/v1/capabilities` answers `auth.oauth.microsoft:
+      true` next to `auth.oauth.google: true`, and `/en/auth/login` renders
+      both buttons (the Entra client is registered in the studio's tenant,
+      the callback points at `/api/v1/auth/oauth/callback`).
 - [x] Live demo: the buyer memory is in the running build — the deployment
       serves `066f409a48662f33a9d1724a486ab476245137b4` (a commit on `dev`,
       built 2026-12-02 14:20, deploy run 46901832705; re-read 2026-12-02),
@@ -186,15 +191,18 @@ Day +30          → Product Hunt (after audiences warmed up)
       066f409a48662f33a9d1724a486ab476245137b4`, `built_at 02.12.2026
       14:20`, `deploy_run_id 46901832705` — the build the demo runs now.
 
-## What changed since the drafts were written (2026-11-09 → 2026-12-02)
+## What changed since the drafts were written (2026-11-09 → 2026-12-13)
 
 The five drafts were written against the deployment of 2026-11-09, were
 re-verified against the v5.5.0 build on 2026-11-23, and are re-verified
-against the deployment of 2026-12-02 (the build `sha 066f409a4`).
+against the deployment of 2026-12-02 (the build `sha 066f409a4`). The
+sign-in claims were re-read on 2026-12-13, after the Microsoft client went
+live.
 Four things moved in the first re-verification and five more have moved
 since; every draft now carries the new truth:
 
-1. **The demo can be signed into with Google** (`v5.3.4`). The drafts used
+1. **The demo can be signed into with Google** (`v5.3.4`) — and, since
+   2026-12-13, with Microsoft as well. The drafts used
    to promise *"no signup"*; the honest claim is narrower — browsing needs
    no account, and signing in switches on the buyer memory.
 2. **The buyer memory shipped** (`v5.3.x`, in `dev` and in the running
@@ -249,12 +257,13 @@ since; every draft now carries the new truth:
    answers 404 is a street with too few comparables, not a city.
 9. **The screenshots are the deployment's again — with no exception left.** The
    dark set was re-captured from the live demo on 2026-12-02: the sign-in
-   screen now shows the Google button the drafts claim it shows, and the
+   screen now shows the sign-in buttons the drafts claim it shows, and the
    landing carries the current design. The chat frame was the exception while
    the provider was out of credit; Groq's free tier now answers, so the chat
    frame and the six-second clip were re-cut from the running deployment
    (commit `4e35c1fe9`) and no asset carries the frames of 2026-11-11 any
-   more.
+   more. The two sign-in frames were captured again on 2026-12-13, after the
+   Microsoft client went live, so they show both buttons.
 
 Also corrected, because they would not survive a reader checking them:
 `v5.1.17` → the current build; *"the demo uses simulated AI

@@ -61,8 +61,8 @@ the listing feeds, running it for you, and the enterprise pieces
 ([propvectorai.com](https://propvectorai.com)).
 
 Live demo: https://realty.kittray.com/en
-Browsing and the valuation need no account; sign in with Google to switch on
-the memory.
+Browsing and the valuation need no account; sign in with Google or Microsoft
+to switch on the memory.
 
 Architecture write-up if you want to skip the code:
 [large-saas-overview.md](https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/architecture/large-saas-overview.md)

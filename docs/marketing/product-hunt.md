@@ -35,8 +35,8 @@ on 2026-12-02, the chat frame and the clip included.
         `assets/screenshots/valuation-dark.png`
   - [x] Interactive map with clustered markers — `assets/screenshots/search-dark.png`
   - [x] The sign-in screen — `assets/screenshots/login-dark.png` (and
-        `register-dark.png`) — the visual proof of the Google sign-in that
-        switches the buyer memory on
+        `register-dark.png`) — the visual proof of the Google and Microsoft
+        sign-in that switches the buyer memory on
 - [x] og-image: 1200×630 (already created at `apps/web/public/og-image.png`)
 - [x] Demo GIF (≤ 30s, optional but high-impact) — `assets/clips/demo-6s.gif`
       (six seconds, dark; re-cut on 2026-12-02 from the running deployment,
@@ -88,7 +88,8 @@ Alternatives (≤ 260 chars each):
 - **Primary:** https://realty.kittray.com/en
 - Live demo — no account and no API key to try search, chat and valuation.
   The hosted instance answers with a real model on a free tier, so exploring
-  costs the visitor nothing. Sign in with Google to switch on the buyer memory.
+  costs the visitor nothing. Sign in with Google or Microsoft to switch on
+  the buyer memory.
 - **Secondary:** https://github.com/AleksNeStu/ai-real-estate-assistant
 
 ---

@@ -42,9 +42,9 @@ What else works today:
 
 - Conversational search with automatic filter extraction (hybrid semantic +
   keyword retrieval over ChromaDB, MMR reranking)
-- A buyer memory: sign in with Google and the assistant keeps your budget, the
-  areas you ruled out, the listings you liked and disliked — a ruled-out area
-  is a *filter*, not a down-ranked result
+- A buyer memory: sign in with Google or Microsoft and the assistant keeps
+  your budget, the areas you ruled out, the listings you liked and disliked —
+  a ruled-out area is a *filter*, not a down-ranked result
 - Financial tools: mortgage, rent-vs-buy, ROI, TCO — the mortgage and the TCO
   read the NBP reference rate at request time
 - A neighbourhood index measured from OpenStreetMap (schools, transit,
@@ -170,16 +170,20 @@ deployment, which now runs the build **`066f409a4`**
       (commit `4e35c1fe9`, 2026-12-02). No asset carries the frames of
       2026-11-11 any more.
 - [x] The sign-in screen, for the buyer-memory claim —
-      `assets/screenshots/login-dark.png` (re-captured 2026-12-02; it shows
-      the Google sign-in button the body claims)
+      `assets/screenshots/login-dark.png` (re-captured 2026-12-13 from the
+      running deployment; it shows the Google and Microsoft sign-in buttons
+      the body claims)
 - [x] Title under 80 chars — the title above is 77; the one it replaced was 94
-- [x] Body under 400 words — 367
+- [x] Body under 400 words — 369
 - [x] First comment drafted and ready to paste immediately — 385 words
 - [x] The claims the body makes, read off the running deployment
-      (`GET /api/v1/capabilities`, re-read 2026-12-08 after the provider fix):
+      (`GET /api/v1/capabilities`, re-read 2026-12-13 after the Microsoft
+      client went live):
       `auth.jwt_enabled: true`, `auth.oauth.google: true`,
-      `auth.demo_user_bypass: false` — so "sign in with Google to switch on
-      the buyer memory" is the truth; the provider the demo is configured with
+      `auth.oauth.microsoft: true`,
+      `auth.demo_user_bypass: false` — so "sign in with Google or Microsoft
+      to switch on the buyer memory" is the truth; the provider the demo is
+      configured with
       is `minimax` / `MiniMax-M3.1-Flash` (the studio pays a fraction of a
       cent per answer, and it answers), with Groq's free tier behind it in the
       cascade; the codebase carries 18 provider

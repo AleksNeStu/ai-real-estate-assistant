@@ -33,7 +33,7 @@
 
 **The beat that makes it (50-72s):**
 
-Sign in with Google, then run two turns —
+Sign in with Google or Microsoft, then run two turns —
 
 1. ask "2-bedroom apartment in Kraków" → results include Kazimierz
 2. say "actually, nothing in Kazimierz" → the assistant acknowledges
@@ -229,7 +229,7 @@ register — architecture deep-dive
 **Animated shots (record live):**
 
 - [ ] Typing query in search bar
-- [ ] Signing in with Google
+- [ ] Signing in with Google (or Microsoft)
 - [ ] The second chat turn — the one where the memory applies (say "nothing
       in Kazimierz", show the next result set without it)
 - [ ] Entering the address in the valuation form and the answer arriving
