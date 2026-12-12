@@ -240,7 +240,7 @@ class LeadScoringService:
         Returns:
             Dict with scoring statistics. Includes all fields the
             frontend ScoringStatistics type expects
-            (apps/web/src/lib/types.ts:1325): total_leads,
+            (apps/web/src/lib/types/leads.ts): total_leads,
             high_value_leads, avg_score, conversion_rate,
             converted_leads, new_leads_24h, score_distribution,
             scores_calculated_today, model_version, weights.
