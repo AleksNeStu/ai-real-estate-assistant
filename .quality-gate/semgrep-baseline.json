@@ -374,14 +374,14 @@
       "path": ".github/workflows/publish-ghcr.yml"
     },
     {
-      "fp": "3c8db001a9a14a08",
+      "fp": "ab6f1a299fd22312",
       "check": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
-      "path": "apps/api/api/routers/auth_jwt.py"
+      "path": "apps/api/api/routers/auth_jwt/routes.py"
     },
     {
-      "fp": "edebfb0ec74ef2c3",
+      "fp": "42836a5123133d5f",
       "check": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
-      "path": "apps/api/api/routers/auth_jwt.py"
+      "path": "apps/api/api/routers/auth_jwt/routes.py"
     },
     {
       "fp": "06aa1471e74b3a05",
