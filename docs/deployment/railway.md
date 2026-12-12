@@ -1,23 +1,32 @@
 # Deploying on Railway
 
-[Railway](https://railway.com) runs the two pre-built GHCR images as two services
-in one project: the FastAPI backend and the Next.js frontend. The frontend calls
-the backend over Railway's private network, so only the frontend gets a public
-domain. The images are the same ones the VPS and the Coolify variant use,
-so nothing is built on Railway.
+[Railway](https://railway.com) runs this project in one of two ways. Both are
+supported; they differ in what Railway builds and in how many services you end
+up with.
 
-> `railway.toml` in the repository root is a separate, older recipe (Nixpacks,
-> backend only, built from `apps/api`). The steps below do not use it: they
-> deploy the Docker images, which include the pre-bundled embedding model and
-> the same health check as every other variant.
+| | **Path A — Nixpacks from the repository** | **Path B — two GHCR image services** |
+|---|---|---|
+| What Railway builds | The backend, from `apps/api`, with Nixpacks | Nothing — it pulls the published images |
+| The files | [`railway.toml`](../../railway.toml) | The steps under [Path B](#path-b--two-ghcr-image-services) below |
+| Services | One: the backend | Two: the backend and the frontend |
+| The frontend | Runs somewhere else — Vercel, or your own host | Deployed as the second Railway service |
+| The embedding model | Downloaded on first boot (the image is not pre-bundled) | Pre-bundled in the image at build time |
+| Pinning a version | The commit you point Railway at | The image tag — `:latest`, or a release such as `:v5.7.4` |
+
+**Which to choose:** take **Path B** when you want the frontend and the backend
+on Railway together — it is the only path where the browser's origin and the API
+share one project and one private network. Take **Path A** when you only need
+the API, or when the frontend already runs somewhere else: it is the shortest
+path to a backend, and there is no image to pin and no release to wait for.
 
 ## Verification status
 
 | Part | Status |
 |------|--------|
-| The images start and pass their health checks on port 8000 / 3000 | verified 2026-12-11 on local Docker (same images) |
-| Railway-specific steps: image source, variables, private networking, volume, domain | **not run on a live Railway project**; written from the Railway docs ([Docker image sources and variables](https://docs.railway.com/variables), [private networking](https://docs.railway.com/networking/private-networking), [templates](https://docs.railway.com/templates/create)) |
-| One-click **Deploy on Railway** button | **not available yet**: a template must first be created in a Railway workspace; the button is added when its URL exists |
+| **Path B** — the images start and pass their health checks on port 8000 / 3000 | verified 2026-12-11 on local Docker (same images) |
+| **Path B** — Railway-specific steps: image source, variables, private networking, volume, domain | **not run on a live Railway project**; written from the Railway docs ([Docker image sources and variables](https://docs.railway.com/variables), [private networking](https://docs.railway.com/networking/private-networking), [templates](https://docs.railway.com/templates/create)) |
+| **Path B** — one-click **Deploy on Railway** button | **not available yet**: a template must first be created in a Railway workspace; the button is added when its URL exists |
+| **Path A** — the `railway.toml` recipe | **not run**: the file ships with the repository, but no Railway project has been built from it |
 
 Railway is paid after the trial (Hobby plan, usage-based). Check
 <https://railway.com/pricing> for current prices before you deploy.
@@ -29,7 +38,50 @@ Railway is paid after the trial (Hobby plan, usage-based). Check
   template, Railway can generate it: `${{secret(64, "abcdef0123456789")}}`.
 - Optional: an LLM provider key. Without one the app runs in demo mode (MockLLM).
 
-## Steps
+---
+
+## Path A — Nixpacks from the repository
+
+[`railway.toml`](../../railway.toml) in the repository root is the whole recipe:
+Nixpacks builds `apps/api`, and Railway runs one service from it.
+
+```toml
+[build]
+builder = "nixpacks"
+buildPath = "apps/api"
+
+[deploy]
+startCommand = "uvicorn api.main:app --host 0.0.0.0 --port $PORT"
+healthcheckPath = "/health"
+```
+
+Railway reads the file when you create the service from this repository, so
+there is nothing to paste into the dashboard. Set the variables the backend
+needs — `API_ACCESS_KEY`, and a provider key unless you leave `DEMO_MODE=true`
+— and let Railway assign the port: the start command reads `$PORT`, and the
+health check follows it at `/health`.
+
+**What this path does not give you:**
+
+- **No frontend.** The repository's `railway.toml` declares one service, the
+  backend. Run the frontend on Vercel or your own host and point it at this
+  service's URL.
+- **No pre-bundled embedding model.** The published image downloads the
+  fastembed model at build time
+  ([`deploy/docker/Dockerfile.backend`](../../deploy/docker/Dockerfile.backend));
+  a Nixpacks build does not, so the first boot downloads it and needs egress to
+  HuggingFace. The first request after that is slower than the rest.
+- **No pinned release.** The build follows the commit Railway was pointed at.
+
+---
+
+## Path B — two GHCR image services
+
+Railway runs the two pre-built GHCR images as two services in one project: the
+FastAPI backend and the Next.js frontend. The frontend calls the backend over
+Railway's private network, so only the frontend gets a public domain. The images
+are the same ones the VPS and the Coolify variant use, so nothing is built on
+Railway.
 
 ### 1. Backend service
 
@@ -85,3 +137,11 @@ curl -fsS https://<your-frontend-domain>/api/v1/health
 - Next.js inlines `NEXT_PUBLIC_*` values at image build time, so
   `NEXT_PUBLIC_SITE_URL` (canonical URL, sitemap) cannot be changed with a
   runtime variable. The published image uses its default.
+
+---
+
+## See also
+
+- [README.md](README.md) — the deployment index: every host, the ports and the health checks.
+- [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — the variants and the feature matrix.
+- [fly.md](fly.md) · [cloud-run.md](cloud-run.md) · [coolify.md](coolify.md) — the other platform recipes.

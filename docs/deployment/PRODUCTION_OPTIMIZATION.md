@@ -101,8 +101,8 @@ Import the dashboard from `deploy/monitoring/grafana-dashboard.json` to visualiz
 
 | Endpoint | Purpose |
 |----------|---------|
-| `/health` | Basic health check (load balancer) |
-| `/health?full=true` | Full dependency check |
+| `/health` | Basic health check (load balancer) — the same handler also answers at `/api/v1/health` |
+| `/health/detailed` | Full dependency check; `?include_dependencies=false` narrows it |
 | `/ready` | Readiness probe (Kubernetes) |
 
 ---

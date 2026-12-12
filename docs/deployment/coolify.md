@@ -13,6 +13,16 @@ The stack is described by one file:
 It uses the pre-built GHCR images (no build on your server), publishes no host
 ports, and leaves routing to the panel.
 
+That file is **not** a copy of
+[`docker-compose.quick.yml`](../../deploy/compose/docker-compose.quick.yml): it
+publishes no host ports and sets no fixed container names — the panel's reverse
+proxy routes the domain to the frontend's `expose: 3000`, and two copies of the
+stack can coexist — it takes the image tag from `${AIRE_IMAGE_TAG:-latest}` so a
+panel can pin a release, it makes `API_ACCESS_KEY` required instead of defaulting
+it to `dev-secret-key`, and it leaves the resource limits and the logging driver
+to the panel. The recipe uses the `paas` file for exactly that reason: the panel
+assigns the domain and issues the certificate, so nothing may bind a host port.
+
 ## Verification status
 
 | Part | Status |
@@ -88,3 +98,11 @@ Then open the domain: the UI loads, and demo mode answers without any provider k
 - **502 from the proxy:** the domain points at the wrong service or port; it must
   target `frontend` on `3000`.
 - **Browser CORS errors:** set `CORS_ALLOW_ORIGINS` to the exact public origin.
+
+---
+
+## See also
+
+- [README.md](README.md) — the deployment index: every host, the ports and the health checks.
+- [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — the variants and the feature matrix.
+- [railway.md](railway.md) · [fly.md](fly.md) · [cloud-run.md](cloud-run.md) — the other platform recipes.

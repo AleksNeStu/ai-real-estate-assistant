@@ -8,7 +8,7 @@ This guide covers deploying the AI Real Estate Assistant.
 - [Pre-Deployment Checklist](#pre-deployment-checklist)
 - [Deployment Methods](#deployment-methods)
 - [Docker Deployment](#docker-deployment)
-- [Render Staging Deployment](#render-staging-deployment)
+- [Staging Deployment](#staging-deployment)
 - [Post-Deployment](#post-deployment)
 - [Monitoring](#monitoring)
 
@@ -192,8 +192,10 @@ docker run -d --name caddy \
 
 ## Staging Deployment
 
-The public repository does not ship an environment-specific deployment config —
-you run the Docker Compose stack on your own host (see the Caddy walkthrough above).
+The CI deploys the staging services on Render — the platform-hosted pair listed
+in [docs/deployment/README.md](../deployment/README.md) — on every green run on
+`dev`. To run a staging environment on your own host instead, use the Docker
+Compose stack below (see the Caddy walkthrough above).
 
 ### Services
 
@@ -233,7 +235,7 @@ cp deploy/compose/.env.example deploy/compose/.env
 docker compose -f deploy/compose/docker-compose.yml up -d
 ```
 
-### Known Limitations (constrained host)
+### Known Limitations (constrained single host)
 
 - A 512 MB cap is not enough for a local LLM, web search, or a multi-worker backend
 - The disk is ephemeral — anything user-generated is lost on the next deploy
@@ -391,7 +393,7 @@ docker compose logs backend
 
 ## Next Steps
 
-- Compare against other deployment options: [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) (Local Docker vs VPS vs Render free tier)
+- Compare against other deployment options: [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) (Local Docker vs VPS vs the constrained single host)
 - Configure [CI/CD Pipeline](ci-cd.md)
 - Review [Monitoring](#monitoring)
 - Read [Troubleshooting Guide](troubleshooting.md)

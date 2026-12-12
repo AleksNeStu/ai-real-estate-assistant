@@ -25,6 +25,8 @@ Before deploying, ensure you have:
 
 **Key:** The frontend proxies all `/api/v1/*` requests server-side, injecting the API key. The browser never sees backend credentials.
 
+That diagram is the platform-hosted (Render) topology, where the backend binds `10000` (`render.yaml`). The Docker Compose stack has the same shape with the backend on `8000` inside the container and `8082` on the host — the full port and health-check contract is in [the deployment index](README.md#ports-and-health-checks).
+
 ---
 
 ## Environment Variables
@@ -46,9 +48,13 @@ Before deploying, ensure you have:
 ```bash
 git clone https://github.com/AleksNeStu/ai-real-estate-assistant.git
 cd ai-real-estate-assistant
-cp .env.example .env
-# Edit .env with your keys
+cp deploy/compose/.env.example deploy/compose/.env
+# Edit deploy/compose/.env with your keys
 ```
+
+The compose files resolve their variables from the `.env` **next to them** —
+`deploy/compose/.env`, because that is the compose project's directory — and
+not from the repository root.
 
 ### Step 2: Start Services
 
@@ -65,12 +71,15 @@ docker compose -f deploy/compose/docker-compose.yml logs -f
 ### Step 3: Verify
 
 ```bash
-# Backend health
-curl http://localhost:8000/health
+# Backend health (host port 8082 -> container port 8000)
+curl http://localhost:8082/health
 
-# Frontend
-open http://localhost:3000
+# Frontend (host port 3082 -> container port 3000)
+open http://localhost:3082
 ```
+
+Both host ports are variables — `BACKEND_HOST_PORT` and `FRONTEND_HOST_PORT` —
+so use the values your `.env` actually carries.
 
 ---
 
@@ -181,7 +190,7 @@ NEXT_PUBLIC_API_URL=/api/v1
 Terminate TLS with Caddy, Traefik, or Nginx and point your domain at the frontend.
 See [docs/guides/deployment.md](../guides/deployment.md) for the Caddy walkthrough.
 
-### Known Limitations (constrained host)
+### Known Limitations (constrained single host)
 
 - A 512 MB cap is not enough for a local LLM, web search, or a multi-worker backend
 - The disk is ephemeral — anything user-generated is lost on the next deploy
@@ -223,7 +232,7 @@ curl -X POST https://your-frontend.example.com/api/v1/verify-auth \
 
 ## Related
 
-- [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — comparison of Local Docker, VPS, and a constrained host (feature matrix)
+- [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — comparison of Local Docker, VPS, and the constrained single host (feature matrix)
 - [Docker Deployment Guide](../guides/deployment.md)
 - [CI/CD Pipeline](../guides/ci-cd.md)
 - [Troubleshooting](../guides/troubleshooting.md)

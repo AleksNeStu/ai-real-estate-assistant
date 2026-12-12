@@ -151,7 +151,9 @@ live screens and the reference are captured the same way.
 There is a live deployment of this project — the demo above runs the release
 images, with a seeded catalogue and a model the studio pays for, on a server
 its maintainer controls. You do not have to stop there: the same images are
-published on every release, and three ways to run them are supported today.
+published on every release, and they are supported on Render and on your own
+VPS, with manual recipes for Railway, Fly.io, Cloud Run and a self-hosted PaaS
+panel — see [docs/deployment/README.md](docs/deployment/README.md).
 
 | | A hosted platform | Your own VPS | The published images |
 |---|---|---|---|

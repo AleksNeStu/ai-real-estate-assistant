@@ -1,0 +1,152 @@
+# Deployment
+
+The index of the deployment story: which host runs this project, where the
+recipe for each one lives, what the CI deploys on its own, and which ports and
+health paths each host expects.
+
+Two hosts are **supported** — the CI deploys them without anyone touching a
+console. Four more are **documented recipes**: the same published images, run
+by hand. One is **frontend-only**, and one is **manifests only**.
+
+---
+
+## The hosts at a glance
+
+| Host | What it is | Where the recipe is | CI deploys it? | What you bring |
+|---|---|---|---|---|
+| **Render** | A platform-hosted web service. The free plan caps each service at 512 MB, so it runs the [constrained single host](../../DEPLOYMENT_VARIANTS.md#constrained-single-host--limited-functionality) profile. | [`render.yaml`](../../render.yaml) · [the deployment guide](DEPLOYMENT.md) | **Yes** — `.github/workflows/deploy.yml`, on every green CI run on `dev` or `main` | A Render account, `RENDER_API_KEY` and the service IDs as repository secrets, and the LLM provider key |
+| **Self-hosted VPS (Docker)** | A server you own, running the published images behind a TLS terminator you control. | [`deploy/docker-compose.selfhosted.yml`](../../deploy/docker-compose.selfhosted.yml) · [the deployment guide](DEPLOYMENT.md) | **Yes** — `.github/workflows/deploy-selfhosted.yml`, on every `v*` release tag | An SSH key, a host, a deployment directory on it, and a domain |
+| **Railway** | Two hosted services running the two GHCR images, or one service built from the repository. | [railway.md](railway.md) · [`railway.toml`](../../railway.toml) | No — a manual cookbook | A Railway account, `API_ACCESS_KEY`, the image names |
+| **Fly.io** | Two Fly apps, one per image, each in a small VM that stops when idle. | [fly.md](fly.md) · [`backend.fly.toml`](../../deploy/fly/backend.fly.toml) · [`frontend.fly.toml`](../../deploy/fly/frontend.fly.toml) | No — a manual cookbook | A Fly account, `flyctl`, two globally unique app names, `API_ACCESS_KEY` |
+| **Google Cloud Run** | Two serverless services, one per image, that scale to zero. | [cloud-run.md](cloud-run.md) | No — a manual cookbook | A Google Cloud project with billing, `gcloud`, `API_ACCESS_KEY` |
+| **Self-hosted PaaS panel (Coolify)** | A Docker Compose stack on a panel you run yourself; the panel assigns the domain and issues the certificate. | [coolify.md](coolify.md) · [`docker-compose.paas.yml`](../../deploy/compose/docker-compose.paas.yml) | No — a manual cookbook | A VPS with the panel installed, a domain, `API_ACCESS_KEY` |
+| **Vercel** | The Next.js frontend only. The repository carries a [`vercel.json`](../../vercel.json) and [`apps/web/vercel.json`](../../apps/web/vercel.json) plus the [`scripts/deployment/vercel.ps1`](../../scripts/deployment/vercel.ps1) helper. | No recipe in this folder — the two config files are the whole contract | No | A Vercel account; the backend stays where it is |
+| **Kubernetes** | Manifests for a cluster you already run. | [`k8s/base/`](../../k8s/base/) · [`k8s/production/`](../../k8s/production/) | No | A cluster, `kubectl`, and a `ghcr.io` pull secret |
+
+---
+
+## Which one should I pick?
+
+| If you want… | Pick | Because |
+|---|---|---|
+| A public URL, and no server of your own | **Render** | The CI builds and deploys it on every green push. The free plan is a 512 MB host, so the feature set is partial — see [the variant matrix](../../DEPLOYMENT_VARIANTS.md). |
+| A real deployment on your own infrastructure | **Self-hosted VPS** | The CI rolls the published images onto it on every release tag. Nothing is capped except your own hardware. |
+| A hosted platform other than Render, and you do not mind running the recipe by hand | **Railway** · **Fly.io** · **Cloud Run** | Three cookbooks for the same two images. Each one states exactly what was verified and what was not. |
+| Domains and TLS without wiring a reverse proxy yourself, on a server you own | **Self-hosted PaaS panel** | One compose file; the panel routes the domain and issues the certificate. |
+| Only the Next.js frontend | **Vercel** | The root `vercel.json` builds `apps/web`. There is no backend service and no recipe in this folder. |
+| A Kubernetes cluster you already run | **Kubernetes** | Manifests only. The backend is covered; there is no frontend manifest. |
+| To try the app without deploying anything | **Local Docker** | `docker compose -f deploy/compose/docker-compose.quick.yml up -d` pulls the published images and is ready in about a minute. |
+
+---
+
+## Every deployment document in this repository
+
+| Document | What it covers |
+|---|---|
+| [DEPLOYMENT.md](DEPLOYMENT.md) | The main guide: prerequisites, the compose stack, the self-hosted deployment, the CI deploy, verification, troubleshooting. |
+| [deploy.md](deploy.md) | The short version — the target matrix, the build, and what the CI actually does. |
+| [railway.md](railway.md) | Railway, in two paths: Nixpacks from the repository, or the two GHCR services. |
+| [fly.md](fly.md) | Fly.io: two apps, the `fly.toml` files, and the design choices behind them. |
+| [cloud-run.md](cloud-run.md) | Google Cloud Run: two serverless services and the `gcloud` commands. |
+| [coolify.md](coolify.md) | A self-hosted PaaS panel: one compose file, the panel steps, the domain. |
+| [PRODUCTION_OPTIMIZATION.md](PRODUCTION_OPTIMIZATION.md) | Caching, metrics, connection pooling, rate limiting, scaling, the monitoring stack. |
+| [../guides/deployment.md](../guides/deployment.md) | The Docker + Caddy walkthrough for a VPS, with the reverse proxy in front. |
+| [../../DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) | The variants — Local Docker, self-hosted VPS, Render, constrained single host — with the feature matrix. |
+| [../../QUICKSTART.md](../../QUICKSTART.md) | The three ways to run the app locally. |
+| [../../LOCAL_DEMO.md](../../LOCAL_DEMO.md) | The scripted local demo (auto-seeded data). |
+
+### The files the recipes are built from
+
+| File | What it is |
+|---|---|
+| [`../../render.yaml`](../../render.yaml) | The Render blueprint — two web services, their environment, their health checks. |
+| [`../../railway.toml`](../../railway.toml) | The Railway Nixpacks recipe — a backend service built from `apps/api`. |
+| [`../../vercel.json`](../../vercel.json) · [`../../apps/web/vercel.json`](../../apps/web/vercel.json) | The Vercel build configuration for the frontend. |
+| [`../../deploy/docker-compose.selfhosted.yml`](../../deploy/docker-compose.selfhosted.yml) | The self-hosted stack: the published images, the state on disk, one published port. |
+| [`../../deploy/compose/docker-compose.yml`](../../deploy/compose/docker-compose.yml) | The local / VPS baseline — builds from source, with the optional profiles. |
+| [`../../deploy/compose/docker-compose.quick.yml`](../../deploy/compose/docker-compose.quick.yml) | The pre-built-image variant. |
+| [`../../deploy/compose/docker-compose.prod.yml`](../../deploy/compose/docker-compose.prod.yml) | The production overlay: stricter rate limits, Sentry, no seed data. |
+| [`../../deploy/compose/docker-compose.paas.yml`](../../deploy/compose/docker-compose.paas.yml) | The self-hosted PaaS panel variant: no host ports, a variable image tag. |
+| [`../../deploy/compose/docker-compose.gpu.yml`](../../deploy/compose/docker-compose.gpu.yml) | The GPU overlay — local development only. |
+| [`../../deploy/fly/backend.fly.toml`](../../deploy/fly/backend.fly.toml) · [`../../deploy/fly/frontend.fly.toml`](../../deploy/fly/frontend.fly.toml) | The two Fly app configurations. |
+| [`../../k8s/base/backend-deployment.yaml`](../../k8s/base/backend-deployment.yaml) | The Kubernetes backend deployment, its service, its probes. |
+| [`../../k8s/production/`](../../k8s/production/) | The production overlay: the ingress, the HPA, the Redis deployment. |
+
+---
+
+## Ports and health checks
+
+The backend and the frontend do not listen on the same port everywhere, and the
+frontend's health path is not the same everywhere either. This table is the
+authoritative list — it is read off the files, not off the prose.
+
+| Host | Backend port | Frontend port | Backend health path | Frontend health path | Source |
+|---|---|---|---|---|---|
+| **Render** | `10000` | `10000` | `/health` | `/` | [`render.yaml:19`](../../render.yaml), `:90`, `:105`, `:120` |
+| **Self-hosted VPS (CI)** | `8000` in the container, not published | `3000` in the container; published as `${AIRE_BIND:-127.0.0.1}:${AIRE_PORT:-3000}` | `/health` | `/` | [`deploy/docker-compose.selfhosted.yml:51`](../../deploy/docker-compose.selfhosted.yml), `:94`, `:124`, `:143`, `:151` |
+| **Local Docker Compose** | `8000` in the container, `8082` on the host | `3000` in the container, `3082` on the host | `/health` | `/` | [`deploy/compose/docker-compose.yml:18`](../../deploy/compose/docker-compose.yml), `:120`, `:155`, `:176` |
+| **Railway — Path A** (`railway.toml`) | `$PORT` — Railway assigns it | — backend service only | `/health` | — | [`railway.toml:6`](../../railway.toml), `:7` |
+| **Railway — Path B** (two GHCR services) | `8000` | `3000` | `/health` | `/` | [railway.md:42](railway.md), `:49`, `:60`, `:66` |
+| **Fly.io** | `8000` | `3000` | `/health` | `/api/v1/health` | [`backend.fly.toml:12`](../../deploy/fly/backend.fly.toml), `:33`; [`frontend.fly.toml:13`](../../deploy/fly/frontend.fly.toml), `:32` |
+| **Google Cloud Run** | `8000` (`--port 8000`) | `3000` (`--port 3000`) | `/health` | `/api/v1/health` | [cloud-run.md:46](cloud-run.md), `:56`, `:76`, `:77` |
+| **Self-hosted PaaS panel** | `8000` (`expose`) | `3000` (`expose`) | `/health` | `/` | [`docker-compose.paas.yml:32`](../../deploy/compose/docker-compose.paas.yml), `:40`, `:54`, `:60` |
+| **Kubernetes** | `8000` | — no frontend manifest | `/health` | — | [`k8s/base/backend-deployment.yaml:49`](../../k8s/base/backend-deployment.yaml), `:133` |
+
+### Where two sources disagree, and which one wins
+
+**Render's `10000` wins on Render.** The image listens on `8000` by default —
+`EXPOSE ${PORT:-8000}` and `uvicorn … --port ${PORT:-8000}` in
+[`deploy/docker/Dockerfile.backend:50-52`](../../deploy/docker/Dockerfile.backend) —
+and every other recipe uses 8000. `render.yaml` sets `PORT=10000`, and the
+platform's router talks to the port the service binds, so on Render the process
+listens on 10000 and nothing else changes. The port belongs to the host, not to
+the app: the health path is `/health` on every host.
+
+**The frontend's health path depends on whether the probe follows redirects.**
+The Next.js app answers `/` with a `307` to the locale route — the Fly recipe
+says so in [`frontend.fly.toml:25-26`](../../deploy/fly/frontend.fly.toml). A
+probe that follows redirects is satisfied by `/`: that is what the compose
+health checks (`wget -qO- http://localhost:3000/`), Render's
+`healthCheckPath: /` and Railway's `/` use. A probe that does **not** follow
+redirects needs a `200`, so Fly.io and Cloud Run use `/api/v1/health` instead —
+the frontend proxies that path to the backend, so it answers `200` only when the
+backend is up. One rule: **the redirect-following probes use `/`, the strict
+ones use `/api/v1/health`.**
+
+**The backend serves one health handler under two paths.** `/health` and
+`/api/v1/health` are the same function
+([`apps/api/api/routers/monitoring.py:29-32`](../../apps/api/api/routers/monitoring.py)),
+and the router is mounted without a prefix
+([`apps/api/api/main.py:690`](../../apps/api/api/main.py)). Every configuration
+uses `/health`; `/api/v1/health` exists for a client that only knows the API
+base — the frontend's server-side proxy is such a client.
+
+**On the self-hosted stack only the frontend is published.**
+[`deploy/docker-compose.selfhosted.yml`](../../deploy/docker-compose.selfhosted.yml)
+opens exactly one port, and it binds to `127.0.0.1` by default (line 151). The
+backend is reachable only over the compose network, as `aire-backend:8000`.
+Putting a TLS terminator in front of the published port is the deployment's own
+business.
+
+**On the self-hosted stack the health URL is yours to choose.** The CI waits
+for `$DEPLOY_HEALTH_URL` to answer `200`
+([`.github/workflows/deploy-selfhosted.yml:538`](../../.github/workflows/deploy-selfhosted.yml)),
+so the path in that row is the default the compose file's own health check uses
+— the secret can name a different one.
+
+### What the CI probes
+
+The deploy workflow does not invent its own paths: the backend probe is
+`$RENDER_BACKEND_URL/health`
+([`.github/workflows/deploy.yml:554`](../../.github/workflows/deploy.yml) and
+`:593`) and the frontend probe is the frontend's root (`:960`), which accepts
+the `307` as well as a `200`. The smoke test that follows reads the backend's
+`/health` and expects `{"status":"healthy"}` (`:1122`).
+
+---
+
+## See also
+
+- [../../DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — the variants and the feature matrix.
+- [DEPLOYMENT.md](DEPLOYMENT.md) — the main deployment guide.
+- [deploy.md](deploy.md) — the short version.
