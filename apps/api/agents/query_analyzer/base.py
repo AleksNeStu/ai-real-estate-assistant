@@ -5,12 +5,14 @@ The analyzer was one class; it is a set of mixins now, and every mixin reads
 the vocabulary, the patterns and the entry point the analyzer itself sets.
 These declarations say so, so the type checker sees the whole.
 
-Nothing here carries a value: a class body of annotations creates no runtime
-attribute, so the analyzer behaves exactly as it did.
+The state is declared as annotations only: a class body that carries no
+assignment creates no runtime attribute, so the analyzer behaves exactly as
+it did. The one exception is `analyze`, which is a method stub: the context
+half calls it, and the analyzer class overrides it with the real one.
 """
 
 import re
-from typing import Callable, Dict, List, Set
+from typing import Dict, List, Set
 
 from .taxonomy import QueryAnalysis
 
@@ -18,8 +20,9 @@ from .taxonomy import QueryAnalysis
 class QueryAnalyzerBase:
     """The state every mixin of the analyzer reads."""
 
-    # The entry point the analyzer class implements; the context half calls it.
-    analyze: Callable[[str], QueryAnalysis]
+    def analyze(self, query: str) -> QueryAnalysis:
+        """The entry point the analyzer class implements; the context half calls it."""
+        raise NotImplementedError
 
     # The extraction patterns.
     PRICE_PATTERN: re.Pattern[str]
