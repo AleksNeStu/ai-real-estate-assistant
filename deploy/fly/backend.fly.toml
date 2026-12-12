@@ -1,0 +1,37 @@
+# Fly.io config for the backend (FastAPI). Runs the published GHCR image.
+# Deploy: fly deploy -c deploy/fly/backend.fly.toml -a <your-backend-app>
+# See docs/deployment/fly.md for the full steps and the verification status.
+#
+# `app` is intentionally absent: Fly app names are global, so pass your own
+# with -a. Secrets (API_ACCESS_KEY, provider keys) go in `fly secrets set`.
+
+[build]
+  image = "ghcr.io/aleksnestu/ai-real-estate-assistant/backend:latest"
+
+[env]
+  PORT = "8000"
+  ENVIRONMENT = "production"
+  DEMO_MODE = "true"
+  # Vectors stay in memory by default. A Fly volume is root-owned and the image
+  # runs as a non-root user; see docs/deployment/fly.md before enabling it.
+  VECTOR_PERSIST_ENABLED = "false"
+  CACHE_ENABLED = "false"
+  WEB_CONCURRENCY = "1"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "40s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
