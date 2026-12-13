@@ -30,6 +30,24 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      # Every keyed provider reaches the container under its own name, so a
+      # local deployment can use the same providers the product offers. The
+      # list is the one in apps/api/.env.example; the guard in
+      # apps/api/tests/unit/models/test_provider_catalogue.py fails when one of
+      # them is missing here.
+      - XAI_API_KEY=${XAI_API_KEY}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - ZHIPUAI_API_KEY=${ZHIPUAI_API_KEY}
+      - MOONSHOT_API_KEY=${MOONSHOT_API_KEY}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - DASHSCOPE_API_KEY=${DASHSCOPE_API_KEY}
+      - OPENCODE_API_KEY=${OPENCODE_API_KEY}
+      - TOGETHER_API_KEY=${TOGETHER_API_KEY}
+      - FIREWORKS_API_KEY=${FIREWORKS_API_KEY}
+      - HUGGINGFACE_API_KEY=${HUGGINGFACE_API_KEY}
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
       # The project-scoped key wins over the workstation-wide MINIMAX_API_KEY,
       # so a developer's own MiniMax account never shadows the deployment's key.
       - MINIMAX_API_KEY=${REALT_MINIMAX_API_KEY:-${MINIMAX_API_KEY:-}}

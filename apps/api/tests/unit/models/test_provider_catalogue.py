@@ -42,6 +42,7 @@ API_ROOT = Path(__file__).resolve().parents[3]
 PROVIDERS_DIR = API_ROOT / "models" / "providers"
 ENV_EXAMPLE = API_ROOT / ".env.example"
 SETTINGS_DIR = API_ROOT / "config" / "settings"
+REPO_ROOT = API_ROOT.parents[1]
 
 # The files in the provider package that are not a provider: the abstract
 # base every provider derives from, the package marker, and the layer that
@@ -300,3 +301,66 @@ def test_every_provider_is_exported_from_the_package():
         or not hasattr(package, _PROVIDER_CLASS_NAMES[slug])
     ]
     assert not missing, f"apps/api/models/providers/__init__.py does not export {missing}"
+
+
+# The compose files that name the backend's environment themselves. The
+# self-hosted stack is not among them: it passes its own .env into the
+# container, so every key in that file reaches the deployment.
+COMPOSE_FILES = (
+    REPO_ROOT / "deploy" / "compose" / "docker-compose.yml",
+    REPO_ROOT / "deploy" / "compose" / "docker-compose.quick.yml",
+    REPO_ROOT / "deploy" / "compose" / "docker-compose.paas.yml",
+)
+
+
+def _backend_service_block(text: str) -> str:
+    """The backend service's own block of a compose file."""
+    lines = text.splitlines()
+    start = None
+    for index, line in enumerate(lines):
+        if line.startswith("  backend:"):
+            start = index + 1
+            break
+    if start is None:
+        return ""
+
+    end = len(lines)
+    for index in range(start, len(lines)):
+        line = lines[index]
+        # The next service starts: two spaces, a name, a colon.
+        if line.startswith("  ") and not line.startswith("    ") and line.rstrip().endswith(":"):
+            end = index
+            break
+    return "\n".join(lines[start:end])
+
+
+@pytest.mark.parametrize("compose_file", COMPOSE_FILES, ids=lambda path: path.name)
+def test_every_provider_key_reaches_the_compose_stack(compose_file):
+    """A provider the container cannot see is a provider the deployment has not.
+
+    The compose file names the backend's environment itself, so a provider
+    whose variable is missing there cannot be configured on a local or a
+    panel deployment - the deployment answers with fewer providers than the
+    product offers, and nobody can tell from the outside.
+    """
+    block = _backend_service_block(compose_file.read_text(encoding="utf-8"))
+    assert block, f"{compose_file.name} has no backend service"
+
+    missing = [
+        slug
+        for slug, variables in PROVIDER_ENV_VARS.items()
+        if not any(f"{variable}=" in block for variable in variables)
+    ]
+    assert not missing, (
+        f"{compose_file.name} does not pass the key of {missing} into the backend. "
+        f"Add the variable to the backend's environment (see apps/api/.env.example)."
+    )
+
+
+def test_the_selfhosted_stack_passes_its_own_env_file():
+    """The self-hosted stack carries every key by passing the file in."""
+    text = (REPO_ROOT / "deploy" / "docker-compose.selfhosted.yml").read_text(encoding="utf-8")
+    assert "env_file:" in text, (
+        "deploy/docker-compose.selfhosted.yml has no env_file: - the deployment "
+        "would carry none of the provider keys."
+    )

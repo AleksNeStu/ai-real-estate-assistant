@@ -34,9 +34,9 @@ and each recipe carries the date it was checked.
 
 | Host | Workable? | Proved in a real environment? | CI-driven? | Recipe |
 |---|---|---|---|---|
-| **Render** | yes — two web services in [`render.yaml`](../../render.yaml) | the images are verified on local Docker (2026-12-11); the platform-side build is not part of this repository | yes — [`deploy.yml`](../../.github/workflows/deploy.yml), on every green CI run on `dev` or `main` | [DEPLOYMENT.md](DEPLOYMENT.md) |
+| **Render** | yes — two web services in [`render.yaml`](../../render.yaml) | the images are verified on local Docker (2026-12-11); the staging answered **200** on 2026-12-13 with a **66.3 s** cold start; the CI-driven deploy went **live** on 2026-12-13 at 17:07 UTC on commit `bb3b28862`, so the staging serves this repository's tip; the platform-side build is not part of this repository. **Its search answers 503**: the free plan's 512 MB is not enough for the vector stack to start (Task #204) | yes — [`deploy.yml`](../../.github/workflows/deploy.yml), on every green CI run on `dev` or `main` | [DEPLOYMENT.md](DEPLOYMENT.md) |
 | **Self-hosted VPS (Docker)** | yes — [the compose file](../../deploy/docker-compose.selfhosted.yml) | yes — the CI rolls the published images onto the host and waits for the health URL to answer | yes — [`deploy-selfhosted.yml`](../../.github/workflows/deploy-selfhosted.yml), on every `v*` tag | [DEPLOYMENT.md](DEPLOYMENT.md) |
-| **Local Docker Compose** | yes — five compose files under [`deploy/compose/`](../../deploy/compose/) | yes — the CI builds the stack, waits for it to be healthy and runs the e2e suite against it | yes — the `compose-stack` job in [`ci.yml`](../../.github/workflows/ci.yml) | [DEPLOYMENT.md](DEPLOYMENT.md) |
+| **Local Docker Compose** | yes — five compose files under [`deploy/compose/`](../../deploy/compose/) | yes — the CI builds the stack, waits for it to be healthy and runs the e2e suite against it; the two optional profiles were run by hand on 2026-12-13: `local-llm` answered from a local Ollama (`"provider": "ollama"`), `internet` answered from Groq (`"provider": "groq"`) — the transcripts are in [DEPLOYMENT.md](DEPLOYMENT.md#the-two-optional-profiles-and-what-they-were-proved-to-do) | yes — the `compose-stack` job in [`ci.yml`](../../.github/workflows/ci.yml) | [DEPLOYMENT.md](DEPLOYMENT.md) |
 | **Railway** | partly — [`railway.toml`](../../railway.toml) is the backend service; the two GHCR services are the recipe's Path B | the images are verified on local Docker (2026-12-11); the Railway-specific steps are **not run on a live project** | no — a manual cookbook | [railway.md](railway.md) |
 | **Fly.io** | yes — [two `fly.toml` files](../../deploy/fly/) | the files parse and the images pass their health checks locally (2026-12-11); `fly deploy` is **not run** | no — a manual cookbook | [fly.md](fly.md) |
 | **Google Cloud Run** | the recipe, not a manifest — `gcloud run deploy` commands | every flag is checked against `gcloud` 571.0.0 and the images are verified locally (2026-12-11); the deploy is **not run** — no project and no billing were used | no — a manual cookbook | [cloud-run.md](cloud-run.md) |
@@ -55,6 +55,55 @@ this repository's pipeline deploys it without a human.
 than one that says "ready": the reader knows what they are getting. The
 recipe that is not workable yet is named as not workable, with the two files
 that have to change.
+
+---
+
+## The deployed backends, measured
+
+The table above says what each recipe claims. This one is what the running
+deployments answered on **2026-12-13**, from outside the machine. Every row
+carries the command and the date; a row without a measurement does not go in.
+
+| Probe | Command | Answered | What it showed |
+|---|---|---|---|
+| The public demo's health | `curl https://realty.kittray.com/api/health` | **200** in 0.29 s | `{"status":"healthy","service":"ai-real-estate-assistant"}` |
+| The public demo's capabilities | `curl https://realty.kittray.com/api/v1/capabilities` | **200** in 0.20 s | `demo_llm_mode: false`, `provider: minimax`, `model: MiniMax-M3.1-Flash` |
+| The public demo's search | `curl -X POST https://realty.kittray.com/api/v1/search -d '{"query":"2-bedroom apartments in Krakow under 500000 EUR","limit":3}'` | **200** in 0.39 s | a real deed from the register of transaction prices — `rcn-63570188`, ul. Aleja Kijowska 10, Kraków, 500 000 PLN, 38.27 m² |
+| The Render staging's health | `curl https://realestate-api-wkm7.onrender.com/health` | **200** in **66.3 s** | `{"status":"healthy"}` — the cold start is measured, not assumed. The first probe gave up at 90 s; the second, given the same URL, answered in 66.3 s. |
+| The Render staging's deploy | `GET /v1/services/{id}/deploys` (Render API, `RENDER_API_KEY_AVN`) | **live** | both services — `realestate-api` and `realestate-web` — are live on commit `bb3b28862`, deployed 2026-12-13 17:07 UTC. The deploy path is the CI's own, and it works: the build pool that spent itself in November had reset, so the staging rolls on every green run instead of serving the image of 2026-11-23. |
+| The Render staging's dependencies | `curl 'https://realestate-api-wkm7.onrender.com/health/detailed?include_dependencies=true'` | **200** in 8.05 s | `vector_store: degraded — "Timed out after 4.0s"`, `llm_providers: degraded — "No LLM providers configured"`. The staging's own report: its vector store did not finish starting inside the health check's 4 s window, and it has no provider key (Task #203). |
+| The Render staging's search | `curl -X POST https://realestate-api-wkm7.onrender.com/api/v1/search -d '{"query":"apartments in Krakow","limit":3}'` | **503** in 38.4 s | `{"detail":"Service unavailable","status_code":503,"request_id":"…"}` — the application's own body, so the request reached the app. The staging answers its health and its capabilities, and it does not answer a search. |
+
+**The free plan sleeps, and it has to be woken.** The staging is a **free**
+instance, so it hibernates after a spell of inactivity and the next request
+wakes it. Measured on 2026-12-13: the first request after a quiet period
+answered in **28.3 s** (the wake), and a burst of requests inside the wake
+window got **502** from the proxy, then **503** with
+`x-render-routing: hibernate-wake-error`, and then **429** once the limiter
+tripped. After a 100 s quiet period the same endpoints answered **200 in
+0.29 s**. So: give the staging one request, give it a minute, and do not
+hammer it — a 429 or a 503 here is the platform's sleep, not the application.
+
+**The staging cannot serve a search, and its size is the reason.** The
+measurement above is the application's own report: the vector store's first use
+loads the embedding runtime, and the health check's own 4 s bound
+(`api/health.py`, `_bounded_dependency_check`) is shorter than that takes on a
+free-plan instance — so the store is reported as degraded before it has
+finished starting, and the search that needed it answers 503. Render's free
+plan caps each service at **512 MB** on a shared **0.25 CPU**, which
+`render.yaml` already budgets for (`WEB_CONCURRENCY=1`, no background workers,
+small pools). The public demo is not on that budget and answers the same
+search **200 in 0.39 s**, so the search path itself is sound. The fix is a plan
+with more memory, and that is the operator's click — **Task #204**. Until then
+the staging is a *partial* deployment: it answers `/health` and
+`/api/v1/capabilities`, and a search on it answers 503.
+
+**The demo still runs the released image.** Its `/capabilities` offers two
+providers (`minimax`, `groq`), not the full roster this repository now
+carries: the demo is rolled by a release tag, and the tag is the operator's
+click. The code that carries every provider is on `dev` — and, since the CI
+deploy works again, it is on the **Render staging** too. The demo is the one
+address that still waits for a tag.
 
 ---
 
