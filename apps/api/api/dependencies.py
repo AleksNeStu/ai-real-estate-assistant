@@ -148,12 +148,76 @@ def _create_llm_with_resolved_model_id_for_key(
     except Exception as e:
         logger.debug("Sentry breadcrumb skipped: %s", e)
 
-    llm = factory_provider.create_model(
-        model_id=resolved_model_id,
-        temperature=settings.default_temperature,
-        max_tokens=settings.default_max_tokens,
+    llm, resolved_model_id = _create_model_or_fall_back(
+        factory_provider, provider_name, resolved_model_id
     )
     return llm, resolved_model_id
+
+
+def _provider_default_model(factory_provider: Any) -> Optional[str]:
+    """The model a provider answers with when the deployment names none.
+
+    It is the provider's own first choice - the same rule the resolution
+    above already follows. `None` means the provider publishes no catalogue
+    (a local runtime serves whatever the machine holds), and then there is
+    nothing to fall back to.
+    """
+    try:
+        models = factory_provider.list_models()
+    except Exception:  # noqa: BLE001 - a provider that cannot list cannot fall back
+        return None
+    return models[0].id if models else None
+
+
+def _create_model_or_fall_back(
+    factory_provider: Any, provider_name: str, model_id: str
+) -> tuple[BaseChatModel, str]:
+    """Build the model, or the provider's own default when it refuses the id.
+
+    A deployment names ONE default model (`DEFAULT_MODEL`) and may answer
+    from several providers - and a model id belongs to one of them. When the
+    named model is not one this provider serves, the request used to fail
+    with a 500 for a configuration mistake that has an obvious answer: the
+    provider's own first choice, which is the rule that already applies when
+    nothing is named.
+
+    The providers that pull their models on demand (Ollama) and the local
+    runtime accept every id, so this never touches them.
+
+    Returns the model and the id that answered - the fallback id when the
+    provider refused the first one.
+    """
+    try:
+        return (
+            factory_provider.create_model(
+                model_id=model_id,
+                temperature=settings.default_temperature,
+                max_tokens=settings.default_max_tokens,
+            ),
+            model_id,
+        )
+    except ValueError as exc:
+        fallback = _provider_default_model(factory_provider)
+        if not fallback or fallback == model_id:
+            raise
+        logger.warning(
+            "Provider %r does not serve model %r (%s); answering with %r instead.",
+            provider_name,
+            model_id,
+            exc,
+            fallback,
+        )
+        try:
+            llm = factory_provider.create_model(
+                model_id=fallback,
+                temperature=settings.default_temperature,
+                max_tokens=settings.default_max_tokens,
+            )
+        except Exception:
+            # The fallback failed too: the original refusal is the real
+            # reason, and it names the models the provider does serve.
+            raise exc from None
+        return llm, fallback
 
 
 def _create_llm_with_resolved_model_id(
