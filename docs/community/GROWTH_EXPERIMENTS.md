@@ -25,6 +25,21 @@ joined the roster on 2026-12-13, beside Ollama. The description read back on
 2026-12-01 still names the eighteen it carried then; changing it is the
 operator's, and it is one line in the repository settings.
 
+**The prepared replacement** (172 characters, and every number in it is one
+the repository itself publishes — `scripts/metrics/collect_metrics.py` reads
+the provider registry and the deployment index):
+
+```text
+Open-source AI real estate assistant: RAG + vector search over your own listings, 19 LLM providers, 9 deployment targets. Run it anywhere with Docker, or try the live demo.
+```
+
+```bash
+gh repo edit AleksNeStu/ai-real-estate-assistant --description "Open-source AI real estate assistant: RAG + vector search over your own listings, 19 LLM providers, 9 deployment targets. Run it anywhere with Docker, or try the live demo."
+```
+
+Publishing under the operator's identity is Rule 306 gate 4, so the command is
+prepared and the click is theirs.
+
 ## How the metadata got here
 
 | Date | Change | Source of the record |
