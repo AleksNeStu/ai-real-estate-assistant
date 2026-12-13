@@ -23,6 +23,7 @@ from fastapi import HTTPException, status
 from api.dependencies import get_vector_store
 from config.settings import get_settings
 from core.circuit_breaker import get_all_breaker_states
+from models.provider_factory import _PROVIDER_KEY_SETTINGS, _PROVIDER_MODULES
 
 logger = logging.getLogger(__name__)
 
@@ -166,6 +167,27 @@ async def check_redis() -> Optional[DependencyHealth]:
         )
 
 
+def configured_providers(settings: Any) -> list[str]:
+    """The registered providers this deployment holds a key for.
+
+    The list of providers comes from the factory registry and the key of
+    each from the settings the deployment was built with - so a provider
+    added to the registry is counted as soon as it has a key, and a
+    deployment that carries a key for the twelfth provider is no longer
+    reported as carrying none.
+
+    Ollama has no key: it is local, and the probe below is what finds it.
+    """
+    configured: list[str] = []
+    for slug in _PROVIDER_MODULES:
+        attribute = _PROVIDER_KEY_SETTINGS.get(slug)
+        if not attribute:
+            continue
+        if getattr(settings, attribute, None):
+            configured.append(slug)
+    return configured
+
+
 async def check_llm_provider() -> DependencyHealth:
     """
     Check LLM provider availability.
@@ -177,17 +199,7 @@ async def check_llm_provider() -> DependencyHealth:
     settings = get_settings()
 
     # Check if at least one provider API key is configured
-    providers = []
-    if settings.openai_api_key:
-        providers.append("openai")
-    if settings.anthropic_api_key:
-        providers.append("anthropic")
-    if settings.google_api_key:
-        providers.append("google")
-    if settings.grok_api_key:
-        providers.append("grok")
-    if settings.deepseek_api_key:
-        providers.append("deepseek")
+    providers = configured_providers(settings)
 
     # Check Ollama availability
     ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")

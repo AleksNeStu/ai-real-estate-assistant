@@ -222,6 +222,13 @@ AVAILABLE_MODELS: dict[str, list[str]] = {
         "z-ai/glm-5.3-flash",
         "minimaxai/minimax-m3.1-flash",
     ],
+    "minimax": [
+        # The demo's own primary provider (measured 2026-12-13 against the
+        # provider catalogue). MINIMAX_MODELS adds to this list without a
+        # code change, the same way it does for the provider.
+        "MiniMax-M3.1-Flash",
+        "MiniMax-M2.7",
+    ],
 }
 
 

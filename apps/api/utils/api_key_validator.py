@@ -3,10 +3,16 @@ API Key Validation Utility.
 
 Provides functionality to validate API keys for different providers
 by making test requests to their APIs.
+
+Five providers speak a protocol of their own and are checked against their
+own API. The rest speak the OpenAI protocol and are checked by ONE generic
+validator against the provider's own base URL - the shape DeepSeek's check
+already uses. The list of providers comes from the factory registry, so a
+provider added there is validatable without a change here.
 """
 
 from dataclasses import dataclass
-from typing import Optional
+from typing import Any, Optional
 
 
 @dataclass
@@ -19,8 +25,45 @@ class ValidationResult:
     error_details: Optional[str] = None
 
 
+def _base_url_for(provider: str) -> Optional[str]:
+    """The base URL the provider itself uses.
+
+    The provider owns its endpoint - it is in the provider's own config, or
+    in the provider's own module constant for the two that keep it there.
+    There is no second copy of the URLs in this file.
+    """
+    try:
+        from models.provider_factory import _PROVIDER_MODULES, ModelProviderFactory
+
+        base_url = ModelProviderFactory.get_provider(provider).config.get("base_url")
+        if base_url:
+            return str(base_url)
+
+        module_path = _PROVIDER_MODULES.get(provider)
+        if not module_path:
+            return None
+        import importlib
+
+        module = importlib.import_module(module_path)
+        constant = getattr(module, f"{provider.upper()}_BASE_URL", None)
+        return str(constant) if constant else None
+    except Exception:  # noqa: BLE001 - a provider without an endpoint cannot be probed
+        return None
+
+
 class APIKeyValidator:
     """Utility class for validating API keys across different providers."""
+
+    # The providers whose protocol is not the OpenAI one: each is checked
+    # against its own API, with its own request shape. The value is the name
+    # of the method that checks it.
+    PROTOCOL_VALIDATORS: dict[str, str] = {
+        "openai": "validate_openai",
+        "anthropic": "validate_anthropic",
+        "google": "validate_google",
+        "grok": "validate_grok",
+        "deepseek": "validate_deepseek",
+    }
 
     @staticmethod
     def validate_openai(api_key: str) -> ValidationResult:
@@ -233,33 +276,102 @@ class APIKeyValidator:
                 error_details=str(e),
             )
 
+    @staticmethod
+    def validate_openai_compatible(provider: str, api_key: str) -> ValidationResult:
+        """Check a key against an OpenAI-compatible endpoint.
+
+        The shape is the one DeepSeek's own check uses: list the models of
+        the provider's base URL with the key. A key the provider accepts
+        answers 200; one it refuses answers 401 or 403. The endpoint is the
+        provider's own - this file carries no URL of its own.
+
+        The key is never printed and never logged.
+        """
+        base_url = _base_url_for(provider)
+        if not base_url:
+            return ValidationResult(
+                is_valid=False,
+                provider=provider,
+                message="Validation error",
+                error_details=f"No base URL for provider: {provider}",
+            )
+
+        try:
+            import httpx
+
+            headers = {"Authorization": f"Bearer {api_key}"}
+            response = httpx.get(f"{base_url.rstrip('/')}/models", headers=headers, timeout=10.0)
+
+            if response.status_code == 200:
+                return ValidationResult(
+                    is_valid=True, provider=provider, message="API key is valid"
+                )
+            if response.status_code in (401, 403):
+                return ValidationResult(
+                    is_valid=False,
+                    provider=provider,
+                    message="Invalid API key",
+                    error_details=f"HTTP {response.status_code}",
+                )
+            return ValidationResult(
+                is_valid=False,
+                provider=provider,
+                message="Validation error",
+                error_details=f"HTTP {response.status_code}",
+            )
+        except Exception as e:
+            return ValidationResult(
+                is_valid=False,
+                provider=provider,
+                message="Validation error",
+                error_details=str(e),
+            )
+
+    @classmethod
+    def generic_providers(cls) -> tuple[str, ...]:
+        """The registered providers that speak the OpenAI protocol.
+
+        Ollama is local and needs no key; the five providers whose protocol
+        differs have their own check; the rest are checked by the generic
+        one.
+        """
+        try:
+            from models.provider_factory import _PROVIDER_MODULES
+        except Exception:  # noqa: BLE001 - the factory is optional at import time
+            return ()
+
+        return tuple(
+            slug
+            for slug in _PROVIDER_MODULES
+            if slug not in cls.PROTOCOL_VALIDATORS and slug != "ollama"
+        )
+
     @classmethod
     def validate_key(cls, provider: str, api_key: str) -> ValidationResult:
         """
         Validate API key for any provider.
 
         Args:
-            provider: Provider name (openai, anthropic, google, grok, deepseek)
+            provider: Provider name (openai, anthropic, google, grok, deepseek
+                and every other registered provider)
             api_key: API key to validate
 
         Returns:
             ValidationResult with validation status and message
         """
-        validators = {
-            "openai": cls.validate_openai,
-            "anthropic": cls.validate_anthropic,
-            "google": cls.validate_google,
-            "grok": cls.validate_grok,
-            "deepseek": cls.validate_deepseek,
-        }
+        slug = provider.lower()
 
-        validator = validators.get(provider.lower())
-        if not validator:
-            return ValidationResult(
-                is_valid=False,
-                provider=provider,
-                message="Unknown provider",
-                error_details=f"No validator for provider: {provider}",
-            )
+        method_name = cls.PROTOCOL_VALIDATORS.get(slug)
+        if method_name:
+            validator: Any = getattr(cls, method_name)
+            return validator(api_key)
 
-        return validator(api_key)
+        if slug in cls.generic_providers():
+            return cls.validate_openai_compatible(slug, api_key)
+
+        return ValidationResult(
+            is_valid=False,
+            provider=provider,
+            message="Unknown provider",
+            error_details=f"No validator for provider: {provider}",
+        )

@@ -55,7 +55,12 @@ class MiniMaxProvider(RemoteModelProvider):
                 "MINIMAX_API_KEY"
             )
         if "base_url" not in self.config:
-            self.config["base_url"] = os.getenv("MINIMAX_BASE_URL") or MINIMAX_BASE_URL
+            # The settings own the endpoint: the field reads MINIMAX_BASE_URL
+            # and falls back to the constant below, so the variable is read
+            # in one place and the provider and the settings cannot disagree.
+            from config.settings import get_settings
+
+            self.config["base_url"] = get_settings().minimax_base_url or MINIMAX_BASE_URL
 
     def list_models(self) -> List[ModelInfo]:
         """The curated MiniMax models, plus any the deployment adds.

@@ -18,14 +18,24 @@ from pathlib import Path
 
 import pytest
 
+from ai.context_manager import DEFAULT_CONTEXT_WINDOW_FLOOR, DEFAULT_CONTEXT_WINDOWS
+from api.health import configured_providers
 from models.provider_factory import (
     _PROVIDER_CLASS_NAMES,
+    _PROVIDER_KEY_SETTINGS,
     _PROVIDER_MODULES,
     PROVIDER_ENV_VARS,
 )
+from models.providers import __all__ as EXPORTED_PROVIDERS
+from services.model_preference_service import AVAILABLE_MODELS
+from utils.api_key_validator import APIKeyValidator
+from utils.free_tier import _PROVIDERS_BY_NAME, PROVIDER_REGIONS
 
 # The registry IS the expectation. Everything below is derived from it.
 THE_PROVIDERS = tuple(_PROVIDER_MODULES)
+
+# The providers that carry a key. Ollama is local and carries none.
+_KEYED_PROVIDERS = tuple(_PROVIDER_KEY_SETTINGS)
 
 API_ROOT = Path(__file__).resolve().parents[3]
 PROVIDERS_DIR = API_ROOT / "models" / "providers"
@@ -61,6 +71,11 @@ def _env_vars_read_by(slug: str) -> set[str]:
     """The environment variables a provider module reads itself."""
     source = (PROVIDERS_DIR / f"{slug}.py").read_text(encoding="utf-8")
     return set(GETENV.findall(source))
+
+
+def _key_attributes() -> tuple[str, ...]:
+    """The settings attribute each provider's key is read from."""
+    return tuple(attribute for attribute in _PROVIDER_KEY_SETTINGS.values() if attribute)
 
 
 def test_the_registry_holds_every_provider_module():
@@ -127,3 +142,159 @@ def test_the_env_example_names_are_read_by_the_settings():
         assert any(variable in source for variable in variables), (
             f"the settings never read a key variable of {slug}"
         )
+
+
+# --- the review matrix, as assertions -------------------------------------
+#
+# The roster of providers was published in eight places and every one of
+# them kept its own list. A provider that was registered but absent from
+# one of them was a provider the product could not reach through that
+# surface - and nothing said so. Each assertion below is one row of the
+# matrix: the registry on one side, the surface on the other, and the
+# failure naming the file that has to change.
+#
+# The surfaces:
+#
+#   1. the region map          apps/api/utils/free_tier.py
+#   2. the cascade builders    apps/api/utils/free_tier.py
+#   3. the readiness check     apps/api/api/health.py
+#   4. the key validator       apps/api/utils/api_key_validator.py
+#   5. the context windows     apps/api/ai/context_manager.py
+#   6. the model catalogue     apps/api/services/model_preference_service.py
+#   7. the package exports     apps/api/models/providers/__init__.py
+
+
+def test_every_provider_has_a_region():
+    """Surface 1 - the visitor's picker groups by region.
+
+    A provider without a region is shown with the region "other" and a
+    label that is its slug, so the picker reads "openai" instead of
+    "OpenAI".
+    """
+    missing = [slug for slug in THE_PROVIDERS if slug not in PROVIDER_REGIONS]
+    assert not missing, f"apps/api/utils/free_tier.py: PROVIDER_REGIONS has no region for {missing}"
+
+
+def test_every_region_is_one_the_picker_knows():
+    """Surface 1 - the region vocabulary is closed."""
+    known = {"aggregator", "eu", "us", "cn", "local", "other"}
+    unknown = {slug: region for slug, region in PROVIDER_REGIONS.items() if region not in known}
+    assert not unknown, (
+        f"apps/web/src/components/chat/provider-picker.tsx does not know the region of {unknown}"
+    )
+
+
+def test_every_provider_can_answer_through_the_cascade():
+    """Surface 2 - the cascade reaches every registered provider.
+
+    A slug in FREE_TIER_PROVIDER_CASCADE with no builder used to be
+    skipped silently: the deployment asked for a provider and got none.
+    """
+    missing = [slug for slug in THE_PROVIDERS if slug not in _PROVIDERS_BY_NAME]
+    assert not missing, f"apps/api/utils/free_tier.py: the cascade has no builder for {missing}"
+
+
+def test_the_readiness_check_counts_every_provider():
+    """Surface 3 - the readiness check sees the providers that are configured.
+
+    A deployment that holds a key for the twelfth provider used to be
+    reported as holding none: the check named five providers by hand and
+    ignored the rest.
+    """
+    from types import SimpleNamespace
+
+    settings = SimpleNamespace(
+        default_provider="openai",
+        **{attribute: "key" for attribute in _key_attributes()},
+    )
+    counted = set(configured_providers(settings))
+    missing = [slug for slug in THE_PROVIDERS if slug in _KEYED_PROVIDERS and slug not in counted]
+    assert not missing, f"apps/api/api/health.py: the readiness check does not count {missing}"
+
+
+def test_the_only_provider_without_a_key_is_the_local_one():
+    """Surface 3 - a keyless provider is found by the probe, not by a key.
+
+    Ollama runs on the machine and carries no key; the readiness check
+    finds it by asking it. A second keyless provider would be a provider
+    the readiness check cannot see at all.
+    """
+    keyless = [slug for slug in THE_PROVIDERS if slug not in _KEYED_PROVIDERS]
+    assert keyless == ["ollama"], (
+        f"apps/api/api/health.py: the readiness check finds only ollama without a "
+        f"key, so {keyless} would be invisible to it"
+    )
+
+
+def test_every_provider_can_be_key_validated():
+    """Surface 4 - a self-hoster can check the key of every provider.
+
+    Ollama carries no key, so there is nothing to check: it is the one
+    provider the validator does not answer for.
+    """
+    answerable = set(APIKeyValidator.PROTOCOL_VALIDATORS) | set(APIKeyValidator.generic_providers())
+    missing = [
+        slug for slug in THE_PROVIDERS if slug in _KEYED_PROVIDERS and slug not in answerable
+    ]
+    assert not missing, f"apps/api/utils/api_key_validator.py: no validator for {missing}"
+
+
+def test_every_provider_has_a_context_window():
+    """Surface 5 - a model is never budgeted at the floor by accident."""
+    missing = [slug for slug in THE_PROVIDERS if slug not in DEFAULT_CONTEXT_WINDOWS]
+    assert not missing, (
+        f"apps/api/ai/context_manager.py: DEFAULT_CONTEXT_WINDOWS has no window for {missing}"
+    )
+
+
+def test_every_context_window_is_one_the_provider_serves():
+    """Surface 5 - the window is the provider's own, not an opinion.
+
+    A provider whose catalogue states no window at all (Groq) is exempt
+    from the range check: there is nothing to be inside of. Its number is
+    still held to the floor, so it is never smaller than the honest
+    minimum.
+    """
+    from models.provider_factory import ModelProviderFactory
+
+    for slug in THE_PROVIDERS:
+        stated = [
+            model.context_window
+            for model in ModelProviderFactory.get_provider(slug).list_models()
+            if model.context_window
+        ]
+        window = DEFAULT_CONTEXT_WINDOWS.get(slug)
+        assert window is not None, (
+            f"apps/api/ai/context_manager.py: DEFAULT_CONTEXT_WINDOWS has no window for {slug}"
+        )
+        if not stated:
+            assert window >= DEFAULT_CONTEXT_WINDOW_FLOOR, (
+                f"apps/api/ai/context_manager.py: the window {window} for {slug} is "
+                f"below the floor {DEFAULT_CONTEXT_WINDOW_FLOOR}"
+            )
+            continue
+        assert min(stated) <= window <= max(stated), (
+            f"apps/api/ai/context_manager.py: the window {window} for {slug} is "
+            f"outside the range its catalogue states ({min(stated)}-{max(stated)})"
+        )
+
+
+def test_every_provider_is_in_the_model_catalogue():
+    """Surface 6 - a model of every provider can be picked."""
+    missing = [slug for slug in THE_PROVIDERS if slug not in AVAILABLE_MODELS]
+    assert not missing, (
+        f"apps/api/services/model_preference_service.py: AVAILABLE_MODELS has no "
+        f"entry for {missing}"
+    )
+
+
+def test_every_provider_is_exported_from_the_package():
+    """Surface 7 - the package is a complete roster, not a partial copy."""
+    package = importlib.import_module("models.providers")
+    missing = [
+        slug
+        for slug in THE_PROVIDERS
+        if _PROVIDER_CLASS_NAMES[slug] not in EXPORTED_PROVIDERS
+        or not hasattr(package, _PROVIDER_CLASS_NAMES[slug])
+    ]
+    assert not missing, f"apps/api/models/providers/__init__.py does not export {missing}"

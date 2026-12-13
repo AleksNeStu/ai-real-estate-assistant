@@ -11,6 +11,7 @@ import re
 import time
 from dataclasses import dataclass
 from datetime import datetime
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
 from langchain_core.messages import (
@@ -76,15 +77,85 @@ def build_conversation_summary_message(summary: str) -> str:
     )
 
 
-# Default context window limits by provider (fallback values)
+# The window a provider gets when the model id is not in its catalogue.
+#
+# Every value is a window the provider's own catalogue states - the window
+# of the model the deployment answers with, or, where the provider serves
+# several, the window of the model a visitor is most likely to pick. The
+# drift guard (apps/api/tests/unit/models/test_provider_catalogue.py) holds
+# every value inside the provider's own range, so a catalogue that turns
+# over cannot leave a stale number behind.
+#
+# Groq states no window at all for any of its models, so it gets the floor
+# below - an honest "we do not know" rather than an invented number.
 DEFAULT_CONTEXT_WINDOWS: Dict[str, int] = {
     "openai": 128000,
     "anthropic": 200000,
     "google": 1000000,
     "grok": 128000,
     "deepseek": 64000,
-    "ollama": 4096,
+    "openrouter": 262144,
+    "groq": 32768,
+    "mistral": 128000,
+    "qwen": 131072,
+    "zai": 200000,
+    "moonshot": 128000,
+    "opencode": 262144,
+    "together": 131072,
+    "fireworks": 164000,
+    "huggingface": 131072,
+    "ollama": 128000,
+    "minimax": 204800,
+    "nvidia": 262144,
 }
+
+# The window of a model whose provider nobody recognises. The floor is
+# deliberately small: a conversation that is cut short is a degraded
+# conversation, a conversation that is too long is a failed request.
+DEFAULT_CONTEXT_WINDOW_FLOOR = 4096
+
+# The provider a model id belongs to when no provider claims it.
+UNKNOWN_PROVIDER = "unknown"
+
+# How much of a model id has to match a catalogue id before the provider is
+# taken to be that one. Two characters is enough to tell "gpt-4o" from
+# "glm-4.6" and short enough that a two-letter family still resolves.
+MIN_PROVIDER_PREFIX_LENGTH = 2
+
+
+def _common_prefix_length(left: str, right: str) -> int:
+    """How many characters two strings begin with in common."""
+    limit = min(len(left), len(right))
+    index = 0
+    while index < limit and left[index] == right[index]:
+        index += 1
+    return index
+
+
+@lru_cache(maxsize=1)
+def _catalogue_index() -> Tuple[Tuple[str, str], ...]:
+    """Every model the registry's providers list, with the provider it is.
+
+    The index is built once and kept: the catalogues are static, and the
+    resolution of a model id to its provider happens on every request. The
+    providers are read through their own modules rather than through the
+    factory, so the index survives a factory that cannot be reached.
+    """
+    index: list[Tuple[str, str]] = []
+    try:
+        import importlib
+
+        from models.provider_factory import _PROVIDER_CLASS_NAMES, _PROVIDER_MODULES
+
+        for slug in _PROVIDER_MODULES:
+            module = importlib.import_module(_PROVIDER_MODULES[slug])
+            provider = getattr(module, _PROVIDER_CLASS_NAMES[slug])()
+            for model in provider.list_models():
+                index.append((model.id.lower(), slug))
+    except Exception as exc:  # noqa: BLE001 - an empty index falls back to the floor
+        logger.warning("The provider catalogue could not be read: %s", exc)
+    return tuple(index)
+
 
 # Characters per token estimate for non-OpenAI providers
 CHARS_PER_TOKEN_ESTIMATE = 4
@@ -196,9 +267,8 @@ class TokenCounter:
         Returns:
             Context window token limit
         """
-        provider = self._get_provider_from_model(model_id)
-
-        # Try to get from ModelProviderFactory
+        # The provider's own catalogue knows the window of every model it
+        # serves; that is the answer.
         try:
             from models.provider_factory import ModelProviderFactory
 
@@ -209,27 +279,31 @@ class TokenCounter:
         except Exception:
             pass
 
-        # Fallback to defaults
-        return DEFAULT_CONTEXT_WINDOWS.get(provider, 4096)
+        # Fallback to the provider's own window, resolved from the registry.
+        provider = self._get_provider_from_model(model_id)
+        return DEFAULT_CONTEXT_WINDOWS.get(provider, DEFAULT_CONTEXT_WINDOW_FLOOR)
 
     def _get_provider_from_model(self, model_id: str) -> str:
-        """Infer provider from model ID."""
-        model_lower = model_id.lower()
+        """The provider that serves this model id.
 
-        if "gpt" in model_lower or "o1" in model_lower or "o3" in model_lower:
-            return "openai"
-        elif "claude" in model_lower:
-            return "anthropic"
-        elif "gemini" in model_lower:
-            return "google"
-        elif "grok" in model_lower:
-            return "grok"
-        elif "deepseek" in model_lower:
-            return "deepseek"
-        elif "llama" in model_lower or "mistral" in model_lower:
-            return "ollama"
-
-        return "openai"  # Default
+        The registry answers this: every model the providers list is matched
+        against the id, and the provider whose model it is wins. The matcher
+        used to know six providers by a substring of the id ("gpt" -> openai)
+        and billed everything it did not know to OpenAI's window - a Qwen or
+        a Moonshot conversation was sized for 4k tokens, and an id nobody
+        recognised was sized for 128k.
+        """
+        wanted = model_id.lower()
+        best_slug = ""
+        best_prefix = 0
+        for catalogue_id, slug in _catalogue_index():
+            prefix = _common_prefix_length(wanted, catalogue_id)
+            if prefix > best_prefix:
+                best_prefix = prefix
+                best_slug = slug
+        if best_prefix >= MIN_PROVIDER_PREFIX_LENGTH:
+            return best_slug
+        return UNKNOWN_PROVIDER
 
 
 class ContextCompressor:
