@@ -1,7 +1,8 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 
-import { BuildMetadata } from '../build-metadata';
+import { BuildMetadata, BuildCommit } from '../build-metadata';
+import { resetCapabilitiesCache } from '@/hooks/useCapabilities';
 
 // The global next-intl mock returns the raw key; make the strings readable so
 // the assertions describe what the visitor sees.
@@ -46,6 +47,9 @@ describe('BuildMetadata', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockFetch.mockReset();
+    // The answer is shared between the callers of one page; a test that
+    // answers with its own payload starts from a clean one.
+    resetCapabilitiesCache();
   });
 
   it('shows nothing to an ordinary visitor', async () => {
@@ -121,6 +125,64 @@ describe('BuildMetadata', () => {
     mockFetch.mockImplementation(() => Promise.reject(new Error('offline')));
 
     const { container } = render(<BuildMetadata />);
+
+    await waitFor(() => expect(mockFetch).toHaveBeenCalled());
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('BuildCommit', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFetch.mockReset();
+    // The answer is shared between the callers of one page; a test that
+    // answers with its own payload starts from a clean one.
+    resetCapabilitiesCache();
+  });
+
+  it('shows nothing to an ordinary visitor', async () => {
+    mockApi();
+
+    const { container } = render(<BuildCommit />);
+
+    await waitFor(() => expect(mockFetch).toHaveBeenCalled());
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('shows the short commit in the bar', async () => {
+    mockApi({
+      sha: 'abc1234def5678', // pragma: allowlist secret - a test fixture, not a commit
+      built_at: '11.11.2026 02:00',
+      deploy_run_id: '4242',
+      // pragma: allowlist secret - a test fixture, not a commit
+      commit_url: 'https://github.com/someone/some-repo/commit/abc1234def5678',
+      deploy_url: 'https://github.com/someone/some-repo/actions/runs/4242',
+    });
+
+    render(<BuildCommit />);
+
+    await waitFor(() => expect(screen.getByText('abc1234')).toBeInTheDocument());
+    // The short sha only: the full 40 characters push the bar past its edge.
+    expect(screen.getByText('abc1234').closest('a')).toHaveAttribute(
+      'href',
+      'https://github.com/someone/some-repo/commit/abc1234def5678'
+    );
+  });
+
+  it('shows the value it has when the deployment carries no link', async () => {
+    mockApi({ sha: 'abc1234' });
+
+    render(<BuildCommit />);
+
+    await waitFor(() => expect(screen.getByText('abc1234')).toBeInTheDocument());
+    // No link to break: the value is still worth showing.
+    expect(screen.getByText('abc1234').closest('a')).toBeNull();
+  });
+
+  it('survives a deployment that cannot be asked', async () => {
+    mockFetch.mockImplementation(() => Promise.reject(new Error('offline')));
+
+    const { container } = render(<BuildCommit />);
 
     await waitFor(() => expect(mockFetch).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();

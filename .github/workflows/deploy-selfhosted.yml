@@ -454,6 +454,7 @@ jobs:
           # that were just published. A failure here is reported and the roll
           # goes on - the operator is told the pin has to be corrected by hand.
           PIN_FILE="$DEPLOY_PATH/.env"
+          PIN_LOST=""
           if [ -f "$PIN_FILE" ]; then
             # The restore point comes FIRST: the write below changes the file
             # that holds the deployment's own secrets, and a change nobody
@@ -509,26 +510,51 @@ jobs:
             # restart because it is written into the deployment's own .env;
             # the build metadata was not, so it did not.
             #
-            # It is written there now, the same way and with the same
-            # best-effort contract as the pin: the write never fails the
-            # roll, it only warns. A value that cannot be written is a
-            # missing annotation on a later restart, not a broken deploy.
-            for key in BUILD_SHA BUILD_AT BUILD_REPO DEPLOY_RUN_ID; do
+            # THE PRIVILEGED LIST BELONGS HERE TOO. It used to be delivered to
+            # the roll and to nowhere else, so a later recreate started the
+            # containers with the names present and the values EMPTY - and an
+            # empty list means no privileged viewer, which means the backend
+            # publishes no build to anyone. That is what the recreate of
+            # 2026-12-12 did: the stamp was gone for every viewer, and the
+            # deploy that caused it reported itself green.
+            #
+            # The write keeps the best-effort contract of the pin - it never
+            # fails the roll, because the images are published either way -
+            # but it is no longer SILENT: every key is read back from the file
+            # the compose file reads, and a key that did not land is named in
+            # the run's verdict instead of in a warning nobody reads.
+            for key in BUILD_SHA BUILD_AT BUILD_REPO DEPLOY_RUN_ID ADMIN_EMAILS ADMIN_IPS; do
               value="${!key:-}"
               [ -n "$value" ] || continue
               escaped=$(printf '%s' "$value" | sed 's/[&|\\]/\\&/g')
               if grep -q "^$key=" "$PIN_FILE" 2>/dev/null; then
                 sed -i "s|^$key=.*|$key=$escaped|" "$PIN_FILE" 2>/dev/null \
                   || sudo sed -i "s|^$key=.*|$key=$escaped|" "$PIN_FILE" 2>/dev/null \
-                  || echo "WARNING: $key in $PIN_FILE could not be updated - a later restart loses the build metadata" >&2
+                  || echo "WARNING: $key in $PIN_FILE could not be updated - a later restart loses it" >&2
               else
                 printf '%s=%s\n' "$key" "$value" >> "$PIN_FILE" 2>/dev/null \
                   || sudo sh -c "printf '%s=%s\n' '$key' '$value' >> '$PIN_FILE'" 2>/dev/null \
-                  || echo "WARNING: $key could not be written to $PIN_FILE - a later restart loses the build metadata" >&2
+                  || echo "WARNING: $key could not be written to $PIN_FILE - a later restart loses it" >&2
+              fi
+            done
+
+            # THE READ-BACK. The file the compose file reads is the file the
+            # next recreate reads, so what is in it is what the deployment
+            # will carry - and a write that reports success and lands
+            # nowhere is the defect that hid this for days.
+            for key in BUILD_SHA BUILD_AT BUILD_REPO DEPLOY_RUN_ID ADMIN_EMAILS ADMIN_IPS; do
+              value="${!key:-}"
+              [ -n "$value" ] || continue
+              escaped=$(printf '%s' "$value" | sed 's/[&|\\]/\\&/g')
+              actual=$(grep -m1 "^$key=" "$PIN_FILE" 2>/dev/null || true)
+              if [ "$actual" != "$key=$escaped" ]; then
+                PIN_LOST="$PIN_LOST $key"
+                echo "WARNING: $key did not land in $PIN_FILE - a later recreate starts the containers without it" >&2
               fi
             done
           else
             echo "WARNING: $PIN_FILE does not exist - the deployment keeps no pin" >&2
+            PIN_LOST="$PIN_LOST the-deployment-.env"
           fi
 
           docker compose -f "$COMPOSE_FILE" up -d --remove-orphans
@@ -537,15 +563,52 @@ jobs:
             for attempt in $(seq 1 30); do
               if curl -fsS -o /dev/null --max-time 10 "$DEPLOY_HEALTH_URL"; then
                 echo "the stack answers at $DEPLOY_HEALTH_URL"
-                exit 0
+                break
               fi
               echo "waiting for the stack to answer (attempt $attempt/30)"
               sleep 10
             done
-            echo "the stack did not become healthy at $DEPLOY_HEALTH_URL" >&2
-            docker compose -f "$COMPOSE_FILE" ps >&2 || true
+            if ! curl -fsS -o /dev/null --max-time 10 "$DEPLOY_HEALTH_URL"; then
+              echo "the stack did not become healthy at $DEPLOY_HEALTH_URL" >&2
+              docker compose -f "$COMPOSE_FILE" ps >&2 || true
+              exit 1
+            fi
+          fi
+
+          # THE VERDICT ON THE METADATA. The roll is done and the stack
+          # answers - but a deployment whose containers carry the names and
+          # not the values publishes no build to anyone, and that is exactly
+          # how this stayed invisible: a green run over a silent loss. The
+          # container is the proof, so the container is what is read: every
+          # key the deployment needs must be there, and not empty.
+          #
+          # A missing key does NOT undo the roll - the images are published
+          # and the stack is up. It makes the run RED, so the operator sees
+          # the loss in the run list instead of in a footer that says
+          # nothing.
+          BACKEND_ID=$(docker compose -f "$COMPOSE_FILE" ps -q backend 2>/dev/null | head -1 || true)
+          if [ -n "$BACKEND_ID" ]; then
+            CONTAINER_ENV=$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$BACKEND_ID" 2>/dev/null || true)
+            for key in BUILD_SHA BUILD_AT BUILD_REPO DEPLOY_RUN_ID ADMIN_EMAILS ADMIN_IPS; do
+              value="${!key:-}"
+              [ -n "$value" ] || continue
+              line=$(printf '%s\n' "$CONTAINER_ENV" | grep -m1 "^$key=" || true)
+              if [ -z "$line" ] || [ "$line" = "$key=" ]; then
+                PIN_LOST="$PIN_LOST $key"
+                echo "WARNING: the backend container carries no $key - the deployment publishes no build" >&2
+              fi
+            done
+          else
+            PIN_LOST="$PIN_LOST backend"
+            echo "WARNING: the backend container was not found - the deployment's own metadata cannot be checked" >&2
+          fi
+
+          if [ -n "$PIN_LOST" ]; then
+            echo "ERROR: the deployment does not carry:$PIN_LOST - a recreate starts the containers without them" >&2
             exit 1
           fi
+          echo "the deployment carries its build metadata and its privileged list"
+          exit 0
           REMOTE
 
       - name: Summary

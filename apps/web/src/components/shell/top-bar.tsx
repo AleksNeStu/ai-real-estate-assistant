@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { GitHubStarButton } from '@/components/shell/github-star-button';
+import { BuildCommit } from '@/components/layout/build-metadata';
 import { APP_SLOTS } from '@/lib/utm';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
@@ -150,6 +151,12 @@ export function TopBar() {
         )}
 
         <div className="ml-auto flex items-center gap-1.5">
+          {/* Which build the deployment is serving, for the viewer who may
+              be told: the commit alone, in the bar's own quiet type, and
+              nothing at all for an ordinary visitor - the backend publishes
+              the build only to a privileged caller. */}
+          <BuildCommit className="mr-1" />
+
           {/* The demo state is said once, by the demo strip under the bar.
               The pill that repeated it here wrapped onto two lines once the
               star button joined the bar. */}
