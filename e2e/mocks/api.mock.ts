@@ -112,7 +112,7 @@ export async function mockRegisterSuccess(route: Route): Promise<void> {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
       // The backend sets the readable CSRF marker beside the token
-      // (`_set_auth_cookies` in `apps/api/api/routers/auth_jwt.py`), and the
+      // (`_set_auth_cookies` in `apps/api/api/routers/auth_jwt/`), and the
       // browser reads it to know it holds a session. A mock that sets only
       // the token simulates a sign-in the real backend never performs.
       //
