@@ -43,8 +43,9 @@ ENV_EXAMPLE = API_ROOT / ".env.example"
 SETTINGS_DIR = API_ROOT / "config" / "settings"
 
 # The files in the provider package that are not a provider: the abstract
-# base every provider derives from, and the package marker.
-NOT_A_PROVIDER = {"__init__", "base"}
+# base every provider derives from, the package marker, and the layer that
+# asks a provider which models it serves.
+NOT_A_PROVIDER = {"__init__", "base", "live"}
 
 # A module that reads its own variable names, e.g. a local endpoint.
 GETENV = re.compile(r"os\.getenv\(\s*[\"']([A-Z0-9_]+)[\"']")

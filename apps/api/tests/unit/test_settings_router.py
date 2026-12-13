@@ -8,6 +8,8 @@ from httpx import ASGITransport, AsyncClient
 
 from api.deps.auth import get_proven_user_email
 from api.routers import settings as settings_mod
+from models.providers.live import LiveModelUnavailable
+from services.provider_status_service import LiveProviderModels
 
 _test_app = FastAPI()
 _test_app.include_router(settings_mod.router)
@@ -626,6 +628,174 @@ class TestTestRuntime:
                 assert resp.status_code == 200
                 assert resp.json()["runtime_available"] is False
                 assert resp.json()["runtime_error"] == "Connection refused"
+
+
+class TestTheLiveModelList:
+    """What the providers serve right now, asked through the API.
+
+    The catalogue is a claim and it goes stale; this endpoint is the answer.
+    """
+
+    @staticmethod
+    def _state(provider="openai", reachable=True):
+        return LiveProviderModels(
+            provider=provider,
+            display_name="OpenAI",
+            reachable=reachable,
+            models=["gpt-4o"] if reachable else [],
+            source="provider-api" if reachable else "none",
+            error=None if reachable else "the provider could not be asked: 401",
+            gone=["gpt-3.5-turbo"],
+            new=["gpt-4.1"],
+        )
+
+    @pytest.mark.asyncio
+    async def test_it_asks_the_provider_that_was_named(self):
+        with (
+            patch("api.routers.settings.ModelProviderFactory") as mock_factory,
+            patch(
+                "api.routers.settings.live_models_async",
+                new=AsyncMock(return_value=self._state()),
+            ) as mock_ask,
+        ):
+            mock_factory.list_providers.return_value = ["openai"]
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/settings/models/live?provider=openai")
+
+            assert resp.status_code == 200
+            body = resp.json()
+            assert body[0]["provider"] == "openai"
+            assert body[0]["reachable"] is True
+            assert body[0]["models"] == ["gpt-4o"]
+            assert body[0]["gone"] == ["gpt-3.5-turbo"]
+            assert body[0]["new"] == ["gpt-4.1"]
+            mock_ask.assert_awaited_once_with("openai")
+
+    @pytest.mark.asyncio
+    async def test_an_unknown_provider_is_refused(self):
+        with patch("api.routers.settings.ModelProviderFactory") as mock_factory:
+            mock_factory.list_providers.return_value = ["openai"]
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/settings/models/live?provider=nonesuch")
+
+        assert resp.status_code == 400
+
+    @pytest.mark.asyncio
+    async def test_without_a_provider_the_configured_ones_are_asked(self):
+        with (
+            patch("api.routers.settings.ModelProviderFactory") as mock_factory,
+            patch("api.routers.settings.configured_providers", return_value=["openai"]),
+            patch(
+                "api.routers.settings.live_models_for", new=AsyncMock(return_value=[])
+            ) as mock_ask,
+        ):
+            mock_factory.list_providers.return_value = ["openai"]
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/settings/models/live")
+
+        assert resp.status_code == 200
+        assert resp.json() == []
+        assert mock_ask.await_args is not None
+        assert mock_ask.await_args.args[0] == ["openai"]
+
+    @pytest.mark.asyncio
+    async def test_a_provider_that_cannot_be_asked_keeps_its_reason(self):
+        with (
+            patch("api.routers.settings.ModelProviderFactory") as mock_factory,
+            patch(
+                "api.routers.settings.live_models_async",
+                new=AsyncMock(return_value=self._state(reachable=False)),
+            ),
+        ):
+            mock_factory.list_providers.return_value = ["openai"]
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/settings/models/live?provider=openai")
+
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body[0]["reachable"] is False
+        assert body[0]["models"] == []
+        assert body[0]["error"] == "the provider could not be asked: 401"
+
+    @pytest.mark.asyncio
+    async def test_the_local_providers_are_asked_too(self):
+        """A local runtime carries no key, so the probe is what finds it."""
+        with (
+            patch("api.routers.settings.ModelProviderFactory") as mock_factory,
+            patch("api.routers.settings.configured_providers", return_value=["openai"]),
+            patch(
+                "api.routers.settings.live_models_for", new=AsyncMock(return_value=[])
+            ) as mock_ask,
+        ):
+            mock_factory.list_providers.return_value = ["openai", "ollama"]
+            mock_factory.get_provider.return_value.is_local = True
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/settings/models/live")
+
+        assert resp.status_code == 200
+        assert mock_ask.await_args is not None
+        assert mock_ask.await_args.args[0] == ["openai", "ollama"]
+
+
+class TestTheRuntimeProbe:
+    """The probe that asks one provider whether it answers.
+
+    A provider that refuses keeps the reason it refused: an empty list
+    would read like "it serves nothing".
+    """
+
+    @staticmethod
+    def _provider(**behaviour):
+        provider = MagicMock()
+        provider.is_local = False
+        provider.validate_connection.return_value = (True, None)
+        for name, value in behaviour.items():
+            getattr(provider, name).side_effect = value
+        return provider
+
+    @pytest.mark.asyncio
+    async def test_a_provider_that_refuses_keeps_its_reason(self):
+        provider = self._provider(
+            list_available_models=LiveModelUnavailable("the provider answered HTTP 401")
+        )
+        with patch("api.routers.settings.ModelProviderFactory") as mock_factory:
+            mock_factory.list_providers.return_value = ["openai"]
+            mock_factory.get_provider.return_value = provider
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/settings/test-runtime?provider=openai")
+
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["runtime_available"] is False
+        assert body["runtime_error"] == "the provider answered HTTP 401"
+
+    @pytest.mark.asyncio
+    async def test_a_provider_that_fails_to_be_asked_is_reported(self):
+        provider = self._provider(list_available_models=RuntimeError("the socket closed"))
+        with patch("api.routers.settings.ModelProviderFactory") as mock_factory:
+            mock_factory.list_providers.return_value = ["openai"]
+            mock_factory.get_provider.return_value = provider
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/settings/test-runtime?provider=openai")
+
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["runtime_available"] is False
+        assert "the socket closed" in body["runtime_error"]
 
 
 class TestModelPreferences:

@@ -40,6 +40,26 @@ export interface ModelRuntimeTestResponse {
   runtime_error?: string | null;
 }
 
+/**
+ * What one provider serves right now, against what the catalogue says.
+ *
+ * The catalogue is a claim and it goes stale: a provider retires a model or
+ * ships a new one. This is the provider's own answer - the models it serves
+ * today, the catalogue models it no longer offers, and the models it offers
+ * that the catalogue does not name.
+ */
+export interface LiveProviderModels {
+  provider: string;
+  display_name: string;
+  reachable: boolean;
+  models: string[];
+  source: string;
+  error: string | null;
+  checked_at: string;
+  gone: string[];
+  new: string[];
+}
+
 export interface ModelPreferences {
   preferred_provider: string | null;
   preferred_model: string | null;

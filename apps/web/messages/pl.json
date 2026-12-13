@@ -2910,6 +2910,22 @@
           "install": "Zainstaluj Ollama, a potem pobierz model:",
           "env": "Wskaż API na ten adres:"
         },
+        "live": {
+          "title": "Udostępniane teraz",
+          "description": "Dostawcy są pytani, co udostępniają dziś, a odpowiedź stoi obok katalogu: co katalog wymienia, a już nie istnieje, i co dostawca udostępnia, a katalog o tym nie wie.",
+          "ask": "Zapytaj dostawców",
+          "asking": "Pytanie...",
+          "idle": "Dostawcy nie zostali jeszcze zapytani.",
+          "empty": "To wdrożenie nie ma dostawcy, którego można zapytać.",
+          "served": "{count, plural, one {# model udostępniany teraz} other {# modeli udostępnianych teraz}}",
+          "unreachable": "nie udało się zapytać dostawcy",
+          "columns": {
+            "provider": "Dostawca",
+            "served": "Teraz",
+            "gone": "Zniknęło",
+            "new": "Nowe"
+          }
+        },
         "perTask": {
           "title": "Model na zadanie",
           "description": "Każde zadanie może działać na innym modelu. Klucze zostają na serwerze.",

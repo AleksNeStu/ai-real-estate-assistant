@@ -12,7 +12,7 @@ provider added there is validatable without a change here.
 """
 
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Callable, Optional
 
 
 @dataclass
@@ -363,7 +363,7 @@ class APIKeyValidator:
 
         method_name = cls.PROTOCOL_VALIDATORS.get(slug)
         if method_name:
-            validator: Any = getattr(cls, method_name)
+            validator: Callable[[str], ValidationResult] = getattr(cls, method_name)
             return validator(api_key)
 
         if slug in cls.generic_providers():

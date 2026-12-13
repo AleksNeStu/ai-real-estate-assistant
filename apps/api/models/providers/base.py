@@ -5,12 +5,15 @@ This module defines the abstract base classes for implementing different
 LLM providers (OpenAI, Anthropic, Google, Ollama, etc.).
 """
 
+import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
 from langchain_core.language_models import BaseChatModel
+
+from .live import openai_compatible_models
 
 
 class ModelCapability(str, Enum):
@@ -128,6 +131,32 @@ class ModelProvider(ABC):
     def is_local(self) -> bool:
         """Whether this provider runs locally."""
         return False
+
+    @property
+    def base_url(self) -> Optional[str]:
+        """The endpoint this provider talks to, if it has one.
+
+        The provider owns its endpoint: it is in the provider's own config,
+        or in the provider's own module constant for the two that keep it
+        there. There is no second copy of the URLs anywhere in the product.
+        """
+        return self.config.get("base_url") or self._module_base_url()
+
+    def _module_base_url(self) -> Optional[str]:
+        """The endpoint the provider's own module declares."""
+        module = sys.modules.get(type(self).__module__)
+        constant = getattr(module, f"{self.name.upper()}_BASE_URL", None)
+        return str(constant) if constant else None
+
+    def list_available_models(self) -> Optional[List[str]]:
+        """The models this provider serves right now, read from its own API.
+
+        ``None`` means the provider cannot be asked: it has no endpoint, or
+        it speaks a protocol no listing endpoint answers. A provider that
+        can be asked and does not answer raises - the caller says which
+        provider failed and why.
+        """
+        return None
 
     @abstractmethod
     def list_models(self) -> List[ModelInfo]:
@@ -252,6 +281,17 @@ class RemoteModelProvider(ModelProvider):
     @property
     def is_local(self) -> bool:
         return False
+
+    def list_available_models(self) -> Optional[List[str]]:
+        """The models the provider's own OpenAI-compatible endpoint serves.
+
+        The endpoint is the provider's own; the question is asked in the
+        shape the OpenAI protocol answers.
+        """
+        base_url = self.base_url
+        if not base_url:
+            return None
+        return openai_compatible_models(base_url, self.get_api_key())
 
     def get_api_key(self) -> Optional[str]:
         """

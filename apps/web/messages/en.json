@@ -2910,6 +2910,22 @@
           "install": "Install Ollama, then pull a model:",
           "env": "Point the API at it:"
         },
+        "live": {
+          "title": "Served right now",
+          "description": "The providers are asked what they serve today, and the answer is set beside the catalogue: what the catalogue names that is gone, and what the provider serves that the catalogue does not name.",
+          "ask": "Ask the providers",
+          "asking": "Asking...",
+          "idle": "The providers have not been asked yet.",
+          "empty": "This deployment holds no provider that can be asked.",
+          "served": "{count, plural, one {# model served now} other {# models served now}}",
+          "unreachable": "the provider could not be asked",
+          "columns": {
+            "provider": "Provider",
+            "served": "Served",
+            "gone": "Gone",
+            "new": "New"
+          }
+        },
         "perTask": {
           "title": "Model per task",
           "description": "Each task can run on a different model. The keys stay on the server.",

@@ -151,6 +151,20 @@ class ModelRuntimeTestResponse(BaseModel):
     runtime_error: Optional[str] = None
 
 
+class LiveProviderModelsResponse(BaseModel):
+    """What one provider serves right now, against its catalogue."""
+
+    provider: str
+    display_name: str
+    reachable: bool
+    models: List[str] = Field(default_factory=list)
+    source: str = "none"
+    error: Optional[str] = None
+    checked_at: datetime
+    gone: List[str] = Field(default_factory=list)
+    new: List[str] = Field(default_factory=list)
+
+
 class ModelPreferences(BaseModel):
     preferred_provider: Optional[str] = None
     preferred_model: Optional[str] = None

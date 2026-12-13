@@ -12,6 +12,7 @@ import { IdentitySettings } from '@/components/settings/identity-settings';
 import { ModelSettings } from '@/components/settings/model-settings';
 import { TaskModelSettings } from '@/components/settings/task-model-settings';
 import { ModelCatalogue, LocalRuntimeNote } from '@/components/settings/model-catalogue';
+import { LiveModelsPanel } from '@/components/settings/live-models';
 import { NotificationSettings } from '@/components/settings/notification-settings';
 import { ProfileSettings } from '@/components/settings/profile-settings';
 import { PrivacySettings } from '@/components/settings/privacy-settings';
@@ -127,6 +128,7 @@ export default function SettingsPage() {
             ) : (
               <MonoAnnotation>{t('models.noModels')}</MonoAnnotation>
             )}
+            <LiveModelsPanel />
           </div>
         );
       case 'notifications':

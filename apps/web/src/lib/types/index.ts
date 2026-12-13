@@ -155,6 +155,7 @@ export type {
   ModelCatalogItem,
   ModelProviderCatalog,
   ModelRuntimeTestResponse,
+  LiveProviderModels,
   ModelPreferences,
   PromptTemplateVariableInfo,
   PromptTemplateInfo,

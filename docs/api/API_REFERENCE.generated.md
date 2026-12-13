@@ -4919,6 +4919,27 @@ List available model providers and their models.
 |---|---|---|
 | 200 | Successful Response | array[ModelProviderCatalog] |
 
+## GET /api/v1/settings/models/live
+
+**Summary**: List Live Models
+
+**Tags**: Settings
+
+The models each provider serves right now. The catalogue names the models a deployment is expected to have; this asks the providers themselves. The answer is what the provider offers today, next to the catalogue's names that it no longer offers and the models it offers that the catalogue does not name. Without a provider the deployment can ask - the ones it holds a key for, plus the local ones - are asked in parallel. With one, only that provider is asked.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| provider | query | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | array[LiveProviderModelsResponse] |
+| 422 | Validation Error | HTTPValidationError |
+
 ## GET /api/v1/settings/notifications
 
 **Summary**: Get Notification Settings
@@ -5020,7 +5041,7 @@ One-click unsubscribe from notifications via token (Task #86).
 
 **Tags**: Settings
 
-Probe any registered provider's connection/route to readiness. Pre-2026-10-19 this endpoint gated on ``p.is_local`` and rejected every remote provider with HTTP 400. Phase D.6 opens it up: any provider from ``ModelProviderFactory.list_providers()`` can be probed. Local providers (Ollama) still call ``list_available_models()`` to surface the runtime-fetched model list; remote providers return ``available_models=[]`` (they don't expose a runtime-fetched list, only the curated catalog). Operators can now verify Together / Fireworks / HuggingFace / Grok / etc. keys via this endpoint instead of waiting for a real chat request to fail.
+Probe any registered provider's connection/route to readiness. Pre-2026-10-19 this endpoint gated on ``p.is_local`` and rejected every remote provider with HTTP 400. Phase D.6 opens it up: any provider from ``ModelProviderFactory.list_providers()`` can be probed. The probe now carries the model list the provider serves right now. A remote provider is asked at its own endpoint in the shape it answers - the OpenAI protocol for most of them, the native one for Anthropic and Google - so the list is what the provider offers today and not what the catalogue claims. A provider that cannot be asked reports the reason instead of an empty list that reads like "it serves nothing". Operators can verify Together / Fireworks / HuggingFace / Grok / etc. keys via this endpoint instead of waiting for a real chat request to fail.
 
 **Parameters**
 

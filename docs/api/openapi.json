@@ -19175,6 +19175,73 @@
         "type": "object",
         "title": "SearchParsed",
         "description": "What the server read out of the query and applied to the search."
+      },
+      "LiveProviderModelsResponse": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "reachable": {
+            "type": "boolean",
+            "title": "Reachable"
+          },
+          "models": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "default": "none"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "gone": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gone"
+          },
+          "new": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "New"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "display_name",
+          "reachable",
+          "checked_at"
+        ],
+        "title": "LiveProviderModelsResponse",
+        "description": "What one provider serves right now, against its catalogue."
       }
     },
     "securitySchemes": {
@@ -33042,7 +33109,7 @@
     },
     "/api/v1/settings/test-runtime": {
       "get": {
-        "description": "Probe any registered provider's connection/route to readiness.\n\nPre-2026-10-19 this endpoint gated on ``p.is_local`` and rejected\nevery remote provider with HTTP 400. Phase D.6 opens it up: any\nprovider from ``ModelProviderFactory.list_providers()`` can be\nprobed. Local providers (Ollama) still call\n``list_available_models()`` to surface the runtime-fetched model\nlist; remote providers return ``available_models=[]`` (they don't\nexpose a runtime-fetched list, only the curated catalog).\n\nOperators can now verify Together / Fireworks / HuggingFace /\nGrok / etc. keys via this endpoint instead of waiting for a real\nchat request to fail.",
+        "description": "Probe any registered provider's connection/route to readiness.\n\nPre-2026-10-19 this endpoint gated on ``p.is_local`` and rejected\nevery remote provider with HTTP 400. Phase D.6 opens it up: any\nprovider from ``ModelProviderFactory.list_providers()`` can be\nprobed.\n\nThe probe now carries the model list the provider serves right now.\nA remote provider is asked at its own endpoint in the shape it\nanswers - the OpenAI protocol for most of them, the native one for\nAnthropic and Google - so the list is what the provider offers today\nand not what the catalogue claims. A provider that cannot be asked\nreports the reason instead of an empty list that reads like \"it\nserves nothing\".\n\nOperators can verify Together / Fireworks / HuggingFace / Grok /\netc. keys via this endpoint instead of waiting for a real chat\nrequest to fail.",
         "operationId": "test_runtime_api_v1_settings_test_runtime_get",
         "parameters": [
           {
@@ -36705,6 +36772,65 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/models/live": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "List Live Models",
+        "description": "The models each provider serves right now.\n\nThe catalogue names the models a deployment is expected to have; this\nasks the providers themselves. The answer is what the provider offers\ntoday, next to the catalogue's names that it no longer offers and the\nmodels it offers that the catalogue does not name.\n\nWithout a provider the deployment can ask - the ones it holds a key\nfor, plus the local ones - are asked in parallel. With one, only that\nprovider is asked.",
+        "operationId": "list_live_models_api_v1_settings_models_live_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LiveProviderModelsResponse"
+                  },
+                  "title": "Response List Live Models Api V1 Settings Models Live Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }

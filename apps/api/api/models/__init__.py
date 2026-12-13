@@ -87,6 +87,7 @@ from .search import (
 from .settings import (
     AdminVersionInfo,
     HealthCheck,
+    LiveProviderModelsResponse,
     ModelCatalogItem,
     ModelPreferences,
     ModelPreferencesUpdate,
@@ -241,6 +242,7 @@ __all__ = [
     "ModelCatalogItem",
     "ModelProviderCatalog",
     "ModelRuntimeTestResponse",
+    "LiveProviderModelsResponse",
     "ModelPreferences",
     "ModelPreferencesUpdate",
     "PromptTemplateVariableInfo",

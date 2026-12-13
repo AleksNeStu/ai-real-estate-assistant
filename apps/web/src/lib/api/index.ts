@@ -31,6 +31,7 @@ export {
   unsubscribeByToken,
   getModelsCatalog,
   testModelRuntime,
+  getLiveModels,
   getModelPreferences,
   updateModelPreferences,
   getTaskModelPreferences,
