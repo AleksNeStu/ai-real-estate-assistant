@@ -106,6 +106,7 @@ async def test_check_llm_provider_degraded_without_providers(monkeypatch):
     fake_httpx = SimpleNamespace(AsyncClient=lambda timeout=2.0: FakeAsyncClient(404))
     monkeypatch.setitem(sys.modules, "httpx", fake_httpx)
     monkeypatch.setattr(health_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(health_module, "_local_runtime_available", lambda: False)
     result = await check_llm_provider()
     assert result.status == HealthStatus.DEGRADED
     assert result.details == {"configured_providers": []}
@@ -124,9 +125,51 @@ async def test_check_llm_provider_includes_ollama_when_available(monkeypatch):
     fake_httpx = SimpleNamespace(AsyncClient=lambda timeout=2.0: FakeAsyncClient(200))
     monkeypatch.setitem(sys.modules, "httpx", fake_httpx)
     monkeypatch.setattr(health_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(health_module, "_local_runtime_available", lambda: False)
     result = await check_llm_provider()
     assert result.status == HealthStatus.HEALTHY
     assert result.details == {"configured_providers": ["ollama"], "default": "openai"}
+
+
+@pytest.mark.asyncio
+async def test_check_llm_provider_includes_the_local_runtime_when_it_answers(monkeypatch):
+    """The generic local runtime is a provider like Ollama: the probe finds it.
+
+    It carries no key, so the keys say nothing about it - the runtime on the
+    machine is the only thing that does. The probe is patched here, because
+    what runs on the machine the tests run on is not the tests' business.
+    """
+    settings = SimpleNamespace(
+        openai_api_key=None,
+        anthropic_api_key=None,
+        google_api_key=None,
+        grok_api_key=None,
+        deepseek_api_key=None,
+        default_provider="openai",
+    )
+    fake_httpx = SimpleNamespace(AsyncClient=lambda timeout=2.0: FakeAsyncClient(404))
+    monkeypatch.setitem(sys.modules, "httpx", fake_httpx)
+    monkeypatch.setattr(health_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(health_module, "_local_runtime_available", lambda: True)
+    result = await check_llm_provider()
+    assert result.status == HealthStatus.HEALTHY
+    assert result.details == {"configured_providers": ["local"], "default": "openai"}
+
+
+@pytest.mark.asyncio
+async def test_a_local_runtime_that_cannot_be_asked_is_not_a_provider(monkeypatch):
+    """The probe's failure is the answer: a runtime that cannot be asked is not there."""
+    import models.provider_factory as provider_factory
+
+    def _broken(name):
+        raise RuntimeError("the registry is broken")
+
+    monkeypatch.setattr(
+        provider_factory.ModelProviderFactory,
+        "get_provider",
+        staticmethod(_broken),
+    )
+    assert health_module._local_runtime_available() is False
 
 
 @pytest.mark.asyncio
@@ -142,6 +185,7 @@ async def test_check_llm_provider_healthy_with_configured_key(monkeypatch):
     fake_httpx = SimpleNamespace(AsyncClient=lambda timeout=2.0: FakeAsyncClient(500))
     monkeypatch.setitem(sys.modules, "httpx", fake_httpx)
     monkeypatch.setattr(health_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(health_module, "_local_runtime_available", lambda: False)
     result = await check_llm_provider()
     assert result.status == HealthStatus.HEALTHY
     assert result.details == {"configured_providers": ["openai"], "default": "openai"}

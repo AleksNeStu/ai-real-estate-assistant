@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { locales } from '../../i18n/config';
 import { buildStructuredData } from '../structured-data';
 import { LLMS_TXT_BASE } from '../llms-txt';
 
@@ -16,7 +17,7 @@ import { LLMS_TXT_BASE } from '../llms-txt';
  * is still only a browse surface.
  *
  * These tests are the drift guard. They read the backend's provider registry
- * too, because "18 providers" is exactly the kind of number that rots: the
+ * too, because "19 providers" is exactly the kind of number that rots: the
  * registry grew a provider and the public copy did not.
  */
 
@@ -45,6 +46,7 @@ const PROVIDER_NAMES: Record<string, string> = {
   together: 'Together AI',
   fireworks: 'Fireworks AI',
   huggingface: 'HuggingFace',
+  local: 'local runtime (OpenAI-compatible)',
   ollama: 'local Ollama',
   minimax: 'MiniMax',
   nvidia: 'NVIDIA NIM',
@@ -53,7 +55,14 @@ const PROVIDER_NAMES: Record<string, string> = {
 /** The wording a locale uses for the providers it does not translate. */
 const PROVIDER_NAMES_BY_LOCALE: Record<string, Record<string, string>> = {
   en: {},
-  pl: { ollama: 'lokalny Ollama' },
+  pl: {
+    local: 'lokalny serwer (OpenAI-kompatybilny)',
+    ollama: 'lokalny Ollama',
+  },
+  ru: {
+    local: 'локальный сервер (OpenAI-совместимый)',
+    ollama: 'локальный Ollama',
+  },
 };
 
 function message(locale: string): Record<string, unknown> {
@@ -78,6 +87,15 @@ function faqProviderAnswer(locale: string): string {
   const structuredData = seo.structuredData as Record<string, unknown>;
   const faq = structuredData.faq as Record<string, string>;
   return faq.a7;
+}
+
+/** The answer that states how many deployment targets the project supports. */
+function faqDeploymentAnswer(locale: string): string {
+  const catalogue = message(locale);
+  const seo = catalogue.seo as Record<string, unknown>;
+  const structuredData = seo.structuredData as Record<string, unknown>;
+  const faq = structuredData.faq as Record<string, string>;
+  return faq.a9;
 }
 
 /** The provider keys the backend registry declares. */
@@ -151,11 +169,11 @@ describe('the public surfaces do not contradict the deployment', () => {
       expect(faqAnswer('pl')).not.toBe(faqAnswer('en'));
     });
 
-    it('both catalogues name the eighteen providers', () => {
-      for (const locale of ['en', 'pl']) {
+    it('both catalogues name every provider', () => {
+      for (const locale of ['en', 'pl', 'ru']) {
         const answer = faqProviderAnswer(locale);
         const overrides = PROVIDER_NAMES_BY_LOCALE[locale] ?? {};
-        expect(answer).toMatch(/^18: /);
+        expect(answer).toMatch(new RegExp(`^${registryProviders().length}: `));
         for (const [key, name] of Object.entries(PROVIDER_NAMES)) {
           expect(answer).toContain(overrides[key] ?? name);
         }
@@ -392,6 +410,167 @@ describe('the public surfaces do not contradict the deployment', () => {
       for (const name of canonicalNames()) {
         expect(guide).toContain(name);
       }
+    });
+  });
+
+  describe('the BYOK table a self-hoster reads', () => {
+    /**
+     * The table that names the variable each provider's key goes into.
+     *
+     * It used to carry six of the providers the registry holds, and it was
+     * not in the counted surfaces - it states no number, so a count guard
+     * cannot see it. The membership assertion can: the table carries the
+     * slug of every provider, and the guard reads them out of its own
+     * column.
+     */
+    const BYOK_GUIDE = join(REPO_ROOT, 'docs/guides/local-development.md');
+
+    /** The slugs the BYOK table names, read out of its slug column. */
+    function byokSlugs(): string[] {
+      const text = readFileSync(BYOK_GUIDE, 'utf-8').replace(/\r\n/g, '\n');
+      const after = text.split('## Bring Your Own Key (BYOK)')[1];
+      if (!after) throw new Error('The local development guide no longer carries the BYOK table.');
+      const lines = after.split('\n');
+      const start = lines.findIndex((line) => line.startsWith('|'));
+      const table: string[] = [];
+      for (const line of lines.slice(start)) {
+        if (!line.startsWith('|')) break;
+        table.push(line);
+      }
+      const rows = table.filter((line) => !/^\|[\s|:-]+\|$/.test(line)).slice(1); // the header row
+      return rows.map((line) => (line.split('|')[2] ?? '').trim().replace(/`/g, ''));
+    }
+
+    it('names every provider the backend registry holds', () => {
+      const slugs = byokSlugs();
+      expect(slugs.length).toBeGreaterThan(0);
+      for (const provider of registryProviders()) {
+        expect(slugs).toContain(provider);
+      }
+    });
+
+    it('carries no provider the registry does not hold', () => {
+      const known = registryProviders();
+      for (const slug of byokSlugs()) {
+        expect(known).toContain(slug);
+      }
+    });
+  });
+
+  describe('the published metrics', () => {
+    /**
+     * The snapshot the metrics page publishes.
+     *
+     * It is written by `scripts/metrics/collect_metrics.py` from the
+     * repository itself, so the numbers on a public surface are a reading
+     * rather than a remembering. The guard is what makes that true: the
+     * snapshot has to agree with the files it was collected from, or the
+     * page publishes a number the code no longer supports.
+     */
+    const SNAPSHOT = join(process.cwd(), 'src/lib/metrics/data.json');
+    const DEPLOY_INDEX = join(REPO_ROOT, 'docs/deployment/README.md');
+
+    function snapshot(): {
+      measured_at: string;
+      source: string;
+      product: Record<string, number>;
+      community: Record<string, number | null>;
+    } {
+      return JSON.parse(readFileSync(SNAPSHOT, 'utf-8'));
+    }
+
+    /**
+     * The rows of the deployment index's review matrix - the table that
+     * says how far each recipe has been carried, and whether the CI deploys
+     * it on its own.
+     */
+    function reviewMatrix(): { host: string; ci: boolean }[] {
+      const text = readFileSync(DEPLOY_INDEX, 'utf-8').replace(/\r\n/g, '\n');
+      const after = text.split('## The review matrix')[1];
+      if (!after) throw new Error('The deployment index no longer carries its review matrix.');
+      const lines = after.split('\n');
+      const start = lines.findIndex((line) => line.startsWith('|'));
+      const table: string[] = [];
+      for (const line of lines.slice(start)) {
+        if (!line.startsWith('|')) break;
+        table.push(line);
+      }
+      const rows = table.filter((line) => !/^\|[\s|:-]+\|$/.test(line)).slice(1);
+      return rows.map((line) => {
+        const cells = line.split('|').map((cell) => cell.trim());
+        return {
+          host: cells[1].replace(/\*\*/g, ''),
+          ci: /^\**yes/i.test(cells[4] ?? ''),
+        };
+      });
+    }
+
+    it('counts the providers the backend registry holds', () => {
+      expect(snapshot().product.providers).toBe(registryProviders().length);
+    });
+
+    it('counts the deployment targets the deployment index names', () => {
+      expect(snapshot().product.deployment_targets).toBe(reviewMatrix().length);
+    });
+
+    it('counts the deployment targets the CI deploys', () => {
+      const rows = reviewMatrix();
+      expect(snapshot().product.ci_deploy_targets).toBe(rows.filter((row) => row.ci).length);
+    });
+
+    it('is stamped with the moment it was measured', () => {
+      expect(snapshot().measured_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
+      expect(snapshot().source).toBe('scripts/metrics/collect_metrics.py');
+    });
+
+    it('the FAQ names as many deployment targets as the index holds', () => {
+      for (const locale of ['en', 'pl', 'ru']) {
+        expect(faqDeploymentAnswer(locale)).toMatch(
+          new RegExp(`^${snapshot().product.deployment_targets}: `)
+        );
+      }
+    });
+
+    it('llms.txt carries the same numbers', () => {
+      const product = snapshot().product;
+      expect(LLMS_TXT_BASE).toContain(`**${product.providers} LLM providers**`);
+      expect(LLMS_TXT_BASE).toContain(
+        `**${product.deployment_targets} deployment targets**`
+      );
+    });
+
+    it('the README states the same deployment count', () => {
+      const readme = readFileSync(join(REPO_ROOT, 'README.md'), 'utf-8');
+      const claim = readme.match(/`(\d+)` deployment targets/);
+
+      expect(claim?.[1]).toBe(String(snapshot().product.deployment_targets));
+    });
+
+    it('the landing hero reads the count instead of writing it', () => {
+      /**
+       * The hero's provider count was a string in a message catalogue, and it
+       * said eighteen while the registry held nineteen. The number comes from
+       * the snapshot now, so no catalogue may carry a second copy of it - a
+       * copy is what rots.
+       */
+      for (const locale of locales) {
+        const catalogue = message(locale);
+        const landing = catalogue.landing as Record<string, unknown>;
+        const hero = landing.hero as Record<string, unknown>;
+
+        expect(hero.statProviders).toBeUndefined();
+        expect(hero.statLanguages).toBeUndefined();
+      }
+    });
+
+    it('the hero reads the same snapshot the metrics page publishes', () => {
+      const hero = readFileSync(
+        join(process.cwd(), 'src/components/landing/hero.tsx'),
+        'utf-8'
+      );
+
+      expect(hero).toContain('metrics.product.providers');
+      expect(hero).toContain('metrics.product.languages');
     });
   });
 });

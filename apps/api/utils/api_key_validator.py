@@ -331,19 +331,20 @@ class APIKeyValidator:
     def generic_providers(cls) -> tuple[str, ...]:
         """The registered providers that speak the OpenAI protocol.
 
-        Ollama is local and needs no key; the five providers whose protocol
-        differs have their own check; the rest are checked by the generic
-        one.
+        Ollama and the generic local runtime are local and need no key; the
+        five providers whose protocol differs have their own check; the rest
+        are checked by the generic one.
         """
         try:
             from models.provider_factory import _PROVIDER_MODULES
         except Exception:  # noqa: BLE001 - the factory is optional at import time
             return ()
 
+        keyless = {"ollama", "local"}
         return tuple(
             slug
             for slug in _PROVIDER_MODULES
-            if slug not in cls.PROTOCOL_VALIDATORS and slug != "ollama"
+            if slug not in cls.PROTOCOL_VALIDATORS and slug not in keyless
         )
 
     @classmethod

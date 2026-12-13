@@ -70,6 +70,9 @@ describe('the sitemap', () => {
     expect(urls).toContain(`${origin}/${locale}/chat`);
     expect(urls).toContain(`${origin}/${locale}/market-trends`);
     expect(urls).toContain(`${origin}/${locale}/tools`);
+    // The page that publishes the project's numbers: it is a public route,
+    // so a crawler that reads a sitemap has to find it.
+    expect(urls).toContain(`${origin}/${locale}/metrics`);
   });
 
   it('lists every listing the catalogue holds', async () => {

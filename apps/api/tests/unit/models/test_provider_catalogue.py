@@ -34,7 +34,8 @@ from utils.free_tier import _PROVIDERS_BY_NAME, PROVIDER_REGIONS
 # The registry IS the expectation. Everything below is derived from it.
 THE_PROVIDERS = tuple(_PROVIDER_MODULES)
 
-# The providers that carry a key. Ollama is local and carries none.
+# The providers that carry a key. Ollama and the generic local runtime run
+# on the machine and carry none.
 _KEYED_PROVIDERS = tuple(_PROVIDER_KEY_SETTINGS)
 
 API_ROOT = Path(__file__).resolve().parents[3]
@@ -213,17 +214,17 @@ def test_the_readiness_check_counts_every_provider():
     assert not missing, f"apps/api/api/health.py: the readiness check does not count {missing}"
 
 
-def test_the_only_provider_without_a_key_is_the_local_one():
+def test_the_only_providers_without_a_key_are_the_local_ones():
     """Surface 3 - a keyless provider is found by the probe, not by a key.
 
-    Ollama runs on the machine and carries no key; the readiness check
-    finds it by asking it. A second keyless provider would be a provider
-    the readiness check cannot see at all.
+    Ollama and the generic local runtime run on the machine and carry no
+    key; the readiness check finds them by asking them. A third keyless
+    provider would be a provider the readiness check cannot see at all.
     """
     keyless = [slug for slug in THE_PROVIDERS if slug not in _KEYED_PROVIDERS]
-    assert keyless == ["ollama"], (
-        f"apps/api/api/health.py: the readiness check finds only ollama without a "
-        f"key, so {keyless} would be invisible to it"
+    assert keyless == ["local", "ollama"], (
+        f"apps/api/api/health.py: the readiness check finds only the local "
+        f"providers without a key, so {keyless} would be invisible to it"
     )
 
 

@@ -8,7 +8,7 @@
 
 An open-source conversational assistant for property search, financial analysis
 and market insight. Ask for *"2-bedroom apartment in Kraków under 500k"* and it
-answers from a semantic index over your own catalogue — with 18 LLM providers,
+answers from a semantic index over your own catalogue — with 19 LLM providers,
 a toolbelt behind the chat (mortgage, comparison, ROI, valuation) and nine
 languages.
 
@@ -24,9 +24,25 @@ it runs on your own server as happily as it runs on a managed platform.
 [![Live Demo](https://img.shields.io/badge/Demo-Live-success?style=flat)](https://realty.kittray.com/)
 [![Latest Release](https://img.shields.io/github/v/release/AleksNeStu/ai-real-estate-assistant?style=flat&color=2ea44f)](https://github.com/AleksNeStu/ai-real-estate-assistant/releases)
 
+## By the numbers
+
+Counted from the repository itself by `scripts/metrics/collect_metrics.py`, so
+every number here is a reading and not a remembering — the registry grew a
+provider and this table followed. The same numbers, with the day they were
+measured, are published on the site:
+[realty.kittray.com/en/metrics](https://realty.kittray.com/en/metrics).
+
+| Measure | What it is |
+|---|---|
+| `19` LLM providers | 17 answer over the internet with a key, 2 run on your own machine (Ollama and any OpenAI-compatible runtime) |
+| `9` deployment targets | Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes — 3 of them deployed by the CI on its own |
+| `9` languages | English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, Ukrainian |
+| `7` deployment recipes · `5` compose files · `7` workflows | the documents, the stacks and the pipeline that ship it |
+
 <!-- markdownlint-disable MD051 -->
 ## Table of Contents
 
+- [By the numbers](#by-the-numbers)
 - [Live demo](#live-demo)
 - [The design](#the-design)
 - [Deploy it your way](#deploy-it-your-way)
@@ -168,8 +184,12 @@ panel — see [docs/deployment/README.md](docs/deployment/README.md).
 [![Deploy to Render](https://img.shields.io/badge/Deploy%20to%20Render-46b3a0?style=for-the-badge&logo=render&logoColor=white)](https://render.com/deploy?repo=https://github.com/AleksNeStu/ai-real-estate-assistant)
 
 The blueprint in [`render.yaml`](render.yaml) declares the web service and the
-API, the build steps and the health check. The platform builds the images,
-serves them and restarts them on every release.
+API, the build steps and the health check. The one-click button deploys the
+repository as it stands — for your own account, the platform builds it. The
+platform's own auto-deploy is off (`autoDeployTrigger: 'off'`), so a change
+that reaches the maintained deployment arrives through the pipeline: the CI
+builds the images and [`deploy.yml`](.github/workflows/deploy.yml) rolls them
+onto the services on every green run.
 
 ### On your own VPS server
 
@@ -525,7 +545,7 @@ Full notes: [v5.7.4 release](https://github.com/AleksNeStu/ai-real-estate-assist
 
 ## Why developers pick this
 
-1. **Multi-provider LLM routing** — `18` providers with an automatic fallback
+1. **Multi-provider LLM routing** — `19` providers with an automatic fallback
    chain; a per-request provider selection by header or parameter, no code
    change to switch models.
 2. **Hybrid RAG + vector search** — a query-complexity classifier routes
@@ -690,7 +710,7 @@ the hosted tier adds on top:
 | Conversational property Q&A over your own data | Free | Included |
 | **Official notarial transaction prices** (Rejestr Cen Nieruchomości) | Free | Included |
 | Valuation with its evidence — comparables, sample size, period | Free | Included |
-| Bring your own LLM keys (`18` providers), local Ollama | Free | Included |
+| Bring your own LLM keys (`19` providers), local Ollama | Free | Included |
 | Hybrid vector + keyword search (ChromaDB) with MMR reranking | Free | Included |
 | Buyer memory — budget, ruled-out areas, liked listings | Free | Included |
 | Accounts, favourites, saved searches | Free | Included |
@@ -761,7 +781,7 @@ machine onto the new images. See [Deploy it your way](#deploy-it-your-way).
 **Do I need a paid API key?**
 Not to look around. The demo answers with a model we pay for, so it costs
 nothing to explore, and a local model takes over when the hosted one is
-unreachable. For real answers you bring your own key — any of `18` providers, or
+unreachable. For real answers you bring your own key — any of `19` providers, or
 a local Ollama — and the app falls back to the next one when a provider fails.
 
 **What is the difference to the hosted version?**

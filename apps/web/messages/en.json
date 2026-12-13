@@ -3330,6 +3330,55 @@
       "title": "Showcase",
       "description": "What the assistant can do, end to end."
     },
+    "metrics": {
+      "title": "The numbers",
+      "description": "What this project is made of, counted from the repository itself: the LLM providers the backend registry holds, the deployment targets the deployment index names, and the community's own numbers with the day they were measured.",
+      "datasetName": "AI Real Estate Assistant — project metrics",
+      "headline": {
+        "providers": "LLM providers",
+        "providersHint": "one registry, one list",
+        "targets": "deployment targets",
+        "targetsHint": "each with a recipe",
+        "ciTargets": "deployed by the CI",
+        "ciTargetsHint": "no console needed",
+        "languages": "languages",
+        "languagesHint": "UI and chat"
+      },
+      "product": {
+        "title": "What the repository holds",
+        "description": "Every number below is read off the file in the third column — the same file on every machine, so the numbers cannot disagree with the code.",
+        "columns": {
+          "measure": "Measure",
+          "value": "Value",
+          "source": "Read from"
+        },
+        "providers": "LLM providers in the registry",
+        "hostedProviders": "of them hosted — they answer over the internet with a key",
+        "localProviders": "of them local — they run on your own machine, no key",
+        "providerSurfaces": "operational surfaces every provider has to reach",
+        "deploymentTargets": "deployment targets",
+        "ciDeployTargets": "of them deployed by the CI on its own",
+        "deploymentRecipes": "deployment recipes",
+        "composeFiles": "compose files the deployment ships",
+        "workflows": "workflows in the pipeline",
+        "languages": "languages of the interface"
+      },
+      "community": {
+        "title": "What the platform says",
+        "description": "These change by themselves, so they carry the day they were measured. A number that could not be read is not a zero.",
+        "columns": {
+          "measure": "Measure",
+          "value": "Value",
+          "measured": "Measured on"
+        },
+        "stars": "Stars",
+        "forks": "Forks",
+        "watchers": "Watchers",
+        "openIssues": "Open issues",
+        "notMeasured": "not measured"
+      },
+      "footer": "Collected by scripts/metrics/collect_metrics.py — it reads the registry, the deployment index and the repository's own folders, then writes the numbers down. Run it again and the numbers move with the code."
+    },
     "agentAnalytics": {
       "title": "Agent Analytics",
       "description": "Loading your performance data...",
@@ -4120,9 +4169,11 @@
         "q6": "Which languages are supported?",
         "a6": "9 languages for the UI and chat: English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, and Ukrainian. EU AI Act compliance labels are included.",
         "q7": "Which LLM providers are supported?",
-        "a7": "18: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, and local Ollama. Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.",
+        "a7": "19: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama, and local runtime (OpenAI-compatible). Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.",
         "q8": "Is there a hosted version with real data?",
-        "a8": "Yes. PropVector AI (propvectorai.com) offers hosted tiers with live data, managed accounts, and enterprise capabilities. The open-source repo stays focused on the core engine and a self-hostable demo experience."
+        "a8": "Yes. PropVector AI (propvectorai.com) offers hosted tiers with live data, managed accounts, and enterprise capabilities. The open-source repo stays focused on the core engine and a self-hostable demo experience.",
+        "q9": "How many deployment targets does it support?",
+        "a9": "9: Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. Three of them are deployed by the CI on its own; the rest ship as documented recipes."
       }
     }
   },
@@ -4168,9 +4219,7 @@
       "ctaHosted": "Get the hosted version",
       "ctaTalk": "Talk to us",
       "demoNote": "The demo answers with a model we pay for, so exploring costs nothing: no signup, no keys.",
-      "statLanguages": "9",
       "statLanguagesLabel": "interface languages",
-      "statProviders": "18",
       "statProvidersLabel": "AI model providers, or a local model",
       "statLive": "live",
       "statLiveLabel": "assistant, no signup",
@@ -4287,7 +4336,7 @@
       },
       "2": {
         "title": "Your own key",
-        "text": "A real deployment uses the provider key you bring (any of 18 providers, or a local Ollama) and falls back to the next one when a provider fails."
+        "text": "A real deployment uses the provider key you bring (any of 19 providers, or a local Ollama) and falls back to the next one when a provider fails."
       },
       "3": {
         "title": "Your own data",
@@ -4298,7 +4347,7 @@
       "run": {
         "badge": "MIT · free",
         "title": "Run it yourself",
-        "body": "Your server, your keys, your data. It ships the official notarial transaction prices from the Rejestr Cen Nieruchomości, the valuation with its evidence, the buyer memory, alerts on saved searches, and 18 LLM providers you bring the keys for. Fork it, change it, ship it under your own name; you do not need to ask. The backlog is public; suggestions are read and used.",
+        "body": "Your server, your keys, your data. It ships the official notarial transaction prices from the Rejestr Cen Nieruchomości, the valuation with its evidence, the buyer memory, alerts on saved searches, and 19 LLM providers you bring the keys for. Fork it, change it, ship it under your own name; you do not need to ask. The backlog is public; suggestions are read and used.",
         "ctaFork": "Fork it on GitHub",
         "ctaSuggest": "Suggest something",
         "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
@@ -4381,7 +4430,7 @@
           "pv": "Included"
         },
         {
-          "cap": "Cloud LLMs (18 providers) · local Ollama needs none",
+          "cap": "Cloud LLMs (19 providers) · local Ollama needs none",
           "repo": "Needs your own key",
           "repoState": "key",
           "pv": "Managed"
@@ -4459,7 +4508,7 @@
       "q1": "Can I run it on my own server?",
       "a1": "Yes. That is what the project is for. One compose file, or let this repository’s CI do it: give the self-host deploy workflow a key and an address as repository secrets, and every release tag rolls your machine onto the new images.",
       "q2": "Does it cost anything to try?",
-      "a2": "No. The demo needs no account and no key. To run your own, you bring a key from any of 18 providers, or use a local Ollama; the app falls back to the next provider when one fails.",
+      "a2": "No. The demo needs no account and no key. To run your own, you bring a key from any of 19 providers, or use a local Ollama; the app falls back to the next provider when one fails.",
       "q3": "What is the difference to the hosted version?",
       "a3": "The engine is the same. The hosted tier adds live data feeds, accounts, saved searches, alerts and an AI CRM. See PropVector AI.",
       "q4": "Which languages?",
@@ -4510,7 +4559,8 @@
       "marketTrends": "Market trends",
       "cma": "CMA report",
       "valuation": "Valuation",
-      "showcase": "Showcase"
+      "showcase": "Showcase",
+      "metrics": "Numbers"
     },
     "demoPill": "Demo mode — a model we pay for, no keys",
     "demoStrip": {

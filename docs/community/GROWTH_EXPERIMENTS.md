@@ -12,13 +12,18 @@ Read via the GitHub REST API on 2026-12-01:
 
 | Field | Value |
 |-------|-------|
-| **Description** | `Open-source AI real estate assistant: RAG + vector search over your own listings, 18 LLM providers, FastAPI + Next.js. Run it on your own server with Docker, or try the live demo.` (179 chars) |
+| **Description** (read 2026-12-01) | `Open-source AI real estate assistant: RAG + vector search over your own listings, 18 LLM providers, FastAPI + Next.js. Run it on your own server with Docker, or try the live demo.` (179 chars) |
 | **Homepage** | `https://realty.kittray.com` |
 | **Topics** (17) | `ai-assistant`, `artificial-intelligence`, `chatbot`, `chromadb`, `docker`, `fastapi`, `langchain`, `llm`, `nextjs`, `open-source`, `property-search`, `python`, `rag`, `real-estate`, `self-hosted`, `typescript`, `vector-search` |
 | **Default branch** | `dev` |
 | **Stars / Forks / Watchers** | 330 / 117 / 6 |
 | **Open issues / Open PRs** | 1 / 8 — the issue is #418 (`good first issue`, `help wanted`); the eight open pull requests are Dependabot bumps |
 | **Contributors** | 7 (the owner, `dependabot[bot]`, `github-actions[bot]`, `dev-scaler`, two outside contributors — `stephenalexbrowne`, `Jwrede` — and one anonymous commit, `Krabbi`) |
+
+The repository holds **19 LLM providers** today — the generic local runtime
+joined the roster on 2026-12-13, beside Ollama. The description read back on
+2026-12-01 still names the eighteen it carried then; changing it is the
+operator's, and it is one line in the repository settings.
 
 ## How the metadata got here
 

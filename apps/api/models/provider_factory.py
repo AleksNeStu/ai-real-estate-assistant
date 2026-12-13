@@ -87,6 +87,7 @@ _PROVIDER_MODULES: Dict[str, str] = {
     "together": "models.providers.together",
     "fireworks": "models.providers.fireworks",
     "huggingface": "models.providers.huggingface",
+    "local": "models.providers.local",
     "ollama": "models.providers.ollama",
     "minimax": "models.providers.minimax",
     "nvidia": "models.providers.nvidia",

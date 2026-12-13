@@ -30,6 +30,13 @@ export const LLMS_TXT_BASE = `# AI Real Estate Assistant
 - You need built-in payment, KYC, escrow, or rental-contract automation. Not in scope here.
 - You need a native mobile app. The web app is responsive and PWA-ready, not native iOS / Android.
 
+## By the numbers
+
+- **19 LLM providers** — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama and a generic local runtime (OpenAI-compatible). 17 of them answer over the internet with a key; 2 run on your own machine.
+- **9 deployment targets** — Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. 3 of them are deployed by the CI on its own, with no console to open.
+- **7 deployment recipes**, **5 compose files**, **7 workflows**, **9 languages** of the interface.
+- **The live numbers** — the page that publishes them, each with the day it was measured: https://realty.kittray.com/en/metrics
+
 ## Capabilities
 
 ### Search and chat
@@ -118,7 +125,10 @@ A: PropVector AI (https://propvectorai.com) is the hosted SaaS tier built on thi
 A: 9 — English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, Ukrainian. EU AI Act compliance labels included.
 
 **Q: Which LLM providers are supported?**
-A: 18 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, and local Ollama. Automatic fallback chain. Per-user and per-task selection.
+A: 19 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama, and local runtime (OpenAI-compatible). Automatic fallback chain. Per-user and per-task selection.
+
+**Q: How many deployment targets are supported?**
+A: 9 — Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. Three of them are deployed by the CI on its own; the rest ship as documented recipes.
 
 **Q: Is there a hosted version with real data?**
 A: Yes — PropVector AI (https://propvectorai.com) with live data, managed accounts, and enterprise features.

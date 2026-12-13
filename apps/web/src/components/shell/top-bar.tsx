@@ -81,6 +81,7 @@ export function TopBar() {
     { href: '/cma', label: t('nav.cma'), route: '/cma' },
     { href: '/valuation', label: t('nav.valuation'), route: '/valuation' },
     { href: '/showcase', label: t('nav.showcase'), route: '/showcase' },
+    { href: '/metrics', label: t('nav.metrics'), route: '/metrics' },
   ];
 
   const landingLinks = [

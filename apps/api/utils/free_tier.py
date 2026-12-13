@@ -64,6 +64,7 @@ PROVIDER_REGIONS: dict[str, str] = {
     "together": "aggregator",
     "fireworks": "aggregator",
     "huggingface": "aggregator",
+    "local": "local",
     "ollama": "local",
     "minimax": "cn",
     "nvidia": "us",
@@ -387,6 +388,31 @@ def _try_create_google_flash() -> Optional[BaseChatModel]:
         return None
 
 
+def _try_create_local() -> Optional[BaseChatModel]:
+    """Try to create an LLM using a local OpenAI-compatible runtime.
+
+    The runtime's own list of models is the catalogue here - there is no
+    curated list to fall back on, because the runtime serves whatever the
+    machine holds. The first model it serves is the one the cascade answers
+    with; a runtime that serves none is not a runtime the cascade can use.
+    """
+    try:
+        from models.provider_factory import ModelProviderFactory
+
+        provider = ModelProviderFactory.get_provider("local")
+        ok, _ = provider.validate_connection()
+        if not ok:
+            return None
+
+        models = provider.list_available_models() or []
+        if not models:
+            return None
+
+        return provider.create_model(model_id=models[0], temperature=0.0, max_tokens=2048)
+    except Exception:
+        return None
+
+
 def _try_create_ollama() -> Optional[BaseChatModel]:
     """Try to create an LLM using local Ollama."""
     settings = get_settings()
@@ -489,6 +515,7 @@ _BESPOKE_BUILDERS: dict[str, Callable[[], Optional[BaseChatModel]]] = {
     "minimax": _try_create_minimax,
     "groq": _try_create_groq,
     "google": _try_create_google_flash,
+    "local": _try_create_local,
     "ollama": _try_create_ollama,
     "openrouter": _try_create_openrouter_free,
     "mistral": _try_create_mistral,

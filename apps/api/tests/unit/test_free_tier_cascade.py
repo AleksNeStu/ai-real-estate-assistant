@@ -213,6 +213,78 @@ def test_groq_builds_the_model_the_deployment_named(monkeypatch):
     assert created["model_id"] == "openai/gpt-oss-20b"
 
 
+class _LocalProvider:
+    """A local runtime: it answers, or it does not, and it serves models."""
+
+    def __init__(self, *, reachable: bool = True, models: Optional[list[str]] = None) -> None:
+        self.reachable = reachable
+        self.models = models if models is not None else []
+        self.created: list[dict[str, Any]] = []
+
+    def validate_connection(self) -> tuple[bool, Optional[str]]:
+        return self.reachable, None if self.reachable else "nothing is listening"
+
+    def list_available_models(self) -> list[str]:
+        return list(self.models)
+
+    def create_model(self, model_id: str, **kwargs: Any) -> _FakeModel:
+        self.created.append({"model_id": model_id, "kwargs": kwargs})
+        return _FakeModel(answer=f"from {model_id}")
+
+
+def _local_factory(monkeypatch, provider: Any) -> None:
+    """Point the local builder at a runtime of the test's own."""
+    provider_factory = importlib.import_module("models.provider_factory")
+
+    class _Factory:
+        @staticmethod
+        def get_provider(name: str) -> Any:
+            assert name == "local"
+            return provider
+
+    monkeypatch.setattr(provider_factory, "ModelProviderFactory", _Factory)
+
+
+def test_a_local_runtime_that_serves_nothing_builds_nothing(monkeypatch):
+    """A runtime that answers but serves no model is not a runtime the cascade can use."""
+    _local_factory(monkeypatch, _LocalProvider(reachable=True, models=[]))
+
+    assert free_tier._try_create_local() is None
+
+
+def test_a_local_runtime_that_does_not_answer_builds_nothing(monkeypatch):
+    """Nothing is listening on the local endpoints - the cascade moves on."""
+    _local_factory(monkeypatch, _LocalProvider(reachable=False))
+
+    assert free_tier._try_create_local() is None
+
+
+def test_a_broken_registry_builds_nothing(monkeypatch):
+    """The probe's failure is the answer: a registry that raises is no runtime."""
+    provider_factory = importlib.import_module("models.provider_factory")
+
+    class _Factory:
+        @staticmethod
+        def get_provider(name: str) -> Any:
+            raise RuntimeError("the registry is broken")
+
+    monkeypatch.setattr(provider_factory, "ModelProviderFactory", _Factory)
+
+    assert free_tier._try_create_local() is None
+
+
+def test_a_local_runtime_builds_the_first_model_it_serves(monkeypatch):
+    """The runtime's own list is the catalogue - there is none to curate."""
+    provider = _LocalProvider(reachable=True, models=["qwen3:8b", "gpt-oss:20b"])
+    _local_factory(monkeypatch, provider)
+
+    model = free_tier._try_create_local()
+
+    assert model is not None
+    assert provider.created[0]["model_id"] == "qwen3:8b"
+    assert provider.created[0]["kwargs"]["temperature"] == 0.0
+
+
 def test_no_provider_can_be_built_returns_none(monkeypatch):
     """The 503 of the router keeps its meaning: nothing can answer at all."""
 

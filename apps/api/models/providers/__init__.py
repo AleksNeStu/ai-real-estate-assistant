@@ -25,6 +25,7 @@ from .google import GoogleProvider
 from .grok import GrokProvider
 from .groq import GroqProvider
 from .huggingface import HuggingFaceProvider
+from .local import LocalProvider
 from .minimax import MiniMaxProvider
 from .mistral import MistralProvider
 from .moonshot import MoonshotProvider
@@ -56,6 +57,7 @@ __all__ = [
     "ZaiProvider",
     "MoonshotProvider",
     "OpenCodeProvider",
+    "LocalProvider",
     "OllamaProvider",
     "TogetherProvider",
     "FireworksProvider",

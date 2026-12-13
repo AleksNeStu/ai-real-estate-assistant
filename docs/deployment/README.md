@@ -25,6 +25,39 @@ by hand. One is **frontend-only**, and one is **manifests only**.
 
 ---
 
+## The review matrix
+
+What each host actually is, as opposed to what it is documented to be. The
+table above says which host the CI deploys; this one says how far each recipe
+has been carried. Every cell is read off the recipe's own verification table,
+and each recipe carries the date it was checked.
+
+| Host | Workable? | Proved in a real environment? | CI-driven? | Recipe |
+|---|---|---|---|---|
+| **Render** | yes — two web services in [`render.yaml`](../../render.yaml) | the images are verified on local Docker (2026-12-11); the platform-side build is not part of this repository | yes — [`deploy.yml`](../../.github/workflows/deploy.yml), on every green CI run on `dev` or `main` | [DEPLOYMENT.md](DEPLOYMENT.md) |
+| **Self-hosted VPS (Docker)** | yes — [the compose file](../../deploy/docker-compose.selfhosted.yml) | yes — the CI rolls the published images onto the host and waits for the health URL to answer | yes — [`deploy-selfhosted.yml`](../../.github/workflows/deploy-selfhosted.yml), on every `v*` tag | [DEPLOYMENT.md](DEPLOYMENT.md) |
+| **Local Docker Compose** | yes — five compose files under [`deploy/compose/`](../../deploy/compose/) | yes — the CI builds the stack, waits for it to be healthy and runs the e2e suite against it | yes — the `compose-stack` job in [`ci.yml`](../../.github/workflows/ci.yml) | [DEPLOYMENT.md](DEPLOYMENT.md) |
+| **Railway** | partly — [`railway.toml`](../../railway.toml) is the backend service; the two GHCR services are the recipe's Path B | the images are verified on local Docker (2026-12-11); the Railway-specific steps are **not run on a live project** | no — a manual cookbook | [railway.md](railway.md) |
+| **Fly.io** | yes — [two `fly.toml` files](../../deploy/fly/) | the files parse and the images pass their health checks locally (2026-12-11); `fly deploy` is **not run** | no — a manual cookbook | [fly.md](fly.md) |
+| **Google Cloud Run** | the recipe, not a manifest — `gcloud run deploy` commands | every flag is checked against `gcloud` 571.0.0 and the images are verified locally (2026-12-11); the deploy is **not run** — no project and no billing were used | no — a manual cookbook | [cloud-run.md](cloud-run.md) |
+| **Self-hosted PaaS panel (Coolify)** | yes — [the compose file](../../deploy/compose/docker-compose.paas.yml) | the file validates and the stack starts on local Docker (2026-12-11); the panel steps are **not run on a live panel** | no — a manual cookbook | [coolify.md](coolify.md) |
+| **Vercel** | partly — two `vercel.json` files: the root one builds `apps/web`, the one inside it builds that folder. Pick one | **not run** | no | no recipe in this folder |
+| **Kubernetes** | **no** — the deployment reads a `backend-secrets` Secret that no manifest creates, and the production ingress carries the literal `api.yourdomain.com` | **not run** | no | manifests only |
+
+**What the three columns mean.** *Workable* is whether the configuration in
+this repository is complete enough to run — the files are there, they parse,
+and nothing is missing. *Proved in a real environment* is whether somebody
+ran it on the host it names; a recipe whose own table says "not run" has not
+been run, whatever it claims to do. *CI-driven* is whether a green run of
+this repository's pipeline deploys it without a human.
+
+**Why the honest row is there.** A recipe that says "not run" is more useful
+than one that says "ready": the reader knows what they are getting. The
+recipe that is not workable yet is named as not workable, with the two files
+that have to change.
+
+---
+
 ## Which one should I pick?
 
 | If you want… | Pick | Because |

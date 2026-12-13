@@ -258,6 +258,7 @@ describe('the routes of the product', () => {
       '/agents',
       '/valuation',
       '/showcase',
+      '/metrics',
       '/privacy',
       '/terms',
     ]);

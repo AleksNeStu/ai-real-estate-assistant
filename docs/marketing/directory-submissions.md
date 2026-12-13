@@ -53,7 +53,7 @@ address against Poland's official register of notarial prices and see
 the comparable sales, the sample and the period behind the number.
 Ask in natural language ("2-bedroom apartment in Kraków under 500k")
 and get matched listings; the assistant remembers your budget and what
-you ruled out. FastAPI + Next.js 16 + ChromaDB. 18 LLM providers with
+you ruled out. FastAPI + Next.js 16 + ChromaDB. 19 LLM providers with
 automatic fallback chain. UI in 9 languages (en/pl/ru maintained).
 MIT-licensed.
 ```

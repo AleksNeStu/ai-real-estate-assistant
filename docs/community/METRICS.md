@@ -27,6 +27,45 @@ issue. The newest snapshot, `2026-W51`, reads 330 stars, 117 forks and seven
 contributors — six named logins plus one anonymous commit — of whom three are
 outside accounts.
 
+## The project's own numbers
+
+The community's numbers above say how the project is **received**. These say
+what it **is**, and they are collected by machine, because a number somebody
+remembers rots: the provider registry grew a provider and the public copy
+kept saying the old count.
+
+`scripts/metrics/collect_metrics.py` reads the numbers off the files that
+carry them and writes them into `apps/web/src/lib/metrics/data.json`:
+
+| Number | Read from |
+|---|---|
+| LLM providers, hosted and local | `apps/api/models/provider_factory.py` — the registry, the one list of providers |
+| Operational surfaces a provider has to reach | `docs/architecture/llm-integration.md` — the review matrix |
+| Deployment targets, and the ones the CI deploys | `docs/deployment/README.md` — the review matrix |
+| Deployment recipes · compose files · workflows · languages | the folders they live in |
+
+The snapshot is committed, and the drift guard
+(`apps/web/src/lib/__tests__/public-surfaces-truth.test.ts`) fails when it
+stops agreeing with the files it was collected from — so the numbers on the
+public surfaces cannot go stale. Re-run the collector after a change:
+
+```bash
+python scripts/metrics/collect_metrics.py            # write the snapshot
+python scripts/metrics/collect_metrics.py --check     # fail when it drifted
+```
+
+**Where the numbers are published.** The page `/[locale]/metrics` renders them
+— the product's own numbers with the file each was read from, the community's
+numbers with the day they were measured — and it carries them as JSON-LD for
+the machines that read a page. A measurement that could not be read is shown
+as *not measured*, never as a zero: a zero is a measurement, a missing one is
+not.
+
+The community's numbers in the snapshot (stars, forks, watchers, open issues)
+are the ones that change by themselves. They are measured when the collector
+runs and stamped with that date, so a stale star count is visibly stale
+rather than quietly wrong.
+
 ## Weekly Tracking
 
 ### GitHub Repository Metrics

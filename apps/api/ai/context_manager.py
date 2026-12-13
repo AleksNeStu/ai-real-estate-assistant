@@ -88,6 +88,11 @@ def build_conversation_summary_message(summary: str) -> str:
 #
 # Groq states no window at all for any of its models, so it gets the floor
 # below - an honest "we do not know" rather than an invented number.
+#
+# The local runtime states no window either: its context size is a setting of
+# the runtime, not a property of the provider, and the product cannot read it.
+# It gets 32k - what the common runtimes ship with - because a conversation
+# that is cut short is a degraded conversation.
 DEFAULT_CONTEXT_WINDOWS: Dict[str, int] = {
     "openai": 128000,
     "anthropic": 200000,
@@ -104,6 +109,7 @@ DEFAULT_CONTEXT_WINDOWS: Dict[str, int] = {
     "together": 131072,
     "fireworks": 164000,
     "huggingface": 131072,
+    "local": 32768,
     "ollama": 128000,
     "minimax": 204800,
     "nvidia": 262144,

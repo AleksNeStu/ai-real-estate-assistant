@@ -234,7 +234,7 @@ export default async function LocaleLayout({
       tSeo('languages.tr'),
       tSeo('languages.uk'),
     ],
-    faq: Array.from({ length: 8 }, (_, index) => ({
+    faq: Array.from({ length: 9 }, (_, index) => ({
       question: tSeo(`faq.q${index + 1}`),
       answer: tSeo(`faq.a${index + 1}`),
     })),

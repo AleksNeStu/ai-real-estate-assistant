@@ -59,7 +59,7 @@ interface at once. The valuation is not seeded — it reads the register.
 Stack: FastAPI · Next.js 16 · React 19 · ChromaDB · SQLite or PostgreSQL ·
 Docker · GitHub Actions.
 
-MIT and self-hostable: `docker compose up`, bring your own key (18 providers,
+MIT and self-hostable: `docker compose up`, bring your own key (19 providers,
 or a local Ollama). The hosted tier (PropVector AI) sells the listing feeds
 and the managed tier.
 
@@ -186,7 +186,7 @@ deployment, which now runs the build **`066f409a4`**
       configured with
       is `minimax` / `MiniMax-M3.1-Flash` (the studio pays a fraction of a
       cent per answer, and it answers), with Groq's free tier behind it in the
-      cascade; the codebase carries 18 provider
+      cascade; the codebase carries 19 provider
       modules (`apps/api/models/providers/`) and nine locales
       (`apps/web/src/i18n/config.ts`: pl, en, ru, de, es, it, pt, tr, uk),
       English, Polish and Russian maintained and the rest frozen onto English

@@ -5,6 +5,7 @@ import { HeroInstrument } from '@/components/landing/hero-instrument';
 import { Button } from '@/components/ui/button';
 import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { OutboundLink } from '@/components/shell/outbound-link';
+import { metrics } from '@/lib/metrics';
 import { LANDING_SLOTS, withSlot, withUtm } from '@/lib/utm';
 
 /**
@@ -30,9 +31,22 @@ export async function Hero({ locale }: { locale: string }) {
     ),
   }));
 
+  /**
+   * The three numbers of the first screen.
+   *
+   * Two of them are read off the repository - the providers the registry
+   * holds and the languages the catalogues carry - because a number written
+   * into a message catalogue is a number that rots: the registry grew a
+   * provider and the landing page kept saying eighteen. The snapshot they
+   * come from is asserted against the registry by the drift guard, so the
+   * tile cannot show a number the product does not have.
+   *
+   * The third one is a product claim, not a measurement: the demo answers
+   * without an account and without a key.
+   */
   const stats = [
-    { value: t('hero.statLanguages'), label: t('hero.statLanguagesLabel') },
-    { value: t('hero.statProviders'), label: t('hero.statProvidersLabel') },
+    { value: String(metrics.product.languages), label: t('hero.statLanguagesLabel') },
+    { value: String(metrics.product.providers), label: t('hero.statProvidersLabel') },
     { value: t('hero.statNoKeys'), label: t('hero.statNoKeysLabel') },
   ];
 

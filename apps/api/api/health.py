@@ -23,7 +23,7 @@ from fastapi import HTTPException, status
 from api.dependencies import get_vector_store
 from config.settings import get_settings
 from core.circuit_breaker import get_all_breaker_states
-from models.provider_factory import _PROVIDER_KEY_SETTINGS, _PROVIDER_MODULES
+from services.provider_status_service import configured_providers as _configured_providers
 
 logger = logging.getLogger(__name__)
 
@@ -178,14 +178,28 @@ def configured_providers(settings: Any) -> list[str]:
 
     Ollama has no key: it is local, and the probe below is what finds it.
     """
-    configured: list[str] = []
-    for slug in _PROVIDER_MODULES:
-        attribute = _PROVIDER_KEY_SETTINGS.get(slug)
-        if not attribute:
-            continue
-        if getattr(settings, attribute, None):
-            configured.append(slug)
-    return configured
+    return _configured_providers(settings)
+
+
+def _local_runtime_available() -> bool:
+    """Whether a generic OpenAI-compatible local runtime answers on this machine.
+
+    LM Studio, llama.cpp, vLLM, LocalAI, Jan and the rest speak one dialect,
+    and the runtime that answers is found by probing the ports they are known
+    to use. So this is a question about the machine, not about the keys - the
+    same kind of question the Ollama probe below answers.
+
+    It is a function of its own so a test can answer it without a network:
+    what runs on the machine the tests run on is not the tests' business.
+    """
+    try:
+        from models.provider_factory import ModelProviderFactory
+
+        provider = ModelProviderFactory.get_provider("local")
+        available, _ = provider.validate_connection()
+        return bool(available)
+    except Exception:  # noqa: BLE001 - the probe's failure is the answer
+        return False
 
 
 async def check_llm_provider() -> DependencyHealth:
@@ -215,6 +229,11 @@ async def check_llm_provider() -> DependencyHealth:
 
     if ollama_available:
         providers.append("ollama")
+
+    # Check the generic local runtime - LM Studio, llama.cpp, vLLM, LocalAI
+    # and the rest. It carries no key either: the probe is what finds it.
+    if _local_runtime_available():
+        providers.append("local")
 
     latency_ms = (asyncio.get_event_loop().time() - start) * 1000
 

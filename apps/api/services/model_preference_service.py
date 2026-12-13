@@ -139,6 +139,11 @@ AVAILABLE_MODELS: dict[str, list[str]] = {
         "llama3.1:8b",
         "mistral:7b",
     ],
+    # The local runtime has no curated list on purpose: it serves whatever
+    # the machine holds, and a list written here would be a claim that goes
+    # stale the moment the runtime changes. Its catalogue is the runtime's
+    # own answer, read live (GET /api/v1/settings/models/live).
+    "local": [],
     "together": [
         "meta-llama/Llama-3.3-70B-Instruct-Turbo",
         "Qwen/Qwen2.5-72B-Instruct-Turbo",
