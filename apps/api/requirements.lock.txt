@@ -23,7 +23,7 @@ annotated-doc==0.0.7
     #   typer
 annotated-types==0.8.0
     # via pydantic
-anthropic==2.8.0
+anthropic==2.20.0
     # via
     #   -r requirements.txt
     #   langchain-anthropic
