@@ -1,0 +1,252 @@
+"""Drift guard for the Kubernetes manifests under `k8s/`.
+
+The manifests are a deployment surface the repository's own test suites never
+observe: nothing in `apps/api` or `apps/web` imports them, and the CI jobs do
+not apply them. That is why the defects the #199 review found (a demo bypass
+switched on in a production manifest, a Secret carrying a working credential, a
+placeholder host left in a tracked file) survived until a human read the diff.
+
+These assertions are cheap, need no cluster, and pin the properties that make
+the manifests safe to apply:
+
+* every credential in the tracked Secret is EMPTY - a non-empty placeholder is
+  a working key (apps/api/api/auth.py accepts any non-empty string);
+* no tracked manifest carries a literal placeholder host or a "REPLACE_ME";
+* the deployment does not switch the demo bypass on, does not enable JWT with
+  an empty signing key, and does not seed the demo catalogue;
+* every Secret and ConfigMap the deployment reads exists in the tree;
+* the schema is created before the application starts (an initContainer), so a
+  cluster never serves a pod whose database tables do not exist.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, cast
+
+import pytest
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+K8S_DIR = REPO_ROOT / "k8s"
+
+# Keys in the Secret that carry a CREDENTIAL. They must be empty in a tracked
+# file: the real values arrive from the operator's environment.
+CREDENTIAL_KEYS = frozenset(
+    {
+        "API_ACCESS_KEYS",
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "GOOGLE_API_KEY",
+        "JWT_SECRET_KEY",
+        "SECURITY_PEPPER",
+    }
+)
+
+# A key that is not a credential: a browser origin is deployment-specific but
+# not sensitive, so it may carry a placeholder that matches no browser.
+NON_CREDENTIAL_KEYS = frozenset({"CORS_ALLOW_ORIGINS"})
+
+
+def _manifest_files() -> list[Path]:
+    files = sorted(p for p in K8S_DIR.rglob("*.yaml") if p.is_file())
+    assert files, "no Kubernetes manifests found under k8s/"
+    return files
+
+
+def _documents() -> list[tuple[Path, dict[str, Any]]]:
+    documents: list[tuple[Path, dict[str, Any]]] = []
+    for path in _manifest_files():
+        for document in yaml.safe_load_all(path.read_text(encoding="utf-8")):
+            if isinstance(document, dict) and document.get("kind"):
+                documents.append((path, document))
+    return documents
+
+
+def _by_kind(kind: str) -> list[tuple[Path, dict[str, Any]]]:
+    return [(path, doc) for path, doc in _documents() if doc["kind"] == kind]
+
+
+def _deployment() -> tuple[Path, dict[str, Any]]:
+    deployments = _by_kind("Deployment")
+    assert deployments, "no Deployment manifest in k8s/"
+    return next((path, doc) for path, doc in deployments if doc["metadata"]["name"] == "backend")
+
+
+def _pod_spec() -> dict[str, Any]:
+    _, deployment = _deployment()
+    return cast(dict[str, Any], deployment["spec"]["template"]["spec"])
+
+
+def _env_by_name() -> dict[str, dict[str, Any]]:
+    env: dict[str, dict[str, Any]] = {}
+    for container in _pod_spec().get("containers", []):
+        for entry in container.get("env", []) or []:
+            env[entry["name"]] = entry
+    return env
+
+
+def test_every_manifest_parses() -> None:
+    """A manifest that does not parse cannot be applied - and cannot be read."""
+    assert _documents()
+
+
+def test_no_manifest_carries_a_placeholder_host_or_key() -> None:
+    for path in _manifest_files():
+        text = path.read_text(encoding="utf-8")
+        assert "yourdomain" not in text, f"{path} carries a placeholder host"
+        assert "REPLACE_ME" not in text, f"{path} carries a placeholder credential"
+
+
+def test_the_tracked_secret_carries_no_credential() -> None:
+    secrets = _by_kind("Secret")
+    assert secrets, "no Secret manifest in k8s/"
+    for path, secret in secrets:
+        values = secret.get("stringData") or secret.get("data") or {}
+        for key, value in values.items():
+            if key in NON_CREDENTIAL_KEYS:
+                continue
+            assert key in CREDENTIAL_KEYS, f"{path}: unexpected Secret key {key}"
+            assert value in ("", None), (
+                f"{path}: the credential {key} is not empty - a non-empty value in a "
+                "tracked file is a working credential"
+            )
+
+
+def test_the_deployment_does_not_switch_the_demo_bypass_on() -> None:
+    """DEMO_MODE turns on demo_api_key_bypass: the API then answers anyone."""
+    demo = _env_by_name().get("DEMO_MODE")
+    if demo is not None and "value" in demo:
+        assert demo["value"] == "false", "DEMO_MODE must not be true in a production manifest"
+
+
+def test_the_deployment_does_not_enable_jwt_with_a_tracked_secret() -> None:
+    jwt = _env_by_name().get("AUTH_JWT_ENABLED")
+    if jwt is not None and "value" in jwt:
+        assert jwt["value"] != "true", (
+            "AUTH_JWT_ENABLED requires a real JWT_SECRET_KEY, which a tracked file cannot carry"
+        )
+
+
+def test_the_deployment_does_not_seed_the_demo_catalogue() -> None:
+    """SEED_ON_STARTUP creates demo accounts with a publicly known password."""
+    seed = _env_by_name().get("SEED_ON_STARTUP")
+    if seed is not None and "value" in seed:
+        assert seed["value"] != "true", "SEED_ON_STARTUP must not be true in a production manifest"
+
+
+def test_the_ingress_carries_no_literal_host() -> None:
+    """An Ingress host is environment: a literal is a host nobody owns."""
+    for path, ingress in _by_kind("Ingress"):
+        spec = ingress.get("spec", {})
+        for rule in spec.get("rules") or []:
+            host = rule.get("host")
+            if host is None:
+                continue
+            assert host.startswith("${") and host.endswith("}"), (
+                f"{path}: the ingress host {host!r} is a literal - it must be a "
+                "placeholder the operator renders"
+            )
+        for entry in spec.get("tls") or []:
+            for host in entry.get("hosts") or []:
+                assert host.startswith("${") and host.endswith("}"), (
+                    f"{path}: the TLS host {host!r} is a literal - it must be a "
+                    "placeholder the operator renders"
+                )
+
+
+def test_every_secret_the_deployment_reads_exists_in_the_tree() -> None:
+    names = {doc["metadata"]["name"] for _, doc in _by_kind("Secret")}
+    for container in _pod_spec().get("containers", []):
+        for entry in container.get("env", []) or []:
+            ref = (entry.get("valueFrom") or {}).get("secretKeyRef")
+            if ref:
+                assert ref["name"] in names, (
+                    f"the deployment reads the Secret {ref['name']}, which no manifest creates"
+                )
+
+
+def test_every_configmap_the_deployment_reads_exists_in_the_tree() -> None:
+    names = {doc["metadata"]["name"] for _, doc in _by_kind("ConfigMap")}
+    for container in _pod_spec().get("containers", []):
+        for entry in container.get("env", []) or []:
+            ref = (entry.get("valueFrom") or {}).get("configMapKeyRef")
+            if ref:
+                assert ref["name"] in names, (
+                    f"the deployment reads the ConfigMap {ref['name']}, which no manifest creates"
+                )
+
+
+def test_the_schema_is_created_before_the_application_starts() -> None:
+    """Without it the pod serves a database with no tables in it."""
+    init_containers = _pod_spec().get("initContainers") or []
+    assert init_containers, (
+        "the deployment has no initContainer - the schema is created only when "
+        "JWT auth is enabled or a seed runs, and neither is on in this manifest"
+    )
+
+
+def test_the_deployment_runs_one_writer() -> None:
+    """The state is SQLite: one file, one writer.
+
+    A second replica would own a SECOND, separate database instead of
+    joining the first one, and the autoscaler and the disruption budget
+    have to agree with that.
+    """
+    _, deployment = _deployment()
+    assert deployment["spec"].get("replicas") == 1, (
+        "the deployment must run one replica - the state is one SQLite file on a "
+        "ReadWriteOnce volume, and a second pod would own a second database"
+    )
+    for path, hpa in _by_kind("HorizontalPodAutoscaler"):
+        spec = hpa.get("spec", {})
+        assert spec.get("minReplicas") == 1 and spec.get("maxReplicas") == 1, (
+            f"{path}: the autoscaler must stay at 1..1 for the same reason"
+        )
+    for path, pdb in _by_kind("PodDisruptionBudget"):
+        assert pdb.get("spec", {}).get("minAvailable") == 0, (
+            f"{path}: a one-replica backend has no availability to promise - a "
+            "budget of 1 would block a node drain forever"
+        )
+
+
+def test_the_state_sits_on_a_volume_not_on_the_application_package() -> None:
+    """/app/data is the application's own `data` Python package.
+
+    A volume mounted over it HIDES the package and the container dies with
+    "No module named data.csv_loader". The writable state belongs on
+    /app/state, on a claim.
+    """
+    pod_spec = _pod_spec()
+    claims = {
+        entry["name"] for entry in pod_spec.get("volumes") or [] if "persistentVolumeClaim" in entry
+    }
+    assert "app-state" in claims, "the state must sit on a PersistentVolumeClaim"
+    for container in pod_spec.get("containers", []) + (pod_spec.get("initContainers") or []):
+        for mount in container.get("volumeMounts") or []:
+            assert mount["mountPath"] in ("/app/state", "/app/chroma_db"), (
+                f"the container {container['name']} mounts {mount['name']} at "
+                f"{mount['mountPath']} - only /app/state and /app/chroma_db are "
+                "writable mounts, and /app/data in particular is the "
+                "application's own data package"
+            )
+
+
+def test_the_container_has_a_startup_probe() -> None:
+    """The image's cold start is slower than the liveness probe's budget.
+
+    Measured 66.3 s on the staging against a ~50 s liveness budget: without
+    a startup probe the container is killed during the boot and the pod
+    never becomes Ready.
+    """
+    for container in _pod_spec().get("containers", []):
+        assert container.get("startupProbe"), (
+            f"the container {container['name']} has no startupProbe - the "
+            "liveness probe's budget is shorter than the cold start"
+        )
+
+
+@pytest.mark.parametrize("name", ["backend", "backend-config"])
+def test_the_manifests_the_deployment_needs_are_present(name: str) -> None:
+    kinds = {doc["metadata"]["name"] for _, doc in _documents()}
+    assert name in kinds

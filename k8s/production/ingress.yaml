@@ -1,5 +1,29 @@
 # Kubernetes Ingress for Production
 # (TASK-017: Production Deployment Optimization)
+#
+# THIS FILE IS A TEMPLATE. It cannot be applied as it stands, and that is
+# the property it buys.
+#
+# The public hostname and the browser origin belong to the deployment
+# environment - the same rule the privileged list follows: a value that
+# belongs to the environment lives in the environment, never in a file. A
+# committed hostname would be a host nobody owns, and it would be served.
+#
+# So the hostname is RENDERED at apply time:
+#
+#   export INGRESS_HOST=api.<your-domain>
+#   export CORS_ALLOW_ORIGIN=https://<your-frontend-domain>
+#   envsubst '$INGRESS_HOST $CORS_ALLOW_ORIGIN' \
+#     < k8s/production/ingress.yaml | kubectl apply -f -
+#
+# The unrendered file is REJECTED by the API server: a host must be a
+# lowercase RFC 1123 subdomain, and "${INGRESS_HOST}" is not one. The
+# refusal is the feature - the committed state can never create an ingress
+# for a host nobody owns, and an operator cannot apply it by accident.
+#
+# The rendered hosts are also what cert-manager's ingress shim reads: the
+# certificate is issued per DNS name, so the certificate covers the name the
+# operator actually serves (backend-tls below).
 
 ---
 apiVersion: networking.k8s.io/v1
@@ -12,8 +36,9 @@ metadata:
     # Rate limiting annotations (if using nginx ingress)
     nginx.ingress.kubernetes.io/rate-limit: "100"
     nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-    # CORS headers
-    nginx.ingress.kubernetes.io/cors-allow-origin: "https://yourdomain.com"
+    # CORS headers - the browser origin is deployment-specific and not a
+    # secret, so it is rendered rather than committed.
+    nginx.ingress.kubernetes.io/cors-allow-origin: "${CORS_ALLOW_ORIGIN}"
     nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS"
     nginx.ingress.kubernetes.io/cors-allow-headers: "Authorization, Content-Type, X-Request-ID, X-User-Email"
     # Security headers
@@ -33,10 +58,10 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - api.yourdomain.com
+    - ${INGRESS_HOST}
     secretName: backend-tls
   rules:
-  - host: api.yourdomain.com
+  - host: ${INGRESS_HOST}
     http:
       paths:
       - path: /
@@ -47,23 +72,15 @@ spec:
             port:
               number: 8000
 
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: backend-direct
-  labels:
-    app: ai-real-estate-backend
-spec:
-  type: LoadBalancer
-  ports:
-  - name: http
-    port: 80
-    targetPort: 8000
-    protocol: TCP
-  selector:
-    app: ai-real-estate-backend
-  sessionAffinity: ClientIP
-  sessionAffinityConfig:
-    clientIP:
-      timeoutSeconds: 10800
+# THE `backend-direct` SERVICE WAS REMOVED HERE (2026-12-14).
+#
+# It was a second public entry point to the same pods: a LoadBalancer on
+# port 80, selecting the backend pods directly. It bypassed the ingress
+# entirely, and with it the TLS termination, the rate-limit annotation,
+# the CORS annotation and the security headers the ingress sets
+# (X-Frame-Options, X-Content-Type-Options). Two doors to one room, one
+# of them unlocked - and nothing in the documentation mentioned it.
+#
+# The ingress above is the edge of this deployment. Every in-cluster
+# caller reaches the backend through the ClusterIP `backend` Service in
+# k8s/base/backend-deployment.yaml, which stays.

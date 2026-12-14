@@ -12,8 +12,12 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: backend
-  minReplicas: 2
-  maxReplicas: 10
+  # One replica, like the Deployment. The state is SQLite - one file, one
+  # writer - on a ReadWriteOnce volume, so the autoscaler cannot hand a
+  # second pod its own separate database. Raising maxReplicas requires
+  # pointing DATABASE_URL at a shared Postgres first.
+  minReplicas: 1
+  maxReplicas: 1
   metrics:
   # Target 70% CPU utilization
   - type: Resource
@@ -66,7 +70,13 @@ kind: PodDisruptionBudget
 metadata:
   name: backend-pdb
 spec:
-  minAvailable: 1
+  # ZERO, not 1. The backend is one replica with one SQLite file on a
+  # ReadWriteOnce volume: during a node drain that replica goes away, and
+  # a PDB that promises one available would block the drain forever over a
+  # pod that cannot exist in two places at once. A promise of zero is the
+  # honest one; a one-replica stateful backend has no availability to
+  # promise.
+  minAvailable: 0
   selector:
     matchLabels:
       app: ai-real-estate-backend
