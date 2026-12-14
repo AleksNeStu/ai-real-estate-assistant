@@ -69,7 +69,7 @@ langchain-google-genai==4.5.0
 
 # Provider SDKs
 openai==2.54.0
-anthropic==2.8.0
+anthropic==2.20.0
 google-generativeai==0.8.6
 
 # Tokenization / compression
