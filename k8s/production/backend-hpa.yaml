@@ -16,6 +16,14 @@ spec:
   # writer - on a ReadWriteOnce volume, so the autoscaler cannot hand a
   # second pod its own separate database. Raising maxReplicas requires
   # pointing DATABASE_URL at a shared Postgres first.
+  #
+  # AT 1..1 THIS AUTOSCALER IS INERT: with minReplicas == maxReplicas the
+  # HPA never asks for a second pod, so the metrics below are never read.
+  # The file is kept as the shape a Postgres-backed deployment would use,
+  # and it starts acting the moment maxReplicas is raised. The custom
+  # metric below needs a metrics adapter (prometheus-adapter) that this
+  # cluster does not run - so BOTH have to be true before the autoscaler
+  # does anything at all.
   minReplicas: 1
   maxReplicas: 1
   metrics:

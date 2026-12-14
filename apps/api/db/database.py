@@ -12,7 +12,7 @@ from sqlalchemy import MetaData
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 
-from config.settings import get_settings
+from config.settings import AppSettings, get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +58,28 @@ _engine = None
 _session_factory = None
 
 
+def _pool_kwargs(db_url: str, settings: AppSettings) -> dict[str, int]:
+    """The pool shape for this engine.
+
+    A SQLite FILE has one writer. A pool that may open connections beyond
+    its own size only adds contenders for that file's write lock, so the
+    SQLite path opens no overflow: the pool size is the number of
+    connections the file ever sees. The pool CLASS is the dialect's
+    business - SQLAlchemy's aiosqlite dialect has used a queue pool for a
+    file database since 2.0.38 (measured on 2.1.8) - but the SIZING is
+    the application's, and that is what this decides.
+
+    A server database has many writers, so it keeps the configured
+    overflow: there the pool is the concurrency limit, not a hint.
+    """
+    max_overflow = 0 if db_url.startswith("sqlite") else settings.db_max_overflow
+    return {
+        "pool_size": settings.db_pool_size,
+        "max_overflow": max_overflow,
+        "pool_timeout": settings.db_pool_timeout_seconds,
+    }
+
+
 def get_engine():
     """Get or create the async engine."""
     global _engine
@@ -73,9 +95,7 @@ def get_engine():
             db_url,
             echo=False,  # Set to True for SQL debugging
             connect_args=connect_args,
-            pool_size=settings.db_pool_size,
-            max_overflow=settings.db_max_overflow,
-            pool_timeout=settings.db_pool_timeout_seconds,
+            **_pool_kwargs(db_url, settings),
             pool_recycle=settings.db_pool_recycle_seconds,
             pool_pre_ping=True,
         )
@@ -219,7 +239,14 @@ async def standalone_session() -> AsyncGenerator[AsyncSession, None]:
     """
     db_url = get_database_url()
     connect_args = {"check_same_thread": False} if db_url.startswith("sqlite") else {}
-    engine = create_engine(db_url, connect_args=connect_args)
+    # The same pool shape the request path uses: this session opens the
+    # SAME database, and two shapes for one database in one process is how
+    # the sizing drifts apart.
+    engine = create_engine(
+        db_url,
+        connect_args=connect_args,
+        **_pool_kwargs(db_url, get_settings()),
+    )
     try:
         factory = async_sessionmaker(
             bind=engine,

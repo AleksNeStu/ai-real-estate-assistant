@@ -262,6 +262,33 @@ file, one writer — on the PVC `state-pvc` at `/app/state`, so a second pod
 needs a shared Postgres behind `DATABASE_URL` before the autoscaler can scale
 out.
 
+**Three things the manifests say, that the deployment has to agree with.**
+The image and the pod now name ONE id — uid 999, gid 999 — and
+`apps/api/tests/unit/test_k8s_manifests.py` fails the build if the two drift:
+`useradd -r` takes the first free SYSTEM id of `python:3.12-slim-bookworm`, so
+an unpinned id is a property of the base image, and a base-image bump moves it
+under the pod's `securityContext`. The pool is sized PER DATABASE KIND
+(`apps/api/db/database.py`): a SQLite file has one writer, so the SQLite engine
+opens **no** overflow — the pool size is the number of connections the file
+ever sees — and only a server database keeps the configured overflow, so the
+manifest's `DB_MAX_OVERFLOW` is inert for this deployment and becomes live the
+moment `DATABASE_URL` points at Postgres. And the autoscaler is **inert** at
+`minReplicas == maxReplicas`: with the range pinned to one, the HPA never asks
+for a second pod and the metrics below it are never read; the custom metric
+additionally needs a metrics adapter (`prometheus-adapter`) this cluster does
+not run, so both have to change before the autoscaler does anything at all.
+
+**The writable-root advisory is an accepted exception, and it names its
+closure.** The SAST check reports `writable-filesystem-container` for the
+backend: the application writes relative to its working directory
+(`.preferences`, `.auth`, `logs/mcp_audit`, `uploads/documents`, `./data`,
+`./assets`, `data/*.db`, `.analytics`, `.alerts`), so a read-only root breaks
+it — measured, `OSError: [Errno 30] Read-only file system: '.preferences'`.
+Closing it needs the application's write paths to become absolute paths under a
+writable volume — an application change, not a manifest change. That is
+**TaskMaster #207**, with every write path listed; until it lands, the
+advisory stands with this measurement as its reason.
+
 **The startup probe is what makes the cold start survivable.** The image's cold
 start measured **66.3 s** on the Render staging and the liveness probe's own
 budget is about 50 s, so the pod carries a `startupProbe` on `/health` in front

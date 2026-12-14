@@ -176,7 +176,9 @@ spec:
         # for that shape. Closing the writable-root-filesystem advisory
         # therefore needs the APPLICATION's relative write paths to become
         # absolute paths under a writable volume - an application change,
-        # not a manifest change.
+        # not a manifest change. That change is TaskMaster #207, with every
+        # write path listed; until it lands, this advisory is an accepted
+        # exception with the measurement above as its reason.
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -312,13 +314,16 @@ spec:
           value: "false"
         - name: ENABLE_NOTIFICATIONS
           value: "false"
-        # Connection pool settings. FIVE, not ten: apps/api/db/database.py
-        # passes pool_size / max_overflow / pool_timeout to the engine
-        # UNCONDITIONALLY - there is no SQLite branch - so SQLAlchemy's queue
-        # pool would open up to 30 connections against ONE SQLite file, and
-        # pool_pre_ping runs on every checkout. Five and five is what the
-        # compose recipe this manifest mirrors sets
-        # (deploy/docker-compose.selfhosted.yml:70).
+        # Connection pool settings. FIVE, not ten. apps/api/db/database.py
+        # sizes the pool PER DATABASE KIND: a SQLite FILE has one writer, so
+        # the SQLite engine opens NO overflow - the pool size is the number
+        # of connections the file ever sees - and only a server database
+        # keeps the configured overflow. The overflow below is therefore
+        # INERT for this deployment (its DATABASE_URL is SQLite) and becomes
+        # live the moment DATABASE_URL points at Postgres. The values are
+        # the ones the compose recipe this manifest mirrors sets
+        # (deploy/docker-compose.selfhosted.yml:70); the checkout wait they
+        # carry does apply to the SQLite pool.
         - name: DB_POOL_SIZE
           value: "5"
         - name: DB_MAX_OVERFLOW

@@ -21,6 +21,7 @@ the manifests safe to apply:
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, cast
 
@@ -29,6 +30,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 K8S_DIR = REPO_ROOT / "k8s"
+BACKEND_DOCKERFILE = REPO_ROOT / "deploy" / "docker" / "Dockerfile.backend"
 
 # Keys in the Secret that carry a CREDENTIAL. They must be empty in a tracked
 # file: the real values arrive from the operator's environment.
@@ -250,3 +252,57 @@ def test_the_container_has_a_startup_probe() -> None:
 def test_the_manifests_the_deployment_needs_are_present(name: str) -> None:
     kinds = {doc["metadata"]["name"] for _, doc in _documents()}
     assert name in kinds
+
+
+def _image_uid() -> tuple[int, int]:
+    """The uid and gid the IMAGE runs as.
+
+    `useradd -r` allocates the first free SYSTEM id from the base image, so
+    the number is a property of the base image, not of this repository: a
+    base-image bump can move it. The manifest pins a number instead, and the
+    two have to be the same number - otherwise the container runs as an id
+    that does not own the files in the image, and the volumes the kubelet
+    hands it are owned by a group the container is not in.
+    """
+    text = BACKEND_DOCKERFILE.read_text(encoding="utf-8")
+    lines = [line for line in text.splitlines() if "appuser" in line]
+    user = next((line for line in lines if "useradd" in line), "")
+    group = next((line for line in lines if "groupadd" in line), "")
+    assert user, f"{BACKEND_DOCKERFILE} creates no user"
+    assert group, f"{BACKEND_DOCKERFILE} creates no group"
+    uid = re.search(r"(?:^|\s)-u\s+(\d+)", user)
+    gid = re.search(r"(?:^|\s)-g\s+(\d+)", group)
+    assert uid, (
+        f"{BACKEND_DOCKERFILE} does not pin the uid - `useradd -r` takes the "
+        "first free system id of the base image, so the number can move under "
+        "the manifest's pinned runAsUser"
+    )
+    assert gid, (
+        f"{BACKEND_DOCKERFILE} does not pin the gid - the same argument applies "
+        "to the group the container runs in and to the fsGroup"
+    )
+    return int(uid.group(1)), int(gid.group(1))
+
+
+def test_the_image_and_the_manifest_agree_on_the_ids() -> None:
+    """The container's ids are the image's ids.
+
+    The manifest pins runAsUser / runAsGroup / fsGroup, and the image's
+    `useradd -r` allocated them by accident. Both sides have to name the
+    same number, or the pod runs as a stranger in its own image.
+    """
+    uid, gid = _image_uid()
+    pod_spec = _pod_spec()
+    security_context = pod_spec.get("securityContext") or {}
+    assert security_context.get("runAsUser") == uid, (
+        f"the manifest runs as uid {security_context.get('runAsUser')} but the "
+        f"image's user is uid {uid}"
+    )
+    assert security_context.get("runAsGroup") == gid, (
+        f"the manifest runs as gid {security_context.get('runAsGroup')} but the "
+        f"image's group is gid {gid}"
+    )
+    assert security_context.get("fsGroup") == gid, (
+        f"the manifest asks for fsGroup {security_context.get('fsGroup')} but "
+        f"the image's group is gid {gid}"
+    )
