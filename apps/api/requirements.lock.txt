@@ -757,7 +757,7 @@ uvicorn==0.54.0
     #   chromadb
 uvloop==0.23.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
     # via uvicorn
-virtualenv==21.15.6
+virtualenv==21.17.4
     # via
     #   -r requirements.txt
     #   pre-commit
