@@ -158,7 +158,7 @@ joserfc==1.8.0  # high: unbounded JWE recipients array -> CPU exhaustion
 dnspython==2.9.2  # high: dns.name.from_wire_parser() excessive CPU use
 msgpack==1.2.4  # high: unbounded memory leak in the C extension on strict_map_key validation failure
 filelock==4.3.0  # high: ReadWriteLock reopens the lock database by name -> symlink/journal overwrite
-virtualenv==21.15.6  # high: activation scripts execute commands from environment names and paths
+virtualenv==21.17.4  # high: activation scripts execute commands from environment names and paths
 orjson==3.13.0
 anyio==4.16.0  # CVE-2026-63374 (critical IDNA 2003 hostname spoofing) + CVE-2026-63349 (high anyio.run_process extra_groups bypass) + CVE-2026-64847 (medium stderr-wedge DoS)
 soupsieve==4.1.1  # GHSA-6655-6qjp-jx7x (high ReDoS) + GHSA-mmhr-3c5m-f64f (high polynomial-time DoS)
