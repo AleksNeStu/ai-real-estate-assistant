@@ -565,7 +565,7 @@ python-dotenv==1.2.4
     #   uvicorn
 python-multipart==0.0.33
     # via -r requirements.txt
-pywebpush==2.3.0
+pywebpush==2.5.0
     # via -r requirements.txt
 pyyaml==6.0.3
     # via
