@@ -58,6 +58,21 @@ _engine = None
 _session_factory = None
 
 
+def _is_memory_sqlite(db_url: str) -> bool:
+    """Whether this URL names an in-memory SQLite database.
+
+    Such a database carries one shared connection (SQLAlchemy's StaticPool),
+    which rejects the pool-sizing arguments outright. There is no pool to
+    shape, so the caller passes none.
+    """
+    if not db_url.startswith("sqlite"):
+        return False
+    from sqlalchemy.engine import make_url
+
+    database = make_url(db_url).database
+    return not database or database == ":memory:"
+
+
 def _pool_kwargs(db_url: str, settings: AppSettings) -> dict[str, int]:
     """The pool shape for this engine.
 
@@ -70,8 +85,11 @@ def _pool_kwargs(db_url: str, settings: AppSettings) -> dict[str, int]:
     the application's, and that is what this decides.
 
     A server database has many writers, so it keeps the configured
-    overflow: there the pool is the concurrency limit, not a hint.
+    overflow: there the pool is the concurrency limit, not a hint. An
+    in-memory SQLite database has no pool to size and takes no arguments.
     """
+    if _is_memory_sqlite(db_url):
+        return {}
     max_overflow = 0 if db_url.startswith("sqlite") else settings.db_max_overflow
     return {
         "pool_size": settings.db_pool_size,

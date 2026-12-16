@@ -49,6 +49,26 @@ def test_the_pool_timeout_is_the_configured_one(settings) -> None:
     assert kwargs["pool_timeout"] == settings.db_pool_timeout_seconds
 
 
+def test_an_in_memory_sqlite_database_takes_no_pool_shape(settings) -> None:
+    """StaticPool has no size to shape and rejects the sizing arguments."""
+    for url in ("sqlite+aiosqlite:///:memory:", "sqlite+aiosqlite://"):
+        assert _pool_kwargs(url, settings) == {}
+
+
+def test_an_in_memory_sqlite_engine_builds_with_its_pool_shape(settings) -> None:
+    """The shape helper's answer must be accepted by the engine it feeds."""
+    engine = create_engine(
+        "sqlite+aiosqlite:///:memory:",
+        **_pool_kwargs("sqlite+aiosqlite:///:memory:", settings),
+    )
+    try:
+        assert isinstance(engine.pool, pool.StaticPool)
+    finally:
+        import asyncio
+
+        asyncio.run(engine.dispose())
+
+
 def test_the_engine_a_sqlite_url_builds_carries_the_shape(tmp_path, settings) -> None:
     """The shape reaches the ENGINE, not only the helper."""
     engine = create_engine(
