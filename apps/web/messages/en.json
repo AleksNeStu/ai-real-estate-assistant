@@ -285,7 +285,7 @@
     }
   },
   "search": {
-    "title": "Find Your Property",
+    "title": "Find your property",
     "description": "Search across thousands of listings using AI-powered semantic search.",
     "placeholder": "Describe what you're looking for...",
     "filters": {
@@ -2398,7 +2398,7 @@
   },
   "pages": {
     "search": {
-      "title": "Find Your Property",
+      "title": "Find your property",
       "description": "Search across thousands of listings using AI-powered semantic search."
     },
     "favorites": {
@@ -3115,7 +3115,7 @@
       }
     },
     "valuation": {
-      "title": "AI Property Valuation & Forecast",
+      "title": "AI property valuation and forecast",
       "forecastChart": "Forecast chart",
       "description": "Modeled price range for a specific address.",
       "errors": {

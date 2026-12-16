@@ -1,0 +1,12 @@
+Brand marks keep their brand colours (DESIGN.md section 2): the provider logos.
+src/components/auth/OAuthButtons.tsx##4285f4
+src/components/auth/OAuthButtons.tsx##34a853
+src/components/auth/OAuthButtons.tsx##fbbc05
+src/components/auth/OAuthButtons.tsx##ea4335
+src/components/auth/OAuthButtons.tsx##f25022
+src/components/auth/OAuthButtons.tsx##7fba00
+src/components/auth/OAuthButtons.tsx##00a4ef
+src/components/auth/OAuthButtons.tsx##ffb900
+src/components/auth/OAuthButtons.tsx##0a66c2
+themeColor takes a literal; a parity test asserts it against --action.
+src/lib/palette.ts##0f766e

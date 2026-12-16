@@ -518,3 +518,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The selected-row and current-tab rules, drawn as inset shadows so they take no space. */
+.shadow-rule-left {
+  box-shadow: inset 2px 0 0 0 hsl(var(--foreground));
+}
+.shadow-rule-bottom {
+  box-shadow: inset 0 -2px 0 hsl(var(--foreground));
+}

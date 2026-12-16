@@ -139,7 +139,7 @@ export function TopBar() {
                 className={cn(
                   'py-4.25 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring',
                   isActiveRoute(pathname, link.href)
-                    ? 'text-foreground shadow-[inset_0_-2px_0_hsl(var(--foreground))]'
+                    ? 'text-foreground shadow-rule-bottom'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
