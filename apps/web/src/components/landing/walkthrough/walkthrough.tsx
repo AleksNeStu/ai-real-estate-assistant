@@ -251,12 +251,12 @@ function StepPanel({ index, locale }: { index: number; locale: string }) {
       tSearch('parsed.type', { value: DEMO_PARSED.property_type ?? '' }),
     ];
     return (
-      <div className="flex h-full flex-col justify-center gap-5 p-5 sm:p-10">
+      <div className="flex h-full flex-col gap-5 p-5 sm:p-10">
         <div className="flex items-center gap-2.5 rounded-xl border border-border px-4 py-3">
           <span className="min-w-0 flex-1 truncate text-body text-foreground" data-testid="wt-question">
             {DEMO_QUESTION}
           </span>
-          <span className="rounded-md bg-action px-3 py-1.5 text-label font-medium text-action-foreground">
+          <span className="rounded-md border border-border bg-muted px-3 py-1.5 text-label font-medium text-foreground">
             {t('ask')}
           </span>
         </div>
