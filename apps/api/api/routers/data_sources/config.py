@@ -102,6 +102,47 @@ def _validate_url_no_ssrf(url: str) -> None:
         raise ValueError("URL hostname resolves to a private/internal address — not allowed")
 
 
+def _pinned_public_target(url: str) -> tuple[str, dict[str, str], dict[str, str]]:
+    """The URL rewritten to the one public address it was checked against.
+
+    Checking a hostname and then handing the URL to an HTTP client resolves
+    the name twice: a name that answers a public address to the check and a
+    private one to the client (DNS rebinding) passes the check and reaches the
+    internal network. So the name is resolved once, every address it returns
+    must be public, and the request goes to that address. The original name
+    travels in the Host header and as the TLS server name, so the server sees
+    the host it was asked for and the certificate is still verified against it.
+
+    Returns the pinned URL, the headers and the client extensions to send.
+    """
+    import ipaddress
+    import socket
+    from urllib.parse import urlparse, urlunparse
+
+    from utils.web_fetch import _is_public_ip
+
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"}:
+        raise ValueError("Only http and https URLs are allowed")
+    hostname = parsed.hostname
+    if not hostname:
+        raise ValueError("Invalid URL: no hostname")
+    try:
+        infos = socket.getaddrinfo(hostname, parsed.port, proto=socket.IPPROTO_TCP)
+    except OSError as exc:
+        raise LookupError("URL hostname does not resolve") from exc
+    addresses = [ipaddress.ip_address(info[4][0]) for info in infos]
+    if not addresses or not all(_is_public_ip(address) for address in addresses):
+        raise ValueError("URL hostname resolves to a private/internal address — not allowed")
+
+    address = addresses[0]
+    host = f"[{address}]" if address.version == 6 else str(address)
+    netloc = f"{host}:{parsed.port}" if parsed.port else host
+    pinned = urlunparse(parsed._replace(netloc=netloc))
+    host_header = f"{hostname}:{parsed.port}" if parsed.port else hostname
+    return pinned, {"Host": host_header}, {"sni_hostname": hostname}
+
+
 def _since_from_config(config: dict[str, Any]) -> Optional[date]:
     """The oldest sale a source reads, as the config names it."""
     raw = config.get("since")

@@ -17,7 +17,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.audit import AuditEvent, AuditEventType, AuditLevel
 from api.deps.auth import get_current_active_user
-from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.models import User
 from db.schemas import (
@@ -520,11 +519,7 @@ async def resend_verification(
     # Send verification email
     settings = get_settings()
     if settings.environment.lower() == "development":
-        logger.info(
-            "Verification token generated for %s (prefix: %s...)",
-            sanitize_for_log(email),
-            sanitize_for_log(verification_token[:4]),
-        )
+        logger.info("Verification token generated (development); sent by e-mail, never logged")
 
     # Send email using email service
     email_service = get_email_service()
@@ -591,11 +586,7 @@ async def forgot_password(
     # Send reset email
     settings = get_settings()
     if settings.environment.lower() == "development":
-        logger.info(
-            "Password reset token generated for %s (prefix: %s...)",
-            sanitize_for_log(email),
-            sanitize_for_log(reset_token[:4]),
-        )
+        logger.info("Password reset token generated (development); sent by e-mail, never logged")
 
     # Send email using email service
     email_service = get_email_service()

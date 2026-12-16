@@ -100,6 +100,8 @@
     },
     "nanoid": "5.1.16",
     "dompurify": "3.5.0",
-    "basic-ftp": "6.2.4"
+    "basic-ftp": "6.2.4",
+    "semver@^6": "6.3.2",
+    "semver@^7": "7.8.6"
   }
 }

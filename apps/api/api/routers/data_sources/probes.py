@@ -61,13 +61,21 @@ async def _test_url_source(config: dict[str, Any]) -> DataSourceTestResponse:
     """Test a URL-based data source."""
     import httpx
 
-    from . import _validate_url_no_ssrf
+    from .config import _pinned_public_target
 
     url = config.get("url", "")
-    _validate_url_no_ssrf(url)
+    # Resolved once and pinned: the request goes to the very address that was
+    # checked, so a name that rebinds to a private address cannot be reached.
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            response = await client.head(url)
+        pinned_url, headers, extensions = _pinned_public_target(url)
+    except LookupError as exc:
+        # A name that does not resolve is a connection failure, not a refusal.
+        return DataSourceTestResponse(
+            success=False, message=f"Connection error: {exc}", details=None
+        )
+    try:
+        async with httpx.AsyncClient(timeout=10.0, follow_redirects=False) as client:
+            response = await client.head(pinned_url, headers=headers, extensions=extensions)
             response.raise_for_status()
 
         return DataSourceTestResponse(
