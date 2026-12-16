@@ -5,6 +5,8 @@ import { PlaceFiguresView } from '@/components/valuation/place-figures';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import type { PlaceFigures } from '@/lib/api/places';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 /**
  * A place, as the register holds it.
@@ -31,7 +33,7 @@ export default async function PlacePage({ locale, figures }: PlacePageProps) {
     : figures.place;
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col gap-6 px-6 py-6">
+    <div className={cn(pageShellClass('page', true), 'gap-6')}>
       <PageHeader
         title={t('heading', { place })}
         description={t('basis', {

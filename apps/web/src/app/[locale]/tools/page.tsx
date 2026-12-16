@@ -15,6 +15,8 @@ import { NeighborhoodQualitySection } from '@/components/tools/sections/neighbor
 import { PriceAnalysisSection } from '@/components/tools/sections/price-analysis-section';
 import { PromptTemplatesSection } from '@/components/tools/sections/prompt-templates-section';
 import { ValuationSection } from '@/components/tools/sections/valuation-section';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 export default function ToolsPage({ initialTool }: { initialTool?: string }) {
   const t = useTranslations('pages.tools');
@@ -50,7 +52,7 @@ export default function ToolsPage({ initialTool }: { initialTool?: string }) {
   };
 
   return (
-    <div className="mx-auto flex max-w-page gap-8 px-6 py-8">
+    <div className={cn(pageShellClass('page', true), 'flex-row gap-8')}>
       <div className="hidden w-70 shrink-0 lg:block">
         <div className="sticky top-20">
           <ToolRail tools={rail} selected={selected} onSelect={setSelected} />

@@ -21,6 +21,7 @@ import {
   updateLeadStatus,
 } from '@/lib/api';
 import type { LeadStatus, LeadWithScore, ScoringStatistics } from '@/lib/types';
+import { pageShellClass } from '@/components/ui/page-shell';
 
 /**
  * The leads board.
@@ -149,7 +150,7 @@ export default function LeadsPage() {
 
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-8">
+      <div className={pageShellClass('page', true)}>
         <ErrorState title={error} onRetry={loadLeads} retryLabel={tCommon('tryAgain')} />
       </div>
     );

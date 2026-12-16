@@ -125,7 +125,7 @@ export function PropertyCard({
       data-testid="property-card"
       role="article"
       aria-label={title}
-      className={cn('group flex flex-col overflow-hidden', className)}
+      className={cn('lift group flex flex-col overflow-hidden', className)}
     >
       {/* The photo slot is drawn only for a listing that has a photo: a grey
           box that says "Property image" is not information. Without one, the

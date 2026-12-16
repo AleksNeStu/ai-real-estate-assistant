@@ -26,13 +26,15 @@ function SearchPageContent() {
 
       <QueryBar model={model} />
 
-      {/* The three panes: the filters, the results, the map. */}
+      {/* The three panes: the filters, the results, the map. The panes start
+          where the page measure starts, under the logo; only the map runs on
+          to the right edge of the window (DESIGN.md §5, full-bleed). */}
       <div
         className={[
-          'grid flex-1 grid-cols-1',
+          'grid flex-1 grid-cols-1 pl-edge',
           model.showMap
             ? 'lg:grid-cols-[248px_460px_minmax(0,1fr)]'
-            : 'lg:grid-cols-[248px_minmax(0,1fr)]',
+            : 'pr-edge lg:grid-cols-[248px_minmax(0,1fr)]',
         ].join(' ')}
       >
         <SearchFiltersAside model={model} />
@@ -46,11 +48,11 @@ function SearchPageContent() {
 function SearchPageFallback() {
   return (
     <div className="flex min-h-full flex-col bg-background">
-      <div className="flex flex-col gap-2.5 border-b border-border px-6 py-3">
+      <div className="flex flex-col gap-2.5 border-b border-border px-bleed py-3">
         <div className="h-11 w-full bg-muted animate-pulse rounded-lg" />
         <div className="h-4 w-64 bg-muted animate-pulse rounded" />
       </div>
-      <div className="grid flex-1 grid-cols-1 lg:grid-cols-[248px_460px_minmax(0,1fr)]">
+      <div className="grid flex-1 grid-cols-1 pl-edge lg:grid-cols-[248px_460px_minmax(0,1fr)]">
         <div className="hidden h-150 bg-muted animate-pulse lg:block" />
         <div className="h-100 bg-muted animate-pulse" />
         <div className="hidden h-105 bg-muted animate-pulse lg:block" />

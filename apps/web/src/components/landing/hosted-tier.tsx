@@ -4,6 +4,7 @@ import { WaitlistForm } from '@/components/landing/waitlist-form';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { formatPlanAmount, PLAN_ORDER, PLANS } from '@/lib/plans';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
+import { Section } from '@/components/landing/section';
 
 /**
  * The hosted tier.
@@ -18,7 +19,7 @@ export async function HostedTier() {
   const t = await getTranslations('landing');
 
   return (
-    <section id="hosted" className="mx-auto w-full max-w-page scroll-mt-16 px-6 pt-24">
+    <Section id="hosted">
       <div className="mb-8 flex max-w-measure flex-col gap-3">
         <h2 className="text-section font-semibold">{t('exits.hosted.title')}</h2>
         <p className="text-muted-foreground">{t('exits.hosted.body')}</p>
@@ -79,6 +80,6 @@ export async function HostedTier() {
           <WaitlistForm />
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

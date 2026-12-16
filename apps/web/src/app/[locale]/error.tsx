@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 /**
  * Next.js App Router error boundary.
@@ -28,7 +30,7 @@ export default function Error({
   const t = useTranslations('designStates');
 
   return (
-    <div className="mx-auto flex max-w-page flex-col items-start gap-5 px-6 py-24">
+    <div className={cn(pageShellClass('page', true), 'items-start gap-5 pt-24')}>
       <h1 className="m-0 text-section font-semibold">
         {t('error.title')}
       </h1>

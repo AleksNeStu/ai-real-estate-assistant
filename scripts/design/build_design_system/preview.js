@@ -108,6 +108,7 @@ function primitivePreviews() {
   const modal = require(path.join(UI_DIR, 'modal.tsx'));
   const monoAnnotation = require(path.join(UI_DIR, 'mono-annotation.tsx'));
   const pageHeader = require(path.join(UI_DIR, 'page-header.tsx'));
+  const pageShell = require(path.join(UI_DIR, 'page-shell.tsx'));
   const progress = require(path.join(UI_DIR, 'progress.tsx'));
   const select = require(path.join(UI_DIR, 'select.tsx'));
   const separator = require(path.join(UI_DIR, 'separator.tsx'));
@@ -344,6 +345,26 @@ function primitivePreviews() {
           pageHeader.SectionHeader,
           { title: 'Matched listings', description: 'The three that fit the brief best.' }
         )
+      ),
+  });
+
+  previews.push({
+    id: 'page-shell',
+    title: 'PageShell / PageBand',
+    note: 'The column of every page: one measure, the top bar\'s gutter, the title at the same height on every route. A panel page is a band, then panes with their own rules.',
+    render: () =>
+      h(
+        pageShell.PageShell,
+        { measure: 'page', className: 'min-h-0 rounded-lg border border-border' },
+        h(
+          pageShell.PageBand,
+          null,
+          h(pageHeader.PageHeader, {
+            title: 'Market trends',
+            description: 'Prices by district, with their register and period.',
+          })
+        ),
+        h('div', { className: pageShell.PAGE_PANE }, h(monoAnnotation.MonoAnnotation, null, 'px-6 py-6'))
       ),
   });
 

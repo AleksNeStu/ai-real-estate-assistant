@@ -8,6 +8,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { buttonVariants } from '@/components/ui/button';
 import { formatPlanAmount, PLANS } from '@/lib/plans';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 import { GatePreview } from './gate-client';
 
 /**
@@ -79,7 +81,7 @@ export function AccountGate({ route, children }: AccountGateProps) {
   const haveItems = Array.isArray(have) ? (have as string[]) : [];
 
   return (
-    <div className="mx-auto grid max-w-page grid-cols-1 items-start gap-14 px-6 py-14 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className={cn(pageShellClass('page', true), 'grid grid-cols-1 content-start items-start gap-14 lg:grid-cols-[minmax(0,1fr)_420px]')}>
       <div className="flex flex-col gap-5">
         <h1 className="m-0 text-section font-semibold">
           {copy?.title}

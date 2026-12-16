@@ -65,7 +65,10 @@ export async function Hero({ locale }: { locale: string }) {
           </div>
         </div>
 
-        <Walkthrough locale={locale} />
+        {/* The one glow of the page sits behind the walkthrough (DESIGN.md §6). */}
+        <div className="hero-glow">
+          <Walkthrough locale={locale} />
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-label text-muted-foreground">{t('chips.label')}</span>

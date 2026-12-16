@@ -7,6 +7,8 @@ import { StatTile } from '@/components/ui/stat-tile';
 import { measuredOn, metrics } from '@/lib/metrics';
 import { routeMetadata } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 /**
  * /<locale>/metrics — the numbers the project publishes about itself.
@@ -147,7 +149,7 @@ export default async function MetricsPage({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-page flex-col gap-10 px-6 pb-24 pt-8">
+    <div className={cn(pageShellClass('page', true), 'gap-10')}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

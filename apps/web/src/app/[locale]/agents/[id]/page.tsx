@@ -18,6 +18,8 @@ import { getAgent, getAgentListings } from '@/lib/api';
 import { formatPrice, priceCurrency } from '@/lib/format';
 import type { AgentListing, AgentProfile } from '@/lib/types';
 import type { PropertyMapPoint } from '@/components/search/property-map-utils';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 /**
  * The agent profile.
@@ -133,8 +135,8 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
 
   if (loading) {
     return (
-      <div className="mx-auto flex min-h-full w-full max-w-page flex-col bg-background">
-        <div className="px-6 pt-4">
+      <div className={cn(pageShellClass('page'), 'bg-background')}>
+        <div className="px-6 pt-8">
           <LoadingState rows={1} />
         </div>
         <div className="px-6 py-5">
@@ -146,7 +148,7 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
 
   if (error || !agent) {
     return (
-      <div className="mx-auto flex min-h-full w-full max-w-page flex-col bg-background px-6 py-5">
+      <div className={cn(pageShellClass('page', true), 'bg-background')}>
         <Link
           href={`/${locale}/agents`}
           className="mb-5 text-label text-muted-foreground hover:text-foreground"
@@ -195,8 +197,8 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
     .join(' · ');
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-page flex-col bg-background">
-      <div className="px-6 pt-4">
+    <div className={cn(pageShellClass('page'), 'bg-background')}>
+      <div className="px-6 pt-8">
         <Link
           href={`/${locale}/agents`}
           className="text-label text-muted-foreground hover:text-foreground"

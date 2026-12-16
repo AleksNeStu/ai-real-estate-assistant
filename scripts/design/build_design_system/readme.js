@@ -26,6 +26,9 @@ const DO_AND_DONT = [
   ['Tokens and utilities', 'Hex literals, the raw Tailwind palette (`bg-gray-500`)'],
   ['The ink of a series for its text', 'The series colour as text'],
   ['A serifless, weight-driven hierarchy', 'Cinzel or any decorative face'],
+  ['A page column through `pageShellClass()` / `PageShell`', '`max-w-*` and padding hand-written in a page'],
+  ['The same `px-6` gutter as the top bar, at every width', '`px-4 md:px-6` - a narrower gutter on a phone'],
+  ['Scroll reveal on a `Section reveal`, once', 'Fade-up on every section, or on the hero, a price, a limit'],
 ];
 
 function renderReadme({ tokens, rendered }) {

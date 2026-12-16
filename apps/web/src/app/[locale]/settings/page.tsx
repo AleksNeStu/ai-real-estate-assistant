@@ -21,6 +21,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { getModelsCatalog, ApiError } from '@/lib/api';
 import type { ModelProviderCatalog } from '@/lib/types';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 /**
  * The settings screen.
@@ -149,7 +151,7 @@ export default function SettingsPage() {
 
   return (
     <AccountGate route="settings">
-      <div className="mx-auto flex max-w-app flex-col gap-5 px-6 py-7">
+      <div className={cn(pageShellClass('app', true), 'gap-5')}>
         <PageHeader
           title={t('title')}
           description={t('description')}

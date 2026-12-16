@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/states';
 import { getSavedSearches, deleteSavedSearch, toggleSavedSearchAlert, ApiError } from '@/lib/api';
 import { resolveLocale } from '@/lib/format';
 import type { SavedSearch } from '@/lib/types';
+import { pageShellClass } from '@/components/ui/page-shell';
 
 /**
  * The saved searches as a ledger.
@@ -175,7 +176,7 @@ export default function SavedSearchesPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-app flex-col px-6 pb-16 pt-7">
+    <div className={pageShellClass('app', true)}>
       <PageHeader
         title={t('title')}
         description={t('summary', { active: activeCount, total: searches.length })}

@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
+import { Section } from '@/components/landing/section';
 
 /**
  * The FAQ.
@@ -14,7 +15,7 @@ export async function Faq() {
   const questions = [1, 2, 3, 4, 5, 6];
 
   return (
-    <section id="faq" className="mx-auto w-full max-w-page scroll-mt-16 px-6 pb-28 pt-24">
+    <Section id="faq" className="pb-28">
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <h2 className="text-section font-semibold">{t('faq.title')}</h2>
@@ -54,6 +55,6 @@ export async function Faq() {
           ))}
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

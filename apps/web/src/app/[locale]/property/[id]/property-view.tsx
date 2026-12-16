@@ -20,6 +20,7 @@ import { getProperty, getRelatedProperties } from '@/lib/api';
 import { ApiError } from '@/lib/api/client';
 import { formatPrice, isRentalListing, priceCurrency } from '@/lib/format';
 import type { Property } from '@/lib/types';
+import { pageShellClass } from '@/components/ui/page-shell';
 
 interface PropertyViewProps {
   /** The listing's id - the route segment. */
@@ -116,7 +117,7 @@ export default function PropertyView({
 
   if (loading) {
     return (
-      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
+      <div className={pageShellClass('page', true)}>
         <LoadingState />
       </div>
     );
@@ -125,7 +126,7 @@ export default function PropertyView({
   if (failure || !property) {
     const notFound = failure === 'notFound' || (!failure && !property);
     return (
-      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
+      <div className={pageShellClass('page', true)}>
         <ErrorState
           title={notFound ? tDetails('notFound') : tDetails('loadError')}
           onRetry={notFound ? undefined : () => setAttempt((value) => value + 1)}
@@ -190,7 +191,7 @@ export default function PropertyView({
   const sourceName = property.source_platform || tDetails('source');
 
   return (
-    <div className="mx-auto w-full max-w-page px-4 md:px-6 py-10">
+    <div className={pageShellClass('page', true)}>
       <div className="mb-6">{backLink}</div>
 
       <PageHeader

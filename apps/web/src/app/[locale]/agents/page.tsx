@@ -19,6 +19,8 @@ import { AgentLedger } from '@/components/agents/agent-ledger';
 import { getAgents } from '@/lib/api';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import type { AgentProfile } from '@/lib/types';
+import { PAGE_BAND, pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 /**
  * The agent directory.
@@ -101,8 +103,8 @@ export default function AgentsPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-page flex-col bg-background">
-      <div className="flex flex-col gap-3 border-b border-border px-6 py-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className={cn(pageShellClass('page'), 'bg-background')}>
+      <div className={cn(PAGE_BAND, 'flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between')}>
         <PageHeader title={tPage('title')} description={tPage('description')} />
         <div className="flex items-center gap-2">
           <MonoAnnotation>

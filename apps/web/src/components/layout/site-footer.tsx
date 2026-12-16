@@ -97,7 +97,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t bg-background" aria-labelledby="site-footer-heading">
-      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-8">
+      <div className="mx-auto w-full max-w-page px-6 py-8">
         <div className="mx-auto max-w-xl text-center">
           <h2 id="site-footer-heading" className="text-h3 font-semibold">
             {t('title')}

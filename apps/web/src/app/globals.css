@@ -106,6 +106,15 @@
   --measure-app: 1100px;
   --measure-read: 760px;
   --topbar-h: 56px;
+  /* The one side gutter: the top bar, every page column and every landing
+     section keep their content this far from the edge of their measure, so
+     a page's first word sits under the logo on every route. */
+  --gutter-inline: 1.5rem;
+
+  /* The entrance of a block that scrolls into view (DESIGN.md §6). */
+  --reveal-distance: 14px;
+  --duration-reveal: 700ms;
+  --ease-reveal: cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark {
@@ -317,6 +326,11 @@
   body {
     @apply bg-background text-foreground overflow-x-hidden;
   }
+  /* The scrollbar keeps its space on a short page too, so the centred
+     column does not jump sideways between a short route and a long one. */
+  html {
+    scrollbar-gutter: stable;
+  }
   /* Placeholder text is a hint the visitor must be able to read: the
      browser default is a 50% grey that fell below 4.5:1 on the muted
      panel. It takes the muted ink at full opacity (Firefox dims it). */
@@ -525,4 +539,83 @@
 }
 .shadow-rule-bottom {
   box-shadow: inset 0 -2px 0 hsl(var(--foreground));
+}
+
+/* Full-bleed layouts (DESIGN.md §5). The search route spans the window so
+   the map can reach the right edge, but its own content stays inside the
+   page measure, its first word under the logo of the top bar.
+   `px-bleed`: a full-width band whose content keeps the page measure and
+   gutter. `pl-edge`: a full-width row of panes that starts where the page
+   measure starts; each pane keeps its own gutter. Below the measure's
+   width both reduce to the plain gutter and to nothing. */
+@utility px-bleed {
+  padding-inline: max(
+    var(--gutter-inline),
+    calc(50% - var(--measure-page) / 2 + var(--gutter-inline))
+  );
+}
+@utility pl-edge {
+  padding-inline-start: max(0px, calc(50% - var(--measure-page) / 2));
+}
+@utility pr-edge {
+  padding-inline-end: max(0px, calc(50% - var(--measure-page) / 2));
+}
+
+/* Scroll reveal (DESIGN.md §6). A landing section marked `data-reveal`
+   brings each of its direct children in once, as the child scrolls into
+   view: a short rise and a fade. The hidden state hangs off the `js-reveal`
+   class the head script sets, and only when motion is allowed, so a visitor
+   without JavaScript or with reduced motion sees every block at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .js-reveal [data-reveal] > * {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+    transition:
+      opacity var(--duration-reveal) var(--ease-reveal),
+      transform var(--duration-reveal) var(--ease-reveal);
+  }
+  .js-reveal [data-reveal] > .is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The one glow of the landing: a faint wash of the action colour behind
+   the walkthrough. Decoration only, under 6 % strength, in both themes. */
+.hero-glow {
+  position: relative;
+  isolation: isolate;
+}
+.hero-glow::before {
+  content: '';
+  position: absolute;
+  inset: -12% -8% auto;
+  height: 80%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    hsl(var(--action) / 0.06),
+    transparent 70%
+  );
+}
+.dark .hero-glow::before {
+  background: radial-gradient(
+    closest-side,
+    hsl(var(--action) / 0.05),
+    transparent 70%
+  );
+}
+
+/* A clickable card rises one pixel and its border darkens on hover. */
+.lift {
+  transition:
+    transform 150ms var(--ease-reveal),
+    border-color 150ms var(--ease-reveal);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lift:hover {
+    transform: translateY(-1px);
+    border-color: hsl(var(--foreground) / 0.24);
+  }
 }

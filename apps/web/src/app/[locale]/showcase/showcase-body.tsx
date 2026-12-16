@@ -10,6 +10,8 @@ import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { APP_SLOTS, withUtm } from '@/lib/utm';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 /**
  * The showcase body.
@@ -74,7 +76,7 @@ export function ShowcaseBody({ locale }: ShowcaseBodyProps) {
   const [showFormat, setShowFormat] = useState(false);
 
   return (
-    <div className="mx-auto flex w-full max-w-page flex-col gap-8 px-6 pb-24 pt-8">
+    <div className={cn(pageShellClass('page', true), 'gap-8')}>
       <PageHeader
         title={t('heroTitle')}
         description={t('heroSubtitle')}

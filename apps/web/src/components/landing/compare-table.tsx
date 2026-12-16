@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { Section } from '@/components/landing/section';
 
 /**
  * The comparison table.
@@ -31,7 +32,7 @@ export async function CompareTable() {
   ];
 
   return (
-    <section id="compare" className="mx-auto w-full max-w-page scroll-mt-16 px-6 pt-24">
+    <Section id="compare" reveal>
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <h2 className="text-section font-semibold">{t('compare.title')}</h2>
@@ -89,6 +90,6 @@ export async function CompareTable() {
           <p className="mt-3.5 text-label text-muted-foreground">{t('compare.noteRight')}</p>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }
