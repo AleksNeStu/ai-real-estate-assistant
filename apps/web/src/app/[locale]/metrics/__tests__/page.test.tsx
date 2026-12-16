@@ -78,9 +78,9 @@ describe('the metrics page', () => {
       canonical?: string;
       languages?: Record<string, string>;
     };
-    expect(alternates.canonical).toBe('https://realty.kittray.com/en/metrics');
+    expect(alternates.canonical).toBe('https://demo.propvectorai.com/en/metrics');
     expect(alternates.languages?.pl).toBe(
-      'https://realty.kittray.com/pl/metrics'
+      'https://demo.propvectorai.com/pl/metrics'
     );
   });
 

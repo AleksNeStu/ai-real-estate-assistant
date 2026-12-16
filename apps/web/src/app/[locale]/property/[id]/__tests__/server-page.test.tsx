@@ -94,12 +94,12 @@ describe('the metadata of a listing', () => {
     });
 
     const alternates = metadata.alternates as { canonical?: string; languages?: Record<string, string> };
-    expect(alternates.canonical).toBe('https://realty.kittray.com/en/property/listing-1');
+    expect(alternates.canonical).toBe('https://demo.propvectorai.com/en/property/listing-1');
     // The cluster points at the SAME listing in every language, not at the
     // home pages.
-    expect(alternates.languages?.pl).toBe('https://realty.kittray.com/pl/property/listing-1');
+    expect(alternates.languages?.pl).toBe('https://demo.propvectorai.com/pl/property/listing-1');
     expect(alternates.languages?.['x-default']).toBe(
-      'https://realty.kittray.com/en/property/listing-1',
+      'https://demo.propvectorai.com/en/property/listing-1',
     );
   });
 
@@ -146,7 +146,7 @@ describe('the structured data of a listing', () => {
 
   it('describes the listing, its position and its offer', () => {
     const document = buildPropertyStructuredData(listing, {
-      url: 'https://realty.kittray.com/en/property/listing-1',
+      url: 'https://demo.propvectorai.com/en/property/listing-1',
       locale: 'en',
     });
 
@@ -169,7 +169,7 @@ describe('the structured data of a listing', () => {
   it('carries no offer for a listing without a price', () => {
     const document = buildPropertyStructuredData(
       { ...listing, price: undefined },
-      { url: 'https://realty.kittray.com/en/property/listing-1', locale: 'en' },
+      { url: 'https://demo.propvectorai.com/en/property/listing-1', locale: 'en' },
     );
 
     const graph = document['@graph'] as Record<string, unknown>[];

@@ -17,7 +17,7 @@ credential, token or password is printed, logged or written to disk.
 
 Environment
 -----------
-  AIRE_BASE_URL        base URL of the deployment, e.g. https://realty.kittray.com
+  AIRE_BASE_URL        base URL of the deployment, e.g. https://demo.propvectorai.com
                        (required; the API is reached at <base>/api/v1)
   AIRE_TEST_EMAIL      e-mail of the test account (required for the auth steps)
   AIRE_TEST_PASSWORD   password of the test account (required for the auth steps)

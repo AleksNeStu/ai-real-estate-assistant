@@ -1,5 +1,21 @@
 # SEO Indexing Setup — Google Search Console & Bing Webmaster Tools
 
+> **Demo address migration (prepared, not yet deployed).** The demo moves from
+> `realty.kittray.com` to `demo.propvectorai.com` (Stage 1 of the PropVector
+> brand move). Everything below that names `realty.kittray.com` or
+> `sc-domain:kittray.com` is the historical record of the original setup. The
+> migration steps, to run once the deployment carries the new `SITE_URL`:
+> 1. Deploy the image built with `NEXT_PUBLIC_SITE_URL=https://demo.propvectorai.com`
+>    (GitHub repository variable `SITE_URL`) and attach the host in Cloudflare.
+> 2. Verify the new property in Search Console: URL-prefix
+>    `https://demo.propvectorai.com/` via a DNS TXT record on `propvectorai.com`,
+>    or the domain property `sc-domain:propvectorai.com` if it is not verified yet.
+> 3. Submit `https://demo.propvectorai.com/sitemap.xml`; keep the old sitemap for now.
+> 4. Put a single-hop `301` on `realty.kittray.com` → `https://demo.propvectorai.com`
+>    preserving path and query, and keep the `kittray.com` zone at least a year.
+> 5. Run **Change of Address** from `sc-domain:kittray.com` to the new property.
+> 6. Add `demo.propvectorai.com` in Bing Webmaster Tools and submit its sitemap.
+
 **Target:** `https://realty.kittray.com/`
 **Scope:** Public procedure only. No tokens, API keys, or credentials anywhere in this guide.
 **Evidence storage:** `docs/community/private-evidence/` (gitignored — never commit screenshots or exports).

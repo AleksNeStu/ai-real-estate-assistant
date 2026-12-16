@@ -215,7 +215,7 @@ every host.
 
 ## Constrained single host — limited functionality
 
-The public demo at <https://realty.kittray.com> runs on a single host with a persistent database
+The public demo at <https://demo.propvectorai.com> runs on a single host with a persistent database
 and a persistent vector index, so its catalogue survives a restart.
 
 The rest of this section is the **recipe for a much tighter budget** — a host that gives each service

@@ -63,7 +63,7 @@ describe('the sitemap', () => {
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
 
-    const origin = 'https://realty.kittray.com';
+    const origin = 'https://demo.propvectorai.com';
     const locale = routing.defaultLocale;
     expect(urls).toContain(`${origin}/${locale}`);
     expect(urls).toContain(`${origin}/${locale}/search`);
@@ -79,7 +79,7 @@ describe('the sitemap', () => {
     mockCatalogue([{ id: 'prop-a' }, { id: 'prop-b' }]);
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
-    const origin = 'https://realty.kittray.com';
+    const origin = 'https://demo.propvectorai.com';
     const locale = routing.defaultLocale;
 
     expect(urls).toContain(`${origin}/${locale}/property/prop-a`);
@@ -91,7 +91,7 @@ describe('the sitemap', () => {
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
 
-    const origin = 'https://realty.kittray.com';
+    const origin = 'https://demo.propvectorai.com';
     const locale = routing.defaultLocale;
     // A city and a district of it: the pages that carry what the register
     // holds for that place.
@@ -131,8 +131,8 @@ describe('the sitemap', () => {
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
 
-    expect(urls).toContain('https://realty.kittray.com/en/search');
-    expect(urls).not.toContain('https://realty.kittray.com/pl/search');
+    expect(urls).toContain('https://demo.propvectorai.com/en/search');
+    expect(urls).not.toContain('https://demo.propvectorai.com/pl/search');
     expect(new Set(urls).size).toBe(urls.length);
   });
 

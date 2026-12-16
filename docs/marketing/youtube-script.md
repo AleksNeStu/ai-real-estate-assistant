@@ -18,7 +18,7 @@
 
 **Demo (5-50s):**
 
-1. (5s) Open https://realty.kittray.com/en
+1. (5s) Open https://demo.propvectorai.com/en
 2. (10s) Click "Start Searching"
 3. (15s) Type "2-bedroom apartment in Kraków under 500k, family-friendly"
 4. (20s) Show results appearing — filters extracted, listings matched
@@ -49,7 +49,7 @@ part a competitor demo cannot copy in a weekend.
 > data, and the comparable sales are right there under the answer.
 > Open-source, MIT-licensed, self-hostable. It remembers your budget and
 > what you ruled out. FastAPI + Next.js + ChromaDB. Live demo at
-> realty.kittray.com/en. Source on GitHub: AleksNeStu /
+> demo.propvectorai.com/en. Source on GitHub: AleksNeStu /
 > ai-real-estate-assistant. Hosted tier at propvectorai.com."
 
 **CTA (84-90s):**
@@ -178,7 +178,7 @@ register — architecture deep-dive
 
 **CTA (575-595s):**
 
-> "Live demo at realty.kittray.com/en. Source on GitHub.
+> "Live demo at demo.propvectorai.com/en. Source on GitHub.
 > Self-hostable with Docker. Hosted tier at propvectorai.com. Thanks
 > for watching."
 

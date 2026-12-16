@@ -56,7 +56,7 @@ jest.mock('next-intl/server', () => ({
   setRequestLocale: () => undefined,
 }));
 
-const ORIGIN = 'https://realty.kittray.com';
+const ORIGIN = 'https://demo.propvectorai.com';
 
 function mockCatalogue(properties: { id: string }[] | 'unreachable') {
   global.fetch = jest.fn(async (input: RequestInfo | URL) => {

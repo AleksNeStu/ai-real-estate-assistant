@@ -96,14 +96,14 @@ describe('the metadata of a valuation', () => {
       languages?: Record<string, string>;
     };
     expect(alternates.canonical).toBe(
-      'https://realty.kittray.com/en/valuation/krakow~mysliwska~60~3',
+      'https://demo.propvectorai.com/en/valuation/krakow~mysliwska~60~3',
     );
     // The cluster points at the SAME answer in every language.
     expect(alternates.languages?.pl).toBe(
-      'https://realty.kittray.com/pl/valuation/krakow~mysliwska~60~3',
+      'https://demo.propvectorai.com/pl/valuation/krakow~mysliwska~60~3',
     );
     expect(alternates.languages?.['x-default']).toBe(
-      'https://realty.kittray.com/en/valuation/krakow~mysliwska~60~3',
+      'https://demo.propvectorai.com/en/valuation/krakow~mysliwska~60~3',
     );
   });
 
@@ -143,7 +143,7 @@ describe('the page of a valuation', () => {
     expect(html).toContain('Myśliwska 68C');
     expect(html).toContain('1,200,000');
     // And the link to it.
-    expect(html).toContain('https://realty.kittray.com/en/valuation/krakow~mysliwska~60~3');
+    expect(html).toContain('https://demo.propvectorai.com/en/valuation/krakow~mysliwska~60~3');
   });
 
   it('carries the structured data the crawler reads', async () => {

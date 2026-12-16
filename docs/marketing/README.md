@@ -151,7 +151,7 @@ Day +30          → Product Hunt (after audiences warmed up)
       (`/[locale]/leads`, signed-in).
 - [x] og:image renders in Twitter Card Validator — checked 2026-11-08 and
       re-checked 2026-12-02:
-      `https://realty.kittray.com/og-image.png` answers 200 with a PNG of
+      `https://demo.propvectorai.com/og-image.png` answers 200 with a PNG of
       1200×630.
 - [x] Lighthouse SEO ≥ 95 on demo URL — measured 2026-11-21 with Lighthouse
       12.6.1 against the live demo: **SEO 100** on `/en` and on `/en/search`,

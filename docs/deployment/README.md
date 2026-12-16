@@ -66,9 +66,9 @@ carries the command and the date; a row without a measurement does not go in.
 
 | Probe | Command | Answered | What it showed |
 |---|---|---|---|
-| The public demo's health | `curl https://realty.kittray.com/api/health` | **200** in 0.29 s | `{"status":"healthy","service":"ai-real-estate-assistant"}` |
-| The public demo's capabilities | `curl https://realty.kittray.com/api/v1/capabilities` | **200** in 0.20 s | `demo_llm_mode: false`, `provider: minimax`, `model: MiniMax-M3.1-Flash` |
-| The public demo's search | `curl -X POST https://realty.kittray.com/api/v1/search -d '{"query":"2-bedroom apartments in Krakow under 500000 EUR","limit":3}'` | **200** in 0.39 s | a real deed from the register of transaction prices — `rcn-63570188`, ul. Aleja Kijowska 10, Kraków, 500 000 PLN, 38.27 m² |
+| The public demo's health | `curl https://demo.propvectorai.com/api/health` | **200** in 0.29 s | `{"status":"healthy","service":"ai-real-estate-assistant"}` |
+| The public demo's capabilities | `curl https://demo.propvectorai.com/api/v1/capabilities` | **200** in 0.20 s | `demo_llm_mode: false`, `provider: minimax`, `model: MiniMax-M3.1-Flash` |
+| The public demo's search | `curl -X POST https://demo.propvectorai.com/api/v1/search -d '{"query":"2-bedroom apartments in Krakow under 500000 EUR","limit":3}'` | **200** in 0.39 s | a real deed from the register of transaction prices — `rcn-63570188`, ul. Aleja Kijowska 10, Kraków, 500 000 PLN, 38.27 m² |
 | The Render staging's health | `curl https://realestate-api-wkm7.onrender.com/health` | **200** in **66.3 s** | `{"status":"healthy"}` — the cold start is measured, not assumed. The first probe gave up at 90 s; the second, given the same URL, answered in 66.3 s. |
 | The Render staging's deploy | `GET /v1/services/{id}/deploys` (Render API, `RENDER_API_KEY_AVN`) | **live** | both services — `realestate-api` and `realestate-web` — are live on commit `9e547a3db`, deployed 2026-12-13 19:05 UTC. The deploy path is the CI's own, and it works: the build pool that spent itself in November had reset, so the staging rolls on every green run instead of serving the image of 2026-11-23. |
 | The Render staging's dependencies | `curl 'https://realestate-api-wkm7.onrender.com/health/detailed?include_dependencies=true'` | **200** in 8.05 s | `vector_store: degraded — "Timed out after 4.0s"`, `llm_providers: degraded — "No LLM providers configured"`. The staging's own report: its vector store did not finish starting inside the health check's 4 s window, and it has no provider key (Task #203). |

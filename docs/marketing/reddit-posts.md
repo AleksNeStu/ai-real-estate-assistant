@@ -60,7 +60,7 @@ The codebase is open-core: the engine stays free, and the hosted tier sells
 the listing feeds, running it for you, and the enterprise pieces
 ([propvectorai.com](https://propvectorai.com)).
 
-Live demo: https://realty.kittray.com/en
+Live demo: https://demo.propvectorai.com/en
 Browsing and the valuation need no account; sign in with Google or Microsoft
 to switch on the memory.
 
@@ -133,7 +133,7 @@ The most fun part: the valuation now prices a flat from the notarial
 register, the current build added the buyer memory, and property detail
 pages show a neighbourhood one-liner measured from the map.
 
-Live demo: https://realty.kittray.com/en
+Live demo: https://demo.propvectorai.com/en
 
 If you're working on a side project with LLM routing, RAG, or
 multi-language UX, happy to share more code snippets in the comments.

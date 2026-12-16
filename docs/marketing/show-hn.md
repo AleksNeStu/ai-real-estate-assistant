@@ -63,7 +63,7 @@ MIT and self-hostable: `docker compose up`, bring your own key (19 providers,
 or a local Ollama). The hosted tier (PropVector AI) sells the listing feeds
 and the managed tier.
 
-Live demo: https://realty.kittray.com/en
+Live demo: https://demo.propvectorai.com/en
 Source: https://github.com/AleksNeStu/ai-real-estate-assistant
 
 Happy to answer questions about the register, the RAG pipeline, the provider
@@ -128,7 +128,7 @@ deployment, which now runs the build **`066f409a4`**
 (`build.sha = 066f409a48662f33a9d1724a486ab476245137b4`, built 02.12.2026
 14:20, deploy run 46901832705 — a commit on `dev`, ahead of the v5.8.1 tag):
 
-- [x] Live demo URL responds 200: `https://realty.kittray.com/en` — the bare
+- [x] Live demo URL responds 200: `https://demo.propvectorai.com/en` — the bare
       root redirects to `/pl`, so the English path is the one to publish
 - [x] The valuation answers from the register on the live deployment:
       `POST /api/v1/tools/valuation` with `{"city": "Kraków", "street":
@@ -158,7 +158,7 @@ deployment, which now runs the build **`066f409a4`**
       out does not take the demo with it. TaskMaster #166 carried the
       measurement and the fix; this item is closed.
 - [x] GitHub repo link works
-- [x] og:image renders: `https://realty.kittray.com/og-image.png` answers 200 with
+- [x] og:image renders: `https://demo.propvectorai.com/og-image.png` answers 200 with
       a PNG of 1200×630 (the card a Twitter validator asks for)
 - [x] One good demo GIF or screenshot linked in post — the six-second dark demo
       is at `assets/clips/demo-6s.gif` (and `assets/clips/demo-6s.mp4` for the
@@ -210,7 +210,7 @@ deployment, which now runs the build **`066f409a4`**
       score by a point or two between runs). Without coordinates it answers
       with the reason it has no score (`components_without_data`), not with a
       zero
-- [x] The valuation page is live: `https://realty.kittray.com/en/valuation`
+- [x] The valuation page is live: `https://demo.propvectorai.com/en/valuation`
       and `/en/valuation/krakow` both answer 200
 
 **What the demo does not have is a much shorter list than it was.** The

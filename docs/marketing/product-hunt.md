@@ -85,7 +85,7 @@ Alternatives (≤ 260 chars each):
 
 ## Links (PH takes one primary link; the repository is the secondary)
 
-- **Primary:** https://realty.kittray.com/en
+- **Primary:** https://demo.propvectorai.com/en
 - Live demo — no account and no API key to try search, chat and valuation.
   The hosted instance answers with a real model on a free tier, so exploring
   costs the visitor nothing. Sign in with Google or Microsoft to switch on

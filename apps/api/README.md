@@ -148,4 +148,4 @@ Docker images are published to GHCR (`ghcr.io/aleksnestu/ai-real-estate-assistan
 See the [Deployment Guide](../../docs/deployment/DEPLOYMENT.md) for container and
 self-host setup.
 
-For the public demo, see [https://realty.kittray.com/api/health](https://realty.kittray.com/api/health).
+For the public demo, see [https://demo.propvectorai.com/api/health](https://demo.propvectorai.com/api/health).

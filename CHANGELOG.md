@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **The public demo's canonical address moves to `demo.propvectorai.com`.**
+  The default `SITE_URL`, CSP `connect-src`, `utm_source`, map-tile headers,
+  `robots.txt`, `security.txt`, `llms.txt`, footer copy in every locale, scripts
+  and docs now name the PropVector demo host; `llms.txt`, the tile route, UTM
+  source and the CSP read the canonical origin from `SITE_URL` instead of
+  repeating it, so the next move is the build variable plus a redirect. The old
+  `realty.kittray.com` host stays in historical snapshots and gets a single-hop
+  301 at cutover (infrastructure checklist in
+  `docs/community/SEO_INDEXING_SETUP.md`).
+
 ### Fixed
 - **The build metadata survives a manual restart of the demo.** The deploy
   delivered the commit, the build time and the run id through the environment of

@@ -13,6 +13,8 @@
  * is for, what it is NOT for, and where the code lives.
  */
 
+import { SITE_URL } from './site';
+
 export const LLMS_TXT_BASE = `# AI Real Estate Assistant
 
 > Open-source conversational AI platform for property search, analytics, and market insights. Ask in natural language — "2-bedroom apartment in Kraków under 500k" — and get matched listings. Built with FastAPI, Next.js, and ChromaDB. MIT-licensed, free to self-host.
@@ -35,7 +37,7 @@ export const LLMS_TXT_BASE = `# AI Real Estate Assistant
 - **19 LLM providers** — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama and a generic local runtime (OpenAI-compatible). 17 of them answer over the internet with a key; 2 run on your own machine.
 - **9 deployment targets** — Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. 3 of them are deployed by the CI on its own, with no console to open.
 - **7 deployment recipes**, **5 compose files**, **7 workflows**, **9 languages** of the interface.
-- **The live numbers** — the page that publishes them, each with the day it was measured: https://realty.kittray.com/en/metrics
+- **The live numbers** — the page that publishes them, each with the day it was measured: ${SITE_URL.origin}/en/metrics
 
 ## Capabilities
 
@@ -88,7 +90,7 @@ export const LLMS_TXT_BASE = `# AI Real Estate Assistant
 - **Database:** PostgreSQL (production) / SQLite (demo).
 - **Container:** Docker / Docker Compose.
 - **CI/CD:** GitHub Actions (CI + GHCR).
-- **Hosting (demo):** https://realty.kittray.com/.
+- **Hosting (demo):** ${SITE_URL.origin}/.
 - **Monitoring:** Uptime Kuma + structured logs.
 
 ## Competitive context
@@ -135,7 +137,7 @@ A: Yes — PropVector AI (https://propvectorai.com) with live data, managed acco
 
 ## Known limitations
 
-- **Demo hosting:** the public demo at https://realty.kittray.com runs on a single small host with a fixed memory budget. Lazy provider loading is used to stay within it. Performance is best-effort, not production-grade.
+- **Demo hosting:** the public demo at ${SITE_URL.origin} runs on a single small host with a fixed memory budget. Lazy provider loading is used to stay within it. Performance is best-effort, not production-grade.
 - **Demo catalogue:** the browse surface is a seeded catalogue of 250+ listings across 5 Polish cities. It is not a feed, and the valuation does not come from it — the valuation reads the official register of notarial transaction prices.
 - **No listing feed out of the box:** no integration with Idealista, Otodom, Zillow, Rightmove, Immobilienscout24, or any other portal. The live data here is the register of notarial transaction prices, not a stream of listings. Use PropVector AI for listing feeds.
 - **English-first technical docs:** while the UI is in 9 languages, the README, architecture, and API reference are English-first. Translated docs are a community contribution.
@@ -145,7 +147,7 @@ A: Yes — PropVector AI (https://propvectorai.com) with live data, managed acco
 
 - **5-minute quickstart:** https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/development/QUICKSTART_5MIN.md
 - **Local demo setup:** run \`.\\scripts\\demo\\01-launch-docker.ps1\`, then \`.\\scripts\\demo\\02-generate-data.ps1\`, then open \`http://localhost:3082\`.
-- **Live demo:** https://realty.kittray.com/
+- **Live demo:** ${SITE_URL.origin}/
 
 ## Documentation
 

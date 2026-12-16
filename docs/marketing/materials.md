@@ -25,7 +25,7 @@ the one that survives the crop.
 One command, from the repository root:
 
 ```bash
-node scripts/utils/take_screenshots.js https://realty.kittray.com dark assets/screenshots -dark
+node scripts/utils/take_screenshots.js https://demo.propvectorai.com dark assets/screenshots -dark
 ```
 
 | Argument | Meaning |
@@ -47,7 +47,7 @@ search with its results, the assistant answering with its sources — cut into o
 master and one inline GIF.
 
 ```bash
-node scripts/utils/capture_demo_clip.js https://realty.kittray.com chat
+node scripts/utils/capture_demo_clip.js https://demo.propvectorai.com chat
 bash scripts/utils/build_demo_clip.sh
 ```
 

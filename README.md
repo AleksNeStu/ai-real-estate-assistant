@@ -21,7 +21,7 @@ it runs on your own server as happily as it runs on a managed platform.
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![CI](https://github.com/AleksNeStu/ai-real-estate-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AleksNeStu/ai-real-estate-assistant/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/Demo-Live-success?style=flat)](https://realty.kittray.com/)
+[![Live Demo](https://img.shields.io/badge/Demo-Live-success?style=flat)](https://demo.propvectorai.com/)
 
 ## By the numbers
 
@@ -29,7 +29,7 @@ Counted from the repository itself by `scripts/metrics/collect_metrics.py`, so
 every number here is a reading and not a remembering — the registry grew a
 provider and this table followed. The same numbers, with the day they were
 measured, are published on the site:
-[realty.kittray.com/en/metrics](https://realty.kittray.com/en/metrics).
+[demo.propvectorai.com/en/metrics](https://demo.propvectorai.com/en/metrics).
 
 | Measure | What it is |
 |---|---|
@@ -42,13 +42,13 @@ measured, are published on the site:
 
 <div align="center">
 
-### [**Try the live demo →**](https://realty.kittray.com/)
+### [**Try the live demo →**](https://demo.propvectorai.com/)
 
 **The landing page is open — the app asks for a free account**
 
 </div>
 
-![The landing page at realty.kittray.com](assets/screenshots/home-dark.png)
+![The landing page at demo.propvectorai.com](assets/screenshots/home-dark.png)
 
 **Six seconds of the demo** — the landing, the search with its results, the
 assistant answering with its sources:
@@ -69,7 +69,7 @@ Everything is live — no keys, no setup, and the account is free:
 The assistant answers with the catalogue in front of it, and shows where every
 number came from:
 
-![The assistant answering at realty.kittray.com](assets/screenshots/chat-dark.png)
+![The assistant answering at demo.propvectorai.com](assets/screenshots/chat-dark.png)
 
 **And the application behind it** — the same design system, the same tokens,
 the same ledger:
@@ -87,11 +87,11 @@ the same ledger:
 
 | Route | What it does |
 |---|---|
-| [`/en/search`](https://realty.kittray.com/en/search) | Semantic search over the demo catalogue, with filters and a map |
-| [`/en/chat`](https://realty.kittray.com/en/chat) | The chat and its tools — mortgage, ROI, comparison |
-| [`/en/city-overview`](https://realty.kittray.com/en/city-overview) | Per-city market analytics |
-| [`/en/documents`](https://realty.kittray.com/en/documents) | Upload and query your own files |
-| [`/en/agents`](https://realty.kittray.com/en/agents) | The agent directory and their listings |
+| [`/en/search`](https://demo.propvectorai.com/en/search) | Semantic search over the demo catalogue, with filters and a map |
+| [`/en/chat`](https://demo.propvectorai.com/en/chat) | The chat and its tools — mortgage, ROI, comparison |
+| [`/en/city-overview`](https://demo.propvectorai.com/en/city-overview) | Per-city market analytics |
+| [`/en/documents`](https://demo.propvectorai.com/en/documents) | Upload and query your own files |
+| [`/en/agents`](https://demo.propvectorai.com/en/agents) | The agent directory and their listings |
 
 ## The design
 

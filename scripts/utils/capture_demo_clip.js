@@ -17,7 +17,7 @@ const fs = require("fs");
 const BASE =
   process.argv[2] && !process.argv[2].startsWith("all")
     ? process.argv[2]
-    : "https://realty.kittray.com";
+    : "https://demo.propvectorai.com";
 const SCENE = process.argv[3] || "all";
 const OUT = path.join(__dirname, "..", "..", "tmp", "clip");
 fs.mkdirSync(OUT, { recursive: true });
