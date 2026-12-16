@@ -161,6 +161,7 @@ function FavoriteCard({
 export default function FavoritesPage() {
   const locale = useLocale();
   const t = useTranslations('pages.favorites');
+  const tEmpty = useTranslations('empty');
   const tCommon = useTranslations('common');
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const {
@@ -331,6 +332,7 @@ export default function FavoritesPage() {
             </div>
           ) : favorites.length === 0 ? (
             <EmptyState
+              steps={tEmpty.raw('favoritesSteps') as string[]}
               title={t('list.empty')}
               description={t('list.emptyHint')}
               action={

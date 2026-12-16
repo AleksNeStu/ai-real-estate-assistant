@@ -13,6 +13,7 @@ import { getCapabilities } from '@/lib/api';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
 import { CookieSettingsLink } from '@/components/shell/cookie-consent';
+import { ReplayTourLink } from '@/components/onboarding/replay-tour';
 
 type SubmitState = 'idle' | 'loading' | 'success' | 'error';
 
@@ -201,6 +202,7 @@ export function SiteFooter() {
               {tLegal('terms')}
             </Link>
             <CookieSettingsLink className="hover:text-foreground" />
+            <ReplayTourLink className="hover:text-foreground" />
           </nav>
 
           <div className="mt-3">

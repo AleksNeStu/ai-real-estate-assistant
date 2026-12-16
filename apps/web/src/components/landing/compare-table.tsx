@@ -85,10 +85,8 @@ export async function CompareTable() {
             </tbody>
           </table>
 
-          <div className="mt-3.5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-            <span className="font-mono text-label font-medium">{t('compare.noteLeft')}</span>
-            <span className="text-label text-muted-foreground">{t('compare.noteRight')}</span>
-          </div>
+          {/* The prices are stated once, in the hosted-tier block above. */}
+          <p className="mt-3.5 text-label text-muted-foreground">{t('compare.noteRight')}</p>
         </div>
       </div>
     </section>

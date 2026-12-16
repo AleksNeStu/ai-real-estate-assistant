@@ -56,7 +56,7 @@ assistant answering with its sources:
 ![Six seconds of the demo](assets/clips/demo-6s.gif)
 
 The master is [`assets/clips/demo-6s.mp4`](assets/clips/demo-6s.mp4) — the same
-six seconds in the form a landing page can play.
+six seconds as a video file.
 
 Everything is live — no keys, no setup, and the account is free:
 
@@ -110,7 +110,7 @@ renderings of one design, and not between two designs.
 | | |
 |---|---|
 | ![The landing of the design](assets/design/Landing-dark.png) | ![The search of the design](assets/design/Search-dark.png) |
-| **Landing** — the working tool: a parsed query, a map and three priced rows | **Search** — the query, the filters and the map in one screen |
+| **Landing** — five steps of the real interface, from a sentence to the official price | **Search** — the query, the filters and the map in one screen |
 | ![The assistant of the design](assets/design/Chat-dark.png) | ![The mobile screens of the design](assets/design/Mobile-dark.png) |
 | **Assistant** — the conversation, its tool calls and the ledger of the matches | **Mobile** — the key screens at 390 |
 

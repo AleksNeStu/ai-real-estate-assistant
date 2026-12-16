@@ -2319,10 +2319,6 @@
     "pattern": "Nieprawidłowy format"
   },
   "tour": {
-    "welcome": {
-      "title": "Witamy w AI Asystencie Nieruchomości",
-      "body": "Pięć krótkich kroków po aplikacji. Możesz pominąć w każdej chwili."
-    },
     "search": {
       "title": "Szukaj w języku naturalnym",
       "body": "Spróbuj wpisać „2-pokojowe mieszkanie w Krakowie do 500 tys.\" — filtry wyodrębniają się automatycznie."
@@ -2335,15 +2331,13 @@
       "title": "AI-wycena z prognozą",
       "body": "Wklej identyfikator nieruchomości lub wpisz jej cechy — otrzymasz bieżącą wartość z prognozą na 1, 3, 5 i 10 lat i przedziałem ufności."
     },
-    "languages": {
-      "title": "9 języków",
-      "body": "Zmień język interfejsu i czatu w selektorze języka na górnym pasku."
-    },
     "skip": "Pomiń",
     "next": "Dalej",
     "done": "Gotowe",
     "ariaLabel": "Samouczek",
-    "closeAria": "Zamknij samouczek"
+    "closeAria": "Zamknij samouczek",
+    "progress": "{current} / {total}",
+    "replay": "Pokaż przewodnik"
   },
   "showcase": {
     "heroTitle": "Realizacje",
@@ -4240,25 +4234,15 @@
       "instrumentAssumption": "≈/mies.: {down}% wkładu, {years} lat, oprocentowanie {rate}%"
     },
     "chips": {
-      "label": "Spróbuj jednego z tych:",
       "1": "Mieszkanie 2-pokojowe w Krakowie poniżej 500 tys.",
       "2": "Dom jednorodzinny z ogrodem, Warszawa",
       "3": "Kawalerka w pobliżu centrum, Wrocław",
       "4": "Nieruchomość inwestycyjna, Gdańsk, ROI > 5%",
       "5": "Porównaj opcje kredytu dla 400 tys.",
-      "6": "Wynajem przyjazny zwierzętom poniżej 3000 PLN/mies."
-    },
-    "demo": {
-      "title": "Sześć sekund demo.",
-      "body": "Landing, wyszukiwanie z wynikami i asystent odpowiadający ze źródłami, nagrane na działającym wdrożeniu.",
-      "play": "Odtwórz demo",
-      "posterAlt": "Landing demo z wyszukiwarką i asystentem",
-      "clipAlt": "Sześć sekund demo: landing, wyszukiwanie i odpowiedź asystenta",
-      "phoneLink": "Wypróbuj wyszukiwarkę na żywo"
+      "6": "Wynajem przyjazny zwierzętom poniżej 3000 PLN/mies.",
+      "label": "Spróbuj jednego z tych:"
     },
     "features": {
-      "title": "Jeden asystent dla całego pytania o nieruchomości.",
-      "body": "Każdy punkt otwiera część demo, którą opisuje. Wszystkie sześć działają bez konta.",
       "1": {
         "title": "Wyszukiwanie w języku naturalnym",
         "text": "Powiedz, czego chcesz. Filtry wyciągane są ze zdania, a katalog przeszukiwany po znaczeniu i słowach kluczowych.",
@@ -4288,7 +4272,9 @@
         "title": "Katalog agentów",
         "text": "Agenci i ich oferty, z formularzem kontaktowym i prośbami o prezentację.",
         "route": "/agents"
-      }
+      },
+      "title": "Jeden asystent dla całego pytania o nieruchomości.",
+      "body": "Każdy punkt otwiera część demo, którą opisuje. Wszystkie sześć działają bez konta."
     },
     "data": {
       "title": "Dane i pokrycie, na dziś.",
@@ -4329,7 +4315,6 @@
       "failed": "Katalog nie odpowiedział, więc jego liczby nie są pokazane."
     },
     "limits": {
-      "title": "Czym to demo jest, a czym nie jest.",
       "1": {
         "title": "Model, za który płacimy my",
         "text": "Demo odpowiada modelem hostowanym, a gdy hostowany jest nieosiągalny, przechodzi na lokalny, więc przeglądanie nic nie kosztuje i nie wymaga konta."
@@ -4341,7 +4326,8 @@
       "3": {
         "title": "Twoje własne dane",
         "text": "SQLite plus indeks ChromaDB na wolumenie, który należy do Ciebie, w Twoim kraju, za Twoim własnym uwierzytelnianiem."
-      }
+      },
+      "title": "Czym to demo jest, a czym nie jest."
     },
     "exits": {
       "run": {
@@ -4364,9 +4350,8 @@
         "priceFree": "Free",
         "pricePro": "Pro",
         "priceEnterprise": "Enterprise",
-        "priceFreeValue": "$0",
-        "priceProValue": "$29/mo",
-        "priceEnterpriseValue": "na zamówienie",
+        "priceCustom": "na zamówienie",
+        "pricePerMonth": "{price}/mo",
         "priceCaption": "Ceny PropVector AI",
         "waitlistLabel": "E-mail o starcie PropVector AI",
         "waitlistPlaceholder": "you@company.com",
@@ -4402,7 +4387,6 @@
       "columnRepo": "To repozytorium",
       "columnHosted": "PropVector AI",
       "caption": "Porównanie możliwości: to repozytorium a PropVector AI",
-      "noteLeft": "Free $0 · Pro $29/mo · Enterprise (na zamówienie)",
       "noteRight": "Pakiety odzwierciedlają publiczny plan i mogą się zmienić przed premierą.",
       "rows": [
         {
@@ -4543,6 +4527,68 @@
       "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA",
       "licenceText": "Licencja MIT",
       "localesLabel": "Język"
+    },
+    "walkthrough": {
+      "title": "Od jednego zdania do oficjalnej ceny, w pięciu krokach",
+      "pause": "Zatrzymaj prezentację",
+      "play": "Wznów prezentację",
+      "ask": "Szukaj",
+      "parsed": "Znalezione filtry:",
+      "matches": "{count, plural, one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}",
+      "registerTitle": "{place}: za ile mieszkania naprawdę się sprzedały",
+      "saveTitle": "Z darmowym kontem",
+      "note": "Ogłoszenia pochodzą z przykładowego katalogu demo, to nie są prawdziwe oferty. Dane z rejestru są prawdziwe, tak jak demo odpowiedziało {date}.",
+      "steps": {
+        "1": {
+          "tab": "Zapytaj",
+          "caption": "Opisz mieszkanie jednym zdaniem, tak jak opowiedziałbyś znajomemu."
+        },
+        "2": {
+          "tab": "Wyniki",
+          "caption": "Asystent odczytuje filtry ze zdania i pokazuje pasujące ogłoszenia z cenami."
+        },
+        "3": {
+          "tab": "Ogłoszenie",
+          "caption": "Otwórz ogłoszenie: cena za m² i miesięczna rata są już policzone."
+        },
+        "4": {
+          "tab": "Cena oficjalna",
+          "caption": "Porównaj z rejestrem: mediana cen notarialnych oraz próba i okres, na których się opiera."
+        },
+        "5": {
+          "tab": "Zapisz",
+          "caption": "Zachowaj to, co ci się podoba, i dowiedz się, gdy coś się zmieni - z darmowym kontem."
+        }
+      }
+    },
+    "beforeAfter": {
+      "title": "Wcześniej i z asystentem.",
+      "body": "To samo wyszukiwanie, zrobione dwa razy.",
+      "caption": "Te same zadania bez asystenta i z nim",
+      "before": "Bez niego",
+      "with": "Z asystentem",
+      "rows": {
+        "1": {
+          "before": "Dziesięć kart portali, każda z własnymi filtrami.",
+          "with": "Jedno zdanie; filtry są z niego odczytywane."
+        },
+        "2": {
+          "before": "Ceny ofertowe i zgadywanie, ile mieszkanie jest warte.",
+          "with": "Oficjalne ceny notarialne z rejestru, z próbą i okresem."
+        },
+        "3": {
+          "before": "Kalkulator kredytowy w innej karcie.",
+          "with": "Miesięczna rata obok ceny."
+        },
+        "4": {
+          "before": "Twoje ogłoszenia w arkuszu, którego nikt nie przeszuka.",
+          "with": "Twoje dane, przeszukiwane zwykłym językiem, na twoim komputerze."
+        }
+      }
+    },
+    "finalCta": {
+      "title": "Zadaj pierwsze pytanie.",
+      "body": "Bez konta, bez klucza, bez instalacji - demo odpowiada w przeglądarce."
     }
   },
   "shell": {
@@ -4601,7 +4647,6 @@
     }
   },
   "gate": {
-    "eyebrow": "{route} · wymaga konta",
     "signIn": "Zaloguj się",
     "createAccount": "Załóż konto",
     "preview": "Podgląd stanu zalogowanego",
@@ -4689,7 +4734,20 @@
           "Stan, gotowość i opóŻnienia"
         ]
       }
-    }
+    },
+    "have": {
+      "title": "Masz to już bez konta",
+      "items": [
+        "Wyszukiwanie",
+        "Asystent",
+        "Wycena",
+        "Oficjalne ceny z rejestru"
+      ]
+    },
+    "notNow": "Nie teraz",
+    "kept": "Po zalogowaniu wracasz na tę stronę.",
+    "plan": "Konto - za darmo",
+    "proPrice": "Hostowany Pro: {price}/mies. (planowany)."
   },
   "designStates": {
     "notFound": {
@@ -4749,5 +4807,17 @@
       "privacy": "Prywatność",
       "terms": "Regulamin"
     }
+  },
+  "empty": {
+    "favoritesSteps": [
+      "Wyszukaj albo zapytaj asystenta.",
+      "Otwórz ogłoszenie, które ci się podoba.",
+      "Kliknij serce: trafi tutaj."
+    ],
+    "savedSearchesSteps": [
+      "Wyszukaj z filtrami, których potrzebujesz.",
+      "Kliknij Zapisz wyszukiwanie.",
+      "Nowe wyniki i obniżki cen przyjdą do ciebie."
+    ]
   }
 }

@@ -4,11 +4,12 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { languageAlternates, OG_IMAGE } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
 
+import { BeforeAfter } from '@/components/landing/before-after';
 import { CompareTable } from '@/components/landing/compare-table';
 import { DataCoverage } from '@/components/landing/data-coverage';
-import { DemoSection } from '@/components/landing/demo-section';
 import { HostedTier } from '@/components/landing/hosted-tier';
 import { Faq } from '@/components/landing/faq';
+import { FinalCta } from '@/components/landing/final-cta';
 import { LandingFooter } from '@/components/landing/footer';
 import { FeatureLedger } from '@/components/landing/feature-ledger';
 import { Hero } from '@/components/landing/hero';
@@ -76,7 +77,7 @@ export default async function Home({
   return (
     <div className="flex flex-col">
       <Hero locale={locale} />
-      <DemoSection locale={locale} />
+      <BeforeAfter />
       <FeatureLedger locale={locale} />
       <DataCoverage />
 
@@ -100,6 +101,7 @@ export default async function Home({
       <HostedTier />
       <CompareTable />
       <Faq />
+      <FinalCta locale={locale} />
       <OpenSource />
       <StudioStrip />
       <LandingFooter locale={locale} />

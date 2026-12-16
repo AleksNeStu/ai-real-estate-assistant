@@ -5,11 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
   ChevronRight,
-  Sparkles,
   Search,
   MessageSquare,
   TrendingUp,
-  Languages,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -20,19 +18,21 @@ import { Card } from '@/components/ui/card';
 
 const STORAGE_KEY = 'onboarding-tour-dismissed-v1';
 
-type StepId = 'welcome' | 'search' | 'chat' | 'valuation' | 'languages';
+import { REPLAY_TOUR_EVENT } from './replay-tour';
+
+type StepId = 'search' | 'chat' | 'valuation';
 
 interface TourStepConfig {
   id: StepId;
   icon: LucideIcon;
 }
 
+// Three steps - the three things the demo does without an account. A tour
+// longer than that is read by nobody (unverified, from practice).
 const STEP_CONFIG: TourStepConfig[] = [
-  { id: 'welcome', icon: Sparkles },
   { id: 'search', icon: Search },
   { id: 'chat', icon: MessageSquare },
   { id: 'valuation', icon: TrendingUp },
-  { id: 'languages', icon: Languages },
 ];
 
 interface TourStep extends TourStepConfig {
@@ -46,7 +46,8 @@ interface TourStep extends TourStepConfig {
  * Behavior:
  *  - Never shown on the landing (the marketing route); only inside the app.
  *  - Hidden until 1.5 s after mount (lets the page render first).
- *  - 5 steps with a step indicator, Next / Skip / Done actions.
+ *  - 3 steps with a visible counter, Next / Skip / Done actions.
+ *  - A dismissed tour comes back from the footer link (REPLAY_TOUR_EVENT).
  *  - Dismissed state persisted in localStorage under `onboarding-tour-dismissed-v1`.
  *  - Server-render safe (guards `typeof window`).
  *  - Respects the user's `prefers-reduced-motion` via framer-motion defaults.
@@ -96,6 +97,23 @@ export function OnboardingTour() {
       window.clearTimeout(timer);
     };
   }, [onLanding]);
+
+  // The way back: a dismissed tour is not a lost tour. The footer link sends
+  // the replay event, and the tour starts again from its first step.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const replay = () => {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignore - the tour still shows for this visit
+      }
+      setStep(0);
+      setShow(true);
+    };
+    window.addEventListener(REPLAY_TOUR_EVENT, replay);
+    return () => window.removeEventListener(REPLAY_TOUR_EVENT, replay);
+  }, []);
 
   const persistDismiss = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -161,16 +179,9 @@ export function OnboardingTour() {
             </button>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <div className="flex gap-1" aria-hidden="true">
-              {steps.map((_, i) => (
-                <span
-                  key={i}
-                  className={`h-1.5 rounded-full transition-all ${
-                    i === step ? 'w-6 bg-primary' : 'w-1.5 bg-muted/40'
-                  }`}
-                />
-              ))}
-            </div>
+            <span className="font-mono text-annot text-muted-foreground" data-testid="tour-progress">
+              {t('progress', { current: step + 1, total: steps.length })}
+            </span>
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={dismiss}>
                 {t('skip')}

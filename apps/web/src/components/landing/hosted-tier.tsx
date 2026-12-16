@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { WaitlistForm } from '@/components/landing/waitlist-form';
 import { OutboundLink } from '@/components/shell/outbound-link';
+import { formatPlanAmount, PLAN_ORDER, PLANS } from '@/lib/plans';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
 
 /**
@@ -35,11 +36,19 @@ export async function HostedTier() {
                 read together with the tier it belongs to (WCAG 1.3.1). */}
             <caption className="sr-only">{t('exits.hosted.priceCaption')}</caption>
             <tbody>
-              {[
-                [t('exits.hosted.priceFree'), t('exits.hosted.priceFreeValue')],
-                [t('exits.hosted.pricePro'), t('exits.hosted.priceProValue')],
-                [t('exits.hosted.priceEnterprise'), t('exits.hosted.priceEnterpriseValue')],
-              ].map(([label, value], index) => (
+              {PLAN_ORDER.map((id) => {
+                // The price is read from the plans module, never from a
+                // catalogue: one number, one place.
+                const plan = PLANS[id];
+                const amount = formatPlanAmount(plan);
+                const value =
+                  amount === null
+                    ? t('exits.hosted.priceCustom')
+                    : plan.period === 'month'
+                      ? t('exits.hosted.pricePerMonth', { price: amount })
+                      : amount;
+                return [t(`exits.hosted.price${id[0].toUpperCase()}${id.slice(1)}`), value];
+              }).map(([label, value], index) => (
                 <tr key={label} className={index === 2 ? 'border-y border-border' : 'border-t border-border'}>
                   <th scope="row" className="py-1.75 text-left font-normal">
                     {label}
@@ -49,6 +58,7 @@ export async function HostedTier() {
               ))}
             </tbody>
           </table>
+          <p className="m-0 text-annot text-muted-foreground">{t('compare.noteRight')}</p>
 
           <OutboundLink
             outboundTarget="propvector"

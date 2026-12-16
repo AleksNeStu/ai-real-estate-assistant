@@ -73,9 +73,17 @@ describe('the gate on the account routes', () => {
     await waitFor(() => {
       expect(screen.getByText('Your shortlists')).toBeInTheDocument();
     });
-    expect(screen.getByText('/favorites · needs an account')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Your shortlists' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Create an account' })).toBeInTheDocument();
+    // The paywall moment: what the visitor already has, the plan and its
+    // price from the plans module, and a way out of the same weight.
+    expect(screen.getByTestId('gate-have')).toHaveTextContent('Official register prices');
+    expect(screen.getByTestId('gate-price')).toHaveTextContent('$0');
+    const notNow = screen.getByRole('link', { name: 'Not now' });
+    expect(notNow).toHaveAttribute('href', '/en/search');
+    expect(notNow.className).toBe(screen.getByRole('link', { name: 'Sign in' }).className);
+    expect(screen.getByText('After you sign in you come back to this page.')).toBeInTheDocument();
     expect(screen.queryByText('the favourites page')).not.toBeInTheDocument();
   });
 

@@ -2169,10 +2169,6 @@
     "pattern": "Formato inválido"
   },
   "tour": {
-    "welcome": {
-      "title": "Bem-vindo ao Assistente Imobiliário com IA",
-      "body": "Cinco passos curtos pelo app. Você pode pular quando quiser."
-    },
     "search": {
       "title": "Pesquisa em linguagem natural",
       "body": "Tente digitar «apartamento de 2 quartos em Cracóvia por menos de 500k» — os filtros são extraídos automaticamente."
@@ -2184,10 +2180,6 @@
     "valuation": {
       "title": "Avaliação com IA e previsão",
       "body": "Cole o id de um imóvel ou informe as características: você recebe o valor atual com previsões para 1, 3, 5 e 10 anos e uma faixa de confiança."
-    },
-    "languages": {
-      "title": "9 idiomas",
-      "body": "Troque o idioma da interface e do chat no seletor de idioma da barra superior."
     },
     "skip": "Saltar",
     "next": "Próximo",
@@ -3411,17 +3403,15 @@
       "instrumentAssumption": "≈/mês: {down}% de entrada, {years} anos, juros de {rate}%"
     },
     "chips": {
-      "label": "Experimente um destes:",
       "1": "Apartamento de 2 quartos em Kraków por menos de 500k",
       "2": "Casa familiar com jardim, Warsaw",
       "3": "Estúdio perto do centro da cidade, Wrocław",
       "4": "Imóvel de investimento, Gdańsk, ROI > 5%",
       "5": "Comparar opções de crédito para 400k",
-      "6": "Arrendamentos que aceitam animais por menos de 3000 PLN/mo"
+      "6": "Arrendamentos que aceitam animais por menos de 3000 PLN/mo",
+      "label": "Experimente um destes:"
     },
     "features": {
-      "title": "Um assistente para toda a questão do imóvel.",
-      "body": "Cada linha abre a parte da demo que descreve. As seis funcionam sem conta.",
       "1": {
         "title": "Busca em linguagem natural",
         "text": "Diga o que quer. Os filtros são extraídos da frase; o catálogo é pesquisado por significado e por palavra-chave.",
@@ -3451,7 +3441,9 @@
         "title": "Diretório de agentes",
         "text": "Agentes e os seus anúncios, com um formulário de contacto e pedidos de visita.",
         "route": "/agents"
-      }
+      },
+      "title": "Um assistente para toda a questão do imóvel.",
+      "body": "Cada linha abre a parte da demo que descreve. As seis funcionam sem conta."
     },
     "data": {
       "title": "Dados e cobertura, à data de hoje.",
@@ -3479,7 +3471,6 @@
       ]
     },
     "limits": {
-      "title": "O que a demo é, e o que não é.",
       "1": {
         "title": "Um modelo que pagamos nós",
         "text": "A demo responde com um modelo hospedado e recorre a um local se o hospedado não estiver disponível, por isso explorar não custa nada e não exige conta."
@@ -3491,7 +3482,8 @@
       "3": {
         "title": "Os seus próprios dados",
         "text": "SQLite mais um índice ChromaDB num volume que lhe pertence, no seu país, atrás da sua própria autenticação."
-      }
+      },
+      "title": "O que a demo é, e o que não é."
     },
     "exits": {
       "run": {
@@ -3514,9 +3506,8 @@
         "priceFree": "Free",
         "pricePro": "Pro",
         "priceEnterprise": "Enterprise",
-        "priceFreeValue": "$0",
-        "priceProValue": "$29/mo",
-        "priceEnterpriseValue": "personalizado",
+        "priceCustom": "personalizado",
+        "pricePerMonth": "{price}/mo",
         "priceCaption": "Preços do PropVector AI",
         "waitlistLabel": "E-mail para o lançamento do PropVector AI",
         "waitlistPlaceholder": "you@company.com",
@@ -3548,7 +3539,6 @@
       "columnRepo": "Este repositório",
       "columnHosted": "PropVector AI",
       "caption": "Comparação de funcionalidades: este repositório face ao PropVector AI",
-      "noteLeft": "Free $0 · Pro $29/mo · Enterprise (personalizado)",
       "noteRight": "Os níveis refletem o roadmap público e podem mudar antes do lançamento.",
       "rows": [
         {
@@ -3680,9 +3670,6 @@
       "licenceText": "Licença MIT",
       "localesLabel": "Idioma"
     },
-    "demo": {
-      "phoneLink": "Experimente a busca ao vivo"
-    },
     "opensource": {
       "title": "Código aberto, grátis para executar e alterar."
     }
@@ -3734,7 +3721,6 @@
     }
   },
   "gate": {
-    "eyebrow": "{route} · precisa de conta",
     "signIn": "Entrar",
     "createAccount": "Criar uma conta",
     "preview": "Pré-visualizar o estado com sessão iniciada",

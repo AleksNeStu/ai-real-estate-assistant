@@ -473,6 +473,36 @@
   animation: cluster-expand 0.2s ease-out;
 }
 
+/* The landing walkthrough. The stage keeps one aspect ratio per breakpoint,
+   so switching a step never moves the page (CLS 0). The bar under the
+   active step fills for as long as the step stays; it stops where it is
+   when the walkthrough is paused. */
+.walkthrough-stage {
+  aspect-ratio: 4 / 5;
+}
+@media (min-width: 640px) {
+  .walkthrough-stage {
+    aspect-ratio: 16 / 9;
+  }
+}
+@keyframes walkthrough-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+.walkthrough-progress {
+  width: 0%;
+  animation-name: walkthrough-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.walkthrough-progress[data-running='false'] {
+  animation-play-state: paused;
+}
+
 /* Reduced motion (DESIGN.md §6). The design says motion respects
    `prefers-reduced-motion`, and until now only the clip on the landing did.
    The rule is global: the animations run to their end state in an instant

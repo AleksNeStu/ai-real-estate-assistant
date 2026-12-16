@@ -2169,10 +2169,6 @@
     "pattern": "Ungültiges Format"
   },
   "tour": {
-    "welcome": {
-      "title": "Willkommen beim KI-Immobilienassistenten",
-      "body": "Fünf kurze Schritte durch die App. Jederzeit überspringbar."
-    },
     "search": {
       "title": "Suche in natürlicher Sprache",
       "body": "Versuche „2-Zimmer-Wohnung in Krakau unter 500k“ einzutippen — Filter werden automatisch extrahiert."
@@ -2184,10 +2180,6 @@
     "valuation": {
       "title": "KI-Bewertung mit Prognose",
       "body": "Füge eine Objekt-ID ein oder gib Merkmale ein — du erhältst den aktuellen Wert mit Prognosen für 1, 3, 5 und 10 Jahre und einem Konfidenzband."
-    },
-    "languages": {
-      "title": "9 Sprachen",
-      "body": "Wechsle Oberflächen- und Chatsprache über die Sprachauswahl in der oberen Leiste."
     },
     "skip": "Überspringen",
     "next": "Weiter",
@@ -3411,17 +3403,15 @@
       "instrumentAssumption": "≈/Mon.: {down} % Eigenkapital, {years} Jahre, {rate} % Zins"
     },
     "chips": {
-      "label": "Probier eine davon:",
       "1": "2-Zimmer-Wohnung in Kraków unter 500k",
       "2": "Familienhaus mit Garten, Warsaw",
       "3": "Studio nahe dem Stadtzentrum, Wrocław",
       "4": "Anlageobjekt, Gdańsk, ROI > 5%",
       "5": "Hypothekenoptionen für 400k vergleichen",
-      "6": "Haustierfreundliche Mieten unter 3000 PLN/mo"
+      "6": "Haustierfreundliche Mieten unter 3000 PLN/mo",
+      "label": "Probier eine davon:"
     },
     "features": {
-      "title": "Ein Assistent für die ganze Immobilienfrage.",
-      "body": "Jede Zeile öffnet den Teil der Demo, den sie beschreibt. Alle sechs funktionieren ohne Konto.",
       "1": {
         "title": "Natürliche Sprachsuche",
         "text": "Sag, was du willst. Filter werden aus dem Satz extrahiert; der Katalog wird nach Bedeutung und Stichwort durchsucht.",
@@ -3451,7 +3441,9 @@
         "title": "Maklerverzeichnis",
         "text": "Makler und ihre Angebote, mit Kontaktformular und Besichtigungsanfragen.",
         "route": "/agents"
-      }
+      },
+      "title": "Ein Assistent für die ganze Immobilienfrage.",
+      "body": "Jede Zeile öffnet den Teil der Demo, den sie beschreibt. Alle sechs funktionieren ohne Konto."
     },
     "data": {
       "title": "Daten und Abdeckung, Stand heute.",
@@ -3479,7 +3471,6 @@
       ]
     },
     "limits": {
-      "title": "Was die Demo ist — und was nicht.",
       "1": {
         "title": "Ein Modell, für das wir zahlen",
         "text": "Die Demo antwortet mit einem gehosteten Modell und weicht auf ein lokales aus, wenn das gehostete nicht erreichbar ist — das Herumprobieren kostet nichts und braucht kein Konto."
@@ -3491,7 +3482,8 @@
       "3": {
         "title": "Deine eigenen Daten",
         "text": "SQLite plus ein ChromaDB-Index auf einem Volume, das dir gehört, in deinem Land, hinter deiner eigenen Authentifizierung."
-      }
+      },
+      "title": "Was die Demo ist — und was nicht."
     },
     "exits": {
       "run": {
@@ -3514,9 +3506,8 @@
         "priceFree": "Free",
         "pricePro": "Pro",
         "priceEnterprise": "Enterprise",
-        "priceFreeValue": "$0",
-        "priceProValue": "$29/mo",
-        "priceEnterpriseValue": "individuell",
+        "priceCustom": "individuell",
+        "pricePerMonth": "{price}/mo",
         "priceCaption": "Preise von PropVector AI",
         "waitlistLabel": "E-Mail zum Start von PropVector AI",
         "waitlistPlaceholder": "you@company.com",
@@ -3548,7 +3539,6 @@
       "columnRepo": "Dieses Repository",
       "columnHosted": "PropVector AI",
       "caption": "Funktionsvergleich: dieses Repository gegen PropVector AI",
-      "noteLeft": "Free $0 · Pro $29/mo · Enterprise (individuell)",
       "noteRight": "Die Stufen entsprechen der öffentlichen Roadmap und können sich vor dem Start ändern.",
       "rows": [
         {
@@ -3680,9 +3670,6 @@
       "licenceText": "MIT-Lizenz",
       "localesLabel": "Sprache"
     },
-    "demo": {
-      "phoneLink": "Die Live-Suche ausprobieren"
-    },
     "opensource": {
       "title": "Open Source, frei zu betreiben und zu ändern."
     }
@@ -3734,7 +3721,6 @@
     }
   },
   "gate": {
-    "eyebrow": "{route} · braucht ein Konto",
     "signIn": "Anmelden",
     "createAccount": "Konto erstellen",
     "preview": "Angemeldeten Zustand ansehen",

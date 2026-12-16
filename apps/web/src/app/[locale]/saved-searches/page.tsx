@@ -30,6 +30,7 @@ import type { SavedSearch } from '@/lib/types';
 
 export default function SavedSearchesPage() {
   const t = useTranslations('pages.savedSearches');
+  const tEmpty = useTranslations('empty');
   const locale = useLocale();
   const [searches, setSearches] = useState<SavedSearch[]>([]);
   const [loading, setLoading] = useState(true);
@@ -213,6 +214,7 @@ export default function SavedSearchesPage() {
       {searches.length === 0 ? (
         <div className="mt-6">
           <EmptyState
+              steps={tEmpty.raw('savedSearchesSteps') as string[]}
             icon={Search}
             title={t('emptyTitle')}
             description={t('emptyDescription')}

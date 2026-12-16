@@ -1,24 +1,19 @@
 import { getTranslations } from 'next-intl/server';
-import { Search } from 'lucide-react';
 
-import { HeroInstrument } from '@/components/landing/hero-instrument';
-import { Button } from '@/components/ui/button';
-import { GitHubStarButton } from '@/components/shell/github-star-button';
-import { OutboundLink } from '@/components/shell/outbound-link';
+import { SearchForm } from '@/components/landing/search-form';
+import { Walkthrough } from '@/components/landing/walkthrough/walkthrough';
 import { metrics } from '@/lib/metrics';
-import { LANDING_SLOTS, withSlot, withUtm } from '@/lib/utm';
+import { LANDING_SLOTS, withSlot } from '@/lib/utm';
 
 /**
  * The hero of the landing.
  *
- * Two columns: the promise and the instrument. The instrument is not a
- * picture of the product - it is the product, running the demo query against
- * the live catalogue.
- *
- * The first screen answers three questions and no more: what this is, how to
- * try it now, and where the paid version is. The open-source material (the
- * licence, the fork, the commands) belongs further down the page, where the
- * open-source section carries it.
+ * The first screen answers three questions and no more: what this is, who it
+ * is for, and what the button does. The promise and the one action sit on
+ * top; under them the walkthrough shows the path from a sentence to the
+ * official price in the product's own interface. The secondary paths (the
+ * hosted tier, the studio, the repository) live further down the page and in
+ * the top bar, so the first screen has one action.
  */
 export async function Hero({ locale }: { locale: string }) {
   const t = await getTranslations('landing');
@@ -36,10 +31,8 @@ export async function Hero({ locale }: { locale: string }) {
    *
    * Two of them are read off the repository - the providers the registry
    * holds and the languages the catalogues carry - because a number written
-   * into a message catalogue is a number that rots: the registry grew a
-   * provider and the landing page kept saying eighteen. The snapshot they
-   * come from is asserted against the registry by the drift guard, so the
-   * tile cannot show a number the product does not have.
+   * into a message catalogue is a number that rots. The snapshot they come
+   * from is asserted against the registry by the drift guard.
    *
    * The third one is a product claim, not a measurement: the demo answers
    * without an account and without a key.
@@ -51,81 +44,42 @@ export async function Hero({ locale }: { locale: string }) {
   ];
 
   return (
-    <>
-      <section className="border-b border-border">
-        <div className="mx-auto grid max-w-page grid-cols-1 items-stretch gap-14 px-6 pb-16 pt-18 lg:grid-cols-[minmax(0,1fr)_600px]">
-          <div className="flex flex-col gap-6 pt-3">
+    <section className="border-b border-border">
+      <div className="mx-auto flex max-w-page flex-col gap-12 px-6 pb-16 pt-18">
+        <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="flex flex-col gap-6">
             <h1 className="text-section font-semibold lg:text-hero">{t('hero.title')}</h1>
             <p className="max-w-2xl text-lede text-muted-foreground">{t('hero.body')}</p>
-
-            <form
-              action={`/${locale}/search`}
-              method="get"
-              className="flex flex-col gap-1.5 rounded-xl border border-border bg-background p-1.5 sm:flex-row"
-            >
-              <label className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5">
-                <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span className="sr-only">{t('hero.placeholder')}</span>
-                <input
-                  name="q"
-                  type="search"
-                  defaultValue={t('chips.1')}
-                  placeholder={t('hero.placeholder')}
-                  className="h-11 w-full min-w-0 border-0 bg-transparent text-body text-foreground focus-visible:outline-2 focus-visible:outline-ring placeholder:text-muted-foreground"
-                />
-              </label>
-              {/* The one teal action of the first view. */}
-              <Button type="submit" className="h-11 w-full gap-2 px-4.5 text-body sm:w-auto">
-                {t('hero.ctaSearch')} →
-              </Button>
-            </form>
-
-            <div className="flex flex-wrap items-center gap-4.5 text-app font-medium">
-              <a href="#hosted" className="inline-flex min-h-11 items-center text-foreground hover:underline sm:min-h-0">
-                {t('hero.ctaHosted')} →
-              </a>
-              <OutboundLink
-                outboundTarget="nestlab"
-                campaign="studio"
-                slot={LANDING_SLOTS.heroTalk}
-                href={withUtm('https://nestlab.tech/services', {
-                  medium: 'landing',
-                  campaign: 'studio',
-                  content: LANDING_SLOTS.heroTalk,
-                })}
-                className="inline-flex min-h-11 items-center text-foreground hover:underline sm:min-h-0"
-              >
-                {t('hero.ctaTalk')} →
-              </OutboundLink>
-              <GitHubStarButton slot={LANDING_SLOTS.heroStar} medium="landing" size="compact" />
-            </div>
-
-            <div className="mt-auto grid grid-cols-3 gap-4 border-t border-border pt-5 sm:gap-7">
-              {stats.map((stat) => (
-                <div key={stat.label} className="flex flex-col">
-                  <span className="font-mono text-h3 font-semibold">{stat.value}</span>
-                  <span className="text-annot text-muted-foreground">{stat.label}</span>
-                </div>
-              ))}
-            </div>
+            {/* The one teal action of the first view. */}
+            <SearchForm locale={locale} defaultQuery={t('chips.1')} />
+            <p className="m-0 text-label text-muted-foreground">{t('hero.demoNote')}</p>
           </div>
 
-          <HeroInstrument query={t('chips.1')} locale={locale} />
+          <div className="grid grid-cols-3 gap-4 border-t border-border pt-5 sm:gap-7 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col">
+                <span className="font-mono text-h3 font-semibold">{stat.value}</span>
+                <span className="text-annot text-muted-foreground">{stat.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="mx-auto flex max-w-page flex-wrap items-center gap-2 px-6 pb-10">
+        <Walkthrough locale={locale} />
+
+        <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-label text-muted-foreground">{t('chips.label')}</span>
           {chips.map((chip, position) => (
             <a
               key={chip.label}
               href={chip.href}
-              className={`${position >= 4 ? 'hidden md:inline-flex' : 'inline-flex'} items-center rounded-full border border-border px-3 py-2 text-label text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring`}
+              className={`${position >= 4 ? 'hidden md:inline-flex' : 'inline-flex'} min-h-10 items-center rounded-full border border-border px-3 py-2 text-label text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring`}
             >
               {chip.label}
             </a>
           ))}
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
