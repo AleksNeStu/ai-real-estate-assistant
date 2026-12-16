@@ -64,22 +64,22 @@ async function keepBaseline(testInfo: TestInfo, name: string, page: Page): Promi
 }
 
 test.describe('The landing', () => {
-  test('the map, the priced rows and the exit controls fit the width', async ({ page }, testInfo) => {
+  test('the walkthrough, its five steps and the exit controls fit the width', async ({ page }, testInfo) => {
     await mockLandingApis(page);
     await page.goto('/en/');
 
-    // The map panel of the hero.
-    await expect(page.locator('.leaflet-container').first()).toBeVisible({ timeout: 20000 });
+    // The walkthrough of the hero: five numbered steps of the interface.
+    const walkthrough = page.getByTestId('walkthrough');
+    await expect(walkthrough).toBeVisible({ timeout: 20000 });
+    const tabs = walkthrough.getByRole('tab');
+    await expect(tabs).toHaveCount(5);
 
-    // The three priced rows - the instrument of the hero.
-    const rows = page.getByTestId('instrument-row');
-    await expect(rows).toHaveCount(3, { timeout: 20000 });
-
-    // A row carries its four numbers in one row at the desktop width and in
-    // two at the phone one. Either way the row holds all of them: the
-    // instrument clips what does not fit, so a clipped row is a price cut
-    // in half.
-    expect(await clippedWidth(rows.first())).toBeLessThanOrEqual(1);
+    // The matches step draws the priced rows; the stage clips what does not
+    // fit, so a clipped row would be a price cut in half.
+    await tabs.nth(1).click();
+    const panel = walkthrough.getByRole('tabpanel');
+    await expect(panel).toBeVisible();
+    expect(await clippedWidth(panel.getByTestId('property-card').first())).toBeLessThanOrEqual(1);
 
     // The exit controls. The landing was rebuilt: the waitlist sits in the
     // hosted tier now and the open-source material in its own section.

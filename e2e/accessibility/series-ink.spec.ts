@@ -19,6 +19,7 @@
  * would pass while proving nothing.
  */
 
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { test, expect, type Page } from '@playwright/test';
@@ -46,12 +47,12 @@ interface Sample {
  * The root of the repository.
  *
  * Playwright's `config.rootDir` is the directory the specs live in, so the
- * root is found by walking up to the one that holds the artifact.
+ * root is found by walking up to the one that holds the artifact's builder.
  */
 function repoRoot(rootDir: string): string {
   let dir = rootDir;
   for (let depth = 0; depth < 5; depth += 1) {
-    if (fs.existsSync(path.join(dir, 'docs', 'design-system', 'index.html'))) return dir;
+    if (fs.existsSync(path.join(dir, 'scripts', 'design', 'build_design_system.js'))) return dir;
     const parent = path.dirname(dir);
     if (parent === dir) break;
     dir = parent;
@@ -61,7 +62,16 @@ function repoRoot(rootDir: string): string {
 
 /** The file URL of the artifact, in the form a browser accepts. */
 function artifactUrl(rootDir: string): string {
-  const file = path.join(repoRoot(rootDir), 'docs', 'design-system', 'index.html');
+  const root = repoRoot(rootDir);
+  const file = path.join(root, 'docs', 'design-system', 'index.html');
+  // The artifact is gitignored, so a clean checkout (CI) has none: it is
+  // built from the checkout's own stylesheet - the file is ignored by git.
+  if (!fs.existsSync(file)) {
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'design', 'build_design_system.js')], {
+      cwd: root,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  }
   return `file://${file.replace(/\\/g, '/')}`;
 }
 
