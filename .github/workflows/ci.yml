@@ -952,6 +952,273 @@ jobs:
           POSTGRES_PASSWORD: ci-profile-not-started # pragma: allowlist secret - a throwaway value for a service that never starts
         run: docker compose -f deploy/compose/docker-compose.yml down --volumes --remove-orphans
 
+  # The self-hosted stack's own smoke.
+  #
+  # `deploy/docker-compose.selfhosted.yml` is a PUBLIC artefact - it is the
+  # file an operator copies onto their own server - and until now nothing in
+  # this pipeline ever read it. The compose-stack job above proves the LOCAL
+  # stack (it builds from source); the self-hosted file was only ever proved
+  # by hand, on a server, by the deploy workflow. A file that cannot come up
+  # is a file an operator meets ALONE, on their own machine.
+  #
+  # So the file gets a CI smoke of its own: it is parsed, it is brought up
+  # with the images THIS commit builds, the backend's /health and the
+  # frontend's / are proved to answer 200, and the stack is torn down again.
+  # A red smoke fails the pipeline - the same contract the compose-stack job
+  # has.
+  selfhosted-smoke:
+    runs-on: ubuntu-24.04
+    # The budget: a cold build of the two images (~12 min), the backend's own
+    # 300 s start period, the 15-minute wait for its /health and the
+    # 10-minute wait for the frontend's /. The cap is above all of it.
+    timeout-minutes: 60
+    env:
+      SELFHOSTED_COMPOSE: deploy/docker-compose.selfhosted.yml
+      # The project name, so this stack never collides with the local one
+      # (which lives in deploy/compose/ and carries its own name).
+      COMPOSE_PROJECT_NAME: selfhosted-smoke
+      # The images the compose file resolves. The smoke BUILDS them and tags
+      # them to exactly these references: a `:latest` pulled from GHCR would
+      # be a different image on every run, so the smoke would prove nothing
+      # about the commit it ran on.
+      AIRE_IMAGE_REPO: ci-smoke/aire
+      AIRE_IMAGE_TAG: ci-smoke
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Write the throwaway .env the compose file reads
+        run: |
+          set -euo pipefail
+          # The compose file reads its environment from the .env NEXT TO IT
+          # (deploy/.env) - the deployment's own file, which never enters
+          # this repository. The stack cannot even be parsed without it, so
+          # the smoke writes one.
+          #
+          # The values are generated here and die with the runner. They are
+          # not credentials: they are placeholders that have to EXIST (the
+          # application has no default API key, and the JWT signing key and
+          # the password pepper are the deployment's own), and no value of
+          # them is ever written into the tree.
+          {
+            printf 'AIRE_IMAGE_REPO=%s\n' "$AIRE_IMAGE_REPO"
+            printf 'AIRE_IMAGE_TAG=%s\n' "$AIRE_IMAGE_TAG"
+            printf 'AIRE_BIND=127.0.0.1\n'
+            printf 'AIRE_PORT=3000\n'
+            printf 'API_ACCESS_KEY=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
+            printf 'JWT_SECRET_KEY=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+            printf 'SECURITY_PEPPER=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+            printf 'CORS_ALLOW_ORIGINS=http://127.0.0.1:3000\n'
+            printf 'NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000\n'
+          } > deploy/.env
+          echo "the throwaway .env is written"
+
+      - name: Validate the compose file
+        run: |
+          set -euo pipefail
+          # The file has to PARSE, and it has to parse EARLY: the checks
+          # below cost seconds, while the build that follows costs twelve
+          # minutes - a broken file must not be discovered after the images
+          # are built.
+          #
+          # An unresolved variable or a broken service definition is a defect
+          # an operator would only meet on their own server, after the copy
+          # and the SSH and the .env.
+          #
+          # `config --quiet` alone does NOT catch an unresolved variable: it
+          # exits 0 and writes a warning to stderr ("The "X" variable is not
+          # set. Defaulting to a blank string."). The warning IS the
+          # failure, so stderr is captured in a file and read - the exit
+          # code covers the file that does not parse at all.
+          warn_file=$(mktemp)
+          if ! docker compose -f "$SELFHOSTED_COMPOSE" config --quiet 2>"$warn_file"; then
+            echo "::error::the self-hosted compose file does not parse" >&2
+            cat "$warn_file" >&2
+            exit 1
+          fi
+          cat "$warn_file" >&2
+          if grep -q "variable is not set" "$warn_file"; then
+            echo "::error::the self-hosted compose file references an unresolved variable" >&2
+            exit 1
+          fi
+          echo "the compose file is valid"
+
+          # PROVE THE GUARD IS LIVE.
+          #
+          # Every ${...} in the committed file carries a `:-` default, so the
+          # check above can never fire on the file as it stands - a guard
+          # that has never fired is not a guard. This self-test takes a COPY
+          # of the file, strips the default off one variable (so it becomes
+          # a bare ${AIRE_GUARD_SELFTEST_UNSET}, which no .env defines), and
+          # requires the very same check to reject that copy. If the check
+          # passes the copy, the guard is dead and the step fails.
+          probe_dir=$(mktemp -d)
+          cp "$SELFHOSTED_COMPOSE" "$probe_dir/docker-compose.yml"
+          cp deploy/.env "$probe_dir/.env"
+          sed -i 's/${AIRE_BIND:-127\.0\.0\.1}/${AIRE_GUARD_SELFTEST_UNSET}/' \
+            "$probe_dir/docker-compose.yml"
+          if ! grep -q 'AIRE_GUARD_SELFTEST_UNSET' "$probe_dir/docker-compose.yml"; then
+            echo "::error::guard self-test: the sed did not alter the copy - the variable is gone" >&2
+            rm -rf "$probe_dir"
+            exit 1
+          fi
+          probe_warn="$probe_dir/warn.txt"
+          docker compose -f "$probe_dir/docker-compose.yml" config --quiet 2>"$probe_warn" || true
+          if grep -q "variable is not set" "$probe_warn"; then
+            echo "the unresolved-variable guard is live"
+          else
+            echo "::error::guard self-test: a bare variable was not detected" >&2
+            cat "$probe_warn" >&2
+            rm -rf "$probe_dir"
+            exit 1
+          fi
+          rm -rf "$probe_dir"
+
+      - name: Prepare the stack's mounted directories
+        run: |
+          set -euo pipefail
+          # The backend runs as uid 999 and writes the SQLite database, the
+          # audit log and the vector index into the two directories the
+          # compose file mounts. Docker creates a missing bind mount as
+          # root, and the container cannot write there - so the directories
+          # are read from the compose file itself and widened, exactly as
+          # the compose-stack job does for the local stack.
+          #
+          # The list is read back afterwards, so the step proves the
+          # directories it names are the ones it made - it does not assert
+          # a path it hardcoded, and the compose file stays free to move
+          # its state.
+          mapfile -t mount_dirs < <(docker compose -f "$SELFHOSTED_COMPOSE" config --format json \
+            | jq -r '.services | to_entries[] | .key as $s | (.value.volumes // [])[] | select(.type == "bind") | .source')
+          if [ "${#mount_dirs[@]}" -eq 0 ]; then
+            echo "ERROR: the compose file mounts no directory - the state would live in the container" >&2
+            exit 1
+          fi
+          for dir in "${mount_dirs[@]}"; do
+            mkdir -p "$dir"
+            chmod -R 0777 "$dir"
+          done
+          for dir in "${mount_dirs[@]}"; do
+            ls -ld "$dir"
+          done
+
+      - name: Build the images the compose file resolves
+        run: |
+          set -euo pipefail
+          docker --version
+          docker compose version
+          # The backend image: the same Dockerfile the release workflow
+          # builds, from the repository root (the same context it uses).
+          docker build -f deploy/docker/Dockerfile.backend \
+            -t "${AIRE_IMAGE_REPO}/backend:${AIRE_IMAGE_TAG}" .
+          # The frontend image. The public address of the deployment is baked
+          # into the bundle (Next inlines every NEXT_PUBLIC_*), so it is
+          # passed as the build argument the Dockerfile declares - the same
+          # one the release workflow passes.
+          docker build -f deploy/docker/Dockerfile.frontend \
+            --build-arg NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000 \
+            -t "${AIRE_IMAGE_REPO}/frontend:${AIRE_IMAGE_TAG}" .
+
+      - name: Bring the backend up and prove it answers /health
+        run: |
+          set -uo pipefail
+          # The images have to be HERE before anything is brought up:
+          # compose PULLS an image it cannot find locally, and
+          # `ci-smoke/aire/backend` is not on Docker Hub - so a build that
+          # did not happen would fail with a confusing 404 instead of
+          # naming the step that skipped. These two references are created
+          # by the build above and by nothing else.
+          if ! docker image inspect "${AIRE_IMAGE_REPO}/backend:${AIRE_IMAGE_TAG}" "${AIRE_IMAGE_REPO}/frontend:${AIRE_IMAGE_TAG}" >/dev/null; then
+            echo "::error::the images the compose file resolves are not in place - the build did not run" >&2
+            exit 1
+          fi
+          echo "both images are in place"
+          # The backend first, on its own: the frontend waits for it to be
+          # healthy, and a stack that comes up as one block hides which of
+          # the two is at fault.
+          docker compose -f "$SELFHOSTED_COMPOSE" up -d --no-deps backend
+          # The backend's health check allows 300 s of start period (the first
+          # boot embeds the demo catalogue), and the wait below allows 15
+          # minutes on top of it - the container's own output is printed if
+          # the wait runs out.
+          for attempt in $(seq 1 90); do
+            if docker compose -f "$SELFHOSTED_COMPOSE" exec -T backend \
+                curl --fail --silent --max-time 10 http://localhost:8000/health > /tmp/backend-health.json 2>/dev/null; then
+              echo "the backend answers /health (attempt $attempt/90):"
+              cat /tmp/backend-health.json
+              exit 0
+            fi
+            cid=$(docker compose -f "$SELFHOSTED_COMPOSE" ps -q backend 2>/dev/null || true)
+            if [ -z "$cid" ]; then
+              echo "the backend container was never created" >&2
+              break
+            fi
+            running=$(docker inspect --format '{{.State.Running}}' "$cid" 2>/dev/null || echo unknown)
+            if [ "$running" != "true" ]; then
+              echo "the backend container is not running (exit code $(docker inspect --format '{{.State.ExitCode}}' "$cid" 2>/dev/null || echo unknown))" >&2
+              break
+            fi
+            echo "waiting for the backend to answer /health (attempt $attempt/90)"
+            sleep 10
+          done
+          echo "the backend never answered /health" >&2
+          docker compose -f "$SELFHOSTED_COMPOSE" ps >&2 || true
+          docker compose -f "$SELFHOSTED_COMPOSE" logs --no-color --tail 200 backend >&2 || true
+          exit 1
+
+      - name: Bring the frontend up and prove it answers /
+        run: |
+          set -euo pipefail
+          # The whole stack now: the backend is healthy, so the frontend
+          # starts at once. A stack that refuses to come up prints its own
+          # output here - compose reports the symptom and nothing else.
+          if ! docker compose -f "$SELFHOSTED_COMPOSE" up -d; then
+            echo "the stack did not come up" >&2
+            docker compose -f "$SELFHOSTED_COMPOSE" ps >&2 || true
+            docker compose -f "$SELFHOSTED_COMPOSE" logs --no-color --tail 200 >&2 || true
+            exit 1
+          fi
+          # The frontend answers / with a redirect to the locale route, so the
+          # probe follows it - which is what the compose file's own health
+          # check does too (wget, which follows redirects).
+          code=000
+          for attempt in $(seq 1 60); do
+            code=$(curl -sSL -o /dev/null -w '%{http_code}' --max-time 20 http://127.0.0.1:3000/ 2>/dev/null || true)
+            if [ "$code" = "200" ]; then
+              echo "the frontend answers / with 200 (attempt $attempt/60)"
+              break
+            fi
+            echo "waiting for the frontend to answer / (attempt $attempt/60, last code $code)"
+            sleep 10
+          done
+          if [ "$code" != "200" ]; then
+            echo "the frontend did not answer / with 200 (last code $code)" >&2
+            docker compose -f "$SELFHOSTED_COMPOSE" ps >&2 || true
+            docker compose -f "$SELFHOSTED_COMPOSE" logs --no-color --tail 200 frontend >&2 || true
+            exit 1
+          fi
+          # The wiring, as a diagnostic: the frontend proxies the API to the
+          # backend and injects the key server-side, so this path answers 200
+          # only when both halves are up. It is reported, not gated - the
+          # two probes above are the contract.
+          proxy_code=$(curl -sSL -o /dev/null -w '%{http_code}' --max-time 20 http://127.0.0.1:3000/api/v1/health 2>/dev/null || true)
+          echo "the frontend's proxy answers /api/v1/health with $proxy_code"
+          echo "### Self-hosted smoke" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- the backend's /health answered 200" >> $GITHUB_STEP_SUMMARY
+          echo "- the frontend's / answered 200" >> $GITHUB_STEP_SUMMARY
+          echo "- the frontend's proxy answered /api/v1/health with $proxy_code" >> $GITHUB_STEP_SUMMARY
+
+      - name: Tear the stack down
+        if: always()
+        run: |
+          # The teardown runs even when a step above failed - a stack left
+          # behind is a runner that runs out of disk. A teardown that
+          # complains does not turn a green run red: the failure it would
+          # report is the one the step above already reported.
+          docker compose -f "$SELFHOSTED_COMPOSE" down --volumes --remove-orphans \
+            || echo "WARNING: the teardown reported a problem" >&2
+
   pipeline-health:
     runs-on: ubuntu-latest
     if: always()
@@ -959,7 +1226,7 @@ jobs:
             api-contract, cli-tests, backend-e2e, backend-resilience,
             frontend-build, security-sast, frontend-tests,
             security-deps, codeql-python, codeql-javascript, container-scan,
-            lighthouse, e2e, compose-stack]
+            lighthouse, e2e, compose-stack, selfhosted-smoke]
     permissions:
       contents: read
     steps:
