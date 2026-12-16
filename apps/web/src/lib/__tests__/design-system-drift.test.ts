@@ -1,9 +1,10 @@
 /**
  * The published design system carries the tokens the code has.
  *
- * `docs/design-system/index.html` is a committed artifact: it is built from
- * `apps/web/src/app/globals.css` and it is read by whoever picks the design
- * up. Once it is committed it can drift - and it did. A token was added to
+ * `docs/design-system/index.html` is a local artifact (gitignored, like the
+ * rest of the design notes): it is built from `apps/web/src/app/globals.css`
+ * and it is read by whoever picks the design up. Once it is built it can
+ * drift - and it did. A token was added to
  * the stylesheet, the artifact was not rebuilt, and the page went on
  * showing the old vocabulary. The repository's own checker
  * (`scripts/design/check_design_system.js`) said so - and nothing ran it, so
@@ -21,7 +22,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { describe, it, expect } from '@jest/globals';
+import { beforeAll, describe, it, expect } from '@jest/globals';
 
 const REPO_ROOT = path.join(__dirname, '..', '..', '..', '..', '..');
 
@@ -77,7 +78,21 @@ function copyOfTheCheckedTree(): string {
   return temp;
 }
 
+/** Where the built artifact lives, relative to the repository root. */
+const ARTIFACT_RELATIVE = path.join('docs', 'design-system', 'index.html');
+
 describe('the published design system', () => {
+  // The artifact is gitignored, so a clean checkout (CI) has none. It is
+  // built from the checkout's own stylesheet first - the file it writes is
+  // ignored by git - so both cases below always have something to compare.
+  beforeAll(() => {
+    if (fs.existsSync(path.join(REPO_ROOT, ARTIFACT_RELATIVE))) return;
+    execFileSync(process.execPath, [path.join(REPO_ROOT, 'scripts', 'design', 'build_design_system.js')], {
+      cwd: REPO_ROOT,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  });
+
   it('carries the tokens of the code', () => {
     const { code, output } = runChecker(REPO_ROOT);
     expect(output).toContain('no drift');

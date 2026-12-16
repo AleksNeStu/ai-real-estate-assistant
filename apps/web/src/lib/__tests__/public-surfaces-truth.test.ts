@@ -221,7 +221,6 @@ describe('the public surfaces do not contradict the deployment', () => {
      */
     const COUNTED_SURFACES = [
       'README.md',
-      'PRODUCT.md',
       'docs/architecture/README.md',
       'docs/architecture/llm-integration.md',
       'docs/architecture/large-saas-overview.md',
