@@ -1,20 +1,30 @@
 # SEO Indexing Setup — Google Search Console & Bing Webmaster Tools
 
-> **Demo address migration (prepared, not yet deployed).** The demo moves from
-> `realty.kittray.com` to `demo.propvectorai.com` (Stage 1 of the PropVector
-> brand move). Everything below that names `realty.kittray.com` or
+> **Demo address migration — live since 2026-12-16.** The demo moved from
+> `realty.kittray.com` to `https://demo.propvectorai.com` (Stage 1 of the
+> PropVector brand move). Everything below that names `realty.kittray.com` or
 > `sc-domain:kittray.com` is the historical record of the original setup. The
-> migration steps, to run once the deployment carries the new `SITE_URL`:
-> 1. Deploy the image built with `NEXT_PUBLIC_SITE_URL=https://demo.propvectorai.com`
->    (GitHub repository variable `SITE_URL`) and attach the host in Cloudflare.
-> 2. Verify the new property in Search Console: URL-prefix
->    `https://demo.propvectorai.com/` via a DNS TXT record on `propvectorai.com`,
->    or the domain property `sc-domain:propvectorai.com` if it is not verified yet.
-> 3. Submit `https://demo.propvectorai.com/sitemap.xml`; keep the old sitemap for now.
-> 4. Put a single-hop `301` on `realty.kittray.com` → `https://demo.propvectorai.com`
->    preserving path and query, and keep the `kittray.com` zone at least a year.
-> 5. Run **Change of Address** from `sc-domain:kittray.com` to the new property.
-> 6. Add `demo.propvectorai.com` in Bing Webmaster Tools and submit its sitemap.
+> migration state:
+> 1. Deployed the image built with `NEXT_PUBLIC_SITE_URL=https://demo.propvectorai.com`
+>    (GitHub repository variable `SITE_URL`) and attached the host in Cloudflare
+>    (Worker route + proxied placeholder record); canonical, `hreflang`,
+>    `og:url`, sitemap, robots.txt, llms.txt and security.txt all name the new host.
+> 2. The verified domain property `sc-domain:propvectorai.com` already covers
+>    `demo.propvectorai.com`; no extra URL-prefix property was needed.
+> 3. Submitted `https://demo.propvectorai.com/sitemap.xml` (233 URLs, status read
+>    back); the old sitemap is kept on `sc-domain:kittray.com`.
+> 4. The Worker answers a single-hop `301` from `realty.kittray.com` (and the
+>    `workers.dev` name) to `https://demo.propvectorai.com`, preserving path and
+>    query, with `/` landing on `/pl`; the `kittray.com` zone stays at least a year.
+> 5. **Change of Address** was attempted from `sc-domain:kittray.com` to
+>    `sc-domain:propvectorai.com` and Google's quick validation rejected it: the
+>    old domain's homepage (`kittray.com` apex) is retired by design and does not
+>    answer a 301, and the move is a subdomain move, not a whole-domain move. No
+>    change request was submitted. For this case Google's guidance is that the
+>    permanent 301s, the self-referencing canonicals and the new sitemap carry the
+>    signal.
+> 6. Added and verified `https://demo.propvectorai.com/` in Bing Webmaster Tools
+>    and submitted its sitemap.
 
 **Target:** `https://realty.kittray.com/`
 **Scope:** Public procedure only. No tokens, API keys, or credentials anywhere in this guide.
