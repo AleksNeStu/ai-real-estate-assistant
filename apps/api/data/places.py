@@ -129,6 +129,51 @@ DISTRICT_STREETS: dict[str, dict[str, tuple[str, ...]]] = {
         "Grunwald": ("Grunwaldzka", "FGSA", "Bukowiańska", "Skórzeccka", "Seweryna"),
         "Winogrady": ("Cieszkowskiego", "Pułaskiego", "Dołęgi", "Szypułkowska", "Lechicka"),
     },
+    "Łódź": {
+        "Śródmieście": ("Piotrkowska", "Sienkiewicza", "Narutowicza", "Tuwima", "Traugutta"),
+        "Bałuty": (
+            "Wojska Polskiego",
+            "Franciszkańska",
+            "Łagiewnicka",
+            "Pojezierska",
+            "Limanowskiego",
+        ),
+        "Górna": ("Pabianicka", "Rzgowska", "Paderewskiego", "Przybyszewskiego", "Tatrzańska"),
+        "Widzew": ("Piłsudskiego", "Milionowa", "Widzewska", "Niciarniana", "Maszynowa"),
+        "Politechniki": (
+            "Wróblewskiego",
+            "Politechniki",
+            "Radwańska",
+            "Żeromskiego",
+            "Skłodowskiej-Curie",
+        ),
+    },
+    "Katowice": {
+        "Śródmieście": ("Stawowa", "Mariacka", "3 Maja", "Warszawska", "Teatralna"),
+        "Ligota": ("Ligocka", "Piotra Skargi", "Rzepakowa", "Panewnicka", "Kolejowa"),
+        "Zawodzie": ("1 Maja", "Zawodzie", "Bogucicka", "Szopienicka", "Plebiscytowa"),
+        "Koszutka": ("Sokolska", "Grabowa", "Kościuszki", "Mikołowska", "Kilińskiego"),
+        "Brynów": ("Brysza", "Góreckiego", "Stefana Batorego", "Rolna", "Zgrzebnioka"),
+    },
+    "Lublin": {
+        "Stare Miasto": (
+            "Krakowskie Przedmieście",
+            "Lubartowska",
+            "Królewska",
+            "Plac Kaczyński",
+            "Grodzka",
+        ),
+        "LŚM": ("Kraśnicka", "Zana", "Głęboka", "Nadbystrzycka", "Wileńska"),
+        "Rury": ("Filaretów", "Rury", "Związkowa", "Głęboka", "Długa"),
+        "Czechów": ("Kompozytorów Polskich", "Bursaki", "Elsnera", "Kiepury", "Chopina"),
+        "Tatary": (
+            "Tatary",
+            "Bohaterów Monte Cassino",
+            "Kalinowszczyzna",
+            "Mełgiewska",
+            "Turystyczna",
+        ),
+    },
 }
 
 # The streets of every city, so a listing of a city carries an address of
@@ -145,6 +190,9 @@ CITY_STREETS: dict[str, tuple[str, ...]] = {
         "Włodkowica",
     ),
     "Poznań": ("Długa", "Święty Marcin", "Główny", "Mickiewicza", "Naramowicka"),
+    "Łódź": ("Piotrkowska", "Sienkiewicza", "Narutowicza", "Wojska Polskiego", "Pabianicka"),
+    "Katowice": ("Stawowa", "Mariacka", "3 Maja", "Warszawska", "Kościuszki"),
+    "Lublin": ("Krakowskie Przedmieście", "Lubartowska", "Królewska", "Zana", "Filaretów"),
 }
 
 # The register spells the city its own way; the catalogue of listings spells
@@ -158,6 +206,9 @@ _PLACE_SEEDS = (
     ("Gdańsk", "Gdańsk", "GDAŃSK", "2261", "pomorskie"),
     ("Wrocław", "Wrocław", "WROCŁAW", "0264", "dolnośląskie"),
     ("Poznań", "Poznań", "POZNAŃ", "3064", "wielkopolskie"),
+    ("Łódź", "Łódź", "ŁÓDŹ", "1061", "łódzkie"),
+    ("Katowice", "Katowice", "KATOWICE", "2469", "śląskie"),
+    ("Lublin", "Lublin", "LUBLIN", "0663", "lubelskie"),
 )
 
 

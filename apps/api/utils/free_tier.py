@@ -170,6 +170,20 @@ class FreeTierRateLimiter:
             self._daily.pop(key, None)
             self._hourly.pop(key, None)
 
+    @property
+    def budget_exhausted(self) -> bool:
+        """True when the shared daily budget of paid model calls is spent.
+
+        Read without the lock: the check is a cheap look at a list that only
+        grows under the lock, and it is used to pick the canned model rather
+        than to admit a paid call.
+        """
+        if self.global_daily_budget <= 0:
+            return False
+        cutoff = time.monotonic() - 86400
+        self._global = [t for t in self._global if t > cutoff]
+        return len(self._global) >= self.global_daily_budget
+
     def get_usage(self, key: str) -> dict[str, int]:
         """Return current usage counts for a key."""
         now = time.monotonic()
@@ -765,6 +779,15 @@ def get_llm_for_free_user(preferred: Optional[str] = None) -> Optional[BaseChatM
 
     if not settings.free_tier_enabled:
         return None
+
+    # The shared daily budget protects the operator's key from a whole day of
+    # visitor traffic. Once it is spent the demo does not go silent: it
+    # answers with the canned model, which costs nothing, instead of a 429
+    # that reads like the visitor did something wrong.
+    if get_free_tier_rate_limiter().budget_exhausted:
+        from core.demo import get_demo_llm
+
+        return get_demo_llm()
 
     cascade = _cascade(settings)
     if preferred and preferred in cascade:

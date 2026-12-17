@@ -166,6 +166,31 @@ class CatalogueStatsResponse(BaseModel):
     currencies: list[str] = Field(default_factory=list, description="Currencies in the catalogue")
 
 
+class CitySaleListing(BaseModel):
+    """One sale listing of a city, for the price-range control and its map."""
+
+    id: str = Field(..., description="Listing id")
+    title: Optional[str] = Field(None, description="Listing title")
+    price: float = Field(..., gt=0, description="Sale price")
+    currency: Optional[str] = Field(None, description="Currency of the price")
+    area_sqm: Optional[float] = Field(None, description="Area in m²")
+    rooms: Optional[float] = Field(None, description="Room count")
+    district: Optional[str] = Field(None, description="District")
+    property_type: Optional[str] = Field(None, description="Property type")
+    lat: Optional[float] = Field(None, description="Latitude")
+    lon: Optional[float] = Field(None, description="Longitude")
+
+
+class CitySaleListingsResponse(BaseModel):
+    """The sale listings of one city."""
+
+    city: str = Field(..., description="The city as the catalogue spells it")
+    currency: Optional[str] = Field(None, description="The currency the prices are in")
+    listings: list[CitySaleListing] = Field(
+        default_factory=list, description="Sale listings, cheapest first"
+    )
+
+
 class OutboundClickRequest(BaseModel):
     """A click that leaves the site."""
 

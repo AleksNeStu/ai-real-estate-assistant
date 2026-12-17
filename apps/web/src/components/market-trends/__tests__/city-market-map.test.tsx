@@ -1,43 +1,62 @@
-import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { CityMarketMap } from '../city-market-map';
 import { summariseCity } from '../city-market-stats';
 import type { Property, SearchResultItem } from '@/lib/types';
 
 /**
- * The catalogue on the map.
+ * The catalogue on the default map (MapLibre GL on OpenFreeMap).
  *
- * The map is a pane, not a picture: it draws one marker per city and hands
- * the pick back. The theme filter lives on the tile pane, so the tiles follow
- * the dark theme - the test asserts the map asks for that pane.
+ * The map instance is mocked; the test checks that every city becomes a
+ * marker at its coordinates, that a click picks the city, that the range
+ * pins appear for the filtered sales, and that zoom, fit and fullscreen
+ * drive the shared shell.
  */
-const getPaneMock = jest.fn(() => ({ style: {} as CSSStyleDeclaration }));
+const mockMap = {
+  zoomIn: jest.fn(),
+  zoomOut: jest.fn(),
+  fitBounds: jest.fn(),
+  on: jest.fn(),
+  off: jest.fn(),
+  getZoom: jest.fn(() => 6),
+  easeTo: jest.fn(),
+};
+const mockUseMaplibreMap = jest.fn(() => ({ map: mockMap, theme: 'light' }));
 
-jest.mock('leaflet', () => ({
-  divIcon: jest.fn(() => ({})),
+jest.mock('@/components/map/use-maplibre', () => ({
+  useMaplibreMap: (...args: unknown[]) => mockUseMaplibreMap(...args),
 }));
 
-jest.mock('react-leaflet', () => ({
-  MapContainer: ({ children }: { children: ReactNode }) => <div data-testid="map">{children}</div>,
-  TileLayer: () => <div data-testid="tile" />,
-  Marker: ({
-    children,
-    position,
-    eventHandlers,
-  }: {
-    children: ReactNode;
-    position: unknown;
-    eventHandlers?: { click?: () => void };
-  }) => (
-    <div data-testid="marker" data-position={JSON.stringify(position)}>
-      <button type="button" data-testid="marker-click" onClick={() => eventHandlers?.click?.()}>
-        click
-      </button>
-      {children}
-    </div>
-  ),
-  useMap: () => ({ getPane: getPaneMock }),
+const mockPush = jest.fn();
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: mockPush }),
+}));
+
+const mockMarkers: Array<{ element: HTMLElement; lngLat: [number, number] }> = [];
+
+jest.mock('maplibre-gl', () => ({
+  __esModule: true,
+  default: {
+    Marker: class {
+      element: HTMLElement;
+      lngLat: [number, number] = [0, 0];
+      constructor(options: { element: HTMLElement }) {
+        this.element = options.element;
+        mockMarkers.push(this);
+      }
+      setLngLat(lngLat: [number, number]) {
+        this.lngLat = lngLat;
+        return this;
+      }
+      addTo() {
+        return this;
+      }
+      remove() {
+        const index = mockMarkers.indexOf(this);
+        if (index >= 0) mockMarkers.splice(index, 1);
+      }
+    },
+  },
 }));
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
@@ -64,58 +83,85 @@ function makeResults(properties: Property[]): SearchResultItem[] {
   return properties.map((property, index) => ({ property, score: 0.95 - index * 0.05 }));
 }
 
+const warsaw = summariseCity('Warsaw', makeResults([makeProperty()]));
+const lublin = summariseCity('Lublin', []);
+
 describe('CityMarketMap', () => {
   beforeEach(() => {
-    getPaneMock.mockClear();
+    jest.clearAllMocks();
+    mockMarkers.length = 0;
   });
 
-  it('draws one marker per city of the catalogue', () => {
-    const cities = [
-      summariseCity('Warsaw', makeResults([makeProperty()])),
-      summariseCity('Lublin', []),
-    ];
+  it('draws one marker per city of the catalogue at [lon, lat]', async () => {
+    render(<CityMarketMap cities={[warsaw, lublin]} selected={null} onSelect={() => {}} />);
 
-    render(<CityMarketMap cities={cities} selected={null} onSelect={() => {}} />);
-
-    expect(screen.getAllByTestId('marker')).toHaveLength(2);
+    await waitFor(() => expect(mockMarkers).toHaveLength(2));
+    expect(mockMarkers[0].lngLat).toEqual([21.0122, 52.2297]);
+    expect(mockMarkers[0].element.getAttribute('data-city')).toBe('Warsaw');
+    expect(mockMarkers[1].element.getAttribute('data-city')).toBe('Lublin');
   });
 
-  it('places the marker of a city at that city', () => {
-    const cities = [summariseCity('Warsaw', makeResults([makeProperty()]))];
-
-    render(<CityMarketMap cities={cities} selected={null} onSelect={() => {}} />);
-
-    expect(screen.getByTestId('marker').getAttribute('data-position')).toBe('[52.2297,21.0122]');
-  });
-
-  it('hands the picked city back', () => {
+  it('hands the picked city back', async () => {
     const onSelect = jest.fn();
-    const cities = [
-      summariseCity('Warsaw', makeResults([makeProperty()])),
-      summariseCity('Lublin', []),
-    ];
+    render(<CityMarketMap cities={[warsaw, lublin]} selected={null} onSelect={onSelect} />);
 
-    render(<CityMarketMap cities={cities} selected={null} onSelect={onSelect} />);
-
-    screen.getAllByTestId('marker-click')[1].click();
+    await waitFor(() => expect(mockMarkers).toHaveLength(2));
+    mockMarkers[1].element.click();
 
     expect(onSelect).toHaveBeenCalledWith('Lublin');
   });
 
-  it('says what the two kinds of marker mean', () => {
-    const cities = [summariseCity('Warsaw', makeResults([makeProperty()]))];
+  it('draws the filtered sale listings as price pins and opens their page', async () => {
+    render(
+      <CityMarketMap
+        cities={[warsaw]}
+        selected="Warsaw"
+        onSelect={() => {}}
+        salePoints={[
+          { id: 's1', lat: 52.24, lon: 21.01, price: 450000, currency: 'PLN', title: 'Sale' },
+        ]}
+      />
+    );
 
-    render(<CityMarketMap cities={cities} selected={null} onSelect={() => {}} />);
+    await waitFor(() => expect(mockMarkers).toHaveLength(2));
+    const sale = mockMarkers[1];
+    expect(sale.element.getAttribute('data-testid')).toBe('city-sale-pin');
+    expect(sale.lngLat).toEqual([21.01, 52.24]);
+    sale.element.click();
+    expect(mockPush).toHaveBeenCalledWith('/en/property/s1');
+  });
+
+  it('says what the two kinds of marker mean', () => {
+    render(<CityMarketMap cities={[warsaw]} selected={null} onSelect={() => {}} />);
 
     expect(screen.getByText('listings in catalogue')).toBeInTheDocument();
     expect(screen.getByText('no listings yet')).toBeInTheDocument();
   });
 
-  it('filters the tile pane, so the tiles follow the dark theme', () => {
-    const cities = [summariseCity('Warsaw', makeResults([makeProperty()]))];
+  it('drives the map through the shared zoom, fit and fullscreen controls', async () => {
+    const { container } = render(
+      <CityMarketMap cities={[warsaw]} selected={null} onSelect={() => {}} />
+    );
+    const frame = screen.getByTestId('city-map-frame');
 
-    render(<CityMarketMap cities={cities} selected={null} onSelect={() => {}} />);
+    fireEvent.click(screen.getByTestId('city-map-zoom-in'));
+    fireEvent.click(screen.getByTestId('city-map-zoom-out'));
+    fireEvent.click(screen.getByTestId('city-map-fit'));
+    expect(mockMap.zoomIn).toHaveBeenCalledTimes(1);
+    expect(mockMap.zoomOut).toHaveBeenCalledTimes(1);
+    expect(mockMap.fitBounds).toHaveBeenCalledTimes(1);
 
-    expect(getPaneMock).toHaveBeenCalledWith('tilePane');
+    expect(frame).toHaveAttribute('data-expanded', 'false');
+    fireEvent.click(screen.getByTestId('city-map-expand'));
+    expect(frame).toHaveAttribute('data-expanded', 'true');
+    expect(container.querySelector('.fixed.inset-0')).not.toBeNull();
+
+    // The map stays mounted while expanded, and Escape closes the overlay.
+    expect(mockUseMaplibreMap).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ expanded: true })
+    );
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(frame).toHaveAttribute('data-expanded', 'false');
   });
 });

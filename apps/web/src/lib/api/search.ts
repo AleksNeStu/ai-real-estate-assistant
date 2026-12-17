@@ -7,6 +7,7 @@ import type {
   SearchResponse,
   ExportFormat,
   ExportPropertiesRequest,
+  CatalogueCitySaleListings,
   CatalogueStats,
 } from '../types';
 
@@ -103,4 +104,17 @@ export async function getCatalogueStats(): Promise<CatalogueStats> {
     headers: buildHeaders(),
   });
   return handleResponse<CatalogueStats>(response);
+}
+
+/**
+ * The sale listings of one city, cheapest first - what the city overview's
+ * price-range control filters. The city may be spelled with or without the
+ * Polish diacritics: the server folds both to one key.
+ */
+export async function getCitySaleListings(city: string): Promise<CatalogueCitySaleListings> {
+  const response = await safeFetch(
+    `${getApiUrl()}/catalogue/cities/${encodeURIComponent(city)}/sales`,
+    { headers: buildHeaders() }
+  );
+  return handleResponse<CatalogueCitySaleListings>(response);
 }

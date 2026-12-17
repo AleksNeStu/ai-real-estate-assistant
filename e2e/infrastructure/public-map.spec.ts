@@ -7,10 +7,11 @@
  * anonymous visitor would, and asserts that the map draws the listings as
  * pins that state their price and open the listing.
  *
- * The map needs no paid provider: the default path is Leaflet over the free
- * OpenStreetMap tiles. The enhanced path (Mapbox) needs a token, so the
- * switch is only offered where the token exists - a switch that opens a map
- * the provider refuses to serve would show a grey rectangle.
+ * The map needs no paid provider: the default path is MapLibre over the free
+ * OpenFreeMap vector tiles, with Leaflet over OpenStreetMap as the opt-in
+ * fallback. The enhanced path (Mapbox) needs a token, so the switch is only
+ * offered where the token exists - a switch that opens a map the provider
+ * refuses to serve would show a grey rectangle.
  *
  * Run with:
  *   E2E_STACK=true STACK_BACKEND_URL=... STACK_FRONTEND_URL=... \
@@ -81,8 +82,8 @@ test.describe('The map of the public demo', () => {
     const map = page.locator('[role="application"]');
     await expect(map).toBeVisible({ timeout: 60_000 });
 
-    // The pins: Leaflet draws a marker per listing.
-    const pins = page.locator('.leaflet-marker-icon');
+    // The pins: the map draws a DOM marker per listing.
+    const pins = page.locator('[data-testid="map-price-pin"], .leaflet-marker-icon');
     await expect(pins.first()).toBeVisible({ timeout: 60_000 });
 
     // The pin states the price - that is what makes the map worth reading.
@@ -107,7 +108,7 @@ test.describe('The map of the public demo', () => {
     }
     expect(opened, 'no pin on the map could be clicked').toBe(true);
 
-    const popup = page.locator('.leaflet-popup-content');
+    const popup = page.locator('.maplibregl-popup-content, .leaflet-popup-content');
     await expect(popup).toBeVisible();
     await expect(popup).toContainText(/\d/);
     await expect(popup.locator('a')).toHaveAttribute('href', /\/property\//);

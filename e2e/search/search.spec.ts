@@ -9,9 +9,20 @@ import { mockSearchSuccess, mockSearchEmpty, mockExportSuccess } from '../mocks'
 
 const PROPERTY_MAP = '[role="application"][aria-label="Property map"]';
 
-/** The zoom levels of the tiles the map has on the page right now. */
+/**
+ * The zoom level of the map on the page right now.
+ *
+ * The default provider is MapLibre, which exposes its live zoom on the map
+ * element's `data-zoom`. The opt-in Leaflet fallback carries the zoom in its
+ * tile URLs instead.
+ */
 async function tileZooms(page: Page): Promise<number[]> {
   return page.evaluate((selector) => {
+    const maplibre = document.querySelector(`${selector} [data-testid="property-map-maplibre"]`);
+    if (maplibre) {
+      const zoom = Number(maplibre.getAttribute('data-zoom'));
+      return Number.isFinite(zoom) ? [zoom] : [];
+    }
     const zoomOf = (node: Element) =>
       Number(node.getAttribute('src')?.match(/\/api\/tiles\/(\d+)\//)?.[1] ?? NaN);
     return Array.from(document.querySelectorAll(`${selector} .leaflet-tile`))
@@ -20,12 +31,19 @@ async function tileZooms(page: Page): Promise<number[]> {
   }, PROPERTY_MAP);
 }
 
-/** How much of the map is covered by tiles: sample points inside the container. */
+/** How much of the map is covered by its canvas or tiles. */
 async function tileCoverage(page: Page): Promise<{ covered: number; total: number }> {
   return page.evaluate((selector) => {
     const map = document.querySelector(selector);
     if (!map) return { covered: 0, total: 1 };
     const box = map.getBoundingClientRect();
+    const canvas = map.querySelector<HTMLCanvasElement>('.maplibregl-canvas');
+    if (canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const covers =
+        rect.width >= box.width - 2 && rect.height >= box.height - 2 && rect.width > 0;
+      return { covered: covers ? 1 : 0, total: 1 };
+    }
     const tiles = Array.from(map.querySelectorAll('.leaflet-tile'))
       .map((tile) => tile.getBoundingClientRect())
       .filter((rect) => rect.width > 0 && rect.height > 0);
@@ -188,8 +206,10 @@ test.describe('Search Flows', () => {
       const map = page.locator('[role="application"][aria-label="Property map"]');
       await expect(map).toBeVisible({ timeout: 15000 });
 
-      // The map is drawn by Leaflet - every marker is an icon of the map.
-      const markers = page.locator('.leaflet-marker-icon');
+      // Every listing pinned on the map is a DOM marker, whichever provider draws.
+      const markers = page.locator(
+        '[data-testid="map-price-pin"], [data-testid="map-cluster"], .leaflet-marker-icon'
+      );
       await expect.poll(async () => await markers.count(), { timeout: 15000 }).toBeGreaterThan(0);
     });
   });

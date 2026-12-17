@@ -104,11 +104,19 @@ def _answer_text_of(chunk: str) -> str:
 router = APIRouter(tags=["Chat"])
 
 
+DEMO_BUDGET_EXHAUSTED = "Demo daily budget exhausted"
+
+
 async def _check_free_tier_rate_limit(req: Request) -> None:
-    """Enforce free tier rate limits keyed by client IP."""
+    """Enforce free tier rate limits keyed by client IP.
+
+    The shared daily budget is not an error for the visitor: when it is
+    spent the free-tier selector answers with the canned model instead of a
+    paid provider, so the request still gets an answer.
+    """
     limiter = get_free_tier_rate_limiter()
     allowed, reason, retry_after = await limiter.check(client_ip(req))
-    if not allowed:
+    if not allowed and reason != DEMO_BUDGET_EXHAUSTED:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail=f"Free tier rate limit: {reason}. Retry after {retry_after}s.",

@@ -271,3 +271,71 @@ class TestCityPrices:
             "from": period.from_,
             "to": period.to,
         }
+
+
+class _SalesFakeCollection:
+    def __init__(self, ids, metadatas):
+        self._ids = ids
+        self._metadatas = metadatas
+
+    def get(self, include=None, limit=None):
+        return {"ids": self._ids, "metadatas": self._metadatas}
+
+
+class _SalesFakeStore:
+    def __init__(self, collection):
+        self.vector_store = type("VS", (), {"_collection": collection})()
+
+
+class TestCatalogueCitySales:
+    """The sale listings behind the city overview's price-range control."""
+
+    async def test_returns_the_city_sales_cheapest_first_in_the_city_currency(self):
+        collection = _SalesFakeCollection(
+            ["a", "b", "c", "d", "e"],
+            [
+                {
+                    "city": "Kraków",
+                    "price": 700000,
+                    "currency": "PLN",
+                    "listing_type": "sale",
+                    "lat": 50.06,
+                    "lon": 19.95,
+                },
+                {
+                    "city": "Kraków",
+                    "price": 400000,
+                    "currency": "PLN",
+                    "listing_type": "sale",
+                    "lat": 50.07,
+                    "lon": 19.96,
+                },
+                {"city": "Kraków", "price": 3000, "currency": "PLN", "listing_type": "rent"},
+                {"city": "Kraków", "price": 900000, "currency": "EUR", "listing_type": "sale"},
+                {"city": "Warsaw", "price": 500000, "currency": "PLN", "listing_type": "sale"},
+            ],
+        )
+        result = await catalogue.catalogue_city_sales("Kraków", store=_SalesFakeStore(collection))
+        assert result.city == "Kraków"
+        assert result.currency == "PLN"
+        assert [listing.id for listing in result.listings] == ["b", "a"]
+        assert [listing.price for listing in result.listings] == [400000, 700000]
+        assert result.listings[0].lat == 50.07
+
+    async def test_folds_polish_spelling_between_the_route_and_the_catalogue(self):
+        collection = _SalesFakeCollection(
+            ["x"],
+            [{"city": "Łódź", "price": 450000, "currency": "PLN", "listing_type": "sale"}],
+        )
+        result = await catalogue.catalogue_city_sales("Lodz", store=_SalesFakeStore(collection))
+        assert result.city == "Łódź"
+        assert len(result.listings) == 1
+        assert result.listings[0].price == 450000
+
+    async def test_an_unknown_city_answers_an_empty_list(self):
+        collection = _SalesFakeCollection(
+            ["a"], [{"city": "Warsaw", "price": 1, "listing_type": "sale"}]
+        )
+        result = await catalogue.catalogue_city_sales("Lublin", store=_SalesFakeStore(collection))
+        assert result.listings == []
+        assert result.currency is None

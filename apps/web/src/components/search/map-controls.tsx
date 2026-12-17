@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Layers, Thermometer, MapPin, ZoomIn, ZoomOut, Filter, X } from 'lucide-react';
+import { Layers, Thermometer, MapPin, ZoomIn, ZoomOut, Filter, X, Maximize2, Minimize2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { formatCompactPrice, priceCurrency } from '@/lib/format';
@@ -71,6 +71,9 @@ interface MapControlsProps {
   currency?: string;
   /** The prices on the map; the price bands are cut from them. */
   prices?: number[];
+  /** True while the map fills the window. */
+  expanded?: boolean;
+  onToggleExpand?: () => void;
   className?: string;
 }
 
@@ -82,6 +85,8 @@ export default function MapControls({
   onFitBounds,
   currency,
   prices = [],
+  expanded = false,
+  onToggleExpand,
   className = '',
 }: MapControlsProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -143,6 +148,26 @@ export default function MapControls({
       >
         <MapPin className="h-4 w-4" aria-hidden="true" />
       </Button>
+
+      {onToggleExpand ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={onToggleExpand}
+          className="bg-background shadow-sm"
+          aria-label={expanded ? tSearch('map.collapse') : tSearch('map.expand')}
+          aria-pressed={expanded}
+          title={expanded ? tSearch('map.collapse') : tSearch('map.expand')}
+          data-testid="map-expand-toggle"
+        >
+          {expanded ? (
+            <Minimize2 className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Maximize2 className="h-4 w-4" aria-hidden="true" />
+          )}
+        </Button>
+      ) : null}
 
       {/* Advanced filters toggle */}
       <Button

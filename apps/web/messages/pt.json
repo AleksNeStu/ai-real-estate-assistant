@@ -1827,7 +1827,13 @@
       "enableDrawing": "Ativar desenho",
       "disableDrawing": "Desativar desenho",
       "clearArea": "Limpar área",
-      "propertyClicked": "Imóvel selecionado"
+      "propertyClicked": "Imóvel selecionado",
+      "title": "Mapa de imóveis",
+      "titleWithQuery": "Mapa: {query}",
+      "aria": "Mapa de imóveis",
+      "expand": "Ampliar mapa",
+      "collapse": "Reduzir mapa",
+      "exitFullscreen": "Sair da tela cheia"
     },
     "queryLabel": "Consulta de pesquisa",
     "searchLabel": "Pesquisa de imóveis",
@@ -2480,6 +2486,12 @@
       "cityProperties": {
         "title": "Imóveis em {city}",
         "shown": "{count, plural, one {# imóvel} other {# imóveis}}"
+      },
+      "detail": {
+        "rangeMin": "Preço mínimo",
+        "rangeMax": "Preço máximo",
+        "resetRange": "Redefinir intervalo",
+        "noSalesInRange": "Nenhuma venda nesta faixa de preço."
       }
     },
     "agents": {

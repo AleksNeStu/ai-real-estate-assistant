@@ -421,7 +421,13 @@
       "disableDrawing": "Disable drawing",
       "clearArea": "Clear area",
       "propertyClicked": "Property clicked",
-      "ctrlScrollHint": "Hold Ctrl (⌘ on a Mac) and scroll to zoom the map."
+      "ctrlScrollHint": "Hold Ctrl (⌘ on a Mac) and scroll to zoom the map.",
+      "title": "Property map",
+      "titleWithQuery": "Map: {query}",
+      "aria": "Property map",
+      "expand": "Expand map",
+      "collapse": "Collapse map",
+      "exitFullscreen": "Exit full screen"
     },
     "queryLabel": "Search query",
     "searchLabel": "Property search",
@@ -2770,7 +2776,11 @@
         "period": "listed {from} – {to}",
         "sample": "{count, plural, one {# sale} other {# sales}}",
         "noSales": "The catalogue holds no sale listings in {city}, so no sale price is shown.",
-        "emptyNoAdmin": "The catalogue holds no listings in {city}. A self-hosted deployment fills this row from its own data source."
+        "emptyNoAdmin": "The catalogue holds no listings in {city}. A self-hosted deployment fills this row from its own data source.",
+        "rangeMin": "Minimum price",
+        "rangeMax": "Maximum price",
+        "resetRange": "Reset range",
+        "noSalesInRange": "No sales in this price range."
       },
       "errors": {
         "noData": "No city data available. The property database may be empty or the API is unreachable."

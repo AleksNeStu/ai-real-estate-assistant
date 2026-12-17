@@ -27,6 +27,15 @@ jest.mock('@/components/search/property-map', () => ({
   ),
 }));
 
+// The default provider is the MapLibre map; the page tests stand it in with
+// the same test id the Leaflet mock uses so the assertions are provider-blind.
+jest.mock('@/components/search/property-map-maplibre', () => ({
+  __esModule: true,
+  default: ({ points }: { points: unknown[] }) => (
+    <div data-testid="property-map">{points.length}</div>
+  ),
+}));
+
 // Mock dynamic imports used by search page
 jest.mock('@/components/search/property-mapbox-map', () => ({
   __esModule: true,

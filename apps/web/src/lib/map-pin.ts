@@ -30,14 +30,23 @@ const CHIP_BOX_HEIGHT = 22;
  * the row prints, and only shortens it when the number is genuinely too
  * long for a chip.
  */
-export function pricePin(
-  label: string,
-  highlighted = false
-): ReturnType<typeof divIcon> {
+/**
+ * The chip's markup on its own, for any map renderer (Leaflet's divIcon and
+ * MapLibre's DOM markers share it), so the non-Leaflet maps do not pull
+ * Leaflet into their bundle.
+ */
+export function pricePinHtml(label: string, highlighted = false): string {
   const background = highlighted ? 'hsl(var(--foreground))' : 'hsl(var(--background))';
   const color = highlighted ? 'hsl(var(--background))' : 'hsl(var(--foreground))';
   const border = highlighted ? 'hsl(var(--foreground))' : 'hsl(var(--border))';
 
+  return `<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:9999px;border:1px solid ${border};background:${background};color:${color};font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;line-height:1;white-space:nowrap;box-shadow:0 2px 8px hsl(var(--foreground) / 0.28)">${label}</div>`;
+}
+
+export function pricePin(
+  label: string,
+  highlighted = false
+): ReturnType<typeof divIcon> {
   return divIcon({
     className: '',
     // The chip is centred in a box that Leaflet can measure, and the box is
@@ -45,7 +54,7 @@ export function pricePin(
     // with a transform) has no hit area at all: the price is on the map,
     // but the pin cannot be opened - and an assistive technology sees an
     // element with no size at all.
-    html: `<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:9999px;border:1px solid ${border};background:${background};color:${color};font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;line-height:1;white-space:nowrap;box-shadow:0 2px 8px hsl(var(--foreground) / 0.28)">${label}</div>`,
+    html: pricePinHtml(label, highlighted),
     iconSize: [CHIP_BOX_WIDTH, CHIP_BOX_HEIGHT],
     iconAnchor: [CHIP_BOX_WIDTH / 2, CHIP_BOX_HEIGHT / 2],
   });

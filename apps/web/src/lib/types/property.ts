@@ -228,3 +228,24 @@ export interface CatalogueStats {
   cities: CatalogueCityStats[];
   currencies: string[];
 }
+
+/** One sale listing of a city, for the overview's price-range control. */
+export interface CatalogueCitySaleListing {
+  id: string;
+  title?: string | null;
+  price: number;
+  currency?: string | null;
+  area_sqm?: number | null;
+  rooms?: number | null;
+  district?: string | null;
+  property_type?: string | null;
+  lat?: number | null;
+  lon?: number | null;
+}
+
+/** GET /catalogue/cities/{city}/sales */
+export interface CatalogueCitySaleListings {
+  city: string;
+  currency?: string | null;
+  listings: CatalogueCitySaleListing[];
+}

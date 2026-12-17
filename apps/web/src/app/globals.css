@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'leaflet/dist/leaflet.css';
+@import 'maplibre-gl/dist/maplibre-gl.css';
 
 @plugin "tailwindcss-animate";
 
@@ -661,4 +662,45 @@ body:has([data-demo-strip]) {
     transform: translateY(-1px);
     border-color: hsl(var(--foreground) / 0.24);
   }
+}
+
+/* MapLibre chrome follows the product tokens: the OpenFreeMap styles only
+   paint the map itself; the popup, attribution and controls are the app's. */
+.maplibre-gl-popup .maplibregl-popup-content,
+.aire-map-popup .maplibregl-popup-content {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 8px hsl(var(--foreground) / 0.12);
+  padding: 0.75rem;
+  font-family: inherit;
+}
+.aire-map-popup .maplibregl-popup-tip {
+  border-top-color: hsl(var(--background)) !important;
+  border-bottom-color: hsl(var(--background)) !important;
+}
+.aire-map-popup .maplibregl-popup-close-button {
+  color: hsl(var(--muted-foreground));
+  font-size: 16px;
+  line-height: 1;
+  padding: 0.25rem 0.5rem;
+}
+.aire-map-popup .maplibregl-popup-close-button:hover {
+  color: hsl(var(--foreground));
+  background: transparent;
+}
+.maplibregl-ctrl-attrib {
+  background: hsl(var(--background) / 0.85) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  font-size: 10px;
+}
+.maplibregl-ctrl-attrib a {
+  color: inherit;
+  text-decoration: underline;
+}
+.maplibregl-ctrl-group {
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.5rem;
 }

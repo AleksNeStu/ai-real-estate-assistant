@@ -35,6 +35,8 @@ export const CITY_CATALOGUE: CityCatalogueEntry[] = [
 export interface CityMarketSummary {
   /** The name the catalogue knows the city by. */
   city: string;
+  /** The city as the catalogue's statistics spell it ('Kraków', 'Łódź'). */
+  catalogueName?: string;
   /** The name the city is written with in the interface. */
   label: string;
   country: string;
@@ -77,9 +79,26 @@ export interface CityMarketSummary {
  */
 function cityKey(name: string): string {
   // The combining marks the Polish letters carry, so that the two
-  // spellings of a Polish city are one name.
+  // spellings of a Polish city are one name. `ł` does not decompose into a
+  // base letter, so it is folded by hand - otherwise `Łódź` and `Lodz` are
+  // two different cities and the row of the city shows zero listings.
+  const transliterations: Record<string, string> = {
+    ł: 'l',
+    ó: 'o',
+    ą: 'a',
+    ć: 'c',
+    ę: 'e',
+    ń: 'n',
+    ś: 's',
+    ź: 'z',
+    ż: 'z',
+  };
+  const folded = name
+    .toLowerCase()
+    .trim()
+    .replace(/[łóąćęńśźż]/g, (char) => transliterations[char] ?? char);
   const combining = new RegExp('[\u0300-\u036f]', 'g');
-  return name.normalize('NFD').replace(combining, '').toLowerCase().trim();
+  return folded.normalize('NFD').replace(combining, '');
 }
 
 /**
@@ -196,6 +215,7 @@ export function summariseFromStats(stats: CatalogueStats | null | undefined): Ci
     const rent = row?.rent ?? null;
     return {
       city: entry.name,
+      catalogueName: row?.name ?? entry.name,
       label: entry.label,
       country: 'Poland',
       listingCount: row?.count ?? 0,

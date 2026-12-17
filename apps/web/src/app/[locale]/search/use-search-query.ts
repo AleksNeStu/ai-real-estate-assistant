@@ -74,8 +74,18 @@ export function useSearchQuery() {
   const [parsed, setParsed] = useState<SearchParsed | null>(null);
   /** The filters the last request sent, for a server that does not report `parsed`. */
   const [sentFilters, setSentFilters] = useState<Record<string, unknown> | undefined>();
-  const [minPrice, setMinPrice] = useState<string>('');
-  const [maxPrice, setMaxPrice] = useState<string>('');
+  // The city overview links here with a price range; the range arrives as
+  // URL parameters and opens as the filter it names.
+  const [minPrice, setMinPrice] = useState<string>(() => {
+    const raw = searchParams.get('min_price');
+    const value = raw ? Number(raw) : NaN;
+    return Number.isFinite(value) && value > 0 ? String(value) : '';
+  });
+  const [maxPrice, setMaxPrice] = useState<string>(() => {
+    const raw = searchParams.get('max_price');
+    const value = raw ? Number(raw) : NaN;
+    return Number.isFinite(value) && value > 0 ? String(value) : '';
+  });
   const [rooms, setRooms] = useState<string>('');
   const [propertyType, setPropertyType] = useState<string>('');
   const [sortBy, setSortBy] = useState<string>('relevance');

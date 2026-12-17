@@ -24,7 +24,7 @@ import random
 import sys
 import uuid
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, Optional
 
 # Database imports
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -93,6 +93,21 @@ CITIES: dict[str, dict[str, Any]] = {
         "lat": 52.4064,
         "lng": 16.9252,
     },
+    "Łódź": {
+        "districts": ["Śródmieście", "Bałuty", "Górna", "Widzew", "Politechniki"],
+        "lat": 51.7592,
+        "lng": 19.4560,
+    },
+    "Katowice": {
+        "districts": ["Śródmieście", "Ligota", "Zawodzie", "Koszutka", "Brynów"],
+        "lat": 50.2649,
+        "lng": 19.0238,
+    },
+    "Lublin": {
+        "districts": ["Stare Miasto", "LŚM", "Rury", "Czechów", "Tatary"],
+        "lat": 51.2465,
+        "lng": 22.5684,
+    },
 }
 
 PROPERTY_TYPES = ["apartment", "house", "studio", "loft", "townhouse"]
@@ -107,6 +122,9 @@ CITY_PRICE_PER_SQM = {
     "Gdańsk": 5400,
     "Wrocław": 5000,
     "Poznań": 5200,
+    "Łódź": 4400,
+    "Katowice": 4700,
+    "Lublin": 4300,
 }
 
 # What a square meter rents for per month in the same cities.
@@ -116,6 +134,9 @@ CITY_RENT_PER_SQM = {
     "Gdańsk": 38,
     "Wrocław": 36,
     "Poznań": 37,
+    "Łódź": 33,
+    "Katowice": 35,
+    "Lublin": 31,
 }
 
 # The voivodeship of every city, for the listing's region. The place table
@@ -237,6 +258,27 @@ DISTRICT_CENTRES = {
         "Grunwald": (52.4400, 16.9100),
         "Winogrady": (52.4200, 16.9400),
     },
+    "Łódź": {
+        "Śródmieście": (51.7590, 19.4580),
+        "Bałuty": (51.7900, 19.4400),
+        "Górna": (51.7300, 19.4800),
+        "Widzew": (51.7600, 19.5100),
+        "Politechniki": (51.7450, 19.4500),
+    },
+    "Katowice": {
+        "Śródmieście": (50.2590, 19.0210),
+        "Ligota": (50.2300, 19.0000),
+        "Zawodzie": (50.2600, 19.0500),
+        "Koszutka": (50.2800, 19.0100),
+        "Brynów": (50.2400, 19.0500),
+    },
+    "Lublin": {
+        "Stare Miasto": (51.2470, 22.5660),
+        "LŚM": (51.2350, 22.5500),
+        "Rury": (51.2250, 22.5200),
+        "Czechów": (51.2700, 22.5500),
+        "Tatary": (51.2800, 22.5800),
+    },
 }
 
 # How far a listing strays from the centre of its district, in degrees.
@@ -280,7 +322,11 @@ NOTIFICATION_TYPES = ["email", "push", "sms", "in_app"]
 ACTIVITY_TYPES = ["search", "view", "favorite", "inquiry", "login"]
 
 
-def build_demo_listing(index: int) -> dict:
+def build_demo_listing(
+    index: int,
+    city: Optional[str] = None,
+    listing_type: Optional[str] = None,
+) -> dict:
     """Build one listing of the demo catalogue.
 
     Every number of the listing is derived from the others: the area
@@ -294,11 +340,11 @@ def build_demo_listing(index: int) -> dict:
     The function is pure enough to be tested: it touches no database and no
     vector store.
     """
-    city = RNG.choice(list(CITIES.keys()))
+    city = city or RNG.choice(list(CITIES.keys()))
     city_data = CITIES[city]
     district = RNG.choice(city_data["districts"])
     prop_type = RNG.choice(PROPERTY_TYPES)
-    listing_type = RNG.choice(LISTING_TYPES)
+    listing_type = listing_type or RNG.choice(LISTING_TYPES)
     latitude, longitude = listing_coordinates(city, district)
 
     shape = PROPERTY_SHAPE[prop_type]
@@ -600,8 +646,15 @@ class ComprehensiveDemoDataGenerator:
         """
         properties = []
 
+        # Every city of the catalogue gets listings of both kinds. The
+        # generator used to pick the city at random: a city could end up with
+        # three listings and the city overview with a row that says "nothing
+        # here" while the catalogue is full.
+        city_names = list(CITIES.keys())
         for i in range(count):
-            property_data = build_demo_listing(i)
+            city = city_names[i % len(city_names)]
+            listing_type = LISTING_TYPES[(i // len(city_names)) % len(LISTING_TYPES)]
+            property_data = build_demo_listing(i, city=city, listing_type=listing_type)
             properties.append(PropertySchema(**property_data))
             self.property_ids.append(property_data["id"])
 

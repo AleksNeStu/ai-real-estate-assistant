@@ -31,6 +31,8 @@ export type {
   CatalogueCitySale,
   CatalogueCityRent,
   CatalogueCityStats,
+  CatalogueCitySaleListing,
+  CatalogueCitySaleListings,
   CatalogueStats,
 } from './property';
 

@@ -79,6 +79,8 @@ export {
   exportPropertiesBySearch,
   exportPropertiesByIds,
   submitFeedback,
+  getCatalogueStats,
+  getCitySaleListings,
 } from './search';
 
 // Properties: one property, its price history and its comparables

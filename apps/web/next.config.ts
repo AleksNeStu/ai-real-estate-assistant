@@ -95,7 +95,11 @@ const nextConfig: NextConfig = {
             'https://*.ingest.sentry.io',
             // The measurement beacon reports to Cloudflare.
             'https://cloudflareinsights.com',
+            // The default vector map (OpenFreeMap): style, tiles, glyphs.
+            'https://tiles.openfreemap.org',
           ],
+          // MapLibre runs its tile worker from a blob URL.
+          'worker-src': ["'self'", 'blob:'],
           'frame-src': ["'none'"],
           'object-src': ["'none'"],
           'base-uri': ["'self'"],
@@ -117,7 +121,11 @@ const nextConfig: NextConfig = {
             // Sentry error tracking (development)
             'https://sentry.io',
             'https://*.ingest.sentry.io',
+            // The default vector map (OpenFreeMap): style, tiles, glyphs.
+            'https://tiles.openfreemap.org',
           ],
+          // MapLibre runs its tile worker from a blob URL.
+          'worker-src': ["'self'", 'blob:'],
           'frame-src': ["'none'"],
           'object-src': ["'none'"],
         };

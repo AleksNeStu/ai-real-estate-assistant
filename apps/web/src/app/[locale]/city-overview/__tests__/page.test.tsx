@@ -8,11 +8,17 @@ jest.mock('@/components/market-trends/city-market-map', () => ({
   default: ({
     cities,
     onSelect,
+    salePoints,
   }: {
     cities: Array<{ city: string }>;
     onSelect: (city: string) => void;
+    salePoints?: unknown[];
   }) => (
-    <div data-testid="city-market-map" data-cities={cities.length}>
+    <div
+      data-testid="city-market-map"
+      data-cities={cities.length}
+      data-sale-points={salePoints?.length ?? 0}
+    >
       <button type="button" onClick={() => onSelect(cities[0]?.city ?? '')}>
         Test Marker
       </button>
@@ -22,11 +28,23 @@ jest.mock('@/components/market-trends/city-market-map', () => ({
 
 jest.mock('@/lib/api/search', () => ({
   getCatalogueStats: jest.fn(),
+  getCitySaleListings: jest.fn(),
 }));
 
-import { getCatalogueStats } from '@/lib/api/search';
+import { getCatalogueStats, getCitySaleListings } from '@/lib/api/search';
 
 const mockStats = getCatalogueStats as jest.Mock;
+const mockSales = getCitySaleListings as jest.Mock;
+
+const SALE_LISTINGS = {
+  city: 'Warsaw',
+  currency: 'PLN',
+  listings: [
+    { id: 's1', price: 400000, lat: 52.23, lon: 21.01, title: 'Cheap flat' },
+    { id: 's2', price: 600000, lat: 52.24, lon: 21.02, title: 'Mid flat' },
+    { id: 's3', price: 900000, lat: 52.25, lon: 21.03, title: 'Dear flat' },
+  ],
+};
 
 /** A catalogue that reports sales and rents apart (the split contract). */
 const SPLIT = {
@@ -69,6 +87,7 @@ const COUNT_ONLY = {
 describe('CityOverviewPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockSales.mockResolvedValue({ city: 'Warsaw', currency: 'PLN', listings: [] });
   });
 
   it('reads the catalogue once and draws a row for every city', async () => {
@@ -145,5 +164,114 @@ describe('CityOverviewPage', () => {
     render(<CityOverviewPage />);
 
     await waitFor(() => expect(screen.getByText('No City Data Available')).toBeInTheDocument());
+  });
+});
+
+
+function mockTrackRect(element: HTMLElement) {
+  Object.defineProperty(element, 'getBoundingClientRect', {
+    configurable: true,
+    value: () => ({
+      left: 0,
+      width: 1000,
+      top: 0,
+      height: 28,
+      right: 1000,
+      bottom: 28,
+      toJSON: () => ({}),
+    }),
+  });
+}
+
+describe('CityOverviewPage price-range slider', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSales.mockResolvedValue(SALE_LISTINGS);
+  });
+
+  async function renderWithSales() {
+    mockStats.mockResolvedValue(SPLIT);
+    render(<CityOverviewPage />);
+    await waitFor(() => expect(screen.getAllByTestId('city-row')).toHaveLength(8));
+    await waitFor(() => expect(screen.getByTestId('price-range-min')).toBeInTheDocument());
+  }
+
+  it('loads the selected city sales and shows a real two-thumb slider', async () => {
+    await renderWithSales();
+
+    expect(mockSales).toHaveBeenCalledWith('Warsaw');
+    expect(screen.getByTestId('price-range-track')).toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: 'Minimum price' })).toHaveAttribute(
+      'aria-valuenow',
+      '400000'
+    );
+    expect(screen.getByRole('slider', { name: 'Maximum price' })).toHaveAttribute(
+      'aria-valuenow',
+      '900000'
+    );
+    expect(screen.getByTestId('price-range-median')).toHaveTextContent('median 600,000');
+    expect(screen.getByTestId('city-market-map')).toHaveAttribute('data-sale-points', '3');
+  });
+
+  it('filters the count, median, map pins and search link by keyboard, and resets', async () => {
+    await renderWithSales();
+    expect(screen.getByTestId('city-search-cta')).toHaveAttribute(
+      'href',
+      '/en/search?q=properties%20in%20Warsaw'
+    );
+
+    fireEvent.keyDown(screen.getByTestId('price-range-min'), { key: 'ArrowRight' });
+
+    expect(screen.getByTestId('price-range-median')).toHaveTextContent('median 750,000');
+    expect(screen.getByText(/2 sales/)).toBeInTheDocument();
+    expect(screen.getByTestId('city-market-map')).toHaveAttribute('data-sale-points', '2');
+    expect(screen.getByTestId('city-search-cta')).toHaveAttribute(
+      'href',
+      '/en/search?q=properties%20in%20Warsaw&min_price=405000&max_price=900000'
+    );
+
+    fireEvent.click(screen.getByTestId('price-range-reset'));
+    expect(screen.getByTestId('price-range-median')).toHaveTextContent('median 600,000');
+    expect(screen.getByTestId('city-market-map')).toHaveAttribute('data-sale-points', '3');
+    expect(screen.getByTestId('city-search-cta')).toHaveAttribute(
+      'href',
+      '/en/search?q=properties%20in%20Warsaw'
+    );
+  });
+
+  it('drags a thumb with the pointer and moves the nearest thumb on a track click', async () => {
+    await renderWithSales();
+    const track = screen.getByTestId('price-range-track');
+    mockTrackRect(track);
+
+    fireEvent.pointerDown(track, { clientX: 200, pointerId: 1 });
+    expect(screen.getByTestId('price-range-min')).toHaveAttribute('aria-valuenow', '500000');
+    expect(screen.getByTestId('price-range-median')).toHaveTextContent('median 750,000');
+
+    fireEvent.pointerMove(track, { clientX: 800, pointerId: 1 });
+    expect(screen.getByTestId('price-range-min')).toHaveAttribute('aria-valuenow', '800000');
+    expect(screen.getByTestId('price-range-median')).toHaveTextContent('median 900,000');
+    expect(screen.getByText(/1 sale/)).toBeInTheDocument();
+
+    fireEvent.pointerUp(track, { clientX: 800, pointerId: 1 });
+  });
+
+  it('says when the range holds no sale and offers the reset', async () => {
+    await renderWithSales();
+    const track = screen.getByTestId('price-range-track');
+    mockTrackRect(track);
+
+    // Put the max thumb below the cheapest listing: the range [405k, 800k]
+    // by first dragging the min thumb right, then the max thumb left.
+    fireEvent.pointerDown(track, { clientX: 200, pointerId: 1 });
+    fireEvent.pointerUp(track, { clientX: 200, pointerId: 1 });
+    fireEvent.keyDown(screen.getByTestId('price-range-max'), { key: 'End' });
+    expect(screen.getByTestId('price-range-max')).toHaveAttribute('aria-valuenow', '900000');
+
+    fireEvent.pointerDown(track, { clientX: 990, pointerId: 2 });
+    fireEvent.pointerMove(track, { clientX: 10, pointerId: 2 });
+    fireEvent.pointerUp(track, { clientX: 10, pointerId: 2 });
+    expect(screen.getByText(/No sales in this price range/)).toBeInTheDocument();
+    expect(screen.getByTestId('price-range-reset')).toBeInTheDocument();
   });
 });

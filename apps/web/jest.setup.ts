@@ -18,6 +18,31 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
   } as unknown as typeof globalThis.ResizeObserver;
 }
 
+// MapLibre builds its worker blob URL at import time; jsdom has no object URLs.
+if (typeof URL.createObjectURL !== 'function') {
+  URL.createObjectURL = () => 'blob:mock-map-worker';
+  URL.revokeObjectURL = () => {};
+}
+
+// jsdom has no PointerEvent; the slider and drag handlers read clientX and
+// pointerId from it, so typing the tests against MouseEvent keeps them real.
+// Node-environment suites have neither DOM class and do not need it.
+if (
+  typeof globalThis.PointerEvent === 'undefined' &&
+  typeof globalThis.MouseEvent !== 'undefined'
+) {
+  class PointerEventPolyfill extends MouseEvent {
+    pointerId: number;
+    pointerType: string;
+    constructor(type: string, params: PointerEventInit = {}) {
+      super(type, params);
+      this.pointerId = params.pointerId ?? 0;
+      this.pointerType = params.pointerType ?? 'mouse';
+    }
+  }
+  globalThis.PointerEvent = PointerEventPolyfill as unknown as typeof PointerEvent;
+}
+
 type ResponseInitLike = {
   status?: number;
   statusText?: string;

@@ -30,6 +30,8 @@ from db.schemas import (
     CityCount,
     CityPeriod,
     CityRentStats,
+    CitySaleListing,
+    CitySaleListingsResponse,
     CitySaleStats,
 )
 from utils.property_cache import load_collection
@@ -272,6 +274,128 @@ def _counts_from_cache() -> CatalogueCounts:
         currencies=currencies,
         city_prices=city_price_stats([prop.model_dump(mode="json") for prop in properties]),
     )
+
+
+_CITY_FOLD = str.maketrans(
+    {
+        "ł": "l",
+        "ó": "o",
+        "ą": "a",
+        "ć": "c",
+        "ę": "e",
+        "ń": "n",
+        "ś": "s",
+        "ź": "z",
+        "ż": "z",
+    }
+)
+
+
+def city_key(name: str) -> str:
+    """The name of a city in a form two spellings can be compared by."""
+    return name.lower().strip().translate(_CITY_FOLD)
+
+
+def _optional_number(value: Any) -> Optional[float]:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _city_sale_listings(store: Any, city: str) -> CitySaleListingsResponse:
+    """The sale listings of one city in the city's own currency, cheapest first."""
+    wanted = city_key(city)
+    rows: list[tuple[str, dict]] = []
+
+    collection = getattr(getattr(store, "vector_store", None), "_collection", None)
+    if collection is not None:
+        raw = collection.get(include=["metadatas"], limit=_COUNT_SAMPLE_LIMIT) or {}
+        metadatas = raw.get("metadatas") or []
+        ids = raw.get("ids") or []
+        for index, metadata in enumerate(metadatas):
+            if not isinstance(metadata, dict):
+                continue
+            row_city = metadata.get("city")
+            if not row_city or city_key(str(row_city)) != wanted:
+                continue
+            row_id = str(metadata.get("id") or (ids[index] if index < len(ids) else ""))
+            rows.append((row_id, metadata))
+    else:
+        counts = _counts_from_cache()
+        if counts.total == 0:
+            return CitySaleListingsResponse(city=city, currency=None, listings=[])
+        loaded = _load_cache_rows()
+        for index, metadata in enumerate(loaded):
+            row_city = metadata.get("city")
+            if not row_city or city_key(str(row_city)) != wanted:
+                continue
+            row_id = str(metadata.get("id") or f"cache-{index}")
+            rows.append((row_id, metadata))
+
+    if not rows:
+        return CitySaleListingsResponse(city=city, currency=None, listings=[])
+
+    currencies = Counter(str(r["currency"]) for _, r in rows if r.get("currency"))
+    currency = currencies.most_common(1)[0][0] if currencies else None
+    display_city = str(rows[0][1].get("city") or city)
+
+    listings: list[CitySaleListing] = []
+    for row_id, metadata in rows:
+        if currency is not None and str(metadata.get("currency")) != currency:
+            continue
+        kind = getattr(metadata.get("listing_type"), "value", metadata.get("listing_type"))
+        if kind != "sale":
+            continue
+        price = _number(metadata.get("price"))
+        if price is None:
+            continue
+        listings.append(
+            CitySaleListing(
+                id=row_id,
+                title=metadata.get("title") or None,
+                price=price,
+                currency=metadata.get("currency"),
+                area_sqm=_optional_number(metadata.get("area_sqm")),
+                rooms=_optional_number(metadata.get("rooms")),
+                district=metadata.get("district") or None,
+                property_type=(
+                    getattr(metadata.get("property_type"), "value", metadata.get("property_type"))
+                    or None
+                ),
+                lat=_optional_number(metadata.get("lat")),
+                lon=_optional_number(metadata.get("lon")),
+            )
+        )
+
+    listings.sort(key=lambda listing: listing.price)
+    return CitySaleListingsResponse(city=display_city, currency=currency, listings=listings)
+
+
+def _load_cache_rows() -> list[dict]:
+    collection = load_collection()
+    properties = list(collection.properties) if collection else []
+    return [prop.model_dump(mode="json") for prop in properties]
+
+
+@router.get(
+    "/cities/{city}/sales",
+    response_model=CitySaleListingsResponse,
+    summary="The sale listings of one city",
+    description=(
+        "The sale listings of one city in the city's own currency, cheapest "
+        "first. The city overview's price-range control filters this list so "
+        "the counts, the median and the map follow the chosen range."
+    ),
+)
+async def catalogue_city_sales(
+    city: str,
+    store: Optional[Any] = Depends(get_vector_store),
+) -> CitySaleListingsResponse:
+    """The sale listings behind the city overview's price-range control."""
+    return await asyncio.to_thread(_city_sale_listings, store, city)
 
 
 @router.get(

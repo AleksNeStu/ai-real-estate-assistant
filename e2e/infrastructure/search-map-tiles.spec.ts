@@ -6,12 +6,10 @@
  * tiles at all - and a map that asks for nothing is an empty rectangle that
  * looks like a broken page.
  *
- * The tiles are the free OpenStreetMap ones: the map needs no key. The
- * browser does not fetch them itself any more - it asks THIS origin for a
- * tile and the application asks the tile host, because the direct
- * browser-to-CDN path answers a share of the requests with 408 and leaves
- * the visitor with a grey rectangle. The route says in the `X-Tile-Cache`
- * header what the answer was, so the suite separates the two failures:
+ * The tiles are the free ones: the default MapLibre map fetches vector tiles
+ * from OpenFreeMap, and the opt-in Leaflet fallback asks THIS origin for an
+ * OpenStreetMap tile through `/api/tiles`. Either way the map needs no key.
+ * The suite records what the map asked for so it separates the two failures:
  *
  *   - the map did not ask for tiles          -> the product is broken
  *   - the map asked and the host refused     -> the network is broken, and the
@@ -32,8 +30,10 @@ const API_ACCESS_KEY = process.env.API_ACCESS_KEY || '';
 
 test.skip(process.env.E2E_STACK !== 'true', 'needs the Docker Compose stack (E2E_STACK=true)');
 
-/** The route the browser asks for a tile. */
+/** The route the browser asks for a tile from the Leaflet fallback. */
 const TILE_ROUTE = /\/api\/tiles\/\d+\/\d+\/\d+/;
+/** The OpenFreeMap tile endpoints the default MapLibre map asks for. */
+const OPENFREEMAP_TILE_ROUTE = /tiles\.openfreemap\.org\/(?:planet|natural_earth)\//;
 
 function apiHeaders(): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -80,11 +80,13 @@ test.describe('The map of the search page', () => {
     const failed: string[] = [];
     const fallbacks: string[] = [];
 
+    const track = (url: string) =>
+      TILE_ROUTE.test(url) || OPENFREEMAP_TILE_ROUTE.test(url);
     page.on('request', (request) => {
-      if (TILE_ROUTE.test(request.url())) requested.push(request.url());
+      if (track(request.url())) requested.push(request.url());
     });
     page.on('requestfailed', (request) => {
-      if (TILE_ROUTE.test(request.url())) failed.push(request.url());
+      if (track(request.url())) failed.push(request.url());
     });
     page.on('response', (response) => {
       if (!TILE_ROUTE.test(response.url())) return;
@@ -99,9 +101,20 @@ test.describe('The map of the search page', () => {
     const map = page.locator('[role="application"]');
     await expect(map).toBeVisible({ timeout: 60_000 });
 
-    // The tiles Leaflet asked for. Leaflet puts one <img> per tile in the
-    // tile pane, and a tile that arrived has a natural size; a tile that did
-    // not has none.
+    const usesMaplibre = (await map.locator('.maplibregl-canvas').count()) > 0;
+    if (usesMaplibre) {
+      // MapLibre draws into a canvas; the vector tiles are what it paints.
+      await expect(map.locator('.maplibregl-canvas')).toBeVisible({ timeout: 60_000 });
+      await expect
+        .poll(async () => requested.length, { timeout: 60_000 })
+        .toBeGreaterThan(0);
+      expect(failed.length, `the tile host failed outright: ${failed.join(', ')}`).toBe(0);
+      return;
+    }
+
+    // The opt-in Leaflet fallback asks this origin for raster tiles. Leaflet
+    // puts one <img> per tile in the tile pane, and a tile that arrived has a
+    // natural size; a tile that did not has none.
     const tiles = page.locator('.leaflet-tile');
     await expect(tiles.first()).toBeVisible({ timeout: 60_000 });
 
@@ -152,19 +165,31 @@ test.describe('The map of the search page', () => {
     const map = page.locator('[role="application"]');
     await expect(map).toBeVisible({ timeout: 60_000 });
 
-    const tile = page.locator('.leaflet-tile').first();
-    await expect(tile).toBeVisible({ timeout: 60_000 });
-
-    // The tile is a child of the map, and it is on the screen: a tile that
-    // arrived but sits outside the map's own box would not be a drawn map.
-    const insideMap = await page.evaluate(() => {
-      const container = document.querySelector('.leaflet-container');
-      const image = document.querySelector('.leaflet-tile');
-      if (!container || !image) return false;
-      const a = container.getBoundingClientRect();
-      const b = image.getBoundingClientRect();
-      return b.width > 0 && b.height > 0 && b.left < a.right && b.right > a.left;
-    });
-    expect(insideMap).toBe(true);
+    // Whichever provider draws, its painting surface is inside the map's own
+    // box and fills it: a surface that sits outside would not be a drawn map.
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => {
+            const container = document.querySelector('[role="application"]');
+            if (!container) return false;
+            const a = container.getBoundingClientRect();
+            const surface =
+              container.querySelector('.maplibregl-canvas') ||
+              container.querySelector('.leaflet-tile');
+            if (!surface) return false;
+            const b = surface.getBoundingClientRect();
+            return (
+              b.width > 0 &&
+              b.height > 0 &&
+              b.left >= a.left - 1 &&
+              b.right <= a.right + 1 &&
+              b.top >= a.top - 1 &&
+              b.bottom <= a.bottom + 1
+            );
+          }),
+        { timeout: 60_000 }
+      )
+      .toBe(true);
   });
 });
