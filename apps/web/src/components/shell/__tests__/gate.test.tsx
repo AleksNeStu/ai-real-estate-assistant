@@ -164,7 +164,7 @@ describe('the gate on the account routes', () => {
     expect(screen.queryByText('Your shortlists')).not.toBeInTheDocument();
   });
 
-  it('lets a visitor through when the deployment has no accounts at all', async () => {
+  it('says so when the deployment has no accounts at all, without mounting the page', async () => {
     mockCapabilities.mockReturnValue(
       capabilities({
         auth: { jwt_enabled: false, demo_user_bypass: false, oauth: { google: false, apple: false } },
@@ -178,8 +178,15 @@ describe('the gate on the account routes', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('the favourites page')).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'This deployment runs without accounts' })
+      ).toBeInTheDocument();
     });
+    // Mounting the page would fire its JWT calls and land on a 401.
+    expect(screen.queryByText('the favourites page')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Create an account' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Search properties' })).toHaveAttribute('href', '/en/search');
   });
 
   it('lets a visitor through when the deployment cannot be asked', async () => {

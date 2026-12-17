@@ -9,6 +9,7 @@ import { useCapabilities } from '@/hooks/useCapabilities';
 import { buttonVariants } from '@/components/ui/button';
 import { formatPlanAmount, PLANS } from '@/lib/plans';
 import { pageShellClass } from '@/components/ui/page-shell';
+import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/layout/route-loading';
 import { cn } from '@/lib/utils';
 import { GatePreview } from './gate-client';
@@ -64,10 +65,28 @@ export function AccountGate({ route, children }: AccountGateProps) {
     return <>{children}</>;
   }
 
-  // A deployment without accounts, or one that lets everybody in, does not
-  // need the gate.
-  if (!capabilities.auth.jwt_enabled || capabilities.auth.demo_user_bypass) {
+  // A deployment that lets everybody in does not need the gate.
+  if (capabilities.auth.demo_user_bypass) {
     return <>{children}</>;
+  }
+
+  // A deployment without accounts has nothing to sign in to. The account
+  // page is not mounted: its JWT calls would answer 401 and the visitor would
+  // read an API error instead of the state of the deployment.
+  if (!capabilities.auth.jwt_enabled) {
+    return (
+      <div className={cn(pageShellClass('page', true), 'flex flex-col gap-6')} data-testid="gate-no-accounts">
+        <PageHeader
+          title={t('noAccounts.title')}
+          description={t('noAccounts.description')}
+          actions={
+            <a href={`/${locale}/search`} className={buttonVariants()}>
+              {t('noAccounts.action')}
+            </a>
+          }
+        />
+      </div>
+    );
   }
 
   const copy = t.raw(`routes.${route}`);

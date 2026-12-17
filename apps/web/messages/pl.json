@@ -4654,6 +4654,11 @@
     "note": "Konta są częścią tego repozytorium open source, nie płatnym planem. We własnym wdrożeniu nic nie kosztują. Wersja hostowana, {link}, prowadzi je za Ciebie.",
     "link": "PropVector AI",
     "afterSignIn": "po zalogowaniu otrzymujesz",
+    "noAccounts": {
+      "title": "To wdrożenie działa bez kont",
+      "description": "Logowanie nie jest tu włączone, więc nie ma do czego się logować. Wyszukiwarka, asystent i narzędzia wyceny są dostępne bez konta.",
+      "action": "Szukaj nieruchomości"
+    },
     "routes": {
       "favorites": {
         "title": "Twoje listy zapisanych ofert",

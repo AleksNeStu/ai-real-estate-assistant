@@ -4654,6 +4654,11 @@
     "note": "Accounts are part of this open-source repository, not a paid plan. On your own deployment they cost nothing. The hosted version, {link}, runs them for you.",
     "link": "PropVector AI",
     "afterSignIn": "after sign-in you get",
+    "noAccounts": {
+      "title": "This deployment runs without accounts",
+      "description": "Sign-in is not switched on here, so there is nothing to sign in to. Search, the assistant and the valuation tools are open without an account.",
+      "action": "Search properties"
+    },
     "routes": {
       "favorites": {
         "title": "Your shortlists",
