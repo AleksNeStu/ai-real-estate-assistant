@@ -320,7 +320,9 @@ test.describe('Chat Flows', () => {
       });
 
       await page.goto('/en/search');
-      await expect(page.getByTestId('search-input')).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('main').getByTestId('search-input')).toBeVisible({
+        timeout: 20000,
+      });
       await page.waitForTimeout(500);
 
       for (const route of ['/en/saved-searches', '/en/leads', '/en/usage']) {

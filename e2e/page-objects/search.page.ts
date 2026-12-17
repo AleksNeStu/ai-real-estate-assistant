@@ -6,15 +6,28 @@
 import { Page, Locator, expect } from '@playwright/test';
 
 /**
+ * What the page itself renders.
+ *
+ * The route is streamed: until the browser swaps the streamed chunk in, a
+ * hidden copy of the page sits beside `main` under `body`. The app renders
+ * inside `main`, so every locator of a route scopes to it - a locator over
+ * the whole `page` resolves to both copies and the strict mode refuses it.
+ */
+function mainScope(page: Page): Locator {
+  return page.locator('main');
+}
+
+/**
  * The property cards of the results grid. `PropertyCard` marks every card
  * with `data-testid="property-card"`.
  */
-function propertyCards(page: Page): Locator {
-  return page.locator('[data-testid="property-card"]');
+function propertyCards(scope: Locator): Locator {
+  return scope.locator('[data-testid="property-card"]');
 }
 
 export class SearchPage {
   readonly page: Page;
+  readonly main: Locator;
   readonly searchInput: Locator;
   readonly searchButton: Locator;
   readonly resultsContainer: Locator;
@@ -31,37 +44,40 @@ export class SearchPage {
 
   constructor(page: Page) {
     this.page = page;
+    this.main = mainScope(page);
     // Actual UI: input with aria-label="Search query" inside form with role="search"
-    this.searchInput = page
+    this.searchInput = this.main
       .getByLabel('Search query')
-      .or(page.getByPlaceholder(/describe what you.re looking for/i));
+      .or(this.main.getByPlaceholder(/describe what you.re looking for/i));
     // The submit button of the search form carries a test id. A plain
     // "button[type=submit]" would also collect the button of the newsletter
     // form in the footer.
-    this.searchButton = page.getByTestId('search-submit');
+    this.searchButton = this.main.getByTestId('search-submit');
     // A rendered result card is the proof that the search returned something.
     // The grid itself cannot be used: a locator that matches the grid and its
     // cards at the same time resolves to several elements and the strict mode
     // refuses to act on it.
-    this.resultsContainer = page.locator('[data-testid="property-card"]').first();
+    this.resultsContainer = this.main.locator('[data-testid="property-card"]').first();
     // The route is three panes: the filters, the results and the map. The
     // map pane and the results pane carry a test id of their own, so the
     // class-based selectors of the old grid are not needed any more.
-    this.mapContainer = page.getByTestId('search-map');
-    this.listContainer = page.getByTestId('search-results');
-    this.resultCount = page.locator('text=/\\d+.*shown/i');
-    this.noResultsMessage = page.locator('text=/no results found/i');
-    this.loadingSpinner = page.locator('.animate-pulse').first();
+    this.mapContainer = this.main.getByTestId('search-map');
+    this.listContainer = this.main.getByTestId('search-results');
+    this.resultCount = this.main.locator('text=/\\d+.*shown/i');
+    this.noResultsMessage = this.main.locator('text=/no results found/i');
+    this.loadingSpinner = this.main.locator('.animate-pulse').first();
     // A failed search shows the error state of the page (role="alert"). The
     // announcer of the router has the same role - it is not part of the page.
-    this.errorMessage = page.locator('[role="alert"]:not(#__next-route-announcer__)').first();
+    this.errorMessage = this.main
+      .locator('[role="alert"]:not(#__next-route-announcer__)')
+      .first();
     // The filter pane is the one that owns the filter inputs.
-    this.filtersPanel = page.getByTestId('search-filters');
+    this.filtersPanel = this.main.getByTestId('search-filters');
     // The switch between the list and the map view is a group of its own.
-    const viewGroup = page.getByRole('group');
+    const viewGroup = this.main.getByRole('group');
     this.mapViewButton = viewGroup.getByRole('button', { name: /^map$/i });
     this.listViewButton = viewGroup.getByRole('button', { name: /^list$/i });
-    this.exportButton = page.getByRole('button', { name: /^export$/i });
+    this.exportButton = this.main.getByRole('button', { name: /^export$/i });
   }
 
   /**
@@ -101,7 +117,7 @@ export class SearchPage {
    */
   async openFiltersIfCollapsed(): Promise<void> {
     if (await this.filtersPanel.isVisible().catch(() => false)) return;
-    await this.page.getByTestId('search-filters-toggle').click();
+    await this.main.getByTestId('search-filters-toggle').click();
     await expect(this.filtersPanel).toBeVisible({ timeout: 10000 });
   }
 
@@ -137,7 +153,7 @@ export class SearchPage {
    */
   async getResultCount(): Promise<number> {
     await this.waitForResults();
-    return await propertyCards(this.page).count();
+    return await propertyCards(this.main).count();
   }
 
   /**
@@ -145,7 +161,7 @@ export class SearchPage {
    */
   async getPropertyCards(): Promise<Locator[]> {
     await this.waitForResults();
-    return await propertyCards(this.page).all();
+    return await propertyCards(this.main).all();
   }
 
   /**
@@ -181,8 +197,8 @@ export class SearchPage {
    */
   async setPriceRange(min: number, max: number): Promise<void> {
     await this.openFiltersIfCollapsed();
-    const minInput = this.page.locator('#min-price');
-    const maxInput = this.page.locator('#max-price');
+    const minInput = this.main.locator('#min-price');
+    const maxInput = this.main.locator('#max-price');
 
     if (await minInput.isVisible()) {
       await minInput.fill(min.toString());
@@ -197,7 +213,7 @@ export class SearchPage {
    */
   async setMinRooms(rooms: number): Promise<void> {
     await this.openFiltersIfCollapsed();
-    const roomsInput = this.page.locator('#rooms');
+    const roomsInput = this.main.locator('#rooms');
     if (await roomsInput.isVisible()) {
       await roomsInput.fill(rooms.toString());
     }
@@ -218,7 +234,7 @@ export class SearchPage {
       if (!(await this.searchInput.inputValue())) {
         await this.searchInput.fill('Berlin');
       }
-      await this.page.locator('form[role="search"] button[type="submit"]').click();
+      await this.main.locator('form[role="search"] button[type="submit"]').click();
     }
     await this.waitForResults();
   }

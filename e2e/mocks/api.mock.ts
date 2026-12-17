@@ -341,6 +341,22 @@ export async function mockLandingApis(page: import('@playwright/test').Page): Pr
     });
   });
 
+  // The star button in the top bar reads the repository's count. Without a
+  // backend the proxy answers 500, which an anonymous visit reads as a
+  // refusal of the API.
+  await page.route('**/api/v1/meta/repo', async (route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        repo: 'AleksNeStu/ai-real-estate-assistant',
+        repo_url: 'https://github.com/AleksNeStu/ai-real-estate-assistant',
+        stars: null,
+        forks: null,
+      }),
+    });
+  });
+
   await page.route('**/api/v1/leads/visitor', async (route) => {
     if (route.request().method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*' } });
