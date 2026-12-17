@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { AlertCircle, Loader2, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import { EmptyState } from '@/components/ui/states';
@@ -220,10 +220,7 @@ export default function SavedSearchesPage() {
             title={t('emptyTitle')}
             description={t('emptyDescription')}
             action={
-              <Link
-                href={`/${locale}/search`}
-                className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-label font-medium text-action-foreground transition-colors hover:bg-action/95"
-              >
+              <Link href={`/${locale}/search`} className={buttonVariants({ variant: 'outline' })}>
                 {t('newSearch')}
               </Link>
             }

@@ -151,6 +151,7 @@ export default function LeadsPage() {
   if (error) {
     return (
       <div className={pageShellClass('page', true)}>
+        <PageHeader title={tBoard('title')} description={tBoard('description')} />
         <ErrorState title={error} onRetry={loadLeads} retryLabel={tCommon('tryAgain')} />
       </div>
     );

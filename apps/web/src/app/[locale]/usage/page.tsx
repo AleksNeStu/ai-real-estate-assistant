@@ -174,6 +174,7 @@ export default function UsagePage() {
     return (
       <AccountGate route="usage">
         <div className={pageShellClass('app', true)}>
+          <PageHeader title={tBoard('title')} description={tBoard('description')} />
           <ErrorState
             title={tCommon('error')}
             description={error}
