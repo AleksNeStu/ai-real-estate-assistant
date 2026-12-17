@@ -116,6 +116,35 @@ describe('the gate on the account routes', () => {
     expect(screen.queryByText('Your shortlists')).not.toBeInTheDocument();
   });
 
+  it('does not mount the page while the answers are in flight for an anonymous visitor', () => {
+    mockCapabilities.mockReturnValue({ capabilities: null, loading: true });
+    mockAuth.mockReturnValue(auth({ isLoading: true }));
+
+    render(
+      <AccountGate route="favorites">
+        <div>the favourites page</div>
+      </AccountGate>
+    );
+
+    // The page mounts its data fetches the moment it exists; behind the
+    // gate those requests answered 401. The skeleton stands in its place.
+    expect(screen.queryByText('the favourites page')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('shows a signed-in visitor the page at once, before the gate knows', () => {
+    mockCapabilities.mockReturnValue({ capabilities: null, loading: true });
+    mockAuth.mockReturnValue(auth({ isAuthenticated: true, user: { id: 'u1' }, isLoading: true }));
+
+    render(
+      <AccountGate route="favorites">
+        <div>the favourites page</div>
+      </AccountGate>
+    );
+
+    expect(screen.getByText('the favourites page')).toBeInTheDocument();
+  });
+
   it('lets a visitor through when the deployment hands out a demo user', async () => {
     mockCapabilities.mockReturnValue(
       capabilities({

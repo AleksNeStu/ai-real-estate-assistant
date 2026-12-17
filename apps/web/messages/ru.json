@@ -1954,7 +1954,8 @@
       "enableDrawing": "Включить выделение",
       "disableDrawing": "Отключить выделение",
       "clearArea": "Очистить область",
-      "propertyClicked": "Объект выбран"
+      "propertyClicked": "Объект выбран",
+      "ctrlScrollHint": "Удерживайте Ctrl (⌘ на Mac) и прокрутите колесо, чтобы изменить масштаб карты."
     },
     "queryLabel": "Поисковый запрос",
     "searchLabel": "Поиск недвижимости",

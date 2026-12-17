@@ -3,6 +3,9 @@
 import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
+
 import { MapPane } from './map-pane';
 import { QueryBar } from './query-bar';
 import { ResultsPane } from './results-pane';
@@ -19,22 +22,22 @@ function SearchPageContent() {
   const tPage = useTranslations('pages.search');
 
   return (
-    <div className="flex min-h-full flex-col bg-background" aria-live="polite">
+    <div className={cn(pageShellClass('page'), 'bg-background')} aria-live="polite">
       {/* The route has a name for the search engine and the screen reader;
           the top bar of the application already carries it on the screen. */}
       <h1 className="sr-only">{tPage('title')}</h1>
 
       <QueryBar model={model} />
 
-      {/* The three panes: the filters, the results, the map. The panes start
-          where the page measure starts, under the logo; only the map runs on
-          to the right edge of the window (DESIGN.md §5, full-bleed). */}
+      {/* The three panes: the filters, the results, the map. The route is a
+          page of the frame like every other one - all three panes sit inside
+          the page measure, and the map ends where the measure ends. */}
       <div
         className={[
-          'grid flex-1 grid-cols-1 pl-edge',
+          'grid flex-1 grid-cols-1',
           model.showMap
             ? 'lg:grid-cols-[248px_460px_minmax(0,1fr)]'
-            : 'pr-edge lg:grid-cols-[248px_minmax(0,1fr)]',
+            : 'lg:grid-cols-[248px_minmax(0,1fr)]',
         ].join(' ')}
       >
         <SearchFiltersAside model={model} />
@@ -47,12 +50,12 @@ function SearchPageContent() {
 
 function SearchPageFallback() {
   return (
-    <div className="flex min-h-full flex-col bg-background">
-      <div className="flex flex-col gap-2.5 border-b border-border px-bleed py-3">
+    <div className={cn(pageShellClass('page'), 'bg-background')}>
+      <div className="flex flex-col gap-2.5 border-b border-border px-6 py-3">
         <div className="h-11 w-full bg-muted animate-pulse rounded-lg" />
         <div className="h-4 w-64 bg-muted animate-pulse rounded" />
       </div>
-      <div className="grid flex-1 grid-cols-1 pl-edge lg:grid-cols-[248px_460px_minmax(0,1fr)]">
+      <div className="grid flex-1 grid-cols-1 lg:grid-cols-[248px_460px_minmax(0,1fr)]">
         <div className="hidden h-150 bg-muted animate-pulse lg:block" />
         <div className="h-100 bg-muted animate-pulse" />
         <div className="hidden h-105 bg-muted animate-pulse lg:block" />

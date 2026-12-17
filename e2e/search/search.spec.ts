@@ -4,7 +4,57 @@
  */
 
 import { test, expect } from '../conftest';
+import type { Page } from '@playwright/test';
 import { mockSearchSuccess, mockSearchEmpty, mockExportSuccess } from '../mocks';
+
+const PROPERTY_MAP = '[role="application"][aria-label="Property map"]';
+
+/** The zoom levels of the tiles the map has on the page right now. */
+async function tileZooms(page: Page): Promise<number[]> {
+  return page.evaluate((selector) => {
+    const zoomOf = (node: Element) =>
+      Number(node.getAttribute('src')?.match(/\/api\/tiles\/(\d+)\//)?.[1] ?? NaN);
+    return Array.from(document.querySelectorAll(`${selector} .leaflet-tile`))
+      .map(zoomOf)
+      .filter((zoom) => Number.isFinite(zoom));
+  }, PROPERTY_MAP);
+}
+
+/** How much of the map is covered by tiles: sample points inside the container. */
+async function tileCoverage(page: Page): Promise<{ covered: number; total: number }> {
+  return page.evaluate((selector) => {
+    const map = document.querySelector(selector);
+    if (!map) return { covered: 0, total: 1 };
+    const box = map.getBoundingClientRect();
+    const tiles = Array.from(map.querySelectorAll('.leaflet-tile'))
+      .map((tile) => tile.getBoundingClientRect())
+      .filter((rect) => rect.width > 0 && rect.height > 0);
+    let covered = 0;
+    let total = 0;
+    for (let i = 1; i < 8; i++) {
+      for (let j = 1; j < 4; j++) {
+        const x = box.left + (box.width * i) / 8;
+        const y = box.top + (box.height * j) / 4;
+        total += 1;
+        if (tiles.some((r) => x >= r.left - 1 && x <= r.right + 1 && y >= r.top - 1 && y <= r.bottom + 1)) {
+          covered += 1;
+        }
+      }
+    }
+    return { covered, total };
+  }, PROPERTY_MAP);
+}
+
+async function openSearchMap(page: Page, searchPage: import('../page-objects').SearchPage) {
+  await page.route('**/api/v1/search*', mockSearchSuccess);
+  await searchPage.navigate();
+  await searchPage.search('Berlin');
+  await searchPage.switchToMapView();
+  const map = page.locator(PROPERTY_MAP);
+  await expect(map).toBeVisible({ timeout: 15000 });
+  await expect.poll(async () => (await tileZooms(page)).length, { timeout: 15000 }).toBeGreaterThan(0);
+  return map;
+}
 
 test.describe('Search Flows', () => {
   test.describe('Basic Search', () => {
@@ -235,6 +285,72 @@ test.describe('Search Flows', () => {
 
       // Should show results after retry
       await expect(authenticatedSearchPage.resultsContainer).toBeVisible({ timeout: 15000 });
+    });
+  });
+
+  test.describe('Map gestures', () => {
+    test('Ctrl+wheel over the map zooms; a plain wheel leaves the zoom and scrolls the page', async ({
+      authenticatedSearchPage,
+      page,
+    }) => {
+      const map = await openSearchMap(page, authenticatedSearchPage);
+      await map.scrollIntoViewIfNeeded();
+
+      const box = await map.boundingBox();
+      expect(box).not.toBeNull();
+      const x = box!.x + box!.width / 2;
+      const y = box!.y + box!.height / 2;
+      await page.mouse.move(x, y);
+
+      // A plain wheel scrolls the page: the map does not swallow it.
+      const scrollBefore = await page.evaluate(() => window.scrollY);
+      const zoomsBefore = await tileZooms(page);
+      await page.mouse.wheel(0, 300);
+      await page.waitForTimeout(300);
+      const scrollAfter = await page.evaluate(() => window.scrollY);
+      expect(scrollAfter, 'a plain wheel over the map did not scroll the page').toBeGreaterThan(
+        scrollBefore
+      );
+      expect(await tileZooms(page)).toEqual(zoomsBefore);
+
+      // Ctrl+wheel zooms the map around the pointer.
+      await map.scrollIntoViewIfNeeded();
+      const box2 = await map.boundingBox();
+      await page.mouse.move(box2!.x + box2!.width / 2, box2!.y + box2!.height / 2);
+      const before = await tileZooms(page);
+      const zoomBefore = Math.max(...before);
+      await page.keyboard.down('Control');
+      await page.mouse.wheel(0, -100);
+      await page.keyboard.up('Control');
+      await expect
+        .poll(async () => Math.max(...(await tileZooms(page))), { timeout: 10000 })
+        .toBeGreaterThan(zoomBefore);
+    });
+
+    test('the tiles cover the map again after the window changes size', async ({
+      authenticatedSearchPage,
+      page,
+    }) => {
+      await openSearchMap(page, authenticatedSearchPage);
+      await expect
+        .poll(async () => {
+          const { covered, total } = await tileCoverage(page);
+          return total > 0 && covered === total;
+        }, { timeout: 10000 })
+        .toBe(true);
+
+      const viewport = page.viewportSize()!;
+      await page.setViewportSize({
+        width: Math.max(360, viewport.width - 280),
+        height: Math.max(520, viewport.height - 180),
+      });
+
+      await expect
+        .poll(async () => {
+          const { covered, total } = await tileCoverage(page);
+          return total > 0 && covered === total;
+        }, { timeout: 10000 })
+        .toBe(true);
     });
   });
 });

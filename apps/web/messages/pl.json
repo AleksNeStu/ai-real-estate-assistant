@@ -1954,7 +1954,8 @@
       "enableDrawing": "Włącz rysowanie",
       "disableDrawing": "Wyłącz rysowanie",
       "clearArea": "Wyczyść obszar",
-      "propertyClicked": "Kliknięto obiekt"
+      "propertyClicked": "Kliknięto obiekt",
+      "ctrlScrollHint": "Przytrzymaj Ctrl (⌘ na Macu) i przewiń, aby zmienić skalę mapy."
     },
     "queryLabel": "Zapytanie wyszukiwania",
     "searchLabel": "Wyszukiwanie nieruchomości",

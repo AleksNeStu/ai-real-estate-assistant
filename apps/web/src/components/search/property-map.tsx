@@ -22,6 +22,12 @@ import {
   getClusterColor,
   type ClusteredMapItem,
 } from './property-map-clustering';
+import {
+  CtrlWheelZoom,
+  ResizeSync,
+  tileLayerOptions,
+  useRetinaTiles,
+} from './map-gestures';
 
 /**
  * The tiles in the two themes.
@@ -47,16 +53,19 @@ import {
 function FitBounds({
   bounds,
   onFitted,
+  refitKey,
 }: {
   bounds: LatLngBoundsExpression | null;
   onFitted: () => void;
+  /** Changes when the raster density changes: the view is fitted again. */
+  refitKey: string;
 }) {
   const map = useMap();
   useEffect(() => {
     if (!bounds) return;
     map.fitBounds(bounds, { padding: [24, 24], animate: false });
     onFitted();
-  }, [bounds, map, onFitted]);
+  }, [bounds, map, onFitted, refitKey]);
   return null;
 }
 
@@ -145,6 +154,10 @@ export default function PropertyMap({
   // The tiles are asked for after the fit, never before it.
   const [fitted, setFitted] = useState(false);
   const onFitted = useCallback(() => setFitted(true), []);
+  // Doubled tiles on a device pixel ratio above 1, re-read when the browser
+  // zoom changes it.
+  const retina = useRetinaTiles();
+  const tileDensity = retina ? 'retina' : 'standard';
   const items = useMemo(() => clusterMapPoints(points, zoom), [points, zoom]);
 
   // The pin is the price. A dot tells the visitor where a listing is; the
@@ -191,7 +204,12 @@ export default function PropertyMap({
         className
       )}
     >
-      <div className="h-full w-full" aria-label={tSearch('propertyMap')} role="application">
+      <div
+        className="h-full w-full"
+        aria-label={tSearch('propertyMap')}
+        role="application"
+        title={tSearch('map.ctrlScrollHint')}
+      >
         <MapContainer
           center={[center.lat, center.lon]}
           zoom={12}
@@ -203,17 +221,27 @@ export default function PropertyMap({
               before the view has settled asks for the tiles of a view the
               map abandons a moment later, and the browser cancels every one
               of them. With nothing to fit (no listing yet) the layer mounts
-              at once, so the map is never a grey box. */}
+              at once, so the map is never a grey box. A change of density
+              rebuilds the layer, which is how the sharper tiles replace the
+              plain ones. */}
           {(!bounds || fitted) && (
             <TileLayer
+              key={tileDensity}
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
               url="/api/tiles/{z}/{x}/{y}"
+              {...tileLayerOptions(retina)}
             />
           )}
-          <FitBounds bounds={bounds as LatLngBoundsExpression | null} onFitted={onFitted} />
+          <FitBounds
+            bounds={bounds as LatLngBoundsExpression | null}
+            onFitted={onFitted}
+            refitKey={tileDensity}
+          />
           <MapReady bounds={bounds as LatLngBoundsExpression | null} onReady={onReady} />
           <ZoomTracker onZoomChange={onZoomChange} />
           <MapTileTheme />
+          <CtrlWheelZoom />
+          <ResizeSync />
           {items.map((item) => {
             if (item.kind === 'point') {
               const p = item.point;

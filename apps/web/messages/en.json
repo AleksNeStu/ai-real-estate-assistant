@@ -420,7 +420,8 @@
       "enableDrawing": "Enable drawing",
       "disableDrawing": "Disable drawing",
       "clearArea": "Clear area",
-      "propertyClicked": "Property clicked"
+      "propertyClicked": "Property clicked",
+      "ctrlScrollHint": "Hold Ctrl (⌘ on a Mac) and scroll to zoom the map."
     },
     "queryLabel": "Search query",
     "searchLabel": "Property search",

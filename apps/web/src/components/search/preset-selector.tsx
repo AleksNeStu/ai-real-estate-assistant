@@ -20,6 +20,7 @@ import {
   ApiError,
 } from '@/lib/api';
 import type { FilterPreset } from '@/lib/types';
+import { useAuth } from '@/contexts/AuthContext';
 import { SavePresetDialog } from './save-preset-dialog';
 
 interface PresetSelectorProps {
@@ -32,6 +33,10 @@ export function PresetSelector({ onPresetSelect, currentFilters, className }: Pr
   const t = useTranslations('search');
   const tPresets = useTranslations('shellComponents.presets');
   const tCommon = useTranslations('common');
+  // Presets belong to an account. The list is asked for only once there is
+  // a session; an anonymous visitor was sending the search page's request
+  // for a list they cannot see, and the deployment answered 401.
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [presets, setPresets] = useState<FilterPreset[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,8 +61,8 @@ export function PresetSelector({ onPresetSelect, currentFilters, className }: Pr
   }, []);
 
   useEffect(() => {
-    loadPresets();
-  }, [loadPresets]);
+    if (isAuthenticated) loadPresets();
+  }, [isAuthenticated, loadPresets]);
 
   const handleSelectPreset = async (preset: FilterPreset) => {
     try {
@@ -117,6 +122,11 @@ export function PresetSelector({ onPresetSelect, currentFilters, className }: Pr
       currentFilters[key] !== '' &&
       currentFilters[key] !== null
   );
+
+  // Nothing to show without an account: the control appears with the session.
+  if (authLoading || !isAuthenticated) {
+    return null;
+  }
 
   return (
     <>

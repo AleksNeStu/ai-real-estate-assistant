@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
@@ -13,6 +13,33 @@ import { UserMenu } from '@/components/auth/UserMenu';
 import { InstallButton } from '@/components/pwa/install-button';
 
 const THEME_STORAGE_KEY = 'theme';
+
+/**
+ * What the bar sheds, in order, when its content does not fit the page
+ * measure.
+ *
+ * The bar is as wide as the page is (1248px), and what it carries is a
+ * budget: the brand, the navigation and the controls on the right. How much
+ * the controls take depends on the catalogue ("Zainstaluj aplikację" is half
+ * again as wide as "Install app") and on the account (a name beside the
+ * avatar), so a breakpoint alone cannot keep a control from being cut off by
+ * the edge of the bar - in Polish the sign-in button was cut off on a 1440px
+ * screen. The bar therefore measures itself and sheds, in this order: the
+ * install label, the star label, then the navigation itself. The styles that
+ * carry each state are in `globals.css` ("The top bar").
+ */
+const BAR_STAGES = [
+  { nav: 'shown', install: false, star: false },
+  { nav: 'shown', install: true, star: false },
+  { nav: 'shown', install: true, star: true },
+  { nav: 'menu', install: false, star: false },
+  { nav: 'menu', install: true, star: false },
+  { nav: 'menu', install: true, star: true },
+] as const;
+
+/** What stays when even the smallest state is wider than the bar. */
+const SMALLEST_STAGE =
+  BAR_STAGES.find((stage) => stage.nav === 'menu') ?? BAR_STAGES[BAR_STAGES.length - 1];
 
 /**
  * The mark of the product: a rounded plate, a chevron and a dot.
@@ -65,6 +92,12 @@ export function TopBar() {
   const tNav = useTranslations('nav');
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const headerRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const brandRef = useRef<HTMLAnchorElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+
   const isLanding = pathname === '/';
 
   const appLinks = [
@@ -100,10 +133,77 @@ export function TopBar() {
     document.documentElement.classList.toggle('dark', !isDark);
   };
 
+  /**
+   * Sheds what the bar has no room for, before the browser paints.
+   *
+   * The three parts are measured at their natural width and compared with
+   * the bar's content box; the first state of `BAR_STAGES` that fits is the
+   * one that stays. The observer re-runs it when anything changes the sum:
+   * the window, the catalogue, the fonts, the star count, the account, the
+   * install offer.
+   */
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    const bar = barRef.current;
+    const brand = brandRef.current;
+    const nav = navRef.current;
+    const right = rightRef.current;
+    if (!header || !bar || !brand || !nav || !right) return;
+
+    const apply = (stage: (typeof BAR_STAGES)[number]) => {
+      header.dataset.nav = stage.nav;
+      if (stage.install) header.dataset.install = 'icon';
+      else delete header.dataset.install;
+      if (stage.star) header.dataset.star = 'compact';
+      else delete header.dataset.star;
+    };
+
+    const measure = () => {
+      const style = getComputedStyle(bar);
+      const content =
+        bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const gap = parseFloat(style.columnGap) || 0;
+      // A hidden navigation measures 0, which is what the states without one
+      // need to read: the brand and the controls alone.
+      const fits = () =>
+        brand.offsetWidth + gap + nav.offsetWidth + gap + right.offsetWidth <= content;
+
+      let chosen: (typeof BAR_STAGES)[number] = SMALLEST_STAGE;
+      let fitsAny = false;
+      for (const stage of BAR_STAGES) {
+        apply(stage);
+        if (fits()) {
+          chosen = stage;
+          fitsAny = true;
+          break;
+        }
+      }
+      // Nothing fits: the smallest state is the one that overflows least.
+      if (!fitsAny) apply(SMALLEST_STAGE);
+      // The menu the visitor opened is the menu of a bar without a
+      // navigation; a navigation that fits again closes it.
+      if (chosen.nav === 'shown') setMobileOpen((open) => (open ? false : open));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    for (const element of [bar, brand, nav, right]) observer.observe(element);
+    return () => observer.disconnect();
+  }, [isLanding]);
+
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-border bg-background">
-      <div className="mx-auto flex h-full max-w-page items-center gap-7 px-6">
+    <header
+      ref={headerRef}
+      data-bar=""
+      className="sticky top-0 z-40 h-14 border-b border-border bg-background"
+    >
+      <div
+        ref={barRef}
+        data-bar-row=""
+        className="mx-auto flex h-full max-w-page items-center gap-7 px-6"
+      >
         <Link
+          ref={brandRef}
           href="/"
           className="flex shrink-0 items-center gap-2.5 text-body font-semibold text-foreground"
         >
@@ -113,8 +213,10 @@ export function TopBar() {
 
         {isLanding ? (
           <nav
+            ref={navRef}
+            data-bar-nav=""
             aria-label={tNav('mainNavigation')}
-            className="hidden items-center gap-5 text-app font-medium lg:flex"
+            className="shrink-0 items-center gap-5 whitespace-nowrap text-app font-medium"
           >
             {landingLinks.map((link) => (
               <a
@@ -128,8 +230,10 @@ export function TopBar() {
           </nav>
         ) : (
           <nav
+            ref={navRef}
+            data-bar-nav=""
             aria-label={tNav('mainNavigation')}
-            className="hidden items-center gap-5 text-app font-medium lg:flex"
+            className="shrink-0 items-center gap-5 whitespace-nowrap text-app font-medium"
           >
             {appLinks.map((link) => (
               <Link
@@ -150,7 +254,9 @@ export function TopBar() {
           </nav>
         )}
 
-        <div className="ml-auto flex items-center gap-1.5">
+        {/* The controls. None of them wraps and none of them shrinks: a
+            control that does not fit is one the bar sheds. */}
+        <div ref={rightRef} className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           {/* Which build the deployment is serving, for the viewer who may
               be told: the commit alone, in the bar's own quiet type, and
               nothing at all for an ordinary visitor - the backend publishes
@@ -167,21 +273,19 @@ export function TopBar() {
             className="mr-1 hidden md:inline-flex"
           />
 
-          <LanguageSwitcher />
+          {/* A phone has no room for these two: they are in the menu. */}
+          <span className="hidden sm:contents">
+            <LanguageSwitcher />
+          </span>
+          <span className="hidden sm:contents">
+            <InstallButton />
+          </span>
 
-          <InstallButton />
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label={t('toggleTheme')}
-            className="size-8"
-          >
-            <SunIcon className="hidden dark:block" />
-            <MoonIcon className="block dark:hidden" />
-          </Button>
+          <ThemeToggle
+            label={t('toggleTheme')}
+            onToggle={toggleTheme}
+            className="hidden size-8 sm:inline-flex"
+          />
 
           {isLanding ? (
             <>
@@ -203,10 +307,11 @@ export function TopBar() {
             type="button"
             variant="ghost"
             size="icon"
+            data-bar-menu=""
             onClick={() => setMobileOpen((open) => !open)}
             aria-label={t('menu')}
             aria-expanded={mobileOpen}
-            className="size-8 lg:hidden"
+            className="size-8"
           >
             <MenuIcon className={cn('transition-transform', mobileOpen && 'rotate-90')} />
           </Button>
@@ -215,8 +320,9 @@ export function TopBar() {
 
       {mobileOpen && (
         <div
+          data-bar-panel=""
           data-testid="top-bar-menu"
-          className="border-b border-border bg-background lg:hidden"
+          className="border-b border-border bg-background"
         >
           <div className="mx-auto flex max-w-page flex-col px-6 py-4">
             {isLanding
@@ -255,10 +361,56 @@ export function TopBar() {
                   <span className="font-mono text-annot text-muted-foreground">{link.route}</span>
                 </Link>
               ))}
+
+            {/* What the bar has no room for on a phone: the language, the
+                theme, the install, and the way into the app from the
+                landing. */}
+            <div className="mt-2 flex items-center gap-2 border-t border-border pt-3 sm:hidden">
+              <LanguageSwitcher />
+              <ThemeToggle label={t('toggleTheme')} onToggle={toggleTheme} className="size-8" />
+            </div>
+            <InstallButton className="mt-2 w-full sm:hidden" />
+            {isLanding ? (
+              <Link
+                href="/search"
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  buttonVariants({ variant: 'outline', size: 'sm' }),
+                  'mt-2 h-8 text-label sm:hidden'
+                )}
+              >
+                {t('openApp')}
+              </Link>
+            ) : null}
           </div>
         </div>
       )}
     </header>
+  );
+}
+
+/** The theme toggle, drawn twice: in the bar and in the phone menu. */
+function ThemeToggle({
+  label,
+  onToggle,
+  className,
+}: {
+  label: string;
+  onToggle: () => void;
+  className?: string;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      onClick={onToggle}
+      aria-label={label}
+      className={className}
+    >
+      <SunIcon className="hidden dark:block" />
+      <MoonIcon className="block dark:hidden" />
+    </Button>
   );
 }
 

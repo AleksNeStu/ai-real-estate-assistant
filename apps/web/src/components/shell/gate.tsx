@@ -9,6 +9,7 @@ import { useCapabilities } from '@/hooks/useCapabilities';
 import { buttonVariants } from '@/components/ui/button';
 import { formatPlanAmount, PLANS } from '@/lib/plans';
 import { pageShellClass } from '@/components/ui/page-shell';
+import { RouteLoading } from '@/components/layout/route-loading';
 import { cn } from '@/lib/utils';
 import { GatePreview } from './gate-client';
 
@@ -30,8 +31,12 @@ import { GatePreview } from './gate-client';
  * - `auth.demo_user_bypass` - a deployment that hands every visitor a
  *   synthetic user already lets them through, so a gate would be a lie.
  *
- * While the answer is still in flight the children render, so a signed-in
- * visitor never sees a flash of the gate.
+ * While the answer is still in flight a signed-in visitor renders the page
+ * at once, so the gate never flashes before the session answers; anyone else
+ * sees the route's loading skeleton. The page is not mounted behind the
+ * skeleton: an account route asks the backend for its data the moment it
+ * mounts, and for the anonymous visitor every one of those requests answers
+ * 401 behind a gate that was about to hide the page anyway.
  */
 
 export interface AccountGateProps {
@@ -47,7 +52,11 @@ export function AccountGate({ route, children }: AccountGateProps) {
   const { isAuthenticated, isLoading } = useAuth();
   const { capabilities, loading } = useCapabilities();
 
-  if (isLoading || loading || !capabilities?.auth) {
+  if (isLoading || loading) {
+    return isAuthenticated ? <>{children}</> : <RouteLoading />;
+  }
+
+  if (!capabilities?.auth) {
     return <>{children}</>;
   }
 

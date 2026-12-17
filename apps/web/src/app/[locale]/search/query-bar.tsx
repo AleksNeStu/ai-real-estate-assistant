@@ -25,7 +25,7 @@ export function QueryBar({ model }: { model: SearchModel }) {
       onSubmit={handleSearch}
       role="search"
       aria-label={t('searchLabel')}
-      className="flex shrink-0 flex-col gap-2.5 border-b border-border px-bleed py-3"
+      className="flex shrink-0 flex-col gap-2.5 border-b border-border px-6 py-3"
     >
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">

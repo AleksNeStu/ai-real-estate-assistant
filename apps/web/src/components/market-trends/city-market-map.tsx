@@ -6,6 +6,12 @@ import { MapContainer, Marker, TileLayer } from 'react-leaflet';
 import { useTranslations } from 'next-intl';
 
 import { MapTileTheme } from '@/components/ui/map-tile-theme';
+import {
+  CtrlWheelZoom,
+  ResizeSync,
+  tileLayerOptions,
+  useRetinaTiles,
+} from '@/components/search/map-gestures';
 import { cn } from '@/lib/utils';
 import type { CityMarketSummary } from './city-market-stats';
 
@@ -54,6 +60,7 @@ export interface CityMarketMapProps {
 
 export function CityMarketMap({ cities, selected, onSelect, className }: CityMarketMapProps) {
   const t = useTranslations('pages.cityOverview');
+  const retina = useRetinaTiles();
 
   const icons = useMemo(
     () =>
@@ -76,10 +83,14 @@ export function CityMarketMap({ cities, selected, onSelect, className }: CityMar
           className="h-full w-full"
         >
           <TileLayer
+            key={retina ? 'retina' : 'standard'}
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="/api/tiles/{z}/{x}/{y}"
+            {...tileLayerOptions(retina)}
           />
           <MapTileTheme />
+          <CtrlWheelZoom />
+          <ResizeSync />
           {cities.map((city) => (
             <Marker
               key={city.city}
