@@ -22,6 +22,12 @@ interface PropertyCardProps {
   showCommuteBadge?: boolean;
   /** Optional: Whether to show the inline monthly payment estimate (v5.1). */
   showMortgageEstimate?: boolean;
+  /**
+   * Whether showing the card records a view of the listing. Off for a card that
+   * is a picture of the product (the landing walkthrough), not a visitor looking
+   * at a listing - otherwise every landing visit would score a fake view.
+   */
+  trackView?: boolean;
   /** Optional: extra content under the card body (listing generator, rating). */
   footer?: React.ReactNode;
   className?: string;
@@ -42,6 +48,7 @@ export function PropertyCard({
   commuteData,
   showCommuteBadge = false,
   showMortgageEstimate = true,
+  trackView = true,
   footer,
   className,
 }: PropertyCardProps) {
@@ -68,7 +75,7 @@ export function PropertyCard({
   // Tracking must never break the page, so every failure is swallowed.
   useEffect(() => {
     const propertyId = property.id;
-    if (!propertyId) return;
+    if (!propertyId || !trackView) return;
 
     let observer: IntersectionObserver | null = null;
 
@@ -110,7 +117,7 @@ export function PropertyCard({
       }
       stopTrackingRef.current = null;
     };
-  }, [property.id, trackPropertyView]);
+  }, [property.id, trackPropertyView, trackView]);
 
   return (
     <Card
@@ -118,7 +125,7 @@ export function PropertyCard({
       data-testid="property-card"
       role="article"
       aria-label={title}
-      className={cn('group flex flex-col overflow-hidden', className)}
+      className={cn('lift group flex flex-col overflow-hidden', className)}
     >
       {/* The photo slot is drawn only for a listing that has a photo: a grey
           box that says "Property image" is not information. Without one, the

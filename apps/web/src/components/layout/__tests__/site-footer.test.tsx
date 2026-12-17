@@ -78,7 +78,7 @@ describe('SiteFooter', () => {
     // which surface carried the visitor away.
     expect(studioLink).toHaveAttribute(
       'href',
-      'https://nestlab.tech?utm_source=realty.kittray.com&utm_medium=app&utm_campaign=studio&utm_content=footer'
+      'https://nestlab.tech?utm_source=demo.propvectorai.com&utm_medium=app&utm_campaign=studio&utm_content=footer'
     );
     expect(studioLink).toHaveAttribute('rel', expect.stringContaining('noopener'));
 

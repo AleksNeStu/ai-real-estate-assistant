@@ -30,6 +30,24 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      # Every keyed provider reaches the container under its own name, so a
+      # local deployment can use the same providers the product offers. The
+      # list is the one in apps/api/.env.example; the guard in
+      # apps/api/tests/unit/models/test_provider_catalogue.py fails when one of
+      # them is missing here.
+      - XAI_API_KEY=${XAI_API_KEY}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - ZHIPUAI_API_KEY=${ZHIPUAI_API_KEY}
+      - MOONSHOT_API_KEY=${MOONSHOT_API_KEY}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - DASHSCOPE_API_KEY=${DASHSCOPE_API_KEY}
+      - OPENCODE_API_KEY=${OPENCODE_API_KEY}
+      - TOGETHER_API_KEY=${TOGETHER_API_KEY}
+      - FIREWORKS_API_KEY=${FIREWORKS_API_KEY}
+      - HUGGINGFACE_API_KEY=${HUGGINGFACE_API_KEY}
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
       # The project-scoped key wins over the workstation-wide MINIMAX_API_KEY,
       # so a developer's own MiniMax account never shadows the deployment's key.
       - MINIMAX_API_KEY=${REALT_MINIMAX_API_KEY:-${MINIMAX_API_KEY:-}}
@@ -257,7 +275,12 @@ services:
     restart: unless-stopped
     environment:
       - SEARXNG_BASE_URL=${SEARXNG_BASE_URL:-http://localhost:8081/}
-      - SEARXNG_SECRET_KEY=${SEARXNG_SECRET_KEY:-REPLACE_WITH_SECURE_SECRET}
+      # SearXNG reads `server.secret_key` from the SEARXNG_SECRET environment
+      # variable (searx/settings_defaults.py) - SEARXNG_SECRET_KEY is not a name
+      # the container reads, so the generated secret never reached it and the
+      # instance kept the placeholder default from settings.yml. The old name
+      # is still accepted as a fallback for an environment that already has it.
+      - SEARXNG_SECRET=${SEARXNG_SECRET:-${SEARXNG_SECRET_KEY:-REPLACE_WITH_SECURE_SECRET}}
     volumes:
       - ../../apps/api/config/searxng:/etc/searxng:rw
     healthcheck:

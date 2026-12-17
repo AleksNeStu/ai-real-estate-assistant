@@ -20,7 +20,16 @@ RUN uv pip install --system -r requirements.lock.txt && \
     uv cache clean
 COPY apps/api .
 # Create non-root user for security (Task #64)
-RUN groupadd -r appuser && useradd -r -g appuser -d /app -s /sbin/nologin appuser && \
+#
+# The ids are PINNED, not allocated. `useradd -r` takes the first free
+# SYSTEM id of the base image, so the number is a property of
+# python:3.12-slim-bookworm and not of this repository - a base-image bump
+# can move it. The Kubernetes deployment pins the same numbers (uid 999,
+# gid 999) in its pod securityContext and its fsGroup, so the two have to
+# name one id: a container that runs as an id it does not own cannot write
+# its own state. A taken id makes the BUILD fail, which is the loud
+# failure this pinning is for.
+RUN groupadd -r -g 999 appuser && useradd -r -u 999 -g appuser -d /app -s /sbin/nologin appuser && \
     chown -R appuser:appuser /app
 USER appuser
 # Pre-bundle the default fastembed embedding model so the container

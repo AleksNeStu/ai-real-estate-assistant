@@ -82,16 +82,17 @@ test.describe('Full User Journey @integration @smoke', () => {
       await page.waitForLoadState('networkidle');
 
       // Find and fill search input
-      const searchInput = page
+      const main = page.locator('main');
+      const searchInput = main
         .getByLabel('Search query')
-        .or(page.getByPlaceholder(/describe what you/i))
-        .or(page.locator('input[type="text"], textarea').first());
+        .or(main.getByPlaceholder(/describe what you/i))
+        .or(main.locator('input[type="text"], textarea').first());
       await searchInput.fill('2-bedroom apartments in Berlin');
 
       // Submit search. The submit button of the search form carries a test
       // id - a plain "button[type=submit]" would also collect the button of
       // the newsletter form in the footer.
-      const searchButton = page.getByTestId('search-submit');
+      const searchButton = main.getByTestId('search-submit');
       if (await searchButton.isVisible()) {
         await searchButton.click();
       }
@@ -185,16 +186,19 @@ test.describe('Full User Journey @integration @smoke', () => {
       await page.goto('/chat');
 
       // Wait for chat interface
-      const messageInput = page
+      const main = page.locator('main');
+      const messageInput = main
         .getByLabel(/chat message input/i)
-        .or(page.getByPlaceholder(/type your question|ask about/i));
+        .or(main.getByPlaceholder(/type your question|ask about/i));
       await expect(messageInput).toBeVisible({ timeout: 10000 });
 
       // Send a message. The chat marks the button with data-testid="chat-send";
       // the newsletter of the footer has a submit button of its own, which the
       // plain "form button[type=submit]" collected as well.
       await messageInput.fill('Find me a 2-bedroom apartment in Berlin');
-      const sendButton = page.getByTestId('chat-send').or(page.getByLabel(/^send(ing)? message$/i));
+      const sendButton = main
+        .getByTestId('chat-send')
+        .or(main.getByLabel(/^send(ing)? message$/i));
       await sendButton.click();
 
       // Wait for response or loading indicator

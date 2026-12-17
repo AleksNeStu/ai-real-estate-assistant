@@ -8,6 +8,18 @@ import { withSentryConfig } from '@sentry/nextjs';
 const configDir = dirname(fileURLToPath(import.meta.url));
 const turbopackRoot = resolve(configDir, '..', '..');
 
+// The canonical site origin, read the same way `src/lib/site.ts` reads it:
+// the build argument, with the public demo address as the fallback. The CSP
+// needs the origin at config load time, before any module of the app runs.
+function canonicalOrigin(): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  try {
+    return new URL(configured || 'https://demo.propvectorai.com').origin;
+  } catch {
+    return 'https://demo.propvectorai.com';
+  }
+}
+
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 // PWA configuration.
@@ -73,7 +85,7 @@ const nextConfig: NextConfig = {
             // proxy (`NEXT_PUBLIC_API_URL=/api/v1`), so `'self'` already covers
             // it. The extra origin is the canonical host, for the case where the
             // API URL is configured as an absolute URL.
-            'https://realty.kittray.com',
+            canonicalOrigin(),
             // Push notification services
             'https://fcm.googleapis.com',
             'https://updates.push.services.mozilla.com',

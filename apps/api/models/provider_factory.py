@@ -87,8 +87,10 @@ _PROVIDER_MODULES: Dict[str, str] = {
     "together": "models.providers.together",
     "fireworks": "models.providers.fireworks",
     "huggingface": "models.providers.huggingface",
+    "local": "models.providers.local",
     "ollama": "models.providers.ollama",
     "minimax": "models.providers.minimax",
+    "nvidia": "models.providers.nvidia",
 }
 _PROVIDER_CLASS_NAMES: Dict[str, str] = {name: _class_name_for(name) for name in _PROVIDER_MODULES}
 
@@ -130,6 +132,7 @@ _PROVIDER_KEY_MAP: Dict[str, Optional[str]] = {
     "fireworks": settings.fireworks_api_key,
     "huggingface": settings.huggingface_api_key,
     "minimax": settings.minimax_api_key,
+    "nvidia": settings.nvidia_api_key,
 }
 
 # Provider slug -> the settings attribute that holds its API key. The map
@@ -155,6 +158,7 @@ _PROVIDER_KEY_SETTINGS: Dict[str, str] = {
     "fireworks": "fireworks_api_key",
     "huggingface": "huggingface_api_key",
     "minimax": "minimax_api_key",
+    "nvidia": "nvidia_api_key",
 }
 
 # Provider slug -> the environment variables that carry its API key, in the
@@ -179,6 +183,7 @@ PROVIDER_ENV_VARS: Dict[str, Tuple[str, ...]] = {
     "fireworks": ("FIREWORKS_API_KEY",),
     "huggingface": ("HUGGINGFACE_API_KEY",),
     "minimax": ("REALT_MINIMAX_API_KEY", "MINIMAX_API_KEY"),
+    "nvidia": ("NVIDIA_API_KEY",),
 }
 
 # The values the settings were built with. A settings value that DIFFERS from

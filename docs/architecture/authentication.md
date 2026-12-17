@@ -232,7 +232,7 @@ stateDiagram-v2
 ### Token Rotation
 
 ```python
-# apps/api/api/routers/auth_jwt.py
+# apps/api/api/routers/auth_jwt/
 
 @router.post("/refresh")
 async def refresh_token(
@@ -516,7 +516,7 @@ stateDiagram-v2
 ### Token Rotation
 
 ```python
-# apps/api/api/routers/auth_jwt.py
+# apps/api/api/routers/auth_jwt/
 
 @router.post("/refresh")
 async def refresh_token(
@@ -754,7 +754,7 @@ on the list.
 | Component | File |
 |-----------|------|
 | API Key Auth | `apps/api/api/auth.py` |
-| JWT Endpoints | `apps/api/api/routers/auth_jwt.py` |
+| JWT Endpoints | `apps/api/api/routers/auth_jwt/` |
 | JWT Core | `apps/api/core/jwt.py` |
 | Password | `apps/api/core/password.py` |
 | Lockout | `apps/api/core/lockout.py` |

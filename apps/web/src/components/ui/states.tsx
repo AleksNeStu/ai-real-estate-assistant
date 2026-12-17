@@ -23,6 +23,8 @@ export interface EmptyStateProps {
   icon?: LucideIcon;
   /** The single action that resolves the emptiness. */
   action?: React.ReactNode;
+  /** Up to three steps that teach how the list fills - a checklist, not an advert. */
+  steps?: React.ReactNode[];
   className?: string;
 }
 
@@ -31,6 +33,7 @@ export function EmptyState({
   description,
   icon: Icon,
   action,
+  steps,
   className,
 }: EmptyStateProps) {
   return (
@@ -50,6 +53,16 @@ export function EmptyState({
         </div>
         {description ? (
           <p className="m-0 max-w-md text-app leading-5 text-muted-foreground">{description}</p>
+        ) : null}
+        {steps && steps.length ? (
+          <ol className="m-0 flex max-w-md list-none flex-col gap-1.5 p-0" data-testid="empty-steps">
+            {steps.map((step, index) => (
+              <li key={index} className="flex items-baseline gap-2.5 text-app text-foreground">
+                <span className="font-mono text-annot text-muted-foreground">{index + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
         ) : null}
         {action ? <div className="pt-1">{action}</div> : null}
       </div>

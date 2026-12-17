@@ -28,7 +28,7 @@ TIMEOUT="${AIRE_TIMEOUT:-300}"
 COMPOSE_FILE="deploy/compose/docker-compose.yml"
 ENV_FILE="deploy/compose/.env"
 ENV_EXAMPLE="deploy/compose/.env.example"
-DATA_DIRS="chroma_db data/audit .preferences .notifications .sessions"
+DATA_DIRS="chroma_db data/audit .preferences .notifications .sessions uploads"
 
 log() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 info() { printf '    %s\n' "$*"; }
@@ -37,7 +37,7 @@ die() {
     printf 'To finish it by hand, from the checkout:\n' >&2
     printf '  cd %s\n' "$TARGET_DIR" >&2
     printf '  cp %s %s      # only if the .env is missing\n' "$ENV_EXAMPLE" "$ENV_FILE" >&2
-    printf '  mkdir -p deploy/compose/{chroma_db,data/audit,.preferences,.notifications,.sessions}\n' >&2
+    printf '  mkdir -p deploy/compose/{chroma_db,data/audit,.preferences,.notifications,.sessions,uploads}\n' >&2
     printf '  docker compose -f %s up --build -d\n' "$COMPOSE_FILE" >&2
     exit 1
 }
@@ -126,7 +126,8 @@ done
 # on macOS and Windows Docker's own permissions already allow it.
 if [ "$(uname -s)" = "Linux" ]; then
     chmod -R a+rwX deploy/compose/chroma_db deploy/compose/data/audit \
-        deploy/compose/.preferences deploy/compose/.notifications deploy/compose/.sessions 2>/dev/null || true
+        deploy/compose/.preferences deploy/compose/.notifications deploy/compose/.sessions \
+        deploy/compose/uploads 2>/dev/null || true
 fi
 info "the state directories are in place"
 

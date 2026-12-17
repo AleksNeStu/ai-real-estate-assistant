@@ -12,6 +12,7 @@ import { IdentitySettings } from '@/components/settings/identity-settings';
 import { ModelSettings } from '@/components/settings/model-settings';
 import { TaskModelSettings } from '@/components/settings/task-model-settings';
 import { ModelCatalogue, LocalRuntimeNote } from '@/components/settings/model-catalogue';
+import { LiveModelsPanel } from '@/components/settings/live-models';
 import { NotificationSettings } from '@/components/settings/notification-settings';
 import { ProfileSettings } from '@/components/settings/profile-settings';
 import { PrivacySettings } from '@/components/settings/privacy-settings';
@@ -20,6 +21,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { getModelsCatalog, ApiError } from '@/lib/api';
 import type { ModelProviderCatalog } from '@/lib/types';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 /**
  * The settings screen.
@@ -127,6 +130,7 @@ export default function SettingsPage() {
             ) : (
               <MonoAnnotation>{t('models.noModels')}</MonoAnnotation>
             )}
+            <LiveModelsPanel />
           </div>
         );
       case 'notifications':
@@ -147,7 +151,7 @@ export default function SettingsPage() {
 
   return (
     <AccountGate route="settings">
-      <div className="mx-auto flex max-w-app flex-col gap-5 px-6 py-7">
+      <div className={cn(pageShellClass('app', true), 'gap-5')}>
         <PageHeader
           title={t('title')}
           description={t('description')}

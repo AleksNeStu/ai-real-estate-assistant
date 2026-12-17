@@ -164,7 +164,11 @@ export default function PropertyMapboxMap({
       style: 'mapbox://styles/mapbox/streets-v12',
       center,
       zoom: 12,
-      scrollZoom: false,
+      // A plain wheel scrolls the page; Ctrl/⌘ + wheel (and a trackpad
+      // pinch) zooms the map. The library shows its own hint while the
+      // visitor scrolls over the map without the key.
+      scrollZoom: true,
+      cooperativeGestures: true,
     });
 
     mapInstance.on('load', () => {

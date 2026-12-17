@@ -105,7 +105,7 @@ git push origin dev
 
 **Rollback a bad vector-store change**
 ```powershell
-git log -n 5 -- vector_store/chroma_store.py
+git log -n 5 -- vector_store/chroma_store/
 git revert <commit_sha>
 git push origin dev
 ```

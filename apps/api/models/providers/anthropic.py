@@ -17,6 +17,12 @@ from .base import (
     PricingInfo,
     RemoteModelProvider,
 )
+from .live import anthropic_models
+
+# The endpoint this provider talks to. The SDK has its own default; the
+# provider declares its own so that the model list can be asked for and the
+# endpoint lives in one place.
+ANTHROPIC_BASE_URL = "https://api.anthropic.com"
 
 
 class AnthropicProvider(RemoteModelProvider):
@@ -35,6 +41,16 @@ class AnthropicProvider(RemoteModelProvider):
         # Get API key from config, environment, or None
         if "api_key" not in self.config:
             self.config["api_key"] = os.getenv("ANTHROPIC_API_KEY")
+        if "base_url" not in self.config:
+            self.config["base_url"] = os.getenv("ANTHROPIC_BASE_URL") or ANTHROPIC_BASE_URL
+
+    def list_available_models(self) -> Optional[List[str]]:
+        """The models Anthropic serves right now.
+
+        Anthropic does not speak the OpenAI protocol: its listing is asked
+        with its own header.
+        """
+        return anthropic_models(self.base_url or ANTHROPIC_BASE_URL, self.get_api_key())
 
     def list_models(self) -> List[ModelInfo]:
         """List available Anthropic models."""

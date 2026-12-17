@@ -20,7 +20,7 @@ def normalize_property_metadata(metadata: Mapping[str, Any]) -> Dict[str, Any]:
     """Return vector-store metadata under the Property schema's field names.
 
     The vector store writes the coordinates as ``lat``/``lon`` - the geo filters
-    in ``vector_store/chroma_store.py`` query exactly those keys, so the writer
+    in ``vector_store/chroma_store/`` query exactly those keys, so the writer
     cannot change them - while this schema names them ``latitude``/
     ``longitude``. Without this translation every listing returned from the
     vector store arrived with null coordinates: the map stayed empty and the

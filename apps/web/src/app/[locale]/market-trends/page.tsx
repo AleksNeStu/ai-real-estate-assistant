@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/select';
 import { MarketIndicatorsPanel } from '@/components/market-trends/market-indicators';
 import { DistrictsLedger } from '@/components/market-trends/districts-ledger';
+import { PAGE_BAND, pageShellClass } from '@/components/ui/page-shell';
 
 // Recharts is a 5+ MB bundle; dynamic-import with ssr: false so it only
 // ships to the browser after the page has rendered. Both charts live in the
@@ -191,10 +192,10 @@ export default function MarketTrendsPage() {
 
   return (
     <div
-      className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col"
+      className={pageShellClass('page')}
       aria-live="polite"
     >
-      <div className="border-b border-border px-6 pb-5 pt-6">
+      <div className={PAGE_BAND}>
         <PageHeader
           title={t('title')}
           description={t('description')}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { pageShellClass } from '@/components/ui/page-shell';
 
 /**
  * The route-level loading state.
@@ -19,7 +20,7 @@ export function RouteLoading() {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="mx-auto w-full max-w-page px-6 py-14"
+      className={pageShellClass('page', true)}
     >
       <span className="sr-only">{t('loading.title')}</span>
       <div className="flex flex-col gap-4" aria-hidden="true">

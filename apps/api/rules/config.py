@@ -6,7 +6,7 @@ from typing import List
 
 # Files or path substrings to ignore during validation
 IGNORE_PATTERNS: List[str] = [
-    "i18n/translations.py",
+    "i18n/translations",
     "notifications/email_templates.py",
 ]
 

@@ -334,14 +334,33 @@ The AI Real Estate Assistant supports multiple LLM providers. You only need **on
 
 ### Supported Providers
 
-| Provider | Environment Variable | Cost | Get Key |
-|----------|---------------------|------|---------|
-| OpenAI | `OPENAI_API_KEY` | Paid | <https://platform.openai.com/api-keys> |
-| Anthropic | `ANTHROPIC_API_KEY` | Paid | <https://console.anthropic.com/settings/keys> |
-| Google Gemini | `GOOGLE_API_KEY` | **Free tier** | <https://aistudio.google.com/app/apikey> |
-| xAI Grok | `XAI_API_KEY` | Paid | <https://console.x.ai> |
-| DeepSeek | `DEEPSEEK_API_KEY` | Paid | <https://platform.deepseek.com> |
-| Ollama (local) | `OLLAMA_API_BASE` | **Free** | <https://ollama.com> |
+Every provider the registry holds, with the variable that carries its key. The
+two local ones need no key at all: they run on this machine.
+
+| Provider | Slug | Environment Variable | Get Key |
+|----------|------|---------------------|---------|
+| OpenAI | `openai` | `OPENAI_API_KEY` | <https://platform.openai.com/api-keys> |
+| Anthropic | `anthropic` | `ANTHROPIC_API_KEY` | <https://console.anthropic.com/settings/keys> |
+| Google Gemini | `google` | `GOOGLE_API_KEY` | <https://aistudio.google.com/app/apikey> |
+| Grok (xAI) | `grok` | `XAI_API_KEY` | <https://console.x.ai> |
+| DeepSeek | `deepseek` | `DEEPSEEK_API_KEY` | <https://platform.deepseek.com> |
+| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | <https://openrouter.ai> |
+| Groq | `groq` | `GROQ_API_KEY` | <https://console.groq.com> |
+| Mistral | `mistral` | `MISTRAL_API_KEY` | <https://console.mistral.ai> |
+| Qwen | `qwen` | `DASHSCOPE_API_KEY` | <https://bailian.console.alibabacloud.com> |
+| ZAI (Zhipu) | `zai` | `ZHIPUAI_API_KEY` | <https://open.bigmodel.cn> |
+| Moonshot (Kimi) | `moonshot` | `MOONSHOT_API_KEY` | <https://platform.moonshot.cn> |
+| OpenCode | `opencode` | `OPENCODE_API_KEY` | <https://opencode.ai> |
+| Together AI | `together` | `TOGETHER_API_KEY` | <https://api.together.ai> |
+| Fireworks AI | `fireworks` | `FIREWORKS_API_KEY` | <https://fireworks.ai> |
+| HuggingFace | `huggingface` | `HUGGINGFACE_API_KEY` | <https://huggingface.co> |
+| MiniMax | `minimax` | `REALT_MINIMAX_API_KEY` / `MINIMAX_API_KEY` | <https://platform.minimax.io> |
+| NVIDIA NIM | `nvidia` | `NVIDIA_API_KEY` | <https://build.nvidia.com> |
+| Ollama (local models) | `ollama` | *(no key — runs on this machine)* | <https://ollama.com> |
+| Local runtime (OpenAI-compatible) | `local` | *(no key — LM Studio, llama.cpp, vLLM, …)* | *(this machine)* |
+
+The provider's own console decides what a key costs and what it may be used
+for; this table names where to get one, not what it charges.
 
 ### Zero-Cost Setup (Ollama)
 
@@ -360,6 +379,17 @@ ollama pull llama3.2:3b
 
 # 4. Start with Ollama profile (Docker)
 docker compose -f deploy/compose/docker-compose.yml --profile local-llm up --build
+```
+
+Any other runtime that speaks the OpenAI dialect works the same way, with no
+key at all: LM Studio, llama.cpp, vLLM, LocalAI, Jan, GPT4All, KoboldCpp,
+llamafile, MLC LLM, Ramalama and Docker Model Runner. The endpoint is found by
+probing the ports those runtimes use; name it yourself when it listens
+elsewhere.
+
+```bash
+# LM Studio on its default port
+LOCAL_BASE_URL=http://localhost:1234/v1
 ```
 
 ### Port Reference

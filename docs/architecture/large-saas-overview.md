@@ -13,7 +13,7 @@
 | Auth | Per-product FastAPI JWT | See [docs/auth.md](../security/auth.md) |
 | Database | SQLite (aiosqlite) in the deployment, PostgreSQL 16 + SQLAlchemy + Alembic for the platform tier | See [docs/database.md](../database/database.md) |
 | Retrieval | ChromaDB, hybrid semantic + keyword with MMR reranking | `apps/api/vector_store/` |
-| AI | Multi-provider (17 providers) for conversational property search, with a fallback chain | — |
+| AI | Multi-provider (19 providers) for conversational property search, with a fallback chain | — |
 | Deploy | Docker / Docker Compose on your own host | See [docs/deploy.md](../deployment/deploy.md) |
 
 ## Monorepo structure

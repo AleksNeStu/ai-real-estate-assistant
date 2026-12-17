@@ -4,7 +4,7 @@
  * WHY THE IDENTITY IS NOT IN THE TEXT
  *
  * The repository is public and anyone may deploy it: the studio's own
- * deployment at realty.kittray.com is one, a self-hoster's own server is
+ * deployment at demo.propvectorai.com is one, a self-hoster's own server is
  * another. A legal page has to name the operator of the deployment it is
  * served from - GDPR Art. 13(1)(a) asks for the identity and the contact
  * details of the controller - and a notice that says only "the operator"

@@ -191,7 +191,7 @@ class TestMarketAPI:
     async def test_market_overview_is_public(self, unauth_client, path):
         """The market pages are on the public journey: a visitor reads them without an account.
 
-        PRODUCT.md invariant 2 - only the account routes are gated. The price history of one
+        The product contract: only the account routes are gated. The price history of one
         listing stays an account feature (above).
         """
         response = await unauth_client.get(path)

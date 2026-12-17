@@ -8,7 +8,7 @@ promises a subscription. Both answers live in the backend, so they are
 published here instead of being guessed in the browser.
 
 The enablement rules below mirror the ones the OAuth endpoints themselves
-apply (`api/routers/auth_jwt.py`), so a capability never disagrees with the
+apply (`api/routers/auth_jwt/`), so a capability never disagrees with the
 endpoint it describes.
 
 THE INGESTION KEYS DESCRIBE THIS DEPLOYMENT
@@ -28,7 +28,7 @@ THE DEMO FLAGS ARE PUBLISHED SPLIT
 
 The demo was one flag for four different things: the seeded catalogue, the
 canned model, the fake API key and the synthetic user. The settings module
-already splits it (`config/settings.py`), and the deployment that runs a real
+already splits it (`config/settings/`), and the deployment that runs a real
 model with a seeded catalogue is a real one. Publishing the master flag under
 ``llm`` made that deployment answer "demo mode" while its chat answered with
 a live model, so the master flag is not published at all. Each split flag is

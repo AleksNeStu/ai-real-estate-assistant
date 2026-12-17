@@ -58,7 +58,7 @@
   "bugs": {
     "url": "https://github.com/AleksNeStu/ai-real-estate-assistant/issues"
   },
-  "homepage": "https://realty.kittray.com/",
+  "homepage": "https://demo.propvectorai.com/",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",

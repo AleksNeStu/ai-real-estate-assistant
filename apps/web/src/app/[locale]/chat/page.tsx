@@ -136,8 +136,11 @@ export default function ChatPage() {
   const [sessionId, setSessionId] = useState<string | undefined>(undefined);
   const [lastUserMessage, setLastUserMessage] = useState<string | undefined>(undefined);
   const [debugMode, setDebugMode] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  // The conversation follows its newest line until the visitor scrolls up
+  // to read something older.
+  const pinnedRef = useRef(true);
   const hasStarted = messages.length > 0;
 
   // Every call the assistant made, in the order it made them. The context
@@ -160,9 +163,26 @@ export default function ChatPage() {
     }, 100);
   };
 
+  /**
+   * Keep the newest line of the conversation in view - inside the
+   * conversation's own scroller and nowhere else.
+   *
+   * `scrollIntoView` moved the whole page: the route opened 343px down,
+   * past its own heading, because the scroller is not the last box of the
+   * page (the demo strip is above it, the footer below it).
+   */
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const scroller = scrollerRef.current;
+    if (!scroller || !pinnedRef.current) return;
+    scroller.scrollTop = scroller.scrollHeight;
   }, [messages]);
+
+  const handleScroll = () => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    pinnedRef.current =
+      scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 32;
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -280,14 +300,14 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-var(--topbar-h))]">
+    <div className="flex h-[calc(100dvh-var(--topbar-h)-var(--strip-h))]">
       {/* The chat shows its title in the welcome panel only, so the route
           would lose its H1 as soon as the first message arrives. One heading
           stays in the document either way: hidden once the conversation
           starts. */}
       <h1 className="sr-only">{t('title')}</h1>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex flex-1 overflow-y-auto">
+        <div ref={scrollerRef} onScroll={handleScroll} className="flex flex-1 overflow-y-auto">
           <div className="mx-auto flex w-full max-w-read flex-col gap-7 px-6 py-7">
             {/* The demo banner: the honest note about the model behind the answer. */}
             <div
@@ -473,8 +493,6 @@ export default function ChatPage() {
                 </div>
               )
             )}
-
-            <div ref={messagesEndRef} />
           </div>
         </div>
 
@@ -518,12 +536,18 @@ export default function ChatPage() {
         </form>
       </div>
 
-      <ContextPane
-        className="hidden lg:flex"
-        tools={toolCalls}
-        sessionId={sessionId}
-        requestId={messages.find((message) => message.requestId)?.requestId}
-      />
+      {/* The pane is the index of the calls the assistant made. With no
+          call to index it is a column of empty air beside the conversation,
+          and the 760px column reads as pushed to the left. It appears with
+          the first call. */}
+      {toolCalls.length > 0 ? (
+        <ContextPane
+          className="hidden lg:flex"
+          tools={toolCalls}
+          sessionId={sessionId}
+          requestId={messages.find((message) => message.requestId)?.requestId}
+        />
+      ) : null}
     </div>
   );
 }

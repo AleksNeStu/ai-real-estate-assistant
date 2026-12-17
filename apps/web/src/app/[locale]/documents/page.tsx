@@ -12,6 +12,7 @@ import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { EmptyState } from '@/components/ui/states';
 import { Modal } from '@/components/ui/modal';
 import { PageHeader } from '@/components/ui/page-header';
+import { PAGE_BAND, pageShellClass } from '@/components/ui/page-shell';
 
 /**
  * The document vault.
@@ -136,7 +137,7 @@ export default function DocumentsPage() {
   // reaches for it by role, so it stays a heading.
   if (error && documents.length === 0) {
     return (
-      <div className="mx-auto max-w-app px-6 py-8">
+      <div className={pageShellClass('app', true)}>
         <div className="border-t border-destructive py-8" role="alert">
           <div className="flex flex-col items-start gap-3">
             <div className="flex items-baseline gap-3">
@@ -169,8 +170,8 @@ export default function DocumentsPage() {
     ].join(' ');
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-app flex-col">
-      <div className="border-b border-border px-6 pb-5 pt-6">
+    <div className={pageShellClass('app')}>
+      <div className={PAGE_BAND}>
         <PageHeader
           title={t('title')}
           description={<MonoAnnotation>{t('vaultCount', { count: total })}</MonoAnnotation>}

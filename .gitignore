@@ -418,3 +418,10 @@ tests/
 .rafcache/
 .private/
 .claude/worktrees/
+
+# Design and product notes are local working material, never published
+# with the repository or served by the site.
+PRODUCT.md
+docs/design/
+docs/design-system/
+docs/design-handoff/

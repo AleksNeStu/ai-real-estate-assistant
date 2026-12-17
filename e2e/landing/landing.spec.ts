@@ -23,7 +23,7 @@ test.describe('The Landing', () => {
 
     // The hero is a form: the query the visitor typed goes into the search
     // as the `q` parameter of the route.
-    const query = page.locator('form input[name="q"]');
+    const query = page.locator('form input[name="q"]').first();
     await expect(query).toBeVisible({ timeout: 15000 });
     await query.fill('two-room flat in Kraków under 500k');
     await page.locator('form button[type="submit"]').first().click();
@@ -67,48 +67,37 @@ test.describe('The Landing', () => {
     expect(posted.join(' ')).toContain('visitor@example.com');
   });
 
-  test('the hero puts the matches on a map', async ({ page }) => {
-    // The landing promises "a parsed query, a map and three priced rows".
-    // The panel used to draw a lattice of its own and could never show a
-    // map, so the promise and the rendering disagreed - and nothing in the
-    // suite noticed, because no test ever looked for a map here.
-    //
-    // The tiles are asked of THIS origin and not of the tile host: the
-    // browser-to-CDN path answers a share of the requests with 408, and the
-    // visitor is left with a grey rectangle. The application proxies the
-    // tiles through /api/tiles, so the map asks us for a tile and we say in
-    // the header what the answer was.
-    const tiles: string[] = [];
-    const fallbacks: string[] = [];
+  test('the hero walks through five steps of the product without a request', async ({ page }) => {
+    // The first screen shows the path from a sentence to the official price
+    // in five numbered steps of the real interface. They are drawn from a
+    // snapshot, so the landing asks the catalogue nothing to show them.
+    const searches: string[] = [];
     page.on('request', (request) => {
-      if (/\/api\/tiles\/\d+\/\d+\/\d+/.test(request.url())) tiles.push(request.url());
-    });
-    page.on('response', (response) => {
-      if (!/\/api\/tiles\/\d+\/\d+\/\d+/.test(response.url())) return;
-      if (response.headers()['x-tile-cache'] === 'FALLBACK') fallbacks.push(response.url());
+      if (/\/api\/v1\/search/.test(request.url())) searches.push(request.url());
     });
 
     await page.goto('/en/');
 
-    await expect(page.locator('.leaflet-container').first()).toBeVisible({ timeout: 20000 });
-    await expect(page.locator('.leaflet-marker-icon')).toHaveCount(3, { timeout: 20000 });
-    await expect.poll(() => tiles.length, { timeout: 20000 }).toBeGreaterThan(0);
+    const walkthrough = page.getByTestId('walkthrough');
+    const tabs = walkthrough.getByRole('tab');
+    await expect(tabs).toHaveCount(5, { timeout: 15000 });
+    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
 
-    // The tiles have to be painted before the answers have all arrived, so
-    // the count of the fallbacks is a settled number and not a race.
-    const painted = page.locator('.leaflet-tile');
-    await expect(painted.first()).toBeVisible({ timeout: 20000 });
+    // A keyboard moves through the steps, and the step shows its panel.
+    await tabs.first().focus();
+    await page.keyboard.press('End');
+    await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(walkthrough.getByTestId('place-figures')).toBeVisible();
 
-    // Every tile was the transparent fallback: the map asked, the tile host
-    // did not answer. That is the network's fault, not the product's, and
-    // the suite says so instead of turning a third party's outage into a
-    // red gate.
-    if (fallbacks.length > 0 && fallbacks.length === tiles.length) {
-      test.skip(
-        true,
-        `the tile host refused every tile (${fallbacks.length} fallbacks) - the map asked, the network did not answer`
-      );
-    }
+    // The visible pause holds it.
+    await walkthrough.getByRole('button', { name: 'Pause the walkthrough' }).click();
+    await expect(walkthrough.getByRole('button', { name: 'Play the walkthrough' })).toBeVisible();
+
+    expect(searches).toEqual([]);
   });
 
   test('the three exits offer the same control', async ({ page }) => {

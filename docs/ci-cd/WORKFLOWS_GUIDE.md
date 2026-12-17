@@ -96,8 +96,12 @@ concurrency:
 
 **Purpose:** Deploy the application to your own environment
 
-> The public repository does not ship an environment-specific deployment
-> workflow. Deployment is a manual step against your own host — see
+> The repository ships **two** deployment workflows, and the CI drives both:
+> [`deploy.yml`](../../.github/workflows/deploy.yml) rolls the images onto the
+> Render services on every green CI run on `dev` or `main`, and
+> [`deploy-selfhosted.yml`](../../.github/workflows/deploy-selfhosted.yml) rolls
+> the published images onto a server you own on every `v*` tag. Deploying to
+> your own host is still a manual step beyond that — see
 > [docs/deployment/DEPLOYMENT.md](../deployment/DEPLOYMENT.md) and
 > [docs/guides/deployment.md](../guides/deployment.md).
 

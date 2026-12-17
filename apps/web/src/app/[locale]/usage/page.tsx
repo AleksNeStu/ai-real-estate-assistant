@@ -23,6 +23,8 @@ import {
   getUserActivityTrends,
 } from '@/lib/api';
 import type { UserActivitySummary, UserActivityTrendPoint } from '@/lib/types';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 /**
  * The usage dashboard.
@@ -166,22 +168,27 @@ export default function UsagePage() {
       }));
   }, [dailyPoints, locale, periodLabel, selected, summary, tBoard, totals]);
 
+  // The error state stands behind the same gate as the board: a visitor who
+  // is not signed in is asked to sign in, not shown the API's refusal.
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-app px-4 md:px-6 py-8">
-        <ErrorState
-          title={tCommon('error')}
-          description={error}
-          onRetry={loadData}
-          retryLabel={tCommon('retry')}
-        />
-      </div>
+      <AccountGate route="usage">
+        <div className={pageShellClass('app', true)}>
+          <PageHeader title={tBoard('title')} description={tBoard('description')} />
+          <ErrorState
+            title={tCommon('error')}
+            description={error}
+            onRetry={loadData}
+            retryLabel={tCommon('retry')}
+          />
+        </div>
+      </AccountGate>
     );
   }
 
   return (
     <AccountGate route="usage">
-      <div className="mx-auto flex max-w-app flex-col gap-5 px-6 py-7">
+      <div className={cn(pageShellClass('app', true), 'gap-5')}>
         <PageHeader
           title={tBoard('title')}
           description={tBoard('description')}

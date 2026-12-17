@@ -73,9 +73,17 @@ describe('the gate on the account routes', () => {
     await waitFor(() => {
       expect(screen.getByText('Your shortlists')).toBeInTheDocument();
     });
-    expect(screen.getByText('/favorites · needs an account')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Your shortlists' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Create an account' })).toBeInTheDocument();
+    // The paywall moment: what the visitor already has, the plan and its
+    // price from the plans module, and a way out of the same weight.
+    expect(screen.getByTestId('gate-have')).toHaveTextContent('Official register prices');
+    expect(screen.getByTestId('gate-price')).toHaveTextContent('$0');
+    const notNow = screen.getByRole('link', { name: 'Not now' });
+    expect(notNow).toHaveAttribute('href', '/en/search');
+    expect(notNow.className).toBe(screen.getByRole('link', { name: 'Sign in' }).className);
+    expect(screen.getByText('After you sign in you come back to this page.')).toBeInTheDocument();
     expect(screen.queryByText('the favourites page')).not.toBeInTheDocument();
   });
 
@@ -108,6 +116,35 @@ describe('the gate on the account routes', () => {
     expect(screen.queryByText('Your shortlists')).not.toBeInTheDocument();
   });
 
+  it('does not mount the page while the answers are in flight for an anonymous visitor', () => {
+    mockCapabilities.mockReturnValue({ capabilities: null, loading: true });
+    mockAuth.mockReturnValue(auth({ isLoading: true }));
+
+    render(
+      <AccountGate route="favorites">
+        <div>the favourites page</div>
+      </AccountGate>
+    );
+
+    // The page mounts its data fetches the moment it exists; behind the
+    // gate those requests answered 401. The skeleton stands in its place.
+    expect(screen.queryByText('the favourites page')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('shows a signed-in visitor the page at once, before the gate knows', () => {
+    mockCapabilities.mockReturnValue({ capabilities: null, loading: true });
+    mockAuth.mockReturnValue(auth({ isAuthenticated: true, user: { id: 'u1' }, isLoading: true }));
+
+    render(
+      <AccountGate route="favorites">
+        <div>the favourites page</div>
+      </AccountGate>
+    );
+
+    expect(screen.getByText('the favourites page')).toBeInTheDocument();
+  });
+
   it('lets a visitor through when the deployment hands out a demo user', async () => {
     mockCapabilities.mockReturnValue(
       capabilities({
@@ -127,7 +164,7 @@ describe('the gate on the account routes', () => {
     expect(screen.queryByText('Your shortlists')).not.toBeInTheDocument();
   });
 
-  it('lets a visitor through when the deployment has no accounts at all', async () => {
+  it('says so when the deployment has no accounts at all, without mounting the page', async () => {
     mockCapabilities.mockReturnValue(
       capabilities({
         auth: { jwt_enabled: false, demo_user_bypass: false, oauth: { google: false, apple: false } },
@@ -141,8 +178,15 @@ describe('the gate on the account routes', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('the favourites page')).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'This deployment runs without accounts' })
+      ).toBeInTheDocument();
     });
+    // Mounting the page would fire its JWT calls and land on a 401.
+    expect(screen.queryByText('the favourites page')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Create an account' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Search properties' })).toHaveAttribute('href', '/en/search');
   });
 
   it('lets a visitor through when the deployment cannot be asked', async () => {

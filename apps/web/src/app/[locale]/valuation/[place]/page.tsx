@@ -13,6 +13,8 @@ import { languageAlternates, OG_IMAGE } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
 import { buildValuationStructuredData, buildPlaceStructuredData } from '@/lib/structured-data';
 import { decodeValuationSlug, type ValuationSubject } from '@/lib/valuation-slug';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 interface ValuationRouteProps {
   params: Promise<{ locale: string; place: string }>;
@@ -214,7 +216,7 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
       : undefined;
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col gap-6 px-6 py-6">
+    <div className={cn(pageShellClass('page', true), 'gap-6')}>
       {valuation ? (
         <script
           type="application/ld+json"

@@ -155,6 +155,6 @@ describe('buildStructuredData', () => {
     const app = graph.find((item) => item['@type'] === 'SoftwareApplication') as Record<string, unknown>;
     expect(app.description).toContain('Open-source');
     const faq = graph.find((item) => item['@type'] === 'FAQPage') as Record<string, unknown>;
-    expect((faq.mainEntity as unknown[]).length).toBe(8);
+    expect((faq.mainEntity as unknown[]).length).toBe(9);
   });
 });

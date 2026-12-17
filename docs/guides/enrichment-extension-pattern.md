@@ -138,7 +138,7 @@ __all__ = [
 
 ### 3. Configure (Optional)
 
-Add configuration to `apps/api/config/settings.py`:
+Add configuration to `apps/api/config/settings/`:
 
 ```python
 custom_api_key: Optional[str] = Field(

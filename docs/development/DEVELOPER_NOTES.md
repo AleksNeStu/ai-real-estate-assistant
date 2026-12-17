@@ -42,7 +42,7 @@ This document captures practical details for working on the FastAPI backend and 
   - Per-client rate limiting for `/api/v1/*`
   - Structured JSON logs (`utils/json_logging.py`) with `event`, `request_id`, `client_id`,
     `method`, `path`, `status`, `duration_ms`
-- Auth: API key via `X-API-Key` header (`config/settings.py` -> `API_ACCESS_KEY` / `API_ACCESS_KEYS`)
+- Auth: API key via `X-API-Key` header (`config/settings/` -> `API_ACCESS_KEY` / `API_ACCESS_KEYS`)
 - CORS:
   - Development: `ENVIRONMENT!=production` → `allow_origins=["*"]`
   - Production: `ENVIRONMENT=production` → `CORS_ALLOW_ORIGINS` (comma-separated list)
@@ -55,7 +55,7 @@ This document captures practical details for working on the FastAPI backend and 
     ```
 
 ## Configuration
-- Source: `config/settings.py` (`AppSettings`)
+- Source: `config/settings/` (`AppSettings`)
 - Key env vars:
   - `ENVIRONMENT` (`development` | `production`)
   - `CORS_ALLOW_ORIGINS` (comma-separated URLs; used in production)
@@ -281,7 +281,7 @@ This document captures practical details for working on the FastAPI backend and 
 - UI Map view: toggles between list and map; map plots results with `property.latitude`/`property.longitude`
 - Client API: `frontend/src/lib/api.ts` sends `filters` in `POST /api/v1/search` payload
 - Backend Router: `api/routers/search.py` forwards `request.filters` to `store.hybrid_search`
-- Vector Store: `vector_store/chroma_store.py` converts filters to Chroma format via `_build_chroma_filter`
+- Vector Store: `vector_store/chroma_store/` converts filters to Chroma format via `_build_chroma_filter`
 
 Testing:
 - Unit: `tests/unit/api/test_api_search_filters.py` (router forwards filters)
@@ -292,7 +292,7 @@ Testing:
 - UI (Next.js): `frontend/src/app/search/page.tsx` provides `sort_by` and `sort_order` controls
 - Client API: `frontend/src/lib/api.ts` includes `sort_by` and `sort_order` in `POST /api/v1/search`
 - Backend Router: `api/routers/search.py` forwards sort params to `store.hybrid_search`
-- Vector Store: `vector_store/chroma_store.py` sorts by metadata fields (`price`, `price_per_sqm`,
+- Vector Store: `vector_store/chroma_store/` sorts by metadata fields (`price`, `price_per_sqm`,
   `area_sqm`, `year_built`)
 
 Testing:
@@ -337,7 +337,7 @@ Testing:
 
 Environment flags:
 - `EMBEDDING_MODEL` via `settings.embedding_model` (FastEmbed/OpenAI)
-- `vector_persist_enabled` controls Chroma persistence (`config/settings.py`)
+- `vector_persist_enabled` controls Chroma persistence (`config/settings/`)
 - `RAG_MAX_FILES`, `RAG_MAX_FILE_BYTES`, `RAG_MAX_TOTAL_BYTES` control upload limits for `/api/v1/rag/upload`
 
 Testing:

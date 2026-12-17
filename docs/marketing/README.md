@@ -83,6 +83,11 @@ Day +30          → Product Hunt (after audiences warmed up)
       and `auth.oauth.google: true`, `/en/auth/login` renders the Google
       button, and the anonymous path is still open (`demo_user_bypass:
       false`, so an anonymous visitor is not handed a synthetic user).
+- [x] Live demo: the demo can be signed into with Microsoft too — checked
+      2026-12-13: `GET /api/v1/capabilities` answers `auth.oauth.microsoft:
+      true` next to `auth.oauth.google: true`, and `/en/auth/login` renders
+      both buttons (the Entra client is registered in the studio's tenant,
+      the callback points at `/api/v1/auth/oauth/callback`).
 - [x] Live demo: the buyer memory is in the running build — the deployment
       serves `066f409a48662f33a9d1724a486ab476245137b4` (a commit on `dev`,
       built 2026-12-02 14:20, deploy run 46901832705; re-read 2026-12-02),
@@ -114,16 +119,16 @@ Day +30          → Product Hunt (after audiences warmed up)
       Gdańsk/Długa ("Only 1 registered sale(s) could be found"), Łódź,
       Szczecin. Kraków, Warszawa, Wrocław, Gdańsk and Poznań all answer.
 - [x] **The anonymous chat answers — the blocker is cleared.**
-      Re-checked 2026-12-02 after the `dev` roll: `GET /api/v1/capabilities`
-      answers `llm.provider: groq`, `llm.model: openai/gpt-oss-20b` — Groq's
-      free tier, which the deployment pays nothing for — and `POST
-      /api/v1/chat/free` answers a real question ("How many flats for sale in
-      Kraków are under 600000 PLN?" → "There is **one** flat for sale in
-      Kraków listed for under 600 000 PLN.", with the deed reference in the
-      sources). The node's log shows one provider call (`api.groq.com` →
-      200) and **zero** 402s; MiniMax and Google still answer 402 on that
-      node, and Groq now stands in front of them in the cascade. TaskMaster
-      #166 carried the measurement and the fix, and the chat frame and the
+      Re-checked 2026-12-08 after the provider fix: `GET /api/v1/capabilities`
+      answers `llm.provider: minimax`, `llm.default_provider: minimax`,
+      `llm.model: MiniMax-M3.1-Flash` — and `POST /api/v1/chat` answers a real
+      question ("How many flats for sale in Kraków are under 600000 PLN?" →
+      "There is **one** flat for sale in Kraków listed for under 600 000 PLN.",
+      with the deed reference in the sources). The node's log shows the
+      provider call (`api.minimax.io` → 200) and **no** Groq call; Groq's
+      free tier stands behind MiniMax in the cascade (`minimax,groq`), so a
+      provider that runs out does not take the demo with it. TaskMaster #166
+      carried the measurement and the fix, and the chat frame and the
       six-second clip were re-cut from the running deployment (commit
       `4e35c1fe9`) — so the screenshot and the clip may be published.
 - [x] **The waitlist keeps its promise — a capture reaches the operator.**
@@ -146,7 +151,7 @@ Day +30          → Product Hunt (after audiences warmed up)
       (`/[locale]/leads`, signed-in).
 - [x] og:image renders in Twitter Card Validator — checked 2026-11-08 and
       re-checked 2026-12-02:
-      `https://realty.kittray.com/og-image.png` answers 200 with a PNG of
+      `https://demo.propvectorai.com/og-image.png` answers 200 with a PNG of
       1200×630.
 - [x] Lighthouse SEO ≥ 95 on demo URL — measured 2026-11-21 with Lighthouse
       12.6.1 against the live demo: **SEO 100** on `/en` and on `/en/search`,
@@ -186,15 +191,18 @@ Day +30          → Product Hunt (after audiences warmed up)
       066f409a48662f33a9d1724a486ab476245137b4`, `built_at 02.12.2026
       14:20`, `deploy_run_id 46901832705` — the build the demo runs now.
 
-## What changed since the drafts were written (2026-11-09 → 2026-12-02)
+## What changed since the drafts were written (2026-11-09 → 2026-12-13)
 
 The five drafts were written against the deployment of 2026-11-09, were
 re-verified against the v5.5.0 build on 2026-11-23, and are re-verified
-against the deployment of 2026-12-02 (the build `sha 066f409a4`).
+against the deployment of 2026-12-02 (the build `sha 066f409a4`). The
+sign-in claims were re-read on 2026-12-13, after the Microsoft client went
+live.
 Four things moved in the first re-verification and five more have moved
 since; every draft now carries the new truth:
 
-1. **The demo can be signed into with Google** (`v5.3.4`). The drafts used
+1. **The demo can be signed into with Google** (`v5.3.4`) — and, since
+   2026-12-13, with Microsoft as well. The drafts used
    to promise *"no signup"*; the honest claim is narrower — browsing needs
    no account, and signing in switches on the buyer memory.
 2. **The buyer memory shipped** (`v5.3.x`, in `dev` and in the running
@@ -249,17 +257,19 @@ since; every draft now carries the new truth:
    answers 404 is a street with too few comparables, not a city.
 9. **The screenshots are the deployment's again — with no exception left.** The
    dark set was re-captured from the live demo on 2026-12-02: the sign-in
-   screen now shows the Google button the drafts claim it shows, and the
+   screen now shows the sign-in buttons the drafts claim it shows, and the
    landing carries the current design. The chat frame was the exception while
    the provider was out of credit; Groq's free tier now answers, so the chat
    frame and the six-second clip were re-cut from the running deployment
    (commit `4e35c1fe9`) and no asset carries the frames of 2026-11-11 any
-   more.
+   more. The two sign-in frames were captured again on 2026-12-13, after the
+   Microsoft client went live, so they show both buttons.
 
 Also corrected, because they would not survive a reader checking them:
 `v5.1.17` → the current build; *"the demo uses simulated AI
-responses"* → the demo answers with a real provider (Groq's free tier,
-`openai/gpt-oss-20b`); *"16 supported providers"* → 17; *"9 languages with
+responses"* → the demo answers with a real provider (MiniMax's M3.1-Flash
+since the 2026-12-08 re-measure, with Groq's free tier behind it in the
+cascade); *"16 supported providers"* → 18; *"9 languages with
 EU AI Act compliance labels"* → nine locales ship, English, Polish and
 Russian are maintained, the rest fall back to English — every draft now says
 so, and the two places that still carried the older wording on 2026-12-02

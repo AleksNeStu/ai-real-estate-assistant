@@ -18,7 +18,7 @@
  */
 const { chromium } = require("playwright");
 
-const BASE = (process.env.SITE_URL || "https://realty.kittray.com").replace(/\/+$/, "");
+const BASE = (process.env.SITE_URL || "https://demo.propvectorai.com").replace(/\/+$/, "");
 const LOCALE = process.env.SITE_LOCALE || "en";
 
 /** The routes a visitor may reach without an account. */

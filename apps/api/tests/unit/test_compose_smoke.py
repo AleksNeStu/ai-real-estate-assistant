@@ -368,3 +368,55 @@ def test_parse_args_keep_up_leaves_the_stack_running(tmp_path):
 
     assert cfg.build is True
     assert cfg.down is False
+
+
+def test_the_profiles_reach_the_compose_command(tmp_path):
+    """A profile is compose's own flag, so it sits before the subcommand.
+
+    Without it the `local-llm` profile stays off and the stack answers from
+    an internet provider - which is the one thing the local proof must not be.
+    """
+    compose_file = tmp_path / "docker-compose.yml"
+    compose_file.write_text("version: '3.8'\nservices: {}\n", encoding="utf-8")
+
+    base = build_compose_base_command(compose_file, None, ("local-llm",))
+
+    assert "--profile" in base
+    assert base[base.index("--profile") + 1] == "local-llm"
+    # The flag belongs to compose itself, so it comes before the subcommand.
+    up = build_compose_up_command(base, build=False)
+    assert up.index("--profile") < up.index("up")
+
+
+def test_several_profiles_are_all_kept(tmp_path):
+    """`local-llm` and `internet` together are one stack, not one choice."""
+    compose_file = tmp_path / "docker-compose.yml"
+    compose_file.write_text("version: '3.8'\nservices: {}\n", encoding="utf-8")
+
+    cfg = parse_args(
+        [
+            "--compose-file",
+            str(compose_file),
+            "--profile",
+            "local-llm",
+            "--profile",
+            "internet",
+        ]
+    )
+
+    assert cfg.profiles == ("local-llm", "internet")
+    base = build_compose_base_command(compose_file, None, cfg.profiles)
+    assert base.count("--profile") == 2
+    assert "local-llm" in base
+    assert "internet" in base
+
+
+def test_no_profile_leaves_the_stack_at_its_default(tmp_path):
+    """The default stack is the one the CI job ships: no extra containers."""
+    compose_file = tmp_path / "docker-compose.yml"
+    compose_file.write_text("version: '3.8'\nservices: {}\n", encoding="utf-8")
+
+    cfg = parse_args(["--compose-file", str(compose_file)])
+
+    assert cfg.profiles == ()
+    assert "--profile" not in build_compose_base_command(compose_file, None, cfg.profiles)

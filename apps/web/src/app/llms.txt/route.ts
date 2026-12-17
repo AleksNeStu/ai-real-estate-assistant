@@ -30,6 +30,7 @@ const ROUTES = [
   ['/agents', 'The agent directory of the deployment.'],
   ['/knowledge', 'The knowledge base: documents and the questions asked of them.'],
   ['/showcase', 'What the assistant can do, end to end, with real forks.'],
+  ['/metrics', "The project's own numbers: the providers, the deployment targets, the community's - with the day each was measured."],
 ] as const;
 
 /**

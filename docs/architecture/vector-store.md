@@ -393,8 +393,8 @@ logger.info(f"Query took {duration:.3f}s, returned {len(results)} results")
 
 | Component | File |
 |-----------|------|
-| ChromaPropertyStore | `apps/api/vector_store/chroma_store.py` |
-| HybridPropertyRetriever | `apps/api/vector_store/chroma_store.py` |
+| ChromaPropertyStore | `apps/api/vector_store/chroma_store/` |
+| HybridPropertyRetriever | `apps/api/vector_store/chroma_store/` |
 | Knowledge Store | `apps/api/vector_store/knowledge_store.py` |
 | Data Providers | `apps/api/data/factory.py` |
 | Data Schemas | `apps/api/data/schemas.py` |

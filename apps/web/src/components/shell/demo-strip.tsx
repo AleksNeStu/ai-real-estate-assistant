@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { OutboundLink } from '@/components/shell/outbound-link';
@@ -19,13 +20,36 @@ import { APP_SLOTS, withUtm } from '@/lib/utm';
  */
 export function DemoStrip() {
   const t = useTranslations('shell');
+  const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
+  const stripRef = useRef<HTMLDivElement>(null);
 
-  if (process.env.NEXT_PUBLIC_DEMO_MODE !== 'true') {
+  // A route that fills the window (the chat) subtracts the strip's height,
+  // and the strip's height is not a constant: it wraps on a narrow screen.
+  // The measured value goes on the body, where every route reads it.
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!isDemo || !strip) return;
+
+    const write = () => {
+      document.body.style.setProperty('--strip-h', `${strip.offsetHeight}px`);
+    };
+    write();
+    const observer = new ResizeObserver(write);
+    observer.observe(strip);
+    return () => {
+      observer.disconnect();
+      document.body.style.removeProperty('--strip-h');
+    };
+  }, [isDemo]);
+
+  if (!isDemo) {
     return null;
   }
 
   return (
     <div
+      ref={stripRef}
+      data-demo-strip=""
       role="status"
       className="flex min-h-9 items-center justify-center gap-2.5 border-b border-border bg-muted px-4 py-1.5 text-label text-muted-foreground sm:px-6"
     >

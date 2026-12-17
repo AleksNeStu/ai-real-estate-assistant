@@ -14,11 +14,12 @@ limit, an outage — must not end the request; the next provider takes over.
 
 import asyncio
 import contextvars
+import functools
 import ipaddress
 import logging
 import time
 from collections import defaultdict
-from typing import Any, Optional, Sequence, cast
+from typing import Any, Callable, Optional, Sequence, cast
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage
@@ -43,14 +44,30 @@ DEFAULT_FREE_TIER_CASCADE = ["minimax", "groq", "google", "ollama", "openrouter"
 # aggregator or a region. The region is where the provider is based and
 # serves its API from, as the provider states it; it is a label for the
 # visitor's choice, not a legal statement about data residency.
-PROVIDER_REGIONS: dict[str, tuple[str, str]] = {
-    "openrouter": ("aggregator", "OpenRouter"),
-    "mistral": ("eu", "Mistral"),
-    "groq": ("us", "Groq"),
-    "google": ("us", "Google Gemini"),
-    "minimax": ("cn", "MiniMax"),
-    "deepseek": ("cn", "DeepSeek"),
-    "ollama": ("local", "Ollama"),
+#
+# The map holds the region only. The label the visitor reads is the
+# provider's own display name, so the name of a provider lives in one place
+# - its class - and not twice.
+PROVIDER_REGIONS: dict[str, str] = {
+    "openai": "us",
+    "anthropic": "us",
+    "google": "us",
+    "grok": "us",
+    "deepseek": "cn",
+    "openrouter": "aggregator",
+    "groq": "us",
+    "mistral": "eu",
+    "qwen": "cn",
+    "zai": "cn",
+    "moonshot": "cn",
+    "opencode": "aggregator",
+    "together": "aggregator",
+    "fireworks": "aggregator",
+    "huggingface": "aggregator",
+    "local": "local",
+    "ollama": "local",
+    "minimax": "cn",
+    "nvidia": "us",
 }
 
 # The provider that answered the current request. The chat route puts a fresh
@@ -371,6 +388,31 @@ def _try_create_google_flash() -> Optional[BaseChatModel]:
         return None
 
 
+def _try_create_local() -> Optional[BaseChatModel]:
+    """Try to create an LLM using a local OpenAI-compatible runtime.
+
+    The runtime's own list of models is the catalogue here - there is no
+    curated list to fall back on, because the runtime serves whatever the
+    machine holds. The first model it serves is the one the cascade answers
+    with; a runtime that serves none is not a runtime the cascade can use.
+    """
+    try:
+        from models.provider_factory import ModelProviderFactory
+
+        provider = ModelProviderFactory.get_provider("local")
+        ok, _ = provider.validate_connection()
+        if not ok:
+            return None
+
+        models = provider.list_available_models() or []
+        if not models:
+            return None
+
+        return provider.create_model(model_id=models[0], temperature=0.0, max_tokens=2048)
+    except Exception:
+        return None
+
+
 def _try_create_ollama() -> Optional[BaseChatModel]:
     """Try to create an LLM using local Ollama."""
     settings = get_settings()
@@ -428,15 +470,87 @@ def _try_create_deepseek() -> Optional[BaseChatModel]:
         return None
 
 
-_PROVIDERS_BY_NAME = {
+def _try_create_generic(provider_name: str) -> Optional[BaseChatModel]:
+    """Build any registered provider that has no bespoke builder.
+
+    The provider's own catalogue names the models it serves and the first
+    entry is the one it answers with by default, so the generic builder
+    needs no per-provider knowledge: the registry holds the provider, the
+    catalogue holds the model, and the factory holds the client.
+
+    A provider without a key cannot be built and is skipped - the cascade
+    moves on to the next one.
+    """
+    try:
+        from models.provider_factory import ModelProviderFactory, resolve_api_key
+    except Exception:  # noqa: BLE001 - the factory is optional at import time
+        return None
+
+    if not resolve_api_key(provider_name):
+        return None
+
+    try:
+        provider = ModelProviderFactory.get_provider(provider_name)
+        models = provider.list_models()
+        if not models:
+            return None
+        return provider.create_model(model_id=models[0].id, temperature=0.0, max_tokens=2048)
+    except Exception:  # noqa: BLE001 - a provider that cannot build is skipped
+        return None
+
+
+def _provider_label(provider_name: str) -> str:
+    """The provider's own display name - the picker shows the name, not the slug."""
+    try:
+        from models.provider_factory import ModelProviderFactory
+
+        return ModelProviderFactory.get_provider(provider_name).display_name
+    except Exception:  # noqa: BLE001 - the slug is the fallback label
+        return provider_name
+
+
+# The builders that carry logic of their own: a reasoning effort, a free
+# model pick, a pinned model, a local connection probe.
+_BESPOKE_BUILDERS: dict[str, Callable[[], Optional[BaseChatModel]]] = {
     "minimax": _try_create_minimax,
     "groq": _try_create_groq,
     "google": _try_create_google_flash,
+    "local": _try_create_local,
     "ollama": _try_create_ollama,
     "openrouter": _try_create_openrouter_free,
     "mistral": _try_create_mistral,
     "deepseek": _try_create_deepseek,
 }
+
+
+def _registered_provider_slugs() -> tuple[str, ...]:
+    """The providers the factory registry holds - the one list of providers.
+
+    The registry is the source of truth; this module never keeps a roster of
+    its own, so a provider added to the registry answers through the cascade
+    without a change here.
+    """
+    try:
+        from models.provider_factory import _PROVIDER_MODULES
+
+        return tuple(_PROVIDER_MODULES)
+    except Exception:  # noqa: BLE001 - the factory is optional at import time
+        return ()
+
+
+# Every registered provider, and the builder that serves it. The bespoke
+# builders win; the rest get the generic one, bound to their name once so
+# the built-client cache can recognise it.
+_PROVIDERS_BY_NAME: dict[str, Callable[[], Optional[BaseChatModel]]] = {}
+for _slug in _registered_provider_slugs():
+    _PROVIDERS_BY_NAME[_slug] = _BESPOKE_BUILDERS.get(_slug) or functools.partial(
+        _try_create_generic, _slug
+    )
+# A bespoke builder for a provider the registry does not hold would be lost
+# otherwise; the registry is the source of truth, but the builder is not
+# worth dropping.
+for _slug, _builder in _BESPOKE_BUILDERS.items():
+    _PROVIDERS_BY_NAME.setdefault(_slug, _builder)
 
 
 class FreeTierProvidersUnavailable(RuntimeError):
@@ -569,6 +683,15 @@ def _build_provider(provider_name: str) -> Optional[BaseChatModel]:
     """The client of one provider, built once and remembered."""
     factory = _PROVIDERS_BY_NAME.get(provider_name)
     if factory is None:
+        # A slug that is not a registered provider used to disappear here:
+        # the cascade walked past it and the deployment silently answered
+        # with fewer providers than it asked for. It is named now.
+        logger.error(
+            "Free tier provider %r is not a registered provider - it has no "
+            "builder and cannot answer. Registered providers: %s",
+            provider_name,
+            ", ".join(sorted(_PROVIDERS_BY_NAME)),
+        )
         return None
 
     built = _BUILT_CLIENTS.get(provider_name)
@@ -619,8 +742,8 @@ def free_tier_choices() -> list[dict[str, str]]:
     for name in _cascade(settings):
         if _build_provider(name) is None:
             continue
-        region, label = PROVIDER_REGIONS.get(name, ("other", name))
-        choices.append({"id": name, "label": label, "region": region})
+        region = PROVIDER_REGIONS.get(name, "other")
+        choices.append({"id": name, "label": _provider_label(name), "region": region})
     return choices
 
 

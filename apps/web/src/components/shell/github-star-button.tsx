@@ -91,7 +91,9 @@ export function GitHubStarButton({
     >
       <span className={cn('flex items-center gap-1.5 font-medium', size === 'compact' ? 'px-2.5' : 'px-3.5')}>
         <StarIcon />
-        {t('star')}
+        {/* The top bar hides this label when it has no room for it; the
+            name of the link stays for the assistive technology. */}
+        <span data-star-label="">{t('star')}</span>
       </span>
       {stars !== null && (
         <span

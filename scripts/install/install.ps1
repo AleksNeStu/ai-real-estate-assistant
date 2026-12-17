@@ -31,7 +31,7 @@ $Timeout = if ($env:AIRE_TIMEOUT) { [int]$env:AIRE_TIMEOUT } else { 300 }
 $ComposeFile = 'deploy/compose/docker-compose.yml'
 $EnvFile = 'deploy/compose/.env'
 $EnvExample = 'deploy/compose/.env.example'
-$DataDirs = @('chroma_db', 'data/audit', '.preferences', '.notifications', '.sessions')
+$DataDirs = @('chroma_db', 'data/audit', '.preferences', '.notifications', '.sessions', 'uploads')
 
 function Write-Step { param([string]$Message) Write-Host "`n==> $Message" -ForegroundColor Cyan }
 function Write-Info { param([string]$Message) Write-Host "    $Message" }
@@ -41,7 +41,7 @@ function Stop-Install {
     Write-Host "`nTo finish it by hand, from the checkout:" -ForegroundColor Yellow
     Write-Host "  cd $TargetDir"
     Write-Host "  copy $EnvExample $EnvFile      # only if the .env is missing"
-    Write-Host "  New-Item -ItemType Directory -Force deploy/compose\chroma_db,deploy/compose\data\audit,deploy/compose\.preferences,deploy/compose\.notifications,deploy/compose\.sessions"
+    Write-Host "  New-Item -ItemType Directory -Force deploy/compose\chroma_db,deploy/compose\data\audit,deploy/compose\.preferences,deploy/compose\.notifications,deploy/compose\.sessions,deploy/compose\uploads"
     Write-Host "  docker compose -f $ComposeFile up --build -d"
     exit 1
 }

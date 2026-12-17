@@ -56,7 +56,7 @@ jest.mock('next-intl/server', () => ({
   setRequestLocale: () => undefined,
 }));
 
-const ORIGIN = 'https://realty.kittray.com';
+const ORIGIN = 'https://demo.propvectorai.com';
 
 function mockCatalogue(properties: { id: string }[] | 'unreachable') {
   global.fetch = jest.fn(async (input: RequestInfo | URL) => {
@@ -128,8 +128,8 @@ describe('the sitemap holds one entry per path', () => {
     const entries = await sitemap();
 
     const paths = entries.map((entry) => pathOf(entry.url));
-    // 11 public routes + 2 listings + 2 place pages, each of them named once.
-    expect(paths.length).toBe(15);
+    // 12 public routes + 2 listings + 2 place pages, each of them named once.
+    expect(paths.length).toBe(16);
     expect(new Set(paths).size).toBe(paths.length);
   });
 

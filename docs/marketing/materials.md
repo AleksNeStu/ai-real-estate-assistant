@@ -25,7 +25,7 @@ the one that survives the crop.
 One command, from the repository root:
 
 ```bash
-node scripts/utils/take_screenshots.js https://realty.kittray.com dark assets/screenshots -dark
+node scripts/utils/take_screenshots.js https://demo.propvectorai.com dark assets/screenshots -dark
 ```
 
 | Argument | Meaning |
@@ -47,7 +47,7 @@ search with its results, the assistant answering with its sources — cut into o
 master and one inline GIF.
 
 ```bash
-node scripts/utils/capture_demo_clip.js https://realty.kittray.com chat
+node scripts/utils/capture_demo_clip.js https://demo.propvectorai.com chat
 bash scripts/utils/build_demo_clip.sh
 ```
 
@@ -85,7 +85,7 @@ application as it runs.
 The rules of the design system apply to the materials as well:
 
 1. **Mono for data.** Every number, price, route and argument is in mono —
-   `17` providers, `$29/mo`, `/en/search`. Mono is for data, never for labels.
+   `19` providers, `$29/mo`, `/en/search`. Mono is for data, never for labels.
 2. **No eyebrows.** A label states what a thing is; it does not shout.
 3. **Ledgers, not cards.** A list, a comparison or a set of features is rows
    with a rule between them. A card is for an object that is an object.

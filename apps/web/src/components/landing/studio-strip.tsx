@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
+import { Section } from '@/components/landing/section';
 
 /**
  * The studio strip.
@@ -50,7 +51,7 @@ export async function StudioStrip() {
   ];
 
   return (
-    <section className="mx-auto w-full max-w-page px-6 pt-24">
+    <Section>
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <h2 className="text-section font-semibold">{t('studio.title')}</h2>
 
@@ -77,6 +78,6 @@ export async function StudioStrip() {
           ))}
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

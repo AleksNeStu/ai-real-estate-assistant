@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { buildHeaders, getApiUrl } from '@/lib/api/client';
 import type { CatalogueStats } from '@/lib/types';
+import { Section } from '@/components/landing/section';
 
 /**
  * The data and coverage section.
@@ -58,7 +59,7 @@ export function DataCoverage() {
   const widest = Math.max(...cities.map((city) => city.count), 1);
 
   return (
-    <section id="data" className="mx-auto w-full max-w-page scroll-mt-16 px-6 pt-24">
+    <Section id="data" reveal>
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <h2 className="text-section font-semibold">{t('data.title')}</h2>
@@ -169,6 +170,6 @@ export function DataCoverage() {
           </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

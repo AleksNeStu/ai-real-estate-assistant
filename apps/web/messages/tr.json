@@ -2169,10 +2169,6 @@
     "pattern": "Geçersiz biçim"
   },
   "tour": {
-    "welcome": {
-      "title": "AI Real Estate Assistant’a hoş geldiniz",
-      "body": "Uygulamada beş kısa adım. İstediğin zaman atlayabilirsin."
-    },
     "search": {
       "title": "Doğal dil ile arama",
       "body": "Kraków’da 500 bin altı 2 yataklı daire diye yazmayı deneyin — filtreler sorgunuzdan otomatik olarak çıkarılır."
@@ -2184,10 +2180,6 @@
     "valuation": {
       "title": "Tahminli yapay zekâ değerlemesi",
       "body": "Bir mülk kimliği yapıştır veya özelliklerini gir — güncel değeri, 1, 3, 5 ve 10 yıllık tahminler ve güven aralığıyla al."
-    },
-    "languages": {
-      "title": "9 dil",
-      "body": "Arayüz ve sohbet dilini üst çubuktaki dil seçiciyle değiştir."
     },
     "skip": "Atla",
     "next": "İleri",
@@ -2407,8 +2399,7 @@
       "empty": {
         "title": "Bilgi tabanıyla başlayın",
         "upload": "Yerel bilgi tabanınızı oluşturmak için belgeleri (PDF, TXT, MD, DOCX) yükleyin.",
-        "then": "Ardından sorular sorun ve kaynak gösterimli yanıtlar alın.",
-        "providers": "Desteklenen sağlayıcılar: OpenAI, Anthropic, Google, Grok, DeepSeek ve Ollama (yerel)."
+        "then": "Ardından sorular sorun ve kaynak gösterimli yanıtlar alın."
       }
     },
     "documents": {
@@ -3397,9 +3388,7 @@
       "ctaSearch": "Canlı demoda arama yapın",
       "ctaAssistant": "Asistana sorun",
       "demoNote": "Demo bizim ödediğimiz bir modelle yanıt verir, keşfetmek hiçbir şeye mal olmaz: kayıt yok, anahtar yok.",
-      "statLanguages": "9",
       "statLanguagesLabel": "arayüz dili",
-      "statProviders": "17",
       "statProvidersLabel": "yapay zekâ modeli sağlayıcısı veya yerel bir model",
       "instrumentParsed": "Bulunan filtreler:",
       "instrumentOpenAll": "Tümünü aç ({count})",
@@ -3414,17 +3403,15 @@
       "instrumentAssumption": "≈/ay: %{down} peşinat, {years} yıl, %{rate} faiz"
     },
     "chips": {
-      "label": "Bunlardan birini deneyin:",
       "1": "Kraków'da 500k altı 2 odalı daire",
       "2": "Bahçeli aile evi, Warsaw",
       "3": "Şehir merkezine yakın stüdyo, Wrocław",
       "4": "Yatırım gayrimenkulu, Gdańsk, ROI > 5%",
       "5": "400k için kredi seçeneklerini karşılaştırın",
-      "6": "3000 PLN/ay altında evcil hayvan dostu kiralıklar"
+      "6": "3000 PLN/ay altında evcil hayvan dostu kiralıklar",
+      "label": "Bunlardan birini deneyin:"
     },
     "features": {
-      "title": "Emlakla ilgili her soru için tek bir asistan.",
-      "body": "Her satır tanımladığı demo bölümünü açar. Altısının tümü hesap olmadan çalışır.",
       "1": {
         "title": "Doğal dilde arama",
         "text": "Ne istediğinizi söyleyin. Filtreler cümleden çıkarılır; katalog anlam ve anahtar kelimeye göre aranır.",
@@ -3454,7 +3441,9 @@
         "title": "Ajan dizini",
         "text": "Ajanlar ve ilanları, iletişim formu ve gösterim talepleriyle.",
         "route": "/agents"
-      }
+      },
+      "title": "Emlakla ilgili her soru için tek bir asistan.",
+      "body": "Her satır tanımladığı demo bölümünü açar. Altısının tümü hesap olmadan çalışır."
     },
     "data": {
       "title": "Bugün itibarıyla veri ve kapsam.",
@@ -3482,19 +3471,19 @@
       ]
     },
     "limits": {
-      "title": "Demo ne, ne değil.",
       "1": {
         "title": "Bizim ödediğimiz bir model",
         "text": "Demo barındırılan bir modelle yanıt verir, o modele ulaşılamıyorsa yerel bir modele geçer; keşfetmek hiçbir şeye mal olmaz ve hesap gerektirmez."
       },
       "2": {
         "title": "Kendi anahtarınız",
-        "text": "Gerçek bir kurulum, getirdiğiniz sağlayıcı anahtarını kullanır (17 sağlayıcıdan herhangi biri ya da yerel bir Ollama) ve bir sağlayıcı başarısız olduğunda bir sonrakine geçer."
+        "text": "Gerçek bir kurulum, getirdiğiniz sağlayıcı anahtarını kullanır (19 sağlayıcıdan herhangi biri ya da yerel bir Ollama) ve bir sağlayıcı başarısız olduğunda bir sonrakine geçer."
       },
       "3": {
         "title": "Kendi veriniz",
         "text": "SQLite ve sahibi olduğunuz bir diskte ChromaDB indeksi, kendi ülkenizde, kendi kimlik doğrulamanızın arkasında."
-      }
+      },
+      "title": "Demo ne, ne değil."
     },
     "exits": {
       "run": {
@@ -3517,9 +3506,8 @@
         "priceFree": "Free",
         "pricePro": "Pro",
         "priceEnterprise": "Enterprise",
-        "priceFreeValue": "$0",
-        "priceProValue": "$29/mo",
-        "priceEnterpriseValue": "custom",
+        "priceCustom": "custom",
+        "pricePerMonth": "{price}/mo",
         "priceCaption": "PropVector AI fiyatları",
         "waitlistLabel": "PropVector AI lansmanı için e-posta",
         "waitlistPlaceholder": "you@company.com",
@@ -3551,7 +3539,6 @@
       "columnRepo": "Bu depo",
       "columnHosted": "PropVector AI",
       "caption": "Özellik karşılaştırması: bu depo ve PropVector AI",
-      "noteLeft": "Free $0 · Pro $29/mo · Enterprise (custom)",
       "noteRight": "Paketler herkese açık yol haritasını yansıtır ve lansmandan önce değişebilir.",
       "rows": [
         {
@@ -3579,7 +3566,7 @@
           "pv": "Dahil"
         },
         {
-          "cap": "Bulut LLM'leri (17 sağlayıcı) · yerel Ollama hiçbir şey gerektirmez",
+          "cap": "Bulut LLM'leri (19 sağlayıcı) · yerel Ollama hiçbir şey gerektirmez",
           "repo": "Kendi anahtarınız gerekir",
           "repoState": "key",
           "pv": "Yönetilen"
@@ -3647,7 +3634,7 @@
       "q1": "Kendi sunucumda çalıştırabilir miyim?",
       "a1": "Evet. Proje tam bunun için var. Tek bir compose dosyası, ya da bu deponun CI'ı yapsın: self-host dağıtım iş akışına bir anahtar ve bir adresi depo sırları olarak verin; her sürüm etiketi makinenizi yeni imajlara taşır.",
       "q2": "Denemek bir şeye mal olur mu?",
-      "a2": "Hayır. Demo hesap veya anahtar istemez. Kendi kurulumun için 17 sağlayıcıdan birinin anahtarını getirirsin ya da yerel bir Ollama kullanırsın; bir sağlayıcı başarısız olursa uygulama sıradakine geçer.",
+      "a2": "Hayır. Demo hesap veya anahtar istemez. Kendi kurulumun için 19 sağlayıcıdan birinin anahtarını getirirsin ya da yerel bir Ollama kullanırsın; bir sağlayıcı başarısız olursa uygulama sıradakine geçer.",
       "q3": "Barındırılan sürümle farkı ne?",
       "a3": "Motor aynı. Barındırılan paket canlı veri akışlarını, hesapları, kayıtlı aramaları, alarmları ve bir AI CRM'i ekler. PropVector AI'ye bakın.",
       "q4": "Hangi diller?",
@@ -3678,13 +3665,10 @@
       "legal": "Yasal",
       "privacy": "Gizlilik politikası",
       "terms": "Kullanım koşulları",
-      "bottom": "realty.kittray.com sürüm imajlarını demo modunda çalıştırır. Demo verisi, gerçek ilanlar değil.",
+      "bottom": "demo.propvectorai.com sürüm imajlarını demo modunda çalıştırır. Demo verisi, gerçek ilanlar değil.",
       "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA",
       "licenceText": "MIT lisansı",
       "localesLabel": "Dil"
-    },
-    "demo": {
-      "phoneLink": "Canlı aramayı dene"
     },
     "opensource": {
       "title": "Açık kaynak: ücretsiz çalıştır ve değiştir."
@@ -3737,7 +3721,6 @@
     }
   },
   "gate": {
-    "eyebrow": "{route} · hesap gerekir",
     "signIn": "Giriş yap",
     "createAccount": "Hesap oluştur",
     "preview": "Giriş yapılmış durumu önizle",

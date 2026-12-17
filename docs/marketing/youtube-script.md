@@ -18,7 +18,7 @@
 
 **Demo (5-50s):**
 
-1. (5s) Open https://realty.kittray.com/en
+1. (5s) Open https://demo.propvectorai.com/en
 2. (10s) Click "Start Searching"
 3. (15s) Type "2-bedroom apartment in Kraków under 500k, family-friendly"
 4. (20s) Show results appearing — filters extracted, listings matched
@@ -33,7 +33,7 @@
 
 **The beat that makes it (50-72s):**
 
-Sign in with Google, then run two turns —
+Sign in with Google or Microsoft, then run two turns —
 
 1. ask "2-bedroom apartment in Kraków" → results include Kazimierz
 2. say "actually, nothing in Kazimierz" → the assistant acknowledges
@@ -49,7 +49,7 @@ part a competitor demo cannot copy in a weekend.
 > data, and the comparable sales are right there under the answer.
 > Open-source, MIT-licensed, self-hostable. It remembers your budget and
 > what you ruled out. FastAPI + Next.js + ChromaDB. Live demo at
-> realty.kittray.com/en. Source on GitHub: AleksNeStu /
+> demo.propvectorai.com/en. Source on GitHub: AleksNeStu /
 > ai-real-estate-assistant. Hosted tier at propvectorai.com."
 
 **CTA (84-90s):**
@@ -78,7 +78,7 @@ register — architecture deep-dive
 - Backend: FastAPI + Python 3.12
 - Frontend: Next.js 16 + React 19
 - Vector store: ChromaDB (embedded mode for demo, scales to VPS)
-- 17 LLM providers with priority cascade
+- 19 LLM providers with priority cascade
 - UI in 9 languages — English, Polish and Russian maintained, the rest frozen
   and falling back to English
 - Why this stack: boring tech, no-GPL, 1-year-old libs
@@ -122,7 +122,8 @@ register — architecture deep-dive
 - The free-tier chain (`/api/v1/chat/free`): the order is a deployment
   variable — the repository default is MiniMax → Groq → Google → Ollama
   (local, on our own server) → OpenRouter free models, and the public
-  demo runs Groq first (`openai/gpt-oss-20b` on Groq's free tier)
+  demo runs MiniMax first (`MiniMax-M3.1-Flash`), with Groq's free tier
+  behind it
 - When one provider rate-limits, the demo keeps working — automatic
   fallback chain
 - Show code: provider factory + lazy import logic
@@ -158,12 +159,12 @@ register — architecture deep-dive
 
 **Section 7: Lazy loading and the host (500-545s)**
 
-- The provider factory knows 17 providers; importing all of them costs
+- The provider factory knows 19 providers; importing all of them costs
   real memory
 - A memory-capped host asks for the lazy path — the factory reads the
   `RENDER` env var and imports only the active provider at startup, the
   rest on first use
-- Everywhere else — local dev, CI, our own VPS — all 17 load eagerly, so
+- Everywhere else — local dev, CI, our own VPS — all 19 load eagerly, so
   nothing surprises you in development
 - One code path, two memory profiles
 - Show code: the `RENDER` check in `provider_factory.py`
@@ -177,7 +178,7 @@ register — architecture deep-dive
 
 **CTA (575-595s):**
 
-> "Live demo at realty.kittray.com/en. Source on GitHub.
+> "Live demo at demo.propvectorai.com/en. Source on GitHub.
 > Self-hostable with Docker. Hosted tier at propvectorai.com. Thanks
 > for watching."
 
@@ -228,7 +229,7 @@ register — architecture deep-dive
 **Animated shots (record live):**
 
 - [ ] Typing query in search bar
-- [ ] Signing in with Google
+- [ ] Signing in with Google (or Microsoft)
 - [ ] The second chat turn — the one where the memory applies (say "nothing
       in Kazimierz", show the next result set without it)
 - [ ] Entering the address in the valuation form and the answer arriving

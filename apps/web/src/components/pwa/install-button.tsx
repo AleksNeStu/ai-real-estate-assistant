@@ -64,10 +64,13 @@ export function InstallButton({ className }: { className?: string }) {
       variant="outline"
       size="sm"
       onClick={install}
+      data-install=""
       className={cn('h-8 gap-1.5 px-3 text-label', className)}
     >
       <Download className="size-4" aria-hidden="true" />
-      {t('install')}
+      {/* The top bar hides this label when it has no room for it; the name
+          of the button stays for the assistive technology. */}
+      <span data-install-label="">{t('install')}</span>
     </Button>
   );
 }

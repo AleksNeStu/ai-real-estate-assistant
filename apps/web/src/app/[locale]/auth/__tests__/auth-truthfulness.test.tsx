@@ -4,6 +4,7 @@ import ForgotPasswordPage from '../forgot-password/page';
 import VerifyEmailPage from '../verify-email/page';
 import { getCapabilities } from '@/lib/api';
 import { verifyEmail } from '@/lib/auth';
+import { resetCapabilitiesCache } from '@/hooks/useCapabilities';
 
 /**
  * The two screens that talk about mail.
@@ -47,6 +48,9 @@ const capabilities = (emailEnabled: boolean) => ({
 describe('the auth screens that talk about mail', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    // The answer is shared between the callers of one page; a test that
+    // answers with its own payload starts from a clean one.
+    resetCapabilitiesCache();
     // The verification never settles: the page stays in its waiting state,
     // which is where the copy about the mail is written.
     (verifyEmail as jest.Mock).mockReturnValue(new Promise(() => {}));

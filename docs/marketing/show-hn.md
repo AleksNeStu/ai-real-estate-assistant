@@ -42,9 +42,9 @@ What else works today:
 
 - Conversational search with automatic filter extraction (hybrid semantic +
   keyword retrieval over ChromaDB, MMR reranking)
-- A buyer memory: sign in with Google and the assistant keeps your budget, the
-  areas you ruled out, the listings you liked and disliked — a ruled-out area
-  is a *filter*, not a down-ranked result
+- A buyer memory: sign in with Google or Microsoft and the assistant keeps
+  your budget, the areas you ruled out, the listings you liked and disliked —
+  a ruled-out area is a *filter*, not a down-ranked result
 - Financial tools: mortgage, rent-vs-buy, ROI, TCO — the mortgage and the TCO
   read the NBP reference rate at request time
 - A neighbourhood index measured from OpenStreetMap (schools, transit,
@@ -59,11 +59,11 @@ interface at once. The valuation is not seeded — it reads the register.
 Stack: FastAPI · Next.js 16 · React 19 · ChromaDB · SQLite or PostgreSQL ·
 Docker · GitHub Actions.
 
-MIT and self-hostable: `docker compose up`, bring your own key (17 providers,
+MIT and self-hostable: `docker compose up`, bring your own key (19 providers,
 or a local Ollama). The hosted tier (PropVector AI) sells the listing feeds
 and the managed tier.
 
-Live demo: https://realty.kittray.com/en
+Live demo: https://demo.propvectorai.com/en
 Source: https://github.com/AleksNeStu/ai-real-estate-assistant
 
 Happy to answer questions about the register, the RAG pipeline, the provider
@@ -128,7 +128,7 @@ deployment, which now runs the build **`066f409a4`**
 (`build.sha = 066f409a48662f33a9d1724a486ab476245137b4`, built 02.12.2026
 14:20, deploy run 46901832705 — a commit on `dev`, ahead of the v5.8.1 tag):
 
-- [x] Live demo URL responds 200: `https://realty.kittray.com/en` — the bare
+- [x] Live demo URL responds 200: `https://demo.propvectorai.com/en` — the bare
       root redirects to `/pl`, so the English path is the one to publish
 - [x] The valuation answers from the register on the live deployment:
       `POST /api/v1/tools/valuation` with `{"city": "Kraków", "street":
@@ -146,18 +146,19 @@ deployment, which now runs the build **`066f409a4`**
       (724,235.88 PLN, 146 registered sales, `2026-06-18 → 2026-10-06` — the
       number moved since the morning, because the catalogue was re-synced and
       the comparison window with it)
-- [x] **The chat answers before this post goes out.** Re-checked 2026-12-02
-      after the roll: `GET /api/v1/capabilities` answers `llm.provider:
-      groq`, `llm.model: openai/gpt-oss-20b` — Groq's free tier — and
-      `POST /api/v1/chat/free` answers a real question ("How many flats for
-      sale in Kraków are under 600000 PLN?" → "There is **one** flat for sale
-      in Kraków listed for under 600 000 PLN.", with the deed reference in the
-      sources). The backend log shows one provider call (`api.groq.com` →
-      200) and **zero** 402s; MiniMax and Google still answer 402 on that
-      node, and Groq now stands in front of them in the cascade. TaskMaster
-      #166 carried the measurement and the fix; this item is closed.
+- [x] **The chat answers before this post goes out.** Re-checked 2026-12-08
+      after the provider fix: `GET /api/v1/capabilities` answers `llm.provider:
+      minimax`, `llm.default_provider: minimax`, `llm.model:
+      MiniMax-M3.1-Flash` — and `POST /api/v1/chat` answers a real question
+      ("How many flats for sale in Kraków are under 600000 PLN?" → "There is
+      **one** flat for sale in Kraków listed for under 600 000 PLN.", with the
+      deed reference in the sources). The backend log shows the provider call
+      (`api.minimax.io` → 200) and **no** Groq call; Groq's free tier stands
+      behind MiniMax in the cascade (`minimax,groq`), so a provider that runs
+      out does not take the demo with it. TaskMaster #166 carried the
+      measurement and the fix; this item is closed.
 - [x] GitHub repo link works
-- [x] og:image renders: `https://realty.kittray.com/og-image.png` answers 200 with
+- [x] og:image renders: `https://demo.propvectorai.com/og-image.png` answers 200 with
       a PNG of 1200×630 (the card a Twitter validator asks for)
 - [x] One good demo GIF or screenshot linked in post — the six-second dark demo
       is at `assets/clips/demo-6s.gif` (and `assets/clips/demo-6s.mp4` for the
@@ -169,18 +170,23 @@ deployment, which now runs the build **`066f409a4`**
       (commit `4e35c1fe9`, 2026-12-02). No asset carries the frames of
       2026-11-11 any more.
 - [x] The sign-in screen, for the buyer-memory claim —
-      `assets/screenshots/login-dark.png` (re-captured 2026-12-02; it shows
-      the Google sign-in button the body claims)
+      `assets/screenshots/login-dark.png` (re-captured 2026-12-13 from the
+      running deployment; it shows the Google and Microsoft sign-in buttons
+      the body claims)
 - [x] Title under 80 chars — the title above is 77; the one it replaced was 94
-- [x] Body under 400 words — 367
+- [x] Body under 400 words — 369
 - [x] First comment drafted and ready to paste immediately — 385 words
 - [x] The claims the body makes, read off the running deployment
-      (`GET /api/v1/capabilities`, re-read 2026-12-02 after the roll):
+      (`GET /api/v1/capabilities`, re-read 2026-12-13 after the Microsoft
+      client went live):
       `auth.jwt_enabled: true`, `auth.oauth.google: true`,
-      `auth.demo_user_bypass: false` — so "sign in with Google to switch on
-      the buyer memory" is the truth; the provider the demo is configured with
-      is `groq` / `openai/gpt-oss-20b` (Groq's free tier — the deployment
-      pays nothing for it, and it answers); the codebase carries 17 provider
+      `auth.oauth.microsoft: true`,
+      `auth.demo_user_bypass: false` — so "sign in with Google or Microsoft
+      to switch on the buyer memory" is the truth; the provider the demo is
+      configured with
+      is `minimax` / `MiniMax-M3.1-Flash` (the studio pays a fraction of a
+      cent per answer, and it answers), with Groq's free tier behind it in the
+      cascade; the codebase carries 19 provider
       modules (`apps/api/models/providers/`) and nine locales
       (`apps/web/src/i18n/config.ts`: pl, en, ru, de, es, it, pt, tr, uk),
       English, Polish and Russian maintained and the rest frozen onto English
@@ -204,7 +210,7 @@ deployment, which now runs the build **`066f409a4`**
       score by a point or two between runs). Without coordinates it answers
       with the reason it has no score (`components_without_data`), not with a
       zero
-- [x] The valuation page is live: `https://realty.kittray.com/en/valuation`
+- [x] The valuation page is live: `https://demo.propvectorai.com/en/valuation`
       and `/en/valuation/krakow` both answer 200
 
 **What the demo does not have is a much shorter list than it was.** The

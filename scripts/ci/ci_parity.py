@@ -98,6 +98,39 @@ def build_pip_audit_cmd(python_exe: str) -> list[str]:
     # call in apps/api. No fixed version exists yet, so the advisory cannot be
     # closed by an upgrade.
     #
+    # The four orjson advisories (PYSEC-2026-4403, -4404, -4405, -4406) are
+    # memory-safety defects in the Rust extension's serialiser/deserialiser:
+    # an out-of-bounds write when dumping a list/tuple or a nested array, a
+    # hash-collision key mix-up when loading a 64-bit key, and a read of
+    # already-released memory when loading from a released C-contiguous
+    # memoryview. No fixed version exists (orjson 3.13.0 is the latest
+    # release and every one of the four carries `fix: None`), so the
+    # advisory cannot be closed by an upgrade.
+    #
+    # Reachability, verified live on 2026-12-11 against the real application
+    # path (the FastAPI app plus a full HybridPropertyAgent query, with
+    # orjson.dumps/loads and langsmith.Client.__init__ instrumented and a
+    # positive control proving the instrumentation fires): ZERO orjson calls
+    # and ZERO LangSmith clients are constructed. The reasons:
+    #   - chromadb requires orjson, but this application runs ChromaDB as an
+    #     EMBEDDED client (PersistentClient over the rust bindings), never as
+    #     a server and never over HTTP. Every orjson call site in chromadb
+    #     lives in the HTTP-client classes (chromadb/api/base_http_client.py,
+    #     api/fastapi.py, api/async_fastapi.py) or the server package
+    #     (chromadb/server/fastapi), none of which the embedded path imports.
+    #   - langsmith requires orjson, but its use is confined to the tracing
+    #     client, which is constructed only when LANGCHAIN_TRACING /
+    #     LANGCHAIN_TRACING_V2 / LANGSMITH_TRACING is set. This application
+    #     configures none of them.
+    #   - langgraph-sdk requires orjson, but the application never imports
+    #     langgraph.
+    #   - mypy requires orjson, but only for its build-time incremental
+    #     cache, and mypy lives in requirements-dev.txt - not in the
+    #     container image.
+    # orjson itself is also a direct pin (apps/api/requirements.txt), so the
+    # package is a real part of the closure; the argument is reachability,
+    # not absence.
+    #
     # The two CVEs below were already accepted for their own reasons.
     return [
         python_exe,
@@ -119,6 +152,14 @@ def build_pip_audit_cmd(python_exe: str) -> list[str]:
         "PYSEC-2026-3814",
         "--ignore-vuln",
         "PYSEC-2026-3815",
+        "--ignore-vuln",
+        "PYSEC-2026-4403",
+        "--ignore-vuln",
+        "PYSEC-2026-4404",
+        "--ignore-vuln",
+        "PYSEC-2026-4405",
+        "--ignore-vuln",
+        "PYSEC-2026-4406",
     ]
 
 

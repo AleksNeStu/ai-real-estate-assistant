@@ -25,6 +25,8 @@ Before deploying, ensure you have:
 
 **Key:** The frontend proxies all `/api/v1/*` requests server-side, injecting the API key. The browser never sees backend credentials.
 
+That diagram is the platform-hosted (Render) topology, where the backend binds `10000` (`render.yaml`). The Docker Compose stack has the same shape with the backend on `8000` inside the container and `8082` on the host — the full port and health-check contract is in [the deployment index](README.md#ports-and-health-checks).
+
 ---
 
 ## Environment Variables
@@ -46,9 +48,13 @@ Before deploying, ensure you have:
 ```bash
 git clone https://github.com/AleksNeStu/ai-real-estate-assistant.git
 cd ai-real-estate-assistant
-cp .env.example .env
-# Edit .env with your keys
+cp deploy/compose/.env.example deploy/compose/.env
+# Edit deploy/compose/.env with your keys
 ```
+
+The compose files resolve their variables from the `.env` **next to them** —
+`deploy/compose/.env`, because that is the compose project's directory — and
+not from the repository root.
 
 ### Step 2: Start Services
 
@@ -65,11 +71,89 @@ docker compose -f deploy/compose/docker-compose.yml logs -f
 ### Step 3: Verify
 
 ```bash
-# Backend health
-curl http://localhost:8000/health
+# Backend health (host port 8082 -> container port 8000)
+curl http://localhost:8082/health
 
-# Frontend
-open http://localhost:3000
+# Frontend (host port 3082 -> container port 3000)
+open http://localhost:3082
+```
+
+Both host ports are variables — `BACKEND_HOST_PORT` and `FRONTEND_HOST_PORT` —
+so use the values your `.env` actually carries.
+
+### The two optional profiles, and what they were proved to do
+
+The compose file carries two profiles that the default stack leaves out. Both
+were run on **2026-12-13** on a workstation (Docker 29.10.1), and both are
+recorded here with the command, the answer and the date — a claim without a
+transcript is a claim.
+
+| Profile | What it starts | Proved on 2026-12-13 |
+|---|---|---|
+| `local-llm` | An Ollama container that pulls `llama3.2:3b` and answers **on the machine** — no API key, no internet, no cost. | yes — the chat endpoint answered a property question, and the response named the provider: `"provider": "ollama"`, 5 catalogue sources, 49.6 s on CPU |
+| `internet` | A SearXNG container the web-research agent searches through, next to a provider that answers from the internet. | yes — the same question answered from Groq: `"provider": "groq"`, 5 catalogue sources, 31.0 s |
+
+**The local model, answering.** The stack was started with the profile and the
+local model forced, so nothing could answer from the internet by accident:
+
+```bash
+DEFAULT_PROVIDER=ollama FREE_TIER_PROVIDER_CASCADE=ollama \
+  docker compose -f deploy/compose/docker-compose.yml --profile local-llm up -d
+
+curl -sX POST http://localhost:8083/api/v1/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"What properties are available in Krakow? Give me the address and the price."}'
+```
+
+The deployment reported `"provider": "ollama"` and `"choices": [{"id": "ollama",
+"label": "Ollama (Local)", "region": "local"}]` — the local runtime was the
+only choice it offered. The answer carried the real catalogue: `ul.
+Zwierzyniecka 3, Zwierzyniec, Kraków — 864 000 PLN` and `ul. Styczna 74,
+Bronowice, Kraków — 195 000 PLN`, with five sources behind it.
+
+**A provider from the internet, answering.** The same stack with the search
+container and a provider that lives on the internet:
+
+```bash
+INTERNET_ENABLED=true DEFAULT_PROVIDER=groq FREE_TIER_PROVIDER_CASCADE=groq \
+  docker compose -f deploy/compose/docker-compose.yml --profile internet up -d
+```
+
+The response named `"provider": "groq"` and the same two Kraków addresses, and
+the backend logged the model it answered with. The deployment's
+`DEFAULT_MODEL` still named another provider's model, and the log says what
+happened:
+
+```text
+Provider 'groq' does not serve model 'MiniMax-M3.1-Flash' (Model
+'MiniMax-M3.1-Flash' not available. Available: openai/gpt-oss-20b,
+openai/gpt-oss-120b, qwen/qwen3.6-27b, qwen/qwen3.8-27b); answering with
+'openai/gpt-oss-20b' instead.
+```
+
+**One model id, many providers.** A deployment names **one** default model
+(`DEFAULT_MODEL`) and may answer from several providers — and a model id
+belongs to one of them. When the named model is not one the chosen provider
+serves, the provider's own first choice answers instead of the request
+failing: the same rule that already applies when nothing is named. The
+providers that pull their models on demand (Ollama) and the local runtime
+accept every id, so this never touches them. The log line above is that
+fallback, and the answer behind it was HTTP 200.
+
+**The provider keys reach the container.** Every provider the product offers
+can be configured on this stack: the backend's environment carries all of
+them, under the names `apps/api/.env.example` documents. The guard
+`apps/api/tests/unit/models/test_provider_catalogue.py` fails when one of
+them is missing from a compose file.
+
+### The smoke script, and the profiles
+
+`scripts/docker/compose_smoke.py` builds the stack, waits for it to be
+healthy and tears it down. It takes `--profile`, so the two profiles above are
+smoke-tested the same way the default stack is:
+
+```bash
+python scripts/docker/compose_smoke.py --profile local-llm --build --keep-up
 ```
 
 ---
@@ -181,7 +265,7 @@ NEXT_PUBLIC_API_URL=/api/v1
 Terminate TLS with Caddy, Traefik, or Nginx and point your domain at the frontend.
 See [docs/guides/deployment.md](../guides/deployment.md) for the Caddy walkthrough.
 
-### Known Limitations (constrained host)
+### Known Limitations (constrained single host)
 
 - A 512 MB cap is not enough for a local LLM, web search, or a multi-worker backend
 - The disk is ephemeral — anything user-generated is lost on the next deploy
@@ -223,7 +307,7 @@ curl -X POST https://your-frontend.example.com/api/v1/verify-auth \
 
 ## Related
 
-- [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — comparison of Local Docker, VPS, and a constrained host (feature matrix)
+- [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — comparison of Local Docker, VPS, and the constrained single host (feature matrix)
 - [Docker Deployment Guide](../guides/deployment.md)
 - [CI/CD Pipeline](../guides/ci-cd.md)
 - [Troubleshooting](../guides/troubleshooting.md)

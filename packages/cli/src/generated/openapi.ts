@@ -14,6 +14,8 @@ export interface ChatRequest {
   message: string;
   session_id?: string | null;
   stream?: boolean;
+  /** An anonymous visitor's choice of provider: one id of the deployment's free-tier choices (GET /capabilities, llm.choices). It answers first; the rest of the cascade still follows. */
+  provider?: string | null;
 }
 
 /** Chat response model. */
@@ -25,6 +27,8 @@ export interface ChatResponse {
   session_id?: string | null;
   sources?: Record<string, unknown>[];
   sources_truncated?: boolean;
+  /** The free-tier provider that answered, when the cascade answered. */
+  provider?: string | null;
 }
 
 /** Statistics about citations in a response. */
@@ -214,6 +218,19 @@ export interface ScoreComponent {
   weight: number;
 }
 
+/** What the server read out of the query and applied to the search. */
+export interface SearchParsed {
+  /** The catalogue city the search was limited to */
+  city?: string | null;
+  /** A place the query names that the catalogue does not hold */
+  unmatched_location?: string | null;
+  min_price?: number | null;
+  max_price?: number | null;
+  rooms?: number | null;
+  property_type?: string | null;
+  listing_type?: "sale" | "rent" | null;
+}
+
 /** Search request model. */
 export interface SearchRequest {
   alpha?: number;
@@ -246,6 +263,8 @@ export interface SearchRequest {
 export interface SearchResponse {
   count: number;
   results: SearchResultItem[];
+  /** What the server applied to the search */
+  parsed?: SearchParsed;
 }
 
 /** Search result item with score. */

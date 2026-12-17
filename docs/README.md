@@ -6,7 +6,6 @@ Welcome to the documentation for the AI Real Estate Assistant.
 - **[Architecture](architecture/ARCHITECTURE.md)**: System design, components, and data flow.
 - **[Agent System](architecture/agent-system.md)**: Query analysis, agent routing, and the tools
   behind the assistant.
-- **[ADRs](adr/)**: Architectural Decision Records.
 - **[Design System](design-system/)**: the palette in both themes, the type scale, the three
   measures and the 23 primitives — built from the code, so drift is visible.
   Open [the artifact](design-system/index.html) in a browser.
@@ -42,7 +41,9 @@ Welcome to the documentation for the AI Real Estate Assistant.
 - **[Deployment](deployment/DEPLOYMENT.md)**: Production deployment guide.
 
 ## Process
-- **[Community Issues](process/COMMUNITY_ISSUES.md)**: Tracked community issues.
+- **[Community issue drafts](../.github/ISSUE_DRAFTS/)**: the "good first issue" drafts that are
+  still open — an iCal export for saved searches, an email MCP connector, and a Telegram
+  connector for saved searches.
 
 ## API
 - **[API Reference](api/API_REFERENCE.md)**: Backend API documentation.

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { LegalDocument } from '@/lib/legal';
+import { pageShellClass } from '@/components/ui/page-shell';
 
 /**
  * The renderer of a legal document.
@@ -18,7 +19,7 @@ export function LegalDocumentView({
   children?: ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-read px-4 md:px-6 py-10">
+    <div className={pageShellClass('read', true)}>
       {/* The page frame is the read measure, but the prose inside it is the
           prose measure: at the frame width a line of body text runs past 100
           characters, and a reader loses their place on the way back to the

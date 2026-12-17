@@ -9,7 +9,7 @@
 const CONFIGURED_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim();
 
 export const SITE_URL: URL = new URL(
-  CONFIGURED_SITE_URL || 'https://realty.kittray.com'
+  CONFIGURED_SITE_URL || 'https://demo.propvectorai.com'
 );
 
 /**

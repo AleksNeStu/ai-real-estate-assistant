@@ -3,6 +3,7 @@
  */
 
 import type {
+  LiveProviderModels,
   ModelProviderCatalog,
   ModelPreferences,
   ModelRuntimeTestResponse,
@@ -98,6 +99,26 @@ export async function testModelRuntime(provider: string): Promise<ModelRuntimeTe
     }
   );
   return handleResponse<ModelRuntimeTestResponse>(response);
+}
+
+/**
+ * The models the providers serve right now.
+ *
+ * Without a provider the deployment asks the ones it holds a key for, plus
+ * the local ones. With one, only that provider is asked. The answer is the
+ * provider's own list - what it serves today - next to the catalogue's
+ * names it no longer offers and the names it offers that the catalogue does
+ * not carry.
+ */
+export async function getLiveModels(provider?: string): Promise<LiveProviderModels[]> {
+  const query = provider ? `?provider=${encodeURIComponent(provider)}` : '';
+  const response = await fetch(`${getApiUrl()}/settings/models/live${query}`, {
+    method: 'GET',
+    headers: {
+      ...buildHeaders(),
+    },
+  });
+  return handleResponse<LiveProviderModels[]>(response);
 }
 
 export async function getModelPreferences(): Promise<ModelPreferences> {

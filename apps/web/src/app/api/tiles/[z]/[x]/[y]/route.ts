@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { SITE_URL } from '@/lib/site';
 
 /**
  * The map tiles, served from our own origin.
@@ -46,7 +47,7 @@ const UPSTREAM_TEMPLATE = 'https://{host}.tile.openstreetmap.org/{z}/{x}/{y}.png
  * name and its public address, so an operator of the tile servers can reach
  * whoever runs this.
  */
-const UPSTREAM_USER_AGENT = 'AI-Real-Estate-Assistant/5.6 (+https://realty.kittray.com)';
+const UPSTREAM_USER_AGENT = `AI-Real-Estate-Assistant/5.6 (+${SITE_URL.origin})`;
 
 /** How long the upstream may take before the tile counts as unavailable. */
 const UPSTREAM_TIMEOUT_MS = 8000;
@@ -142,7 +143,7 @@ async function fetchTile(z: number, x: number, y: number): Promise<CachedTile | 
       const response = await fetch(url, {
         headers: {
           'User-Agent': UPSTREAM_USER_AGENT,
-          Referer: 'https://realty.kittray.com/',
+          Referer: `${SITE_URL.origin}/`,
           Accept: 'image/png,image/*;q=0.8',
         },
         signal: timeoutSignal(),

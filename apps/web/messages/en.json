@@ -285,7 +285,7 @@
     }
   },
   "search": {
-    "title": "Find Your Property",
+    "title": "Find your property",
     "description": "Search across thousands of listings using AI-powered semantic search.",
     "placeholder": "Describe what you're looking for...",
     "filters": {
@@ -420,7 +420,8 @@
       "enableDrawing": "Enable drawing",
       "disableDrawing": "Disable drawing",
       "clearArea": "Clear area",
-      "propertyClicked": "Property clicked"
+      "propertyClicked": "Property clicked",
+      "ctrlScrollHint": "Hold Ctrl (⌘ on a Mac) and scroll to zoom the map."
     },
     "queryLabel": "Search query",
     "searchLabel": "Property search",
@@ -2356,10 +2357,6 @@
     "fieldLinkHint": "where it was said"
   },
   "tour": {
-    "welcome": {
-      "title": "Welcome to AI Real Estate Assistant",
-      "body": "Five short steps through the app. Skip any time."
-    },
     "search": {
       "title": "Search with natural language",
       "body": "Try typing \"2-bedroom apartment in Kraków under 500k\" — filters extract automatically from your query."
@@ -2372,15 +2369,13 @@
       "title": "AI valuation with forecast",
       "body": "Paste a property id or enter its features to get the current value with forecasts for 1, 3, 5 and 10 years and a confidence band."
     },
-    "languages": {
-      "title": "9 languages",
-      "body": "Switch the interface and chat language with the language selector in the top bar."
-    },
     "skip": "Skip",
     "next": "Next",
     "done": "Done",
     "ariaLabel": "Onboarding tour",
-    "closeAria": "Close tour"
+    "closeAria": "Close tour",
+    "progress": "{current} / {total}",
+    "replay": "Show the tour"
   },
   "footer": {
     "title": "Tell us what you are looking for",
@@ -2404,7 +2399,7 @@
   },
   "pages": {
     "search": {
-      "title": "Find Your Property",
+      "title": "Find your property",
       "description": "Search across thousands of listings using AI-powered semantic search."
     },
     "favorites": {
@@ -2644,8 +2639,7 @@
       "empty": {
         "title": "Get Started with Knowledge",
         "upload": "Upload documents (PDF, TXT, MD, DOCX) to build your local knowledge base.",
-        "then": "Then ask questions and get answers with source citations.",
-        "providers": "Supported providers: OpenAI, Anthropic, Google, Grok, DeepSeek, and Ollama (local)."
+        "then": "Then ask questions and get answers with source citations."
       },
       "source": "RAG · ChromaDB · local index",
       "documents": {
@@ -2911,6 +2905,22 @@
           "install": "Install Ollama, then pull a model:",
           "env": "Point the API at it:"
         },
+        "live": {
+          "title": "Served right now",
+          "description": "The providers are asked what they serve today, and the answer is set beside the catalogue: what the catalogue names that is gone, and what the provider serves that the catalogue does not name.",
+          "ask": "Ask the providers",
+          "asking": "Asking...",
+          "idle": "The providers have not been asked yet.",
+          "empty": "This deployment holds no provider that can be asked.",
+          "served": "{count, plural, one {# model served now} other {# models served now}}",
+          "unreachable": "the provider could not be asked",
+          "columns": {
+            "provider": "Provider",
+            "served": "Served",
+            "gone": "Gone",
+            "new": "New"
+          }
+        },
         "perTask": {
           "title": "Model per task",
           "description": "Each task can run on a different model. The keys stay on the server.",
@@ -3106,7 +3116,7 @@
       }
     },
     "valuation": {
-      "title": "AI Property Valuation & Forecast",
+      "title": "AI property valuation and forecast",
       "forecastChart": "Forecast chart",
       "description": "Modeled price range for a specific address.",
       "errors": {
@@ -3314,6 +3324,55 @@
     "showcase": {
       "title": "Showcase",
       "description": "What the assistant can do, end to end."
+    },
+    "metrics": {
+      "title": "The numbers",
+      "description": "What this project is made of, counted from the repository itself: the LLM providers the backend registry holds, the deployment targets the deployment index names, and the community's own numbers with the day they were measured.",
+      "datasetName": "AI Real Estate Assistant — project metrics",
+      "headline": {
+        "providers": "LLM providers",
+        "providersHint": "one registry, one list",
+        "targets": "deployment targets",
+        "targetsHint": "each with a recipe",
+        "ciTargets": "deployed by the CI",
+        "ciTargetsHint": "no console needed",
+        "languages": "languages",
+        "languagesHint": "UI and chat"
+      },
+      "product": {
+        "title": "What the repository holds",
+        "description": "Every number below is read off the file in the third column — the same file on every machine, so the numbers cannot disagree with the code.",
+        "columns": {
+          "measure": "Measure",
+          "value": "Value",
+          "source": "Read from"
+        },
+        "providers": "LLM providers in the registry",
+        "hostedProviders": "of them hosted — they answer over the internet with a key",
+        "localProviders": "of them local — they run on your own machine, no key",
+        "providerSurfaces": "operational surfaces every provider has to reach",
+        "deploymentTargets": "deployment targets",
+        "ciDeployTargets": "of them deployed by the CI on its own",
+        "deploymentRecipes": "deployment recipes",
+        "composeFiles": "compose files the deployment ships",
+        "workflows": "workflows in the pipeline",
+        "languages": "languages of the interface"
+      },
+      "community": {
+        "title": "What the platform says",
+        "description": "These change by themselves, so they carry the day they were measured. A number that could not be read is not a zero.",
+        "columns": {
+          "measure": "Measure",
+          "value": "Value",
+          "measured": "Measured on"
+        },
+        "stars": "Stars",
+        "forks": "Forks",
+        "watchers": "Watchers",
+        "openIssues": "Open issues",
+        "notMeasured": "not measured"
+      },
+      "footer": "Collected by scripts/metrics/collect_metrics.py — it reads the registry, the deployment index and the repository's own folders, then writes the numbers down. Run it again and the numbers move with the code."
     },
     "agentAnalytics": {
       "title": "Agent Analytics",
@@ -4105,9 +4164,11 @@
         "q6": "Which languages are supported?",
         "a6": "9 languages for the UI and chat: English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, and Ukrainian. EU AI Act compliance labels are included.",
         "q7": "Which LLM providers are supported?",
-        "a7": "17: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, and local Ollama. Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.",
+        "a7": "19: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama, and local runtime (OpenAI-compatible). Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.",
         "q8": "Is there a hosted version with real data?",
-        "a8": "Yes. PropVector AI (propvectorai.com) offers hosted tiers with live data, managed accounts, and enterprise capabilities. The open-source repo stays focused on the core engine and a self-hostable demo experience."
+        "a8": "Yes. PropVector AI (propvectorai.com) offers hosted tiers with live data, managed accounts, and enterprise capabilities. The open-source repo stays focused on the core engine and a self-hostable demo experience.",
+        "q9": "How many deployment targets does it support?",
+        "a9": "9: Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. Three of them are deployed by the CI on its own; the rest ship as documented recipes."
       }
     }
   },
@@ -4153,9 +4214,7 @@
       "ctaHosted": "Get the hosted version",
       "ctaTalk": "Talk to us",
       "demoNote": "The demo answers with a model we pay for, so exploring costs nothing: no signup, no keys.",
-      "statLanguages": "9",
       "statLanguagesLabel": "interface languages",
-      "statProviders": "17",
       "statProvidersLabel": "AI model providers, or a local model",
       "statLive": "live",
       "statLiveLabel": "assistant, no signup",
@@ -4176,25 +4235,15 @@
       "instrumentAssumption": "≈/mo: {down}% down, {years} years, {rate}% rate"
     },
     "chips": {
-      "label": "Try one of these:",
       "1": "2-bedroom apartment in Kraków under 500k",
       "2": "Family house with garden, Warsaw",
       "3": "Studio near city center, Wrocław",
       "4": "Investment property, Gdańsk, ROI > 5%",
       "5": "Compare mortgage options for 400k",
-      "6": "Pet-friendly rentals under 3000 PLN/mo"
-    },
-    "demo": {
-      "title": "Six seconds of the demo.",
-      "body": "The landing, the search with its results and the assistant answering with its sources, filmed on the live deployment.",
-      "play": "Play the demo",
-      "posterAlt": "The landing of the demo, with its search and its assistant",
-      "clipAlt": "Six seconds of the demo: the landing, the search and the assistant answering",
-      "phoneLink": "Try the live search"
+      "6": "Pet-friendly rentals under 3000 PLN/mo",
+      "label": "Try one of these:"
     },
     "features": {
-      "title": "One assistant for the whole property question.",
-      "body": "Each line opens the part of the demo it describes. All six work without an account.",
       "1": {
         "title": "Natural-language search",
         "text": "Say what you want. Filters are extracted from the sentence; the catalogue is searched by meaning and keyword.",
@@ -4224,7 +4273,9 @@
         "title": "Agent directory",
         "text": "Agents and their listings, with a contact form and viewing requests.",
         "route": "/agents"
-      }
+      },
+      "title": "One assistant for the whole property question.",
+      "body": "Each line opens the part of the demo it describes. All six work without an account."
     },
     "data": {
       "title": "Data and coverage, as of today.",
@@ -4265,25 +4316,25 @@
       "failed": "The catalogue did not answer, so its numbers are not shown."
     },
     "limits": {
-      "title": "What the demo is, and what it is not.",
       "1": {
         "title": "A model we pay for",
         "text": "The demo answers with a hosted model and falls back to a local one if the hosted one is unreachable, so exploring costs nothing and needs no account."
       },
       "2": {
         "title": "Your own key",
-        "text": "A real deployment uses the provider key you bring (any of 17 providers, or a local Ollama) and falls back to the next one when a provider fails."
+        "text": "A real deployment uses the provider key you bring (any of 19 providers, or a local Ollama) and falls back to the next one when a provider fails."
       },
       "3": {
         "title": "Your own data",
         "text": "SQLite plus a ChromaDB index on a volume you own, in your country, behind your own authentication."
-      }
+      },
+      "title": "What the demo is, and what it is not."
     },
     "exits": {
       "run": {
         "badge": "MIT · free",
         "title": "Run it yourself",
-        "body": "Your server, your keys, your data. It ships the official notarial transaction prices from the Rejestr Cen Nieruchomości, the valuation with its evidence, the buyer memory, alerts on saved searches, and 17 LLM providers you bring the keys for. Fork it, change it, ship it under your own name; you do not need to ask. The backlog is public; suggestions are read and used.",
+        "body": "Your server, your keys, your data. It ships the official notarial transaction prices from the Rejestr Cen Nieruchomości, the valuation with its evidence, the buyer memory, alerts on saved searches, and 19 LLM providers you bring the keys for. Fork it, change it, ship it under your own name; you do not need to ask. The backlog is public; suggestions are read and used.",
         "ctaFork": "Fork it on GitHub",
         "ctaSuggest": "Suggest something",
         "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
@@ -4300,9 +4351,8 @@
         "priceFree": "Free",
         "pricePro": "Pro",
         "priceEnterprise": "Enterprise",
-        "priceFreeValue": "$0",
-        "priceProValue": "$29/mo",
-        "priceEnterpriseValue": "custom",
+        "priceCustom": "custom",
+        "pricePerMonth": "{price}/mo",
         "priceCaption": "PropVector AI pricing",
         "waitlistLabel": "E-mail for the PropVector AI launch",
         "waitlistPlaceholder": "you@company.com",
@@ -4338,7 +4388,6 @@
       "columnRepo": "This repository",
       "columnHosted": "PropVector AI",
       "caption": "Capability comparison: this repository against PropVector AI",
-      "noteLeft": "Free $0 · Pro $29/mo · Enterprise (custom)",
       "noteRight": "Tiers reflect the public roadmap and may move before launch.",
       "rows": [
         {
@@ -4366,7 +4415,7 @@
           "pv": "Included"
         },
         {
-          "cap": "Cloud LLMs (17 providers) · local Ollama needs none",
+          "cap": "Cloud LLMs (19 providers) · local Ollama needs none",
           "repo": "Needs your own key",
           "repoState": "key",
           "pv": "Managed"
@@ -4444,7 +4493,7 @@
       "q1": "Can I run it on my own server?",
       "a1": "Yes. That is what the project is for. One compose file, or let this repository’s CI do it: give the self-host deploy workflow a key and an address as repository secrets, and every release tag rolls your machine onto the new images.",
       "q2": "Does it cost anything to try?",
-      "a2": "No. The demo needs no account and no key. To run your own, you bring a key from any of 17 providers, or use a local Ollama; the app falls back to the next provider when one fails.",
+      "a2": "No. The demo needs no account and no key. To run your own, you bring a key from any of 19 providers, or use a local Ollama; the app falls back to the next provider when one fails.",
       "q3": "What is the difference to the hosted version?",
       "a3": "The engine is the same. The hosted tier adds live data feeds, accounts, saved searches, alerts and an AI CRM. See PropVector AI.",
       "q4": "Which languages?",
@@ -4475,10 +4524,72 @@
       "legal": "Legal",
       "privacy": "Privacy policy",
       "terms": "Terms of use",
-      "bottom": "realty.kittray.com runs the release images in demo mode. Demo data, not real listings.",
+      "bottom": "demo.propvectorai.com runs the release images in demo mode. Demo data, not real listings.",
       "locales": "EN · PL · RU · DE · ES · IT · PT · TR · UA",
       "licenceText": "MIT licence",
       "localesLabel": "Language"
+    },
+    "walkthrough": {
+      "title": "From a sentence to the official price, in five steps",
+      "pause": "Pause the walkthrough",
+      "play": "Play the walkthrough",
+      "ask": "Search",
+      "parsed": "Filters found:",
+      "matches": "{count, plural, one {# match} other {# matches}}",
+      "registerTitle": "{place}: what flats actually sold for",
+      "saveTitle": "With a free account",
+      "note": "The listings are the seeded demo catalogue, not real offers. The register figures are real, as the demo answered on {date}.",
+      "steps": {
+        "1": {
+          "tab": "Ask",
+          "caption": "Describe the flat in one sentence, the way you would tell a friend."
+        },
+        "2": {
+          "tab": "Matches",
+          "caption": "The assistant reads the filters out of the sentence and lists the matching listings with their prices."
+        },
+        "3": {
+          "tab": "Listing",
+          "caption": "Open a listing: the price per m² and the monthly payment are already worked out."
+        },
+        "4": {
+          "tab": "Official price",
+          "caption": "Check it against the register: the median notarial price, and the sample and period it rests on."
+        },
+        "5": {
+          "tab": "Save",
+          "caption": "Keep the ones you like and hear when something changes - with a free account."
+        }
+      }
+    },
+    "beforeAfter": {
+      "title": "Before, and with the assistant.",
+      "body": "The same search, done twice.",
+      "caption": "The same tasks without and with the assistant",
+      "before": "Without it",
+      "with": "With the assistant",
+      "rows": {
+        "1": {
+          "before": "Ten portal tabs, each with its own filters.",
+          "with": "One sentence; the filters are read out of it."
+        },
+        "2": {
+          "before": "Asking prices, and a guess at what a flat is worth.",
+          "with": "The official notarial prices of the register, with the sample and the period."
+        },
+        "3": {
+          "before": "A mortgage calculator in another tab.",
+          "with": "The monthly payment next to the price."
+        },
+        "4": {
+          "before": "Your listings in a spreadsheet nobody can search.",
+          "with": "Your own data, searched in plain language, on your own machine."
+        }
+      }
+    },
+    "finalCta": {
+      "title": "Ask your first question.",
+      "body": "No account, no key, no install - the demo answers in your browser."
     }
   },
   "shell": {
@@ -4495,7 +4606,8 @@
       "marketTrends": "Market trends",
       "cma": "CMA report",
       "valuation": "Valuation",
-      "showcase": "Showcase"
+      "showcase": "Showcase",
+      "metrics": "Numbers"
     },
     "demoPill": "Demo mode — a model we pay for, no keys",
     "demoStrip": {
@@ -4536,13 +4648,17 @@
     }
   },
   "gate": {
-    "eyebrow": "{route} · needs an account",
     "signIn": "Sign in",
     "createAccount": "Create an account",
     "preview": "Preview signed-in state",
     "note": "Accounts are part of this open-source repository, not a paid plan. On your own deployment they cost nothing. The hosted version, {link}, runs them for you.",
     "link": "PropVector AI",
     "afterSignIn": "after sign-in you get",
+    "noAccounts": {
+      "title": "This deployment runs without accounts",
+      "description": "Sign-in is not switched on here, so there is nothing to sign in to. Search, the assistant and the valuation tools are open without an account.",
+      "action": "Search properties"
+    },
     "routes": {
       "favorites": {
         "title": "Your shortlists",
@@ -4624,7 +4740,20 @@
           "Health, readiness and latency"
         ]
       }
-    }
+    },
+    "have": {
+      "title": "Already yours, without an account",
+      "items": [
+        "Search",
+        "The assistant",
+        "Valuation",
+        "Official register prices"
+      ]
+    },
+    "notNow": "Not now",
+    "kept": "After you sign in you come back to this page.",
+    "plan": "Account - free",
+    "proPrice": "Hosted Pro: {price}/mo (planned)."
   },
   "designStates": {
     "notFound": {
@@ -4684,5 +4813,17 @@
       "privacy": "Privacy",
       "terms": "Terms"
     }
+  },
+  "empty": {
+    "favoritesSteps": [
+      "Search or ask the assistant.",
+      "Open a listing you like.",
+      "Press the heart: it lands here."
+    ],
+    "savedSearchesSteps": [
+      "Run a search with the filters you want.",
+      "Press Save Search.",
+      "New matches and price drops come to you."
+    ]
   }
 }

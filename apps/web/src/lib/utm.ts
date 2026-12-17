@@ -4,7 +4,7 @@
  * Every outbound link carries the same four parts, so a click on the studio
  * strip and a click on the "Talk to the studio" button can be told apart:
  *
- *   utm_source=realty.kittray.com
+ *   utm_source=demo.propvectorai.com
  *   utm_medium=landing | landing_mobile | app
  *   utm_campaign=oss | propvector | studio
  *   utm_content=<the slot on the page>
@@ -14,7 +14,9 @@
  * and `lib/attribution.ts` reports that slot as a navigation interaction.
  */
 
-export const UTM_SOURCE = 'realty.kittray.com';
+import { SITE_URL } from './site';
+
+export const UTM_SOURCE = SITE_URL.host;
 
 export type UtmMedium = 'landing' | 'landing_mobile' | 'app';
 export type UtmCampaign = 'oss' | 'propvector' | 'studio';

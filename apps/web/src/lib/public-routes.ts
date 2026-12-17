@@ -37,6 +37,7 @@ export const PUBLIC_ROUTES = [
   '/agents',
   '/valuation',
   '/showcase',
+  '/metrics',
   '/privacy',
   '/terms',
 ] as const;

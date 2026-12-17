@@ -20,7 +20,7 @@ which several of them answer with a bot-protection status):
 | Product Hunt | `producthunt.com/posts/new` | `/login?origin=/posts/new` | open, needs a signed-in maker account — re-checked 2026-12-02, the redirect to the sign-in page is still where it lands |
 | Hacker News | `news.ycombinator.com/submit` | the login form | open, needs a signed-in account — the account `aleksnestu` exists (created 2026-11-16, karma 1, no submissions) |
 | Reddit | `reddit.com/r/rsideproject` | the subreddit | the four drafts are ready; there is no account to post from yet (measured 2026-12-02: signed out, no `u/ai-real-estate-assistant`) |
-| the demo | `realty.kittray.com/en` | the demo | 200 |
+| the demo | `demo.propvectorai.com/en` | the demo | 200 |
 | the repository | `github.com/AleksNeStu/ai-real-estate-assistant` | the repository | 200 |
 
 Every one of these needs a signed-in account, and each account belongs to the
@@ -46,14 +46,14 @@ Tagline (≤ 100 chars): Free property valuation on official notarial
 prices — open source
 Category: Real Estate
 Pricing: Free (open-source) | Paid hosted tier (propvectorai.com)
-URL: https://realty.kittray.com/en
+URL: https://demo.propvectorai.com/en
 GitHub: https://github.com/AleksNeStu/ai-real-estate-assistant
 Description: Open-source property search and valuation. Value any
 address against Poland's official register of notarial prices and see
 the comparable sales, the sample and the period behind the number.
 Ask in natural language ("2-bedroom apartment in Kraków under 500k")
 and get matched listings; the assistant remembers your budget and what
-you ruled out. FastAPI + Next.js 16 + ChromaDB. 17 LLM providers with
+you ruled out. FastAPI + Next.js 16 + ChromaDB. 19 LLM providers with
 automatic fallback chain. UI in 9 languages (en/pl/ru maintained).
 MIT-licensed.
 ```
@@ -70,7 +70,7 @@ MIT-licensed.
 
 ```
 Tool name: AI Real Estate Assistant
-URL: https://realty.kittray.com/en
+URL: https://demo.propvectorai.com/en
 GitHub: https://github.com/AleksNeStu/ai-real-estate-assistant
 Category: AI Agents / Real Estate
 Pricing: Free (open-source) | Paid (hosted tier)
@@ -90,7 +90,7 @@ the values below are the ones it accepts):**
 |---|---|
 | Your Name | Aleksandr Nesterovich |
 | Tool Name * | AI Real Estate Assistant |
-| Tool URL * | https://realty.kittray.com/en |
+| Tool URL * | https://demo.propvectorai.com/en |
 | Short Description * | the template's description with the GitHub line appended — the form has no GitHub field of its own |
 | Category * | `other` — the list has no real-estate bucket, so "Other" is the honest choice |
 | Pricing * | `freemium` — the README's own Free $0 / Pro $29 / Enterprise table |
@@ -114,7 +114,7 @@ was filled, not submitted.
 
 ```
 Tool: AI Real Estate Assistant
-URL: https://realty.kittray.com/en
+URL: https://demo.propvectorai.com/en
 Category: Real Estate / Property Tech
 Short description: Open-source property search and valuation. Value an
 address against Poland's official register of notarial prices, with the
@@ -150,7 +150,7 @@ See `product-hunt.md` for full draft.
 
 ```
 Startup name: AI Real Estate Assistant
-URL: https://realty.kittray.com/en
+URL: https://demo.propvectorai.com/en
 Tagline: Property valuation on official notarial prices — open source, MIT
 Description: Open-source property search and valuation platform. Value any
 address against Poland's official register of notarial prices — the answer
@@ -193,7 +193,7 @@ comparable sales behind the number. Built with FastAPI + Next.js 16 +
 ChromaDB. Multi-provider LLM routing with automatic fallback chain.
 It remembers your budget and what you ruled out. UI in 9 languages
 (en/pl/ru maintained). MIT-licensed.
-- Live demo: https://realty.kittray.com/en
+- Live demo: https://demo.propvectorai.com/en
 - Architecture: https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/architecture/large-saas-overview.md
 ```
 

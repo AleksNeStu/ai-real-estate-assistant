@@ -35,23 +35,24 @@ on 2026-12-02, the chat frame and the clip included.
         `assets/screenshots/valuation-dark.png`
   - [x] Interactive map with clustered markers — `assets/screenshots/search-dark.png`
   - [x] The sign-in screen — `assets/screenshots/login-dark.png` (and
-        `register-dark.png`) — the visual proof of the Google sign-in that
-        switches the buyer memory on
+        `register-dark.png`) — the visual proof of the Google and Microsoft
+        sign-in that switches the buyer memory on
 - [x] og-image: 1200×630 (already created at `apps/web/public/og-image.png`)
 - [x] Demo GIF (≤ 30s, optional but high-impact) — `assets/clips/demo-6s.gif`
       (six seconds, dark; re-cut on 2026-12-02 from the running deployment,
       commit `4e35c1fe9` — the chat scene now captures a real answer)
 - [x] Maker profile: AleksNeStu GitHub profile pic + bio
-- [x] **The chat answers before the launch.** Re-checked on 2026-12-02 after
-      the `dev` roll: `GET /api/v1/capabilities` answers `llm.provider: groq`,
-      `llm.model: openai/gpt-oss-20b` (Groq's free tier), and
-      `POST /api/v1/chat/free` answers a real question ("How many flats for
-      sale in Kraków are under 600000 PLN?" → "There is **one** flat for sale
-      in Kraków listed for under 600 000 PLN.", with the deed reference in the
-      sources). The backend log shows one provider call (`api.groq.com` →
-      200) and **zero** 402s; MiniMax and Google still answer 402 on that
-      node, and Groq now stands in front of them in the cascade. TaskMaster
-      #166 carried the measurement and the fix; this item is closed.
+- [x] **The chat answers before the launch.** Re-checked on 2026-12-08 after
+      the provider fix: `GET /api/v1/capabilities` answers `llm.provider:
+      minimax`, `llm.default_provider: minimax`, `llm.model:
+      MiniMax-M3.1-Flash`, and `POST /api/v1/chat` answers a real question
+      ("How many flats for sale in Kraków are under 600000 PLN?" → "There is
+      **one** flat for sale in Kraków listed for under 600 000 PLN.", with the
+      deed reference in the sources). The backend log shows the provider call
+      (`api.minimax.io` → 200) and **no** Groq call; Groq's free tier stands
+      behind MiniMax in the cascade (`minimax,groq`), so a provider that runs
+      out does not take the demo with it. TaskMaster #166 carried the
+      measurement and the fix; this item is closed.
 
 ---
 
@@ -73,7 +74,7 @@ the sample and the period shown. Search in natural language. MIT.
 Alternatives (≤ 260 chars each):
 1. Open-source property search with a free valuation on official notarial
    prices. The comparable sales, the sample and the period are shown, not
-   hidden. FastAPI + Next.js + ChromaDB. 17 LLM providers. UI in 9 languages
+   hidden. FastAPI + Next.js + ChromaDB. 19 LLM providers. UI in 9 languages
    (en/pl/ru maintained). MIT, self-hostable.
 2. The open-source, AI-first alternative to filter-first property portals.
    Value an address from the government register of notarial transactions.
@@ -84,10 +85,11 @@ Alternatives (≤ 260 chars each):
 
 ## Links (PH takes one primary link; the repository is the secondary)
 
-- **Primary:** https://realty.kittray.com/en
+- **Primary:** https://demo.propvectorai.com/en
 - Live demo — no account and no API key to try search, chat and valuation.
   The hosted instance answers with a real model on a free tier, so exploring
-  costs the visitor nothing. Sign in with Google to switch on the buyer memory.
+  costs the visitor nothing. Sign in with Google or Microsoft to switch on
+  the buyer memory.
 - **Secondary:** https://github.com/AleksNeStu/ai-real-estate-assistant
 
 ---
@@ -141,10 +143,10 @@ get matched listings. Nothing did that. So I built it.
   search reads that table back. A ruled-out area and a disliked listing are
   filters, not down-ranked results.
 - Hybrid semantic + keyword retrieval via ChromaDB with MMR reranking
-- Multi-provider LLM routing (17 providers: OpenAI, Anthropic, Google, Grok,
+- Multi-provider LLM routing (19 providers: OpenAI, Anthropic, Google, Grok,
   DeepSeek, MiniMax, local Ollama among them) with automatic fallback chain
 - Environment-conditional lazy provider loading (a memory-capped host
-  imports one provider at startup, a VPS imports all 17)
+  imports one provider at startup, a VPS imports all 19)
 - A neighbourhood index measured from OpenStreetMap — every score names the
   source it was measured from, and a factor the map cannot measure carries no
   score and says why
@@ -192,9 +194,9 @@ tuning, or the multi-provider routing logic.
 
 **Comment: "Is the AI accurate?"**
 
-> The demo answers with a real model — the deployment runs Groq's free tier
-> (`openai/gpt-oss-20b`) and falls back through the rest of the cascade, down
-> to a local model on the server, so the answers are not canned. The valuation
+> The demo answers with a real model — the deployment runs MiniMax's M3.1-Flash
+> and falls back through the rest of the cascade (Groq's free tier, then a
+> local model on the server), so the answers are not canned. The valuation
 > is not a model estimate at all: it is a median over the registered sales of
 > comparable flats, and every answer states how many sales it used and over
 > which period. Accuracy then depends on (a) the source data quality and (b)
@@ -205,7 +207,7 @@ tuning, or the multi-provider routing logic.
 
 > Yes — MIT license, Docker Compose, 5-minute quickstart.
 > https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/development/QUICKSTART_5MIN.md
-> Bring your own LLM API keys (any of the 17 supported providers or
+> Bring your own LLM API keys (any of the 19 supported providers or
 > local Ollama). The official price register needs no key at all — it is
 > open data, and one command refreshes it.
 

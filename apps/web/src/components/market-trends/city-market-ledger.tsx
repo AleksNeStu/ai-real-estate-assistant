@@ -98,7 +98,7 @@ export function CityMarketLedger({ cities, selected, onSelect, className }: City
               data-city={city.city}
               className={[
                 `grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 border-b border-border px-6 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring ${COLUMNS}`,
-                isSelected ? 'bg-muted shadow-[inset_2px_0_0_0_hsl(var(--foreground))]' : '',
+                isSelected ? 'bg-muted shadow-rule-left' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}

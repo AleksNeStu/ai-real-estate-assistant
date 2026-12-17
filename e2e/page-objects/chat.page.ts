@@ -7,6 +7,8 @@ import { Page, Locator, expect } from '@playwright/test';
 
 export class ChatPage {
   readonly page: Page;
+  /** The app renders inside `main`; a streamed route keeps a hidden copy beside it. */
+  readonly main: Locator;
   readonly messageInput: Locator;
   readonly sendButton: Locator;
   readonly messagesContainer: Locator;
@@ -22,37 +24,40 @@ export class ChatPage {
 
   constructor(page: Page) {
     this.page = page;
+    this.main = page.locator('main');
     // Actual UI: input with aria-label="Chat message input"
-    this.messageInput = page
+    this.messageInput = this.main
       .getByLabel(/chat message input/i)
-      .or(page.getByPlaceholder(/type your question|ask about properties/i));
+      .or(this.main.getByPlaceholder(/type your question|ask about properties/i));
     // Send button: the chat marks it with data-testid="chat-send" and gives
     // it the aria-label "Send message" (or "Sending..." while it waits). The
     // newsletter of the footer has a form with a submit button of its own, so
     // the plain "form button[type=submit]" collected that one as well.
-    this.sendButton = page.getByTestId('chat-send').or(page.getByLabel(/^send(ing)? message$/i));
+    this.sendButton = this.main
+      .getByTestId('chat-send')
+      .or(this.main.getByLabel(/^send(ing)? message$/i));
     // Messages container - the scrollable div containing the messages
-    this.messagesContainer = page.locator('div.flex-1.overflow-y-auto').first();
+    this.messagesContainer = this.main.locator('div.flex-1.overflow-y-auto').first();
     // A turn of the conversation. The user bubble is a muted panel on the
     // right, the assistant turn is the mark plus the answer, its tool cards
     // and its citations. Both carry their own handle, so the suite does not
     // depend on the classes of the bubble.
-    this.userMessage = page.getByTestId('chat-user-message');
-    this.assistantMessage = page.getByTestId('chat-assistant-message');
+    this.userMessage = this.main.getByTestId('chat-user-message');
+    this.assistantMessage = this.main.getByTestId('chat-assistant-message');
     this.lastAssistantMessage = this.assistantMessage.last();
     // Retry button appears in error state - button with RefreshCw icon or "Retry" text
-    this.retryButton = page.getByRole('button', { name: /^retry$/i });
+    this.retryButton = this.main.getByRole('button', { name: /^retry$/i });
     // The error bubble is the only alert inside the conversation
     this.errorMessage = this.messagesContainer.locator('[role="alert"]');
     // Citations are in a details element with a "Citations (N)" summary
-    this.sourcesContainer = page.locator('details:has(summary:has-text("Citations"))');
+    this.sourcesContainer = this.main.locator('details:has(summary:has-text("Citations"))');
     // Loading indicator - the "Thinking..." status of the streaming answer.
     // It is the only status with an aria-label (the demo banner has none).
-    this.loadingIndicator = page.locator('[role="status"][aria-label]');
+    this.loadingIndicator = this.main.locator('[role="status"][aria-label]');
     // Suggested prompts are the pills of the empty state
-    this.suggestedPrompts = page.getByTestId('chat-suggestion');
+    this.suggestedPrompts = this.main.getByTestId('chat-suggestion');
     // Session history not currently in UI
-    this.sessionHistory = page.locator('aside, [data-testid="session-history"]');
+    this.sessionHistory = this.main.locator('aside, [data-testid="session-history"]');
   }
 
   /**
@@ -210,7 +215,7 @@ export class ChatPage {
    * Clear the chat session (if button exists).
    */
   async clearSession(): Promise<void> {
-    const clearButton = this.page.getByRole('button', { name: /clear|new chat|reset/i });
+    const clearButton = this.main.getByRole('button', { name: /clear|new chat|reset/i });
     if (await clearButton.isVisible()) {
       await clearButton.click();
     }
