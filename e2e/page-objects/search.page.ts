@@ -71,6 +71,24 @@ export class SearchPage {
     await this.page.goto('/search');
     // Wait for the search input to be visible
     await expect(this.searchInput).toBeVisible({ timeout: 10000 });
+    // The form is server-rendered, so it is visible before React hydrates it.
+    // A fill that lands before hydration leaves the controlled state empty and
+    // the submit stays disabled - under parallel load that raced the ten
+    // second expect timeout. React attaches its fiber to host nodes when it
+    // hydrates, so wait for that marker before any test fills a filter.
+    await this.page.waitForFunction(
+      () => {
+        const el = document.querySelector('[data-testid="search-submit"]');
+        return (
+          !!el &&
+          Object.keys(el).some(
+            (key) => key.startsWith('__reactFiber$') || key.startsWith('__reactProps$')
+          )
+        );
+      },
+      undefined,
+      { timeout: 10000 }
+    );
   }
 
   /**
