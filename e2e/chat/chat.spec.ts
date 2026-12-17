@@ -9,6 +9,7 @@ import {
   mockChatError,
   createMockChatWithRetry,
   mockChatWithSources,
+  mockLandingApis,
 } from '../mocks';
 
 test.describe('Chat Flows', () => {
@@ -252,6 +253,85 @@ test.describe('Chat Flows', () => {
       // event of the stream and are shown in a details element.
       const debugPanel = page.locator('details').filter({ hasText: /debug trace/i });
       await expect(debugPanel).toBeVisible({ timeout: 10000 });
+    });
+  });
+
+  test.describe('The frame of the chat', () => {
+    test('opens at the top of the window and centres the conversation', async ({
+      authenticatedChatPage,
+      page,
+    }) => {
+      await authenticatedChatPage.navigate();
+      await expect(page.locator('[data-testid="chat-suggestion"]').first()).toBeVisible({
+        timeout: 10000,
+      });
+
+      // The chat used to scroll the window a few hundred pixels down on load.
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+      // A wide screen shows the conversation column centred; the context pane
+      // used to take a column of its own before anything had been asked.
+      await expect(page.locator('aside')).toHaveCount(0);
+      const column = await page.evaluate(() => {
+        let node: HTMLElement | null =
+          document.querySelector('[data-testid="chat-suggestion"]')?.parentElement ?? null;
+        while (node && !String(node.className).includes('max-w-read')) {
+          node = node.parentElement;
+        }
+        if (!node) return null;
+        const rect = node.getBoundingClientRect();
+        return {
+          left: rect.left,
+          right: rect.right,
+          width: document.body.clientWidth,
+        };
+      });
+      expect(column).not.toBeNull();
+      const expectedLeft = Math.max(0, (column!.width - 760) / 2);
+      expect(Math.abs(column!.left - expectedLeft)).toBeLessThanOrEqual(1.5);
+    });
+
+    test('shows the context pane once the assistant has called a tool', async ({
+      authenticatedChatPage,
+      page,
+    }) => {
+      await page.route('**/api/v1/chat*', mockChatSuccess);
+
+      await authenticatedChatPage.navigate();
+      await expect(page.locator('aside')).toHaveCount(0);
+
+      await authenticatedChatPage.sendMessageAndWaitForResponse('Find me an apartment in Berlin');
+      await expect(page.locator('aside').first()).toHaveCount(1);
+    });
+  });
+
+  test.describe('Anonymous visit', () => {
+    test('the public and gated routes answer no refusal to a visitor without an account', async ({
+      page,
+    }) => {
+      await mockLandingApis(page);
+      const refused: string[] = [];
+      page.on('response', (response) => {
+        const url = new URL(response.url());
+        if (!url.pathname.startsWith('/api/')) return;
+        if (response.status() >= 400) {
+          refused.push(`${response.status()} ${response.request().method()} ${url.pathname}`);
+        }
+      });
+
+      await page.goto('/en/search');
+      await expect(page.locator('main').getByTestId('search-input')).toBeVisible({
+        timeout: 20000,
+      });
+      await page.waitForTimeout(500);
+
+      for (const route of ['/en/saved-searches', '/en/leads', '/en/usage']) {
+        await page.goto(route);
+        await expect(page.getByTestId('gate-have')).toBeVisible({ timeout: 20000 });
+        await page.waitForTimeout(500);
+      }
+
+      expect(refused, `an anonymous visitor was refused: ${refused.join(', ')}`).toEqual([]);
     });
   });
 });

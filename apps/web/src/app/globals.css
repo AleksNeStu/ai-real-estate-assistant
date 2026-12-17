@@ -106,6 +106,19 @@
   --measure-app: 1100px;
   --measure-read: 760px;
   --topbar-h: 56px;
+  /* The demo strip under the bar, where there is one. `DemoStrip` measures
+     itself and writes the real height on the body (it wraps on a phone); this
+     is the value without scripts, and `0px` everywhere else. */
+  --strip-h: 0px;
+  /* The one side gutter: the top bar, every page column and every landing
+     section keep their content this far from the edge of their measure, so
+     a page's first word sits under the logo on every route. */
+  --gutter-inline: 1.5rem;
+
+  /* The entrance of a block that scrolls into view (DESIGN.md §6). */
+  --reveal-distance: 14px;
+  --duration-reveal: 700ms;
+  --ease-reveal: cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark {
@@ -313,9 +326,19 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* `clip`, not `hidden`: the page must not scroll sideways, but `hidden`
+     turns the body into a scroll container of its own, and a `sticky` header
+     inside one never sticks - the bar scrolled away on every route. `clip`
+     cuts the overflow without creating a scroll container, so the top bar
+     and the map pane keep sticking to the window. */
   html,
   body {
-    @apply bg-background text-foreground overflow-x-hidden;
+    @apply bg-background text-foreground overflow-x-clip;
+  }
+  /* The scrollbar keeps its space on a short page too, so the centred
+     column does not jump sideways between a short route and a long one. */
+  html {
+    scrollbar-gutter: stable;
   }
   /* Placeholder text is a hint the visitor must be able to read: the
      browser default is a 50% grey that fell below 4.5:1 on the muted
@@ -331,6 +354,60 @@
   figcaption {
     text-wrap: pretty;
   }
+}
+
+/* The top bar.
+   The bar carries what its width allows and sheds the rest, in the order
+   `components/shell/top-bar.tsx` measures: the install label, the star label,
+   then the navigation itself, which the menu button replaces. `data-nav`,
+   `data-install` and `data-star` are written by that component; without them
+   (the server's markup, a browser without scripts) the page measure is the
+   point from which the navigation shows.
+   These rules sit outside every layer on purpose, so they win over the
+   Tailwind utilities on the same elements. */
+[data-bar] [data-bar-nav] {
+  display: none;
+}
+[data-bar][data-nav='shown'] [data-bar-nav] {
+  display: flex;
+}
+[data-bar][data-nav='shown'] [data-bar-menu],
+[data-bar][data-nav='shown'] [data-bar-panel] {
+  display: none;
+}
+@media (min-width: 1248px) {
+  [data-bar]:not([data-nav='menu']) [data-bar-nav] {
+    display: flex;
+  }
+  [data-bar]:not([data-nav='menu']) [data-bar-menu],
+  [data-bar]:not([data-nav='menu']) [data-bar-panel] {
+    display: none;
+  }
+}
+
+/* The install button without its label, and the star button without its
+   label: the icon alone, the name still there for the assistive technology. */
+/* Without scripts the strip keeps its one-line height, and a route that
+   fills the window subtracts it. */
+body:has([data-demo-strip]) {
+  --strip-h: 36px;
+}
+
+[data-bar][data-install='icon'] [data-bar-row] [data-install] {
+  gap: 0;
+  padding-inline: 0.5rem;
+}
+[data-bar][data-install='icon'] [data-bar-row] [data-install-label],
+[data-bar][data-star='compact'] [data-bar-row] [data-star-label] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* The canvas behind the map's tiles follows the theme.
@@ -473,6 +550,36 @@
   animation: cluster-expand 0.2s ease-out;
 }
 
+/* The landing walkthrough. The stage keeps one aspect ratio per breakpoint,
+   so switching a step never moves the page (CLS 0). The bar under the
+   active step fills for as long as the step stays; it stops where it is
+   when the walkthrough is paused. */
+.walkthrough-stage {
+  aspect-ratio: 4 / 5;
+}
+@media (min-width: 640px) {
+  .walkthrough-stage {
+    aspect-ratio: 16 / 9;
+  }
+}
+@keyframes walkthrough-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+.walkthrough-progress {
+  width: 0%;
+  animation-name: walkthrough-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.walkthrough-progress[data-running='false'] {
+  animation-play-state: paused;
+}
+
 /* Reduced motion (DESIGN.md §6). The design says motion respects
    `prefers-reduced-motion`, and until now only the clip on the landing did.
    The rule is global: the animations run to their end state in an instant
@@ -486,5 +593,72 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* The selected-row and current-tab rules, drawn as inset shadows so they take no space. */
+.shadow-rule-left {
+  box-shadow: inset 2px 0 0 0 hsl(var(--foreground));
+}
+.shadow-rule-bottom {
+  box-shadow: inset 0 -2px 0 hsl(var(--foreground));
+}
+
+/* Scroll reveal (DESIGN.md §6). A landing section marked `data-reveal`
+   brings each of its direct children in once, as the child scrolls into
+   view: a short rise and a fade. The hidden state hangs off the `js-reveal`
+   class the head script sets, and only when motion is allowed, so a visitor
+   without JavaScript or with reduced motion sees every block at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .js-reveal [data-reveal] > * {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+    transition:
+      opacity var(--duration-reveal) var(--ease-reveal),
+      transform var(--duration-reveal) var(--ease-reveal);
+  }
+  .js-reveal [data-reveal] > .is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The one glow of the landing: a faint wash of the action colour behind
+   the walkthrough. Decoration only, under 6 % strength, in both themes. */
+.hero-glow {
+  position: relative;
+  isolation: isolate;
+}
+.hero-glow::before {
+  content: '';
+  position: absolute;
+  inset: -12% -8% auto;
+  height: 80%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    hsl(var(--action) / 0.06),
+    transparent 70%
+  );
+}
+.dark .hero-glow::before {
+  background: radial-gradient(
+    closest-side,
+    hsl(var(--action) / 0.05),
+    transparent 70%
+  );
+}
+
+/* A clickable card rises one pixel and its border darkens on hover. */
+.lift {
+  transition:
+    transform 150ms var(--ease-reveal),
+    border-color 150ms var(--ease-reveal);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lift:hover {
+    transform: translateY(-1px);
+    border-color: hsl(var(--foreground) / 0.24);
   }
 }

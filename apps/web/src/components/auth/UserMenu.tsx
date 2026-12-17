@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCapabilities } from '@/hooks/useCapabilities';
 import { Button } from '@/components/ui/button';
 import { LogOut, User, Settings, ChevronDown } from 'lucide-react';
 
@@ -19,6 +20,7 @@ export function UserMenu() {
   const menuItemsRef = useRef<(HTMLElement | null)[]>([]);
   const locale = useLocale();
   const t = useTranslations('auth');
+  const { capabilities } = useCapabilities();
 
   const setMenuItemRef = useCallback(
     (index: number) => (el: HTMLElement | null) => {
@@ -96,6 +98,11 @@ export function UserMenu() {
 
   // Not authenticated - show login/register buttons
   if (!isAuthenticated || !user) {
+    // A deployment without accounts cannot honour either button: offer none.
+    // While the capabilities are still loading the buttons render as before.
+    if (capabilities?.auth && capabilities.auth.jwt_enabled === false) {
+      return null;
+    }
     if (isDemoMode) {
       return (
         <div className="flex items-center gap-2">

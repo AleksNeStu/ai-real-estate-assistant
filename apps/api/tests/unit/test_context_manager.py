@@ -22,6 +22,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from ai.context_manager import (
     CHARS_PER_TOKEN_ESTIMATE,
     CONVERSATION_SUMMARY_OPEN,
+    DEFAULT_CONTEXT_WINDOW_FLOOR,
     DEFAULT_CONTEXT_WINDOWS,
     ContextCompressor,
     ContextManager,
@@ -256,9 +257,16 @@ class TestGetContextWindowLimit:
         result = token_counter.get_context_window_limit("llama3")
         assert result == DEFAULT_CONTEXT_WINDOWS["ollama"]
 
-    def test_unknown_provider_defaults_to_openai_limit(self, token_counter: TokenCounter) -> None:
+    def test_unknown_provider_defaults_to_the_floor(self, token_counter: TokenCounter) -> None:
+        """A model nobody recognises gets the floor, not another provider's window.
+
+        The fallback used to bill every unknown model to OpenAI's window. A
+        model id from a provider this build does not know was sized for
+        128k tokens, and a conversation that does not fit is a failed
+        request - the floor degrades it instead.
+        """
         result = token_counter.get_context_window_limit("some-unknown-model")
-        assert result == DEFAULT_CONTEXT_WINDOWS["openai"]
+        assert result == DEFAULT_CONTEXT_WINDOW_FLOOR
 
     def test_uses_provider_factory_when_available(self, token_counter: TokenCounter) -> None:
         mock_model_info = MagicMock()
@@ -297,8 +305,8 @@ class TestGetProviderFromModel:
             ("grok-2", "grok"),
             ("deepseek-chat", "deepseek"),
             ("llama3", "ollama"),
-            ("mistral-7b", "ollama"),
-            ("totally-unknown", "openai"),
+            ("mistral-7b", "mistral"),
+            ("totally-unknown", "unknown"),
         ],
     )
     def test_provider_detection(

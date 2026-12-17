@@ -69,15 +69,20 @@ const DEFAULT_COPY: StructuredDataCopy = {
     },
     {
       question: 'Which LLM providers are supported?',
-      // The registry carries seventeen, not the six the answer used to name.
+      // The registry carries nineteen, not the six the answer used to name.
       // A count that is wrong here is the same lie the FAQ told about the demo.
       answer:
-        '17 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, and local Ollama. Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.',
+        '19: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama, and local runtime (OpenAI-compatible). Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.',
     },
     {
       question: 'Is there a hosted version with real data?',
       answer:
         'Yes — PropVector AI (propvectorai.com) offers hosted tiers with live data, managed accounts, and enterprise capabilities. The open-source repo stays focused on the core engine and a self-hostable demo experience.',
+    },
+    {
+      question: 'How many deployment targets does it support?',
+      answer:
+        '9: Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. Three of them are deployed by the CI on its own; the rest ship as documented recipes.',
     },
   ],
 };

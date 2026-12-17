@@ -1,4 +1,4 @@
-"""Unit tests for api/routers/auth_jwt.py.
+"""Unit tests for api/routers/auth_jwt/.
 
 Tests cover: rate limiting, helper functions, cookie management, and
 endpoint-level behavior with mocked dependencies.
@@ -1274,7 +1274,7 @@ class TestOAuthCallback:
             mock_settings_obj.google_client_secret = "test-secret"
             mock_settings_obj.google_redirect_uri = "http://localhost/callback"
             mock_settings_obj.environment = "development"
-            mock_settings_obj.frontend_url = "https://realty.kittray.com"
+            mock_settings_obj.frontend_url = "https://demo.propvectorai.com"
             mock_settings.return_value = mock_settings_obj
 
             mock_provider = MagicMock()
@@ -1302,7 +1302,9 @@ class TestOAuthCallback:
                 },
             )
             assert response.status_code == status.HTTP_302_FOUND
-            assert response.headers["location"] == "https://realty.kittray.com/auth/oauth/callback"
+            assert (
+                response.headers["location"] == "https://demo.propvectorai.com/auth/oauth/callback"
+            )
             # The session is in the cookies of the redirect, not in a body.
             assert "access_token=access-tok" in response.headers.get("set-cookie", "")
 
@@ -1346,7 +1348,7 @@ class TestOAuthCallback:
             mock_settings_obj.google_client_secret = "test-secret"
             mock_settings_obj.google_redirect_uri = "http://localhost/callback"
             mock_settings_obj.environment = "development"
-            mock_settings_obj.frontend_url = "https://realty.kittray.com"
+            mock_settings_obj.frontend_url = "https://demo.propvectorai.com"
             mock_settings.return_value = mock_settings_obj
 
             mock_provider = MagicMock()

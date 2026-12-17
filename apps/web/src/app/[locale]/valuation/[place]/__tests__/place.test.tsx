@@ -151,7 +151,7 @@ describe('the metadata of a place', () => {
 
     expect(String(metadata.title)).toContain('Kraków');
     const alternates = metadata.alternates as { canonical?: string };
-    expect(alternates.canonical).toBe('https://realty.kittray.com/en/valuation/krakow');
+    expect(alternates.canonical).toBe('https://demo.propvectorai.com/en/valuation/krakow');
   });
 
   it('keeps a place the register holds nothing for out of the index', async () => {

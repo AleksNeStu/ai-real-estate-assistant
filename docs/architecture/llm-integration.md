@@ -17,7 +17,7 @@ graph TB
 
     subgraph LLM Layer
         C[ModelProviderFactory]
-        D[17 Providers — see table below]
+        D[19 Providers — see table below]
     end
 
     subgraph User Preferences
@@ -43,9 +43,9 @@ graph TB
     M --> C
 ```
 
-The factory owns 16 lazy-loaded OpenAI-compatible provider modules; each
-is a single subclass of ``RemoteModelProvider`` (or ``LocalModelProvider``
-for Ollama). See the table in *Supported Providers* below for the full
+The factory owns 19 lazy-loaded provider modules; each is a single
+subclass of ``RemoteModelProvider`` (or ``LocalModelProvider`` for the two
+local ones). See the table in *Supported Providers* below for the full
 roster.
 
 ## Provider Selection Logic
@@ -88,7 +88,7 @@ flowchart TD
 
 ## Supported Providers
 
-Sixteen providers are wired through ``ModelProviderFactory``. Most ride
+Nineteen providers are wired through ``ModelProviderFactory``. Most ride
 on the same OpenAI-compatible chat client (``ChatOpenAI``); only Anthropic
 and Google use their native SDKs. Per-provider model catalogs come from
 each provider's ``list_models()`` — the row count varies as new models ship.
@@ -111,11 +111,13 @@ each provider's ``list_models()`` — the row count varies as new models ship.
 | Fireworks AI | `fireworks` | api.fireworks.ai/inference/v1 | `FIREWORKS_API_KEY` | Sub-200ms TTFT, OpenAI-compat |
 | HuggingFace | `huggingface` | router.huggingface.co/v1 | `HUGGINGFACE_API_KEY` | 100k+ community models |
 | MiniMax | `minimax` | api.minimax.io/v1 | `REALT_MINIMAX_API_KEY` / `MINIMAX_API_KEY` | OpenAI-compat, the demo's primary |
+| NVIDIA NIM | `nvidia` | integrate.api.nvidia.com/v1 | `NVIDIA_API_KEY` | OpenAI-compat, Nemotron/GLM; free grant is trial credits |
 | Ollama | `ollama` | localhost:11434 | *(local)* | No API key, runs on host |
+| Local runtime | `local` | *probed* (localhost:1234, 8000, 8080, 9931, …) | `LOCAL_BASE_URL` | No API key; any OpenAI-compatible runtime |
 
 The full model list for each provider lives in
 ``apps/api/models/providers/<slug>.py`` — those files are the source of
-truth, not this doc. The factory dynamically registers the 16 slugs via
+truth, not this doc. The factory dynamically registers the 19 slugs via
 ``ModelProviderFactory.list_providers()``.
 
 ### Configuration example (OpenAI default)
@@ -131,12 +133,22 @@ Setting ``DEFAULT_PROVIDER`` to any slug from the table above flips the
 default for new chat requests without code changes; per-request overrides
 flow through the ``X-User-Email`` header → ``preferred_provider`` preference.
 
-### Ollama (Local)
+### The local providers
 
-Ollama is the only local provider — no API key, runs on the host at
-``OLLAMA_BASE_URL`` (default ``http://localhost:11434``). It is the
+Two providers run on the host, and neither carries an API key.
+
+**Ollama** answers natively at ``OLLAMA_BASE_URL`` (default
+``http://localhost:11434``) and pulls its models on demand. It is the
 cascade fallback when ``ENABLE_MULTI_KEY_FALLBACK=true`` and no remote
 provider has a valid key.
+
+**The local runtime** (``local``) answers any runtime that speaks the
+OpenAI dialect — LM Studio, llama.cpp, vLLM, LocalAI, Jan, GPT4All,
+KoboldCpp, llamafile, MLC LLM, Ramalama and Docker Model Runner all do.
+The endpoint is named in ``LOCAL_BASE_URL``; without it the runtime is found
+by probing the ports those runtimes use. Its catalogue is the runtime's own
+list, read live — a curated list of model ids would be a claim that goes
+stale the moment the machine changes.
 
 ## ModelProviderFactory
 
@@ -156,11 +168,11 @@ class ModelProviderFactory:
 ### Factory Methods
 
 ```python
-# List all 17 providers
+# List all 19 providers
 providers = ModelProviderFactory.list_providers()
 # ['openai', 'anthropic', 'google', 'grok', 'deepseek', 'openrouter',
 #  'groq', 'mistral', 'qwen', 'zai', 'moonshot', 'opencode',
-#  'together', 'fireworks', 'huggingface', 'ollama']
+#  'together', 'fireworks', 'huggingface', 'ollama', 'minimax', 'nvidia']
 
 # Get a specific provider
 provider = ModelProviderFactory.get_provider("fireworks")
@@ -183,12 +195,63 @@ status = ModelProviderFactory.get_available_providers()
 
 ### Registering a new provider
 
-Two seams: drop a subclass file in ``apps/api/models/providers/`` and add
-the slug to ``_PROVIDER_MODULES`` + ``_PROVIDER_KEY_MAP`` in
-``provider_factory.py``. Add a Pydantic field + ``update_api_key()``
-branch in ``config/settings.py`` for runtime key rotation. Mirror the
-``deepseek.py`` template for OpenAI-compatible providers; Anthropic and
-Google are the only two that take their own SDK path.
+The registry is the one list: ``apps/api/models/provider_factory.py``
+(``_PROVIDER_MODULES``). A provider is usable only when every step below is
+done - each step has a check that fails while it is missing, so the order
+below is the order the failures arrive in.
+
+| # | File | What changes | What fails without it |
+|---|---|---|---|
+| 1 | ``apps/api/models/providers/<slug>.py`` | the provider class. Mirror ``deepseek.py`` for an OpenAI-compatible provider; Anthropic and Google take their own SDK path. The class name is ``Capitalize(slug) + "Provider"`` unless the slug is in ``_CLASS_NAME_OVERRIDES`` | ``test_the_registry_holds_every_provider_module`` |
+| 2 | ``apps/api/models/provider_factory.py`` | ``_PROVIDER_MODULES[slug]``, ``_PROVIDER_KEY_MAP[slug]``, ``_PROVIDER_KEY_SETTINGS[slug]`` and ``PROVIDER_ENV_VARS[slug]``. ``_PROVIDER_CLASS_NAMES`` is derived from the slug | ``test_every_provider_has_a_module_and_a_class`` |
+| 3 | ``apps/api/config/settings/fields_llm_providers.py`` and ``apps/api/config/settings/models.py`` | the ``<slug>_api_key`` field, and the ``update_api_key()`` branch that rotates it in a running process | ``test_the_env_example_names_are_read_by_the_settings`` |
+| 4 | ``apps/api/utils/free_tier.py`` | ``PROVIDER_REGIONS[slug]`` (region + display name) and, for a provider that answers free, ``_PROVIDERS_BY_NAME[slug]`` with its ``_try_create_<slug>_free`` builder | the cascade skips a provider it cannot build, without saying why |
+| 5 | ``apps/api/api/health.py`` | ``check_llm_provider()`` appends the slug when its key is configured | the health endpoint reports fewer providers than the product answers from |
+| 6 | ``apps/api/utils/api_key_validator.py`` | a ``validate_<slug>`` branch and its entry in the ``validators`` map of ``validate_key()`` | the validator answers "unsupported provider" for a provider the product offers |
+| 7 | ``apps/api/.env.example`` | the key variable. The name is not always the slug in upper case: Grok is XAI, Qwen is DashScope, Zai is ZhipuAI, MiniMax answers to two names, and Ollama runs locally and needs no key at all | ``test_the_env_example_documents_every_provider`` |
+| 8 | ``apps/web/src/lib/__tests__/public-surfaces-truth.test.ts`` | the display name in ``PROVIDER_NAMES``, and in ``PROVIDER_NAMES_BY_LOCALE`` for a locale that translates it | the catalogue names the provider in English only |
+| 9 | the tracked documents that state the count: ``README.md``, ``docs/architecture/README.md``, ``docs/architecture/llm-integration.md``, ``docs/architecture/large-saas-overview.md``, ``docs/community/GROWTH_EXPERIMENTS.md``, ``docs/marketing/directory-submissions.md``, ``docs/marketing/materials.md``, ``docs/marketing/product-hunt.md``, ``docs/marketing/reddit-posts.md``, ``docs/marketing/show-hn.md``, ``docs/marketing/youtube-script.md`` | each one states the new count | the drift guard fails on every surface that still states the old number |
+| 10 | ``docs/architecture/llm-integration.md`` | the provider table, the sample output and this list | the doc names a provider the registry does not hold |
+| 11 | outside this repository: nest-solo's ``docs/architecture/credential-index.json`` | the row that names the credential - the name, the tier, the store, never the value | nobody can find where the credential lives |
+
+**What needs no edit.** ``apps/api/tests/unit/models/test_provider_catalogue.py``
+derives its expectations from the factory, so a provider added to the registry
+needs no change there: the module on disk, the class, the documented variable
+and the settings that read it are all compared against the registry itself.
+The count the public copy states belongs to the drift guard in step 8 and 9.
+
+### The review matrix
+
+Every operational surface a provider has to reach, and whether it reaches
+**all** of them. The matrix is not a table someone maintains: each row names
+the assertion that proves it, and that assertion reads the registry. A
+provider added to the registry and forgotten on one of these surfaces turns
+the row red and names the file to change.
+
+| # | The surface | The file | Covers every provider? | The assertion that proves it |
+|---|---|---|---|---|
+| 1 | The visitor's picker groups by region | ``apps/api/utils/free_tier.py`` (``PROVIDER_REGIONS``) | yes | ``test_every_provider_has_a_region`` |
+| 2 | The free-tier cascade builds a client | ``apps/api/utils/free_tier.py`` (``_PROVIDERS_BY_NAME``) | yes | ``test_every_provider_can_answer_through_the_cascade`` |
+| 3 | The readiness check counts the configured providers | ``apps/api/api/health.py`` | yes | ``test_the_readiness_check_counts_every_provider`` |
+| 4 | Bring-your-own-key can be verified | ``apps/api/utils/api_key_validator.py`` | yes | ``test_every_provider_can_be_key_validated`` |
+| 5 | A model is budgeted with the provider's own context window | ``apps/api/ai/context_manager.py`` | yes | ``test_every_provider_has_a_context_window`` |
+| 6 | A model of every provider can be picked | ``apps/api/services/model_preference_service.py`` | yes | ``test_every_provider_is_in_the_model_catalogue`` |
+| 7 | The provider package exports every class | ``apps/api/models/providers/__init__.py`` | yes | ``test_every_provider_is_exported_from_the_package`` |
+| 8 | The public copy names every provider and states the count | ``apps/web/src/lib/__tests__/public-surfaces-truth.test.ts`` | yes | *the FAQ, the message catalogues, llms.txt, the twelve counted documents, the canonical list and the BYOK table* |
+| 9 | The key variable is documented and read by the settings | ``apps/api/.env.example`` · ``config/settings/fields_llm_providers.py`` | yes | ``test_the_env_example_documents_every_provider`` · ``test_the_env_example_names_are_read_by_the_settings`` |
+
+**What the matrix says about a surface that is not a list.** The readiness
+check does not count the local providers by their key - it finds them by
+asking them, so a third keyless provider would be a provider it could not
+see. That is why the keyless set is asserted to be exactly the two local
+ones (``test_the_only_providers_without_a_key_are_the_local_ones``).
+
+**What the checklist cannot cover.** A surface that is not a list of
+providers cannot be checked by membership: the context window of a model
+depends on the provider's own catalogue, and the free tier of a provider
+depends on what the vendor offers this month. Those are read from the
+provider itself at runtime, and the assertions hold them to it - a window
+outside the range the catalogue states fails, whatever the map says.
 
 ## Dependency Integration
 
@@ -260,7 +323,7 @@ prefs = MODEL_PREFS_MANAGER.get_preferences("user@example.com")
 ### Temperature and Tokens
 
 ```python
-# config/settings.py
+# config/settings/
 
 default_temperature: float = 0.7
 default_max_tokens: int = 4096

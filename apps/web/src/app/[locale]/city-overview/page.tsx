@@ -16,6 +16,7 @@ import {
   priceScale,
   summariseFromStats,
 } from '@/components/market-trends/city-market-stats';
+import { PAGE_BAND, pageShellClass } from '@/components/ui/page-shell';
 
 const CityMarketMap = dynamic(() => import('@/components/market-trends/city-market-map'), {
   ssr: false,
@@ -81,10 +82,10 @@ export default function CityOverviewPage() {
 
   return (
     <div
-      className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col"
+      className={pageShellClass('page')}
       aria-live="polite"
     >
-      <div className="border-b border-border px-6 pb-5 pt-6">
+      <div className={PAGE_BAND}>
         <PageHeader
           title={t('title')}
           description={t('description')}

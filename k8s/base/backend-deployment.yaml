@@ -14,6 +14,15 @@ data:
   METRICS_ENABLED: "true"
   API_RATE_LIMIT_ENABLED: "true"
   API_RATE_LIMIT_RPM: "600"
+  # The browser origin the API answers. It is deployment-specific and not a
+  # secret, so it belongs here and not in the Secret - and it is RENDERED:
+  # the tracked file carries the placeholder and `envsubst` fills it at
+  # apply time. The unrendered string is non-empty and carries no wildcard,
+  # so the application's production check passes (it refuses to construct
+  # its settings without a CORS origin) while it matches no browser:
+  # cross-origin calls stay blocked until the operator renders their own
+  # origin.
+  CORS_ALLOW_ORIGINS: "${CORS_ALLOW_ORIGINS}"
 
 ---
 apiVersion: apps/v1
@@ -24,7 +33,11 @@ metadata:
     app: ai-real-estate-backend
     version: v1
 spec:
-  replicas: 2
+  # ONE replica, deliberately. The state is SQLite - one file, one writer -
+  # and it sits on a ReadWriteOnce volume, so a second pod would own a
+  # second, separate database instead of joining this one. Scaling out needs
+  # a shared DATABASE_URL (Postgres) first.
+  replicas: 1
   selector:
     matchLabels:
       app: ai-real-estate-backend
@@ -40,17 +53,144 @@ spec:
     spec:
       # Graceful shutdown configuration
       terminationGracePeriodSeconds: 60
+      # The image runs as appuser (uid 999, gid 999), but the volumes the
+      # kubelet creates are owned by root: an emptyDir and a freshly
+      # provisioned PVC are root:root, so the container cannot write its own
+      # state and the pod never becomes Ready. fsGroup makes the kubelet own
+      # those volumes as group 999 - the group the container runs in - and
+      # fsGroupChangePolicy keeps it from rewriting the ownership on every
+      # start.
+      #
+      # WHICH STORAGE CLASS THIS ACTUALLY DOES, because the two differ:
+      #   - On a CSI-backed production class (EBS, GCE PD, and the other
+      #     block volumes) the kubelet APPLIES fsGroup: the volume comes up
+      #     owned by root:999 with the group write bit, and the container
+      #     writes as uid 999 / gid 999.
+      #   - On the kind proof cluster the `standard` StorageClass is
+      #     rancher.io/local-path, a hostPath-backed class, and the kubelet
+      #     SKIPS fsGroup for hostPath volumes: the mount root is measured
+      #     as `drwxrwxrwx root root` (0777). The pod writes there because
+      #     the directory is world-writable, NOT because fsGroup was applied.
+      #     So the kind proof does not exercise fsGroup - a CSI-backed
+      #     production class does, and needs it.
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 999
+        runAsNonRoot: true
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      # The schema is created BEFORE the main container starts.
+      #
+      # `init_db()` runs in the application's startup path only when JWT is
+      # enabled or a seed is requested (apps/api/api/main.py:386-390), and
+      # this deployment has neither: SEED_ON_STARTUP is false, DEMO_MODE is
+      # false, AUTH_JWT_ENABLED is not set. So without this container the pod
+      # boots on an EMPTY database file and every request that touches the
+      # data layer answers "no such table: data_sources".
+      #
+      # The `alembic upgrade head` command CANNOT be the remedy here: the
+      # image sets PYTHONPATH=/app, and the project's own /app/alembic
+      # package shadows the installed alembic for every Python process in
+      # the container - the CLI dies with "No module named
+      # 'alembic.config'". The library call below is the same schema
+      # creation without the shadowed CLI.
+      #
+      # SEED_ON_STARTUP stays "false" and the seed is NOT run here: the seed
+      # writes demo properties and demo users (alice@example.com /
+      # bob@example.com, password `demo-password`), and with JWT enabled
+      # those credentials sign in and receive a live access token. This
+      # container creates the SCHEMA and nothing else.
+      initContainers:
+      - name: init-db
+        image: ghcr.io/aleksnestu/ai-real-estate-assistant/backend:latest
+        imagePullPolicy: IfNotPresent
+        command:
+        - python
+        - -c
+        - "import asyncio;from db.database import init_db;asyncio.run(init_db())"
+        env:
+        # The same ENVIRONMENT and CORS origin the main container reads, so
+        # the settings object is constructed the same way in both.
+        - name: ENVIRONMENT
+          valueFrom:
+            configMapKeyRef:
+              name: backend-config
+              key: ENVIRONMENT
+        - name: CORS_ALLOW_ORIGINS
+          valueFrom:
+            configMapKeyRef:
+              name: backend-config
+              key: CORS_ALLOW_ORIGINS
+        # These two MUST stay the same values the main container carries
+        # below: the schema has to land in the same file the application
+        # then opens.
+        - name: DATABASE_URL
+          value: "sqlite+aiosqlite:////app/state/auth.db"
+        - name: AUDIT_LOG_DIR
+          value: "/app/state/audit"
+        volumeMounts:
+        # The SAME volume, under the SAME name and path as the main
+        # container - not a second one.
+        - name: app-state
+          mountPath: /app/state
+        # The same hardening the main container carries below: the
+        # initContainer runs the same image with the same privileges, so
+        # hardening one and leaving the other open would be half a fix.
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
       containers:
       - name: backend
         image: ghcr.io/aleksnestu/ai-real-estate-assistant/backend:latest
         imagePullPolicy: IfNotPresent
+        # Container-level hardening, on top of the pod-level securityContext
+        # above:
+        #   allowPrivilegeEscalation: false - a process that starts without
+        #     privileges cannot gain any: no setuid binary in the image can
+        #     hand it more.
+        #   capabilities: drop ALL - the container serves HTTP on port 8000
+        #     (>1024, so no NET_BIND_SERVICE needed) and writes to its own
+        #     volumes as uid 999. It needs no Linux capability at all, so
+        #     none are left to it.
+        # This closes the quality gate's SAST advisory
+        # (yaml.kubernetes.security.allow-privilege-escalation-no-securitycontext).
+        #
+        # NOT set: readOnlyRootFilesystem. It was tried and MEASURED to break
+        # this application: the image writes into its working directory
+        # RELATIVE to it - `.preferences` at import time
+        # (apps/api/models/user_model_preferences.py:51-53), `.auth`
+        # (config/settings/fields_access_auth.py:61), `logs/mcp_audit`
+        # (mcp/audit.py:118), `uploads/documents`
+        # (services/document_storage.py:52-56), `./data`, `./assets`,
+        # `.alerts` and the caches. With the root filesystem read-only the
+        # pod dies on boot with
+        # "OSError: [Errno 30] Read-only file system: '.preferences'".
+        # The compose recipe this manifest mirrors
+        # (deploy/docker-compose.selfhosted.yml:86-92) mounts exactly the
+        # two writable paths - /app/state and /app/chroma_db - and leaves
+        # the container's own layer writable, and the application is built
+        # for that shape. Closing the writable-root-filesystem advisory
+        # therefore needs the APPLICATION's relative write paths to become
+        # absolute paths under a writable volume - an application change,
+        # not a manifest change. That change is TaskMaster #207, with every
+        # write path listed; until it lands, this advisory is an accepted
+        # exception with the measurement above as its reason.
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
         ports:
         - name: http
           containerPort: 8000
           protocol: TCP
-        - name: metrics
-          containerPort: 8000
-          protocol: TCP
+        # /metrics is served on the same port (8000) - the application runs
+        # one HTTP server. A second containerPort with the same number is a
+        # duplicate the API server warns about on every apply.
         env:
         - name: ENVIRONMENT
           valueFrom:
@@ -107,11 +247,87 @@ spec:
               name: backend-secrets
               key: GOOGLE_API_KEY
               optional: true
-        # Connection pool settings
+        # CORS_ALLOW_ORIGINS is not a credential: it is the browser origin the
+        # API answers, and it is deployment-specific - so it comes from the
+        # ConfigMap as a rendered placeholder, not from the Secret.
+        - name: CORS_ALLOW_ORIGINS
+          valueFrom:
+            configMapKeyRef:
+              name: backend-config
+              key: CORS_ALLOW_ORIGINS
+        # Optional: the operator turns JWT auth on after supplying a real
+        # signing key. The application refuses to start with JWT enabled and
+        # no key, so the value is read optionally and the feature stays off -
+        # AUTH_JWT_ENABLED defaults to false.
+        - name: JWT_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: backend-secrets
+              key: JWT_SECRET_KEY
+              optional: true
+        # The server-side pepper that keys the fingerprints: the
+        # refresh-token lookup hash, the RBAC client ids and the API-key
+        # fingerprints. Read OPTIONALLY and empty on purpose - the tracked
+        # Secret carries no value, so this deployment is INSECURE UNTIL the
+        # operator supplies a high-entropy one: without it the code falls
+        # back to a PUBLISHED CONSTANT (apps/api/core/security_utils.py:129-137),
+        # and a published pepper is no pepper at all. The application logs
+        # "SECURITY_PEPPER env var is not set; using insecure placeholder"
+        # at startup - that line is the deployment telling the truth about
+        # itself.
+        - name: SECURITY_PEPPER
+          valueFrom:
+            secretKeyRef:
+              name: backend-secrets
+              key: SECURITY_PEPPER
+              optional: true
+        # The application's own boot recipe - deploy/docker-compose.selfhosted.yml
+        # is the same application in its other shape.
+        - name: PORT
+          value: "8000"
+        # The demo switches on demo_api_key_bypass, which turns the API-key
+        # check off (apps/api/api/auth.py:36-47): the API then answers 200 to
+        # anyone who reaches the pod. The closed door is the API key, and the
+        # Secret carries it empty on purpose.
+        - name: DEMO_MODE
+          value: "false"
+        # --- where the state lives ---
+        - name: DATABASE_URL
+          value: "sqlite+aiosqlite:////app/state/auth.db"
+        - name: AUDIT_LOG_DIR
+          value: "/app/state/audit"
+        # --- data ---
+        # The catalogue seeds in the background (DEMO_MODE), so the API answers
+        # straight away. The synchronous alembic seed is off: it runs in the
+        # startup path and would hold the first answer past the liveness
+        # probe's budget.
+        - name: SEED_ON_STARTUP
+          value: "false"
+        - name: VECTOR_PERSIST_ENABLED
+          value: "true"
+        - name: CHROMA_FORCE_PERSIST
+          value: "1"
+        - name: CHROMA_DIR
+          value: "/app/chroma_db"
+        # --- background workers: a cluster pod does not need them ---
+        - name: UPTIME_MONITOR_ENABLED
+          value: "false"
+        - name: ENABLE_NOTIFICATIONS
+          value: "false"
+        # Connection pool settings. FIVE, not ten. apps/api/db/database.py
+        # sizes the pool PER DATABASE KIND: a SQLite FILE has one writer, so
+        # the SQLite engine opens NO overflow - the pool size is the number
+        # of connections the file ever sees - and only a server database
+        # keeps the configured overflow. The overflow below is therefore
+        # INERT for this deployment (its DATABASE_URL is SQLite) and becomes
+        # live the moment DATABASE_URL points at Postgres. The values are
+        # the ones the compose recipe this manifest mirrors sets
+        # (deploy/docker-compose.selfhosted.yml:70); the checkout wait they
+        # carry does apply to the SQLite pool.
         - name: DB_POOL_SIZE
-          value: "10"
+          value: "5"
         - name: DB_MAX_OVERFLOW
-          value: "20"
+          value: "5"
         - name: DB_POOL_TIMEOUT_SECONDS
           value: "30"
         # Graceful shutdown
@@ -128,6 +344,20 @@ spec:
             memory: "1Gi"
             cpu: "1000m"
         # Health checks
+        # The startup probe is the Kubernetes equivalent of the compose
+        # recipe's healthcheck `start_period: 300s`: while it has not
+        # succeeded, the liveness and readiness probes do not run at all.
+        # The image's cold start was measured at 66.3 s on the Render
+        # staging, and the liveness probe's own budget is about 50 s, so
+        # without this the container is killed during the boot and the pod
+        # never becomes Ready.
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 30
         livenessProbe:
           httpGet:
             path: /health
@@ -152,14 +382,21 @@ spec:
         volumeMounts:
         - name: chroma-data
           mountPath: /app/chroma_db
-        - name: app-data
-          mountPath: /app/data
+        # NOT /app/data: in the image that path is the application's own
+        # `data` PYTHON PACKAGE (apps/api/data), and a volume mounted over it
+        # hides the package - the container then dies with
+        # "No module named data.csv_loader". The compose stack puts the
+        # writable state on /app/state for the same reason, and this manifest
+        # follows it.
+        - name: app-state
+          mountPath: /app/state
       volumes:
       - name: chroma-data
         persistentVolumeClaim:
           claimName: chroma-pvc
-      - name: app-data
-        emptyDir: {}
+      - name: app-state
+        persistentVolumeClaim:
+          claimName: state-pvc
       # Affinity rules for high availability
       affinity:
         podAntiAffinity:
@@ -196,6 +433,19 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: chroma-pvc
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: standard
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: state-pvc
 spec:
   accessModes:
   - ReadWriteOnce

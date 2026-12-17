@@ -48,7 +48,9 @@ const config = {
     'src/app/**/*.{js,jsx,ts,tsx}',
     // Exclude type definitions
     '!src/**/*.d.ts',
-    '!src/lib/types.ts',
+    // The type package holds declarations, not code: there is nothing there
+    // to execute and nothing a test could cover.
+    '!src/lib/types/**',
     // Exclude test files from coverage
     '!src/**/__tests__/**',
     '!src/**/*.test.{js,jsx,ts,tsx}',

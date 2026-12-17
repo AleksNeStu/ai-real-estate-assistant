@@ -26,6 +26,7 @@ const PUBLIC_PATHS = [
   '/valuation',
   '/showcase',
   '/cma',
+  '/metrics',
 ];
 
 /**

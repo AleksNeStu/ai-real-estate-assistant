@@ -196,6 +196,10 @@ export default async function LocaleLayout({
   // a light theme for a page that pre-renders <html class="dark">).
   const darkThemeScript = `
     (function() {
+      // Scripts run: the landing's scroll reveal may hide its blocks until
+      // they scroll into view (DESIGN.md §6). Without this class nothing is
+      // ever hidden.
+      document.documentElement.classList.add('js-reveal');
       try {
         const stored = localStorage.getItem('theme');
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -234,7 +238,7 @@ export default async function LocaleLayout({
       tSeo('languages.tr'),
       tSeo('languages.uk'),
     ],
-    faq: Array.from({ length: 8 }, (_, index) => ({
+    faq: Array.from({ length: 9 }, (_, index) => ({
       question: tSeo(`faq.q${index + 1}`),
       answer: tSeo(`faq.a${index + 1}`),
     })),

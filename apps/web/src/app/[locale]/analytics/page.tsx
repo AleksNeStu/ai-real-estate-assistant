@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { PageHeader } from '@/components/ui/page-header';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { AnalyticsConsole } from '@/components/analytics/analytics-console';
+import { PAGE_BAND, pageShellClass } from '@/components/ui/page-shell';
 
 /**
  * The tools of the assistant.
@@ -18,8 +19,8 @@ export default function AnalyticsPage() {
   const t = useTranslations('pages.analytics');
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col">
-      <div className="border-b border-border px-6 pb-5 pt-6">
+    <div className={pageShellClass('page')}>
+      <div className={PAGE_BAND}>
         <PageHeader
           title={t('title')}
           description={t('description')}

@@ -182,6 +182,96 @@ async def test_get_optional_llm_returns_none_on_error(monkeypatch):
     assert await deps.get_optional_llm() is None
 
 
+class RefusingProvider(FakeProvider):
+    """A provider that serves only the models it publishes."""
+
+    def __init__(self, refuses=("MiniMax-M3.1-Flash",), models=None, config=None):
+        super().__init__(config=config)
+        self._refuses = set(refuses)
+        if models is not None:
+            self._models = models
+
+    def create_model(self, model_id, temperature, max_tokens, **kwargs):
+        if model_id in self._refuses:
+            available = ", ".join(m.id for m in self._models)
+            raise ValueError(f"Model '{model_id}' not available. Available: {available}")
+        return super().create_model(model_id, temperature, max_tokens, **kwargs)
+
+
+def test_a_provider_that_refuses_the_model_falls_back_to_its_own(monkeypatch):
+    """One deployment names one model; a provider may serve another.
+
+    The deployment's `DEFAULT_MODEL` belongs to the provider it was written
+    for. Point the deployment at a different provider and the model id is a
+    name that provider does not know - the request used to fail with a 500.
+    The provider's own first choice answers instead.
+    """
+    settings.default_temperature = 0.0
+    settings.default_max_tokens = 4096
+
+    provider = RefusingProvider()
+    monkeypatch.setattr(
+        ModelProviderFactory, "get_provider", lambda name, config=None, use_cache=True: provider
+    )
+
+    llm, resolved_model = deps._create_llm_with_resolved_model_id("nvidia", "MiniMax-M3.1-Flash")
+
+    assert resolved_model == "model-a"
+    assert getattr(llm, "model_id", None) == "model-a"
+    assert provider.created and provider.created[0]["model_id"] == "model-a"
+
+
+def test_a_provider_with_no_catalogue_keeps_its_refusal(monkeypatch):
+    """A runtime that publishes no catalogue has nothing to fall back to."""
+    settings.default_temperature = 0.0
+    settings.default_max_tokens = 4096
+
+    provider = RefusingProvider(models=[])
+    monkeypatch.setattr(
+        ModelProviderFactory, "get_provider", lambda name, config=None, use_cache=True: provider
+    )
+
+    with pytest.raises(ValueError, match="not available"):
+        deps._create_llm_with_resolved_model_id("nvidia", "MiniMax-M3.1-Flash")
+
+
+def test_the_refusal_survives_a_fallback_that_fails_too(monkeypatch):
+    """The original refusal names the models the provider does serve."""
+    settings.default_temperature = 0.0
+    settings.default_max_tokens = 4096
+
+    class BrokenFallback(RefusingProvider):
+        def create_model(self, model_id, temperature, max_tokens, **kwargs):
+            if model_id in self._refuses:
+                return super().create_model(model_id, temperature, max_tokens, **kwargs)
+            raise RuntimeError("the endpoint is down")
+
+    provider = BrokenFallback()
+    monkeypatch.setattr(
+        ModelProviderFactory, "get_provider", lambda name, config=None, use_cache=True: provider
+    )
+
+    with pytest.raises(ValueError, match="not available"):
+        deps._create_llm_with_resolved_model_id("nvidia", "MiniMax-M3.1-Flash")
+
+
+def test_a_provider_that_serves_the_model_is_left_alone(monkeypatch):
+    """The fallback never touches a model the provider accepts."""
+    settings.default_temperature = 0.0
+    settings.default_max_tokens = 4096
+
+    provider = FakeProvider()
+    monkeypatch.setattr(
+        ModelProviderFactory, "get_provider", lambda name, config=None, use_cache=True: provider
+    )
+
+    llm, resolved_model = deps._create_llm_with_resolved_model_id("openai", "model-b")
+
+    assert resolved_model == "model-b"
+    assert getattr(llm, "model_id", None) == "model-b"
+    assert len(provider.created) == 1
+
+
 async def test_get_optional_llm_returns_llm_when_available(monkeypatch):
     async def _ok(proven_email=None):
         return types.SimpleNamespace(model_id="m1")

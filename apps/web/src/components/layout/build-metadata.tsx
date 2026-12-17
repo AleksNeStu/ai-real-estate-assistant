@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 
 import { useCapabilities } from '@/hooks/useCapabilities';
+import { cn } from '@/lib/utils';
 
 /**
  * Which build this deployment is running.
@@ -30,6 +31,52 @@ function formatBuiltAt(value: string, locale: string): string {
   } catch {
     return value;
   }
+}
+
+/**
+ * The commit alone - the header's half of the stamp.
+ *
+ * The footer keeps the full stamp (when the images were built, which run
+ * rolled them out); the header carries the one fact a reader glances for:
+ * the commit the deployment is serving. It renders nothing for an ordinary
+ * visitor - the backend publishes the build only to a privileged caller -
+ * and it disappears below the `md` breakpoint, where the bar has no room
+ * for it.
+ *
+ * A build that does not know its repository has no commit link, and a
+ * guessed link is a dead link: the value is then plain text.
+ */
+export function BuildCommit({ className }: { className?: string }) {
+  const { capabilities } = useCapabilities();
+  const build = capabilities?.build;
+
+  if (!build?.sha) {
+    return null;
+  }
+
+  const sha = build.sha.slice(0, 7);
+  const classes = cn(
+    'hidden min-h-11 items-center font-mono text-annot text-muted-foreground md:inline-flex',
+    className
+  );
+
+  if (!build.commit_url) {
+    return <span className={classes}>{sha}</span>;
+  }
+
+  return (
+    <a
+      href={build.commit_url}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(
+        classes,
+        'underline underline-offset-4 hover:text-foreground hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current'
+      )}
+    >
+      {sha}
+    </a>
+  );
 }
 
 export function BuildMetadata() {

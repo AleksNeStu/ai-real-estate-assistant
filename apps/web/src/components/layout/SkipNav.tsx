@@ -2,13 +2,18 @@
 
 import { useTranslations } from 'next-intl';
 
+/**
+ * The skip link. It keeps one size in every state: it waits above the window
+ * and slides into view on focus, instead of growing out of `sr-only` - a
+ * state that changes the size of a control moves what is around it.
+ */
 export function SkipNav() {
   const t = useTranslations('common');
 
   return (
     <a
       href="#main-content"
-      className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:outline-2 focus:outline-ring"
+      className="fixed top-4 left-4 z-50 -translate-y-24 rounded-md bg-primary px-4 py-2 text-primary-foreground transition-transform focus:translate-y-0 focus:outline-2 focus:outline-ring"
     >
       {t('skipToContent')}
     </a>

@@ -22,6 +22,7 @@ def _project_root() -> Path:
 class SmokeConfig:
     compose_file: Path
     compose_override: Optional[Path]
+    profiles: tuple[str, ...]
     backend_health_url: str
     backend_verify_auth_url: str
     frontend_url: str
@@ -34,7 +35,9 @@ class SmokeConfig:
 
 
 def build_compose_base_command(
-    compose_file: Path, compose_override: Path | None = None
+    compose_file: Path,
+    compose_override: Path | None = None,
+    profiles: tuple[str, ...] = (),
 ) -> list[str]:
     cmd = ["docker", "compose", "-f", str(compose_file)]
     if compose_override is not None:
@@ -42,6 +45,13 @@ def build_compose_base_command(
         # the override is a local file that changes nothing inside the
         # compose network.
         cmd.extend(["-f", str(compose_override)])
+    for profile in profiles:
+        # The compose profiles carry the parts of the stack that the default
+        # profile leaves out: `local-llm` adds the Ollama container a local
+        # model answers from, `internet` adds the search container. They are
+        # compose's own flags, so they sit next to the -f flags, before the
+        # subcommand.
+        cmd.extend(["--profile", profile])
     return cmd
 
 
@@ -171,6 +181,16 @@ def parse_args(argv: list[str]) -> SmokeConfig:
         default="",
         help="A second compose file, applied over the first one (local host ports).",
     )
+    parser.add_argument(
+        "--profile",
+        action="append",
+        default=[],
+        help=(
+            "A compose profile to enable (repeatable): `local-llm` starts the "
+            "Ollama container a local model answers from, `internet` starts the "
+            "search container."
+        ),
+    )
     # The ports the compose file publishes: the backend on 8082, the frontend
     # on 3082. The old defaults (8001/3001) are the ports of the local
     # non-Docker stack, so the smoke test was probing a host that the compose
@@ -228,6 +248,7 @@ def parse_args(argv: list[str]) -> SmokeConfig:
     return SmokeConfig(
         compose_file=Path(ns.compose_file),
         compose_override=Path(ns.compose_override) if ns.compose_override else None,
+        profiles=tuple(str(p) for p in ns.profile),
         backend_health_url=str(ns.backend_health_url),
         backend_verify_auth_url=str(ns.backend_verify_auth_url),
         frontend_url=str(ns.frontend_url),
@@ -257,7 +278,7 @@ def main(argv: list[str]) -> int:
     override = cfg.compose_override
     if override is not None and not override.exists():
         raise FileNotFoundError(f"Compose override not found: {override}")
-    base = build_compose_base_command(compose_file, override)
+    base = build_compose_base_command(compose_file, override, cfg.profiles)
     up_cmd = build_compose_up_command(base, build=cfg.build)
     down_cmd = build_compose_down_command(base)
 

@@ -18,6 +18,7 @@ import { formatPrice, isRentalListing, priceCurrency, resolveLocale } from '@/li
 import { ListingKindTag } from '@/components/search/listing-kind-tag';
 import { formatMonthlyPayment } from '@/lib/mortgage';
 import type { FavoriteWithProperty } from '@/lib/types';
+import { PAGE_BAND, pageShellClass } from '@/components/ui/page-shell';
 
 /**
  * The favourites as a shelf of saved properties.
@@ -161,6 +162,7 @@ function FavoriteCard({
 export default function FavoritesPage() {
   const locale = useLocale();
   const t = useTranslations('pages.favorites');
+  const tEmpty = useTranslations('empty');
   const tCommon = useTranslations('common');
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const {
@@ -211,7 +213,7 @@ export default function FavoritesPage() {
   // Not authenticated state
   if (!isAuthenticated) {
     return (
-      <div className="mx-auto max-w-app px-6 py-8">
+      <div className={pageShellClass('app', true)}>
         <PageHeader title={t('title')} description={t('description')} />
         <p className="mt-6 max-w-xl text-body text-muted-foreground">{t('auth.description')}</p>
         <Button asChild className="mt-4">
@@ -252,8 +254,8 @@ export default function FavoritesPage() {
     ].join(' ');
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-app flex-col">
-      <div className="border-b border-border px-6 pb-5 pt-6">
+    <div className={pageShellClass('app')}>
+      <div className={PAGE_BAND}>
         <PageHeader
           title={t('title')}
           description={t('description')}
@@ -331,6 +333,7 @@ export default function FavoritesPage() {
             </div>
           ) : favorites.length === 0 ? (
             <EmptyState
+              steps={tEmpty.raw('favoritesSteps') as string[]}
               title={t('list.empty')}
               description={t('list.emptyHint')}
               action={

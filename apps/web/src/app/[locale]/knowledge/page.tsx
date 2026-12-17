@@ -13,6 +13,7 @@ import { DocumentLedger } from '@/components/knowledge/document-ledger';
 import { PassageLedger } from '@/components/knowledge/passage-ledger';
 import { ragQa, resetRagKnowledge, uploadRagDocuments, ApiError } from '@/lib/api';
 import type { RagQaResponse, RagResetResponse, RagUploadResponse } from '@/lib/types';
+import { PAGE_BAND, pageShellClass } from '@/components/ui/page-shell';
 
 interface ErrorStateValue {
   message: string;
@@ -156,8 +157,8 @@ export default function KnowledgePage() {
   }, [qaResult, resolvedProvider, resolvedModel, t]);
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col">
-      <div className="border-b border-border px-6 pb-5 pt-6">
+    <div className={pageShellClass('page')}>
+      <div className={PAGE_BAND}>
         <PageHeader
           title={t('title')}
           description={t('description')}

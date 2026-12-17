@@ -18,6 +18,11 @@ from .base import (
     RemoteModelProvider,
 )
 
+# The endpoint this provider talks to. The SDK has its own default; the
+# provider declares its own so that the model list can be asked for and the
+# endpoint lives in one place.
+OPENAI_BASE_URL = "https://api.openai.com/v1"
+
 
 class OpenAIProvider(RemoteModelProvider):
     """OpenAI model provider."""
@@ -35,6 +40,8 @@ class OpenAIProvider(RemoteModelProvider):
         # Get API key from config, environment, or None
         if "api_key" not in self.config:
             self.config["api_key"] = os.getenv("OPENAI_API_KEY")
+        if "base_url" not in self.config:
+            self.config["base_url"] = os.getenv("OPENAI_BASE_URL") or OPENAI_BASE_URL
 
     def list_models(self) -> List[ModelInfo]:
         """List available OpenAI models."""

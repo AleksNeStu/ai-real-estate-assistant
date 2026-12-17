@@ -12,13 +12,33 @@ Read via the GitHub REST API on 2026-12-01:
 
 | Field | Value |
 |-------|-------|
-| **Description** | `Open-source AI real estate assistant: RAG + vector search over your own listings, 17 LLM providers, FastAPI + Next.js. Run it on your own server with Docker, or try the live demo.` (179 chars) |
-| **Homepage** | `https://realty.kittray.com` |
+| **Description** (read 2026-12-01) | `Open-source AI real estate assistant: RAG + vector search over your own listings, 18 LLM providers, FastAPI + Next.js. Run it on your own server with Docker, or try the live demo.` (179 chars) |
+| **Homepage** | `https://demo.propvectorai.com` |
 | **Topics** (17) | `ai-assistant`, `artificial-intelligence`, `chatbot`, `chromadb`, `docker`, `fastapi`, `langchain`, `llm`, `nextjs`, `open-source`, `property-search`, `python`, `rag`, `real-estate`, `self-hosted`, `typescript`, `vector-search` |
 | **Default branch** | `dev` |
 | **Stars / Forks / Watchers** | 330 / 117 / 6 |
 | **Open issues / Open PRs** | 1 / 8 — the issue is #418 (`good first issue`, `help wanted`); the eight open pull requests are Dependabot bumps |
 | **Contributors** | 7 (the owner, `dependabot[bot]`, `github-actions[bot]`, `dev-scaler`, two outside contributors — `stephenalexbrowne`, `Jwrede` — and one anonymous commit, `Krabbi`) |
+
+The repository holds **19 LLM providers** today — the generic local runtime
+joined the roster on 2026-12-13, beside Ollama. The description read back on
+2026-12-01 still names the eighteen it carried then; changing it is the
+operator's, and it is one line in the repository settings.
+
+**The prepared replacement** (172 characters, and every number in it is one
+the repository itself publishes — `scripts/metrics/collect_metrics.py` reads
+the provider registry and the deployment index):
+
+```text
+Open-source AI real estate assistant: RAG + vector search over your own listings, 19 LLM providers, 9 deployment targets. Run it anywhere with Docker, or try the live demo.
+```
+
+```bash
+gh repo edit AleksNeStu/ai-real-estate-assistant --description "Open-source AI real estate assistant: RAG + vector search over your own listings, 19 LLM providers, 9 deployment targets. Run it anywhere with Docker, or try the live demo."
+```
+
+Publishing under the operator's identity is Rule 306 gate 4, so the command is
+prepared and the click is theirs.
 
 ## How the metadata got here
 
@@ -51,7 +71,7 @@ change is an edit to the SVG and a re-render — never a hand-painted PNG.
 
 | On the card | Evidence |
 |-------------|----------|
-| HYBRID RAG — RAG + VECTOR SEARCH | `agents/hybrid_agent.py` — retrieval plus the ChromaDB vector store |
+| HYBRID RAG — RAG + VECTOR SEARCH | `agents/hybrid_agent/` — retrieval plus the ChromaDB vector store |
 | 8,000+ TESTS | 7,033 backend tests collected by pytest, 1,309 frontend Jest tests, 182 Playwright end-to-end tests |
 | 80%+ coverage | Backend 85.10% — the union of the unit and integration coverage artifacts of CI run 42502491594; frontend 85.18% of lines |
 | 9 LANGUAGES | `en`, `pl`, `ru`, `de`, `es`, `it`, `pt`, `tr`, `uk` |

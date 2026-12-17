@@ -97,12 +97,17 @@ Import the dashboard from `deploy/monitoring/grafana-dashboard.json` to visualiz
 - Dependency latencies
 - Memory and CPU usage
 
+A second, smaller dashboard ships in `deploy/monitoring/grafana/dashboard.json`:
+it carries the application panels without the dependency-latency and
+resource-usage panels, for a panel that only wants the request picture.
+`deploy/monitoring/alerts/alerts.yml` holds the alert rules that go with them.
+
 ### Health Check Endpoints
 
 | Endpoint | Purpose |
 |----------|---------|
-| `/health` | Basic health check (load balancer) |
-| `/health?full=true` | Full dependency check |
+| `/health` | Basic health check (load balancer) — the same handler also answers at `/api/v1/health` |
+| `/health/detailed` | Full dependency check; `?include_dependencies=false` narrows it |
 | `/ready` | Readiness probe (Kubernetes) |
 
 ---

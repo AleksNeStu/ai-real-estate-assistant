@@ -2,7 +2,7 @@
 
 > 🚀 Three ways to run AI Real Estate Assistant
 
-> Not sure which one to pick? See [DEPLOYMENT_VARIANTS.md](DEPLOYMENT_VARIANTS.md) for a feature-by-feature comparison of Local Docker, VPS, and Render free tier.
+> Not sure which one to pick? See [DEPLOYMENT_VARIANTS.md](DEPLOYMENT_VARIANTS.md) for a feature-by-feature comparison of Local Docker, VPS, and the constrained single host.
 
 ---
 
@@ -85,4 +85,8 @@ uv pip install --no-deps -e .
 
 ## Full Documentation
 
-See [deployment/](deployment/) folder for detailed guides.
+- [docs/deployment/](docs/deployment/) — every host, its recipe and what was
+  verified on it.
+- [docs/guides/](docs/guides/) — the local development, deployment and BYOK
+  walkthroughs.
+- [docs/architecture/](docs/architecture/) — how the pieces fit together.

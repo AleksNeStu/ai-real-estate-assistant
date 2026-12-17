@@ -72,7 +72,7 @@ Cross-Origin Resource Sharing (CORS) is controlled via environment:
 
 - Notification settings are managed via `GET/PUT /api/v1/settings/notifications`.
 - If SMTP is configured, the backend scheduler sends digests and (optional) instant alerts.
-- If backend code uses `get_text("<literal>")` for localized strings, tests enforce that the key exists in `i18n/translations.py`.
+- If backend code uses `get_text("<literal>")` for localized strings, tests enforce that the key exists in `i18n/translations/`.
 
 ### Settings: Model Catalog Runtime Status
 
@@ -3129,6 +3129,20 @@ Increment usage count when user applies a filter preset.
 | 200 | Successful Response | FilterPresetResponse |
 | 422 | Validation Error | HTTPValidationError |
 
+## GET /api/v1/health
+
+**Summary**: Health Check
+
+**Tags**: Monitoring, Monitoring
+
+Liveness probe - checks if the service is alive. Returns 200 if the service is running, regardless of dependencies. Used by Kubernetes/Docker health checks.
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | object |
+
 ## POST /api/v1/investment/analyze
 
 **Summary**: Analyze Investment
@@ -3646,14 +3660,15 @@ Update lead status (new, contacted, qualified, converted, lost).
 
 **Tags**: Market Analytics
 
-Get detailed market insights for a specific city/area.
+Market insights for one city (optionally one of its districts), in one market (sale or rent). An unknown city or district answers 404.
 
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | city | path | string | yes |  |
-| access_token | cookie | string \| null | no |  |
+| district | query | string \| null | no | Limit to one district |
+| listing_type | query | string | no | The market to read: sale prices or monthly rents, never both together |
 
 **Responses**
 
@@ -3668,7 +3683,7 @@ Get detailed market insights for a specific city/area.
 
 **Tags**: Market Analytics
 
-Compare market metrics between two cities/areas side by side.
+Compare two cities side by side, in one market (sale or rent). An unknown city answers 404.
 
 **Parameters**
 
@@ -3676,7 +3691,7 @@ Compare market metrics between two cities/areas side by side.
 |---|---|---|---|---|
 | city1 | query | string | yes | First city to compare |
 | city2 | query | string | yes | Second city to compare |
-| access_token | cookie | string \| null | no |  |
+| listing_type | query | string | no | The market to read: sale prices or monthly rents, never both together |
 
 **Responses**
 
@@ -3691,14 +3706,14 @@ Compare market metrics between two cities/areas side by side.
 
 **Tags**: Market Analytics
 
-Get current market health indicators (rising/falling/stable).
+Market health for one market (sale or rent). What is not measured answers null, never zero or stable.
 
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | city | query | string \| null | no | Filter by city |
-| access_token | cookie | string \| null | no |  |
+| listing_type | query | string | no | The market to read: sale prices or monthly rents, never both together |
 
 **Responses**
 
@@ -3736,7 +3751,7 @@ Get historical price snapshots for a specific property.
 
 **Tags**: Market Analytics
 
-Get average prices by city/district over time.
+Prices by city/district over time, for one market (sale or rent). An unknown city or district answers 404; too few listings answer insufficient_data, never a made-up trend.
 
 **Parameters**
 
@@ -3746,7 +3761,7 @@ Get average prices by city/district over time.
 | district | query | string \| null | no | Filter by district |
 | interval | query | string | no | Interval: month, quarter, year |
 | months_back | query | integer | no | Months of history |
-| access_token | cookie | string \| null | no |  |
+| listing_type | query | string | no | The market to read: sale prices or monthly rents, never both together |
 
 **Responses**
 
@@ -5150,6 +5165,27 @@ List available model providers and their models.
 |---|---|---|
 | 200 | Successful Response | array[ModelProviderCatalog] |
 
+## GET /api/v1/settings/models/live
+
+**Summary**: List Live Models
+
+**Tags**: Settings
+
+The models each provider serves right now. The catalogue names the models a deployment is expected to have; this asks the providers themselves. The answer is what the provider offers today, next to the catalogue's names that it no longer offers and the models it offers that the catalogue does not name. Without a provider the deployment can ask - the ones it holds a key for, plus the local ones - are asked in parallel. With one, only that provider is asked.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| provider | query | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | array[LiveProviderModelsResponse] |
+| 422 | Validation Error | HTTPValidationError |
+
 ## GET /api/v1/settings/notifications
 
 **Summary**: Get Notification Settings
@@ -5251,7 +5287,7 @@ One-click unsubscribe from notifications via token (Task #86).
 
 **Tags**: Settings
 
-Probe any registered provider's connection/route to readiness. Pre-2026-10-19 this endpoint gated on ``p.is_local`` and rejected every remote provider with HTTP 400. Phase D.6 opens it up: any provider from ``ModelProviderFactory.list_providers()`` can be probed. Local providers (Ollama) still call ``list_available_models()`` to surface the runtime-fetched model list; remote providers return ``available_models=[]`` (they don't expose a runtime-fetched list, only the curated catalog). Operators can now verify Together / Fireworks / HuggingFace / Grok / etc. keys via this endpoint instead of waiting for a real chat request to fail.
+Probe any registered provider's connection/route to readiness. Pre-2026-10-19 this endpoint gated on ``p.is_local`` and rejected every remote provider with HTTP 400. Phase D.6 opens it up: any provider from ``ModelProviderFactory.list_providers()`` can be probed. The probe now carries the model list the provider serves right now. A remote provider is asked at its own endpoint in the shape it answers - the OpenAI protocol for most of them, the native one for Anthropic and Google - so the list is what the provider offers today and not what the catalogue claims. A provider that cannot be asked reports the reason instead of an empty list that reads like "it serves nothing". Operators can verify Together / Fireworks / HuggingFace / Grok / etc. keys via this endpoint instead of waiting for a real chat request to fail.
 
 **Parameters**
 

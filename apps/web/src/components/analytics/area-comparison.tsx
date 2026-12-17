@@ -158,7 +158,7 @@ export function AreaComparisonComponent() {
         </div>
 
         <div className="mt-3 flex items-center gap-3">
-          <Button onClick={handleCompare} disabled={loading} size="sm">
+          <Button onClick={handleCompare} disabled={loading} size="sm" variant="outline">
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
             {tCompare('compare')}
           </Button>

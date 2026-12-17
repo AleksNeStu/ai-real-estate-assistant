@@ -34,7 +34,7 @@ export function SearchFiltersAside({ model }: { model: SearchModel }) {
     <aside
       data-testid="search-filters"
       className={[
-        'border-b border-border px-6 py-4 lg:border-b-0 lg:border-r',
+        'border-b border-border px-6 py-4 lg:border-b-0 lg:border-x',
         filtersOpen ? 'block' : 'hidden',
         'lg:block',
       ].join(' ')}

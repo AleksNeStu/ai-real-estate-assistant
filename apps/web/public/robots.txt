@@ -39,10 +39,10 @@ User-agent: Applebot-Extended
 Allow: /
 
 # Sitemap and LLM policy
-Sitemap: https://realty.kittray.com/sitemap.xml
+Sitemap: https://demo.propvectorai.com/sitemap.xml
 
 # LLM-friendly content policy
-# https://realty.kittray.com/llms.txt
+# https://demo.propvectorai.com/llms.txt
 
 # Private areas — noindex for all bots
 Disallow: /api/

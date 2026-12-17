@@ -30,6 +30,7 @@ import type {
   TeamComparison,
   TopPerformerEntry,
 } from '@/lib/types';
+import { pageShellClass } from '@/components/ui/page-shell';
 
 /**
  * The agent analytics.
@@ -259,7 +260,7 @@ export default function AgentAnalyticsPage() {
 
   if (agentsOnly) {
     return (
-      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-8">
+      <div className={pageShellClass('page', true)}>
         <MonoAnnotation>{t('agentsOnly.eyebrow')}</MonoAnnotation>
         <EmptyState title={t('agentsOnly.title')} description={t('agentsOnly.description')} />
       </div>
@@ -268,7 +269,7 @@ export default function AgentAnalyticsPage() {
 
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-8">
+      <div className={pageShellClass('page', true)}>
         <ErrorState
           title={tCommon('error')}
           description={error}

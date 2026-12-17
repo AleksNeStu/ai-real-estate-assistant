@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { AlertCircle, Loader2, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import { EmptyState } from '@/components/ui/states';
 import { getSavedSearches, deleteSavedSearch, toggleSavedSearchAlert, ApiError } from '@/lib/api';
 import { resolveLocale } from '@/lib/format';
 import type { SavedSearch } from '@/lib/types';
+import { pageShellClass } from '@/components/ui/page-shell';
 
 /**
  * The saved searches as a ledger.
@@ -30,6 +31,7 @@ import type { SavedSearch } from '@/lib/types';
 
 export default function SavedSearchesPage() {
   const t = useTranslations('pages.savedSearches');
+  const tEmpty = useTranslations('empty');
   const locale = useLocale();
   const [searches, setSearches] = useState<SavedSearch[]>([]);
   const [loading, setLoading] = useState(true);
@@ -174,7 +176,7 @@ export default function SavedSearchesPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-app flex-col px-6 pb-16 pt-7">
+    <div className={pageShellClass('app', true)}>
       <PageHeader
         title={t('title')}
         description={t('summary', { active: activeCount, total: searches.length })}
@@ -213,14 +215,12 @@ export default function SavedSearchesPage() {
       {searches.length === 0 ? (
         <div className="mt-6">
           <EmptyState
+              steps={tEmpty.raw('savedSearchesSteps') as string[]}
             icon={Search}
             title={t('emptyTitle')}
             description={t('emptyDescription')}
             action={
-              <Link
-                href={`/${locale}/search`}
-                className="inline-flex h-9 items-center justify-center rounded-md bg-action px-3.5 text-label font-medium text-action-foreground transition-colors hover:bg-action/95"
-              >
+              <Link href={`/${locale}/search`} className={buttonVariants({ variant: 'outline' })}>
                 {t('newSearch')}
               </Link>
             }

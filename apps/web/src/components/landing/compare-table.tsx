@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { Section } from '@/components/landing/section';
 
 /**
  * The comparison table.
@@ -31,7 +32,7 @@ export async function CompareTable() {
   ];
 
   return (
-    <section id="compare" className="mx-auto w-full max-w-page scroll-mt-16 px-6 pt-24">
+    <Section id="compare" reveal>
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <h2 className="text-section font-semibold">{t('compare.title')}</h2>
@@ -85,12 +86,10 @@ export async function CompareTable() {
             </tbody>
           </table>
 
-          <div className="mt-3.5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-            <span className="font-mono text-label font-medium">{t('compare.noteLeft')}</span>
-            <span className="text-label text-muted-foreground">{t('compare.noteRight')}</span>
-          </div>
+          {/* The prices are stated once, in the hosted-tier block above. */}
+          <p className="mt-3.5 text-label text-muted-foreground">{t('compare.noteRight')}</p>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

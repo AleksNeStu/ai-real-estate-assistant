@@ -1,6 +1,6 @@
 """Lead scoring models for real estate lead prioritization (Task #113).
 
-Supplements the main Lead/LeadScore models in db/models.py with
+Supplements the main Lead/LeadScore models in db/models/ with
 domain-specific models for budget-fit analysis and urgency scoring.
 """
 

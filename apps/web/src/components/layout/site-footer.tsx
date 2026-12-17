@@ -13,6 +13,7 @@ import { getCapabilities } from '@/lib/api';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
 import { CookieSettingsLink } from '@/components/shell/cookie-consent';
+import { ReplayTourLink } from '@/components/onboarding/replay-tour';
 
 type SubmitState = 'idle' | 'loading' | 'success' | 'error';
 
@@ -96,7 +97,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t bg-background" aria-labelledby="site-footer-heading">
-      <div className="mx-auto w-full max-w-page px-4 md:px-6 py-8">
+      <div className="mx-auto w-full max-w-page px-6 py-8">
         <div className="mx-auto max-w-xl text-center">
           <h2 id="site-footer-heading" className="text-h3 font-semibold">
             {t('title')}
@@ -201,6 +202,7 @@ export function SiteFooter() {
               {tLegal('terms')}
             </Link>
             <CookieSettingsLink className="hover:text-foreground" />
+            <ReplayTourLink className="hover:text-foreground" />
           </nav>
 
           <div className="mt-3">

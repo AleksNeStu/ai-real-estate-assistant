@@ -139,6 +139,11 @@ AVAILABLE_MODELS: dict[str, list[str]] = {
         "llama3.1:8b",
         "mistral:7b",
     ],
+    # The local runtime has no curated list on purpose: it serves whatever
+    # the machine holds, and a list written here would be a claim that goes
+    # stale the moment the runtime changes. Its catalogue is the runtime's
+    # own answer, read live (GET /api/v1/settings/models/live).
+    "local": [],
     "together": [
         "meta-llama/Llama-3.3-70B-Instruct-Turbo",
         "Qwen/Qwen2.5-72B-Instruct-Turbo",
@@ -210,6 +215,24 @@ AVAILABLE_MODELS: dict[str, list[str]] = {
         "qwen-plus-latest",
         "qwen-turbo-latest",
         "qwen-max-latest",
+    ],
+    "nvidia": [
+        # The models NVIDIA NIM serves today (measured 2026-12-11 on
+        # build.nvidia.com). The catalogue turns over weekly, so
+        # NVIDIA_MODELS adds to this list without a code change.
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "nvidia/nemotron-3.5-bolt-e4b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "z-ai/glm-5.3-flash",
+        "minimaxai/minimax-m3.1-flash",
+    ],
+    "minimax": [
+        # The demo's own primary provider (measured 2026-12-13 against the
+        # provider catalogue). MINIMAX_MODELS adds to this list without a
+        # code change, the same way it does for the provider.
+        "MiniMax-M3.1-Flash",
+        "MiniMax-M2.7",
     ],
 }
 

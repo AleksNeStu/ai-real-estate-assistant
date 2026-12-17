@@ -5,6 +5,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
+import { Section } from '@/components/landing/section';
 
 /**
  * The open-source section.
@@ -21,7 +22,7 @@ export async function OpenSource() {
   const code = [t('exits.run.code1'), t('exits.run.code2'), t('exits.run.code3'), t('exits.run.code4')];
 
   return (
-    <section id="open" className="mx-auto w-full max-w-page scroll-mt-16 px-6 pt-24">
+    <Section id="open" reveal>
       <div className="mb-8 flex max-w-measure flex-col gap-3">
         {/* The title is two lines at the desktop measure, and the break falls
             where the sentence falls — which leaves the last line a third of
@@ -124,6 +125,6 @@ export async function OpenSource() {
           </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

@@ -2,6 +2,8 @@ import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { pageShellClass } from '@/components/ui/page-shell';
+import { cn } from '@/lib/utils';
 
 /**
  * The 404 page.
@@ -18,7 +20,7 @@ export default async function NotFound() {
   const t = await getTranslations('designStates');
 
   return (
-    <div className="mx-auto flex max-w-page flex-col items-start gap-5 px-6 py-24">
+    <div className={cn(pageShellClass('page', true), 'items-start gap-5 pt-24')}>
       <span className="font-mono text-display font-medium text-foreground">
         {t('notFound.code')}
       </span>

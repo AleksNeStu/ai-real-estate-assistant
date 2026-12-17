@@ -48,17 +48,18 @@ test.describe('Integration Flows', () => {
 
       // 1. Search for properties
       await page.goto('/search');
-      const searchInput = page.getByLabel('Search query');
+      const main = page.locator('main');
+      const searchInput = main.getByLabel('Search query');
       await searchInput.fill('apartment in Berlin');
-      await page.getByTestId('search-submit').click();
+      await main.getByTestId('search-submit').click();
 
       // Wait for results
       await expect(
-        page.locator('[data-testid="property-card"], .property-card').first()
+        main.locator('[data-testid="property-card"], .property-card').first()
       ).toBeVisible({ timeout: 10000 });
 
       // 2. Click on a property to view details
-      const propertyCard = page.locator('[data-testid="property-card"], .property-card').first();
+      const propertyCard = main.locator('[data-testid="property-card"], .property-card').first();
       await propertyCard.click();
 
       // 3. Add to favorites
@@ -169,12 +170,13 @@ test.describe('Integration Flows', () => {
 
       // 1. Start a chat
       await page.goto('/chat');
-      const chatInput = page.getByLabel(/chat message input/i);
+      const main = page.locator('main');
+      const chatInput = main.getByLabel(/chat message input/i);
       await expect(chatInput).toBeVisible({ timeout: 10000 });
 
       // 2. Send a message
       await chatInput.fill('Find me a 2-bedroom apartment in Berlin');
-      await page.getByTestId('chat-send').click();
+      await main.getByTestId('chat-send').click();
 
       // 3. Wait for response. The turn of the conversation carries its own
       // handle, so the suite does not depend on the classes of the bubble.

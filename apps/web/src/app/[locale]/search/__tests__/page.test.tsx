@@ -141,7 +141,7 @@ describe('SearchPage', () => {
 
   it('renders search interface', () => {
     render(<SearchPage />);
-    expect(screen.getByText('Find Your Property')).toBeInTheDocument();
+    expect(screen.getByText('Find your property')).toBeInTheDocument();
     expect(screen.getByLabelText('Search query')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /search/i })).toBeInTheDocument();
   });

@@ -112,7 +112,7 @@ export async function mockRegisterSuccess(route: Route): Promise<void> {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
       // The backend sets the readable CSRF marker beside the token
-      // (`_set_auth_cookies` in `apps/api/api/routers/auth_jwt.py`), and the
+      // (`_set_auth_cookies` in `apps/api/api/routers/auth_jwt/`), and the
       // browser reads it to know it holds a session. A mock that sets only
       // the token simulates a sign-in the real backend never performs.
       //
@@ -337,6 +337,22 @@ export async function mockLandingApis(page: import('@playwright/test').Page): Pr
         ingest: { formats: ['.xlsx', '.xls', '.ods', '.csv'], excel: true, register: false },
         lead_capture: { waitlist_enabled: false },
         observability: { error_tracking: false },
+      }),
+    });
+  });
+
+  // The star button in the top bar reads the repository's count. Without a
+  // backend the proxy answers 500, which an anonymous visit reads as a
+  // refusal of the API.
+  await page.route('**/api/v1/meta/repo', async (route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        repo: 'AleksNeStu/ai-real-estate-assistant',
+        repo_url: 'https://github.com/AleksNeStu/ai-real-estate-assistant',
+        stars: null,
+        forks: null,
       }),
     });
   });

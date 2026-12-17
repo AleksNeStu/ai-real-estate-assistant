@@ -356,6 +356,14 @@ class TestTheSemgrepRule:
             cwd=cwd,
             capture_output=True,
             text=True,
+            # Semgrep writes UTF-8 - its banner is drawn with box characters.
+            # The machine's locale is not UTF-8 on every Windows install
+            # (this one answers cp1250), and decoding the banner with the
+            # locale encoding raised UnicodeDecodeError inside the reader
+            # thread: the process died before it could answer, and the test
+            # reported the child's exit code instead of the real fault.
+            encoding="utf-8",
+            errors="replace",
         )
 
         assert result.returncode == 0, result.stderr

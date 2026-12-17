@@ -36,11 +36,11 @@
 
 | Entity | SQLAlchemy model · table | Frontend | API |
 |---|---|---|---|
-| Property | **no table** — `data/schemas.py` `Property`; Chroma collection `properties`; `.app_cache/properties.json`; a register-backed one is built by `data/rcn/rcn_catalogue.py` | `Property` (`apps/web/src/lib/types.ts`) | `GET /api/v1/properties`, `POST /api/v1/search` |
+| Property | **no table** — `data/schemas.py` `Property`; Chroma collection `properties`; `.app_cache/properties.json`; a register-backed one is built by `data/rcn/rcn_catalogue.py` | `Property` (`apps/web/src/lib/types/`) | `GET /api/v1/properties`, `POST /api/v1/search` |
 | PropertyTransaction (deed) | `PropertyTransaction` · `property_transactions` | — (read through the valuation tool) | `POST /api/v1/tools/valuation`, a data source of the kind *register* |
 | User | `User` · `users` | `useAuth` context | `POST /api/v1/auth/*` |
 | OAuth account | `OAuthAccount` · `oauth_accounts` | `OAuthButtons` | `POST /api/v1/auth/oauth/*` |
-| Refresh / reset / verification token | `RefreshToken` · `refresh_tokens`, `PasswordResetToken` · `password_reset_tokens`, `EmailVerificationToken` · `email_verification_tokens` | — | `api/routers/auth_jwt.py` (`/api/v1/auth/*`) |
+| Refresh / reset / verification token | `RefreshToken` · `refresh_tokens`, `PasswordResetToken` · `password_reset_tokens`, `EmailVerificationToken` · `email_verification_tokens` | — | `api/routers/auth_jwt/` (`/api/v1/auth/*`) |
 | Visitor | — (the `visitor_id` cookie + `lead_interactions`) | `visitor-tracking.ts` | `POST /api/v1/leads/track` |
 | Lead | `Lead` · `leads` | `lead-board.tsx` | `/api/v1/leads` |
 | Lead interaction | `LeadInteraction` · `lead_interactions` | — | `POST /api/v1/leads/track` |

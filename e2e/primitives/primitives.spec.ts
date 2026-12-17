@@ -38,8 +38,9 @@ test.describe('The Primitives', () => {
     });
 
     await page.goto('/en/search');
-    await page.getByTestId('search-input').fill('apartment in Berlin');
-    await page.getByTestId('search-submit').click();
+    const main = page.locator('main');
+    await main.getByTestId('search-input').fill('apartment in Berlin');
+    await main.getByTestId('search-submit').click();
 
     // The area panel of the results carries the tiles.
     const tile = page.getByTestId('stat-tile').first();
@@ -68,10 +69,11 @@ test.describe('The Primitives', () => {
     await page.route('**/api/v1/chat*', mockChatSuccess);
 
     await page.goto('/en/chat');
-    const input = page.getByLabel(/chat message input/i);
+    const main = page.locator('main');
+    const input = main.getByLabel(/chat message input/i);
     await expect(input).toBeVisible({ timeout: 15000 });
     await input.fill('two-room flat in Kraków');
-    await page.getByTestId('chat-send').click();
+    await main.getByTestId('chat-send').click();
 
     await expect(page.getByTestId('tool-card').first()).toBeVisible({ timeout: 20000 });
   });

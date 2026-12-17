@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { AdminTabs } from '@/components/admin/admin-tabs';
 import { AccountGate } from '@/components/shell/gate';
 import { PageHeader } from '@/components/ui/page-header';
+import { pageShellClass } from '@/components/ui/page-shell';
 
 /**
  * The shell of the admin screen.
@@ -19,8 +20,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <AccountGate route="admin">
-      <div className="mx-auto w-full max-w-page">
-        <div className="flex flex-col px-6 pt-6">
+      <div className={pageShellClass('page')}>
+        <div className="flex flex-col px-6 pt-8">
           <PageHeader title={t('title')} description={t('description')} />
           <AdminTabs className="mt-5" />
         </div>

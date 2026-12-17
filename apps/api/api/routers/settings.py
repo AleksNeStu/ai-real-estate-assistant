@@ -7,6 +7,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 import models.user_model_preferences as user_model_preferences
 from api.deps.auth import get_proven_user_email
 from api.models import (
+    LiveProviderModelsResponse,
     ModelCatalogItem,
     ModelPreferences,
     ModelPreferencesUpdate,
@@ -18,9 +19,16 @@ from api.models import (
     NotificationSettings,
     NotificationSettingsUpdate,
 )
+from config.settings import get_settings
 from db.database import get_db_context
 from db.repositories import NotificationPreferenceRepository, UserRepository
 from models.provider_factory import ModelProviderFactory
+from models.providers.live import LiveModelUnavailable
+from services.provider_status_service import (
+    configured_providers,
+    live_models_async,
+    live_models_for,
+)
 from utils.sanitization import sanitize_for_logging
 
 logger = logging.getLogger(__name__)
@@ -286,6 +294,48 @@ async def list_model_catalog():
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
+@router.get("/settings/models/live", response_model=list[LiveProviderModelsResponse])
+async def list_live_models(provider: Optional[str] = Query(default=None)):
+    """The models each provider serves right now.
+
+    The catalogue names the models a deployment is expected to have; this
+    asks the providers themselves. The answer is what the provider offers
+    today, next to the catalogue's names that it no longer offers and the
+    models it offers that the catalogue does not name.
+
+    Without a provider the deployment can ask - the ones it holds a key
+    for, plus the local ones - are asked in parallel. With one, only that
+    provider is asked.
+    """
+    allowed = set(ModelProviderFactory.list_providers())
+    if provider is not None:
+        if provider not in allowed:
+            raise HTTPException(status_code=400, detail=f"Unknown provider: {provider}")
+        states = [await live_models_async(provider)]
+    else:
+        settings = get_settings()
+        asked = configured_providers(settings)
+        for name in allowed:
+            if name not in asked and ModelProviderFactory.get_provider(name).is_local:
+                asked.append(name)
+        states = await live_models_for(asked)
+
+    return [
+        LiveProviderModelsResponse(
+            provider=state.provider,
+            display_name=state.display_name,
+            reachable=state.reachable,
+            models=state.models,
+            source=state.source,
+            error=state.error,
+            checked_at=state.checked_at,
+            gone=state.gone,
+            new=state.new,
+        )
+        for state in states
+    ]
+
+
 @router.get("/settings/test-runtime", response_model=ModelRuntimeTestResponse)
 async def test_runtime(provider: str = Query(...)):
     """Probe any registered provider's connection/route to readiness.
@@ -293,14 +343,19 @@ async def test_runtime(provider: str = Query(...)):
     Pre-2026-10-19 this endpoint gated on ``p.is_local`` and rejected
     every remote provider with HTTP 400. Phase D.6 opens it up: any
     provider from ``ModelProviderFactory.list_providers()`` can be
-    probed. Local providers (Ollama) still call
-    ``list_available_models()`` to surface the runtime-fetched model
-    list; remote providers return ``available_models=[]`` (they don't
-    expose a runtime-fetched list, only the curated catalog).
+    probed.
 
-    Operators can now verify Together / Fireworks / HuggingFace /
-    Grok / etc. keys via this endpoint instead of waiting for a real
-    chat request to fail.
+    The probe now carries the model list the provider serves right now.
+    A remote provider is asked at its own endpoint in the shape it
+    answers - the OpenAI protocol for most of them, the native one for
+    Anthropic and Google - so the list is what the provider offers today
+    and not what the catalogue claims. A provider that cannot be asked
+    reports the reason instead of an empty list that reads like "it
+    serves nothing".
+
+    Operators can verify Together / Fireworks / HuggingFace / Grok /
+    etc. keys via this endpoint instead of waiting for a real chat
+    request to fail.
     """
     try:
         allowed_providers = set(ModelProviderFactory.list_providers())
@@ -310,9 +365,16 @@ async def test_runtime(provider: str = Query(...)):
         p = ModelProviderFactory.get_provider(provider)
         runtime_available, runtime_error = p.validate_connection()
         available_models: list[str] = []
-        if runtime_available and hasattr(p, "list_available_models"):
-            maybe_models = p.list_available_models()
-            available_models = list(maybe_models) if maybe_models else []
+        if runtime_available:
+            try:
+                maybe_models = p.list_available_models()
+                available_models = list(maybe_models) if maybe_models else []
+            except LiveModelUnavailable as exc:
+                runtime_available = False
+                runtime_error = str(exc)
+            except Exception as e:  # noqa: BLE001 - the provider's failure is the report
+                runtime_available = False
+                runtime_error = f"the provider could not be asked: {e}"
 
         return ModelRuntimeTestResponse(
             provider=provider,

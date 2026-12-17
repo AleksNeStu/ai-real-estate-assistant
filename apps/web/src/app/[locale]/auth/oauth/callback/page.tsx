@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 
 import { AuthCard, AuthHeading, AuthNote, AuthStatus } from '@/components/auth/auth-shell';
 
-/** The error codes the backend's callback sends back (api/routers/auth_jwt.py). */
+/** The error codes the backend's callback sends back (api/routers/auth_jwt/). */
 const KNOWN_ERRORS = [
   'account_exists',
   'access_denied',

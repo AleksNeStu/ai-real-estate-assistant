@@ -106,18 +106,29 @@ function providerConfiguration(): { authUrl: string; scopes: string[] } {
  * frontend calls, plus the backend's OAuth callback route. Both are read
  * from the application, so the spec never carries a copy of a path the
  * application can move.
+ *
+ * The backend's route tree is read from the application's own published
+ * contract (`docs/api/openapi.json`) - the same tree the API-reference
+ * documentation is generated from, and the same one the API-contract check
+ * keeps honest. Reading the router's source instead would break the
+ * moment the router is split into a package, which is exactly what
+ * happened to the auth router.
  */
 function apiCallbackRoute(): string {
   const client = readFileSync(join(WEB_DIR, 'src/lib/auth.ts'), 'utf8');
   const apiBase = /NEXT_PUBLIC_API_URL\s*\|\|\s*'([^']+)'/.exec(client)?.[1];
-  const router = readFileSync(join(API_DIR, 'api/routers/auth_jwt.py'), 'utf8');
-  const routerPrefix = /APIRouter\(prefix="([^"]+)"/.exec(router)?.[1];
-  const routes = [...router.matchAll(/@router\.get\(\s*"([^"]+)"/g)].map((match) => match[1]);
-  const callback = routes.find((route) => route.includes('oauth') && route.includes('callback'));
-  if (!apiBase || !routerPrefix || !callback) {
+  const contract = JSON.parse(
+    readFileSync(join(REPO_ROOT, 'docs/api/openapi.json'), 'utf8')
+  ) as { paths?: Record<string, unknown> };
+  const paths = Object.keys(contract.paths ?? {});
+  const callback = paths.find(
+    (path) => path.includes('/oauth/') && path.includes('callback')
+  );
+  if (!apiBase || !callback) {
     throw new Error("The application's OAuth callback route could not be read");
   }
-  return `${apiBase}${routerPrefix}${callback}`;
+  const route = callback.startsWith(apiBase) ? callback.slice(apiBase.length) : callback;
+  return `${apiBase}${route}`;
 }
 
 /** The route the callback leaves the visitor on, read from the app's route tree. */
@@ -286,7 +297,7 @@ async function signInWithGoogle(page: Page, options: { redirectUri?: string } = 
           Location: new URL(config.frontendCallbackRoute, route.request().url()).toString(),
           // The session the backend hands out after the callback: the token
           // and the readable CSRF marker beside it (`_set_auth_cookies` in
-          // `apps/api/api/routers/auth_jwt.py`). The marker is what the
+          // `apps/api/api/routers/auth_jwt/`). The marker is what the
           // browser reads to know it holds a session, so a callback that set
           // only the token left the visitor anonymous.
           //

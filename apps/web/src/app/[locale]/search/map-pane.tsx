@@ -46,7 +46,9 @@ export function MapPane({ model }: { model: SearchModel }) {
   } = model;
   return (
     <section data-testid="search-map" ref={mapPaneRef} className="relative order-3">
-      <div className="lg:sticky lg:top-0">
+      {/* The pane sticks under the top bar, which is sticky itself: a pane
+          that stuck to the top of the window would slide behind the bar. */}
+      <div className="lg:sticky lg:top-[var(--topbar-h)]">
         {shownMapPoints.length ? (
           <>
             {useMapbox && canUseMapbox ? (

@@ -4,7 +4,23 @@
  * Uses direct Playwright imports (no auth required for navigation/locale tests).
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
+
+/**
+ * The language switcher the visitor can press at this viewport.
+ *
+ * The bar shows it from the `sm` breakpoint up; on a phone it lives in the
+ * menu behind the bar's menu button (the bar copy is in the document but
+ * hidden, so an unscoped locator resolves to the hidden one).
+ */
+async function openLanguageSwitcher(page: Page): Promise<Locator> {
+  const barSwitcher = page.locator('header [data-testid="language-switcher"]').first();
+  if (await barSwitcher.isVisible().catch(() => false)) return barSwitcher;
+  await page.locator('[data-bar-menu]').click();
+  const panelSwitcher = page.getByTestId('top-bar-menu').getByTestId('language-switcher');
+  await expect(panelSwitcher).toBeVisible({ timeout: 5000 });
+  return panelSwitcher;
+}
 
 /**
  * The nine languages the product claims.
@@ -76,14 +92,14 @@ test.describe('Language Switcher', () => {
     await page.goto('/pl/');
 
     // The LanguageSwitcher renders a ghost button with the current locale flag
-    const switcherButton = page.getByTestId('language-switcher');
+    const switcherButton = await openLanguageSwitcher(page);
     await expect(switcherButton).toBeVisible({ timeout: 10000 });
   });
 
   test('should show locale options when language switcher is opened', async ({ page }) => {
     await page.goto('/pl/');
 
-    const switcherButton = page.getByTestId('language-switcher');
+    const switcherButton = await openLanguageSwitcher(page);
     await switcherButton.click();
 
     // Dropdown should show locale names from localeNames config
@@ -97,7 +113,7 @@ test.describe('Language Switcher', () => {
   test('should switch to English and update URL', async ({ page }) => {
     await page.goto('/pl/');
 
-    const switcherButton = page.getByTestId('language-switcher');
+    const switcherButton = await openLanguageSwitcher(page);
     await switcherButton.click();
 
     const englishOption = page.getByRole('menuitem', { name: /English/i });
@@ -110,7 +126,7 @@ test.describe('Language Switcher', () => {
   test('should switch to Russian and update URL', async ({ page }) => {
     await page.goto('/en/');
 
-    const switcherButton = page.getByTestId('language-switcher');
+    const switcherButton = await openLanguageSwitcher(page);
     await switcherButton.click();
 
     const russianOption = page.getByRole('menuitem', { name: /Русский/i });
@@ -130,7 +146,7 @@ test.describe('Language Switcher', () => {
     const polishText = await pageHeading.textContent();
 
     // Switch to English
-    const switcherButton = page.getByTestId('language-switcher');
+    const switcherButton = await openLanguageSwitcher(page);
     await switcherButton.click();
 
     const englishOption = page.getByRole('menuitem', { name: /English/i });

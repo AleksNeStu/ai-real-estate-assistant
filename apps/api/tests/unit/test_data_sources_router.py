@@ -1536,3 +1536,56 @@ def test_a_content_type_that_names_no_format_says_nothing() -> None:
     assert data_sources._format_suffix("application/vnd.ms-excel") == ".xls"
     assert data_sources._format_suffix("application/octet-stream") == ""
     assert data_sources._format_suffix("text/plain; charset=utf-8") == ""
+
+
+# ===========================================================================
+# Tests: the URL probe resolves once and connects to the address it checked
+# ===========================================================================
+
+
+def _addrinfo(*addresses: str):
+    import socket
+
+    return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (a, 0)) for a in addresses]
+
+
+def test_pinned_target_refuses_any_private_address() -> None:
+    """A name that answers a private address among its addresses is refused."""
+    from api.routers.data_sources.config import _pinned_public_target
+
+    with patch("socket.getaddrinfo", return_value=_addrinfo("93.184.216.34", "10.0.0.5")):
+        with pytest.raises(ValueError, match="private/internal"):
+            _pinned_public_target("https://rebind.example.com/data")
+
+
+def test_pinned_target_connects_to_the_checked_address() -> None:
+    """The request goes to the resolved address, with the name as Host and SNI."""
+    from api.routers.data_sources.config import _pinned_public_target
+
+    with patch("socket.getaddrinfo", return_value=_addrinfo("93.184.216.34")):
+        url, headers, extensions = _pinned_public_target("https://example.com:8443/a.csv?x=1")
+
+    assert url == "https://93.184.216.34:8443/a.csv?x=1"
+    assert headers == {"Host": "example.com:8443"}
+    assert extensions == {"sni_hostname": "example.com"}
+
+
+@pytest.mark.asyncio
+async def test_url_probe_never_resolves_twice() -> None:
+    """The HTTP client is handed the pinned address, not the name to resolve again."""
+    mock_response = MagicMock(status_code=200, headers={"content-type": "text/csv"})
+    mock_client = AsyncMock()
+    mock_client.head = AsyncMock(return_value=mock_response)
+    mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+    mock_client.__aexit__ = AsyncMock(return_value=False)
+
+    with (
+        patch("httpx.AsyncClient", return_value=mock_client),
+        patch("socket.getaddrinfo", return_value=_addrinfo("93.184.216.34")),
+    ):
+        result = await data_sources._test_url_source({"url": "https://example.com/data.csv"})
+
+    assert result.success is True
+    called_url = mock_client.head.call_args.args[0]
+    assert called_url == "https://93.184.216.34/data.csv"
+    assert mock_client.head.call_args.kwargs["headers"] == {"Host": "example.com"}

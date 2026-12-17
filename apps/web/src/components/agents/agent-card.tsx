@@ -33,7 +33,7 @@ export function AgentCard({ agent, locale }: AgentCardProps) {
   };
 
   return (
-    <Card className="group overflow-hidden transition-all hover:shadow-lg">
+    <Card className="lift group overflow-hidden">
       <CardContent className="p-0">
         <div className="flex flex-col sm:flex-row">
           {/* Avatar Section */}

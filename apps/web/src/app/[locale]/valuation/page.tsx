@@ -19,6 +19,7 @@ import type { PriceForecastResponse, ValuationResponse } from '@/lib/api/tools';
 import { DEFAULT_CURRENCY, formatPrice, priceCurrency } from '@/lib/format';
 import { absoluteUrl } from '@/lib/site';
 import { encodeValuationSlug } from '@/lib/valuation-slug';
+import { PAGE_BAND, pageShellClass } from '@/components/ui/page-shell';
 
 type FeatureForm = {
   city: string;
@@ -199,8 +200,8 @@ export default function ValuationPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-var(--topbar-h))] w-full max-w-page flex-col">
-      <div className="border-b border-border px-6 pb-5 pt-6">
+    <div className={pageShellClass('page')}>
+      <div className={PAGE_BAND}>
         <PageHeader
           title={t('title')}
           description={t('description')}

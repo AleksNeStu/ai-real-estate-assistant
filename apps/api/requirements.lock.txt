@@ -23,7 +23,7 @@ annotated-doc==0.0.7
     #   typer
 annotated-types==0.8.0
     # via pydantic
-anthropic==2.8.0
+anthropic==2.20.0
     # via
     #   -r requirements.txt
     #   langchain-anthropic
@@ -565,7 +565,7 @@ python-dotenv==1.2.4
     #   uvicorn
 python-multipart==0.0.33
     # via -r requirements.txt
-pywebpush==2.3.0
+pywebpush==2.5.0
     # via -r requirements.txt
 pyyaml==6.0.3
     # via
@@ -757,7 +757,7 @@ uvicorn==0.54.0
     #   chromadb
 uvloop==0.23.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
     # via uvicorn
-virtualenv==21.15.6
+virtualenv==21.17.4
     # via
     #   -r requirements.txt
     #   pre-commit

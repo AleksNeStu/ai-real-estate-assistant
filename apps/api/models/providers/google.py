@@ -17,6 +17,12 @@ from .base import (
     PricingInfo,
     RemoteModelProvider,
 )
+from .live import google_models
+
+# The endpoint this provider talks to. The SDK has its own default; the
+# provider declares its own so that the model list can be asked for and the
+# endpoint lives in one place.
+GOOGLE_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
 
 class GoogleProvider(RemoteModelProvider):
@@ -35,6 +41,16 @@ class GoogleProvider(RemoteModelProvider):
         # Get API key from config, environment, or None
         if "api_key" not in self.config:
             self.config["api_key"] = os.getenv("GOOGLE_API_KEY")
+        if "base_url" not in self.config:
+            self.config["base_url"] = os.getenv("GOOGLE_BASE_URL") or GOOGLE_BASE_URL
+
+    def list_available_models(self) -> Optional[List[str]]:
+        """The models Google serves right now.
+
+        Google does not speak the OpenAI protocol: its listing is asked
+        with its own query.
+        """
+        return google_models(self.base_url or GOOGLE_BASE_URL, self.get_api_key())
 
     def list_models(self) -> List[ModelInfo]:
         """List available Google models."""
