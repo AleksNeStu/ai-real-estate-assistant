@@ -175,7 +175,7 @@ def test_create_llm_with_resolved_model_id_uses_ollama_default_model_when_missin
 
 
 async def test_get_optional_llm_returns_none_on_error(monkeypatch):
-    async def _fail(proven_email=None):
+    async def _fail(proven_email=None, **_kwargs):
         raise RuntimeError("no llm")
 
     monkeypatch.setattr(deps, "get_llm", _fail)
@@ -273,7 +273,7 @@ def test_a_provider_that_serves_the_model_is_left_alone(monkeypatch):
 
 
 async def test_get_optional_llm_returns_llm_when_available(monkeypatch):
-    async def _ok(proven_email=None):
+    async def _ok(proven_email=None, **_kwargs):
         return types.SimpleNamespace(model_id="m1")
 
     monkeypatch.setattr(deps, "get_llm", _ok)
@@ -308,6 +308,37 @@ def test_parse_rag_qa_request_builds_from_query_params():
     assert out.top_k == 2
     assert out.provider == "ollama"
     assert out.model is None
+
+
+async def test_get_llm_answers_anonymous_caller_with_the_canned_model_when_budget_is_spent(
+    monkeypatch,
+):
+    from starlette.requests import Request
+
+    from core.demo import MockLLM, get_demo_llm
+    from utils import free_tier
+
+    monkeypatch.setattr(settings, "demo_llm_mode", False)
+    monkeypatch.setattr(settings, "demo_api_key_bypass", True)
+    monkeypatch.setattr(free_tier, "get_settings", lambda: settings)
+    monkeypatch.setattr(
+        free_tier,
+        "_rate_limiter",
+        free_tier.FreeTierRateLimiter(hourly_limit=100, daily_limit=100, global_daily_budget=1),
+    )
+    await free_tier.get_free_tier_rate_limiter().check("seed")
+    request = Request({"type": "http", "method": "POST", "path": "/", "headers": []})
+
+    llm = await deps.get_llm(request=request)
+    assert isinstance(llm, MockLLM)
+
+    details = deps.get_optional_llm_with_details(
+        proven_email=None,
+        provider_override="openai",
+        model_override="model-x",
+        request=request,
+    )
+    assert details == (get_demo_llm(), "demo", "mock")
 
 
 def test_get_optional_llm_with_details_uses_explicit_overrides(monkeypatch):

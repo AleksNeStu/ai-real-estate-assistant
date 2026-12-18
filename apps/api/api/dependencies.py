@@ -9,6 +9,7 @@ from fastapi import Body, Depends, HTTPException, Query, status
 from langchain_core.language_models import BaseChatModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 import models.user_model_preferences as user_model_preferences
 from agents.hybrid_agent import HybridPropertyAgent, SimpleRAGAgent, create_hybrid_agent
@@ -33,6 +34,7 @@ from models.provider_factory import (
 from services.buyer_memory_service import BuyerMemoryService
 from services.model_preference_service import SYSTEM_DEFAULTS, ModelPreferenceService
 from utils.circuit import get_circuit_breaker_manager
+from utils.free_tier import should_use_demo_llm
 
 if TYPE_CHECKING:
     from data.enrichment.pipeline import EnrichmentPipeline
@@ -390,6 +392,7 @@ async def _create_llm_with_multi_key_fallback(
 
 async def get_llm(
     proven_email: Annotated[Optional[str], Depends(get_proven_user_email)] = None,
+    request: Request = None,  # type: ignore[assignment]
 ) -> BaseChatModel:
     """
     Get Language Model instance.
@@ -402,7 +405,7 @@ async def get_llm(
     identity, so it is never read here: a request that proves nothing gets
     the deployment default.
     """
-    if settings.demo_llm_mode:
+    if settings.demo_llm_mode or should_use_demo_llm(request):
         from core.demo import get_demo_llm
 
         return get_demo_llm()
@@ -472,9 +475,10 @@ async def get_llm(
 
 async def get_optional_llm(
     proven_email: Annotated[Optional[str], Depends(get_proven_user_email)] = None,
+    request: Request = None,  # type: ignore[assignment]
 ) -> Optional[BaseChatModel]:
     try:
-        return await get_llm(proven_email=proven_email)
+        return await get_llm(proven_email=proven_email, request=request)
     except Exception as e:
         logger.warning("LLM unavailable: %s", e)
         return None
@@ -647,8 +651,9 @@ def get_optional_llm_with_details(
     proven_email: str | None,
     provider_override: str | None,
     model_override: str | None,
+    request: Request = None,  # type: ignore[assignment]
 ) -> tuple[Optional[BaseChatModel], Optional[str], Optional[str]]:
-    if settings.demo_llm_mode:
+    if settings.demo_llm_mode or should_use_demo_llm(request):
         from core.demo import get_demo_llm
 
         return get_demo_llm(), "demo", "mock"
@@ -749,12 +754,14 @@ def parse_rag_qa_request(
 
 def get_rag_qa_llm_details(
     rag_request: Annotated[RagQaRequest, Depends(parse_rag_qa_request)],
+    request: Request,
     proven_email: Annotated[Optional[str], Depends(get_proven_user_email)] = None,
 ) -> tuple[Optional[BaseChatModel], Optional[str], Optional[str]]:
     return get_optional_llm_with_details(
         proven_email=proven_email,
         provider_override=rag_request.provider,
         model_override=rag_request.model,
+        request=request,
     )
 
 

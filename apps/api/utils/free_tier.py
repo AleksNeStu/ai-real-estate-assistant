@@ -34,6 +34,11 @@ logger = logging.getLogger(__name__)
 # How many checks pass between two sweeps of the dead buckets.
 SWEEP_EVERY_CHECKS = 100
 
+# The reason the limiter gives when the shared daily budget is spent. It is
+# not a refusal: the request is answered by the canned model instead of a
+# paid provider, and only the per-address hourly/daily windows return 429.
+DEMO_BUDGET_EXHAUSTED = "Demo daily budget exhausted"
+
 # How long a provider that could not be built stays out of the cascade.
 PROVIDER_UNAVAILABLE_TTL_SECONDS = 300
 
@@ -137,14 +142,9 @@ class FreeTierRateLimiter:
                 retry_after = int(oldest + 3600 - now) + 1
                 return False, "Hourly limit exceeded", max(retry_after, 1)
 
-            if self.global_daily_budget > 0:
-                self._global = [t for t in self._global if t > day_cutoff]
-                if len(self._global) + cost > self.global_daily_budget:
-                    oldest = self._global[0] if self._global else now
-                    retry_after = int(oldest + 86400 - now) + 1
-                    return False, "Demo daily budget exhausted", max(retry_after, 1)
-                self._global.extend([now] * cost)
-
+            # The request is admitted (paid model while the shared budget lasts,
+            # the canned model after it), so it always counts against this
+            # address's hourly and daily windows.
             self._hourly[key].append(now)
             self._daily[key].append(now)
 
@@ -152,6 +152,14 @@ class FreeTierRateLimiter:
             if self._checks_since_sweep >= SWEEP_EVERY_CHECKS:
                 self._sweep(now)
                 self._checks_since_sweep = 0
+
+            if self.global_daily_budget > 0:
+                self._global = [t for t in self._global if t > day_cutoff]
+                if len(self._global) + cost > self.global_daily_budget:
+                    oldest = self._global[0] if self._global else now
+                    retry_after = int(oldest + 86400 - now) + 1
+                    return False, DEMO_BUDGET_EXHAUSTED, max(retry_after, 1)
+                self._global.extend([now] * cost)
 
             return True, None, 0
 
@@ -305,7 +313,10 @@ def llm_spend_guard(cost: int = 1):
         allowed, reason, retry_after = await get_free_tier_rate_limiter().check(
             client_ip(request), cost=cost
         )
-        if not allowed:
+        # A spent shared budget is not the visitor's error: the request goes
+        # on and the model dependency hands it the canned model. The per-IP
+        # hourly and daily windows are the only refusals.
+        if not allowed and reason != DEMO_BUDGET_EXHAUSTED:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 detail=f"Free tier rate limit: {reason}. Retry after {retry_after}s.",
@@ -313,6 +324,18 @@ def llm_spend_guard(cost: int = 1):
             )
 
     return _guard
+
+
+def should_use_demo_llm(request: Optional[Request]) -> bool:
+    """True when this request must be answered by the canned model.
+
+    An anonymous visitor whose shared demo budget is spent gets the mock
+    model rather than a paid provider call or a 429. A signed-in caller and a
+    private deployment keep their own model resolution.
+    """
+    if request is None:
+        return False
+    return request_is_anonymous(request) and get_free_tier_rate_limiter().budget_exhausted
 
 
 def _try_create_minimax() -> Optional[BaseChatModel]:

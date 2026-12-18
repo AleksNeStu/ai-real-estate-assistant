@@ -4,7 +4,7 @@ import asyncio
 import logging
 from typing import Annotated, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from api.dependencies import (
@@ -74,6 +74,7 @@ class ListingGenerationResponse(BaseModel):
 )
 async def generate_listing(
     request: ListingGenerationRequest,
+    http_request: Request,
     store: Annotated[Optional[ChromaPropertyStore], Depends(get_vector_store)],
     proven_email: Annotated[Optional[str], Depends(get_proven_user_email)] = None,
 ):
@@ -180,7 +181,7 @@ async def generate_listing(
     # that holds no provider key at all. The dependency raised before the
     # handler ever ran, so the endpoint answered 500 for a mistake in the
     # request - and the tests of the endpoint needed a key to run.
-    llm = await get_optional_llm(proven_email=proven_email)
+    llm = await get_optional_llm(proven_email=proven_email, request=http_request)
     if llm is None:
         # The tools resolve the model themselves when they get none: the
         # mock model of a demo deployment, the configured provider
