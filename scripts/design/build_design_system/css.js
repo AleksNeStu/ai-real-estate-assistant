@@ -33,6 +33,10 @@ async function compileCss(candidates) {
         const file = req.resolve('leaflet/dist/leaflet.css');
         return { path: file, base: path.dirname(file), content: fs.readFileSync(file, 'utf8') };
       }
+      if (id === 'maplibre-gl/dist/maplibre-gl.css') {
+        const file = req.resolve('maplibre-gl/dist/maplibre-gl.css');
+        return { path: file, base: path.dirname(file), content: fs.readFileSync(file, 'utf8') };
+      }
       return null;
     },
     async loadModule(id) {

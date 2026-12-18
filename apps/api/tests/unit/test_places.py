@@ -45,7 +45,7 @@ class TestTheCatalogue:
     """The places the site knows."""
 
     def test_every_city_carries_its_districts(self):
-        assert len(PLACES) == 5
+        assert len(PLACES) == 8
         for place in PLACES:
             assert place.districts
             for district in place.districts:
