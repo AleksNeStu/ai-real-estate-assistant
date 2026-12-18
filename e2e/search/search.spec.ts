@@ -212,6 +212,55 @@ test.describe('Search Flows', () => {
       );
       await expect.poll(async () => await markers.count(), { timeout: 15000 }).toBeGreaterThan(0);
     });
+
+    test('on a phone the map is visible above the results and the view toggle works', async ({
+      authenticatedSearchPage,
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.route('**/api/v1/search*', mockSearchSuccess);
+
+      await authenticatedSearchPage.navigate();
+      await authenticatedSearchPage.search('Berlin');
+
+      const frame = page.getByTestId('search-map-frame');
+      await expect(frame).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 15000 });
+
+      const markers = page.locator(
+        '[data-testid="map-price-pin"], [data-testid="map-cluster"], .leaflet-marker-icon'
+      );
+      await expect.poll(async () => await markers.count(), { timeout: 15000 }).toBeGreaterThan(0);
+
+      const layout = await page.evaluate(() => {
+        const frameBox = document
+          .querySelector('[data-testid="search-map-frame"]')
+          ?.getBoundingClientRect();
+        const resultsBox = document
+          .querySelector('[data-testid="search-results"]')
+          ?.getBoundingClientRect();
+        if (!frameBox || !resultsBox) return null;
+        return { frameY: frameBox.y, resultsY: resultsBox.y, viewportHeight: innerHeight };
+      });
+      expect(layout).not.toBeNull();
+      expect(layout!.frameY).toBeLessThan(layout!.resultsY);
+      expect(layout!.frameY).toBeLessThan(layout!.viewportHeight);
+
+      // The phone toggle above the map narrows the view to the list and
+      // brings the map back without hunting down the results list.
+      const mapPane = page.getByTestId('search-map');
+      await mapPane.getByRole('button', { name: /^list$/i }).click();
+      await expect(page.getByTestId('search-map')).toHaveCount(0);
+      await expect(page.getByTestId('search-results')).toBeVisible();
+      await page.getByTestId('search-results').getByRole('button', { name: /^map$/i }).click();
+      await expect(page.getByTestId('search-map-frame')).toBeVisible({ timeout: 15000 });
+
+      // Expand and collapse still work at the phone width.
+      await page.locator('[data-testid="search-map-frame"] [data-testid="map-expand-toggle"]').click();
+      await expect(page.getByTestId('search-map-frame')).toHaveAttribute('data-expanded', 'true');
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('search-map-frame')).toHaveAttribute('data-expanded', 'false');
+    });
   });
 
   test.describe('Export', () => {

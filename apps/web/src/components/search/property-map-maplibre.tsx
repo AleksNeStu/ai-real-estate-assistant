@@ -32,6 +32,8 @@ export interface PropertyMapMaplibreProps {
   showClusters?: boolean;
   clusterOptions?: { cellSizePx: number; maxZoomForClustering: number };
   onMarkerClick?: (point: PropertyMapPoint) => void;
+  /** WebGL is missing or MapLibre could not start: the caller draws its fallback. */
+  onUnavailable?: () => void;
 }
 
 /** A DOM node that holds the shared price chip. */
@@ -67,6 +69,7 @@ export default function PropertyMapMaplibre({
   showClusters = true,
   clusterOptions,
   onMarkerClick,
+  onUnavailable,
 }: PropertyMapMaplibreProps) {
   const t = useTranslations('property');
   const tSearch = useTranslations('search');
@@ -78,11 +81,15 @@ export default function PropertyMapMaplibre({
     () => computeCenter(points) ?? { lat: 52.2297, lon: 21.0122 },
     [points]
   );
-  const { map } = useMaplibreMap(containerRef, {
+  const { map, unavailable } = useMaplibreMap(containerRef, {
     center: [center.lon, center.lat],
     zoom: points.length ? 12 : 6,
     expanded,
   });
+
+  useEffect(() => {
+    if (unavailable) onUnavailable?.();
+  }, [unavailable, onUnavailable]);
 
   const [zoom, setZoom] = useState(12);
   const popupRef = useRef<MaplibrePopup | null>(null);

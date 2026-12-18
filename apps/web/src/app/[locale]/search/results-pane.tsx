@@ -8,6 +8,7 @@ import { PresetSelector } from '@/components/search/preset-selector';
 import { ResultsLedger } from '@/components/search/results-ledger';
 import type { FilterPreset } from '@/lib/types';
 import { RESULTS_MAX } from './search-constants';
+import { SearchViewModeToggle, useWideViewport } from './view-mode-toggle';
 import type { SearchModel } from './use-search-query';
 
 /** The results: the ledger, its states and the next page. */
@@ -42,6 +43,7 @@ export function ResultsPane({ model }: { model: SearchModel }) {
     unmatchedLocation,
     viewMode,
   } = model;
+  const wide = useWideViewport();
   return (
     <section
       data-testid="search-results"
@@ -60,31 +62,9 @@ export function ResultsPane({ model }: { model: SearchModel }) {
             <MonoAnnotation>
               {t('map.shown', { shown: shownCount, total: results.length })}
             </MonoAnnotation>
-            <div
-              className="inline-flex rounded-md border border-border p-0.5"
-              role="group"
-              aria-label={t('view.label')}
-            >
-              {(['list', 'map'] as const).map((mode) => (
-                <Button
-                  key={mode}
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setViewMode(mode)}
-                  className={[
-                    'h-auto rounded-sm px-2.5 py-1 text-annot',
-                    viewMode === mode
-                      ? 'bg-muted font-medium text-foreground'
-                      : 'font-normal text-muted-foreground',
-                  ].join(' ')}
-                  aria-pressed={viewMode === mode}
-                  aria-label={t(`view.${mode}`)}
-                >
-                  {t(`view.${mode}`)}
-                </Button>
-              ))}
-            </div>
+            {wide || viewMode === 'list' ? (
+              <SearchViewModeToggle viewMode={viewMode} onChange={setViewMode} />
+            ) : null}
           </div>
         </div>
 

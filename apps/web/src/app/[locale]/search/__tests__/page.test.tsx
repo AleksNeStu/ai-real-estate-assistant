@@ -23,7 +23,9 @@ jest.mock('@/lib/api', () => {
 jest.mock('@/components/search/property-map', () => ({
   __esModule: true,
   default: ({ points }: { points: unknown[] }) => (
-    <div data-testid="property-map">{points.length}</div>
+    <div data-testid="property-map" data-provider="leaflet">
+      {points.length}
+    </div>
   ),
 }));
 
@@ -31,8 +33,19 @@ jest.mock('@/components/search/property-map', () => ({
 // the same test id the Leaflet mock uses so the assertions are provider-blind.
 jest.mock('@/components/search/property-map-maplibre', () => ({
   __esModule: true,
-  default: ({ points }: { points: unknown[] }) => (
-    <div data-testid="property-map">{points.length}</div>
+  default: ({
+    points,
+    onUnavailable,
+  }: {
+    points: unknown[];
+    onUnavailable?: () => void;
+  }) => (
+    <div data-testid="property-map" data-provider="maplibre">
+      {points.length}
+      <button type="button" data-testid="maplibre-unavailable" onClick={() => onUnavailable?.()}>
+        unavailable
+      </button>
+    </div>
   ),
 }));
 
@@ -236,6 +249,39 @@ describe('SearchPage', () => {
     expect(screen.queryByTestId('property-map')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Map' }));
     expect(await screen.findByTestId('property-map')).toHaveTextContent('1');
+  });
+
+  it('falls back to the Leaflet map when MapLibre reports WebGL is unavailable', async () => {
+    mockSearchProperties.mockResolvedValueOnce({
+      results: [
+        {
+          property: {
+            id: '1',
+            title: 'A',
+            city: 'Warsaw',
+            country: 'PL',
+            latitude: 52.23,
+            longitude: 21.01,
+          },
+          score: 0.9,
+        },
+      ],
+      count: 1,
+    });
+
+    render(<SearchPage />);
+    fireEvent.change(screen.getByLabelText('Search query'), { target: { value: 'Test' } });
+    fireEvent.click(screen.getByRole('button', { name: /search/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('property-map')).toHaveAttribute('data-provider', 'maplibre');
+    });
+
+    fireEvent.click(screen.getByTestId('maplibre-unavailable'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('property-map')).toHaveAttribute('data-provider', 'leaflet');
+    });
   });
 
   it('sends filters and sorting in the search payload', async () => {

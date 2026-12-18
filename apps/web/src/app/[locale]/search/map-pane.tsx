@@ -9,6 +9,7 @@ import MapControls from '@/components/search/map-controls';
 import { AreaAnalyticsCard } from '@/components/search/area-analytics-card';
 import { MapShell } from '@/components/map/map-shell';
 import { resolveMapProvider } from '@/lib/map-provider';
+import { SearchViewModeToggle, useWideViewport } from './view-mode-toggle';
 import type { SearchModel } from './use-search-query';
 
 const MapLoading = () => <div className="h-full w-full bg-muted animate-pulse" />;
@@ -51,10 +52,14 @@ export function MapPane({ model }: { model: SearchModel }) {
     setMapHandle,
     setUseMapbox,
     shownMapPoints,
+    setViewMode,
     t,
     useMapbox,
+    viewMode,
   } = model;
   const [expanded, setExpanded] = useState(false);
+  const [mapFallback, setMapFallback] = useState(false);
+  const wide = useWideViewport();
   const provider = resolveMapProvider();
   const mapboxActive = canUseMapbox && (provider === 'mapbox' || useMapbox);
   const leafletActive = provider === 'leaflet' && !mapboxActive;
@@ -114,9 +119,14 @@ export function MapPane({ model }: { model: SearchModel }) {
     ) : null;
 
   return (
-    <section data-testid="search-map" ref={mapPaneRef} className="relative order-3 p-3 lg:sticky lg:top-[var(--topbar-h)] lg:flex lg:h-[calc(100dvh-var(--topbar-h))] lg:flex-col">
+    <section data-testid="search-map" ref={mapPaneRef} className="relative order-1 flex flex-col p-3 lg:order-3 lg:sticky lg:top-[var(--topbar-h)] lg:h-[calc(100dvh-var(--topbar-h))]">
+      {!wide ? (
+        <div className="mb-2 flex justify-end">
+          <SearchViewModeToggle viewMode={viewMode} onChange={setViewMode} />
+        </div>
+      ) : null}
       {results.length > 0 ? (
-        <div className="mb-3 shrink-0">
+        <div className="order-2 mt-3 shrink-0 lg:order-1 lg:mb-3 lg:mt-0">
           <AreaAnalyticsCard results={results} />
         </div>
       ) : null}
@@ -131,7 +141,7 @@ export function MapPane({ model }: { model: SearchModel }) {
         ariaLabel={t('map.aria')}
         hint={shownMapPoints.length ? t('map.ctrlScrollHint') : undefined}
         testId="search-map-frame"
-        className="h-[60dvh] min-h-80 lg:h-auto lg:min-h-0 lg:flex-1"
+        className="order-1 h-[50dvh] min-h-72 lg:order-2 lg:h-auto lg:min-h-0 lg:flex-1"
         controls={
           shownMapPoints.length ? (
             <MapControls
@@ -166,7 +176,7 @@ export function MapPane({ model }: { model: SearchModel }) {
               onPolygonClear={handlePolygonClear}
               onReady={setMapHandle}
             />
-          ) : leafletActive ? (
+          ) : leafletActive || mapFallback ? (
             <PropertyMap points={shownMapPoints} onReady={setMapHandle} />
           ) : (
             <PropertyMapMaplibre
@@ -175,6 +185,7 @@ export function MapPane({ model }: { model: SearchModel }) {
               expanded={expanded}
               showClusters={mapFilterOptions.showClusters}
               clusterOptions={mapFilterOptions.clusterOptions}
+              onUnavailable={() => setMapFallback(true)}
             />
           )
         ) : (

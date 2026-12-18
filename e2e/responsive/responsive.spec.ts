@@ -186,7 +186,9 @@ test.describe('The landing', () => {
 });
 
 test.describe('The search page', () => {
-  test('the map stands after the results at every width', async ({ page }) => {
+  test('the map is visible on the first phone screen and beside the results on desktop', async ({
+    page,
+  }) => {
     await page.route('**/api/v1/search*', mockSearchSuccess);
     await page.route('**/api/v1/properties*', mockSearchSuccess);
 
@@ -197,36 +199,41 @@ test.describe('The search page', () => {
     await expect(map).toBeVisible({ timeout: 20000 });
     await expect(results).toBeVisible({ timeout: 20000 });
 
-    // The two panes stand in the same order at every width: the results
-    // first, the map after them. On a desktop that is two columns; on a
-    // phone it is one column with the same order. The map used to stand
-    // BEFORE the results on a phone, so the visitor met a map where the
-    // results should have been - and the toggle meant two different things
-    // depending on the width.
+    // Desktop keeps the three columns, the map on the right of the results.
+    // On a phone the map must be the first pane under the query bar: it used
+    // to stand after the whole results list, a couple of thousand pixels
+    // down, so the visitor never saw a map on the default "map" view.
     const boxes = await page.evaluate(() => {
       const mapBox = document.querySelector('[data-testid="search-map"]')?.getBoundingClientRect();
       const resultsBox = document
         .querySelector('[data-testid="search-results"]')
         ?.getBoundingClientRect();
-      if (!mapBox || !resultsBox) return null;
+      const frameBox = document
+        .querySelector('[data-testid="search-map-frame"]')
+        ?.getBoundingClientRect();
+      if (!mapBox || !resultsBox || !frameBox) return null;
       return {
         mapX: mapBox.x,
         mapY: mapBox.y,
+        frameY: frameBox.y,
         resultsX: resultsBox.x,
         resultsY: resultsBox.y,
         width: window.innerWidth,
+        height: window.innerHeight,
       };
     });
 
     expect(boxes).not.toBeNull();
-    const { mapX, mapY, resultsX, resultsY, width } = boxes!;
+    const { mapX, mapY, frameY, resultsX, resultsY, width, height } = boxes!;
 
     if (width >= 1024) {
       // The desktop: the map is the third column, on the right of the results.
       expect(mapX).toBeGreaterThan(resultsX);
     } else {
-      // The phone: the map is under the results, not over them.
-      expect(mapY).toBeGreaterThan(resultsY);
+      // The phone: the map is above the results and its frame starts inside
+      // the first screen, not after the results list.
+      expect(mapY).toBeLessThan(resultsY);
+      expect(frameY).toBeLessThan(height);
     }
   });
 

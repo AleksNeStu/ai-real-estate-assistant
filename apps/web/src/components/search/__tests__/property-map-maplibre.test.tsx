@@ -154,4 +154,13 @@ describe('PropertyMapMaplibre', () => {
 
     expect(onMarkerClick).toHaveBeenCalledWith(points[1]);
   });
+
+  it('reports an unavailable WebGL context so the caller can draw the fallback', async () => {
+    mockUseMaplibreMap.mockReturnValueOnce({ map: null, theme: 'light', unavailable: true });
+    const onUnavailable = jest.fn();
+    render(<PropertyMapMaplibre points={points} onUnavailable={onUnavailable} />);
+
+    await waitFor(() => expect(onUnavailable).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId('map-price-pin')).not.toBeInTheDocument();
+  });
 });

@@ -54,11 +54,21 @@ export interface UseMaplibreOptions {
  *   changes size - crossing the `lg` breakpoint, opening expanded mode, or
  *   the pane being resized.
  */
+function supportsWebGL(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
 export function useMaplibreMap(
   containerRef: RefObject<HTMLDivElement | null>,
   { center, zoom, expanded, maxZoom = 19 }: UseMaplibreOptions
 ) {
   const [map, setMap] = useState<MaplibreMap | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   const theme = useDocumentTheme();
   const initial = useRef({ center, zoom, maxZoom });
 
@@ -66,25 +76,39 @@ export function useMaplibreMap(
     const container = containerRef.current;
     if (!container) return;
 
-    const instance = new maplibregl.Map({
-      container,
-      style: readTheme() === 'dark' ? OPENFREEMAP_STYLE_DARK : OPENFREEMAP_STYLE_LIGHT,
-      center: initial.current.center,
-      zoom: initial.current.zoom,
-      maxZoom: initial.current.maxZoom,
-      attributionControl: false,
-      cooperativeGestures: true,
-      dragRotate: false,
-      pitchWithRotate: false,
-      touchPitch: false,
-    });
-    instance.addControl(
-      new maplibregl.AttributionControl({
-        compact: true,
-        customAttribution: OPENFREEMAP_ATTRIBUTION,
-      }),
-      'bottom-right'
-    );
+    // Without WebGL MapLibre throws on construction and takes the whole route
+    // to the error boundary. Tell the caller instead so it can draw the
+    // raster map, which needs no GL context.
+    if (!supportsWebGL()) {
+      setUnavailable(true);
+      return;
+    }
+
+    let instance: MaplibreMap;
+    try {
+      instance = new maplibregl.Map({
+        container,
+        style: readTheme() === 'dark' ? OPENFREEMAP_STYLE_DARK : OPENFREEMAP_STYLE_LIGHT,
+        center: initial.current.center,
+        zoom: initial.current.zoom,
+        maxZoom: initial.current.maxZoom,
+        attributionControl: false,
+        cooperativeGestures: true,
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+      });
+      instance.addControl(
+        new maplibregl.AttributionControl({
+          compact: true,
+          customAttribution: OPENFREEMAP_ATTRIBUTION,
+        }),
+        'bottom-right'
+      );
+    } catch {
+      setUnavailable(true);
+      return;
+    }
     setMap(instance);
 
     const observer = new ResizeObserver(() => {
@@ -118,5 +142,5 @@ export function useMaplibreMap(
     }
   }, [map, expanded]);
 
-  return { map, theme };
+  return { map, theme, unavailable };
 }
