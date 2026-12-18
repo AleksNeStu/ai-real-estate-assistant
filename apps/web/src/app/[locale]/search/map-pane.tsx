@@ -172,7 +172,6 @@ export function MapPane({ model }: { model: SearchModel }) {
             <PropertyMapMaplibre
               points={shownMapPoints}
               onReady={setMapHandle}
-              onMarkerClick={handlePropertyClick}
               expanded={expanded}
               showClusters={mapFilterOptions.showClusters}
               clusterOptions={mapFilterOptions.clusterOptions}

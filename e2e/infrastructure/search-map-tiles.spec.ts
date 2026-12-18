@@ -22,7 +22,15 @@
  *   PLAYWRIGHT_START_WEB=false npx playwright test e2e/infrastructure
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+/**
+ * The map frame of the page. The streamed page can carry the frame twice for
+ * a moment while it hydrates, so the locator resolves to the first one.
+ */
+function mapLocator(page: Page) {
+  return page.locator('[role="application"]').first();
+}
 
 const BACKEND_URL = process.env.STACK_BACKEND_URL || 'http://localhost:8082';
 const FRONTEND_URL = process.env.STACK_FRONTEND_URL || 'http://localhost:3082';
@@ -97,14 +105,20 @@ test.describe('The map of the search page', () => {
 
     await page.goto(`${FRONTEND_URL}/search?q=apartment%20in%20Krakow`);
 
-    // The map itself: the page opens on it.
-    const map = page.locator('[role="application"]');
-    await expect(map).toBeVisible({ timeout: 60_000 });
+    // The map itself: the page opens on it. The map component loads on demand
+    // and its results arrive after the search call, so wait for the surface
+    // itself (a MapLibre canvas or a Leaflet tile) before deciding which
+    // provider drew it.
+    const canvas = page.locator('.maplibregl-canvas');
+    const tiles = page.locator('.leaflet-tile');
+    await expect
+      .poll(async () => (await canvas.count()) + (await tiles.count()), { timeout: 60_000 })
+      .toBeGreaterThan(0);
 
-    const usesMaplibre = (await map.locator('.maplibregl-canvas').count()) > 0;
-    if (usesMaplibre) {
+    if ((await canvas.count()) > 0) {
       // MapLibre draws into a canvas; the vector tiles are what it paints.
-      await expect(map.locator('.maplibregl-canvas')).toBeVisible({ timeout: 60_000 });
+      await expect(canvas.first()).toBeVisible({ timeout: 60_000 });
+      await expect(mapLocator(page)).toBeVisible({ timeout: 60_000 });
       await expect
         .poll(async () => requested.length, { timeout: 60_000 })
         .toBeGreaterThan(0);
@@ -115,7 +129,7 @@ test.describe('The map of the search page', () => {
     // The opt-in Leaflet fallback asks this origin for raster tiles. Leaflet
     // puts one <img> per tile in the tile pane, and a tile that arrived has a
     // natural size; a tile that did not has none.
-    const tiles = page.locator('.leaflet-tile');
+    await expect(mapLocator(page)).toBeVisible({ timeout: 60_000 });
     await expect(tiles.first()).toBeVisible({ timeout: 60_000 });
 
     const deadline = Date.now() + 60_000;
@@ -162,7 +176,7 @@ test.describe('The map of the search page', () => {
   test('the tiles are painted inside the map, not beside it', async ({ page }) => {
     await page.goto(`${FRONTEND_URL}/search?q=apartment%20in%20Krakow`);
 
-    const map = page.locator('[role="application"]');
+    const map = mapLocator(page);
     await expect(map).toBeVisible({ timeout: 60_000 });
 
     // Whichever provider draws, its painting surface is inside the map's own
@@ -171,22 +185,26 @@ test.describe('The map of the search page', () => {
       .poll(
         async () =>
           page.evaluate(() => {
-            const container = document.querySelector('[role="application"]');
-            if (!container) return false;
-            const a = container.getBoundingClientRect();
-            const surface =
-              container.querySelector('.maplibregl-canvas') ||
-              container.querySelector('.leaflet-tile');
-            if (!surface) return false;
-            const b = surface.getBoundingClientRect();
-            return (
-              b.width > 0 &&
-              b.height > 0 &&
-              b.left >= a.left - 1 &&
-              b.right <= a.right + 1 &&
-              b.top >= a.top - 1 &&
-              b.bottom <= a.bottom + 1
-            );
+            const containers = Array.from(document.querySelectorAll('[role="application"]'));
+            for (const container of containers) {
+              const surface =
+                container.querySelector('.maplibregl-canvas') ||
+                container.querySelector('.leaflet-tile');
+              if (!surface) continue;
+              const a = container.getBoundingClientRect();
+              const b = surface.getBoundingClientRect();
+              if (
+                b.width > 0 &&
+                b.height > 0 &&
+                b.left >= a.left - 1 &&
+                b.right <= a.right + 1 &&
+                b.top >= a.top - 1 &&
+                b.bottom <= a.bottom + 1
+              ) {
+                return true;
+              }
+            }
+            return false;
           }),
         { timeout: 60_000 }
       )

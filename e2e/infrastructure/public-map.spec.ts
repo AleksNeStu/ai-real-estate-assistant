@@ -79,7 +79,7 @@ test.describe('The map of the public demo', () => {
     await page.goto(`${FRONTEND_URL}/search?q=apartment%20in%20Krakow`);
 
     // The map itself: the page opens on it, and the tiles are the free ones.
-    const map = page.locator('[role="application"]');
+    const map = page.locator('[role="application"]').first();
     await expect(map).toBeVisible({ timeout: 60_000 });
 
     // The pins: the map draws a DOM marker per listing.
@@ -123,7 +123,7 @@ test.describe('The map of the public demo', () => {
   test('the map is offered without the enhanced switch when there is no token', async ({ page }) => {
     await page.goto(`${FRONTEND_URL}/search?q=apartment%20in%20Krakow`);
 
-    const map = page.locator('[role="application"]');
+    const map = page.locator('[role="application"]').first();
     await expect(map).toBeVisible({ timeout: 60_000 });
 
     // The stack carries no Mapbox token, so the switch that opens a map the
