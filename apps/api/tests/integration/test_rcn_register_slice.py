@@ -148,6 +148,9 @@ class TestTheCityTheRegisterDoesNotName:
 
 @pytest.mark.integration
 @pytest.mark.requires_api
+# The live export is a large download and the client allows it 300 s; the
+# suite's 120 s default would kill the request before the client's own timeout.
+@pytest.mark.timeout(360)
 async def test_the_live_register_answers():
     """The real register, read once: a flat in Kraków with a real price."""
     try:
