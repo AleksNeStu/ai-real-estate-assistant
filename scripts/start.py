@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Mode-aware launcher for AI Real Estate Assistant.
+Mode-aware launcher for PropVector AI Demo.
 
 The PowerShell and shell wrappers under scripts/ are thin argument forwarders;
 this module is the single place that decides HOW the stack comes up.

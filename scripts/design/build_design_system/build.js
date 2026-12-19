@@ -91,7 +91,7 @@ async function build() {
 
   const body = renderPage({ tokens, rendered });
   const html = pageShell({
-    title: 'Design System — AI Real Estate Assistant',
+    title: 'Design System — PropVector AI Demo',
     style: css,
     body,
     snapshot,

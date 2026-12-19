@@ -1,6 +1,6 @@
 # Developer Guide
 
-Architecture and development reference for the AI Real Estate Assistant Community Edition (CE).
+Architecture and development reference for the PropVector AI Demo Community Edition (CE).
 
 ## Architecture Overview
 

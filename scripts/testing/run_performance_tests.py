@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run performance benchmarks for the AI Real Estate Assistant.
+"""Run performance benchmarks for the PropVector AI Demo.
 
 Usage:
     python scripts/run_performance_tests.py [--api] [--load] [--database] [--all]
@@ -299,7 +299,7 @@ def main():
     if not any([args.api, args.load, args.database, args.lighthouse]):
         args.all = True
 
-    print("\n🚀 AI Real Estate Assistant - Performance Benchmarks")
+    print("\n🚀 PropVector AI Demo - Performance Benchmarks")
     print("=" * 50)
 
     all_results = []

@@ -3,7 +3,7 @@
 Enhanced startup script with automatic port allocation.
 
 This script provides dynamic port allocation for
-AI Real Estate Assistant, preventing port conflicts when running
+PropVector AI Demo, preventing port conflicts when running
 multiple similar projects simultaneously.
 
 Usage:

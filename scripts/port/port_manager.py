@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Port Manager - Dynamic port allocation for AI Real Estate Assistant.
+Port Manager - Dynamic port allocation for PropVector AI Demo.
 
 Features:
 - Auto-detect available ports in configured ranges
@@ -436,7 +436,7 @@ PORT={frontend_port}
 def main(argv: list[str] | None = None) -> int:
     """Main entry point for CLI."""
     parser = argparse.ArgumentParser(
-        description="Port Manager - Dynamic port allocation for AI Real Estate Assistant"
+        description="Port Manager - Dynamic port allocation for PropVector AI Demo"
     )
     parser.add_argument(
         "--action",

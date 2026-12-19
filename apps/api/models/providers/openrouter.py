@@ -170,7 +170,7 @@ class OpenRouterProvider(RemoteModelProvider):
             request_timeout=timeout,
             default_headers={
                 "HTTP-Referer": self.config.get("app_url", "https://realestate.assistant"),
-                "X-Title": "AI Real Estate Assistant",
+                "X-Title": "PropVector AI Demo",
             },
             **kwargs,
         )

@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 
-// Service Worker for AI Real Estate Assistant PWA
+// Service Worker for PropVector AI PWA
 // Provides offline caching, asset pre-caching, and network strategies
 
 const CACHE_NAME = 'realestate-ai-v1';

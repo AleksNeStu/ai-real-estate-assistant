@@ -141,7 +141,7 @@ There is no ban, no CVE request and no GitHub Security Advisory in this pass.
 
 ## The reply, as drafted for the operator to send
 
-> Subject: Re: [SECURITY] AI Real Estate Assistant
+> Subject: Re: [SECURITY] PropVector AI Demo
 >
 > Hello Atto-t,
 >
@@ -163,11 +163,11 @@ There is no ban, no CVE request and no GitHub Security Advisory in this pass.
 > the credit is what we can give.
 >
 > If you have anything else, please reply to this address: a.v.nesterovich@gmail.com,
-> with the subject `[SECURITY] AI Real Estate Assistant`. A report is complete when it
+> with the subject `[SECURITY] PropVector AI Demo`. A report is complete when it
 > carries the description, the steps to reproduce, the potential impact and, if you have
 > one, a suggested fix.
 >
 > Thank you again for the time you put into it.
 >
 > Alex Nesterovich
-> AI Real Estate Assistant
+> PropVector AI Demo

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 class CoreFields(BaseModel):
     # Application
-    app_title: str = "AI Real Estate Assistant - Modern"
+    app_title: str = "PropVector AI Demo - Modern"
     app_icon: str = "🏠"
     version: str = "1.0.0"
     environment: str = Field(default_factory=lambda: os.getenv("ENVIRONMENT", "development"))

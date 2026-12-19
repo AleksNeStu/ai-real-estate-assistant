@@ -1,6 +1,6 @@
 # Environment Setup Guide
 
-This guide covers configuring environment variables for the AI Real Estate Assistant project.
+This guide covers configuring environment variables for the PropVector AI Demo project.
 
 ## Table of Contents
 

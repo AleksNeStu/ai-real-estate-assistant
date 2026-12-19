@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    APS1: Launch AI Real Estate Assistant in Docker (Demo Mode)
+    APS1: Launch PropVector AI Demo in Docker (Demo Mode)
 .DESCRIPTION
     First autonomous process - launches Docker containers with demo mode enabled.
     No API keys required for demo functionality.
@@ -22,7 +22,7 @@ function Warn($m) { Write-Host "  ⚠️  $m" -ForegroundColor Yellow }
 function Fail($m) { Write-Host "  ❌  $m" -ForegroundColor Red; exit 1 }
 
 Write-Host "`n  ╔════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "  ║     APS1: AI Real Estate Assistant - Docker Launch     ║" -ForegroundColor Cyan
+Write-Host "  ║     APS1: PropVector AI Demo - Docker Launch     ║" -ForegroundColor Cyan
 Write-Host  "  ╚════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
 

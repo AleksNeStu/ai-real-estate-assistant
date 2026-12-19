@@ -21,7 +21,7 @@ function Warn($m) { Write-Host "  ⚠️  $m" -ForegroundColor Yellow }
 function Fail($m) { Write-Host "  ❌  $m" -ForegroundColor Red; exit 1 }
 
 Write-Host "`n  ╔════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "  ║   APS4: AI Real Estate Assistant - Reset Demo       ║" -ForegroundColor Cyan
+Write-Host "  ║   APS4: PropVector AI Demo - Reset Demo       ║" -ForegroundColor Cyan
 Write-Host  "  ╚════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
 

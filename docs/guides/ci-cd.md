@@ -1,6 +1,6 @@
 # CI/CD Pipeline Documentation
 
-This guide covers the GitHub Actions CI/CD pipeline for the AI Real Estate Assistant project.
+This guide covers the GitHub Actions CI/CD pipeline for the PropVector AI Demo project.
 
 ## Table of Contents
 
@@ -421,7 +421,7 @@ The pipeline supports manual execution via GitHub Actions UI with optional param
 ### How to Trigger
 
 1. Go to **Actions** tab in GitHub
-2. Select **"CI/CD AI Real Estate Assistant"** workflow
+2. Select **"CI/CD PropVector AI Demo"** workflow
 3. Click **"Run workflow"**
 4. Select branch (dev, main, or ver4)
 5. **Optional**: Enable **"Enable Stage 4 deep analysis"**

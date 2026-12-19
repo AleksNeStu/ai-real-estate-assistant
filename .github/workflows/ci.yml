@@ -1,4 +1,4 @@
-name: CI/CD AI Real Estate Assistant
+name: CI/CD PropVector AI Demo
 
 permissions:
   contents: read

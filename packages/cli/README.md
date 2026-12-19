@@ -1,7 +1,7 @@
 # propvector
 
 `propvector` is an open MIT command-line client for the
-[AI Real Estate Assistant](https://github.com/AleksNeStu/ai-real-estate-assistant)
+[PropVector AI Demo](https://github.com/AleksNeStu/ai-real-estate-assistant)
 API — it is a client for an instance you point it at, not a hosted service,
 and it talks to nothing but that instance.
 

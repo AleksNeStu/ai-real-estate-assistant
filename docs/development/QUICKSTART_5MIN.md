@@ -1,6 +1,6 @@
 # 5-Minute Quickstart
 
-Get the AI Real Estate Assistant running locally with Docker in under 5 minutes.
+Get the PropVector AI Demo running locally with Docker in under 5 minutes.
 
 > **Time:** ~5 min (first run builds from source, ~3 min on subsequent starts)
 > **Cost:** Free to start — use [Google Gemini free tier](https://aistudio.google.com/app/apikey) or [Ollama](https://ollama.com) (fully local, no API key needed)

@@ -1,6 +1,6 @@
 {
-  "name": "AI Real Estate Assistant",
-  "short_name": "AI Estate",
+  "name": "PropVector AI Demo",
+  "short_name": "PropVector AI",
   "description": "AI-powered property search assistant with intelligent recommendations",
   "start_url": "/",
   "display": "standalone",
@@ -52,7 +52,7 @@
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "AI Real Estate Assistant — landing"
+      "label": "PropVector AI Demo — landing"
     }
   ],
   "shortcuts": [

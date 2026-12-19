@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Comprehensive Demo Data Generator for AI Real Estate Assistant.
+Comprehensive Demo Data Generator for PropVector AI Demo.
 
 Generates maximum mock data to showcase ALL features:
 - 250+ Properties via ChromaDB vector store
@@ -476,7 +476,7 @@ def build_demo_listing(
 
 
 class ComprehensiveDemoDataGenerator:
-    """Generate comprehensive demo data for AI Real Estate Assistant."""
+    """Generate comprehensive demo data for PropVector AI Demo."""
 
     def __init__(self, session: AsyncSession):
         self.session = session

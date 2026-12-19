@@ -138,7 +138,7 @@ export default async function MetricsPage({
     dateModified: metrics.measured_at,
     creator: {
       '@type': 'Organization',
-      name: 'AI Real Estate Assistant',
+      name: 'PropVector AI Demo',
       url: absoluteUrl('/'),
     },
     variableMeasured: PRODUCT_ROWS.map((row) => ({

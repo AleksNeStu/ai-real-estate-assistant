@@ -15,20 +15,20 @@
 
 import { SITE_URL } from './site';
 
-export const LLMS_TXT_BASE = `# AI Real Estate Assistant
+export const LLMS_TXT_BASE = `# PropVector AI Demo
 
-> Open-source conversational AI platform for property search, analytics, and market insights. Ask in natural language — "2-bedroom apartment in Kraków under 500k" — and get matched listings. Built with FastAPI, Next.js, and ChromaDB. MIT-licensed, free to self-host.
+> The public interactive demo of PropVector AI — conversational property search, valuation from the official register of notarial prices, and market analytics. Ask in natural language — "2-bedroom apartment in Kraków under 500k" — and get matched listings. Built with FastAPI, Next.js, and ChromaDB. Open source and self-hostable.
 
 ## When to use this
 
 - You want an AI-first property search (natural-language queries, hybrid semantic + keyword retrieval) instead of a filter-first portal.
 - You want a self-hostable FastAPI + Next.js 16 + ChromaDB reference stack with multi-provider LLM routing and automatic fallback.
-- You want a clean open-core codebase with a hosted SaaS tier (PropVector AI) for live data, accounts, and AI CRM.
+- You want to evaluate PropVector AI before creating an account on the full product (https://propvectorai.com) with live data, accounts, and AI CRM.
 - You want a 9-language UI + chat out of the box (English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, Ukrainian).
 
 ## When NOT to use this
 
-- You need a production-ready listing aggregator with live MLS / Idealista / Otodom feeds out of the box. Use PropVector AI (https://propvectorai.com) instead.
+- You need a production-ready listing aggregator with live MLS / Idealista / Otodom feeds out of the box. Use the full product, PropVector AI (https://propvectorai.com), instead.
 - You need built-in payment, KYC, escrow, or rental-contract automation. Not in scope here.
 - You need a native mobile app. The web app is responsive and PWA-ready, not native iOS / Android.
 
@@ -108,8 +108,8 @@ export const LLMS_TXT_BASE = `# AI Real Estate Assistant
 
 ## Frequently asked questions
 
-**Q: What is AI Real Estate Assistant?**
-A: An open-source conversational AI platform for property search, analytics, and market insights.
+**Q: What is PropVector AI Demo?**
+A: The public interactive demo of PropVector AI — a conversational AI platform for property search, valuation, and market analytics.
 
 **Q: How is it different from Zillow, Rightmove, or Idealista?**
 A: AI-first and conversational rather than filter-first; self-hostable; multi-provider LLM; MIT-licensed — built for developers crafting custom property experiences, not for end-users browsing live listings.
@@ -120,8 +120,8 @@ A: Yes. MIT license, Docker Compose, 5-minute quickstart, full source on GitHub.
 **Q: Is the live demo real?**
 A: Yes. The demo answers with a real language model — the deployed instance runs MiniMax. Its valuation comes from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every estimate shows the comparable sales, the period and the comparison area behind it. The 250+ properties across Polish cities are a seeded catalogue for browsing, not a live listing feed.
 
-**Q: What is the difference from PropVector AI?**
-A: PropVector AI (https://propvectorai.com) is the hosted SaaS tier built on this codebase — managed accounts, live data feeds, AI CRM, enterprise capabilities. The open-source repo stays focused on the engine and a self-hostable demo experience.
+**Q: What is the difference between this demo and PropVector AI?**
+A: This site is the public sandbox of PropVector AI. The full product at https://propvectorai.com adds live data feeds, managed accounts, saved searches, alerts, AI CRM and enterprise capabilities, built on the same engine.
 
 **Q: Which languages are supported?**
 A: 9 — English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, Ukrainian. EU AI Act compliance labels included.
@@ -132,8 +132,8 @@ A: 19 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, 
 **Q: How many deployment targets are supported?**
 A: 9 — Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. Three of them are deployed by the CI on its own; the rest ship as documented recipes.
 
-**Q: Is there a hosted version with real data?**
-A: Yes — PropVector AI (https://propvectorai.com) with live data, managed accounts, and enterprise features.
+**Q: Is there a full version with live data?**
+A: Yes — PropVector AI at https://propvectorai.com is the full hosted product with live data, managed accounts, alerts, and enterprise features.
 
 ## Known limitations
 
@@ -184,7 +184,7 @@ MIT — https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/LICENSE
 - **GitHub (canonical):** https://github.com/AleksNeStu/ai-real-estate-assistant
 - **Working branch:** \`dev\` (all PRs target this branch)
 
-## Hosted version (PropVector AI)
+## Full version (PropVector AI)
 
-PropVector AI (https://propvectorai.com) is a hosted SaaS tier built on this open-source codebase, with managed tiers for live data, accounts, AI CRM, and enterprise capabilities. The repository stays open-core: the engine remains free, while commercial features gate revenue in the hosted product.
+PropVector AI (https://propvectorai.com) is the full hosted product built on this open-source codebase, with live data feeds, managed accounts, saved searches, alerts, AI CRM, and enterprise capabilities. This demo (${SITE_URL.origin}) is its public sandbox running the same open-source engine.
 `;

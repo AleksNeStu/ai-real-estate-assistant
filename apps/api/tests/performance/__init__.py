@@ -1,4 +1,4 @@
-"""Performance tests for AI Real Estate Assistant.
+"""Performance tests for PropVector AI Demo.
 
 This module contains:
 - API response time benchmarks

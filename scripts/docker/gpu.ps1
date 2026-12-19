@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Docker GPU launcher for AI Real Estate Assistant.
+    Docker GPU launcher for PropVector AI Demo.
 .DESCRIPTION
     Runs the application in Docker with GPU acceleration for local LLM inference.
     Enables Ollama with GPU support.
@@ -22,7 +22,7 @@ if ($Args -contains '--help' -or $Args -contains '-h' -or $Args -contains '-?') 
     @”
 Usage: gpu.ps1 [options]
 
-Docker GPU launcher for AI Real Estate Assistant.
+Docker GPU launcher for PropVector AI Demo.
 Runs containers with GPU acceleration for local LLM (Ollama).
 
 Options:

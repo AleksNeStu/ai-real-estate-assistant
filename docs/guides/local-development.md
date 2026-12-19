@@ -1,6 +1,6 @@
 # Local Development Guide
 
-This guide covers setting up a local development environment for the AI Real Estate Assistant project.
+This guide covers setting up a local development environment for the PropVector AI Demo project.
 
 > **New here?** Start with the [5-Minute Quickstart](../development/QUICKSTART_5MIN.md) for the fastest path to a running app.
 > This guide goes deeper into Docker profiles, local non-Docker setup, and development workflows.
@@ -330,7 +330,7 @@ ollama pull llama3.2:3b
 
 ## Bring Your Own Key (BYOK)
 
-The AI Real Estate Assistant supports multiple LLM providers. You only need **one** key to get started.
+The PropVector AI Demo supports multiple LLM providers. You only need **one** key to get started.
 
 ### Supported Providers
 

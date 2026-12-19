@@ -1,7 +1,7 @@
 # Architecture
 
 ## System Overview
-The AI Real Estate Assistant is a modern, conversational AI platform helping users find properties
+The PropVector AI Demo is a modern, conversational AI platform helping users find properties
 through natural language. It features a split architecture with a Next.js frontend and a FastAPI
 backend and follows an Open Core & Walled Garden model: Community Edition (public) and Hosted Pro
 (private, non-repo).

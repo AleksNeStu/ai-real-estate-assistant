@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Start AI Real Estate Assistant in Docker. Zero arguments.
+    Start PropVector AI Demo in Docker. Zero arguments.
 .DESCRIPTION
     Builds and runs the full stack (backend + frontend + Redis).
     Checks Docker, validates .env, waits for health checks.
@@ -99,7 +99,7 @@ Write-Host ""
 
 # ── Summary ───────────────────────────────────────────────────────────
 Write-Host "`n  =====================================" -ForegroundColor Cyan
-Write-Host "  AI Real Estate Assistant — Docker" -ForegroundColor Cyan
+Write-Host "  PropVector AI Demo — Docker" -ForegroundColor Cyan
 Write-Host "  =====================================" -ForegroundColor Cyan
 if ($bOk) { Write-Host "  Backend:   $BackendUrl" -ForegroundColor Green }
 else      { Write-Host "  Backend:   $BackendUrl (still starting...)" -ForegroundColor Yellow }

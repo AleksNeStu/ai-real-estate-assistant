@@ -1,4 +1,4 @@
-# AI Real Estate Assistant — Database
+# PropVector AI Demo — Database
 
 | Item | Value |
 |---|---|

@@ -1,6 +1,6 @@
-# AI Real Estate Assistant - Backend
+# PropVector AI Demo - Backend
 
-This is the FastAPI backend for the AI Real Estate Assistant.
+This is the FastAPI backend for the PropVector AI Demo.
 
 ## Tech Stack
 

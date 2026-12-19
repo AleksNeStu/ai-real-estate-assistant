@@ -1,5 +1,5 @@
 #!/bin/bash
-# Local backend-only launcher for AI Real Estate Assistant
+# Local backend-only launcher for PropVector AI Demo
 # Runs only the FastAPI backend locally without Docker
 
 set -e
@@ -12,7 +12,7 @@ show_help() {
     cat << EOF
 Usage: backend.sh [options]
 
-Local backend-only launcher for AI Real Estate Assistant.
+Local backend-only launcher for PropVector AI Demo.
 Runs only the FastAPI backend (port 8000).
 
 Options:
@@ -39,7 +39,7 @@ for arg in "$@"; do
     fi
 done
 
-echo "Starting AI Real Estate Assistant backend..."
+echo "Starting PropVector AI Demo backend..."
 echo "Project root: $PROJECT_ROOT"
 
 # Check if Python3 is available

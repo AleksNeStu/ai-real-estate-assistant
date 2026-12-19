@@ -506,7 +506,7 @@ class SecurityScanner:
 def main(argv: List[str] | None = None) -> int:
     """Main entry point."""
     parser = argparse.ArgumentParser(
-        description="Enhanced Security Scanning for AI Real Estate Assistant"
+        description="Enhanced Security Scanning for PropVector AI Demo"
     )
     parser.add_argument(
         "--root-dir",

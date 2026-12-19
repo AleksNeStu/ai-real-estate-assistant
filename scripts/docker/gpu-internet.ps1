@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Docker GPU + Internet launcher for AI Real Estate Assistant.
+    Docker GPU + Internet launcher for PropVector AI Demo.
 .DESCRIPTION
     Runs the application in Docker with GPU acceleration and web search (SearXNG).
     Enables Ollama with GPU support and internet search for real-time data.
@@ -22,7 +22,7 @@ if ($Args -contains '--help' -or $Args -contains '-h' -or $Args -contains '-?') 
     @”
 Usage: gpu-internet.ps1 [options]
 
-Docker GPU + Internet launcher for AI Real Estate Assistant.
+Docker GPU + Internet launcher for PropVector AI Demo.
 Runs containers with GPU acceleration and SearXNG web search.
 
 Options:

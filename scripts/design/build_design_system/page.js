@@ -151,7 +151,7 @@ function renderPage({ tokens, rendered }) {
   <div class="ds-shell flex items-center justify-between py-3">
     <div>
       <div class="text-app font-semibold">Design System</div>
-      <div class="ds-code text-muted-foreground">AI Real Estate Assistant · built from apps/web/src/app/globals.css</div>
+      <div class="ds-code text-muted-foreground">PropVector AI Demo · built from apps/web/src/app/globals.css</div>
     </div>
     <button type="button" id="ds-theme" class="rounded-md border border-border px-3 py-1.5 text-app hover:bg-accent">Dark</button>
   </div>

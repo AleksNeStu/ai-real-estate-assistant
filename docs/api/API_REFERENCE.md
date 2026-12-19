@@ -1,10 +1,10 @@
 # API Reference
 
-This document provides a reference for the core Python APIs of the AI Real Estate Assistant.
+This document provides a reference for the core Python APIs of the PropVector AI Demo.
 
 ## API
 
-The API is built with FastAPI and provides a RESTful interface for the AI Real Estate Assistant.
+The API is built with FastAPI and provides a RESTful interface for the PropVector AI Demo.
 
 ### Base URLs (Docker Compose)
 - Backend: `http://localhost:8000`

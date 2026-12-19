@@ -1,6 +1,6 @@
 # Documentation Index
 
-Welcome to the documentation for the AI Real Estate Assistant.
+Welcome to the documentation for the PropVector AI Demo.
 
 ## Architecture
 - **[Architecture](architecture/ARCHITECTURE.md)**: System design, components, and data flow.

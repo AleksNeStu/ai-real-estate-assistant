@@ -1,5 +1,5 @@
 #!/bin/bash
-# Docker CPU-only launcher for AI Real Estate Assistant
+# Docker CPU-only launcher for PropVector AI Demo
 # Runs containers without GPU acceleration
 
 set -e
@@ -12,7 +12,7 @@ show_help() {
     cat << EOF
 Usage: cpu.sh [options]
 
-Docker CPU-only launcher for AI Real Estate Assistant.
+Docker CPU-only launcher for PropVector AI Demo.
 Runs containers without GPU acceleration.
 
 Options:
@@ -35,7 +35,7 @@ for arg in "$@"; do
     fi
 done
 
-echo "Starting AI Real Estate Assistant in Docker CPU mode..."
+echo "Starting PropVector AI Demo in Docker CPU mode..."
 echo "Project root: $PROJECT_ROOT"
 
 # Check if Python3 is available

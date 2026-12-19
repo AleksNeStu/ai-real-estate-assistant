@@ -2,10 +2,10 @@
 
 EN = {
     # App Title
-    "app_title": "AI Real Estate Assistant",
+    "app_title": "PropVector AI Demo",
     "app_subtitle": "Find your perfect property with AI-powered search",
     # Sidebar
-    "sidebar_title": "AI Real Estate Assistant",
+    "sidebar_title": "PropVector AI Demo",
     "model_config": "Model Configuration",
     "provider": "Provider",
     "model": "Model",

@@ -19257,8 +19257,8 @@
     }
   },
   "info": {
-    "description": "# AI Real Estate Assistant API\n\nConversational AI platform for property search, market analysis, and investment tools.\n\n## Authentication\n\n- **API Key** \u2014 pass via `X-API-Key` header for general access\n- **JWT Bearer** \u2014 pass via `Authorization: Bearer <token>` for user-scoped features (favorites, saved searches, market data, etc.)\n\n## Base URL\n\n```\n/api/v1\n```\n\nAll endpoints listed below are mounted under this prefix.\n",
-    "title": "AI Real Estate Assistant - Modern",
+    "description": "# PropVector AI Demo API\n\nConversational AI platform for property search, market analysis, and investment tools.\n\n## Authentication\n\n- **API Key** \u2014 pass via `X-API-Key` header for general access\n- **JWT Bearer** \u2014 pass via `Authorization: Bearer <token>` for user-scoped features (favorites, saved searches, market data, etc.)\n\n## Base URL\n\n```\n/api/v1\n```\n\nAll endpoints listed below are mounted under this prefix.\n",
+    "title": "PropVector AI Demo - Modern",
     "version": "1.0.0"
   },
   "openapi": "3.1.0",

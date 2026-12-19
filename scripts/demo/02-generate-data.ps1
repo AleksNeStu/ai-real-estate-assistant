@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    APS2: Generate Comprehensive Demo Data for AI Real Estate Assistant
+    APS2: Generate Comprehensive Demo Data for PropVector AI Demo
 .DESCRIPTION
     Second autonomous process - populates database with comprehensive demo data.
     Run AFTER APS1_Launch_Docker.ps1 has started the containers.
@@ -20,7 +20,7 @@ function Warn($m) { Write-Host "  ⚠️  $m" -ForegroundColor Yellow }
 function Fail($m) { Write-Host "  ❌  $m" -ForegroundColor Red; exit 1 }
 
 Write-Host "`n  ╔════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "  ║  APS2: AI Real Estate Assistant - Data Generator   ║" -ForegroundColor Cyan
+Write-Host "  ║  APS2: PropVector AI Demo - Data Generator   ║" -ForegroundColor Cyan
 Write-Host  "  ╚════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
 

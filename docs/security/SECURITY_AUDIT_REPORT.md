@@ -6,7 +6,7 @@
 **Task:** #61 - Local Security Audit
 **Status:** ✅ PASSED
 
-This report summarizes the comprehensive security scan results for the AI Real Estate Assistant.
+This report summarizes the comprehensive security scan results for the PropVector AI Demo.
 
 ---
 

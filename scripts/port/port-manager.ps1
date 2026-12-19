@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Cross-platform port management wrapper for AI Real Estate Assistant.
+    Cross-platform port management wrapper for PropVector AI Demo.
 
 .DESCRIPTION
     Provides port allocation, release, and process killing capabilities.

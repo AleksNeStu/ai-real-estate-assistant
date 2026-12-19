@@ -606,7 +606,7 @@ Response:
 {
   "version": "1.0.0",
   "environment": "production",
-  "app_title": "AI Real Estate Assistant",
+  "app_title": "PropVector AI Demo",
   "python_version": "3.12.0",
   "platform": "Linux-5.15.0-x86_64"
 }

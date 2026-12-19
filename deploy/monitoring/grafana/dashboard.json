@@ -1,6 +1,6 @@
 {
   "annotations": { "list": [] },
-  "description": "AI Real Estate Assistant — API, Cache, Latency, and Health Overview",
+  "description": "PropVector AI Demo — API, Cache, Latency, and Health Overview",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -142,7 +142,7 @@
   "time": { "from": "now-1h", "to": "now" },
   "timepicker": {},
   "timezone": "",
-  "title": "AI Real Estate Assistant — Overview",
+  "title": "PropVector AI Demo — Overview",
   "uid": "ai-rea-estate-overview",
   "version": 1
 }

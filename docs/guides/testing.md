@@ -1,6 +1,6 @@
 # Testing Guide
 
-This guide covers testing procedures, coverage requirements, and CI/CD parity for the AI Real Estate Assistant project.
+This guide covers testing procedures, coverage requirements, and CI/CD parity for the PropVector AI Demo project.
 
 ## Table of Contents
 

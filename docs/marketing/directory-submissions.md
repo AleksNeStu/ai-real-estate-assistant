@@ -41,7 +41,7 @@ operator. The templates below are ready to paste.
 **Submission template:**
 
 ```
-Name: AI Real Estate Assistant
+Name: PropVector AI Demo
 Tagline (≤ 100 chars): Free property valuation on official notarial
 prices — open source
 Category: Real Estate
@@ -69,7 +69,7 @@ MIT-licensed.
 **Submission template:**
 
 ```
-Tool name: AI Real Estate Assistant
+Tool name: PropVector AI Demo
 URL: https://demo.propvectorai.com/en
 GitHub: https://github.com/AleksNeStu/ai-real-estate-assistant
 Category: AI Agents / Real Estate
@@ -89,7 +89,7 @@ the values below are the ones it accepts):**
 | Field | Value |
 |---|---|
 | Your Name | Aleksandr Nesterovich |
-| Tool Name * | AI Real Estate Assistant |
+| Tool Name * | PropVector AI Demo |
 | Tool URL * | https://demo.propvectorai.com/en |
 | Short Description * | the template's description with the GitHub line appended — the form has no GitHub field of its own |
 | Category * | `other` — the list has no real-estate bucket, so "Other" is the honest choice |
@@ -113,7 +113,7 @@ was filled, not submitted.
 **Submission template:**
 
 ```
-Tool: AI Real Estate Assistant
+Tool: PropVector AI Demo
 URL: https://demo.propvectorai.com/en
 Category: Real Estate / Property Tech
 Short description: Open-source property search and valuation. Value an
@@ -149,7 +149,7 @@ See `product-hunt.md` for full draft.
 **Submission template:**
 
 ```
-Startup name: AI Real Estate Assistant
+Startup name: PropVector AI Demo
 URL: https://demo.propvectorai.com/en
 Tagline: Property valuation on official notarial prices — open source, MIT
 Description: Open-source property search and valuation platform. Value any
@@ -184,9 +184,9 @@ See `show-hn.md` for full draft.
 **Template for PR submission to awesome-* lists:**
 
 ```
-## AI Real Estate Assistant
+## PropVector AI Demo
 
-[AI Real Estate Assistant](https://github.com/AleksNeStu/ai-real-estate-assistant)
+[PropVector AI Demo](https://github.com/AleksNeStu/ai-real-estate-assistant)
 is an open-source property search and valuation platform. It values any
 address against Poland's official register of notarial prices and lists the
 comparable sales behind the number. Built with FastAPI + Next.js 16 +

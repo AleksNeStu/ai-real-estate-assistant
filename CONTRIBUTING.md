@@ -1,4 +1,4 @@
-# Contributing to AI Real Estate Assistant
+# Contributing to PropVector AI Demo
 
 Thank you for your interest in contributing! This guide will help you get started.
 

@@ -1,4 +1,4 @@
-# Semgrep Configuration for AI Real Estate Assistant
+# Semgrep Configuration for PropVector AI Demo
 # Runs SAST (Static Application Security Testing) on Python and JavaScript/TypeScript
 
 rules:

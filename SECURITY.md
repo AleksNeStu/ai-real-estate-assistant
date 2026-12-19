@@ -1,4 +1,4 @@
-# Security Policy — AI Real Estate Assistant
+# Security Policy — PropVector AI Demo
 
 **Last Updated:** 2026-12-08
 **Version:** 5.11.0
@@ -11,7 +11,7 @@ If you discover a security vulnerability, please **disclose it privately**:
 
 1. **Do not** create public GitHub issues for security vulnerabilities
 2. **Do not** disclose vulnerability details publicly before a fix is available
-3. **Do** send details to: **a.v.nesterovich@gmail.com** with subject `[SECURITY] AI Real Estate Assistant`
+3. **Do** send details to: **a.v.nesterovich@gmail.com** with subject `[SECURITY] PropVector AI Demo`
 4. **Include**:
    - Description of the vulnerability
    - Steps to reproduce

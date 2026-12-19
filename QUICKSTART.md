@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-> 🚀 Three ways to run AI Real Estate Assistant
+> 🚀 Three ways to run PropVector AI Demo
 
 > Not sure which one to pick? See [DEPLOYMENT_VARIANTS.md](DEPLOYMENT_VARIANTS.md) for a feature-by-feature comparison of Local Docker, VPS, and the constrained single host.
 

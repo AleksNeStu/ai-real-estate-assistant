@@ -1,5 +1,5 @@
 #!/bin/bash
-# Docker CPU + Internet launcher for AI Real Estate Assistant
+# Docker CPU + Internet launcher for PropVector AI Demo
 # Runs containers with CPU mode and SearXNG web search
 
 set -e
@@ -12,7 +12,7 @@ show_help() {
     cat << EOF
 Usage: cpu-internet.sh [options]
 
-Docker CPU + Internet launcher for AI Real Estate Assistant.
+Docker CPU + Internet launcher for PropVector AI Demo.
 Runs containers with CPU mode and SearXNG web search.
 
 Options:
@@ -39,7 +39,7 @@ for arg in "$@"; do
     fi
 done
 
-echo "Starting AI Real Estate Assistant in Docker CPU+Internet mode..."
+echo "Starting PropVector AI Demo in Docker CPU+Internet mode..."
 echo "Project root: $PROJECT_ROOT"
 
 # Check if Python3 is available

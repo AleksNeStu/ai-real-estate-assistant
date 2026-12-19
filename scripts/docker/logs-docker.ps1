@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Show logs from AI Real Estate Assistant Docker containers
+    Show logs from PropVector AI Demo Docker containers
 .DESCRIPTION
     Displays logs from all running containers.
     Arguments: backend, frontend, redis (optional, shows all if omitted)

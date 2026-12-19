@@ -36,7 +36,7 @@ check_url() {
     fi
 }
 
-echo "Verifying AI Real Estate Assistant stack..."
+echo "Verifying PropVector AI Demo stack..."
 echo ""
 
 check_url "Backend health"  "$BACKEND_URL/health"

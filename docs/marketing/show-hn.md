@@ -18,7 +18,7 @@ Alternatives:
 
 Hi HN,
 
-I built **AI Real Estate Assistant** — an open-source property search and
+I built **PropVector AI Demo** — an open-source property search and
 valuation engine, MIT-licensed. The part I could not find anywhere else: it
 values an address against **Poland's official register of notarial
 transaction prices, and shows the sales it compared.**

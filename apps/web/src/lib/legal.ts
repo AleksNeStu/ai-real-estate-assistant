@@ -66,7 +66,7 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'What this site is',
       paragraphs: [
-        'This site is a public demonstration of AI Real Estate Assistant, an open-source project. It runs the project’s own code on the operator’s server, with a seeded catalogue of listings.',
+        'This site is the public PropVector AI Demo, an open-source project. It runs the project’s own code on the operator’s server, with a seeded catalogue of listings.',
         'It is free, it is not a commercial offer, and it can be reset, moved or taken down at any time.',
       ],
     },

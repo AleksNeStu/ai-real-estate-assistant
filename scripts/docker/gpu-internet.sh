@@ -1,5 +1,5 @@
 #!/bin/bash
-# Docker GPU + Internet launcher for AI Real Estate Assistant
+# Docker GPU + Internet launcher for PropVector AI Demo
 # Runs containers with GPU acceleration and SearXNG web search
 
 set -e
@@ -12,7 +12,7 @@ show_help() {
     cat << EOF
 Usage: gpu-internet.sh [options]
 
-Docker GPU + Internet launcher for AI Real Estate Assistant.
+Docker GPU + Internet launcher for PropVector AI Demo.
 Runs containers with GPU acceleration and SearXNG web search.
 
 Options:
@@ -43,7 +43,7 @@ for arg in "$@"; do
     fi
 done
 
-echo "Starting AI Real Estate Assistant in Docker GPU+Internet mode..."
+echo "Starting PropVector AI Demo in Docker GPU+Internet mode..."
 echo "Project root: $PROJECT_ROOT"
 
 # Check if Python3 is available

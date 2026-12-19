@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document defines the community health metrics tracked for the AI Real Estate Assistant Community Edition (CE). These metrics align with the project roadmap goals and help measure project growth and engagement.
+This document defines the community health metrics tracked for the PropVector AI Demo Community Edition (CE). These metrics align with the project roadmap goals and help measure project growth and engagement.
 
 ## Target Metrics (Roadmap Goals)
 

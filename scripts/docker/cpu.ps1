@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Docker CPU-only launcher for AI Real Estate Assistant.
+    Docker CPU-only launcher for PropVector AI Demo.
 .DESCRIPTION
     Runs the application in Docker with CPU-only mode (no GPU acceleration).
     Uses external AI providers (OpenAI, Anthropic, etc.) by default.
@@ -22,7 +22,7 @@ if ($Args -contains '--help' -or $Args -contains '-h' -or $Args -contains '-?') 
     @”
 Usage: cpu.ps1 [options]
 
-Docker CPU-only launcher for AI Real Estate Assistant.
+Docker CPU-only launcher for PropVector AI Demo.
 Runs containers without GPU acceleration.
 
 Options:

@@ -1,5 +1,5 @@
 """
-Multi-language support for AI Real Estate Assistant.
+Multi-language support for PropVector AI Demo.
 
 Supported languages:
 - English (en)

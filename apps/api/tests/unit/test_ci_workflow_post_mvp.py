@@ -158,7 +158,7 @@ def test_deploy_workflow_keeps_its_guards() -> None:
     assert "github.repository_owner == 'AleksNeStu'" in text
     # It deploys only after the CI workflow has finished.
     assert "workflow_run:" in text
-    assert 'workflows: ["CI/CD AI Real Estate Assistant"]' in text
+    assert 'workflows: ["CI/CD PropVector AI Demo"]' in text
     # It serialises same-branch deploys instead of cancelling them.
     assert "concurrency:" in text
     assert "cancel-in-progress: false" in text

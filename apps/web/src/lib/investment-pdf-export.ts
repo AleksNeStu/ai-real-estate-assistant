@@ -107,7 +107,7 @@ export const DEFAULT_INVESTMENT_PDF_COPY: InvestmentPdfCopy = {
   cumulative: 'Cumulative',
   equity: 'Equity',
   pageOf: 'Page {page} of {total}',
-  footerBrand: 'AI Real Estate Assistant - Investment Analysis',
+  footerBrand: 'PropVector AI - Investment Analysis',
   notAvailable: 'N/A',
 };
 

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Start AI Real Estate Assistant in Docker (Demo Mode)
+    Start PropVector AI Demo in Docker (Demo Mode)
 .DESCRIPTION
     Quick start script for demo mode with MockLLM and seeded data.
     No API keys required for demo functionality.
@@ -17,7 +17,7 @@ function Warn($m) { Write-Host "  !!  $m" -ForegroundColor Yellow }
 function Fail($m) { Write-Host "  X   $m" -ForegroundColor Red; exit 1 }
 
 Write-Host "`n  =====================================" -ForegroundColor Cyan
-Write-Host "  AI Real Estate Assistant - Docker" -ForegroundColor Cyan
+Write-Host "  PropVector AI Demo - Docker" -ForegroundColor Cyan
 Write-Host "  Demo Mode Start" -ForegroundColor Cyan
 Write-Host "  =====================================`n" -ForegroundColor Cyan
 

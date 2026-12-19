@@ -62,7 +62,7 @@ function describe(property: {
   const title = `${name} — ${where}`;
   const description =
     property.description?.trim() ||
-    `${name} in ${where}${facts.length ? `. ${facts.join(', ')}` : ''}. Search, compare and analyse listings with AI Real Estate Assistant.`;
+    `${name} in ${where}${facts.length ? `. ${facts.join(', ')}` : ''}. Search, compare and analyse listings with PropVector AI.`;
 
   return { title, description: description.slice(0, 300) };
 }
@@ -99,6 +99,7 @@ export async function generateMetadata({
       title,
       description,
       url,
+      siteName: 'PropVector AI Demo',
       type: 'website',
       images: property.images?.[0] ? [{ url: property.images[0] }] : undefined,
     },

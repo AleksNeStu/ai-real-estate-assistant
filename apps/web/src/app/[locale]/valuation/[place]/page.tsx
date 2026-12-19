@@ -101,6 +101,7 @@ async function addressMetadata(locale: string, slug: string): Promise<Metadata> 
       title,
       description,
       url,
+      siteName: 'PropVector AI Demo',
       type: 'website',
       // A page-level social block REPLACES the one the layout declares, so it
       // has to carry the image too - otherwise a link preview of this page has
@@ -149,6 +150,7 @@ async function placeMetadata(locale: string, slug: string): Promise<Metadata> {
       title,
       description,
       url,
+      siteName: 'PropVector AI Demo',
       type: 'website',
       images: [OG_IMAGE],
     },

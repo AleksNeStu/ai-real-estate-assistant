@@ -157,7 +157,7 @@ NEXT_PUBLIC_API_URL=/api/v1
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Service discovery for AI Real Estate Assistant"
+        description="Service discovery for PropVector AI Demo"
     )
     parser.add_argument("--project-root", type=Path, help="Project root directory")
     parser.add_argument(

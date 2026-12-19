@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AI Real Estate Assistant">
-  <title>AI Real Estate Assistant</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="PropVector AI Demo">
+  <title>PropVector AI Demo</title>
   <rect width="512" height="512" rx="112" fill="#09090b"/>
   <path d="M136 296 L256 176 L376 296" fill="none" stroke="#fafafa" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="256" cy="360" r="36" fill="#fafafa"/>

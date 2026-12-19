@@ -35,9 +35,9 @@ const DEFAULT_COPY: StructuredDataCopy = {
   ],
   faq: [
     {
-      question: 'What is AI Real Estate Assistant?',
+      question: 'What is PropVector AI Demo?',
       answer:
-        'An open-source conversational AI platform for property search, analytics, and market insights. Ask in natural language — for example "2-bedroom apartment in Kraków under 500k" — and get matched listings. Built with FastAPI, Next.js, and ChromaDB.',
+        'The public interactive demo of PropVector AI — a conversational AI platform for property search, valuation, and market analytics. Ask in natural language — for example "2-bedroom apartment in Kraków under 500k" — and get matched listings. Built with FastAPI, Next.js, and ChromaDB.',
     },
     {
       question: 'How is it different from Zillow, Rightmove, or Idealista?',
@@ -58,9 +58,9 @@ const DEFAULT_COPY: StructuredDataCopy = {
         'The live demo answers with a real language model — the deployed instance runs MiniMax — and its valuation comes from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every estimate shows the comparable sales, the period and the comparison area behind it. The 250-property seeded catalogue is the browse surface, not a live listing feed.',
     },
     {
-      question: 'What is the difference from PropVector AI?',
+      question: 'What is the difference between this demo and PropVector AI?',
       answer:
-        'PropVector AI (propvectorai.com) is a hosted SaaS tier built on this open-source codebase, with managed accounts, live data feeds, AI CRM, and enterprise capabilities. The repository stays open-core: the engine remains free, while commercial features live in the hosted product.',
+        'This site is the public sandbox of PropVector AI (propvectorai.com), the hosted product built on the same engine. The demo shows conversational property search, valuation from the official register of notarial prices, and the financial tools without an account. The full product adds live data feeds, managed accounts, saved searches, alerts, and an AI CRM.',
     },
     {
       question: 'Which languages are supported?',
@@ -75,9 +75,9 @@ const DEFAULT_COPY: StructuredDataCopy = {
         '19: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama, and local runtime (OpenAI-compatible). Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.',
     },
     {
-      question: 'Is there a hosted version with real data?',
+      question: 'Is there a full version with live data?',
       answer:
-        'Yes — PropVector AI (propvectorai.com) offers hosted tiers with live data, managed accounts, and enterprise capabilities. The open-source repo stays focused on the core engine and a self-hostable demo experience.',
+        'Yes — PropVector AI at https://propvectorai.com is the full hosted product, with live data feeds, managed accounts, saved searches, alerts, and enterprise capabilities. This demo stays focused on the core engine and the self-hostable open-source experience.',
     },
     {
       question: 'How many deployment targets does it support?',
@@ -88,7 +88,7 @@ const DEFAULT_COPY: StructuredDataCopy = {
 };
 
 /**
- * Build a Schema.org @graph JSON-LD structure for the AI Real Estate Assistant.
+ * Build a Schema.org @graph JSON-LD structure for the PropVector AI Demo.
  *
  * Contains exactly one each of:
  *   - Organization  — the project maintainer entity
@@ -130,14 +130,14 @@ export function buildStructuredData(
       {
         '@type': 'Organization',
         '@id': orgId,
-        name: 'AI Real Estate Assistant',
-        url: liveDemoUrl,
+        name: 'NestLab Tech',
+        url: 'https://nestlab.tech',
         sameAs: [githubUrl, propVectorUrl],
       },
       {
         '@type': 'WebSite',
         '@id': siteId,
-        name: 'AI Real Estate Assistant',
+        name: 'PropVector AI Demo',
         url: liveDemoUrl,
         inLanguage: locale,
         isAccessibleForFree: true,
@@ -146,12 +146,13 @@ export function buildStructuredData(
       {
         '@type': 'SoftwareApplication',
         '@id': appId,
-        name: 'AI Real Estate Assistant',
+        name: 'PropVector AI Demo',
         description: c.description,
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web',
         url: liveDemoUrl,
         codeRepository: githubUrl,
+        isPartOf: { '@type': 'WebSite', '@id': `${propVectorUrl}/#website`, name: 'PropVector AI', url: propVectorUrl },
         availableLanguage: supportedLanguages,
         offers: {
           '@type': 'Offer',

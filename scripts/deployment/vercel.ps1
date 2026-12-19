@@ -1,5 +1,5 @@
 # =============================================================================
-# AI Real Estate Assistant - Vercel Deployment Script (Windows)
+# PropVector AI Demo - Vercel Deployment Script (Windows)
 # =============================================================================
 #
 # This script guides you through deploying to Vercel production

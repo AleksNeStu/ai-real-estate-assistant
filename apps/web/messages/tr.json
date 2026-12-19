@@ -565,7 +565,7 @@
     "neighborhoods": "Mahalleler"
   },
   "common": {
-    "appName": "AI Estate",
+    "appName": "PropVector AI",
     "save": "Kaydet",
     "cancel": "İptal",
     "delete": "Sil",
@@ -952,7 +952,7 @@
       "cumulative": "Kümülatif",
       "equity": "Öz Sermaye",
       "pageOf": "Sayfa {page} / {total}",
-      "footerBrand": "AI Real Estate Assistant - Yatırım Analizi",
+      "footerBrand": "PropVector AI Demo - Yatırım Analizi",
       "notAvailable": "mevcut değil",
       "scoreLabels": {
         "location": "Konum",
@@ -2189,7 +2189,7 @@
   },
   "showcase": {
     "heroTitle": "Vitrin",
-    "heroSubtitle": "AI Real Estate Assistant’ın forkları, gerçek dünya dağıtımları ve vaka çalışmaları.",
+    "heroSubtitle": "PropVector AI Demo'nun forkları, gerçek dünya dağıtımları ve vaka çalışmaları.",
     "forksTitle": "Forklar ve bununla yapılanlar",
     "forksEmpty": "Henüz fork veya bununla yapılmış proje yok.",
     "forksEmptyHelper": "Depoyu fork edip bir şey yayımladın mı? Buraya eklenmesi için bir issue veya PR aç.",
@@ -3331,7 +3331,7 @@
         "uk": "Ukraynaca"
       },
       "faq": {
-        "q1": "AI Real Estate Assistant nedir?",
+        "q1": "PropVector AI Demo nedir?",
         "a1": "Emlak arama ve pazar analitiği için açık kaynaklı, sohbet tabanlı bir yapay zekâ platformu. Doğal dilde sorun, örneğin \"Krakow'da 500 bin altında 2+1 daire\", ve size uygun ilanları gösterir. FastAPI, Next.js ve ChromaDB ile geliştirildi.",
         "q2": "Zillow, Rightmove veya Idealista'dan farkı ne?",
         "a2": "Filtre öncelikli değil, yapay zekâ ve sohbet öncelikli bir çözüm. Doğal dil arayüzü, anlamsal ve anahtar kelime aramasını birleştiren hibrit arama, birden fazla LLM sağlayıcısına yayılan yedek zinciri ve kendiniz barındırabileceğiniz MIT lisanslı yığın, özel emlak deneyimleri geliştirmek için geliştirici dostu bir alternatif sunar.",
@@ -3645,8 +3645,8 @@
       "a6": "MIT. Fork'layın, değiştirin, yayınlayın. Barındırılan sürüm, yığını kendileri çalıştırmak yerine yönetilen parçaları tercih eden ekipler için ticari yoldur."
     },
     "footer": {
-      "brand": "AI Real Estate Assistant",
-      "tagline": "Ücretsiz, açık kaynak sürüm. NestLab Tech tarafından sürdürülüyor; barındırılan sürüm PropVector AI.",
+      "brand": "PropVector AI Demo",
+      "tagline": "Herkese açık PropVector AI Demo — açık kaynaklı ve kendi sunucunuzda barındırılabilir. NestLab Tech tarafından geliştirildi; tam ürün PropVector AI (propvectorai.com).",
       "licenceLabel": "lisans",
       "licence": "MIT",
       "product": "Ürün",
@@ -3675,7 +3675,7 @@
     }
   },
   "shell": {
-    "brand": "AI Estate",
+    "brand": "PropVector AI",
     "nav": {
       "search": "Ara",
       "assistant": "Asistan",
@@ -3840,7 +3840,7 @@
       "reload": "Yeniden yükle"
     },
     "install": {
-      "title": "AI Estate kur",
+      "title": "PropVector AI kur",
       "body": "Ana ekranınızdan açın, kayıtlı öğeler için çevrimdışı çalışır.",
       "install": "Kur",
       "notNow": "Şimdi değil"

@@ -1,6 +1,6 @@
 # Port Configuration
 
-This document explains the port allocation strategy for the AI Real Estate Assistant monorepo.
+This document explains the port allocation strategy for the PropVector AI Demo monorepo.
 
 ## Port Ranges
 

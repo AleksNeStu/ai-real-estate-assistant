@@ -44,7 +44,7 @@ export const OG_IMAGE = {
   url: absoluteUrl('/og-image.png'),
   width: 1200,
   height: 630,
-  alt: 'AI Real Estate Assistant — Conversational AI for property search',
+  alt: 'PropVector AI Demo — Conversational AI for property search',
   type: 'image/png',
 };
 
@@ -101,8 +101,8 @@ export function pageMetadata(locale: string, path: string): Metadata {
  * WHY THE PAGES NEEDED IT
  *
  * Every public route inherited the layout's title and description, so
- * fourteen of them answered with the same two strings: "AI Real Estate
- * Assistant" and "Next-gen real estate search and analytics". A search engine
+ * fourteen of them answered with the same two strings: "PropVector AI Demo"
+ * and "Next-gen real estate search and analytics". A search engine
  * sees fourteen pages that claim to be about the same thing, and it has no way
  * to tell that /market-trends is about price history and /agents is about
  * brokers. The copy was already there - the message catalogue carries a
@@ -144,6 +144,7 @@ export async function routeMetadata(
       title,
       description,
       url,
+      siteName: 'PropVector AI Demo',
       type: 'website',
       // The social image comes with the block: a page that declares its own
       // social metadata replaces the layout's, image included.

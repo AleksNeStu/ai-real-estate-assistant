@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-This guide covers common issues and solutions when developing or deploying the AI Real Estate Assistant.
+This guide covers common issues and solutions when developing or deploying the PropVector AI Demo.
 
 ## Table of Contents
 

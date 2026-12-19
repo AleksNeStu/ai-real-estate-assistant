@@ -2450,7 +2450,7 @@ pipeline checks.
 
 ## [5.0.0] - 2026-05-16
 
-First production release of AI Real Estate Assistant.
+First production release of PropVector AI Demo.
 
 ### Added (since v4.0.0-dev)
 

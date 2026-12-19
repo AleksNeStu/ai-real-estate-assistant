@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Local frontend-only launcher for AI Real Estate Assistant.
+    Local frontend-only launcher for PropVector AI Demo.
 .DESCRIPTION
     Runs only the Next.js frontend locally without Docker.
     All arguments are passed through to the Python launcher.
@@ -23,7 +23,7 @@ if ($Args -contains '--help' -or $Args -contains '-h' -or $Args -contains '-?') 
     @”
 Usage: frontend.ps1 [options]
 
-Local frontend-only launcher for AI Real Estate Assistant.
+Local frontend-only launcher for PropVector AI Demo.
 Runs only the Next.js frontend (port 3000).
 
 Options:

@@ -1,6 +1,6 @@
 # Deployment Guide
 
-This guide covers deploying the AI Real Estate Assistant.
+This guide covers deploying the PropVector AI Demo.
 
 ## Prerequisites
 

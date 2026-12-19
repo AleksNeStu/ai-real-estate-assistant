@@ -565,7 +565,7 @@
     "neighborhoods": "Bairros"
   },
   "common": {
-    "appName": "AI Estate",
+    "appName": "PropVector AI",
     "save": "Guardar",
     "cancel": "Cancelar",
     "delete": "Excluir",
@@ -756,7 +756,7 @@
     "loginRequired": "Inicie sessão para adicionar imóveis aos favoritos"
   },
   "home": {
-    "title": "Assistente Imobiliário com IA",
+    "title": "PropVector AI — Demonstração interativa",
     "subtitle": "Pesquisa imobiliária inteligente, análise de mercado e insights de investimento com IA avançada.",
     "startSearching": "Começar a pesquisar",
     "askAssistant": "Pergunta ao assistente",
@@ -952,7 +952,7 @@
       "cumulative": "Acumulado",
       "equity": "Capital",
       "pageOf": "Página {page} de {total}",
-      "footerBrand": "AI Real Estate Assistant - Análise de investimento",
+      "footerBrand": "PropVector AI Demo - Análise de investimento",
       "notAvailable": "não disponível",
       "scoreLabels": {
         "location": "Localização",
@@ -2194,7 +2194,7 @@
     "closeAria": "Fechar o tour"
   },
   "showcase": {
-    "heroSubtitle": "Forks, implantações reais e estudos de caso do Assistente Imobiliário com IA.",
+    "heroSubtitle": "Forks, implantações reais e estudos de caso do PropVector AI — Demonstração interativa.",
     "forksTitle": "Forks e projetos baseados",
     "forksEmpty": "Ainda sem forks ou listagens de projetos baseados.",
     "forksEmptyHelper": "Forkou o repo e construiu algo? Abra um issue ou PR para adicionar aqui.",
@@ -3343,7 +3343,7 @@
         "uk": "Ucraniano"
       },
       "faq": {
-        "q1": "O que é o AI Real Estate Assistant?",
+        "q1": "O que é o PropVector AI Demo?",
         "a1": "Uma plataforma de IA conversacional de código aberto para busca de imóveis, análise e inteligência de mercado. Pergunte em linguagem natural, por exemplo, «apartamento de 2 quartos em Cracóvia por menos de 500 mil», e receba anúncios compatíveis. Construída com FastAPI, Next.js e ChromaDB.",
         "q2": "Como difere do Zillow, Rightmove ou Idealista?",
         "a2": "É IA-first e conversacional em vez de focado em filtros. A interface em linguagem natural, a busca híbrida semântica e por palavras-chave, a cadeia de fallback com vários provedores de LLM e a stack com licença MIT que você mesmo hospeda tornam-no uma alternativa amigável para desenvolvedores ao criar experiências imobiliárias próprias.",
@@ -3657,8 +3657,8 @@
       "a6": "MIT. Bifurque, altere, publique. A versão alojada é o caminho comercial para equipas que preferem as peças geridas em vez de executar a stack."
     },
     "footer": {
-      "brand": "AI Real Estate Assistant",
-      "tagline": "A versão gratuita de código aberto. Mantida pelo NestLab Tech; a versão alojada é o PropVector AI.",
+      "brand": "PropVector AI Demo",
+      "tagline": "A PropVector AI Demo pública — de código aberto e auto-hospedável. Criada pela NestLab Tech; o produto completo é o PropVector AI (propvectorai.com).",
       "licenceLabel": "licença",
       "licence": "MIT",
       "product": "Produto",
@@ -3687,7 +3687,7 @@
     }
   },
   "shell": {
-    "brand": "AI Estate",
+    "brand": "PropVector AI",
     "nav": {
       "search": "Pesquisar",
       "assistant": "Assistente",
@@ -3852,7 +3852,7 @@
       "reload": "Recarregar"
     },
     "install": {
-      "title": "Instalar AI Estate",
+      "title": "Instalar PropVector AI",
       "body": "Abra a partir do ecrã inicial e funciona offline para os itens guardados.",
       "install": "Instalar",
       "notNow": "Agora não"

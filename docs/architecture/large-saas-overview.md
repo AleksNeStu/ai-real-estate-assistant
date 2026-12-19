@@ -1,4 +1,4 @@
-# AI Real Estate Assistant — Architecture
+# PropVector AI Demo — Architecture
 
 **Track:** Large-SaaS
 **Stack:** FastAPI (Python 3.12+) + Next.js 16 + React 19 (monorepo `apps/api` + `apps/web`)

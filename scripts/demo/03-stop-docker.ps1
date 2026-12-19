@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    APS3: Stop AI Real Estate Assistant Docker Containers
+    APS3: Stop PropVector AI Demo Docker Containers
 .DESCRIPTION
     Third autonomous process - stops all Docker containers and optionally cleans up data.
     Run this when you're done with the demo environment.
@@ -20,7 +20,7 @@ function Warn($m) { Write-Host "  ⚠️  $m" -ForegroundColor Yellow }
 function Fail($m) { Write-Host "  ❌  $m" -ForegroundColor Red; exit 1 }
 
 Write-Host "`n  ╔════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "  ║     APS3: AI Real Estate Assistant - Stop Docker      ║" -ForegroundColor Cyan
+Write-Host "  ║     APS3: PropVector AI Demo - Stop Docker      ║" -ForegroundColor Cyan
 Write-Host  "  ╚════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
 

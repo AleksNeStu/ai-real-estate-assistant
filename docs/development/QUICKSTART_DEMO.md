@@ -1,6 +1,6 @@
 # 🚀 Quick Start: Local Demo
 
-Run AI Real Estate Assistant locally with comprehensive demo data in 10 minutes.
+Run PropVector AI Demo locally with comprehensive demo data in 10 minutes.
 
 ## Prerequisites
 

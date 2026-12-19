@@ -1,4 +1,4 @@
-# AI Real Estate Assistant - Docker Compose Configuration
+# PropVector AI Demo - Docker Compose Configuration
 #
 # Primary: External AI Models (OpenAI, Anthropic, Google, etc.)
 # - Requires at least one external API key in .env

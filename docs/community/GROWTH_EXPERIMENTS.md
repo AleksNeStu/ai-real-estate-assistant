@@ -30,11 +30,11 @@ the repository itself publishes — `scripts/metrics/collect_metrics.py` reads
 the provider registry and the deployment index):
 
 ```text
-Open-source AI real estate assistant: RAG + vector search over your own listings, 19 LLM providers, 9 deployment targets. Run it anywhere with Docker, or try the live demo.
+Open-source PropVector AI Demo: RAG + vector search over your own listings, 19 LLM providers, 9 deployment targets. Run it anywhere with Docker, or try the live demo.
 ```
 
 ```bash
-gh repo edit AleksNeStu/ai-real-estate-assistant --description "Open-source AI real estate assistant: RAG + vector search over your own listings, 19 LLM providers, 9 deployment targets. Run it anywhere with Docker, or try the live demo."
+gh repo edit AleksNeStu/ai-real-estate-assistant --description "Open-source PropVector AI Demo: RAG + vector search over your own listings, 19 LLM providers, 9 deployment targets. Run it anywhere with Docker, or try the live demo."
 ```
 
 Publishing under the operator's identity is Rule 306 gate 4, so the command is

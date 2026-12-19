@@ -1,1 +1,1 @@
-"""Scripts package for AI Real Estate Assistant."""
+"""Scripts package for PropVector AI Demo."""

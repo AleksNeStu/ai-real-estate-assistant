@@ -1,6 +1,6 @@
-# AI Real Estate Assistant - Frontend
+# PropVector AI Demo - Frontend
 
-This is the Next.js frontend for the AI Real Estate Assistant.
+This is the Next.js frontend for the PropVector AI Demo.
 
 ## Tech Stack
 

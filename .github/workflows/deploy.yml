@@ -7,7 +7,7 @@ on:
   # in the ci-check job (for workflow_dispatch) but for workflow_run
   # events CI has provably already finished.
   workflow_run:
-    workflows: ["CI/CD AI Real Estate Assistant"]
+    workflows: ["CI/CD PropVector AI Demo"]
     types: [completed]
     branches: [main, dev]
 

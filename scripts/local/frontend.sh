@@ -1,5 +1,5 @@
 #!/bin/bash
-# Local frontend-only launcher for AI Real Estate Assistant
+# Local frontend-only launcher for PropVector AI Demo
 # Runs only the Next.js frontend locally without Docker
 
 set -e
@@ -12,7 +12,7 @@ show_help() {
     cat << EOF
 Usage: frontend.sh [options]
 
-Local frontend-only launcher for AI Real Estate Assistant.
+Local frontend-only launcher for PropVector AI Demo.
 Runs only the Next.js frontend (port 3000).
 
 Options:
@@ -39,7 +39,7 @@ for arg in "$@"; do
     fi
 done
 
-echo "Starting AI Real Estate Assistant frontend..."
+echo "Starting PropVector AI Demo frontend..."
 echo "Project root: $PROJECT_ROOT"
 
 # Check if Python3 is available

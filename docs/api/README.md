@@ -1,6 +1,6 @@
-# AI Real Estate Assistant API Documentation
+# PropVector AI Demo API Documentation
 
-This is the official API documentation for the AI Real Estate Assistant backend service.
+This is the official API documentation for the PropVector AI Demo backend service.
 
 ## Base URL
 

@@ -1,6 +1,6 @@
 # MCP Connector Implementation Pattern
 
-This document describes how to create custom MCP (Model Context Protocol) connectors for the AI Real Estate Assistant.
+This document describes how to create custom MCP (Model Context Protocol) connectors for the PropVector AI Demo.
 
 ## Overview
 

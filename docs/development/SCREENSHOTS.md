@@ -1,6 +1,6 @@
 # Taking Screenshots for Documentation
 
-This guide explains how to take proper screenshots of the AI Real Estate Assistant for documentation and marketing purposes.
+This guide explains how to take proper screenshots of the PropVector AI Demo for documentation and marketing purposes.
 
 ## Prerequisites
 

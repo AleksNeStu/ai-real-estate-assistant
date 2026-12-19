@@ -1,5 +1,5 @@
 /**
- * Authentication API client for the AI Real Estate Assistant.
+ * Authentication API client for the PropVector AI Demo.
  *
  * This module provides functions for interacting with the backend authentication endpoints.
  * The backend uses httpOnly cookies for token storage, so tokens are automatically handled

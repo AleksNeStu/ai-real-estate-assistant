@@ -69,27 +69,27 @@ export async function generateMetadata({
   const { locale } = await params;
 
   const titles: Record<Locale, string> = {
-    pl: 'Asystent Nieruchomości AI',
-    en: 'AI Real Estate Assistant',
-    ru: 'AI Ассистент по Недвижимости',
-    de: 'KI-Immobilienassistent',
-    es: 'Asistente Inmobiliario IA',
-    it: 'Assistente Immobiliare IA',
-    pt: 'Assistente Imobiliário IA',
-    tr: 'Yapay Zeka Emlak Asistanı',
-    uk: 'AI Асистент з Нерухомості',
+    pl: 'PropVector AI — Interaktywne Demo',
+    en: 'PropVector AI — Interactive Demo',
+    ru: 'PropVector AI — Интерактивное демо',
+    de: 'PropVector AI — Interaktive Demo',
+    es: 'PropVector AI — Demo interactivo',
+    it: 'PropVector AI — Demo interattiva',
+    pt: 'PropVector AI — Demonstração interativa',
+    tr: 'PropVector AI — Etkileşimli Demo',
+    uk: 'PropVector AI — Інтерактивне демо',
   };
 
   const descriptions: Record<Locale, string> = {
-    pl: 'Nowoczesne wyszukiwanie nieruchomości i analityka rynkowa',
-    en: 'Next-gen real estate search and analytics',
-    ru: 'Современный поиск недвижимости и аналитика рынка',
-    de: 'Modernes Immobiliensuche und Marktanalyse',
-    es: 'Búsqueda inmobiliaria y análisis de mercado de nueva generación',
-    it: 'Ricerca immobiliare e analisi di mercato di nuova generazione',
-    pt: 'Pesquisa imobiliária e análise de mercado de última geração',
-    tr: 'Yeni nesil emlak arama ve pazar analizi',
-    uk: 'Сучасний пошук нерухомості та аналітика ринку',
+    pl: 'PropVector AI Demo — konwersacyjne wyszukiwanie nieruchomości, wycena i analityka rynkowa. Publiczne demo pełnej wersji PropVector AI.',
+    en: 'PropVector AI Demo — conversational property search, valuation and market analytics. The public sandbox of the full PropVector AI product.',
+    ru: 'PropVector AI Demo — диалоговый поиск недвижимости, оценка и аналитика рынка. Публичная демо-версия продукта PropVector AI.',
+    de: 'PropVector AI Demo — dialogische Immobiliensuche, Bewertung und Marktanalyse. Die öffentliche Demo des vollständigen PropVector AI.',
+    es: 'PropVector AI Demo — búsqueda conversacional de propiedades, valoración y análisis de mercado. La demo pública del producto PropVector AI.',
+    it: 'PropVector AI Demo — ricerca immobiliare conversazionale, valutazione e analisi di mercato. La demo pubblica del prodotto PropVector AI.',
+    pt: 'PropVector AI Demo — pesquisa imobiliária conversacional, avaliação e análise de mercado. A demo pública do produto PropVector AI.',
+    tr: 'PropVector AI Demo — konuşmaya dayalı emlak arama, değerleme ve pazar analizi. Tam PropVector AI ürününün herkese açık demosu.',
+    uk: 'PropVector AI Demo — діалоговий пошук нерухомості, оцінка та аналітика ринку. Публічна демо-версія продукту PropVector AI.',
   };
 
   return {
@@ -100,6 +100,8 @@ export async function generateMetadata({
     },
     description: descriptions[locale as Locale] || descriptions.en,
     keywords: [
+      'PropVector AI',
+      'PropVector AI Demo',
       'AI real estate',
       'property search',
       'conversational AI',
@@ -134,7 +136,7 @@ export async function generateMetadata({
     openGraph: {
       title: titles[locale as Locale] || titles.en,
       description: descriptions[locale as Locale] || descriptions.en,
-      siteName: 'AI Real Estate Assistant',
+      siteName: 'PropVector AI Demo',
       locale: OPEN_GRAPH_LOCALE[locale as Locale] || 'en_US',
       type: 'website',
       images: [OG_IMAGE],
@@ -167,7 +169,7 @@ export async function generateMetadata({
     appleWebApp: {
       capable: true,
       statusBarStyle: 'default',
-      title: 'AI Real Estate Assistant',
+      title: 'PropVector AI',
     },
     formatDetection: {
       telephone: false,

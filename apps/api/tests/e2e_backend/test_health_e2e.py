@@ -40,6 +40,6 @@ class TestHealthE2E:
         resp = await e2e_client.get("/openapi.json")
         assert resp.status_code == 200
         data = resp.json()
-        assert "AI Real Estate Assistant" in data["info"]["title"]
+        assert "PropVector AI Demo" in data["info"]["title"]
         assert "/api/v1/search" in data["paths"]
         assert "/api/v1/chat" in data["paths"]

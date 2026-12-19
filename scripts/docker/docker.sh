@@ -1,5 +1,5 @@
 #!/bin/bash
-# Docker mode launcher for AI Real Estate Assistant
+# Docker mode launcher for PropVector AI Demo
 # Forces Docker mode and runs the application in containers
 
 set -e
@@ -12,7 +12,7 @@ show_help() {
     cat << EOF
 Usage: docker.sh [options]
 
-Docker mode launcher for AI Real Estate Assistant.
+Docker mode launcher for PropVector AI Demo.
 Runs the application in Docker containers.
 
 Options:
@@ -45,7 +45,7 @@ for arg in "$@"; do
     fi
 done
 
-echo "Starting AI Real Estate Assistant in Docker mode..."
+echo "Starting PropVector AI Demo in Docker mode..."
 echo "Project root: $PROJECT_ROOT"
 
 # Check if Python3 is available

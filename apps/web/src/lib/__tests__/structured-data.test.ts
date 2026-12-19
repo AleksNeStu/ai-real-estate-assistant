@@ -61,18 +61,18 @@ describe('buildStructuredData', () => {
     expect(langs).toHaveLength(9);
   });
 
-  it('Organization has name AI Real Estate Assistant', () => {
+  it('Organization has name NestLab Tech', () => {
     const graph = result['@graph'] as Record<string, unknown>[];
     const org = graph.find((item) => item['@type'] === 'Organization');
     expect(org).toBeDefined();
-    expect(org!.name).toBe('AI Real Estate Assistant');
+    expect(org!.name).toBe('NestLab Tech');
   });
 
-  it('WebSite has name AI Real Estate Assistant', () => {
+  it('WebSite has name PropVector AI Demo', () => {
     const graph = result['@graph'] as Record<string, unknown>[];
     const site = graph.find((item) => item['@type'] === 'WebSite');
     expect(site).toBeDefined();
-    expect(site!.name).toBe('AI Real Estate Assistant');
+    expect(site!.name).toBe('PropVector AI Demo');
   });
 
   it('uses the SITE_URL origin for @id anchors', () => {

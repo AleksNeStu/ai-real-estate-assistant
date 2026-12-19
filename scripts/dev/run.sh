@@ -1,5 +1,5 @@
 #!/bin/bash
-# Auto-detect mode launcher for AI Real Estate Assistant
+# Auto-detect mode launcher for PropVector AI Demo
 # Detects Docker availability and runs in appropriate mode
 
 set -e
@@ -12,7 +12,7 @@ show_help() {
     cat << EOF
 Usage: run.sh [options]
 
-Auto-detect mode launcher for AI Real Estate Assistant.
+Auto-detect mode launcher for PropVector AI Demo.
 Detects Docker availability and runs in appropriate mode.
 
 Options:
@@ -42,7 +42,7 @@ for arg in "$@"; do
     fi
 done
 
-echo "Starting AI Real Estate Assistant..."
+echo "Starting PropVector AI Demo..."
 echo "Project root: $PROJECT_ROOT"
 
 # Check if Python3 is available

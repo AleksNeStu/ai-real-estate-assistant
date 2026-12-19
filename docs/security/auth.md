@@ -1,4 +1,4 @@
-# AI Real Estate Assistant — Authentication
+# PropVector AI Demo — Authentication
 
 **FastAPI JWT (stateless Bearer tokens)** per the standard Large-SaaS pattern.
 - `python-jose[cryptography]` + `passlib[bcrypt]` (rounds=12, 72-byte truncation).

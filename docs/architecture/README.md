@@ -1,10 +1,10 @@
 # Architecture Documentation
 
-This directory contains comprehensive documentation for the AI Real Estate Assistant system architecture.
+This directory contains comprehensive documentation for the PropVector AI Demo system architecture.
 
 ## Overview
 
-The AI Real Estate Assistant is a **conversational AI platform** for property search using:
+The PropVector AI Demo is a **conversational AI platform** for property search using:
 
 - **Frontend**: Next.js (React 19) with App Router
 - **Backend**: FastAPI (Python 3.12+)

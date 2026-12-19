@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# AI Real Estate Assistant - Vercel Deployment Script (Linux/Mac)
+# PropVector AI Demo - Vercel Deployment Script (Linux/Mac)
 # =============================================================================
 #
 # This script guides you through deploying to Vercel production

@@ -107,7 +107,7 @@ Alternatives (≤ 260 chars each):
 
 Hey Product Hunt folks 👋 — solo developer here.
 
-I built AI Real Estate Assistant because every "AI for real estate" tool I
+I built PropVector AI Demo because every "AI for real estate" tool I
 tried either invented its square footage or asked for a subscription before
 it would show its work.
 

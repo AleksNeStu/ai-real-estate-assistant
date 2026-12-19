@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Local mode launcher for AI Real Estate Assistant (both services).
+    Local mode launcher for PropVector AI Demo (both services).
 .DESCRIPTION
     Runs both backend and frontend locally without Docker.
     All arguments are passed through to the Python launcher.
@@ -23,7 +23,7 @@ if ($Args -contains '--help' -or $Args -contains '-h' -or $Args -contains '-?') 
     @”
 Usage: run.ps1 [options]
 
-Local development launcher for AI Real Estate Assistant.
+Local development launcher for PropVector AI Demo.
 Runs both backend and frontend services locally.
 
 Options:

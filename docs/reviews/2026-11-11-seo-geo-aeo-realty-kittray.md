@@ -51,18 +51,18 @@ category is only a warning — and the demo's own marketing page measured **63**
 ### G1 — Fourteen routes shared one title and one description *(fixed)*
 
 Every public route except `/showcase` inherited the locale layout's title
-("AI Real Estate Assistant") and description ("Next-gen real estate search and
+("PropVector AI Demo") and description ("Next-gen real estate search and
 analytics"). Measured across all 17 English routes:
 
 ```
-/            200  AI Real Estate Assistant  Next-gen real estate search and analytics  canonical: NO
-/search      200  AI Real Estate Assistant  Next-gen real estate search and analytics  canonical: NO
-/chat        200  AI Real Estate Assistant  Next-gen real estate search and analytics  canonical: NO
+/            200  PropVector AI Demo  Next-gen real estate search and analytics  canonical: NO
+/search      200  PropVector AI Demo  Next-gen real estate search and analytics  canonical: NO
+/chat        200  PropVector AI Demo  Next-gen real estate search and analytics  canonical: NO
 /market-trends … /valuation … /cma … /documents … /analytics … /leads … /usage
-             200  AI Real Estate Assistant  Next-gen real estate search and analytics  canonical: NO
+             200  PropVector AI Demo  Next-gen real estate search and analytics  canonical: NO
 /showcase    200  Showcase — Forks & Built With  Forks, real-world deployments…      canonical: yes
 /property/prop-0166
-             200  AI Real Estate Assistant  Next-gen real estate search and analytics  canonical: NO
+             200  PropVector AI Demo  Next-gen real estate search and analytics  canonical: NO
 ```
 
 Fourteen pages claiming to be about the same thing, and one page (`/showcase`)

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Local backend-only launcher for AI Real Estate Assistant.
+    Local backend-only launcher for PropVector AI Demo.
 .DESCRIPTION
     Runs only the FastAPI backend locally without Docker.
     All arguments are passed through to the Python launcher.
@@ -23,7 +23,7 @@ if ($Args -contains '--help' -or $Args -contains '-h' -or $Args -contains '-?') 
     @”
 Usage: backend.ps1 [options]
 
-Local backend-only launcher for AI Real Estate Assistant.
+Local backend-only launcher for PropVector AI Demo.
 Runs only the FastAPI backend (port 8000).
 
 Options:

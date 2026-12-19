@@ -1,6 +1,6 @@
 # Deployment Variants
 
-This document describes the supported deployment variants of the AI Real Estate Assistant, what features are available in each, and the trade-offs you should know about before choosing one.
+This document describes the supported deployment variants of the PropVector AI Demo, what features are available in each, and the trade-offs you should know about before choosing one.
 
 > **TL;DR — Local Docker and VPS deployments run the full feature set. A constrained single host (512 MB per service) runs a subset of features by default.** If you want full functionality locally, use Docker Compose. If you want full functionality for real users, use a VPS.
 

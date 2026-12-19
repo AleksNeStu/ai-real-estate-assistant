@@ -13,7 +13,7 @@ notarial prices — it shows you the comparable sales
 
 **Body:**
 
-I built [AI Real Estate Assistant](https://github.com/AleksNeStu/ai-real-estate-assistant)
+I built [PropVector AI Demo](https://github.com/AleksNeStu/ai-real-estate-assistant)
 and the part I am proudest of answers one question honestly: *what is this
 flat worth, and what is that number made of?*
 
@@ -79,7 +79,7 @@ here's what I learned shipping it as a solo developer
 
 **Body:**
 
-Two years ago I started [AI Real Estate Assistant](https://github.com/AleksNeStu/ai-real-estate-assistant)
+Two years ago I started [PropVector AI Demo](https://github.com/AleksNeStu/ai-real-estate-assistant)
 because every "AI for X" tool I tried for real estate either cost
 $200/month or hallucinated square footage.
 
@@ -147,7 +147,7 @@ notarial sales
 
 **Body:**
 
-We just shipped v5.8 of [AI Real Estate Assistant](https://github.com/AleksNeStu/ai-real-estate-assistant)
+We just shipped v5.8 of [PropVector AI Demo](https://github.com/AleksNeStu/ai-real-estate-assistant)
 and I want to share the architectural decisions that mattered.
 
 **A valuation is a measurement with a sample, so it has to carry the
@@ -228,7 +228,7 @@ Grok, DeepSeek, MiniMax, Ollama) in a self-hostable property search demo
 **Body:**
 
 Sharing the LLM routing logic from
-[AI Real Estate Assistant](https://github.com/AleksNeStu/ai-real-estate-assistant)
+[PropVector AI Demo](https://github.com/AleksNeStu/ai-real-estate-assistant)
 — an open-source property search and valuation platform, v5.8, shipping a
 valuation against the official notarial register, neighbourhood summaries and
 a buyer memory.

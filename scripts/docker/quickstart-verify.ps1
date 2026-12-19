@@ -29,7 +29,7 @@ function Check-Url {
     }
 }
 
-Write-Host "Verifying AI Real Estate Assistant stack..." -ForegroundColor Cyan
+Write-Host "Verifying PropVector AI Demo stack..." -ForegroundColor Cyan
 Write-Host ""
 
 Check-Url -Label "Backend health" -Url "$BackendUrl/health"

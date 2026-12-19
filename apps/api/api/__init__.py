@@ -1,3 +1,3 @@
 """
-API package for AI Real Estate Assistant.
+API package for PropVector AI Demo.
 """

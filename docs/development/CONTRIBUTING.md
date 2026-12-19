@@ -1,6 +1,6 @@
-# Contributing to AI Real Estate Assistant
+# Contributing to PropVector AI Demo
 
-Thank you for your interest in contributing to the AI Real Estate Assistant! This document provides guidelines and standards for contributing to the project.
+Thank you for your interest in contributing to the PropVector AI Demo! This document provides guidelines and standards for contributing to the project.
 
 ## 📋 Table of Contents
 

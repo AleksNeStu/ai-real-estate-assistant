@@ -125,7 +125,7 @@ function refuseKeyArguments(flags: Map<string, string | true>): void {
   }
 }
 
-export const USAGE = `propvector - an open command-line client for the AI Real Estate Assistant API.
+export const USAGE = `propvector - an open command-line client for the PropVector AI Demo API.
 
 Usage:
   propvector valuation --city Krakow --street "Mysliwska" [--area 60] [--rooms 3] [--property-id ID]

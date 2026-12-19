@@ -1,4 +1,4 @@
-# User Guide - AI Real Estate Assistant
+# User Guide - PropVector AI Demo
 
 ## Appearance
 
@@ -14,7 +14,7 @@ Open **Settings** from the top navigation to manage:
 
 ## Notifications & Digests
 
-The AI Real Estate Assistant helps you stay on top of the market with personalized email digests.
+The PropVector AI Demo helps you stay on top of the market with personalized email digests.
 Whether you're a homebuyer looking for your dream house or an investor monitoring market trends,
 our digests provide the insights you need.
 

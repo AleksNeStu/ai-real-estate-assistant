@@ -133,7 +133,7 @@ from api.sentry_init import init_sentry
 init_sentry()
 
 API_DESCRIPTION = """\
-# AI Real Estate Assistant API
+# PropVector AI Demo API
 
 Conversational AI platform for property search, market analysis, and investment tools.
 

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Docker mode launcher for AI Real Estate Assistant.
+    Docker mode launcher for PropVector AI Demo.
 .DESCRIPTION
     Forces Docker mode and runs the application in containers.
     All arguments are passed through to the Python launcher.
@@ -23,7 +23,7 @@ if ($Args -contains '--help' -or $Args -contains '-h' -or $Args -contains '-?') 
     @”
 Usage: docker.ps1 [options]
 
-Docker mode launcher for AI Real Estate Assistant.
+Docker mode launcher for PropVector AI Demo.
 Runs the application in Docker containers.
 
 Options:

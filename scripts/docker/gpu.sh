@@ -1,5 +1,5 @@
 #!/bin/bash
-# Docker GPU launcher for AI Real Estate Assistant
+# Docker GPU launcher for PropVector AI Demo
 # Runs containers with GPU acceleration for local LLM (Ollama)
 
 set -e
@@ -12,7 +12,7 @@ show_help() {
     cat << EOF
 Usage: gpu.sh [options]
 
-Docker GPU launcher for AI Real Estate Assistant.
+Docker GPU launcher for PropVector AI Demo.
 Runs containers with GPU acceleration for local LLM (Ollama).
 
 Options:
@@ -39,7 +39,7 @@ for arg in "$@"; do
     fi
 done
 
-echo "Starting AI Real Estate Assistant in Docker GPU mode..."
+echo "Starting PropVector AI Demo in Docker GPU mode..."
 echo "Project root: $PROJECT_ROOT"
 
 # Check if Python3 is available

@@ -1,14 +1,14 @@
 # YouTube Demo — Scripts
 
 > **Status:** Drafts. Operator to record and publish manually per Rule 1.
-> **Suggested title pattern:** "AI Real Estate Assistant — <angle>"
+> **Suggested title pattern:** "PropVector AI Demo — <angle>"
 > **Thumbnail:** dark theme with property screenshot + "AI" callout
 
 ---
 
 ## Video 1: 90-second hero demo (vertical + landscape)
 
-**Title:** AI Real Estate Assistant — what is this flat actually worth?
+**Title:** PropVector AI Demo — what is this flat actually worth?
 
 **Hook (0-5s):**
 

@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="apps/web/public/logo.svg" width="96" alt="AI Real Estate Assistant" />
+  <img src="apps/web/public/logo.svg" width="96" alt="PropVector AI Demo" />
 </div>
 
-# AI Real Estate Assistant
+# PropVector AI Demo
 
 **Ask in natural language. Get matched listings.**
 

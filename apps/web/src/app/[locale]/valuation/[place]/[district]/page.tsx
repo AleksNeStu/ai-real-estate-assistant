@@ -59,6 +59,7 @@ export async function generateMetadata({
       title,
       description,
       url,
+      siteName: 'PropVector AI Demo',
       type: 'website',
       images: [OG_IMAGE],
     },

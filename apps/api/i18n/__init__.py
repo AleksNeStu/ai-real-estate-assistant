@@ -1,5 +1,5 @@
 """
-Internationalization (i18n) module for AI Real Estate Assistant.
+Internationalization (i18n) module for PropVector AI Demo.
 """
 
 from .translations import (

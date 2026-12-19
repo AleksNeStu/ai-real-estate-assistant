@@ -1,4 +1,4 @@
-# AI Real Estate Assistant — Environment Variables
+# PropVector AI Demo — Environment Variables
 
 ## Required
 

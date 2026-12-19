@@ -1,6 +1,6 @@
 # Developer Guides
 
-This section contains comprehensive guides for developers working on the AI Real Estate Assistant project.
+This section contains comprehensive guides for developers working on the PropVector AI Demo project.
 
 ## Getting Started
 

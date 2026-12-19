@@ -1,6 +1,6 @@
 # Search Result Ranking Algorithm
 
-This document describes the multi-stage ranking pipeline used by the AI Real Estate Assistant.
+This document describes the multi-stage ranking pipeline used by the PropVector AI Demo.
 
 ## Overview
 

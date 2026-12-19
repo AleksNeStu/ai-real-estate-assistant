@@ -1,6 +1,6 @@
 # Request Flow
 
-This document describes the complete request flow through the AI Real Estate Assistant system.
+This document describes the complete request flow through the PropVector AI Demo system.
 
 ## Overview
 

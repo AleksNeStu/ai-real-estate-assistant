@@ -2,7 +2,7 @@
   "annotations": {
     "list": []
   },
-  "description": "AI Real Estate Assistant - Production Monitoring Dashboard",
+  "description": "PropVector AI Demo - Production Monitoring Dashboard",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
@@ -291,7 +291,7 @@
   },
   "timepicker": {},
   "timezone": "",
-  "title": "AI Real Estate Assistant - Production",
+  "title": "PropVector AI Demo - Production",
   "uid": "ai-real-estate-prod",
   "version": 1,
   "weekStart": ""

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Stop AI Real Estate Assistant Docker containers. Zero arguments.
+    Stop PropVector AI Demo Docker containers. Zero arguments.
 #>
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path (Split-Path $PSScriptRoot)

@@ -1,4 +1,4 @@
-# AI Real Estate Assistant — Deployment
+# PropVector AI Demo — Deployment
 
 ## Target
 

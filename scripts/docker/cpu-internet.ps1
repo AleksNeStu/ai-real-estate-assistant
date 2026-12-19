@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Docker CPU + Internet launcher for AI Real Estate Assistant.
+    Docker CPU + Internet launcher for PropVector AI Demo.
 .DESCRIPTION
     Runs the application in Docker with CPU-only mode and web search (SearXNG).
     Enables internet search for real-time property market data.
@@ -22,7 +22,7 @@ if ($Args -contains '--help' -or $Args -contains '-h' -or $Args -contains '-?') 
     @”
 Usage: cpu-internet.ps1 [options]
 
-Docker CPU + Internet launcher for AI Real Estate Assistant.
+Docker CPU + Internet launcher for PropVector AI Demo.
 Runs containers with CPU mode and SearXNG web search.
 
 Options:

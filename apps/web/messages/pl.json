@@ -652,7 +652,7 @@
     "neighborhoods": "Dzielnice"
   },
   "common": {
-    "appName": "AI Estate",
+    "appName": "PropVector AI",
     "save": "Zapisz",
     "cancel": "Anuluj",
     "delete": "Usuń",
@@ -855,7 +855,7 @@
     "loginRequired": "Zaloguj się, aby dodawać nieruchomości do ulubionych"
   },
   "home": {
-    "title": "Asystent Nieruchomości AI",
+    "title": "PropVector AI — Interaktywne Demo",
     "subtitle": "Inteligentne wyszukiwanie nieruchomości, analityka rynkowa i analizy inwestycyjne z wykorzystaniem zaawansowanego AI.",
     "startSearching": "Rozpocznij szukanie",
     "askAssistant": "Zapytaj asystenta",
@@ -1051,7 +1051,7 @@
       "cumulative": "Skumulowany",
       "equity": "Kapitał",
       "pageOf": "Strona {page} z {total}",
-      "footerBrand": "AI Real Estate Assistant - Analiza inwestycji",
+      "footerBrand": "PropVector AI Demo - Analiza inwestycji",
       "notAvailable": "brak danych",
       "scoreLabels": {
         "location": "Lokalizacja",
@@ -3213,7 +3213,7 @@
       "registerSource": "RCN · Rejestr Cen Nieruchomości — oficjalne ceny notarialne",
       "page": {
         "heading": "Wycena: {address}",
-        "title": "Wycena: {address} — AI Real Estate Assistant",
+        "title": "Wycena: {address} — PropVector AI Demo",
         "description": "Wycena opiera się na {count, plural, one {# zarejestrowanej sprzedaży} few {# zarejestrowanych sprzedaży} other {# zarejestrowanych sprzedaży}} z okresu {start} – {end}, odczytanych z oficjalnego rejestru cen notarialnych.",
         "basis": "{count, plural, one {# zarejestrowana sprzedaż} few {# zarejestrowane sprzedaże} other {# zarejestrowanych sprzedaży}} z okresu {start} – {end}, odczytane z oficjalnego rejestru cen notarialnych.",
         "noAnswerBody": "Dla tego adresu udało się znaleźć mniej niż pięć zarejestrowanych sprzedaży — to za mało, by wycenić. Sprzedaże są wypisane, wyceny nie ma.",
@@ -3338,7 +3338,7 @@
     "metrics": {
       "title": "Liczby",
       "description": "Z czego składa się ten projekt — policzone z samego repozytorium: dostawcy LLM, których trzyma rejestr backendu, cele wdrożeniowe z indeksu wdrożeń oraz liczby społeczności z dniem pomiaru.",
-      "datasetName": "AI Real Estate Assistant — metryki projektu",
+      "datasetName": "PropVector AI Demo — metryki projektu",
       "headline": {
         "providers": "Dostawcy LLM",
         "providersHint": "jeden rejestr, jedna lista",
@@ -4161,7 +4161,7 @@
         "uk": "Ukraiński"
       },
       "faq": {
-        "q1": "Czym jest AI Real Estate Assistant?",
+        "q1": "Czym jest PropVector AI Demo?",
         "a1": "Otwartoźródłowa konwersacyjna platforma AI do wyszukiwania nieruchomości, analityki i informacji o rynku. Zadaj pytanie w języku naturalnym, na przykład „mieszkanie 2-pokojowe w Krakowie poniżej 500 tys.”, i otrzymaj dopasowane oferty. Zbudowana w FastAPI, Next.js i ChromaDB.",
         "q2": "Czym różni się od Zillow, Rightmove lub Idealista?",
         "a2": "Jest oparta na AI i prowadzi rozmowę, zamiast być filtrem. Interfejs w języku naturalnym, hybrydowe wyszukiwanie semantyczne i po słowach kluczowych, łańcuch zapasowy wielu dostawców LLM oraz stos z licencją MIT, który można postawić samodzielnie, czynią ją przyjazną deweloperom alternatywą do budowania własnych rozwiązań nieruchomościowych.",
@@ -4514,8 +4514,8 @@
       "a6": "MIT. Skopiuj, zmień, wydaj. Wersja hostowana to ścieżka komercyjna dla zespołów, które wola elementy zarządzane zamiast prowadzić stos samodzielnie."
     },
     "footer": {
-      "brand": "AI Real Estate Assistant",
-      "tagline": "Darmowa, otwarta wersja. Utrzymuje ją NestLab Tech; wersja hostowana to PropVector AI.",
+      "brand": "PropVector AI Demo",
+      "tagline": "Publiczne demo PropVector AI — otwarte i możliwe do samodzielnego uruchomienia. Tworzone przez NestLab Tech; pełny produkt to PropVector AI (propvectorai.com).",
       "licenceLabel": "licencja",
       "licence": "MIT",
       "product": "Produkt",
@@ -4603,7 +4603,7 @@
     }
   },
   "shell": {
-    "brand": "AI Estate",
+    "brand": "PropVector AI",
     "nav": {
       "search": "Szukaj",
       "assistant": "Asystent",
@@ -4795,7 +4795,7 @@
       "reload": "Przeładuj"
     },
     "install": {
-      "title": "Zainstaluj AI Estate",
+      "title": "Zainstaluj PropVector AI",
       "body": "Otwórz z ekranu głównego, działa offline dla zapisanych elementów.",
       "install": "Zainstaluj",
       "notNow": "Nie teraz"

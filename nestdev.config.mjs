@@ -1,7 +1,7 @@
 /**
- * nestdev.config.mjs — AI Real Estate Assistant Development Configuration
+ * nestdev.config.mjs — PropVector AI Demo Development Configuration
  *
- * AI Real Estate Assistant: AI-powered assistant for real estate agencies
+ * PropVector AI Demo: AI-powered assistant for real estate agencies
  * (Next.js + FastAPI + ChromaDB)
  */
 export default {

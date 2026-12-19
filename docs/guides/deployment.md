@@ -1,6 +1,6 @@
 # Deployment Guide
 
-This guide covers deploying the AI Real Estate Assistant.
+This guide covers deploying the PropVector AI Demo.
 
 ## Table of Contents
 
@@ -16,7 +16,7 @@ This guide covers deploying the AI Real Estate Assistant.
 
 ## Overview
 
-The AI Real Estate Assistant consists of:
+The PropVector AI Demo consists of:
 
 1. **Backend**: FastAPI application (Python 3.12+)
 2. **Frontend**: Next.js application (React 19)

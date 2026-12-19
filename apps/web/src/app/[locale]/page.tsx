@@ -56,6 +56,7 @@ export async function generateMetadata({
     },
     openGraph: {
       url,
+      siteName: 'PropVector AI Demo',
       type: 'website',
       // A page that declares its own social block replaces the layout's, so
       // the image has to be named here or the landing page has no picture in

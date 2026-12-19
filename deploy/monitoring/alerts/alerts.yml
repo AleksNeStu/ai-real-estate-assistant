@@ -1,4 +1,4 @@
-# Prometheus alerting rules for AI Real Estate Assistant
+# Prometheus alerting rules for PropVector AI Demo
 # Deploy alongside Prometheus server
 
 groups:

@@ -1,7 +1,7 @@
 # API Reference (Generated)
 
 This file is generated from the committed OpenAPI schema snapshot (`docs/api/openapi.json`).
-- Source title: AI Real Estate Assistant - Modern
+- Source title: PropVector AI Demo - Modern
 - Source version: 1.0.0
 
 To regenerate:

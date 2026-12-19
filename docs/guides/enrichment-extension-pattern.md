@@ -1,6 +1,6 @@
 # Property Enrichment Extension Pattern
 
-This document describes how to create custom property enrichment hooks for the AI Real Estate Assistant.
+This document describes how to create custom property enrichment hooks for the PropVector AI Demo.
 
 ## Overview
 

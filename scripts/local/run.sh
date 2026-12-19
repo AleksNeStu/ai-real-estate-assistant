@@ -1,5 +1,5 @@
 #!/bin/bash
-# Local mode launcher for AI Real Estate Assistant (both services)
+# Local mode launcher for PropVector AI Demo (both services)
 # Runs both backend and frontend locally without Docker
 
 set -e
@@ -12,7 +12,7 @@ show_help() {
     cat << EOF
 Usage: run.sh [options]
 
-Local development launcher for AI Real Estate Assistant.
+Local development launcher for PropVector AI Demo.
 Runs both backend and frontend services locally.
 
 Options:
@@ -40,7 +40,7 @@ for arg in "$@"; do
     fi
 done
 
-echo "Starting AI Real Estate Assistant locally..."
+echo "Starting PropVector AI Demo locally..."
 echo "Project root: $PROJECT_ROOT"
 
 # Check if Python3 is available

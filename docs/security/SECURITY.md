@@ -1,4 +1,4 @@
-# Security Architecture — AI Real Estate Assistant v5.1.6
+# Security Architecture — PropVector AI Demo v5.1.6
 
 > The **canonical security policy** (responsible disclosure, supported versions,
 > response timeline) is the root [`SECURITY.md`](../../SECURITY.md) — GitHub reads
@@ -8,7 +8,7 @@
 **Last Updated:** 2026-11-06
 **Version:** 5.1.6
 
-This document outlines the security measures implemented in the AI Real Estate Assistant platform and provides guidelines for secure deployment and operation.
+This document outlines the security measures implemented in the PropVector AI Demo platform and provides guidelines for secure deployment and operation.
 
 ---
 

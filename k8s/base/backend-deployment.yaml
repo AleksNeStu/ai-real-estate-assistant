@@ -1,4 +1,4 @@
-# Base Kubernetes Deployment for AI Real Estate Assistant Backend
+# Base Kubernetes Deployment for PropVector AI Demo Backend
 # (TASK-017: Production Deployment Optimization)
 
 apiVersion: v1

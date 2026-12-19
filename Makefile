@@ -1,4 +1,4 @@
-# AI Real Estate Assistant - Makefile
+# PropVector AI Demo - Makefile
 # Quick commands for development, testing, and CI/CD
 #
 # Usage:
@@ -46,7 +46,7 @@ RESET := \033[0m
 ## ============================================================================
 
 help: ## Show this help message
-	@echo "$(BLUE)AI Real Estate Assistant - Available Commands$(RESET)"
+	@echo "$(BLUE)PropVector AI Demo - Available Commands$(RESET)"
 	@echo ""
 	@echo "$(GREEN)Security:$(RESET)"
 	@sed -n 's/^## security/\tmake &/p' $(MAKEFILE_LIST)
@@ -486,7 +486,7 @@ test-resilience:
 ## quickstart: Start app with pre-built GHCR images (no build needed, Task #67)
 quickstart:
 	@test -f deploy/compose/.env || cp deploy/compose/.env.example deploy/compose/.env
-	@echo "Starting AI Real Estate Assistant with pre-built images..."
+	@echo "Starting PropVector AI Demo with pre-built images..."
 	@echo "Edit deploy/compose/.env to add your LLM API key."
 	docker compose -f deploy/compose/docker-compose.quick.yml up -d
 	@echo ""

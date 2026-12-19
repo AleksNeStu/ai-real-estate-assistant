@@ -1,4 +1,4 @@
-title = "Gitleaks Configuration for AI Real Estate Assistant"
+title = "Gitleaks Configuration for PropVector AI Demo"
 
 # Extend the default base configuration
 [extend]
