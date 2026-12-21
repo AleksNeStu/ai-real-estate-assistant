@@ -783,7 +783,7 @@ yarl==1.25.1
     # via
     #   -r requirements.txt
     #   aiohttp
-zstandard==0.25.0
+zstandard==0.26.0
     # via
     #   -r requirements.txt
     #   langsmith
