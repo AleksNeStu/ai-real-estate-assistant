@@ -64,7 +64,7 @@
     "@playwright/test": "^1.66.1",
     "concurrently": "^10.1.0",
     "eslint": "^9.39.3",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "wait-on": "^8.0.5"
   },
   "overrides": {
