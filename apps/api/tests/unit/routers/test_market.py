@@ -5,6 +5,7 @@ Task #84: Market Trends Dashboard
 """
 
 from collections.abc import AsyncGenerator
+from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -14,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.deps.auth import get_current_active_user
 from api.routers import market
+from api.routers.market import MarketTrendPoint, _trend_over_time
 from data.schemas import ListingType, Property, PropertyCollection, PropertyType
 from db.database import get_db
 
@@ -417,3 +419,39 @@ class TestMarketTruth:
             ).json()
         assert data["cheaper_area"] == "Kraków"
         assert data["price_difference"] == 300000
+
+
+class TestTrendOverTime:
+    """A trend is a change between periods, not between halves of one list."""
+
+    @staticmethod
+    def _points(*rows):
+        return [
+            MarketTrendPoint(
+                period=f"2026-{month:02d}",
+                start_date=datetime(2026, month, 1),
+                end_date=datetime(2026, month, 28),
+                average_price=median,
+                median_price=median,
+                volume=volume,
+            )
+            for month, (median, volume) in enumerate(rows, start=1)
+        ]
+
+    def test_one_month_has_no_trend_however_many_listings_it_holds(self):
+        assert _trend_over_time(self._points((671016, 500))) == ("insufficient_data", None, "low")
+
+    def test_a_month_with_a_listing_or_two_is_not_compared(self):
+        points = self._points((100, 1), (500, 50), (505, 50))
+        direction, change, _ = _trend_over_time(points)
+        assert direction == "stable"
+        assert change == pytest.approx(1.0)
+
+    def test_the_confidence_grows_with_the_periods_and_their_samples(self):
+        assert _trend_over_time(self._points((100, 50), (110, 50)))[2] == "low"
+        assert _trend_over_time(self._points(*[(100 + m, 12) for m in range(3)]))[2] == "medium"
+        direction, change, confidence = _trend_over_time(
+            self._points(*[(100 - 2 * m, 30) for m in range(6)])
+        )
+        assert (direction, confidence) == ("decreasing", "high")
+        assert change == pytest.approx(-10.0)

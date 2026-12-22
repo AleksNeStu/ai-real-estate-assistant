@@ -165,6 +165,33 @@ def _insights(listings: list[Property], listing_type: str) -> MarketInsights:
     )
 
 
+# A period under this many listings has a median, and not one to compare on.
+MIN_PERIOD_LISTINGS = 5
+
+
+def _trend_over_time(points: list[MarketTrendPoint]) -> tuple[str, Optional[float], str]:
+    """The direction, the change in percent and the confidence of a series.
+
+    The last period is compared with the first. A trend is a change over time,
+    so one period has none, however many listings it holds: the demo once
+    said "+66%, high confidence" about a single month.
+    """
+    periods = [p for p in points if p.volume >= MIN_PERIOD_LISTINGS and p.median_price]
+    if len(periods) < 2:
+        return "insufficient_data", None, "low"
+    first, last = periods[0], periods[-1]
+    change = (last.median_price - first.median_price) / first.median_price * 100
+    direction = "stable" if abs(change) < 2 else "increasing" if change > 0 else "decreasing"
+    thinnest = min(p.volume for p in periods)
+    if len(periods) >= 6 and thinnest >= 20:
+        confidence = "high"
+    elif len(periods) >= 3 and thinnest >= 10:
+        confidence = "medium"
+    else:
+        confidence = "low"
+    return direction, change, confidence
+
+
 @router.get(
     "/trends",
     response_model=MarketTrendsResponse,
@@ -207,7 +234,6 @@ async def get_market_trends(
             interval=interval,
             months_back=months_back,
         )
-        price_trend = insights.get_price_trend()
     except Exception as exc:  # noqa: BLE001 - the page says "not enough data"
         logger.warning("Market trends could not be computed: %s", sanitize_for_log(exc))
         return empty
@@ -225,15 +251,15 @@ async def get_market_trends(
         )
         for point in historical
     ]
-    insufficient = price_trend.direction.value == "insufficient_data"
+    direction, change_percent, confidence = _trend_over_time(data_points)
     return MarketTrendsResponse(
         city=city_name,
         district=district,
         interval=interval,
         data_points=data_points,
-        trend_direction=price_trend.direction.value,
-        change_percent=None if insufficient else price_trend.change_percent,
-        confidence=price_trend.confidence,
+        trend_direction=direction,
+        change_percent=change_percent,
+        confidence=confidence,
         listing_type=listing_type,
         sample_size=len(listings),
     )
