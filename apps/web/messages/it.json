@@ -1581,7 +1581,8 @@
       "description": "Descrizione",
       "location": "Posizione",
       "features": "Caratteristiche",
-      "contact": "Contatta l’agente"
+      "contact": "Contatta l’agente",
+      "notProvided": "Non indicato"
     },
     "estimateLabel": "Rata mensile stimata: {value}",
     "estimateTitle": "Rata mensile stimata con {down} % di anticipo, {years} anni fissi al {rate} % TAEG. Non è un'offerta di credito.",

@@ -68,13 +68,14 @@ class MarketStatistics(BaseModel):
     std_dev: float = Field(description="Standard deviation of prices")
 
     # Room statistics
-    avg_rooms: float = Field(description="Average number of rooms")
+    avg_rooms: Optional[float] = Field(description="Average number of rooms")
     avg_area: Optional[float] = Field(None, description="Average area in sqm")
 
     # Amenity statistics
-    parking_percentage: float = Field(description="Percentage with parking")
-    garden_percentage: float = Field(description="Percentage with garden")
-    furnished_percentage: float = Field(description="Percentage furnished")
+    # Among the listings that state it. None when no listing does.
+    parking_percentage: Optional[float] = Field(description="Percentage with parking")
+    garden_percentage: Optional[float] = Field(description="Percentage with garden")
+    furnished_percentage: Optional[float] = Field(description="Percentage furnished")
 
     # Location breakdown
     cities: Dict[str, int] = Field(default_factory=dict, description="Properties by city")
@@ -97,6 +98,18 @@ class LocationInsights(BaseModel):
     price_comparison: Optional[str] = None  # "above_average", "below_average", "average"
     # The currency the prices are in - the currency of the listings themselves.
     currency: Optional[str] = None
+
+
+def _share_that_says_yes(answers: pd.Series) -> Optional[float]:
+    """The percentage of "yes" among the listings that answer at all."""
+    known = answers.dropna()
+    return float(known.astype(bool).mean() * 100) if len(known) else None
+
+
+def _mean_or_none(values: pd.Series) -> Optional[float]:
+    """The average of the listings that state the number."""
+    average = values.mean()
+    return None if pd.isna(average) else float(average)
 
 
 def _dominant_currency(city_df: pd.DataFrame) -> Optional[str]:
@@ -124,7 +137,7 @@ class PropertyTypeInsights(BaseModel):
     count: int
     avg_price: float
     median_price: float
-    avg_rooms: float
+    avg_rooms: Optional[float]
     avg_area: Optional[float] = None
     popular_locations: List[str] = Field(default_factory=list)
 
@@ -205,6 +218,12 @@ class MarketInsights:
         if "last_updated" in df.columns:
             df["last_updated"] = pd.to_datetime(df["last_updated"])
 
+        # A column where some listings are silent stays numeric: a silent cell
+        # is NaN, and the averages skip it.
+        for column in ("rooms", "bathrooms", "year_built"):
+            if column in df.columns:
+                df[column] = pd.to_numeric(df[column], errors="coerce")
+
         return df
 
     def _calculate_statistics(self, df: pd.DataFrame) -> MarketStatistics:
@@ -241,11 +260,11 @@ class MarketInsights:
             min_price=float(df["price"].min()),
             max_price=float(df["price"].max()),
             std_dev=float(df["price"].std()),
-            avg_rooms=float(df["rooms"].mean()),
+            avg_rooms=_mean_or_none(df["rooms"]),
             avg_area=float(avg_area) if avg_area is not None and not np.isnan(avg_area) else None,
-            parking_percentage=float(df["has_parking"].mean() * 100),
-            garden_percentage=float(df["has_garden"].mean() * 100),
-            furnished_percentage=float(df["is_furnished"].mean() * 100),
+            parking_percentage=_share_that_says_yes(df["has_parking"]),
+            garden_percentage=_share_that_says_yes(df["has_garden"]),
+            furnished_percentage=_share_that_says_yes(df["is_furnished"]),
             cities=df["city"].value_counts().to_dict(),
             property_types=df["property_type"].value_counts().to_dict(),
             avg_price_per_sqm=(
@@ -387,12 +406,16 @@ class MarketInsights:
 
         # Amenity availability
         amenity_availability = {
-            "parking": float(city_df["has_parking"].mean() * 100),
-            "garden": float(city_df["has_garden"].mean() * 100),
-            "pool": float(city_df["has_pool"].mean() * 100),
-            "furnished": float(city_df["is_furnished"].mean() * 100),
-            "balcony": float(city_df["has_balcony"].mean() * 100),
-            "elevator": float(city_df["has_elevator"].mean() * 100),
+            name: share
+            for name, column in (
+                ("parking", "has_parking"),
+                ("garden", "has_garden"),
+                ("pool", "has_pool"),
+                ("furnished", "is_furnished"),
+                ("balcony", "has_balcony"),
+                ("elevator", "has_elevator"),
+            )
+            if (share := _share_that_says_yes(city_df[column])) is not None
         }
 
         # Price comparison to overall market
@@ -769,7 +792,7 @@ class MarketInsights:
             count=len(type_df),
             avg_price=float(type_df["price"].mean()),
             median_price=float(type_df["price"].median()),
-            avg_rooms=float(type_df["rooms"].mean()),
+            avg_rooms=_mean_or_none(type_df["rooms"]),
             avg_area=avg_area,
             popular_locations=popular_locations,
         )
@@ -812,9 +835,10 @@ class MarketInsights:
         impact = {}
 
         for amenity in amenities:
-            mask = self.df[amenity].fillna(False).astype(bool)
-            with_amenity = self.df[mask]["price"].mean()
-            without_amenity = self.df[~mask]["price"].mean()
+            answered = self.df[self.df[amenity].notna()]
+            mask = answered[amenity].astype(bool)
+            with_amenity = answered[mask]["price"].mean()
+            without_amenity = answered[~mask]["price"].mean()
 
             if pd.notna(with_amenity) and pd.notna(without_amenity) and without_amenity > 0:
                 percent_diff = float(((with_amenity - without_amenity) / without_amenity) * 100)
@@ -851,8 +875,8 @@ class MarketInsights:
             (df_with_score["rooms"] - df_with_score["rooms"].min())
             / (df_with_score["rooms"].max() - df_with_score["rooms"].min())
             if df_with_score["rooms"].max() != df_with_score["rooms"].min()
-            else 0.5
-        )
+            else pd.Series(0.5, index=df_with_score.index)
+        ).fillna(0.5)
 
         # Count amenities
         amenity_cols = [
@@ -863,7 +887,7 @@ class MarketInsights:
             "has_balcony",
             "has_elevator",
         ]
-        df_with_score["amenity_count"] = df_with_score[amenity_cols].sum(axis=1)
+        df_with_score["amenity_count"] = df_with_score[amenity_cols].eq(True).sum(axis=1)
         amenity_norm = df_with_score["amenity_count"] / 6  # 6 total amenities
 
         # Calculate value score (weighted combination)

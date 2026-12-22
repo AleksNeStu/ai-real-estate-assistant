@@ -211,8 +211,17 @@ export function AreaComparisonComponent() {
                   {t('areaComparison.amenityAvailability')}
                 </h3>
                 <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
-                  {Object.entries(comparison.area1.amenity_availability).map(([key, val1]) => {
-                    const val2 = comparison.area2.amenity_availability?.[key] ?? 0;
+                  {[
+                    ...new Set([
+                      ...Object.keys(comparison.area1.amenity_availability),
+                      ...Object.keys(comparison.area2.amenity_availability ?? {}),
+                    ]),
+                  ].map((key) => {
+                    const shares = [comparison.area1, comparison.area2].map((area) => {
+                      const share = area.amenity_availability?.[key];
+                      // No listing in the area states it, which is not zero.
+                      return share === undefined ? '–' : `${share.toFixed(0)}%`;
+                    });
                     const amenityKey = AMENITY_LABEL_KEYS[key];
                     const amenityLabel = amenityKey
                       ? tInv(`areaComparison.amenities.${amenityKey}`)
@@ -224,7 +233,7 @@ export function AreaComparisonComponent() {
                       >
                         <span className="truncate text-label text-foreground">{amenityLabel}</span>
                         <span className="font-mono text-annot text-muted-foreground">
-                          {val1.toFixed(0)}% / {val2.toFixed(0)}%
+                          {shares.join(' / ')}
                         </span>
                       </div>
                     );

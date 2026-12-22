@@ -11,6 +11,7 @@ from faker import Faker
 from yarl import URL
 
 from core.security_utils import sanitize_for_log
+from data.schemas import AMENITY_FLAGS
 
 # Configure logger
 logger = logging.getLogger(__name__)
@@ -23,6 +24,20 @@ pd.options.future.no_silent_downcasting = True
 
 # Source type constants for tracking
 SourceType = Literal["csv", "excel", "url", "unknown"]
+
+
+_YES = {"yes", "y", "true", "1", "1.0", "tak", "да", "ja", "si", "sí", "sì", "sim", "evet", "так"}
+_NO = {"no", "n", "false", "0", "0.0", "nie", "нет", "nein", "não", "nao", "hayır", "ні"}
+
+
+def _read_answer(cell: Any) -> Optional[bool]:
+    """Yes, no, or None when the cell does not answer the question."""
+    word = str(cell).strip().lower()
+    if word in _YES:
+        return True
+    if word in _NO:
+        return False
+    return None
 
 
 class DataLoaderCsv:
@@ -128,19 +143,6 @@ class DataLoaderCsv:
         return df_formatted
 
     @staticmethod
-    def bathrooms_fake(rooms: float) -> float:
-        # Add 'bathrooms': Either 1 or 2, check consistency with 'rooms' (e.g., bathrooms should be realistic)
-        if pd.isna(rooms) or rooms < 2:
-            return 1.0
-        return float(np.random.choice([1.0, 2.0]))
-
-    @staticmethod
-    def price_media_fake(price: float) -> float:
-        # Add 'price_media': Fake values like internet, gas, electricity, not more than 20% of 'price'
-        # Generate a fake price for utilities, up to 20% of the 'price'
-        return round(np.random.uniform(0, 0.2 * price), 2)
-
-    @staticmethod
     def camel_to_snake(name: str) -> str:
         s1 = re.sub("(.)([A-Z][a-z]+)", r"\1_\2", name)
         return re.sub("([a-z0-9])([A-Z])", r"\1_\2", s1).lower()
@@ -183,14 +185,13 @@ class DataLoaderCsv:
         if "rooms" not in df_copy.columns:
             # Try to find rooms column
             room_cols = [
-                col for col in df_copy.columns if "room" in col.lower() or "bedroom" in col.lower()
+                col
+                for col in df_copy.columns
+                # A bathroom or a bike room is not a room count.
+                if re.search(r"(?<!bath)(?<!bike_)(?<!bike)room", col.lower())
             ]
             if room_cols:
                 df_copy = df_copy.rename(columns={room_cols[0]: "rooms"})
-            else:
-                df_copy["rooms"] = 2.0
-        else:
-            df_copy["rooms"] = df_copy["rooms"].fillna(2.0)
 
         # Prefer canonical 'area_sqm'
         if "area_sqm" not in df_copy.columns:
@@ -318,23 +319,12 @@ class DataLoaderCsv:
         # Replace values with True/False
         df_final = df_final.replace({"yes": True, "no": False})
 
-        # Normalize boolean columns: fill NaN -> False and coerce to bool
-        bool_cols = [
-            "has_parking",
-            "has_garden",
-            "has_pool",
-            "has_garage",
-            "has_bike_room",
-            "is_furnished",
-            "pets_allowed",
-            "has_balcony",
-            "has_elevator",
-        ]
-        for col in bool_cols:
+        # A yes-or-no column keeps three answers: yes, no and not stated.
+        for col in AMENITY_FLAGS:
             if col in df_final.columns:
-                series = df_final[col].fillna(False)
-                series = series.map(lambda v: bool(v) if not pd.isna(v) else False)
-                df_final[col] = series.astype(bool)
+                df_final[col] = pd.Series(
+                    [_read_answer(v) for v in df_final[col]], index=df_final.index, dtype=object
+                )
 
         # Replace int to float where applicable (avoid silent downcasting)
         def _to_float_series(s: pd.Series) -> pd.Series:
@@ -347,65 +337,23 @@ class DataLoaderCsv:
             lambda x: _to_float_series(x) if pd.api.types.is_integer_dtype(x) else x
         )
 
-        # Bathrooms normalization (best effort)
-        if "bathrooms" not in df_final.columns and "rooms" in df_final.columns:
-            # Vectorized bathroom estimation
-            df_final["bathrooms"] = 1.0
-
-            # Find properties with 2+ rooms
-            mask_large = df_final["rooms"] >= 2
-
-            if mask_large.any():
-                # Randomly assign 1.0 or 2.0 to large properties
-                # We use numpy to generate random choices for the masked selection
-                random_baths = np.random.choice([1.0, 2.0], size=mask_large.sum())
-                df_final.loc[mask_large, "bathrooms"] = random_baths
-
-        elif "bathrooms" in df_final.columns:
-            df_final["bathrooms"] = df_final["bathrooms"].fillna(1.0)
-
-        for field in ["has_garden", "has_pool", "has_garage", "has_bike_room"]:
-            if field not in df_final.columns:
-                df_final[field] = np.random.choice([True, False], size=len(df_final))
-        if "has_elevator" not in df_final.columns:
-            df_final["has_elevator"] = np.random.choice([True, False], size=len(df_final))
-
-        # Year built normalization
-        if "year_built" not in df_final.columns:
-            year_cols = [
-                col
-                for col in df_final.columns
-                if any(x in col.lower() for x in ["year_built", "construction_year", "built_year"])
-            ]
-            if year_cols:
-                df_final = df_final.rename(columns={year_cols[0]: "year_built"})
-            else:
-                df_final["year_built"] = np.random.randint(1970, 2025, size=len(df_final))
-        else:
-            df_final["year_built"] = df_final["year_built"].fillna(2000)
-
-        # Energy rating normalization
-        if "energy_rating" not in df_final.columns:
-            energy_cols = [
-                col
-                for col in df_final.columns
-                if any(x in col.lower() for x in ["energy_rating", "energy_class", "epc"])
-            ]
-            if energy_cols:
-                df_final = df_final.rename(columns={energy_cols[0]: "energy_rating"})
-            else:
-                df_final["energy_rating"] = np.random.choice(
-                    ["A", "B", "C", "D", "E", "F", "G"], size=len(df_final)
-                )
-        else:
-            df_final["energy_rating"] = df_final["energy_rating"].fillna("C")
+        # Other names for the same facts. A fact without a column stays absent:
+        # the listing says nothing about it, and neither does the import.
+        for name, spellings in (
+            ("year_built", ("year_built", "construction_year", "built_year")),
+            ("energy_rating", ("energy_rating", "energy_class", "epc")),
+        ):
+            if name not in df_final.columns:
+                found = [c for c in df_final.columns if any(x in c.lower() for x in spellings)]
+                if found:
+                    df_final = df_final.rename(columns={found[0]: name})
 
         # Log added columns and final row count
         header_final = df_final.columns.tolist()
         diff_header = set(header_final) - set(header)
 
         if diff_header:
-            logger.info("Added columns with generated data: %s", sanitize_for_log(diff_header))
+            logger.info("Columns added or renamed: %s", sanitize_for_log(diff_header))
         logger.info("Formatted data frame rows: %s", len(df_final))
 
         return df_final

@@ -162,17 +162,13 @@ class OverpassAdapter(ExternalSourceAdapter):
                         tags.get("building"), tags.get("amenity")
                     ),
                     "listing_type": filters.listing_type or "rent",
-                    # Generate estimated values for demo purposes
-                    "price": self._estimate_price(tags, filters),
-                    "currency": "EUR",
-                    "rooms": self._estimate_rooms(tags.get("building")),
-                    "bathrooms": 1.0,
-                    "area_sqm": self._estimate_area(tags),
+                    # The map knows buildings, not offers: it states no price, no
+                    # rooms and no area, so the listing carries none.
                     "year_built": self._parse_year(tags.get("start_date")),
                     "source_url": self._build_osm_url(str(element.get("id")), element.get("type")),
                     "source_platform": "overpass",
-                    "has_parking": tags.get("parking") is not None,
-                    "has_garden": tags.get("garden") is not None,
+                    "has_parking": True if "parking" in tags else None,
+                    "has_garden": True if "garden" in tags else None,
                 }
 
                 properties.append(prop)
@@ -238,75 +234,12 @@ class OverpassAdapter(ExternalSourceAdapter):
         else:
             return "apartment"
 
-    def _estimate_price(self, tags: Dict[str, str], filters: PortalFilter) -> float:
-        """Estimate price based on building characteristics."""
-        import random
-
-        # Base price by city
-        base_prices: Dict[str, float] = {
-            "warsaw": 2500,
-            "krakow": 2200,
-            "wroclaw": 2000,
-            "poznan": 2100,
-            "gdansk": 2000,
-        }
-
-        city_lower = (tags.get("addr:city") or "").lower()
-        base: float = base_prices.get(city_lower, 1800)
-
-        # Adjust by building type
-        building = tags.get("building", "").lower()
-        if building in ["house", "detached"]:
-            base *= 1.5
-        elif building == "apartments":
-            base *= 1.0
-
-        # Add random variation
-        base = base * random.uniform(0.8, 1.2)
-
-        # Apply filters
-        if filters.min_price:
-            base = max(base, filters.min_price)
-        if filters.max_price:
-            base = min(base, filters.max_price)
-
-        return round(base, 2)
-
-    def _estimate_rooms(self, building_type: Optional[str]) -> float:
-        """Estimate number of rooms based on building type."""
-        if not building_type:
-            return 2.0
-
-        building_lower = building_type.lower()
-
-        if building_lower in ["house", "detached", "semidetached_house"]:
-            return 4.0
-        elif building_lower == "apartments":
-            return 2.0
-        else:
-            return 2.0
-
-    def _estimate_area(self, tags: Dict[str, str]) -> float:
-        """Estimate area based on building characteristics."""
-        import random
-
-        building = tags.get("building", "").lower()
-
-        if building in ["house", "detached"]:
-            return round(random.uniform(80, 200), 1)
-        elif building == "apartments":
-            return round(random.uniform(30, 120), 1)
-        else:
-            return round(random.uniform(50, 100), 1)
-
-    def _parse_year(self, year_str: Optional[str]) -> int:
-        """Parse year from OSM start_date tag."""
-        if not year_str:
-            return 2000
+    def _parse_year(self, year_str: Optional[str]) -> Optional[int]:
+        """Parse year from OSM start_date tag. None when the map does not say."""
         try:
-            return int(year_str)
+            return int(year_str) if year_str else None
         except (ValueError, TypeError):
-            return 2000
+            return None
 
     def _build_osm_url(self, osm_id: str, osm_type: Any) -> str:
         """Build OpenStreetMap browse URL for an element."""

@@ -264,7 +264,8 @@
       "energyRating": "Energy rating",
       "rent": "Monthly rent",
       "sourceLabel": "Source:",
-      "readOn": "read on"
+      "readOn": "read on",
+      "notProvided": "Not provided"
     },
     "estimateLabel": "Estimated monthly payment {value}",
     "estimateTitle": "Estimated monthly payment with {down}% down, {years}-year fixed at {rate}% APR. Not a lending offer.",
@@ -1908,7 +1909,7 @@
       "report": "the report",
       "prepared": "prepared {date}",
       "askingVsValue": "Asking vs value",
-      "summary": "Based on {count} comparable sales, adjusted for size, age and floor. Not a formal appraisal.",
+      "summary": "Based on {count} comparable properties, adjusted for size, age and floor. Not a formal appraisal.",
       "similarity": "similarity",
       "inventoryDays": "Days on the market",
       "rangeLabel": "Range"
@@ -1926,7 +1927,7 @@
       "rawDataExport": "Raw data export",
       "downloadJson": "Download JSON",
       "shareLink": "Share Link",
-      "copyShareableUrl": "Copy shareable URL",
+      "copyShareableUrl": "Opens without an account until you turn it off",
       "copied": "Copied!",
       "copyLink": "Copy Link",
       "reportId": "Report ID:",
@@ -1935,8 +1936,8 @@
       "createNew": "Create New Report",
       "failedDownload": "Failed to download PDF",
       "title": "Export",
-      "withComparables": "Include comparables table",
-      "withMap": "Include map"
+      "stopSharing": "Turn the link off",
+      "failedShare": "The link was not changed. Please try again."
     },
     "comparablesExtra": {
       "notAvailable": "N/A"
@@ -1944,7 +1945,14 @@
     "stepOf": "step {step} of {total}",
     "back": "Back",
     "next": "Next",
-    "continueToExport": "Continue to export"
+    "continueToExport": "Continue to export",
+    "shared": {
+      "title": "Market analysis",
+      "missing": "This link does not open a report.",
+      "missingHint": "It was turned off or it has expired. Ask the agent who sent it for a new one.",
+      "unreachable": "The report cannot be opened right now.",
+      "unreachableHint": "Please try again in a minute."
+    }
   },
   "admin": {
     "dataSources": {
@@ -2585,6 +2593,21 @@
           "note": "Drip campaigns and pipeline automation on top of this board are part of",
           "noteLink": "PropVector AI."
         }
+      },
+      "inbox": {
+        "title": "Waiting for your answer",
+        "empty": "Nobody is waiting for an answer.",
+        "message": "Message",
+        "viewing": "Viewing",
+        "listing": "Listing",
+        "reply": "Reply",
+        "answered": "Mark as answered",
+        "confirm": "Confirm",
+        "decline": "Decline",
+        "visitorIsTold": "The visitor gets your answer by e-mail.",
+        "visitorIsNotTold": "This installation cannot send e-mail. Write to the visitor yourself.",
+        "loadFailed": "Your messages could not be loaded.",
+        "answerFailed": "Your answer was not saved. Please try again."
       }
     },
     "knowledge": {

@@ -170,35 +170,21 @@ class TestOverpassAdapter:
         assert addr["postcode"] == "00-001"
         assert "Marszałkowska 100" in addr["full"]
 
-    def test_estimate_price_warsaw(self, adapter):
-        """Verify price estimation for Warsaw."""
-        tags = {"addr:city": "Warsaw", "building": "apartments"}
-        filters = PortalFilter(city="Warsaw")
+    def test_the_map_states_no_offer(self, adapter):
+        """A building on the map has no price, rooms or area until somebody states them."""
+        element = {
+            "id": 1,
+            "type": "way",
+            "center": {"lat": 52.2, "lon": 21.0},
+            "tags": {"building": "apartments", "addr:city": "Warsaw", "addr:street": "Prosta"},
+        }
 
-        price = adapter._estimate_price(tags, filters)
+        (listing,) = adapter._parse_osm_response(
+            {"elements": [element]}, PortalFilter(city="Warsaw")
+        )
 
-        # Warsaw base is 2500, with random variation
-        assert 2000 <= price <= 3000
-
-    def test_estimate_price_house_premium(self, adapter):
-        """Verify house price has premium over apartment."""
-        tags = {"addr:city": "Warsaw", "building": "house"}
-        filters = PortalFilter(city="Warsaw")
-
-        price = adapter._estimate_price(tags, filters)
-
-        # House should have 1.5x premium
-        assert 3000 <= price <= 4500
-
-    def test_estimate_rooms_apartment(self, adapter):
-        """Verify room estimation for apartments."""
-        rooms = adapter._estimate_rooms("apartments")
-        assert rooms == 2.0
-
-    def test_estimate_rooms_house(self, adapter):
-        """Verify room estimation for houses."""
-        rooms = adapter._estimate_rooms("house")
-        assert rooms == 4.0
+        assert not {"price", "rooms", "bathrooms", "area_sqm"} & set(listing)
+        assert (listing["year_built"], listing["has_garden"]) == (None, None)
 
     def test_build_osm_url_way(self, adapter):
         """Verify OSM URL generation for way element."""

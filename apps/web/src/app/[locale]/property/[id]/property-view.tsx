@@ -162,13 +162,18 @@ export default function PropertyView({
     property.address ||
     [property.district, property.city, property.country].filter(Boolean).join(', ');
 
+  const stated = (value: string | number | null | undefined) =>
+    value ? String(value) : tDetails('notProvided');
+
   const facts = [
     property.property_type
       ? { label: tDetails('propertyType'), value: property.property_type }
       : null,
     property.listing_type ? { label: tDetails('listingType'), value: property.listing_type } : null,
     property.rooms ? { label: tDetails('rooms'), value: String(property.rooms) } : null,
-    property.bathrooms ? { label: tDetails('bathrooms'), value: String(property.bathrooms) } : null,
+    // The facts a buyer asks about first are listed even when the source is
+    // silent: a missing line would read as "nothing to say here".
+    { label: tDetails('bathrooms'), value: stated(property.bathrooms) },
     property.area_sqm ? { label: tDetails('area'), value: `${property.area_sqm} m²` } : null,
     property.floor !== undefined && property.floor !== null
       ? { label: tDetails('floor'), value: String(property.floor) }
@@ -176,12 +181,8 @@ export default function PropertyView({
     property.total_floors
       ? { label: tDetails('totalFloors'), value: String(property.total_floors) }
       : null,
-    property.year_built
-      ? { label: tDetails('yearBuilt'), value: String(property.year_built) }
-      : null,
-    property.energy_rating
-      ? { label: tDetails('energyRating'), value: property.energy_rating }
-      : null,
+    { label: tDetails('yearBuilt'), value: stated(property.year_built) },
+    { label: tDetails('energyRating'), value: stated(property.energy_rating) },
   ].filter((fact): fact is { label: string; value: string } => fact !== null);
 
   const features = [

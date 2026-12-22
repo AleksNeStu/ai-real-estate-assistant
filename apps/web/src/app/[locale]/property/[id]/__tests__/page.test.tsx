@@ -148,6 +148,19 @@ describe('the listing page', () => {
     expect(screen.getByText('rent')).toBeInTheDocument();
   });
 
+  it('says a fact is not provided instead of leaving it out', async () => {
+    (api.getProperty as jest.Mock).mockResolvedValue({
+      ...mockProperty,
+      bathrooms: null,
+      year_built: null,
+      energy_rating: undefined,
+    });
+
+    await renderPage('listing-1');
+
+    expect(await screen.findAllByText('Not provided')).toHaveLength(3);
+  });
+
   it('renders the comparables', async () => {
     await renderPage('listing-1');
 

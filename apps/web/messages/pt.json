@@ -1581,7 +1581,8 @@
       "description": "Descrição",
       "location": "Localização",
       "features": "Características",
-      "contact": "Contactar o agente"
+      "contact": "Contactar o agente",
+      "notProvided": "Não indicado"
     },
     "estimateLabel": "Parcela mensal estimada: {value}",
     "estimateTitle": "Parcela mensal estimada com {down} % de entrada, {years} anos fixos a {rate} % APR. Não é uma oferta de crédito.",

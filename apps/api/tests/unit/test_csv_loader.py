@@ -314,58 +314,6 @@ class TestLoadFormatDf:
 
 
 # ---------------------------------------------------------------------------
-# DataLoaderCsv.bathrooms_fake
-# ---------------------------------------------------------------------------
-
-
-class TestBathroomsFake:
-    """Tests for bathrooms_fake static method."""
-
-    def test_nan_returns_one(self):
-        assert DataLoaderCsv.bathrooms_fake(float("nan")) == 1.0
-
-    def test_less_than_two_rooms_returns_one(self):
-        assert DataLoaderCsv.bathrooms_fake(1.0) == 1.0
-        assert DataLoaderCsv.bathrooms_fake(0.5) == 1.0
-        assert DataLoaderCsv.bathrooms_fake(1.9) == 1.0
-
-    def test_two_or_more_rooms_returns_valid(self):
-        v = DataLoaderCsv.bathrooms_fake(2.0)
-        assert v in (1.0, 2.0)
-
-    def test_many_rooms_returns_valid(self):
-        v = DataLoaderCsv.bathrooms_fake(5.0)
-        assert v in (1.0, 2.0)
-
-
-# ---------------------------------------------------------------------------
-# DataLoaderCsv.price_media_fake
-# ---------------------------------------------------------------------------
-
-
-class TestPriceMediaFake:
-    """Tests for price_media_fake static method."""
-
-    def test_returns_non_negative(self):
-        result = DataLoaderCsv.price_media_fake(1000.0)
-        assert result >= 0
-
-    def test_within_20_percent_of_price(self):
-        price = 1000.0
-        for _ in range(50):
-            result = DataLoaderCsv.price_media_fake(price)
-            assert result <= 0.2 * price
-
-    def test_zero_price_returns_zero(self):
-        result = DataLoaderCsv.price_media_fake(0.0)
-        assert result == 0.0
-
-    def test_rounded_to_two_decimals(self):
-        result = DataLoaderCsv.price_media_fake(999.99)
-        assert result == round(result, 2)
-
-
-# ---------------------------------------------------------------------------
 # DataLoaderCsv.camel_to_snake
 # ---------------------------------------------------------------------------
 
@@ -419,7 +367,7 @@ class TestFormatDf:
         out = DataLoaderCsv.format_df(df)
         assert "city" in out.columns
         assert "rooms" in out.columns
-        assert "bathrooms" in out.columns
+        assert "bathrooms" not in out.columns
         assert isinstance(out.loc[0, "rooms"], float)
         assert len(out) == 2
 
@@ -466,17 +414,6 @@ class TestFormatDf:
         df = pd.DataFrame({"city": ["Warsaw"], "price": [1000], "bedroom": [3]})
         out = DataLoaderCsv.format_df(df)
         assert "rooms" in out.columns
-
-    def test_no_rooms_column_adds_default(self):
-        df = pd.DataFrame({"city": ["Warsaw"], "price": [1000]})
-        out = DataLoaderCsv.format_df(df)
-        assert "rooms" in out.columns
-        assert out.loc[0, "rooms"] == 2.0
-
-    def test_rooms_nan_filled_with_default(self):
-        df = pd.DataFrame({"city": ["Warsaw"], "price": [1000], "rooms": [None]})
-        out = DataLoaderCsv.format_df(df)
-        assert out.loc[0, "rooms"] == 2.0
 
     def test_area_synonym_renamed(self):
         df = pd.DataFrame({"city": ["Warsaw"], "price": [1000], "size": [50]})
@@ -610,36 +547,6 @@ class TestFormatDf:
         # rooms is int in input, should be float
         assert pd.api.types.is_float_dtype(out["rooms"]) or isinstance(out.loc[0, "rooms"], float)
 
-    def test_bathrooms_generated_from_rooms(self):
-        df = pd.DataFrame({"city": ["A", "B"], "price": [100, 200], "rooms": [2, 3]})
-        out = DataLoaderCsv.format_df(df)
-        assert "bathrooms" in out.columns
-        for v in out["bathrooms"]:
-            assert v in (1.0, 2.0)
-
-    def test_bathrooms_existing_filled_nan(self):
-        df = pd.DataFrame(
-            {"city": ["A", "B"], "price": [100, 200], "rooms": [2, 3], "bathrooms": [None, 2.0]}
-        )
-        out = DataLoaderCsv.format_df(df)
-        assert out.loc[0, "bathrooms"] == 1.0
-        assert out.loc[1, "bathrooms"] == 2.0
-
-    def test_has_garden_has_pool_generated_randomly(self):
-        df = pd.DataFrame({"city": ["A"], "price": [100], "rooms": [2]})
-        out = DataLoaderCsv.format_df(df)
-        assert "has_garden" in out.columns
-        assert "has_pool" in out.columns
-        assert "has_garage" in out.columns
-        assert "has_bike_room" in out.columns
-        for col in ["has_garden", "has_pool", "has_garage", "has_bike_room"]:
-            assert isinstance(out.loc[0, col], (bool, np.bool_))
-
-    def test_has_elevator_generated_randomly(self):
-        df = pd.DataFrame({"city": ["A"], "price": [100], "rooms": [2]})
-        out = DataLoaderCsv.format_df(df)
-        assert "has_elevator" in out.columns
-
     def test_year_built_synonym_renamed(self):
         df = pd.DataFrame({"city": ["A"], "price": [100], "construction_year": [2010]})
         out = DataLoaderCsv.format_df(df)
@@ -650,18 +557,6 @@ class TestFormatDf:
         out = DataLoaderCsv.format_df(df)
         assert "year_built" in out.columns
 
-    def test_year_built_generated_when_missing(self):
-        df = pd.DataFrame({"city": ["A"], "price": [100], "rooms": [2]})
-        out = DataLoaderCsv.format_df(df)
-        assert "year_built" in out.columns
-        assert 1970 <= out.loc[0, "year_built"] <= 2024
-
-    def test_year_built_nan_filled(self):
-        df = pd.DataFrame({"city": ["A", "B"], "price": [100, 200], "year_built": [None, 2010]})
-        out = DataLoaderCsv.format_df(df)
-        assert out.loc[0, "year_built"] == 2000
-        assert out.loc[1, "year_built"] == 2010
-
     def test_energy_rating_synonym_renamed(self):
         df = pd.DataFrame({"city": ["A"], "price": [100], "energy_class": ["B"]})
         out = DataLoaderCsv.format_df(df)
@@ -671,18 +566,6 @@ class TestFormatDf:
         df = pd.DataFrame({"city": ["A"], "price": [100], "epc": ["A"]})
         out = DataLoaderCsv.format_df(df)
         assert "energy_rating" in out.columns
-
-    def test_energy_rating_generated_when_missing(self):
-        df = pd.DataFrame({"city": ["A"], "price": [100], "rooms": [2]})
-        out = DataLoaderCsv.format_df(df)
-        assert "energy_rating" in out.columns
-        assert out.loc[0, "energy_rating"] in ["A", "B", "C", "D", "E", "F", "G"]
-
-    def test_energy_rating_nan_filled(self):
-        df = pd.DataFrame({"city": ["A", "B"], "price": [100, 200], "energy_rating": [None, "A"]})
-        out = DataLoaderCsv.format_df(df)
-        assert out.loc[0, "energy_rating"] == "C"
-        assert out.loc[1, "energy_rating"] == "A"
 
     def test_rows_count_limits_output(self):
         df = pd.DataFrame({"city": ["A", "B", "C"], "price": [100, 200, 300]})

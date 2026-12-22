@@ -21,6 +21,9 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from analytics import MarketInsights
+from data.schemas import AMENITY_FLAGS
+
+NOT_STATED = "not stated"
 
 
 class ExportFormat(str, Enum):
@@ -32,6 +35,17 @@ class ExportFormat(str, Enum):
     MARKDOWN = "md"
     PDF = "pdf"
     PARQUET = "parquet"
+
+
+def _money(amount: Any, currency: Any) -> str:
+    if amount is None or pd.isna(amount):
+        return NOT_STATED
+    known = currency is not None and not pd.isna(currency)
+    return f"{amount:,.2f} {currency}".strip() if known else f"{amount:,.2f}"
+
+
+def _number(value: Any) -> str:
+    return "" if value is None or pd.isna(value) else f"{value:g}"
 
 
 class PropertyExporter:
@@ -51,6 +65,43 @@ class PropertyExporter:
         """
         self.properties = properties
         self.df = self._to_dataframe()
+        self.figures = self._to_figures()
+
+    def _to_figures(self) -> pd.DataFrame:
+        """The columns that are counted, as numbers. A fact nobody stated is a gap."""
+        figures = self.df.copy()
+        for column in ("price", "rooms", "area_sqm", *AMENITY_FLAGS):
+            if column in figures.columns:
+                figures[column] = pd.to_numeric(figures[column], errors="coerce").astype(float)
+        return figures
+
+    def _currency(self) -> str:
+        """The currency of the whole set. Prices in several currencies have none."""
+        if "currency" not in self.df.columns:
+            return ""
+        known = set(self.df["currency"].dropna())
+        return str(known.pop()) if len(known) == 1 else ""
+
+    def _price(self, statistic: str) -> str:
+        """A statistic over the prices, or why there is none."""
+        if "price" not in self.figures.columns:
+            return "N/A"
+        if "currency" in self.df.columns and self.df["currency"].nunique() > 1:
+            return "N/A (several currencies)"
+        return _money(getattr(self.figures["price"], statistic)(), self._currency())
+
+    def _average_rooms(self) -> str:
+        rooms = self.figures["rooms"].mean() if "rooms" in self.figures.columns else None
+        return "N/A" if pd.isna(rooms) else f"{rooms:.1f}"
+
+    def _with(self, flag: str) -> str:
+        """How many listings say yes, and their share of those that say anything."""
+        if flag not in self.figures.columns:
+            return "N/A"
+        answers = self.figures[flag].dropna()
+        if answers.empty:
+            return "N/A"
+        return f"{int(answers.sum())} ({answers.mean() * 100:.1f}%)"
 
     def _normalize_columns(self, columns: Optional[List[str]]) -> Optional[List[str]]:
         if columns is None:
@@ -185,7 +236,7 @@ class PropertyExporter:
         """
         output = BytesIO()
         properties_df = self._filtered_df(columns)
-        stats_df = self.df
+        stats_df = self.figures
 
         with pd.ExcelWriter(output, engine="openpyxl") as writer:
             # Main properties sheet
@@ -193,11 +244,6 @@ class PropertyExporter:
 
             if include_summary:
                 # Summary sheet
-                has_price = "price" in stats_df.columns
-                has_rooms = "rooms" in stats_df.columns
-                has_parking = "has_parking" in stats_df.columns
-                has_garden = "has_garden" in stats_df.columns
-                has_furnished = "is_furnished" in stats_df.columns
                 summary_data = {
                     "Metric": [
                         "Total Properties",
@@ -212,29 +258,14 @@ class PropertyExporter:
                     ],
                     "Value": [
                         len(stats_df),
-                        f"${stats_df['price'].mean():.2f}" if has_price else "N/A",
-                        f"${stats_df['price'].median():.2f}" if has_price else "N/A",
-                        f"${stats_df['price'].min():.2f}" if has_price else "N/A",
-                        f"${stats_df['price'].max():.2f}" if has_price else "N/A",
-                        f"{stats_df['rooms'].mean():.1f}" if has_rooms else "N/A",
-                        (
-                            f"{stats_df['has_parking'].sum()} "
-                            f"({stats_df['has_parking'].mean() * 100:.1f}%)"
-                            if has_parking
-                            else "N/A"
-                        ),
-                        (
-                            f"{stats_df['has_garden'].sum()} "
-                            f"({stats_df['has_garden'].mean() * 100:.1f}%)"
-                            if has_garden
-                            else "N/A"
-                        ),
-                        (
-                            f"{stats_df['is_furnished'].sum()} "
-                            f"({stats_df['is_furnished'].mean() * 100:.1f}%)"
-                            if has_furnished
-                            else "N/A"
-                        ),
+                        self._price("mean"),
+                        self._price("median"),
+                        self._price("min"),
+                        self._price("max"),
+                        self._average_rooms(),
+                        self._with("has_parking"),
+                        self._with("has_garden"),
+                        self._with("is_furnished"),
                     ],
                 }
                 pd.DataFrame(summary_data).to_excel(writer, sheet_name="Summary", index=False)
@@ -343,51 +374,20 @@ class PropertyExporter:
 
         # Summary statistics
         if include_summary:
-            has_price = "price" in self.df.columns
-            has_rooms = "rooms" in self.df.columns
             lines.append("## Summary Statistics\n")
-            lines.append(
-                f"- **Average Price**: ${self.df['price'].mean():.2f}"
-                if has_price
-                else "- **Average Price**: N/A"
-            )
-            lines.append(
-                f"- **Median Price**: ${self.df['price'].median():.2f}"
-                if has_price
-                else "- **Median Price**: N/A"
-            )
-            lines.append(
-                (
-                    f"- **Price Range**: ${self.df['price'].min():.2f} - ${self.df['price'].max():.2f}"
-                    if has_price
-                    else "- **Price Range**: N/A"
-                )
-            )
-            lines.append(
-                f"- **Average Rooms**: {self.df['rooms'].mean():.1f}"
-                if has_rooms
-                else "- **Average Rooms**: N/A"
-            )
-
-            # Check for columns before accessing
-            if "has_parking" in self.df.columns:
-                lines.append(
-                    f"- **Properties with Parking**: {self.df['has_parking'].sum()} "
-                    f"({self.df['has_parking'].mean() * 100:.1f}%)"
-                )
-            if "has_garden" in self.df.columns:
-                lines.append(
-                    f"- **Properties with Garden**: {self.df['has_garden'].sum()} "
-                    f"({self.df['has_garden'].mean() * 100:.1f}%)\n"
-                )
+            lines.append(f"- **Average Price**: {self._price('mean')}")
+            lines.append(f"- **Median Price**: {self._price('median')}")
+            lines.append(f"- **Price Range**: {self._price('min')} - {self._price('max')}")
+            lines.append(f"- **Average Rooms**: {self._average_rooms()}")
+            lines.append(f"- **Properties with Parking**: {self._with('has_parking')}")
+            lines.append(f"- **Properties with Garden**: {self._with('has_garden')}\n")
 
             # By city
             lines.append("### By City\n")
-            if "city" in self.df.columns and has_price:
-                city_counts = self.df["city"].value_counts()
-                for city, count in city_counts.items():
-                    city_avg = self.df[self.df["city"] == city]["price"].mean()
-                    lines.append(f"- **{city}**: {count} properties (avg: ${city_avg:.2f})")
+            if {"city", "price"}.issubset(self.df.columns):
+                for city, listings in self.df.groupby("city"):
+                    average = PropertyExporter(listings)._price("mean")
+                    lines.append(f"- **{city}**: {len(listings)} properties (avg: {average})")
             lines.append("\n---\n")
 
         # Properties
@@ -403,16 +403,19 @@ class PropertyExporter:
             if title:
                 lines.append(f"**{title}**\n")
 
-            price = getattr(prop, "price", 0)
-            lines.append(f"- **Price**: ${price}/month")
+            price = _money(getattr(prop, "price", None), getattr(prop, "currency", None))
+            listing_type = getattr(prop, "listing_type", None)
+            rent = getattr(listing_type, "value", listing_type) == "rent" and price != NOT_STATED
+            lines.append(f"- **Price**: {price}{' per month' if rent else ''}")
 
             prop_type = getattr(prop, "property_type", "Unknown")
             type_str = prop_type.value if hasattr(prop_type, "value") else str(prop_type)
             lines.append(f"- **Type**: {type_str}")
 
-            rooms = getattr(prop, "rooms", 0)
-            bathrooms = getattr(prop, "bathrooms", 0)
-            lines.append(f"- **Rooms**: {int(rooms)} bedrooms, {int(bathrooms)} bathrooms")
+            for label, field in (("Rooms", "rooms"), ("Bathrooms", "bathrooms")):
+                count = getattr(prop, field, None)
+                if count is not None and not pd.isna(count):
+                    lines.append(f"- **{label}**: {count:g}")
 
             area = getattr(prop, "area_sqm", None)
             if area:
@@ -496,14 +499,12 @@ class PropertyExporter:
 
         # Summary
         story.append(Paragraph("Summary Statistics", styles["Heading2"]))
-        has_price = "price" in self.df.columns
-        has_rooms = "rooms" in self.df.columns
         summary_data = [
             ["Metric", "Value"],
             ["Total Properties", str(len(self.df))],
-            ["Average Price", f"${self.df['price'].mean():.2f}" if has_price else "N/A"],
-            ["Median Price", f"${self.df['price'].median():.2f}" if has_price else "N/A"],
-            ["Average Rooms", f"{self.df['rooms'].mean():.1f}" if has_rooms else "N/A"],
+            ["Average Price", self._price("mean")],
+            ["Median Price", self._price("median")],
+            ["Average Rooms", self._average_rooms()],
         ]
         t_summary = Table(summary_data)
         t_summary.setStyle(
@@ -533,14 +534,14 @@ class PropertyExporter:
                 [
                     str(row.get("city", "")),
                     str(row.get("property_type", "")),
-                    f"${row.get('price', 0)}",
-                    str(row.get("rooms", "")),
-                    str(row.get("area_sqm", "")),
+                    _money(row.get("price"), row.get("currency")),
+                    _number(row.get("rooms")),
+                    _number(row.get("area_sqm")),
                     title_display,
                 ]
             )
 
-        t_props = Table(table_data, colWidths=[60, 60, 50, 40, 50, 180])
+        t_props = Table(table_data, colWidths=[60, 60, 80, 40, 50, 180])
         t_props.setStyle(
             TableStyle(
                 [

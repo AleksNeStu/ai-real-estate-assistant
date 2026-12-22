@@ -11,7 +11,7 @@ from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional, cast
 
 import pandas as pd
-from pydantic import BaseModel, Field, ValidationInfo, field_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +63,20 @@ class ListingType(str, Enum):
     SUBLEASE = "sublease"
 
 
+# The yes-or-no facts of a listing.
+AMENITY_FLAGS = (
+    "has_parking",
+    "has_garden",
+    "has_pool",
+    "has_garage",
+    "has_bike_room",
+    "is_furnished",
+    "pets_allowed",
+    "has_balcony",
+    "has_elevator",
+)
+
+
 class Property(BaseModel):
     """
     Comprehensive property data model with validation.
@@ -96,7 +110,7 @@ class Property(BaseModel):
 
     # Physical Characteristics
     rooms: Optional[float] = Field(None, ge=0, le=50, description="Number of rooms")
-    bathrooms: Optional[float] = Field(default=1.0, ge=0, le=20, description="Number of bathrooms")
+    bathrooms: Optional[float] = Field(default=None, ge=0, le=20, description="Number of bathrooms")
     area_sqm: Optional[float] = Field(None, gt=0, description="Area in square meters")
     floor: Optional[float] = Field(None, description="Floor number")
     total_floors: Optional[float] = Field(None, description="Total floors in building")
@@ -117,16 +131,16 @@ class Property(BaseModel):
         None, description="Level of price negotiability"
     )
 
-    # Amenities (Boolean Features)
-    has_parking: bool = Field(default=False, description="Has parking space")
-    has_garden: bool = Field(default=False, description="Has garden or yard")
-    has_pool: bool = Field(default=False, description="Has swimming pool")
-    has_garage: bool = Field(default=False, description="Has garage")
-    has_bike_room: bool = Field(default=False, description="Has bike storage room")
-    is_furnished: bool = Field(default=False, description="Is furnished")
-    pets_allowed: bool = Field(default=False, description="Pets are allowed")
-    has_balcony: bool = Field(default=False, description="Has balcony or terrace")
-    has_elevator: bool = Field(default=False, description="Building has elevator")
+    # Amenities. None means the source does not say: it is not a "no".
+    has_parking: Optional[bool] = Field(default=None, description="Has parking space")
+    has_garden: Optional[bool] = Field(default=None, description="Has garden or yard")
+    has_pool: Optional[bool] = Field(default=None, description="Has swimming pool")
+    has_garage: Optional[bool] = Field(default=None, description="Has garage")
+    has_bike_room: Optional[bool] = Field(default=None, description="Has bike storage room")
+    is_furnished: Optional[bool] = Field(default=None, description="Is furnished")
+    pets_allowed: Optional[bool] = Field(default=None, description="Pets are allowed")
+    has_balcony: Optional[bool] = Field(default=None, description="Has balcony or terrace")
+    has_elevator: Optional[bool] = Field(default=None, description="Building has elevator")
 
     # Proximity Information (in meters)
     distance_to_school: Optional[float] = Field(
@@ -179,6 +193,17 @@ class Property(BaseModel):
         validate_assignment = True
         extra = "allow"  # Allow additional fields for flexibility
 
+    @model_validator(mode="before")
+    @classmethod
+    def _empty_cell_is_unknown(cls, data: Any) -> Any:
+        """A sheet marks an empty cell with NaN; here it is simply no value."""
+        if not isinstance(data, dict):
+            return data
+        return {
+            key: None if isinstance(value, float) and value != value else value
+            for key, value in data.items()
+        }
+
     @field_validator("rooms", "bathrooms")
     @classmethod
     def validate_positive(cls, v: Optional[float], info: ValidationInfo) -> Optional[float]:
@@ -196,7 +221,7 @@ class Property(BaseModel):
 
     @field_validator("price")
     @classmethod
-    def validate_price_reasonable(cls, v: float) -> float:
+    def validate_price_reasonable(cls, v: Optional[float]) -> Optional[float]:
         """Flag a price that looks like a data error, without dropping the listing.
 
         This check used to raise. The search router caught the error and
@@ -205,6 +230,8 @@ class Property(BaseModel):
         for it. A price outside the usual range is suspicious, not invalid:
         it is recorded and the listing stays.
         """
+        if v is None:
+            return v
         if v > 100000000:  # 100 Million
             logger.warning("Price suspiciously high (>100,000,000): %s", v)
         if v < 50:
@@ -258,7 +285,9 @@ class Property(BaseModel):
         if self.has_elevator:
             amenities.append("elevator")
 
-        amenities_str = ", ".join(amenities) if amenities else "no special amenities"
+        # "None" is a statement about the home, so it needs a source that made it.
+        answered = any(getattr(self, flag) is not None for flag in AMENITY_FLAGS)
+        amenities_str = ", ".join(amenities) or ("no special amenities" if answered else "")
 
         proximity_info = []
         if self.distance_to_school:
@@ -346,12 +375,9 @@ class Property(BaseModel):
             else:
                 text_parts.append(f", floor {floor_str}")
 
-        text_parts.extend(
-            [
-                f". Amenities: {amenities_str}",
-                f". {proximity_str}",
-            ]
-        )
+        if amenities_str:
+            text_parts.append(f". Amenities: {amenities_str}")
+        text_parts.append(f". {proximity_str}")
 
         if self.description:
             text_parts.append(f". Description: {self.description}")

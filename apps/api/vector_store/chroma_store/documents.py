@@ -7,7 +7,7 @@ from typing import Any, Dict, Optional
 import pandas as pd
 from langchain_core.documents import Document
 
-from data.schemas import Property
+from data.schemas import AMENITY_FLAGS, Property
 
 from .base import ChromaStoreBase
 
@@ -54,15 +54,11 @@ class DocumentMixin(ChromaStoreBase):
             "city": prop.city,
             "district": getattr(prop, "district", None),
             "price": _nf(prop.price),
-            "rooms": (_nf(prop.rooms) or 0.0),
-            "bathrooms": (_nf(prop.bathrooms) or 0.0),
+            "rooms": _nf(prop.rooms),
+            "bathrooms": _nf(prop.bathrooms),
             "price_per_sqm": _nf(getattr(prop, "price_per_sqm", None)),
             "currency": getattr(prop, "currency", None),
-            "has_parking": prop.has_parking,
-            "has_garden": prop.has_garden,
-            "has_pool": prop.has_pool,
-            "has_garage": prop.has_garage,
-            "has_elevator": prop.has_elevator,
+            **{flag: getattr(prop, flag) for flag in AMENITY_FLAGS},
             "property_type": (
                 prop.property_type.value
                 if hasattr(prop.property_type, "value")

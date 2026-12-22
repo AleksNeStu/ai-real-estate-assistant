@@ -1581,7 +1581,8 @@
       "description": "Beschreibung",
       "location": "Lage",
       "features": "Ausstattung",
-      "contact": "Agent kontaktieren"
+      "contact": "Agent kontaktieren",
+      "notProvided": "Keine Angabe"
     },
     "estimateLabel": "Geschätzte monatliche Rate: {value}",
     "estimateTitle": "Geschätzte monatliche Rate bei {down} % Eigenkapital, {years} Jahre fest zu {rate} % APR. Kein Kreditangebot.",

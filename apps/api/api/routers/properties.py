@@ -21,7 +21,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.dependencies import get_vector_store
-from data.schemas import normalize_property_metadata
+from data.schemas import AMENITY_FLAGS, normalize_property_metadata
 from db.analytics_repos import PriceSnapshotRepository
 from db.database import get_db
 
@@ -66,12 +66,8 @@ def _document_to_property(doc: Any) -> dict[str, Any]:
         "price_delta": metadata.get("price_delta"),
         "deposit": metadata.get("deposit"),
         "negotiation_rate": metadata.get("negotiation_rate"),
-        "has_parking": bool(metadata.get("has_parking", False)),
-        "has_garden": bool(metadata.get("has_garden", False)),
-        "has_pool": bool(metadata.get("has_pool", False)),
-        "has_garage": bool(metadata.get("has_garage", False)),
-        "has_bike_room": bool(metadata.get("has_bike_room", False)),
-        "has_elevator": bool(metadata.get("has_elevator", False)),
+        # A flag nobody stated stays null: false would be a claim.
+        **{flag: metadata.get(flag) for flag in AMENITY_FLAGS},
         "images": metadata.get("images") or [],
         "source_url": metadata.get("source_url") or "",
         "source_platform": metadata.get("source_platform") or "",

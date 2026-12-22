@@ -1581,7 +1581,8 @@
       "description": "Açıklama",
       "location": "Konum",
       "features": "Özellikler",
-      "contact": "Danışmanla iletişime geçin"
+      "contact": "Danışmanla iletişime geçin",
+      "notProvided": "Belirtilmemiş"
     },
     "estimateLabel": "Tahmini aylık taksit: {value}",
     "estimateTitle": "Tahmini aylık taksit, {down} % peşinat ve {years} yıl boyunca % {rate} sabit faizle. Kredi teklifi değildir.",

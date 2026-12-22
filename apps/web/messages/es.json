@@ -1581,7 +1581,8 @@
       "location": "Ubicación",
       "features": "Características",
       "contact": "Contactar con el agente",
-      "parking": "Parking"
+      "parking": "Parking",
+      "notProvided": "No indicado"
     },
     "estimateLabel": "Cuota mensual estimada: {value}",
     "estimateTitle": "Cuota mensual estimada con {down} % de entrada, {years} años fijo al {rate} % TAE. No es una oferta de préstamo.",

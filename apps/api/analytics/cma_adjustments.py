@@ -409,10 +409,12 @@ class CMAAdjustmentCalculator:
         adjustments = []
 
         for amenity, premium in self.AMENITY_PREMIUM.items():
-            subject_has = bool(getattr(subject, amenity, False))
-            comp_has = bool(getattr(comp, amenity, False))
+            subject_has = getattr(subject, amenity, None)
+            comp_has = getattr(comp, amenity, None)
 
-            if subject_has == comp_has:
+            # A difference needs two answers. When either listing is silent
+            # there is nothing to correct the price for.
+            if subject_has is None or comp_has is None or subject_has == comp_has:
                 continue
 
             # If comp has amenity but subject doesn't → positive adjustment

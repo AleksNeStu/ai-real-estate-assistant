@@ -283,7 +283,7 @@ class TestMarkdownExport:
         assert "Krakow" in md_data
         assert "Warsaw" in md_data
         # Should contain prices
-        assert "$" in md_data
+        assert "850.00" in md_data
         # Should contain property features
         assert "rooms" in md_data or "bedroom" in md_data
 

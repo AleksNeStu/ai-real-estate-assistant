@@ -55,4 +55,21 @@ describe('AreaComparison', () => {
     expect(screen.getAllByText('— not enough data').length).toBeGreaterThan(0);
     expect(screen.queryByText(/NaN|null/)).not.toBeInTheDocument();
   });
+
+  it('does not turn an amenity nobody states into zero percent', async () => {
+    mockCompare.mockResolvedValue({
+      area1: area('Kraków', { amenity_availability: { garden: 40 } }),
+      area2: area('Warsaw', { amenity_availability: { pool: 10 } }),
+      price_difference: null,
+      price_difference_percent: null,
+      cheaper_area: null,
+      more_properties_area: null,
+      comparison_timestamp: '2026-12-06T00:00:00Z',
+    });
+
+    await compare('Kraków', 'Warsaw');
+
+    expect(screen.getByText('40% / –')).toBeInTheDocument();
+    expect(screen.getByText('– / 10%')).toBeInTheDocument();
+  });
 });

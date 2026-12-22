@@ -19,7 +19,7 @@ from datetime import datetime
 from typing import Dict, List
 
 from analytics.market_insights import MarketInsights
-from data.schemas import Property, PropertyCollection, PropertyType
+from data.schemas import AMENITY_FLAGS, Property, PropertyCollection, PropertyType
 
 logger = logging.getLogger(__name__)
 
@@ -372,32 +372,17 @@ class ComparableSelector:
         """
         Score amenity overlap (0-10 points).
 
-        Calculates the percentage of matching amenities.
+        Calculates the share of matching amenities among those both listings state.
         """
-        amenity_fields = [
-            "has_parking",
-            "has_garden",
-            "has_pool",
-            "has_garage",
-            "has_bike_room",
-            "is_furnished",
-            "pets_allowed",
-            "has_balcony",
-            "has_elevator",
+        answers = [
+            (getattr(subject, flag, None), getattr(candidate, flag, None)) for flag in AMENITY_FLAGS
         ]
+        known = [(a, b) for a, b in answers if a is not None and b is not None]
+        if not known:
+            # Two silent listings are neither alike nor different.
+            return 5.0
 
-        matches = 0
-        total = len(amenity_fields)
-
-        for amenity_field in amenity_fields:
-            subject_val = getattr(subject, amenity_field, False)
-            candidate_val = getattr(candidate, amenity_field, False)
-
-            if subject_val == candidate_val:
-                matches += 1
-
-        # Convert to 0-10 scale
-        score = (matches / total) * 10.0
+        score = sum(1 for a, b in known if a == b) / len(known) * 10.0
         return round(score, 1)
 
     @staticmethod

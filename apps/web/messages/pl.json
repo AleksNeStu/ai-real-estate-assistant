@@ -458,7 +458,7 @@
       "report": "analiza",
       "prepared": "sporządzono {date}",
       "askingVsValue": "Cena ofertowa wobec wyceny",
-      "summary": "Na podstawie {count} porównywalnych transakcji, skorygowanych o wielkość, wiek i piętro. To nie jest formalna wycena.",
+      "summary": "Na podstawie {count} porównywalnych nieruchomości, z korektą na wielkość, wiek i piętro. To nie jest formalna wycena.",
       "similarity": "podobieństwo",
       "inventoryDays": "Dni na rynku",
       "rangeLabel": "Przedział"
@@ -476,7 +476,7 @@
       "rawDataExport": "Eksport danych źródłowych",
       "downloadJson": "Pobierz JSON",
       "shareLink": "Udostępnij link",
-      "copyShareableUrl": "Kopiuj link do udostępnienia",
+      "copyShareableUrl": "Otwiera się bez konta, dopóki go nie wyłączysz",
       "copied": "Skopiowano!",
       "copyLink": "Kopiuj link",
       "reportId": "ID raportu:",
@@ -485,8 +485,8 @@
       "createNew": "Utwórz nowy raport",
       "failedDownload": "Nie udało się pobrać PDF",
       "title": "Eksport",
-      "withComparables": "Z tabelą porównań",
-      "withMap": "Z mapą"
+      "stopSharing": "Wyłącz link",
+      "failedShare": "Link nie został zmieniony. Spróbuj ponownie."
     },
     "comparablesExtra": {
       "notAvailable": "brak danych"
@@ -494,7 +494,14 @@
     "stepOf": "krok {step} z {total}",
     "back": "Wstecz",
     "next": "Dalej",
-    "continueToExport": "Przejdź do eksportu"
+    "continueToExport": "Przejdź do eksportu",
+    "shared": {
+      "title": "Analiza porównawcza",
+      "missing": "Ten link nie otwiera żadnego raportu.",
+      "missingHint": "Został wyłączony albo wygasł. Poproś agenta, który go wysłał, o nowy.",
+      "unreachable": "Nie można teraz otworzyć raportu.",
+      "unreachableHint": "Spróbuj ponownie za minutę."
+    }
   },
   "chat": {
     "title": "Asystent AI",
@@ -1703,7 +1710,8 @@
       "energyRating": "Klasa energetyczna",
       "rent": "Czynsz miesięczny",
       "sourceLabel": "Źródło:",
-      "readOn": "odczytano"
+      "readOn": "odczytano",
+      "notProvided": "Nie podano"
     },
     "estimateLabel": "Szacowana rata miesięczna: {value}",
     "estimateTitle": "Szacowana rata miesięczna przy wkładzie {down}%, {years} lat stałych pod {rate}% APR. To nie jest oferta kredytowa.",
@@ -2585,6 +2593,21 @@
           "note": "Kampanie mailingowe i automatyzacja lejka na tym boardzie to część",
           "noteLink": "PropVector AI."
         }
+      },
+      "inbox": {
+        "title": "Czekają na odpowiedź",
+        "empty": "Nikt nie czeka na odpowiedź.",
+        "message": "Wiadomość",
+        "viewing": "Prezentacja",
+        "listing": "Ogłoszenie",
+        "reply": "Odpowiedz",
+        "answered": "Oznacz jako załatwione",
+        "confirm": "Potwierdź",
+        "decline": "Odrzuć",
+        "visitorIsTold": "Odwiedzający otrzyma odpowiedź e-mailem.",
+        "visitorIsNotTold": "Ta instalacja nie wysyła e-maili. Napisz do odwiedzającego samodzielnie.",
+        "loadFailed": "Nie udało się wczytać wiadomości.",
+        "answerFailed": "Odpowiedź nie została zapisana. Spróbuj ponownie."
       }
     },
     "knowledge": {
