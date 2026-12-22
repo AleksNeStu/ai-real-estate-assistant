@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.15.1] - 2026-12-22
+
+### Added
+- **The deploy reaches a server whose SSH port is closed**, through a Cloudflare
+  Tunnel with an Access service token (`DEPLOY_ACCESS_*`, optional).
+
 ### Fixed
+- **A search for "flat in Kraków" had an empty map.** The deeds of the register
+  carry the building's position in the national projection and it was thrown
+  away; it is converted to degrees now, so the register's listings stand on the
+  map with the others.
 - **A deploy could leave the demo without its agents and leads.** The first page
   views after a start read the price register for half a minute, and the demo
   generator gave up on the locked database after five seconds. A write waits for

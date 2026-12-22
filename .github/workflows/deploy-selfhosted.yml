@@ -21,6 +21,13 @@ name: Deploy to a self-hosted server
 #                            carry a token: it travels in the command line)
 #   DEPLOY_SSH_KNOWN_HOSTS  the server's host key (optional, pins the host)
 #
+# A server whose SSH port is closed to the internet is reached through a
+# Cloudflare Tunnel instead (optional - all three, or none of them):
+#
+#   DEPLOY_ACCESS_HOSTNAME       the tunnel's SSH hostname
+#   DEPLOY_ACCESS_CLIENT_ID      an Access service token allowed on it
+#   DEPLOY_ACCESS_CLIENT_SECRET  and its secret
+#
 # The server keeps its own configuration. The workflow only replaces the
 # images and restarts the stack:
 #
@@ -207,6 +214,11 @@ jobs:
       DEPLOY_COMPOSE_FILE: ${{ secrets.DEPLOY_COMPOSE_FILE || 'docker-compose.selfhosted.yml' }}
       DEPLOY_HEALTH_URL: ${{ secrets.DEPLOY_HEALTH_URL }}
       DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+      DEPLOY_ACCESS_HOSTNAME: ${{ secrets.DEPLOY_ACCESS_HOSTNAME }}
+      # The names cloudflared reads by itself, so neither value is ever an
+      # argument of a command.
+      TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.DEPLOY_ACCESS_CLIENT_ID }}
+      TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.DEPLOY_ACCESS_CLIENT_SECRET }}
       IMAGE_REPO: ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}
     steps:
       - name: Check the deployment target
@@ -291,11 +303,35 @@ jobs:
 
       - name: Prepare the SSH key
         if: steps.target.outputs.configured == 'true'
+        env:
+          CLOUDFLARED_VERSION: "2026.12.2"
+          CLOUDFLARED_SHA256: "758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2"
         run: |
           set -euo pipefail
           install -m 700 -d ~/.ssh
           printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+
+          # Through the tunnel when one is configured. The rest of the job
+          # does not know the difference: it still names the server, and the
+          # host key is still checked against the server's own.
+          if [ -n "$DEPLOY_ACCESS_HOSTNAME" ]; then
+            curl -fsSL -o "$RUNNER_TEMP/cloudflared" \
+              "https://github.com/cloudflare/cloudflared/releases/download/$CLOUDFLARED_VERSION/cloudflared-linux-amd64"
+            echo "$CLOUDFLARED_SHA256  $RUNNER_TEMP/cloudflared" | sha256sum -c -
+            chmod +x "$RUNNER_TEMP/cloudflared"
+            {
+              printf 'Host %s\n' "$DEPLOY_HOST"
+              printf '  ProxyCommand %s access ssh --hostname %s\n' \
+                "$RUNNER_TEMP/cloudflared" "$DEPLOY_ACCESS_HOSTNAME"
+            } > ~/.ssh/config
+            chmod 600 ~/.ssh/config
+            if [ -z "$DEPLOY_SSH_KNOWN_HOSTS" ]; then
+              echo "ERROR: behind a tunnel the host key cannot be scanned - set DEPLOY_SSH_KNOWN_HOSTS" >&2
+              exit 1
+            fi
+          fi
+
           if [ -n "$DEPLOY_SSH_KNOWN_HOSTS" ]; then
             printf '%s\n' "$DEPLOY_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           else
