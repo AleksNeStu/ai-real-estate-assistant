@@ -302,29 +302,42 @@ const MAX_PRICED_PLACES = 12;
  *
  * A cold city takes the register seconds to measure, and a page does not wait
  * seconds for a table: past the budget the answer is `null` and the page is
- * served without it. The reads go on and fill the cache, which then answers
- * at once - and refreshes itself behind the reader - for every later visitor.
+ * served without it. The reading goes on and fills the cache, which then
+ * answers at once - and refreshes itself behind the reader - for every later
+ * visitor.
+ *
+ * There is one reading at a time, city after city, however many pages ask for
+ * it. Right after a deploy every page used to start its own dozen, and the
+ * database of a small server answered none of them and refused every write.
  */
+let officialPricesInFlight: Promise<PlaceFigures[] | null> | null = null;
+
+async function readOfficialPrices(): Promise<PlaceFigures[] | null> {
+  const catalogue = await fetchServerPlaceCatalogue();
+  const priced: PlaceFigures[] = [];
+  for (const place of (catalogue?.places ?? []).slice(0, MAX_PRICED_PLACES)) {
+    const entry = await fetchServerPlaceFigures(place.slug).catch(() => null);
+    if (
+      typeof entry?.median_price_per_sqm === 'number' &&
+      entry.sample_size >= MIN_COMPARED_SALES
+    ) {
+      priced.push(entry);
+    }
+  }
+  priced.sort((a, b) => (b.median_price_per_sqm ?? 0) - (a.median_price_per_sqm ?? 0));
+  return priced.length ? priced : null;
+}
+
 export async function fetchServerOfficialPrices(budgetMs = 2500): Promise<PlaceFigures[] | null> {
-  const read = async (): Promise<PlaceFigures[] | null> => {
-    const catalogue = await fetchServerPlaceCatalogue();
-    const places = (catalogue?.places ?? []).slice(0, MAX_PRICED_PLACES);
-    const figures = await Promise.all(places.map((place) => fetchServerPlaceFigures(place.slug).catch(() => null)));
-    const priced = figures
-      .filter(
-        (entry): entry is PlaceFigures =>
-          typeof entry?.median_price_per_sqm === 'number' &&
-          entry.sample_size >= MIN_COMPARED_SALES
-      )
-      .sort((a, b) => (b.median_price_per_sqm ?? 0) - (a.median_price_per_sqm ?? 0));
-    return priced.length ? priced : null;
-  };
+  officialPricesInFlight ??= readOfficialPrices().finally(() => {
+    officialPricesInFlight = null;
+  });
   let timer: ReturnType<typeof setTimeout> | undefined;
   const budget = new Promise<null>((resolve) => {
     timer = setTimeout(() => resolve(null), budgetMs);
   });
   try {
-    return await Promise.race([read(), budget]);
+    return await Promise.race([officialPricesInFlight, budget]);
   } finally {
     clearTimeout(timer);
   }

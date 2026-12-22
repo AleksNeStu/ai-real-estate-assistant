@@ -59,11 +59,34 @@ describe('the server reads of a page', () => {
     expect((await fetchServerOfficialPrices())?.map((place) => place.slug)).toEqual(['big']);
   });
 
-  it('does not keep a page waiting for a register that is still measuring', async () => {
-    global.fetch = jest.fn(() => new Promise(() => {})) as unknown as typeof fetch;
-    const started = Date.now();
-    expect(await fetchServerOfficialPrices(50)).toBeNull();
-    expect(Date.now() - started).toBeLessThan(1000);
+  it('does not keep a page waiting, and reads the register once for every page that asks', async () => {
+    let answer: (value: Response) => void = () => {};
+    let open = 0;
+    let most = 0;
+    global.fetch = jest.fn(async (url: string) => {
+      if (url.endsWith('/places')) {
+        return new Promise<Response>((resolve) => {
+          answer = resolve;
+        });
+      }
+      open += 1;
+      most = Math.max(most, open);
+      await Promise.resolve();
+      open -= 1;
+      return json({ slug: url.split('/').pop(), median_price_per_sqm: 10, sample_size: 100 });
+    }) as unknown as typeof fetch;
+
+    // The register is still measuring: both pages are served without a table.
+    expect(await Promise.all([fetchServerOfficialPrices(20), fetchServerOfficialPrices(20)])).toEqual(
+      [null, null]
+    );
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    // The same reading goes on and answers the next page, one city at a time.
+    const next = fetchServerOfficialPrices();
+    answer(json({ places: [{ slug: 'a' }, { slug: 'b' }, { slug: 'c' }] }));
+    expect((await next)?.length).toBe(3);
+    expect(most).toBe(1);
   });
 
   it('hands over the listing it found, and nothing for an empty id or a broken body', async () => {

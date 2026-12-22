@@ -98,6 +98,12 @@ def _pool_kwargs(db_url: str, settings: AppSettings) -> dict[str, int]:
     }
 
 
+# How long a write waits for the readers before it fails with "database is
+# locked". A cold read of the price register takes half a minute, and the
+# default five seconds lost the demo's agents and leads after a deploy.
+SQLITE_BUSY_TIMEOUT_SECONDS = 90
+
+
 def get_engine():
     """Get or create the async engine."""
     global _engine
@@ -107,7 +113,10 @@ def get_engine():
         # SQLite-specific settings
         connect_args = {}
         if db_url.startswith("sqlite"):
-            connect_args = {"check_same_thread": False}
+            connect_args = {
+                "check_same_thread": False,
+                "timeout": SQLITE_BUSY_TIMEOUT_SECONDS,
+            }
 
         _engine = create_engine(
             db_url,

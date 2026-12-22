@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A deploy could leave the demo without its agents and leads.** The first page
+  views after a start read the price register for half a minute, and the demo
+  generator gave up on the locked database after five seconds. A write waits for
+  the readers now, and the pages share one reading of the register.
+
 ## [5.15.0] - 2026-12-22
 
 ### Changed
