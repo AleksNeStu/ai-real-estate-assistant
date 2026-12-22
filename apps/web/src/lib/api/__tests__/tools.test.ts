@@ -496,6 +496,24 @@ describe('tools.ts API', () => {
       expect(response.risk_score).toBe(0.3);
     });
 
+    it('sends the shares the API asks for, not the percents of the form', async () => {
+      mockFetch.mockResolvedValueOnce(createMockResponse({}));
+
+      await calculateAdvancedInvestment({
+        property_price: 300000,
+        land_value_ratio: 20,
+        market_volatility: 15,
+        interest_rate: 6.5,
+      });
+
+      const init = mockFetch.mock.calls[0][1] as RequestInit;
+      expect(JSON.parse(init.body as string)).toMatchObject({
+        land_value_ratio: 0.2,
+        market_volatility: 0.15,
+        interest_rate: 6.5,
+      });
+    });
+
     it('handles network failure (safeFetch)', async () => {
       mockFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
 

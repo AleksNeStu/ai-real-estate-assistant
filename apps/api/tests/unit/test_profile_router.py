@@ -106,14 +106,6 @@ def mock_db():
     _test_app.dependency_overrides.pop(get_db_dep, None)
 
 
-@pytest.fixture(autouse=True)
-def _clear_export_jobs():
-    """Clear in-memory export jobs between tests."""
-    profile._export_jobs.clear()
-    yield
-    profile._export_jobs.clear()
-
-
 # --- GET /profile ---
 
 
