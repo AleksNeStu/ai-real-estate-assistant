@@ -49,7 +49,7 @@ export function cityBounds(cities: CityMarketSummary[]): [[number, number], [num
 export function CityMapLegend() {
   const t = useTranslations('pages.cityOverview');
   return (
-    <div className="absolute left-4 top-4 z-[900] max-w-[calc(100%-5.5rem)] flex flex-wrap items-center gap-3 rounded-md border border-border bg-background px-2.5 py-1.5 text-annot leading-4 text-muted-foreground">
+    <div className="absolute left-4 top-4 z-[900] max-w-[calc(100%-5.5rem)] flex flex-wrap items-center gap-3 rounded-md border border-border bg-popover px-2.5 py-1.5 text-annot leading-4 text-muted-foreground">
       <span className="flex items-center gap-1.5">
         <span className="size-2.5 rounded-full bg-foreground" aria-hidden="true" />
         {t('map.legend.listings')}

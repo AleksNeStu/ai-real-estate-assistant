@@ -96,7 +96,7 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="border-t bg-background" aria-labelledby="site-footer-heading">
+    <footer className="border-t bg-band" aria-labelledby="site-footer-heading">
       <div className="mx-auto w-full max-w-page px-6 py-8">
         <div className="mx-auto max-w-xl text-center">
           <h2 id="site-footer-heading" className="text-h3 font-semibold">
@@ -140,7 +140,8 @@ export function SiteFooter() {
                     />
                   </div>
                 </div>
-                <Button type="submit" disabled={state === 'loading'} className="sm:mt-0">
+                {/* Ink, not teal: the one teal action of a screen is the page's own. */}
+                <Button type="submit" variant="ink" disabled={state === 'loading'} className="sm:mt-0">
                   {state === 'loading' ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
@@ -172,7 +173,7 @@ export function SiteFooter() {
             </form>
           )}
 
-          <p className="mt-6 max-w-measure text-annot text-muted-foreground">
+          <p className="mx-auto mt-6 max-w-measure text-annot text-muted-foreground">
             {t('studioNote')}{' '}
             <OutboundLink
               outboundTarget="nestlab.tech"
@@ -205,7 +206,7 @@ export function SiteFooter() {
             <ReplayTourLink className="hover:text-foreground" />
           </nav>
 
-          <div className="mt-3">
+          <div className="mt-3 flex justify-center">
             <BuildMetadata />
           </div>
         </div>

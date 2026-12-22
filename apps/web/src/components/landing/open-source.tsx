@@ -19,7 +19,12 @@ import { Section } from '@/components/landing/section';
 export async function OpenSource() {
   const t = await getTranslations('landing');
 
-  const code = [t('exits.run.code1'), t('exits.run.code2'), t('exits.run.code3'), t('exits.run.code4')];
+  const code = [
+    t('exits.run.code1'),
+    t('exits.run.code2'),
+    t('exits.run.code3'),
+    t('exits.run.code4'),
+  ];
 
   return (
     <Section id="open" reveal>
@@ -27,29 +32,32 @@ export async function OpenSource() {
         {/* The title is two lines at the desktop measure, and the break falls
             where the sentence falls — which leaves the last line a third of
             the one above it. The heading balances its own lines instead. */}
-        <h2 className="text-section font-semibold text-balance">{t('opensource.title')}</h2>
+        <h2 className="text-section font-semibold">{t('opensource.title')}</h2>
         <p className="text-muted-foreground">{t('opensource.body')}</p>
       </div>
 
-      <div className="grid grid-cols-1 overflow-hidden rounded-lg border border-border bg-muted lg:grid-cols-2">
-        <div className="flex flex-col gap-3.5 p-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="flex flex-col gap-3.5 rounded-lg border border-border bg-card p-6">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-h3 font-semibold">{t('exits.run.title')}</h3>
-            <span className="text-annot font-medium text-success">
-              {t('exits.run.badge')}
-            </span>
+            <span className="text-annot font-medium text-success">{t('exits.run.badge')}</span>
           </div>
 
-          <div className="rounded-md bg-foreground px-3.5 py-3 font-mono text-annot leading-5 text-background">
+          <div className="overflow-x-auto rounded-md border border-border bg-background px-3.5 py-3 font-mono text-annot leading-5 text-foreground">
             {code.map((line) => (
               <div key={line} className="flex gap-2">
-                {line.startsWith('$') ? <span className="text-background/60">$</span> : null}
+                {line.startsWith('$') ? <span className="text-muted-foreground">$</span> : null}
                 <span>{line.startsWith('$') ? line.slice(1).trim() : line}</span>
               </div>
             ))}
           </div>
 
-          <CopyButton text={code.slice(0, 3).map((line) => line.replace(/^\$\s*/, '')).join('\n')} />
+          <CopyButton
+            text={code
+              .slice(0, 3)
+              .map((line) => line.replace(/^\$\s*/, ''))
+              .join('\n')}
+          />
 
           <p className="max-w-measure text-app text-muted-foreground">{t('exits.run.body')}</p>
 
@@ -84,7 +92,7 @@ export async function OpenSource() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3.5 border-t border-border p-6 lg:border-l lg:border-t-0">
+        <div className="flex flex-col gap-3.5 rounded-lg border border-border bg-card p-6">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-h3 font-semibold">{t('exits.studio.title')}</h3>
             <span className="text-annot font-medium text-muted-foreground">

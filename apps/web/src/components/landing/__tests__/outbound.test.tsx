@@ -18,6 +18,11 @@ jest.mock('@/components/layout/build-metadata', () => ({
   BuildMetadata: () => null,
 }));
 
+// The comparison under the plans is a server component of its own.
+jest.mock('@/components/landing/compare-table', () => ({
+  CompareTable: () => null,
+}));
+
 // The waitlist posts an address; it is not what this test is about.
 jest.mock('@/components/landing/waitlist-form', () => ({
   WaitlistForm: () => null,

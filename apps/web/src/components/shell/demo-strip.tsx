@@ -51,7 +51,7 @@ export function DemoStrip() {
       ref={stripRef}
       data-demo-strip=""
       role="status"
-      className="flex min-h-9 items-center justify-center gap-2.5 border-b border-border bg-muted px-4 py-1.5 text-label text-muted-foreground sm:px-6"
+      className="flex min-h-9 items-center justify-center gap-2.5 border-b border-border bg-band px-4 py-1.5 text-label text-muted-foreground sm:px-6"
     >
       <span className="size-1.5 shrink-0 self-start rounded-full bg-success mt-1.5" aria-hidden="true" />
       <span className="min-w-0">

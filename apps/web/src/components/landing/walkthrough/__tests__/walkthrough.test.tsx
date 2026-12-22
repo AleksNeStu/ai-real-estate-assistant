@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 import { Walkthrough, STEP_COUNT } from '@/components/landing/walkthrough/walkthrough';
 import {
+  DEMO_COUNT,
   DEMO_PARSED,
   DEMO_QUESTION,
   DEMO_REGISTER,
@@ -184,6 +185,19 @@ describe('every fact on screen comes from the module that publishes it', () => {
     );
   });
 
+  it('step 2: the map draws the answers with a position, at their price, and says how many that is', () => {
+    render(<Walkthrough locale="en" />);
+    fireEvent.click(screen.getAllByRole('tab')[1]);
+    const panel = activePanel();
+    const pins = within(panel)
+      .getAllByTestId('wt-pin')
+      .map((pin) => norm(pin.textContent));
+    expect(pins).toEqual(
+      DEMO_RESULTS.map(({ property }) => norm(formatPrice(property.price as number, 'PLN', 'en')))
+    );
+    expect(panel).toHaveTextContent(`${DEMO_COUNT} matches · ${DEMO_RESULTS.length} on the map`);
+  });
+
   it('step 4: the register median, sample and period are the snapshot of the register', () => {
     render(<Walkthrough locale="en" />);
     fireEvent.click(screen.getAllByRole('tab')[3]);
@@ -191,7 +205,8 @@ describe('every fact on screen comes from the module that publishes it', () => {
     const median = formatPrice(DEMO_REGISTER.median_price_per_sqm as number, 'PLN', 'en');
     expect(norm(panel.textContent)).toContain(norm(`${median}/m²`));
     expect(panel).toHaveTextContent(`${DEMO_REGISTER.period_start} → ${DEMO_REGISTER.period_end}`);
-    expect(panel.textContent).toMatch(/6[,.\s  ]?414/);
+    const sample = new Intl.NumberFormat('en').format(DEMO_REGISTER.sample_size);
+    expect(panel).toHaveTextContent(sample);
   });
 
   it('step 5: what an account gives is the gate copy, not a second promise', () => {

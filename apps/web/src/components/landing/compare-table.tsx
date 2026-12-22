@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
-import { Section } from '@/components/landing/section';
+import { SectionSplit } from '@/components/landing/section';
 
 /**
- * The comparison table.
+ * The comparison table, the second half of the plans block.
  *
  * Four states, and the difference between them is the whole point: what is in
  * this repository, what in it needs an account, what in it needs your own
@@ -32,21 +32,23 @@ export async function CompareTable() {
   ];
 
   return (
-    <Section id="compare" reveal>
-      <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <div className="flex flex-col gap-3">
-          <h2 className="text-section font-semibold">{t('compare.title')}</h2>
-          <p className="max-w-measure text-muted-foreground">{t('compare.body')}</p>
-          <div className="mt-2 flex flex-col gap-1.5 text-label">
-            {legend.map((entry) => (
-              <span key={entry.label} className="flex items-center gap-2">
-                <span className={`h-2 w-2 rounded-full ${entry.dot}`} />
-                {entry.label}
-              </span>
-            ))}
-          </div>
-        </div>
-
+    <div id="compare" className="scroll-mt-24 pt-16">
+      <SectionSplit
+        head={
+          <>
+            <h3 className="text-title font-semibold">{t('compare.title')}</h3>
+            <p className="max-w-measure text-muted-foreground">{t('compare.body')}</p>
+            <div className="mt-2 flex flex-col gap-1.5 text-label">
+              {legend.map((entry) => (
+                <span key={entry.label} className="flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${entry.dot}`} />
+                  {entry.label}
+                </span>
+              ))}
+            </div>
+          </>
+        }
+      >
         <div>
           <table className="w-full border-collapse text-app">
             {/* The caption names the table for a screen reader, and every
@@ -69,7 +71,10 @@ export async function CompareTable() {
             <tbody>
               {rows.map((row) => (
                 <tr key={row.cap} className="border-b border-border">
-                  <th scope="row" className="py-2.5 pr-3 text-left text-label font-normal sm:pr-4 sm:text-app">
+                  <th
+                    scope="row"
+                    className="py-2.5 pr-3 text-left text-label font-normal sm:pr-4 sm:text-app"
+                  >
                     {row.cap}
                   </th>
                   <td className="py-2.5 pr-2 text-label sm:text-app">
@@ -86,10 +91,10 @@ export async function CompareTable() {
             </tbody>
           </table>
 
-          {/* The prices are stated once, in the hosted-tier block above. */}
+          {/* The prices are stated once, in the plans above. */}
           <p className="mt-3.5 text-label text-muted-foreground">{t('compare.noteRight')}</p>
         </div>
-      </div>
-    </Section>
+      </SectionSplit>
+    </div>
   );
 }

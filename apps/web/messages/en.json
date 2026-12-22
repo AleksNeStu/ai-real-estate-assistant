@@ -4213,7 +4213,7 @@
   },
   "landing": {
     "hero": {
-      "title": "Find the flat you want — and the numbers.",
+      "title": "Find the flat you want — and the numbers.",
       "body": "Describe the home you want. The assistant turns your sentence into filters, shows the matches on a map and runs the numbers in the chat.",
       "placeholder": "Describe the property you are looking for",
       "ctaSearch": "Search the live demo",
@@ -4242,7 +4242,7 @@
       "instrumentAssumption": "≈/mo: {down}% down, {years} years, {rate}% rate"
     },
     "chips": {
-      "1": "2-bedroom apartment in Kraków under 500k",
+      "1": "Apartment with a balcony in Kraków under 700k",
       "2": "Family house with garden, Warsaw",
       "3": "Studio near city center, Wrocław",
       "4": "Investment property, Gdańsk, ROI > 5%",
@@ -4320,22 +4320,8 @@
         "eu": "DE · ES · IT · PT · FR · …",
         "elsewhere": "a data source away"
       },
-      "failed": "The catalogue did not answer, so its numbers are not shown."
-    },
-    "limits": {
-      "1": {
-        "title": "A model we pay for",
-        "text": "The demo answers with a hosted model and falls back to a local one if the hosted one is unreachable, so exploring costs nothing and needs no account."
-      },
-      "2": {
-        "title": "Your own key",
-        "text": "A real deployment uses the provider key you bring (any of 19 providers, or a local Ollama) and falls back to the next one when a provider fails."
-      },
-      "3": {
-        "title": "Your own data",
-        "text": "SQLite plus a ChromaDB index on a volume you own, in your country, behind your own authentication."
-      },
-      "title": "What the demo is, and what it is not."
+      "failed": "The catalogue did not answer, so its numbers are not shown.",
+      "mapLabel": "Poland with the number of demo listings in each city"
     },
     "exits": {
       "run": {
@@ -4404,7 +4390,7 @@
           "pv": "Included"
         },
         {
-          "cap": "Seeded demo catalogue (Poland, 5 cities)",
+          "cap": "Seeded demo catalogue (Poland)",
           "repo": "In this repo",
           "repoState": "inRepo",
           "pv": "Included"
@@ -4546,7 +4532,6 @@
       "play": "Play the walkthrough",
       "ask": "Search",
       "parsed": "Filters found:",
-      "matches": "{count, plural, one {# match} other {# matches}}",
       "registerTitle": "{place}: what flats actually sold for",
       "saveTitle": "With a free account",
       "note": "The listings are the seeded demo catalogue, not real offers. The register figures are real, as the demo answered on {date}.",
@@ -4557,7 +4542,7 @@
         },
         "2": {
           "tab": "Matches",
-          "caption": "The assistant reads the filters out of the sentence and lists the matching listings with their prices."
+          "caption": "The assistant reads the filters out of the sentence. Every match is in the list; the ones with a known position are on the map."
         },
         "3": {
           "tab": "Listing",
@@ -4571,7 +4556,9 @@
           "tab": "Save",
           "caption": "Keep the ones you like and hear when something changes - with a free account."
         }
-      }
+      },
+      "matchesOnMap": "{count, plural, one {# match} other {# matches}} · {mapped} on the map",
+      "mapLabel": "Kraków with the price of each mapped match"
     },
     "beforeAfter": {
       "title": "Before, and with the assistant.",
@@ -4601,6 +4588,23 @@
     "finalCta": {
       "title": "Ask your first question.",
       "body": "No account, no key, no install - the demo answers in your browser."
+    },
+    "evidence": {
+      "title": "What flats actually sold for.",
+      "body": "Portals show what sellers ask. The official register of notarial prices shows what buyers paid, and every figure here says how many sales it rests on.",
+      "medianIn": "Median in {place}",
+      "basis": "{count} registered sales, {start} – {end}",
+      "sales": "{count} sales",
+      "link": "Price an address",
+      "source": "RCN · Rejestr Cen Nieruchomości"
+    },
+    "plans": {
+      "title": "Free to run. Hosted when you want it run for you.",
+      "body": "The engine is one and the same. The free plan is the whole repository; the paid ones add live data and the work of running it.",
+      "available": "available now",
+      "free": "The whole engine on your own machine, with your own model keys: search, chat, valuation, tools, accounts and alerts.",
+      "pro": "We run it for you, with live listing feeds, more countries and the AI CRM.",
+      "enterprise": "SSO and MFA, white-label, CRM connectors and an SLA, by agreement."
     }
   },
   "shell": {

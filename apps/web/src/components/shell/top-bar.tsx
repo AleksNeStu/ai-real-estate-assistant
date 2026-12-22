@@ -6,13 +6,12 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { BuildCommit } from '@/components/layout/build-metadata';
+import { chooseTheme, currentTheme } from '@/lib/theme';
 import { APP_SLOTS } from '@/lib/utm';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
 import { UserMenu } from '@/components/auth/UserMenu';
 import { InstallButton } from '@/components/pwa/install-button';
-
-const THEME_STORAGE_KEY = 'theme';
 
 /**
  * What the bar sheds, in order, when its content does not fit the page
@@ -127,10 +126,7 @@ export function TopBar() {
   ];
 
   const toggleTheme = () => {
-    const isDark = document.documentElement.classList.contains('dark');
-    const next = isDark ? 'light' : 'dark';
-    window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    document.documentElement.classList.toggle('dark', !isDark);
+    chooseTheme(currentTheme() === 'dark' ? 'light' : 'dark');
   };
 
   /**
@@ -195,7 +191,7 @@ export function TopBar() {
     <header
       ref={headerRef}
       data-bar=""
-      className="sticky top-0 z-40 h-14 border-b border-border bg-background"
+      className="frosted sticky top-0 z-40 h-14 border-b border-border"
     >
       <div
         ref={barRef}

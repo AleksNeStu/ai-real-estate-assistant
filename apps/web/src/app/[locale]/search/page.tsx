@@ -1,6 +1,5 @@
 'use client';
 
-import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { pageShellClass } from '@/components/ui/page-shell';
@@ -16,8 +15,13 @@ import { useSearchQuery } from './use-search-query';
  * The search route: the query bar over three panes - the filters, the
  * results and the map. The behaviour lives in `useSearchQuery` and its two
  * hooks; the panes only draw it.
+ *
+ * There is no Suspense boundary on purpose. The route is rendered per request
+ * (see the layout), so reading the address never waits - and React moves the
+ * content of a large boundary to the end of the page, where a reader without
+ * scripts does not see it.
  */
-function SearchPageContent() {
+export default function SearchPage() {
   const model = useSearchQuery();
   const tPage = useTranslations('pages.search');
 
@@ -45,29 +49,5 @@ function SearchPageContent() {
         {model.showMap ? <MapPane model={model} /> : null}
       </div>
     </div>
-  );
-}
-
-function SearchPageFallback() {
-  return (
-    <div className={cn(pageShellClass('page'), 'bg-background')}>
-      <div className="flex flex-col gap-2.5 border-b border-border px-6 py-3">
-        <div className="h-11 w-full bg-muted animate-pulse rounded-lg" />
-        <div className="h-4 w-64 bg-muted animate-pulse rounded" />
-      </div>
-      <div className="grid flex-1 grid-cols-1 lg:grid-cols-[248px_460px_minmax(0,1fr)]">
-        <div className="hidden h-150 bg-muted animate-pulse lg:block" />
-        <div className="h-100 bg-muted animate-pulse" />
-        <div className="hidden h-105 bg-muted animate-pulse lg:block" />
-      </div>
-    </div>
-  );
-}
-
-export default function SearchPage() {
-  return (
-    <Suspense fallback={<SearchPageFallback />}>
-      <SearchPageContent />
-    </Suspense>
   );
 }

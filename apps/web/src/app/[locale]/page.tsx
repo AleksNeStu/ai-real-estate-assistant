@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 
+import { fetchServerCatalogueStats } from '@/lib/api/server';
 import { languageAlternates, OG_IMAGE } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
 
 import { BeforeAfter } from '@/components/landing/before-after';
-import { CompareTable } from '@/components/landing/compare-table';
 import { DataCoverage } from '@/components/landing/data-coverage';
 import { HostedTier } from '@/components/landing/hosted-tier';
 import { Faq } from '@/components/landing/faq';
@@ -13,7 +13,7 @@ import { FinalCta } from '@/components/landing/final-cta';
 import { LandingFooter } from '@/components/landing/footer';
 import { FeatureLedger } from '@/components/landing/feature-ledger';
 import { RevealObserver } from '@/components/landing/reveal-observer';
-import { Section } from '@/components/landing/section';
+import { PriceEvidence } from '@/components/landing/price-evidence';
 import { Hero } from '@/components/landing/hero';
 import { OpenSource } from '@/components/landing/open-source';
 import { StudioStrip } from '@/components/landing/studio-strip';
@@ -25,6 +25,10 @@ import { StudioStrip } from '@/components/landing/studio-strip';
  * explain what the thing is, and get the visitor into it. The demo needs no
  * account, so the deepest ask on the page is an e-mail address - and the
  * three ways forward are all open.
+ *
+ * Nine blocks, each with one job (DESIGN.md A6): what it does, what a visitor
+ * can do with it, what changes, the official price, what it covers, what it
+ * costs, the questions, the ask again, and who is behind it.
  */
 /**
  * The metadata of the landing page.
@@ -66,43 +70,19 @@ export async function generateMetadata({
   };
 }
 
-export default async function Home({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('landing');
-
-  const limits = [1, 2, 3];
+  const stats = await fetchServerCatalogueStats();
 
   return (
     <div className="flex flex-col">
       <Hero locale={locale} />
-      <BeforeAfter />
       <FeatureLedger locale={locale} />
-      <DataCoverage />
-
-      <Section>
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <h2 className="text-section font-semibold">{t('limits.title')}</h2>
-          <dl className="m-0 border-t border-foreground">
-            {limits.map((index) => (
-              <div
-                key={index}
-                className="grid grid-cols-1 items-baseline gap-6 border-b border-border py-4.5 sm:grid-cols-[230px_minmax(0,1fr)]"
-              >
-                <dt className="font-semibold">{t(`limits.${index}.title`)}</dt>
-                <dd className="m-0 text-muted-foreground">{t(`limits.${index}.text`)}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </Section>
-
+      <BeforeAfter />
+      <PriceEvidence locale={locale} />
+      <DataCoverage initialStats={stats} />
       <HostedTier />
-      <CompareTable />
       <Faq locale={locale} />
       <FinalCta locale={locale} />
       <OpenSource />

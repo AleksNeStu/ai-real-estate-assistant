@@ -7,7 +7,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: 0 0% 100%;
+  color-scheme: light;
+  /* Four steps of one zinc (DESIGN.md A5): page, band, card, raised. */
+  --background: 240 9% 98%;
+  --band: 240 7% 95.5%;
   --foreground: 240 10% 3.9%;
   --card: 0 0% 100%;
   --card-foreground: 240 10% 3.9%;
@@ -118,16 +121,18 @@
 
   /* The entrance of a block that scrolls into view (DESIGN.md §6). */
   --reveal-distance: 14px;
-  --duration-reveal: 700ms;
+  --duration-reveal: 400ms;
   --ease-reveal: cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark {
+  color-scheme: dark;
   --background: 240 10% 3.9%;
+  --band: 240 8% 6.2%;
   --foreground: 0 0% 98%;
-  --card: 240 10% 3.9%;
+  --card: 240 6% 8.6%;
   --card-foreground: 0 0% 98%;
-  --popover: 240 10% 3.9%;
+  --popover: 240 6% 10.5%;
   --popover-foreground: 0 0% 98%;
   --primary: 0 0% 98%;
   --primary-foreground: 240 5.9% 10%;
@@ -179,14 +184,15 @@
   --chart-7-ink: 82 85% 55%;
   --chart-8-ink: 0 84% 68%;
   --chart-7-foreground: 240 10% 3.9%;
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
+  --border: 240 4.5% 18.5%;
+  --input: 240 4.5% 20%;
   --ring: 172 66% 50%;
 }
 
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
+  --color-band: hsl(var(--band));
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
   --color-popover: hsl(var(--popover));
@@ -348,7 +354,12 @@
     color: hsl(var(--muted-foreground));
     opacity: 1;
   }
-  /* Reading text avoids a lone word on its last line. */
+  /* A heading balances its lines; reading text avoids a lone last word. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
   p,
   li,
   dd,
@@ -525,8 +536,8 @@ body:has([data-demo-strip]) {
   height: 24px;
   padding: 0 9px;
   border: 1px solid hsl(var(--border));
-  background: hsl(var(--card));
-  color: hsl(var(--card-foreground));
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
   font: 500 11px/1 var(--font-geist-mono), ui-monospace, monospace;
   box-shadow: 0 1px 2px hsl(240 10% 3.9% / 0.16), 0 4px 12px hsl(240 10% 3.9% / 0.2);
 }
@@ -642,14 +653,16 @@ body:has([data-demo-strip]) {
 }
 @keyframes walkthrough-fill {
   from {
-    width: 0%;
+    transform: scaleX(0);
   }
   to {
-    width: 100%;
+    transform: scaleX(1);
   }
 }
 .walkthrough-progress {
-  width: 0%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
   animation-name: walkthrough-fill;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
@@ -678,6 +691,12 @@ body:has([data-demo-strip]) {
 .shadow-rule-left {
   box-shadow: inset 2px 0 0 0 hsl(var(--foreground));
 }
+/* The walkthrough's frame stands off the hero's ground. */
+.shadow-stage {
+  box-shadow:
+    0 1px 0 hsl(var(--foreground) / 0.04),
+    0 24px 60px -24px hsl(240 10% 3.9% / 0.35);
+}
 .shadow-rule-bottom {
   box-shadow: inset 0 -2px 0 hsl(var(--foreground));
 }
@@ -701,31 +720,81 @@ body:has([data-demo-strip]) {
   }
 }
 
-/* The one glow of the landing: a faint wash of the action colour behind
-   the walkthrough. Decoration only, under 6 % strength, in both themes. */
-.hero-glow {
+/* The ground of the hero and of the closing ask (DESIGN.md A6): a wash of the
+   action colour over a hairline grid, both faded out before the text ends.
+   Decoration only, on a pseudo-layer, and used nowhere else. */
+.hero-ground {
   position: relative;
   isolation: isolate;
+  overflow: clip;
 }
-.hero-glow::before {
+.hero-ground::before,
+.hero-ground::after {
   content: '';
   position: absolute;
-  inset: -12% -8% auto;
-  height: 80%;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
+}
+.hero-ground::before {
+  background-image:
+    linear-gradient(to right, hsl(var(--foreground) / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--foreground) / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 70% 75% at 50% 30%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 75% at 50% 30%, #000 20%, transparent 100%);
+}
+.hero-ground::after {
   background: radial-gradient(
-    closest-side,
-    hsl(var(--action) / 0.06),
+    ellipse 60% 55% at 68% 38%,
+    hsl(var(--action) / 0.08),
     transparent 70%
   );
 }
-.dark .hero-glow::before {
+.dark .hero-ground::after {
   background: radial-gradient(
-    closest-side,
-    hsl(var(--action) / 0.05),
+    ellipse 60% 55% at 68% 38%,
+    hsl(var(--action) / 0.14),
     transparent 70%
   );
+}
+
+/* A picture that dissolves before its edges. */
+.edge-fade {
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse at center, #000 10%, transparent 72%);
+}
+
+/* The one inverted band of a page (DESIGN.md A5): the other theme's palette,
+   for the comparison the page turns on. */
+.band-inverse {
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  --muted-foreground: 240 5% 64.9%;
+  --border: 240 4.5% 22%;
+  --action: 172.46 66.01% 50.39%;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+.dark .band-inverse {
+  --background: 240 9% 98%;
+  --foreground: 240 10% 3.9%;
+  --muted-foreground: 240 3.2% 42%;
+  --border: 240 5.9% 86%;
+  --action: 175.34 77.44% 26.08%;
+}
+
+/* The frosted top bar; solid where the browser cannot blur. */
+.frosted {
+  background: hsl(var(--background));
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .frosted {
+    background: hsl(var(--background) / 0.82);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
 }
 
 /* A clickable card rises one pixel and its border darkens on hover. */
@@ -745,8 +814,8 @@ body:has([data-demo-strip]) {
    paint the map itself; the popup, attribution and controls are the app's. */
 .maplibre-gl-popup .maplibregl-popup-content,
 .aire-map-popup .maplibregl-popup-content {
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
   border: 1px solid hsl(var(--border));
   border-radius: 0.5rem;
   box-shadow: 0 2px 8px hsl(var(--foreground) / 0.12);
@@ -754,8 +823,8 @@ body:has([data-demo-strip]) {
   font-family: inherit;
 }
 .aire-map-popup .maplibregl-popup-tip {
-  border-top-color: hsl(var(--background)) !important;
-  border-bottom-color: hsl(var(--background)) !important;
+  border-top-color: hsl(var(--popover)) !important;
+  border-bottom-color: hsl(var(--popover)) !important;
 }
 .aire-map-popup .maplibregl-popup-close-button {
   color: hsl(var(--muted-foreground));

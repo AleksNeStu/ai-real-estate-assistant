@@ -290,3 +290,35 @@ export async function fetchServerPlaceFigures(
     return null;
   }
 }
+
+/** How many cities the price tables read: the register covers a handful. */
+const MAX_PRICED_PLACES = 12;
+
+/**
+ * What a square metre costs in every city the register covers, dearest first.
+ *
+ * A cold city takes the register seconds to measure, and a page does not wait
+ * seconds for a table: past the budget the answer is `null` and the page is
+ * served without it. The reads go on and fill the cache, which then answers
+ * at once - and refreshes itself behind the reader - for every later visitor.
+ */
+export async function fetchServerOfficialPrices(budgetMs = 2500): Promise<PlaceFigures[] | null> {
+  const read = async (): Promise<PlaceFigures[] | null> => {
+    const catalogue = await fetchServerPlaceCatalogue();
+    const places = (catalogue?.places ?? []).slice(0, MAX_PRICED_PLACES);
+    const figures = await Promise.all(places.map((place) => fetchServerPlaceFigures(place.slug)));
+    const priced = figures
+      .filter((entry): entry is PlaceFigures => typeof entry?.median_price_per_sqm === 'number')
+      .sort((a, b) => (b.median_price_per_sqm ?? 0) - (a.median_price_per_sqm ?? 0));
+    return priced.length ? priced : null;
+  };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const budget = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), budgetMs);
+  });
+  try {
+    return await Promise.race([read(), budget]);
+  } finally {
+    clearTimeout(timer);
+  }
+}

@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { CompareTable } from '@/components/landing/compare-table';
 import { WaitlistForm } from '@/components/landing/waitlist-form';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { formatPlanAmount, PLAN_ORDER, PLANS } from '@/lib/plans';
@@ -7,60 +8,69 @@ import { LANDING_SLOTS, withUtm } from '@/lib/utm';
 import { Section } from '@/components/landing/section';
 
 /**
- * The hosted tier.
+ * The plans, and what each one holds.
  *
- * The commercial path of the product, told in the product's own flow: what it
- * costs, when it launches and the one field that reaches the studio. It sits
- * high on the landing because it answers the question every visitor arrives
- * with - "who runs this for me" - and the open-source material belongs
- * further down the page.
+ * One block answers "what does it cost" and "what do I get": three plans, the
+ * one field that reaches the studio, and the comparison under them. The free
+ * plan is this repository, whole. The other two are the hosted version, which
+ * has not launched - the block says so and offers the only thing it can, one
+ * e-mail at launch.
  */
 export async function HostedTier() {
   const t = await getTranslations('landing');
 
+  // The price is read from the plans module, never from a catalogue: one
+  // number, one place.
+  const plans = PLAN_ORDER.map((id) => {
+    const plan = PLANS[id];
+    const amount = formatPlanAmount(plan);
+    return {
+      id,
+      name: t(`exits.hosted.price${id[0].toUpperCase()}${id.slice(1)}`),
+      price:
+        amount === null
+          ? t('exits.hosted.priceCustom')
+          : plan.period === 'month'
+            ? t('exits.hosted.pricePerMonth', { price: amount })
+            : amount,
+      state: id === 'free' ? t('plans.available') : t('exits.hosted.badge'),
+      text: t(`plans.${id}`),
+    };
+  });
+
   return (
-    <Section id="hosted">
-      <div className="mb-8 flex max-w-measure flex-col gap-3">
-        <h2 className="text-section font-semibold">{t('exits.hosted.title')}</h2>
-        <p className="text-muted-foreground">{t('exits.hosted.body')}</p>
+    <Section id="hosted" tone="band">
+      <div className="mb-10 grid grid-cols-1 gap-x-14 gap-y-4 lg:grid-cols-2">
+        <h2 className="text-section font-semibold">{t('plans.title')}</h2>
+        <p className="max-w-measure text-muted-foreground">{t('plans.body')}</p>
       </div>
 
-      <div className="grid grid-cols-1 overflow-hidden rounded-lg border border-border bg-muted lg:grid-cols-2">
-        <div className="flex flex-col gap-5 p-6">
-          <span className="text-annot font-medium text-warning">
-            {t('exits.hosted.badge')}
-          </span>
+      <ul
+        className="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-3"
+        aria-label={t('exits.hosted.priceCaption')}
+      >
+        {plans.map((plan) => (
+          <li
+            key={plan.id}
+            className="flex flex-col gap-3 rounded-lg border border-border bg-card p-6"
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="text-h3 font-semibold">{plan.name}</h3>
+              <span
+                className={`text-annot font-medium ${plan.id === 'free' ? 'text-success' : 'text-warning'}`}
+              >
+                {plan.state}
+              </span>
+            </div>
+            <span className="font-mono text-title font-semibold">{plan.price}</span>
+            <p className="m-0 text-app text-muted-foreground">{plan.text}</p>
+          </li>
+        ))}
+      </ul>
 
-          <table className="text-label">
-            {/* The caption names the table for a screen reader; the row
-                headers name their own row, so the price of each tier is
-                read together with the tier it belongs to (WCAG 1.3.1). */}
-            <caption className="sr-only">{t('exits.hosted.priceCaption')}</caption>
-            <tbody>
-              {PLAN_ORDER.map((id) => {
-                // The price is read from the plans module, never from a
-                // catalogue: one number, one place.
-                const plan = PLANS[id];
-                const amount = formatPlanAmount(plan);
-                const value =
-                  amount === null
-                    ? t('exits.hosted.priceCustom')
-                    : plan.period === 'month'
-                      ? t('exits.hosted.pricePerMonth', { price: amount })
-                      : amount;
-                return [t(`exits.hosted.price${id[0].toUpperCase()}${id.slice(1)}`), value];
-              }).map(([label, value], index) => (
-                <tr key={label} className={index === 2 ? 'border-y border-border' : 'border-t border-border'}>
-                  <th scope="row" className="py-1.75 text-left font-normal">
-                    {label}
-                  </th>
-                  <td className="py-1.75 text-right font-mono text-label font-semibold">{value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="m-0 text-annot text-muted-foreground">{t('compare.noteRight')}</p>
-
+      <div className="mt-4 grid grid-cols-1 items-end gap-6 rounded-lg border border-border bg-card p-6 lg:grid-cols-2">
+        <div className="flex flex-col items-start gap-2">
+          <p className="m-0 max-w-measure text-app text-foreground">{t('exits.hosted.body')}</p>
           <OutboundLink
             outboundTarget="propvector"
             campaign="propvector"
@@ -75,11 +85,12 @@ export async function HostedTier() {
             {t('exits.hosted.link')} ↗
           </OutboundLink>
         </div>
-
-        <div className="flex flex-col justify-end gap-3.5 border-t border-border p-6 lg:border-l lg:border-t-0">
+        <div className="flex flex-col gap-3.5">
           <WaitlistForm />
         </div>
       </div>
+
+      <CompareTable />
     </Section>
   );
 }

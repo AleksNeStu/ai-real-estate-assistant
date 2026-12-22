@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { LANDING_SLOTS, withSlot } from '@/lib/utm';
-import { Section } from '@/components/landing/section';
+import { Section, SectionSplit } from '@/components/landing/section';
 
 /**
  * The features ledger.
@@ -18,13 +18,15 @@ export async function FeatureLedger({ locale }: { locale: string }) {
   }));
 
   return (
-    <Section id="features" reveal>
-      <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <div className="flex flex-col gap-3">
-          <h2 className="text-section font-semibold">{t('features.title')}</h2>
-          <p className="max-w-measure text-muted-foreground">{t('features.body')}</p>
-        </div>
-
+    <Section id="features" tone="band" reveal>
+      <SectionSplit
+        head={
+          <>
+            <h2 className="text-section font-semibold">{t('features.title')}</h2>
+            <p className="max-w-measure text-muted-foreground">{t('features.body')}</p>
+          </>
+        }
+      >
         <div className="border-t border-foreground">
           {features.map((feature) => (
             <a
@@ -40,7 +42,7 @@ export async function FeatureLedger({ locale }: { locale: string }) {
             </a>
           ))}
         </div>
-      </div>
+      </SectionSplit>
     </Section>
   );
 }

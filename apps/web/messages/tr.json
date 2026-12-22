@@ -3387,7 +3387,7 @@
       "instrumentAssumption": "≈/ay: %{down} peşinat, {years} yıl, %{rate} faiz"
     },
     "chips": {
-      "1": "Kraków'da 500k altı 2 odalı daire",
+      "1": "Kraków'da 700k altı balkonlu daire",
       "2": "Bahçeli aile evi, Warsaw",
       "3": "Şehir merkezine yakın stüdyo, Wrocław",
       "4": "Yatırım gayrimenkulu, Gdańsk, ROI > 5%",
@@ -3454,21 +3454,6 @@
         "Hava kalitesi"
       ]
     },
-    "limits": {
-      "1": {
-        "title": "Bizim ödediğimiz bir model",
-        "text": "Demo barındırılan bir modelle yanıt verir, o modele ulaşılamıyorsa yerel bir modele geçer; keşfetmek hiçbir şeye mal olmaz ve hesap gerektirmez."
-      },
-      "2": {
-        "title": "Kendi anahtarınız",
-        "text": "Gerçek bir kurulum, getirdiğiniz sağlayıcı anahtarını kullanır (19 sağlayıcıdan herhangi biri ya da yerel bir Ollama) ve bir sağlayıcı başarısız olduğunda bir sonrakine geçer."
-      },
-      "3": {
-        "title": "Kendi veriniz",
-        "text": "SQLite ve sahibi olduğunuz bir diskte ChromaDB indeksi, kendi ülkenizde, kendi kimlik doğrulamanızın arkasında."
-      },
-      "title": "Demo ne, ne değil."
-    },
     "exits": {
       "run": {
         "badge": "MIT · ücretsiz",
@@ -3532,7 +3517,7 @@
           "pv": "Dahil"
         },
         {
-          "cap": "Örnek verili demo kataloğu (Polonya, 5 şehir)",
+          "cap": "Örnek verili demo kataloğu (Polonya)",
           "repo": "Bu depoda",
           "repoState": "inRepo",
           "pv": "Dahil"

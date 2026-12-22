@@ -48,7 +48,10 @@ export async function LandingFooter({ locale }: { locale: string }) {
   const product: FooterLink[] = [
     { label: t('footer.productLiveDemo'), href: withSlot(`/${locale}/search`, 'footer') },
     { label: t('footer.productAssistant'), href: withSlot(`/${locale}/chat`, 'footer') },
-    { label: t('footer.productCityOverview'), href: withSlot(`/${locale}/city-overview`, 'footer') },
+    {
+      label: t('footer.productCityOverview'),
+      href: withSlot(`/${locale}/city-overview`, 'footer'),
+    },
     { label: t('footer.productAgents'), href: withSlot(`/${locale}/agents`, 'footer') },
   ];
 
@@ -178,7 +181,10 @@ export async function LandingFooter({ locale }: { locale: string }) {
 
       <div className="mx-auto flex max-w-page flex-col gap-1 border-t border-border px-6 pb-16 pt-3.5 text-annot text-muted-foreground sm:flex-row sm:justify-between">
         <span>{t('footer.bottom')}</span>
-        <nav aria-label={t('footer.localesLabel')} className="flex flex-wrap items-center font-mono">
+        <nav
+          aria-label={t('footer.localesLabel')}
+          className="flex flex-wrap items-center font-mono"
+        >
           {LOCALE_ORDER.map((code) => (
             <a
               key={code}

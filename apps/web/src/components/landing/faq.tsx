@@ -4,7 +4,7 @@ import { OutboundLink } from '@/components/shell/outbound-link';
 import { absoluteUrl } from '@/lib/site';
 import { buildFaqStructuredData } from '@/lib/structured-data';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
-import { Section } from '@/components/landing/section';
+import { Section, SectionSplit } from '@/components/landing/section';
 
 /**
  * The FAQ.
@@ -20,7 +20,7 @@ export async function Faq({ locale }: { locale: string }) {
   }));
 
   return (
-    <Section id="faq" className="pb-28">
+    <Section id="faq" tone="band">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -29,31 +29,29 @@ export async function Faq({ locale }: { locale: string }) {
           ),
         }}
       />
-      <div className="grid grid-cols-1 gap-14 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <div className="flex flex-col gap-3">
-          <h2 className="text-section font-semibold">{t('faq.title')}</h2>
-          <OutboundLink
-            outboundTarget="github"
-            campaign="oss"
-            slot={LANDING_SLOTS.faqAsk}
-            href={withUtm('https://github.com/AleksNeStu/ai-real-estate-assistant/discussions', {
-              medium: 'landing',
-              campaign: 'oss',
-              content: LANDING_SLOTS.faqAsk,
-            })}
-            className="inline-flex items-center py-2.5 text-app font-medium text-foreground hover:underline md:py-0"
-          >
-            {t('faq.ask')} →
-          </OutboundLink>
-        </div>
-
+      <SectionSplit
+        head={
+          <>
+            <h2 className="text-section font-semibold">{t('faq.title')}</h2>
+            <OutboundLink
+              outboundTarget="github"
+              campaign="oss"
+              slot={LANDING_SLOTS.faqAsk}
+              href={withUtm('https://github.com/AleksNeStu/ai-real-estate-assistant/discussions', {
+                medium: 'landing',
+                campaign: 'oss',
+                content: LANDING_SLOTS.faqAsk,
+              })}
+              className="inline-flex items-center py-2.5 text-app font-medium text-foreground hover:underline md:py-0"
+            >
+              {t('faq.ask')} →
+            </OutboundLink>
+          </>
+        }
+      >
         <div className="border-t border-foreground">
           {items.map(({ question, answer }, position) => (
-            <details
-              key={question}
-              className="group border-b border-border"
-              open={position === 0}
-            >
+            <details key={question} className="group border-b border-border" open={position === 0}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4.5 text-lede font-medium">
                 {question}
                 {/* The plus is the affordance, not the name: a screen reader
@@ -65,13 +63,11 @@ export async function Faq({ locale }: { locale: string }) {
                   +
                 </span>
               </summary>
-              <p className="m-0 max-w-measure pr-14 pb-5 text-muted-foreground">
-                {answer}
-              </p>
+              <p className="m-0 max-w-measure pr-14 pb-5 text-muted-foreground">{answer}</p>
             </details>
           ))}
         </div>
-      </div>
+      </SectionSplit>
     </Section>
   );
 }

@@ -3399,7 +3399,7 @@
       "instrumentAssumption": "≈/mese: {down}% di anticipo, {years} anni, tasso {rate}%"
     },
     "chips": {
-      "1": "Appartamento di 2 locali a Kraków sotto 500k",
+      "1": "Appartamento con balcone a Kraków sotto 700k",
       "2": "Casa con giardino per una famiglia, Warsaw",
       "3": "Monolocale vicino al centro, Wrocław",
       "4": "Immobile da investimento, Gdańsk, ROI > 5%",
@@ -3466,21 +3466,6 @@
         "Qualità dell'aria"
       ]
     },
-    "limits": {
-      "1": {
-        "title": "Un modello che paghiamo noi",
-        "text": "La demo risponde con un modello ospitato e ripiega su uno locale se quello ospitato non è raggiungibile, quindi esplorare non costa nulla e non serve un account."
-      },
-      "2": {
-        "title": "La tua chiave",
-        "text": "Un'installazione reale usa la chiave del provider che porti tu (uno qualsiasi dei 19 provider, o un Ollama locale) e ripiega sul successivo quando un provider fallisce."
-      },
-      "3": {
-        "title": "I tuoi dati",
-        "text": "SQLite più un indice ChromaDB su un volume che possiedi tu, nel tuo Paese, dietro la tua autenticazione."
-      },
-      "title": "Cosa è la demo, e cosa non è."
-    },
     "exits": {
       "run": {
         "badge": "MIT · gratis",
@@ -3544,7 +3529,7 @@
           "pv": "Incluso"
         },
         {
-          "cap": "Catalogo demo con dati di esempio (Polonia, 5 città)",
+          "cap": "Catalogo demo con dati di esempio (Polonia)",
           "repo": "In questo repo",
           "repoState": "inRepo",
           "pv": "Incluso"

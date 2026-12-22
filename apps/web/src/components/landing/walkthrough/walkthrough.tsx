@@ -7,7 +7,9 @@ import { Pause, Play } from 'lucide-react';
 import { PropertyCard } from '@/components/property';
 import { ResultsLedger } from '@/components/search/results-ledger';
 import { PlaceFiguresView } from '@/components/valuation/place-figures';
+import { StillMap } from '@/components/map/still-map';
 import { formatPrice } from '@/lib/format';
+import { pinLabel } from '@/lib/map-marker-html';
 
 import {
   DEMO_COUNT,
@@ -82,7 +84,6 @@ export function Walkthrough({ locale }: { locale: string }) {
     setActive(next);
     if (moveFocus) tabs.current[next]?.focus();
   }, []);
-
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const keys: Record<string, number> = {
@@ -186,9 +187,9 @@ export function Walkthrough({ locale }: { locale: string }) {
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-background">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-stage">
         {/* The browser frame: three dots and the address the step is at. */}
-        <div className="flex items-center gap-3 border-b border-border bg-muted px-3.5 py-2">
+        <div className="flex items-center gap-3 border-b border-border bg-band px-3.5 py-2">
           <span className="flex gap-1.5" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-border" />
             <span className="h-2.5 w-2.5 rounded-full bg-border" />
@@ -228,9 +229,7 @@ export function Walkthrough({ locale }: { locale: string }) {
           {t(`steps.${active + 1}.caption`)}
         </span>
       </p>
-      <p className="m-0 text-annot text-muted-foreground">
-        {t('note', { date: SNAPSHOT_TAKEN })}
-      </p>
+      <p className="m-0 text-annot text-muted-foreground">{t('note', { date: SNAPSHOT_TAKEN })}</p>
     </section>
   );
 }
@@ -247,26 +246,39 @@ function StepPanel({ index, locale }: { index: number; locale: string }) {
       tSearch('parsed.maxPrice', {
         value: formatPrice(DEMO_PARSED.max_price ?? 0, 'PLN', locale),
       }),
-      tSearch('parsed.rooms', { value: DEMO_PARSED.rooms ?? 0 }),
       tSearch('parsed.type', { value: DEMO_PARSED.property_type ?? '' }),
     ];
     return (
-      <div className="flex h-full flex-col gap-5 p-5 sm:p-10">
-        <div className="flex items-center gap-2.5 rounded-xl border border-border px-4 py-3">
-          <span className="min-w-0 flex-1 truncate text-body text-foreground" data-testid="wt-question">
-            {DEMO_QUESTION}
-          </span>
-          <span className="rounded-md border border-border bg-muted px-3 py-1.5 text-label font-medium text-foreground">
-            {t('ask')}
-          </span>
+      <div className="relative flex h-full flex-col justify-center gap-6 p-5 sm:p-12">
+        {/* The city the sentence is about, out of focus: the answer is one
+            step away. */}
+        <div aria-hidden="true" className="edge-fade absolute inset-0 opacity-40">
+          <StillMap name="krakow" label="" marks={[]} credit={false} className="size-full" />
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-annot">
-          <span className="text-muted-foreground">{t('parsed')}</span>
-          {chips.map((chip) => (
-            <span key={chip} className="rounded-sm bg-muted px-1.75 py-px font-mono" data-testid="wt-chip">
-              {chip}
+        <div className="relative mx-auto flex w-full max-w-3xl flex-col gap-5">
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-popover px-4 py-3 shadow-stage sm:px-5 sm:py-4">
+            <span
+              className="min-w-0 flex-1 text-body text-foreground sm:text-h3"
+              data-testid="wt-question"
+            >
+              {DEMO_QUESTION}
             </span>
-          ))}
+            <span className="rounded-md border border-border bg-muted px-3 py-1.5 text-label font-medium text-foreground">
+              {t('ask')}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-label">
+            <span className="text-muted-foreground">{t('parsed')}</span>
+            {chips.map((chip) => (
+              <span
+                key={chip}
+                className="rounded-md border border-border bg-popover px-2.5 py-1 font-mono text-foreground"
+                data-testid="wt-chip"
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -276,9 +288,30 @@ function StepPanel({ index, locale }: { index: number; locale: string }) {
     return (
       <div className="flex h-full flex-col">
         <div className="border-b border-border px-4 py-2.5 font-mono text-annot text-muted-foreground">
-          {t('matches', { count: DEMO_COUNT })}
+          {t('matchesOnMap', { count: DEMO_COUNT, mapped: DEMO_RESULTS.length })}
         </div>
-        <ResultsLedger results={DEMO_RESULTS} query={DEMO_QUESTION} className="px-2" />
+        <div className="grid min-h-0 flex-1 grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <ResultsLedger results={DEMO_RESULTS} query={DEMO_QUESTION} className="overflow-hidden" />
+          <StillMap
+            name="krakow"
+            label={t('mapLabel')}
+            className="hidden border-l border-border sm:block"
+            marks={DEMO_RESULTS.map(({ property }, position) => ({
+              key: property.id ?? String(position),
+              lon: property.longitude as number,
+              lat: property.latitude as number,
+              content: (
+                <span
+                  className="map-chip"
+                  data-active={position === 0 ? 'true' : undefined}
+                  data-testid="wt-pin"
+                >
+                  {pinLabel(property.price, property.currency, locale)}
+                </span>
+              ),
+            }))}
+          />
+        </div>
       </div>
     );
   }
@@ -300,7 +333,9 @@ function StepPanel({ index, locale }: { index: number; locale: string }) {
   if (index === 3) {
     return (
       <div className="flex h-full flex-col gap-3 p-4 sm:p-8">
-        <span className="text-h3 font-semibold">{t('registerTitle', { place: DEMO_REGISTER.place })}</span>
+        <span className="text-h3 font-semibold">
+          {t('registerTitle', { place: DEMO_REGISTER.place })}
+        </span>
         <PlaceFiguresView figures={DEMO_REGISTER} locale={locale} />
       </div>
     );
@@ -315,7 +350,11 @@ function StepPanel({ index, locale }: { index: number; locale: string }) {
       <span className="text-h3 font-semibold">{t('saveTitle')}</span>
       <ul className="m-0 flex list-none flex-col border-t border-border p-0">
         {items.map((item) => (
-          <li key={item} className="border-b border-border py-2.5 text-app" data-testid="wt-save-item">
+          <li
+            key={item}
+            className="border-b border-border py-2.5 text-app"
+            data-testid="wt-save-item"
+          >
             {item}
           </li>
         ))}

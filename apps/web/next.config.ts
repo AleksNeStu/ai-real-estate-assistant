@@ -5,6 +5,8 @@ import createNextIntlPlugin from 'next-intl/plugin';
 import withPWAInit from '@ducanh2912/next-pwa';
 import { withSentryConfig } from '@sentry/nextjs';
 
+import { ACCOUNT_ROUTES, AUTH_ROUTES } from './src/lib/public-routes';
+
 const configDir = dirname(fileURLToPath(import.meta.url));
 const turbopackRoot = resolve(configDir, '..', '..');
 
@@ -19,6 +21,12 @@ function canonicalOrigin(): string {
     return 'https://demo.propvectorai.com';
   }
 }
+
+/** What no page of the site may use. `tools` is added per route below. */
+const PERMISSIONS_POLICY =
+  'geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=()';
+
+const PRIVATE_ROUTES = [...ACCOUNT_ROUTES, ...AUTH_ROUTES];
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -156,8 +164,9 @@ const nextConfig: NextConfig = {
           },
           {
             key: 'Permissions-Policy',
-            value:
-              'geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=()',
+            // `tools` (WebMCP) is not named: its default is this origin, and a
+            // browser outside the trial warns about a name it does not know.
+            value: PERMISSIONS_POLICY,
           },
           {
             key: 'Content-Security-Policy',
@@ -174,6 +183,12 @@ const nextConfig: NextConfig = {
             : []),
         ],
       },
+      // The account, the sign-in and the administration offer an agent no
+      // tools (WebMCP). A later rule with the same header name wins.
+      ...PRIVATE_ROUTES.map((route) => ({
+        source: `/:locale${route}/:path*`,
+        headers: [{ key: 'Permissions-Policy', value: `${PERMISSIONS_POLICY}, tools=()` }],
+      })),
     ];
   },
 };

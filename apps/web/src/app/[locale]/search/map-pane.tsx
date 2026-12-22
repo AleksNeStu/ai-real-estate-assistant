@@ -59,6 +59,7 @@ export function MapPane({ model }: { model: SearchModel }) {
     shownMapPoints,
     setViewMode,
     t,
+    tCommon,
     useMapbox,
     viewMode,
   } = model;
@@ -217,6 +218,14 @@ export function MapPane({ model }: { model: SearchModel }) {
               onUnavailable={() => setMapFallback(true)}
             />
           )
+        ) : model.loading ? (
+          // The search is running: an empty map would say it found nothing.
+          <div
+            className="h-full animate-pulse bg-muted/60"
+            role="status"
+            aria-label={tCommon('searching')}
+            data-testid="map-searching"
+          />
         ) : (
           <div className="flex h-full items-center justify-center border-b border-border bg-muted/40 px-6">
             <EmptyState

@@ -102,7 +102,7 @@ export function MapShell({
         {controls}
         {footer}
         {hint && !expanded ? (
-          <div className="pointer-events-none absolute left-4 top-4 z-[900] hidden rounded-md border border-border bg-background/90 px-2.5 py-1 text-annot leading-4 text-muted-foreground shadow-sm backdrop-blur-sm md:block">
+          <div className="pointer-events-none absolute left-4 top-4 z-[900] hidden rounded-md border border-border bg-popover px-2.5 py-1 text-annot leading-4 text-muted-foreground shadow-sm md:block">
             {hint}
           </div>
         ) : null}

@@ -18,7 +18,7 @@ import { LANDING_SLOTS, withSlot } from '@/lib/utm';
 export async function Hero({ locale }: { locale: string }) {
   const t = await getTranslations('landing');
 
-  const chips = [1, 2, 3, 4, 5, 6].map((index) => ({
+  const chips = [2, 3, 4, 6].map((index) => ({
     label: t(`chips.${index}`),
     href: withSlot(
       `/${locale}/search?q=${encodeURIComponent(t(`chips.${index}`))}`,
@@ -44,44 +44,44 @@ export async function Hero({ locale }: { locale: string }) {
   ];
 
   return (
-    <section className="border-b border-border">
-      <div className="mx-auto flex max-w-page flex-col gap-12 px-6 pb-16 pt-18">
-        <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <section className="hero-ground border-b border-border">
+      <div className="mx-auto flex max-w-page flex-col gap-12 px-6 pb-20 pt-16 lg:pt-20">
+        <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="flex flex-col gap-6">
-            <h1 className="text-section font-semibold lg:text-hero">{t('hero.title')}</h1>
+            <h1 className="max-w-3xl text-section font-semibold lg:text-hero">{t('hero.title')}</h1>
             <p className="max-w-2xl text-lede text-muted-foreground">{t('hero.body')}</p>
             {/* The one teal action of the first view. */}
-            <SearchForm locale={locale} defaultQuery={t('chips.1')} />
+            <SearchForm locale={locale} defaultQuery={t('chips.1')} asTool />
+            {/* Other questions for the same field, so they stand under it. */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-label text-muted-foreground">{t('chips.label')}</span>
+              {chips.map((chip, position) => (
+                <a
+                  key={chip.label}
+                  href={chip.href}
+                  className={`${position >= 2 ? 'hidden md:inline-flex' : 'inline-flex'} min-h-10 items-center rounded-full border border-border bg-card px-3 py-2 text-label text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring`}
+                >
+                  {chip.label}
+                </a>
+              ))}
+            </div>
             <p className="m-0 text-label text-muted-foreground">{t('hero.demoNote')}</p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 border-t border-border pt-5 sm:gap-7 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+          <dl className="m-0 grid grid-cols-3 gap-4 border-t border-border pt-5 lg:grid-cols-1 lg:gap-0 lg:border-t-0 lg:pt-0">
             {stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col">
-                <span className="font-mono text-h3 font-semibold">{stat.value}</span>
-                <span className="text-annot text-muted-foreground">{stat.label}</span>
+              <div
+                key={stat.label}
+                className="flex flex-col-reverse lg:flex-row-reverse lg:items-baseline lg:justify-end lg:gap-3 lg:border-t lg:border-border lg:py-3"
+              >
+                <dt className="text-annot text-muted-foreground">{stat.label}</dt>
+                <dd className="m-0 font-mono text-h3 font-semibold lg:w-10">{stat.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
 
-        {/* The one glow of the page sits behind the walkthrough (DESIGN.md §6). */}
-        <div className="hero-glow">
-          <Walkthrough locale={locale} />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-label text-muted-foreground">{t('chips.label')}</span>
-          {chips.map((chip, position) => (
-            <a
-              key={chip.label}
-              href={chip.href}
-              className={`${position >= 4 ? 'hidden md:inline-flex' : 'inline-flex'} min-h-10 items-center rounded-full border border-border px-3 py-2 text-label text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring`}
-            >
-              {chip.label}
-            </a>
-          ))}
-        </div>
+        <Walkthrough locale={locale} />
       </div>
     </section>
   );

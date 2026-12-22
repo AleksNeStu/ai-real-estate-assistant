@@ -4213,7 +4213,7 @@
   },
   "landing": {
     "hero": {
-      "title": "Znajdź mieszkanie, które chcesz — i liczby za nim.",
+      "title": "Znajdź mieszkanie, które chcesz — i liczby za nim.",
       "body": "Opisz mieszkanie, które chcesz. Asystent zamieni zdanie na filtry, pokaże dopasowania na mapie i policzy liczby w czacie.",
       "placeholder": "Opisz nieruchomość, której szukasz",
       "ctaSearch": "Przeszukaj działające demo",
@@ -4242,7 +4242,7 @@
       "instrumentAssumption": "≈/mies.: {down}% wkładu, {years} lat, oprocentowanie {rate}%"
     },
     "chips": {
-      "1": "Mieszkanie 2-pokojowe w Krakowie poniżej 500 tys.",
+      "1": "Mieszkanie z balkonem w Krakowie do 700 tys.",
       "2": "Dom jednorodzinny z ogrodem, Warszawa",
       "3": "Kawalerka w pobliżu centrum, Wrocław",
       "4": "Nieruchomość inwestycyjna, Gdańsk, ROI > 5%",
@@ -4320,22 +4320,8 @@
         "eu": "DE · ES · IT · PT · FR · …",
         "elsewhere": "o jedno źródło danych dalej"
       },
-      "failed": "Katalog nie odpowiedział, więc jego liczby nie są pokazane."
-    },
-    "limits": {
-      "1": {
-        "title": "Model, za który płacimy my",
-        "text": "Demo odpowiada modelem hostowanym, a gdy hostowany jest nieosiągalny, przechodzi na lokalny, więc przeglądanie nic nie kosztuje i nie wymaga konta."
-      },
-      "2": {
-        "title": "Twój własny klucz",
-        "text": "Prawdziwe wdrożenie używa klucza dostawcy, którego przyniesiesz (dowolnego z 19 dostawców albo lokalnego Ollama) i przechodzi do następnego, gdy dostawca zawiedzie."
-      },
-      "3": {
-        "title": "Twoje własne dane",
-        "text": "SQLite plus indeks ChromaDB na wolumenie, który należy do Ciebie, w Twoim kraju, za Twoim własnym uwierzytelnianiem."
-      },
-      "title": "Czym to demo jest, a czym nie jest."
+      "failed": "Katalog nie odpowiedział, więc jego liczby nie są pokazane.",
+      "mapLabel": "Polska z liczbą ofert demonstracyjnych w każdym mieście"
     },
     "exits": {
       "run": {
@@ -4404,7 +4390,7 @@
           "pv": "W cenie"
         },
         {
-          "cap": "Zasiany katalog demo (Polska, 5 miast)",
+          "cap": "Zasiany katalog demo (Polska)",
           "repo": "W tym repozytorium",
           "repoState": "inRepo",
           "pv": "W cenie"
@@ -4546,7 +4532,6 @@
       "play": "Wznów prezentację",
       "ask": "Szukaj",
       "parsed": "Znalezione filtry:",
-      "matches": "{count, plural, one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}",
       "registerTitle": "{place}: za ile mieszkania naprawdę się sprzedały",
       "saveTitle": "Z darmowym kontem",
       "note": "Ogłoszenia pochodzą z przykładowego katalogu demo, to nie są prawdziwe oferty. Dane z rejestru są prawdziwe, tak jak demo odpowiedziało {date}.",
@@ -4557,7 +4542,7 @@
         },
         "2": {
           "tab": "Wyniki",
-          "caption": "Asystent odczytuje filtry ze zdania i pokazuje pasujące ogłoszenia z cenami."
+          "caption": "Asystent odczytuje filtry ze zdania. Na liście są wszystkie wyniki, a na mapie te, których położenie jest znane."
         },
         "3": {
           "tab": "Ogłoszenie",
@@ -4571,7 +4556,9 @@
           "tab": "Zapisz",
           "caption": "Zachowaj to, co ci się podoba, i dowiedz się, gdy coś się zmieni - z darmowym kontem."
         }
-      }
+      },
+      "matchesOnMap": "{count, plural, one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}} · {mapped} na mapie",
+      "mapLabel": "Kraków z ceną każdego wyniku o znanym położeniu"
     },
     "beforeAfter": {
       "title": "Wcześniej i z asystentem.",
@@ -4601,6 +4588,23 @@
     "finalCta": {
       "title": "Zadaj pierwsze pytanie.",
       "body": "Bez konta, bez klucza, bez instalacji - demo odpowiada w przeglądarce."
+    },
+    "evidence": {
+      "title": "Za ile mieszkania naprawdę się sprzedały.",
+      "body": "Portale pokazują, ile chcą sprzedający. Oficjalny rejestr cen notarialnych pokazuje, ile zapłacili kupujący, a przy każdej liczbie widać, na ilu transakcjach się opiera.",
+      "medianIn": "Mediana: {place}",
+      "basis": "Zarejestrowane transakcje: {count}, {start} – {end}",
+      "sales": "transakcje: {count}",
+      "link": "Wyceń adres",
+      "source": "RCN · Rejestr Cen Nieruchomości"
+    },
+    "plans": {
+      "title": "Bezpłatnie u siebie. Hostowane, gdy mamy to prowadzić za Ciebie.",
+      "body": "Silnik jest ten sam. Plan bezpłatny to całe repozytorium; płatne dodają dane na żywo i utrzymanie.",
+      "available": "dostępne teraz",
+      "free": "Cały silnik na własnej maszynie, z własnymi kluczami do modeli: wyszukiwanie, czat, wycena, narzędzia, konta i alerty.",
+      "pro": "Prowadzimy to za Ciebie, z ofertami na żywo, większą liczbą krajów i AI CRM.",
+      "enterprise": "SSO i MFA, white-label, integracje CRM i SLA, na podstawie umowy."
     }
   },
   "shell": {

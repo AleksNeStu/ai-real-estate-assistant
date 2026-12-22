@@ -35,11 +35,16 @@ export const PALETTE = {
 /**
  * The action colour as a hex.
  *
- * Most of the app reads the teal from the token. The browser chrome cannot:
- * `themeColor` is a static export and takes a literal colour, so it is
- * written out here and the parity test asserts it against `--action`.
+ * Most of the app reads the teal from the token. A manifest and an icon
+ * cannot, so it is written out here and the parity test asserts it against `--action`.
  */
 export const ACTION_HEX = '#0f766e';
+
+/**
+ * The page ground of each theme (`--background`), for the browser chrome:
+ * `theme-color` takes a literal, and the parity test holds it to the token.
+ */
+export const THEME_COLOR = { dark: '#09090b', light: '#f9f9fa' } as const;
 
 /**
  * The token each literal stands for. The parity test walks this table and

@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
+import { WebMcpProvider } from '@/components/webmcp/webmcp-provider';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -17,7 +19,7 @@ import { catalogueFor } from '@/i18n/catalogue';
 import { routing } from '@/i18n/routing';
 import { CookieConsent } from '@/components/shell/cookie-consent';
 import { SITE_URL } from '@/lib/site';
-import { ACTION_HEX } from '@/lib/palette';
+import { parseTheme, THEME_COLOR, THEME_COOKIE, THEME_SCRIPT } from '@/lib/theme';
 import { buildStructuredData } from '@/lib/structured-data';
 import { OG_IMAGE } from '@/lib/metadata';
 
@@ -41,21 +43,27 @@ const OPEN_GRAPH_LOCALE: Record<Locale, string> = {
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin', 'latin-ext', 'cyrillic'],
 });
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin', 'latin-ext', 'cyrillic'],
 });
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 5,
-  // The browser chrome cannot read a CSS token, so the teal is written out
-  // in `lib/palette.ts` and asserted against `--action` by the palette test.
-  themeColor: ACTION_HEX,
-};
+export async function generateViewport(): Promise<Viewport> {
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  return {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 5,
+    // The browser chrome takes the page's ground, so the bar above the page
+    // reads as the page. `chooseTheme` keeps both in step with the choice.
+    themeColor: [
+      { media: '(prefers-color-scheme: dark)', color: THEME_COLOR[theme] },
+      { media: '(prefers-color-scheme: light)', color: THEME_COLOR[theme] },
+    ],
+  };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -191,31 +199,8 @@ export default async function LocaleLayout({
   // Enable static rendering
   setRequestLocale(locale);
 
-  // Default to dark theme for the demo, but allow explicit light choice
-  // via localStorage.theme = 'light'. Without the explicit 'light' branch,
-  // React's className="dark" hydration overrides any earlier removal, and
-  // the page is stuck in dark mode (e.g. screenshot tools can't capture
-  // a light theme for a page that pre-renders <html class="dark">).
-  const darkThemeScript = `
-    (function() {
-      // Scripts run: the landing's scroll reveal may hide its blocks until
-      // they scroll into view (DESIGN.md §6). Without this class nothing is
-      // ever hidden.
-      document.documentElement.classList.add('js-reveal');
-      try {
-        const stored = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (stored === 'light') {
-          document.documentElement.classList.remove('dark');
-        } else if (stored === 'dark' || (!stored && prefersDark)) {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) {
-        // Fallback: always use dark mode for demo
-        document.documentElement.classList.add('dark');
-      }
-    })();
-  `;
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const webMcpToken = process.env.WEBMCP_ORIGIN_TRIAL_TOKEN?.trim();
 
   // Providing all messages to the client. The catalogue is the merged one —
   // the same object the server components read — so a locale that stopped
@@ -242,8 +227,11 @@ export default async function LocaleLayout({
   });
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className={theme === 'dark' ? 'dark' : undefined} suppressHydrationWarning>
       <head>
+        {/* The browser trial WebMCP runs under. Without a token the tools are
+            there only for a visitor who switched the feature on. */}
+        {webMcpToken ? <meta httpEquiv="origin-trial" content={webMcpToken} /> : null}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -252,7 +240,7 @@ export default async function LocaleLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: darkThemeScript,
+            __html: THEME_SCRIPT,
           }}
         />
       </head>
@@ -264,6 +252,7 @@ export default async function LocaleLayout({
             <UpdateBanner />
             <SkipNav />
             <ArrivalReporter />
+            <WebMcpProvider />
             <TopBar />
             <DemoStrip />
             <main id="main-content" className="flex-1">

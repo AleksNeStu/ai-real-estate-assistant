@@ -45,7 +45,7 @@ export function MapZoomControls({
       role="group"
       aria-label={t('controls')}
     >
-      <div className="flex flex-col rounded-lg border border-border bg-background shadow-sm">
+      <div className="flex flex-col rounded-lg border border-border bg-popover shadow-sm">
         <Button
           type="button"
           variant="ghost"
@@ -77,7 +77,7 @@ export function MapZoomControls({
         variant="outline"
         size="icon"
         onClick={onFitAll}
-        className="bg-background shadow-sm"
+        className="bg-popover shadow-sm"
         aria-label={t('fitBounds')}
         title={t('fitAll')}
         data-testid={`${testIdPrefix}-fit`}
@@ -91,7 +91,7 @@ export function MapZoomControls({
           variant="outline"
           size="icon"
           onClick={onToggleExpand}
-          className="bg-background shadow-sm"
+          className="bg-popover shadow-sm"
           aria-label={expanded ? tMap('collapse') : tMap('expand')}
           aria-pressed={expanded}
           title={expanded ? tMap('collapse') : tMap('expand')}

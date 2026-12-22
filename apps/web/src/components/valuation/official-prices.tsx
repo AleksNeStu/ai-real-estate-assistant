@@ -3,13 +3,9 @@ import { getTranslations } from 'next-intl/server';
 
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PAGE_SECTION } from '@/components/ui/page-shell';
-import { fetchServerPlaceCatalogue, fetchServerPlaceFigures } from '@/lib/api/server';
-import type { PlaceFigures } from '@/lib/api/places';
+import { fetchServerOfficialPrices } from '@/lib/api/server';
 import { formatPrice, resolveLocale } from '@/lib/format';
 import { cn } from '@/lib/utils';
-
-/** How many cities the table reads: the register covers a handful of them. */
-const MAX_PLACES = 12;
 
 /**
  * What a square metre costs, city by city, from the official register.
@@ -20,12 +16,8 @@ const MAX_PLACES = 12;
  * would read as "worth nothing".
  */
 export async function OfficialPrices({ locale }: { locale: string }) {
-  const catalogue = await fetchServerPlaceCatalogue();
-  const places = (catalogue?.places ?? []).slice(0, MAX_PLACES);
-  const figures = (await Promise.all(places.map((place) => fetchServerPlaceFigures(place.slug))))
-    .filter((entry): entry is PlaceFigures => typeof entry?.median_price_per_sqm === 'number')
-    .sort((a, b) => (b.median_price_per_sqm ?? 0) - (a.median_price_per_sqm ?? 0));
-  if (!figures.length) return null;
+  const figures = await fetchServerOfficialPrices();
+  if (!figures) return null;
 
   const t = await getTranslations({ locale, namespace: 'pages.valuation' });
   const number = new Intl.NumberFormat(resolveLocale(locale), { maximumFractionDigits: 0 });

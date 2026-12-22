@@ -13,11 +13,14 @@ describe('Section', () => {
       </Section>
     );
 
-    const section = screen.getByRole('heading', { name: 'FAQ' }).parentElement!;
+    // The ground runs edge to edge; the column inside it keeps the measure.
+    const column = screen.getByRole('heading', { name: 'FAQ' }).parentElement!;
+    expect(column).toHaveClass('max-w-page', 'px-6', 'py-20');
+    expect(column).not.toHaveAttribute('data-reveal');
+    const section = column.parentElement!;
     expect(section.tagName).toBe('SECTION');
     expect(section).toHaveAttribute('id', 'faq');
-    expect(section).toHaveClass('max-w-page', 'px-6', 'pt-24', 'scroll-mt-16');
-    expect(section).not.toHaveAttribute('data-reveal');
+    expect(section).toHaveClass('scroll-mt-16');
   });
 
   it('marks a section for the reveal only when asked', () => {

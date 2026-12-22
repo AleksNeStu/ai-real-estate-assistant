@@ -13,9 +13,12 @@ import { Button } from '@/components/ui/button';
 export async function SearchForm({
   locale,
   defaultQuery,
+  asTool = false,
 }: {
   locale: string;
   defaultQuery?: string;
+  /** Names the form for an agent (WebMCP). One form of a page may carry the name. */
+  asTool?: boolean;
 }) {
   const t = await getTranslations('landing.hero');
 
@@ -23,6 +26,13 @@ export async function SearchForm({
     <form
       action={`/${locale}/search`}
       method="get"
+      {...(asTool
+        ? {
+            toolname: 'open_property_search',
+            tooldescription:
+              'Opens the search page with a sentence that describes the home, so the person sees the matches in the list and on the map.',
+          }
+        : {})}
       className="flex w-full max-w-2xl flex-col gap-1.5 rounded-xl border border-border bg-background p-1.5 sm:flex-row"
     >
       <label className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5">
@@ -30,6 +40,9 @@ export async function SearchForm({
         <span className="sr-only">{t('placeholder')}</span>
         <input
           name="q"
+          toolparamdescription={
+            asTool ? 'What the person is looking for, in their own words.' : undefined
+          }
           type="search"
           defaultValue={defaultQuery}
           placeholder={t('placeholder')}

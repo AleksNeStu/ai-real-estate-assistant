@@ -3399,7 +3399,7 @@
       "instrumentAssumption": "≈/mês: {down}% de entrada, {years} anos, juros de {rate}%"
     },
     "chips": {
-      "1": "Apartamento de 2 quartos em Kraków por menos de 500k",
+      "1": "Apartamento com varanda em Kraków por menos de 700k",
       "2": "Casa familiar com jardim, Warsaw",
       "3": "Estúdio perto do centro da cidade, Wrocław",
       "4": "Imóvel de investimento, Gdańsk, ROI > 5%",
@@ -3466,21 +3466,6 @@
         "Qualidade do ar"
       ]
     },
-    "limits": {
-      "1": {
-        "title": "Um modelo que pagamos nós",
-        "text": "A demo responde com um modelo hospedado e recorre a um local se o hospedado não estiver disponível, por isso explorar não custa nada e não exige conta."
-      },
-      "2": {
-        "title": "A sua própria chave",
-        "text": "Uma implantação real usa a chave de fornecedor que traz (qualquer um de 19 fornecedores, ou um Ollama local) e passa para a seguinte quando um fornecedor falha."
-      },
-      "3": {
-        "title": "Os seus próprios dados",
-        "text": "SQLite mais um índice ChromaDB num volume que lhe pertence, no seu país, atrás da sua própria autenticação."
-      },
-      "title": "O que a demo é, e o que não é."
-    },
     "exits": {
       "run": {
         "badge": "MIT · gratuito",
@@ -3544,7 +3529,7 @@
           "pv": "Incluído"
         },
         {
-          "cap": "Catálogo de demonstração semeado (Polónia, 5 cidades)",
+          "cap": "Catálogo de demonstração semeado (Polónia)",
           "repo": "Neste repositório",
           "repoState": "inRepo",
           "pv": "Incluído"

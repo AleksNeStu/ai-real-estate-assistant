@@ -121,7 +121,7 @@ export default function MapControls({
         variant="outline"
         size="icon"
         onClick={() => setShowAdvanced(!showAdvanced)}
-        className="bg-background shadow-sm"
+        className="bg-popover shadow-sm"
         aria-label={t('toggleFilters')}
         aria-pressed={showAdvanced}
         title={t('mapFilters')}
@@ -136,7 +136,7 @@ export default function MapControls({
       {/* Advanced controls panel */}
       {showAdvanced && (
         <div
-          className="absolute right-12 top-0 max-h-[min(28rem,70dvh)] w-60 space-y-3 overflow-y-auto rounded-lg border border-border bg-background p-3 shadow-sm"
+          className="absolute right-12 top-0 max-h-[min(28rem,70dvh)] w-60 space-y-3 overflow-y-auto rounded-lg border border-border bg-popover p-3 shadow-sm"
           role="dialog"
           aria-label={t('mapFilters')}
         >

@@ -53,7 +53,7 @@ export default function HeatmapLegend({
 
   return (
     <div
-      className={`bg-background/95 backdrop-blur-sm rounded-lg border shadow-sm p-2 ${className}`}
+      className={`bg-popover rounded-lg border shadow-sm p-2 ${className}`}
       role="figure"
       aria-label={t('aria', { label })}
     >

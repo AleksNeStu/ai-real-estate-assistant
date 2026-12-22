@@ -3399,7 +3399,7 @@
       "instrumentAssumption": "≈/Mon.: {down} % Eigenkapital, {years} Jahre, {rate} % Zins"
     },
     "chips": {
-      "1": "2-Zimmer-Wohnung in Kraków unter 500k",
+      "1": "Wohnung mit Balkon in Kraków unter 700k",
       "2": "Familienhaus mit Garten, Warsaw",
       "3": "Studio nahe dem Stadtzentrum, Wrocław",
       "4": "Anlageobjekt, Gdańsk, ROI > 5%",
@@ -3466,21 +3466,6 @@
         "Luftqualität"
       ]
     },
-    "limits": {
-      "1": {
-        "title": "Ein Modell, für das wir zahlen",
-        "text": "Die Demo antwortet mit einem gehosteten Modell und weicht auf ein lokales aus, wenn das gehostete nicht erreichbar ist — das Herumprobieren kostet nichts und braucht kein Konto."
-      },
-      "2": {
-        "title": "Dein eigener Schlüssel",
-        "text": "Ein echter Betrieb nutzt den Anbieter-Schlüssel, den du mitbringst (einen von 19 Anbietern oder ein lokales Ollama) und fällt auf den nächsten zurück, wenn ein Anbieter ausfällt."
-      },
-      "3": {
-        "title": "Deine eigenen Daten",
-        "text": "SQLite plus ein ChromaDB-Index auf einem Volume, das dir gehört, in deinem Land, hinter deiner eigenen Authentifizierung."
-      },
-      "title": "Was die Demo ist — und was nicht."
-    },
     "exits": {
       "run": {
         "badge": "MIT · kostenlos",
@@ -3544,7 +3529,7 @@
           "pv": "Enthalten"
         },
         {
-          "cap": "Geseedeter Demo-Katalog (Polen, 5 Städte)",
+          "cap": "Geseedeter Demo-Katalog (Polen)",
           "repo": "In diesem Repo",
           "repoState": "inRepo",
           "pv": "Enthalten"

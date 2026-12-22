@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ACTION_HEX, PALETTE, TOKEN_SOURCES } from '../palette';
+import { ACTION_HEX, THEME_COLOR, PALETTE, TOKEN_SOURCES } from '../palette';
 
 /**
  * The palette holds literals because the map engines cannot read CSS. This
@@ -75,12 +75,16 @@ describe('the palette follows the tokens', () => {
     expectSameColor(PALETTE.action, tokenHsl('--action'));
   });
 
-  it('the browser chrome colour is the same teal', () => {
-    // `themeColor` takes a literal, so the hex is written out. It still has
-    // to be the token's value - a teal that drifts from the action colour
-    // would show in the browser chrome alone.
+  it('the written-out action colour is the same teal', () => {
     const [h, s, l] = tokenHsl('--action');
     const hex = hslToHex(h, s, l);
     expect(hex.toLowerCase()).toBe(ACTION_HEX.toLowerCase());
+  });
+
+  it('the browser chrome takes the ground of the page', () => {
+    // `theme-color` takes a literal: a ground that moves without it shows as
+    // a seam between the browser's bar and the page.
+    const [h, s, l] = tokenHsl('--background');
+    expect(hslToHex(h, s, l).toLowerCase()).toBe(THEME_COLOR.light);
   });
 });
