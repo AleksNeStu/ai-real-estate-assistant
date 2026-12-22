@@ -406,11 +406,3 @@ When adding new scripts:
 4. Add error handling
 5. Support both Windows and Linux/macOS (PowerShell + Bash pair) where applicable
 6. Follow existing script patterns
-
-The meta-repo rule 94 is enforced by `scripts/ports/hooks/pre-commit` at the meta-repo level
-(not installed in this product yet — see plan 2026-06-17).
-
----
-
-**Last Updated:** 2026-06-17
-**Version:** 2.1.0 (Rule-94 compliance + dead-ref cleanup)

@@ -263,8 +263,7 @@ def test_notification_settings_are_scoped_by_user_email():
                 "/api/v1/settings/notifications",
                 json={
                     "alert_frequency": "daily",
-                    "expert_mode": True,
-                    "marketing_emails": False,
+                    "price_alerts_enabled": True,
                 },
                 headers=user1_headers,
             )
@@ -275,8 +274,7 @@ def test_notification_settings_are_scoped_by_user_email():
                 "/api/v1/settings/notifications",
                 json={
                     "alert_frequency": "weekly",
-                    "expert_mode": False,
-                    "marketing_emails": True,
+                    "price_alerts_enabled": False,
                 },
                 headers=user2_headers,
             )
@@ -294,12 +292,10 @@ def test_notification_settings_are_scoped_by_user_email():
         d2 = g2.json()
 
         assert d1["alert_frequency"] == "daily"
-        assert d1["expert_mode"] is True
-        assert d1["marketing_emails"] is False
+        assert d1["price_alerts_enabled"] is True
 
         assert d2["alert_frequency"] == "weekly"
-        assert d2["expert_mode"] is False
-        assert d2["marketing_emails"] is True
+        assert d2["price_alerts_enabled"] is False
 
     import asyncio
 
@@ -321,8 +317,7 @@ def test_notification_settings_requires_a_proven_identity():
         "/api/v1/settings/notifications",
         json={
             "alert_frequency": "weekly",
-            "expert_mode": False,
-            "marketing_emails": False,
+            "price_alerts_enabled": False,
         },
         headers=headers,
     )

@@ -44,14 +44,7 @@ EXPECTED_WORKFLOWS = {
 # demo and must not describe anybody else's servers. The studio's own name is
 # NOT in this list: the link to the studio is the project's lead channel and
 # stays public on purpose.
-FOREIGN_INFRASTRUCTURE = (
-    "dok" + "ploy",
-    "vps2",
-    "vps3",
-    "vps4",
-    "vps5",
-    "vps10",
-)
+FOREIGN_INFRASTRUCTURE = re.compile(r"dok" + r"ploy|\bvps\d")
 
 # A path on the machine that wrote the repository.
 PERSONAL_PATH = "C:" + "/Users/"
@@ -193,9 +186,8 @@ def test_public_tree_names_no_foreign_infrastructure() -> None:
     offenders: list[str] = []
     for path in _public_text_files():
         lowered = path.read_text(encoding="utf-8").lower()
-        for needle in FOREIGN_INFRASTRUCTURE:
-            if needle in lowered:
-                offenders.append(f"{_relative(path)}: {needle}")
+        if found := FOREIGN_INFRASTRUCTURE.search(lowered):
+            offenders.append(f"{_relative(path)}: {found.group()}")
     assert not offenders, "foreign infrastructure named in the public tree:\n" + "\n".join(
         offenders
     )
