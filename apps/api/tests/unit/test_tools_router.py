@@ -1822,6 +1822,11 @@ class TestCommuteRanking:
 class TestGenerateListing:
     """Tests for the listing generation endpoint."""
 
+    @pytest.fixture(autouse=True)
+    def _a_model_is_there(self, monkeypatch):
+        """The tools are replaced, and the machine that runs this holds no key."""
+        monkeypatch.setattr("api.routers.tools.listing.get_llm", AsyncMock())
+
     @pytest.mark.asyncio
     async def test_generate_listing_valid(self):
         doc = _make_property_doc()
