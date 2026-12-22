@@ -6,7 +6,7 @@ import PlacePage, { placeAnswer, placeCrumbs } from '@/components/valuation/plac
 import { fetchServerPlaceFigures } from '@/lib/api/server';
 import { languageAlternates, OG_IMAGE } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
-import { buildPlaceStructuredData } from '@/lib/structured-data';
+import { buildPlaceStructuredData, inlineJsonLd } from '@/lib/structured-data';
 
 interface DistrictRouteProps {
   params: Promise<{ locale: string; place: string; district: string }>;
@@ -89,7 +89,7 @@ export default async function DistrictRoute({ params }: DistrictRouteProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(buildPlaceStructuredData(figures, { url, locale, basis, crumbs })),
+          __html: inlineJsonLd(buildPlaceStructuredData(figures, { url, locale, basis, crumbs })),
         }}
       />
       <PlacePage locale={locale} figures={figures} crumbs={crumbs} />

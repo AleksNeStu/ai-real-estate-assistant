@@ -12,7 +12,11 @@ import { PageHeader } from '@/components/ui/page-header';
 import { fetchServerPlaceFigures, fetchServerValuation } from '@/lib/api/server';
 import { languageAlternates, OG_IMAGE } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
-import { buildValuationStructuredData, buildPlaceStructuredData } from '@/lib/structured-data';
+import {
+  buildValuationStructuredData,
+  buildPlaceStructuredData,
+  inlineJsonLd,
+} from '@/lib/structured-data';
 import { decodeValuationSlug, type ValuationSubject } from '@/lib/valuation-slug';
 import { pageShellClass } from '@/components/ui/page-shell';
 import { cn } from '@/lib/utils';
@@ -189,7 +193,7 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(
+            __html: inlineJsonLd(
               buildPlaceStructuredData(figures, { url, locale, basis, crumbs }),
             ),
           }}
@@ -229,7 +233,7 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(
+            __html: inlineJsonLd(
               buildValuationStructuredData(valuation, subject, { url, locale, basis, crumbs }),
             ),
           }}

@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { absoluteUrl } from '@/lib/site';
-import { buildFaqStructuredData } from '@/lib/structured-data';
+import { buildFaqStructuredData, inlineJsonLd } from '@/lib/structured-data';
 import { LANDING_SLOTS, withUtm } from '@/lib/utm';
 import { Section, SectionSplit } from '@/components/landing/section';
 
@@ -24,7 +24,7 @@ export async function Faq({ locale }: { locale: string }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: inlineJsonLd(
             buildFaqStructuredData(items, { url: absoluteUrl(`/${locale}`), locale })
           ),
         }}

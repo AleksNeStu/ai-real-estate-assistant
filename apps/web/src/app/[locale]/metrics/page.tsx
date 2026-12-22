@@ -9,6 +9,7 @@ import { routeMetadata } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
 import { pageShellClass } from '@/components/ui/page-shell';
 import { cn } from '@/lib/utils';
+import { inlineJsonLd } from '@/lib/structured-data';
 
 /**
  * /<locale>/metrics — the numbers the project publishes about itself.
@@ -152,7 +153,7 @@ export default async function MetricsPage({
     <div className={cn(pageShellClass('page', true), 'gap-10')}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: inlineJsonLd(structuredData) }}
       />
 
       <PageHeader title={t('title')} description={t('description')}>

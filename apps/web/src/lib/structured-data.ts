@@ -440,3 +440,15 @@ export function buildPlaceStructuredData(
     ],
   };
 }
+
+/**
+ * Structured data as the text of an inline script.
+ *
+ * It carries words this site did not write: a listing's title, a street from
+ * the register. `</script>` in one of them would close the block and run
+ * what follows, so `<` is written as its JSON escape - the same value to a
+ * parser, and never a tag to a browser.
+ */
+export function inlineJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}

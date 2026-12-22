@@ -20,7 +20,7 @@ import { routing } from '@/i18n/routing';
 import { CookieConsent } from '@/components/shell/cookie-consent';
 import { SITE_URL } from '@/lib/site';
 import { parseTheme, THEME_COLOR, THEME_COOKIE, THEME_SCRIPT } from '@/lib/theme';
-import { buildStructuredData } from '@/lib/structured-data';
+import { buildStructuredData, inlineJsonLd } from '@/lib/structured-data';
 import { OG_IMAGE } from '@/lib/metadata';
 
 /**
@@ -235,7 +235,7 @@ export default async function LocaleLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(structuredData),
+            __html: inlineJsonLd(structuredData),
           }}
         />
         <script

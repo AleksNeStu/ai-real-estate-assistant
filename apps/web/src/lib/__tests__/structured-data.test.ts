@@ -1,4 +1,6 @@
-import { buildFaqStructuredData, buildStructuredData } from '../structured-data';
+import fs from 'fs';
+import path from 'path';
+import { buildFaqStructuredData, buildStructuredData, inlineJsonLd } from '../structured-data';
 import { SITE_URL } from '../site';
 
 describe('buildStructuredData', () => {
@@ -156,5 +158,22 @@ describe('buildStructuredData', () => {
     const app = graph.find((item) => item['@type'] === 'SoftwareApplication') as Record<string, unknown>;
     expect(app.description).toContain('Open-source');
     expect(app.availableLanguage).toHaveLength(9);
+  });
+});
+
+describe('structured data as an inline script', () => {
+  it('cannot be closed by a word of a listing or of the address', () => {
+    const data = { name: '</script><script>alert(1)</script>', note: '<!-- x' };
+    const text = inlineJsonLd(data);
+    expect(text).not.toContain('<');
+    expect(JSON.parse(text)).toEqual(data);
+  });
+
+  it('is the only way a page writes it', () => {
+    const root = path.join(__dirname, '../..');
+    const raw = (fs.readdirSync(root, { recursive: true }) as string[])
+      .filter((file) => file.endsWith('.tsx'))
+      .filter((file) => /__html:\s*JSON\.stringify/.test(fs.readFileSync(path.join(root, file), 'utf8')));
+    expect(raw).toEqual([]);
   });
 });

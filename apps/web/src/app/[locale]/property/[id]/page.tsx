@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { fetchServerProperty, fetchServerRelated, readServerProperty } from '@/lib/api/server';
 import { languageAlternates } from '@/lib/metadata';
-import { buildPropertyStructuredData, type Crumb } from '@/lib/structured-data';
+import { buildPropertyStructuredData, type Crumb, inlineJsonLd } from '@/lib/structured-data';
 import { absoluteUrl } from '@/lib/site';
 
 import PropertyView from './property-view';
@@ -144,7 +144,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(
+            __html: inlineJsonLd(
               buildPropertyStructuredData(property, { url, locale, crumbs }),
             ),
           }}
