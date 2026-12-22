@@ -5,7 +5,7 @@ import { routing } from '@/i18n/routing';
 // only reads the locale list from it.
 jest.mock('@/i18n/routing', () => ({
   routing: {
-    locales: ['pl', 'en', 'ru', 'de', 'es', 'it', 'pt', 'tr', 'uk'],
+    locales: ['pl', 'en', 'ru', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'uk'],
     defaultLocale: 'en',
     localePrefix: 'always',
     alternateLinks: false,

@@ -647,7 +647,8 @@
       "warsaw": "Porównaj nieruchomości w centrum Warszawy",
       "mortgage": "Policz kredyt dla mieszkania za 700 000 zł przy wkładzie 20 %",
       "gardens": "Pokaż domy z ogrodami na przedmieściach"
-    }
+    },
+    "newConversation": "Nowa rozmowa"
   },
   "cityOverview": {
     "title": "Przegląd miast",
@@ -3015,26 +3016,13 @@
         "copyFailed": "Nie udało się skopiować do schowka."
       },
       "valuation": {
-        "title": "Wycena (zaślepka CE)",
+        "title": "Wycena",
         "estimate": "Wycena",
         "estimating": "Szacujemy...",
         "failed": "Nie udało się wycenić"
       },
-      "legal": {
-        "title": "Weryfikacja umowy (zaślepka CE)",
-        "contract": "Tekst umowy",
-        "analyzing": "Analizujemy...",
-        "failed": "Nie udało się zweryfikować umowy"
-      },
-      "enrich": {
-        "title": "Wzbogacanie danych (zaślepka CE)",
-        "address": "Adres",
-        "enrich": "Wzbogacić",
-        "enriching": "Wzbogacamy...",
-        "failed": "Nie udało się wzbogacić danych"
-      },
       "crm": {
-        "title": "Synchronizacja kontaktu z CRM (zaślepka CE)",
+        "title": "Synchronizacja kontaktu z CRM",
         "name": "Imię",
         "phone": "Telefon",
         "email": "E-mail",
@@ -3052,17 +3040,13 @@
         "city": "Miasto: {value}",
         "neighborhood": "Dzielnica: {value}",
         "latLon": "Szer./dł.: {lat}, {lon}",
-        "score": "Wynik: {value}",
-        "risks": "Ryzyka: {value}",
         "address": "Adres: {value}",
         "contactId": "ID kontaktu: {id}",
         "estimatedValue": "Szacunkowa wartość: {value}"
       },
       "hints": {
-        "dataEnrichment": "Włącz na backendzie: ustaw DATA_ENRICHMENT_ENABLED=true i zrestartuj API.",
         "crm": "Skonfiguruj na backendzie: ustaw CRM_WEBHOOK_URL i zrestartuj API.",
         "valuation": "Skonfiguruj na backendzie: ustaw VALUATION_MODE=simple i zrestartuj API.",
-        "legalCheck": "Skonfiguruj na backendzie: ustaw LEGAL_CHECK_MODE=basic i zrestartuj API.",
         "vectorStore": "Wczytaj i zainicjuj magazyn wektorowy (Chroma) przed uruchomieniem narzędzia."
       },
       "analyze": "Analizuj",
@@ -4130,6 +4114,7 @@
         "pl": "Polski",
         "ru": "Rosyjski",
         "de": "Niemiecki",
+        "fr": "Francuski",
         "es": "Hiszpański",
         "it": "Włoski",
         "pt": "Portugalski",
@@ -4257,7 +4242,7 @@
       "coverageLive": "Żywy dostawca",
       "coverageWorks": "działa",
       "coveragePlanned": "planowane",
-      "coverageNote": "9 języków interfejsu · każda cena w walucie własnej oferty · katalog demo jest w zł.",
+      "coverageNote": "10 języków interfejsu · każda cena w walucie własnej oferty · katalog demo jest w zł.",
       "adaptersTitle": "Adaptery wzbogacania",
       "adaptersNote": "Niezależne od kraju: działają dla dowolnych współrzędnych.",
       "adapters": [

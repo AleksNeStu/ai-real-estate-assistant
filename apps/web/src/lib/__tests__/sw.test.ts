@@ -16,6 +16,8 @@ const mockGetRegistration = jest.fn();
 const mockUnregister = jest.fn();
 const mockServiceWorkerListeners: Record<string, ((...args: unknown[]) => void)[]> = {};
 
+const flushMicrotasks = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 /** The state of the document when the worker registers. */
 let mockReadyState = 'complete';
 
@@ -129,6 +131,41 @@ describe('registerServiceWorker', () => {
     registerServiceWorker('production');
 
     expect(mockRegister).toHaveBeenCalledWith('/sw.js', { scope: '/' });
+  });
+
+  it('calls the first worker of a first visit no new version', async () => {
+    // Safari hands the page to the worker before it reports "installed", so a
+    // controller is there by then although nothing was replaced.
+    const announced = jest.spyOn(window, 'dispatchEvent');
+    const addEventListener = jest.fn();
+    mockRegister.mockImplementation(async () => {
+      (navigator.serviceWorker as unknown as { controller: unknown }).controller = {};
+      return { scope: '/', addEventListener, installing: null, waiting: { state: 'installed' } };
+    });
+
+    registerServiceWorker('production');
+    await flushMicrotasks();
+
+    expect(addEventListener).not.toHaveBeenCalled();
+    expect(announced).not.toHaveBeenCalled();
+    announced.mockRestore();
+  });
+
+  it('announces the version that waits behind the one in use', async () => {
+    const announced = jest.spyOn(window, 'dispatchEvent');
+    (navigator.serviceWorker as unknown as { controller: unknown }).controller = {};
+    mockRegister.mockResolvedValue({
+      scope: '/',
+      addEventListener: jest.fn(),
+      installing: null,
+      waiting: { state: 'installed' },
+    });
+
+    registerServiceWorker('production');
+    await flushMicrotasks();
+
+    expect(announced.mock.calls.map(([event]) => event.type)).toEqual(['sw-update-available']);
+    announced.mockRestore();
   });
 
   it('does not register in development', () => {
@@ -279,8 +316,6 @@ describe('unregisterServiceWorker', () => {
 
 describe('applyUpdate', () => {
   /** Every pending microtask has run. */
-  const flushMicrotasks = () => new Promise((resolve) => setTimeout(resolve, 0));
-
   /** The navigation jsdom refuses to make, silenced for the test. */
   let consoleError: jest.SpiedFunction<typeof console.error>;
 
@@ -325,6 +360,23 @@ describe('applyUpdate', () => {
     mockServiceWorkerListeners['controllerchange']![0]();
     await applied;
     expect(settled).toBe(true);
+  });
+
+  it('reloads after a moment when the worker never answers', async () => {
+    jest.useFakeTimers();
+    mockGetRegistration.mockResolvedValue({ waiting: { postMessage: jest.fn() } });
+
+    let settled = false;
+    const applied = applyUpdate().then(() => {
+      settled = true;
+    });
+    await jest.advanceTimersByTimeAsync(2000);
+    expect(settled).toBe(false);
+    await jest.advanceTimersByTimeAsync(1500);
+    await applied;
+
+    expect(settled).toBe(true);
+    jest.useRealTimers();
   });
 
   it('reloads at once when no version is waiting', async () => {

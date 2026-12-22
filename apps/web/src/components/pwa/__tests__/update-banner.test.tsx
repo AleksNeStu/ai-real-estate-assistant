@@ -34,6 +34,13 @@ describe('UpdateBanner', () => {
     expect(screen.getByText('t:update.reload')).toBeInTheDocument();
   });
 
+  it('stands above the page and not over its bar', async () => {
+    render(<UpdateBanner />);
+    window.dispatchEvent(new CustomEvent('sw-update-available'));
+
+    expect((await screen.findByRole('status')).className).not.toMatch(/\b(fixed|absolute|sticky)\b/);
+  });
+
   it('applies the version only when the visitor accepts it', async () => {
     render(<UpdateBanner />);
 

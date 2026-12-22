@@ -3,8 +3,6 @@ import {
   priceAnalysisApi,
   locationAnalysisApi,
   valuationApi,
-  legalCheckApi,
-  enrichAddressApi,
   crmSyncContactApi,
 } from "../api";
 
@@ -33,14 +31,6 @@ describe("api tools", () => {
   });
   it("calls valuation", async () => {
     await valuationApi({ property_id: "p1" });
-    expect(global.fetch).toHaveBeenCalled();
-  });
-  it("calls legal check", async () => {
-    await legalCheckApi("text");
-    expect(global.fetch).toHaveBeenCalled();
-  });
-  it("calls enrich address", async () => {
-    await enrichAddressApi("addr");
     expect(global.fetch).toHaveBeenCalled();
   });
   it("calls crm sync contact", async () => {

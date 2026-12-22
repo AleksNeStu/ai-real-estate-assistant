@@ -355,6 +355,30 @@ describe('ChatPage', () => {
     expect(screen.queryByText(/A real AI model answers here/)).not.toBeInTheDocument();
   });
 
+  it('keeps the conversation over a page load, and starts anew when asked', async () => {
+    mockStream.mockImplementation(async (_req, onChunk, _onStart, onMeta) => {
+      onChunk('Two flats in Gdynia.');
+      onMeta?.({ sessionId: 'session-1' });
+    });
+    const first = render(<ChatPage />);
+    await act(async () => {
+      fireEvent.change(screen.getByTestId('chat-input'), { target: { value: 'Flats in Gdynia' } });
+      fireEvent.click(screen.getByTestId('chat-send'));
+    });
+    await screen.findByText('Two flats in Gdynia.');
+
+    // The page is loaded again: another language, or a look at a listing.
+    first.unmount();
+    render(<ChatPage />);
+
+    expect(await screen.findByText('Two flats in Gdynia.')).toBeInTheDocument();
+    expect(screen.getByText('Flats in Gdynia')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New conversation' }));
+    expect(screen.queryByText('Two flats in Gdynia.')).not.toBeInTheDocument();
+    expect(window.sessionStorage.getItem('aire.chat')).toBeNull();
+  });
+
   it('does not submit empty message', async () => {
     render(<ChatPage />);
 

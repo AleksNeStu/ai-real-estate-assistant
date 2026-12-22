@@ -244,11 +244,9 @@ If you are using the API (FastAPI), the same tool capabilities are available ove
 - Compare properties by IDs
 - Basic price analysis for a query
 - Basic location lookup for a property ID
-Additional CE stub endpoints (may be disabled depending on server configuration):
+Endpoints that depend on the server configuration:
 - Valuation estimate: `POST /api/v1/tools/valuation` (requires `VALUATION_MODE=simple` and vector
   store available)
-- Legal check: `POST /api/v1/tools/legal-check` (requires `LEGAL_CHECK_MODE=basic`)
-- Data enrichment: `POST /api/v1/tools/enrich-address` (requires `DATA_ENRICHMENT_ENABLED=true`)
 - CRM contact sync: `POST /api/v1/tools/crm-sync-contact` (requires `CRM_WEBHOOK_URL` to be set)
 
 ### Models & Costs (API)

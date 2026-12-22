@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { Send, Loader2, Lightbulb, RefreshCw, Info } from 'lucide-react';
+import { Send, Loader2, Lightbulb, RefreshCw, Info, Plus } from 'lucide-react';
 import { streamChatMessage } from '@/lib/api';
 import { userErrorMessage } from '@/lib/api/error-message';
 import type { ChatResponse, CitationStats } from '@/lib/types';
@@ -28,6 +28,7 @@ import {
 import { OwnKey } from '@/components/model/own-key';
 import { noAnswerOf, type NoAnswer } from '@/components/model/no-answer';
 import { useCapabilities } from '@/hooks/useCapabilities';
+import { forgetChat, readChat, saveChat } from '@/lib/chat-memory';
 import { useOwnModelKey } from '@/lib/model-key';
 
 interface Message {
@@ -156,6 +157,28 @@ export default function ChatPage() {
   // to read something older.
   const pinnedRef = useRef(true);
   const hasStarted = messages.length > 0;
+
+  // The conversation of this tab, brought back after a page load. It is read
+  // in an effect: the server draws the empty state and has no tab to ask.
+  useEffect(() => {
+    const saved = readChat<Message>();
+    if (!saved) return;
+    setMessages(saved.messages);
+    setSessionId(saved.sessionId);
+    setLastUserMessage(saved.messages.filter((message) => message.role === 'user').at(-1)?.content);
+  }, []);
+  useEffect(() => {
+    // A turn in progress and an error line are not part of the conversation.
+    if (isLoading || messages.length === 0) return;
+    saveChat({ messages: messages.filter((message) => !message.isError), sessionId });
+  }, [messages, isLoading, sessionId]);
+
+  const startAnew = () => {
+    forgetChat();
+    setMessages([]);
+    setSessionId(undefined);
+    setLastUserMessage(undefined);
+  };
 
   // Every call the assistant made, in the order it made them. The context
   // pane indexes them; the cards in the conversation are the same calls.
@@ -583,6 +606,19 @@ export default function ChatPage() {
               />
             )}
             <OwnKey providers={ownKeyProviders} />
+            {hasStarted ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="gap-2"
+                onClick={startAnew}
+                disabled={isLoading}
+              >
+                <Plus className="size-3.5" aria-hidden="true" />
+                {t('newConversation')}
+              </Button>
+            ) : null}
           </div>
         </div>
       </div>

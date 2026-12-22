@@ -209,13 +209,14 @@ class TestListTools:
             assert "description" in item
 
     @pytest.mark.asyncio
-    async def test_list_tools_includes_ce_stubs(self, client):
+    async def test_the_list_names_the_tools_that_do_something(self, client):
         response = await client.get("/api/v1/tools")
         names = [item["name"] for item in response.json()]
         assert "valuation" in names
-        assert "legal_check" in names
-        assert "enrich_address" in names
         assert "crm_sync_contact" in names
+        # Nothing stands behind these two: one finds no risk in any contract,
+        # the other returns nothing.
+        assert not {"legal_check", "enrich_address"} & set(names)
 
     @pytest.mark.asyncio
     async def test_list_tools_includes_mortgage_calculator(self, client):

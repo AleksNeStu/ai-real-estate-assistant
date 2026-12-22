@@ -43,6 +43,15 @@ describe('the shipped service worker', () => {
     expect(WORKER).toContain("'/pl'");
   });
 
+  it('touches neither another host nor the API', () => {
+    const fetching = handler('fetch');
+
+    expect(fetching).toContain('url.origin !== self.location.origin');
+    expect(fetching).toContain("url.pathname.startsWith('/api/')");
+    // The answers an earlier worker kept are dropped with its cache.
+    expect(WORKER).not.toContain('api-v1');
+  });
+
   it('serves the last page it saw when the connection is gone', () => {
     const navigation = handler('fetch');
 

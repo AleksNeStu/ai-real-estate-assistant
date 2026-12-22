@@ -21,8 +21,8 @@ describe('i18n config', () => {
       expect(locales).toContain('uk');
     });
 
-    it('should have at least 9 locales', () => {
-      expect(locales.length).toBeGreaterThanOrEqual(9);
+    it('should have ten locales', () => {
+      expect(locales).toHaveLength(10);
     });
 
     it('should be readonly array', () => {
@@ -36,7 +36,7 @@ describe('i18n config', () => {
     });
 
     it('leaves every other locale frozen', () => {
-      expect([...frozenLocales].sort()).toEqual(['de', 'es', 'it', 'pt', 'tr', 'uk']);
+      expect([...frozenLocales].sort()).toEqual(['de', 'es', 'fr', 'it', 'pt', 'tr', 'uk']);
     });
 
     it('covers every locale exactly once', () => {
@@ -90,10 +90,11 @@ describe('i18n config', () => {
       expect(isValidLocale('de')).toBe(true);
       expect(isValidLocale('es')).toBe(true);
       expect(isValidLocale('uk')).toBe(true);
+      expect(isValidLocale('fr')).toBe(true);
     });
 
     it('should return false for invalid locales', () => {
-      expect(isValidLocale('fr')).toBe(false);
+      expect(isValidLocale('index.php')).toBe(false);
       expect(isValidLocale('zh')).toBe(false);
       expect(isValidLocale('')).toBe(false);
       expect(isValidLocale('PL')).toBe(false); // case-sensitive

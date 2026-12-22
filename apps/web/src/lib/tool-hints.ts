@@ -8,10 +8,8 @@
 export type ToolTranslator = (key: string) => string;
 
 const HINTS: Array<[string, string]> = [
-  ['Data enrichment disabled', 'hints.dataEnrichment'],
   ['CRM connector not configured', 'hints.crm'],
   ['Valuation disabled', 'hints.valuation'],
-  ['Legal check disabled', 'hints.legalCheck'],
   ['Vector store unavailable', 'hints.vectorStore'],
 ];
 

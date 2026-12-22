@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { useCapabilities } from '@/hooks/useCapabilities';
+import { useIsDemo } from '@/lib/deployment';
 import { cn } from '@/lib/utils';
 import { APP_SLOTS, withUtm } from '@/lib/utm';
 
@@ -21,7 +22,7 @@ import { APP_SLOTS, withUtm } from '@/lib/utm';
  */
 export function DemoStrip() {
   const t = useTranslations('shell');
-  const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
+  const isDemo = useIsDemo();
   const { capabilities } = useCapabilities();
   const noModel = capabilities?.llm?.mode === 'none';
   const stripRef = useRef<HTMLDivElement>(null);

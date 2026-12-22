@@ -23,18 +23,18 @@ async function openLanguageSwitcher(page: Page): Promise<Locator> {
 }
 
 /**
- * The nine languages the product claims.
+ * The languages the product claims.
  *
- * The catalogues of all nine are checked for parity by a unit test, but a
+ * The catalogues are checked for parity by a unit test, but a
  * catalogue can be complete and still break at runtime: a missing ICU
  * plural, a key the component reads in one place and not in another. Only
- * English, Polish and Russian were ever rendered in a browser; the other
- * six were never seen by anything but a JSON parser.
+ * English, Polish and Russian were ever rendered in a browser; the others
+ * were never seen by anything but a JSON parser.
  */
-const THE_NINE = ['pl', 'en', 'ru', 'de', 'es', 'it', 'pt', 'tr', 'uk'];
+const LANGUAGES = ['pl', 'en', 'ru', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'uk'];
 
 test.describe('every language is a page', () => {
-  for (const locale of THE_NINE) {
+  for (const locale of LANGUAGES) {
     test(`the landing renders in ${locale}`, async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(String(error)));
@@ -61,7 +61,7 @@ test.describe('i18n Locale Routing', () => {
     // The app detects the locale of the browser (next-intl). The context of
     // Playwright asks for English, so the root leads to a locale prefix -
     // which one depends on the language of the browser.
-    await expect(page).toHaveURL(/\/(pl|en|ru|de|es|it|pt|tr|uk)(\/|$)/, { timeout: 10000 });
+    await expect(page).toHaveURL(/\/(pl|en|ru|de|fr|es|it|pt|tr|uk)(\/|$)/, { timeout: 10000 });
   });
 
   test.describe('with a Polish browser', () => {
@@ -134,6 +134,35 @@ test.describe('Language Switcher', () => {
 
     // URL should now contain /ru/
     await expect(page).toHaveURL(/\/ru(\/|$)/, { timeout: 10000 });
+  });
+
+  test('should keep the search of the visitor and leave nothing of the old page', async ({ page }) => {
+    await page.goto('/en/search?q=apartment%20in%20Krakow');
+
+    const switcherButton = await openLanguageSwitcher(page);
+    await switcherButton.click();
+    await page.getByRole('menuitem', { name: /Français/i }).click();
+
+    await expect(page).toHaveURL(/\/fr\/search\?.*Krakow/, { timeout: 15000 });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    // The strip under the bar belonged to nobody once: it stayed in English,
+    // above the bar, after every change of language.
+    const strips = page.locator('[data-demo-strip]');
+    for (const strip of await strips.all()) await expect(strip).toContainText('démo');
+    await expect(page.locator('body')).not.toHaveCSS('pointer-events', 'none');
+  });
+
+  test('should be reachable on a phone while the cookie notice is open', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto('/en/search');
+    await expect(page.getByTestId('cookie-consent')).toBeVisible({ timeout: 15000 });
+
+    // A click fails when another element lies over the button.
+    const switcherButton = await openLanguageSwitcher(page);
+    await switcherButton.click();
+    await page.getByRole('menuitem', { name: /Polski/i }).click();
+
+    await expect(page).toHaveURL(/\/pl\/search/, { timeout: 15000 });
   });
 
   test('should display different content after locale switch', async ({ page }) => {

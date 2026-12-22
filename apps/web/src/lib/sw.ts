@@ -16,6 +16,9 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
+/** How long the visitor waits for the new worker before the page reloads anyway. */
+const TAKE_OVER_MS = 3000;
+
 let deferredInstallPrompt: BeforeInstallPromptEvent | null = null;
 
 /**
@@ -50,11 +53,17 @@ export function captureInstallPrompt(): void {
  *
  * The worker that carries it waits until the visitor accepts the update -
  * an update that applied itself would replace the page under the reader.
+ *
+ * `controlled` is whether a worker served this page when it opened. Without one
+ * this is the first visit, and the worker that installs is the first and not a
+ * newer one: Safari gives it the page before it reports "installed".
  */
-function announceUpdate(registration: ServiceWorkerRegistration): void {
+function announceUpdate(registration: ServiceWorkerRegistration, controlled: boolean): void {
+  if (!controlled) return;
+
   // A worker that finished installing before this page opened is already
   // waiting: the update is offered the moment the app opens.
-  if (registration.waiting && navigator.serviceWorker.controller) {
+  if (registration.waiting) {
     info('SW new content available');
     window.dispatchEvent(new CustomEvent('sw-update-available'));
     return;
@@ -66,7 +75,7 @@ function announceUpdate(registration: ServiceWorkerRegistration): void {
       return;
     }
     newWorker.addEventListener('statechange', () => {
-      if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+      if (newWorker.state === 'installed') {
         // New content is available, notify the user
         info('SW new content available');
         window.dispatchEvent(new CustomEvent('sw-update-available'));
@@ -99,13 +108,14 @@ export function registerServiceWorker(environment: string = process.env.NODE_ENV
 
   const register = async () => {
     try {
+      const controlled = Boolean(navigator.serviceWorker.controller);
       const registration = await navigator.serviceWorker.register('/sw.js', {
         scope: '/',
       });
 
       info('SW registered', { scope: registration.scope });
 
-      announceUpdate(registration);
+      announceUpdate(registration, controlled);
     } catch (error) {
       console.error('[SW] Service Worker registration failed:', error);
     }
@@ -143,6 +153,8 @@ export async function applyUpdate(): Promise<void> {
 
   await new Promise<void>((resolve) => {
     navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true });
+    // Another tab may have let the worker in already, and then no change comes.
+    setTimeout(resolve, TAKE_OVER_MS);
     waiting.postMessage({ type: 'SKIP_WAITING' });
   });
 

@@ -3,10 +3,10 @@
  *
  * WHY THE TEXT LIVES HERE AND NOT IN THE MESSAGE CATALOGUE
  *
- * The catalogue carries the interface in nine languages. A legal document is
+ * The catalogue carries the interface in ten languages. A legal document is
  * a different thing: it is one text, written once, that the operator can
  * point at, that does not drift between the languages, and that says what
- * the deployment actually does. A translated privacy policy is nine claims
+ * the deployment actually does. A translated privacy policy is ten claims
  * about a server that only exists once - and the second translation is the
  * one that will be wrong.
  *

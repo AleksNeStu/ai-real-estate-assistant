@@ -35,7 +35,7 @@ import { StudioStrip } from '@/components/landing/studio-strip';
  *
  * The landing is the one page every visitor arrives at, and the one page
  * whose address has to be unambiguous: it is the root of the public domain,
- * and it exists in nine languages. It declares its own canonical and its own
+ * and it exists in every language. It declares its own canonical and its own
  * hreflang cluster, because the layout - which every route inherits - cannot
  * know which route it is rendering.
  */

@@ -2,7 +2,7 @@
 v5.1: AI Property Valuation with Multi-Year Price Forecast and
 AI Neighborhood One-Liner endpoints.
 
-These endpoints complement the existing /tools/valuation CE stub by
+These endpoints complement /tools/valuation by
 providing an LLM-only forecast and a 2-3 sentence neighborhood summary.
 The forecast works without a model; the summary needs one.
 """

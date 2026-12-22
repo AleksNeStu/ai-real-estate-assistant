@@ -78,7 +78,8 @@ class CacheObservabilityFields(BaseModel):
     )
     crm_webhook_url: Optional[str] = Field(default_factory=lambda: os.getenv("CRM_WEBHOOK_URL"))
     valuation_mode: str = Field(default_factory=lambda: os.getenv("VALUATION_MODE", "simple"))
-    legal_check_mode: str = Field(default_factory=lambda: os.getenv("LEGAL_CHECK_MODE", "basic"))
+    # Off: the basic service reads nothing and finds no risk in any contract.
+    legal_check_mode: str = Field(default_factory=lambda: os.getenv("LEGAL_CHECK_MODE", "off"))
     data_enrichment_enabled: bool = Field(
         default_factory=lambda: (
             os.getenv("DATA_ENRICHMENT_ENABLED", "false").strip().lower()

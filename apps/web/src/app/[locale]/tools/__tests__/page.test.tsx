@@ -122,12 +122,14 @@ describe('ToolsPage', () => {
       'neighborhood_quality',
       'prompt_templates',
       'valuation',
-      'legal_check',
-      'enrich_address',
       'crm_sync_contact',
     ]) {
       expect(screen.getByTestId(`tool-${name}`)).toBeInTheDocument();
     }
+    // Two tools had nothing behind them: a contract check that found no risk in
+    // any text, and an enrichment that returned nothing.
+    expect(screen.queryByTestId('tool-legal_check')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('tool-enrich_address')).not.toBeInTheDocument();
     expect(screen.getByText('Mortgage Calculator')).toBeInTheDocument();
     expect(screen.queryByText('Compare Properties')).not.toBeInTheDocument();
   });
@@ -326,28 +328,6 @@ describe('ToolsPage', () => {
   // ---------- Error State ----------
 
   describe('Error Handling', () => {
-    it('shows hint for data enrichment disabled errors', async () => {
-      mockFetchError('mortgage-calculator', 'Data enrichment disabled for this endpoint');
-
-      await renderToolsPage();
-
-      const priceInput = screen.getByPlaceholderText('Property price');
-      await act(async () => {
-        fireEvent.change(priceInput, { target: { value: '100000' } });
-      });
-
-      const calcButton = screen.getByRole('button', { name: /calculate/i });
-      await act(async () => {
-        fireEvent.click(calcButton);
-      });
-
-      await waitFor(() => {
-        expect(
-          screen.getByText(/Enable on the backend: set DATA_ENRICHMENT_ENABLED=true/)
-        ).toBeInTheDocument();
-      });
-    });
-
     it('shows hint for CRM connector errors', async () => {
       mockFetchError('crm-sync-contact', 'CRM connector not configured');
 

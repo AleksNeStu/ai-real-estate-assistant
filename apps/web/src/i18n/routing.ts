@@ -1,8 +1,10 @@
 import { defineRouting } from 'next-intl/routing';
 
+import { defaultLocale, locales } from './config';
+
 export const routing = defineRouting({
-  locales: ['pl', 'en', 'ru', 'de', 'es', 'it', 'pt', 'tr', 'uk'],
-  defaultLocale: 'en',
+  locales,
+  defaultLocale,
   localePrefix: 'always',
   /**
    * The middleware's own hreflang header is switched off on purpose.

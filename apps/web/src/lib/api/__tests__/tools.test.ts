@@ -26,8 +26,6 @@ import {
   priceAnalysisApi,
   locationAnalysisApi,
   valuationApi,
-  legalCheckApi,
-  enrichAddressApi,
   calculateAdvancedInvestment,
   analyzePortfolio,
   calculateRentVsBuy,
@@ -423,57 +421,6 @@ describe('tools.ts API', () => {
       mockFetch.mockResolvedValueOnce(createErrorResponse('Error', 500));
 
       await expect(valuationApi({ property_id: 'bad' })).rejects.toThrow(ApiError);
-    });
-  });
-
-  // =========================================================================
-  // legalCheckApi
-  // =========================================================================
-
-  describe('legalCheckApi', () => {
-    it('checks legal text via POST', async () => {
-      const result = { risks: [{ type: 'warning', text: 'Check zoning' }], score: 75 };
-      mockFetch.mockResolvedValueOnce(createMockResponse(result));
-
-      const response = await legalCheckApi('Some contract text');
-
-      expectCalledWithPath(`${API_BASE}/tools/legal-check`);
-      const init = mockFetch.mock.calls[0][1] as RequestInit;
-      expect(init.method).toBe('POST');
-      expect(JSON.parse(init.body as string)).toEqual({ text: 'Some contract text' });
-      expect(response.risks).toHaveLength(1);
-      expect(response.score).toBe(75);
-    });
-
-    it('throws on error', async () => {
-      mockFetch.mockResolvedValueOnce(createErrorResponse('Error', 500));
-
-      await expect(legalCheckApi('text')).rejects.toThrow(ApiError);
-    });
-  });
-
-  // =========================================================================
-  // enrichAddressApi
-  // =========================================================================
-
-  describe('enrichAddressApi', () => {
-    it('enriches address via POST', async () => {
-      const result = { address: 'Krakow, Poland', data: { lat: 50.06, lon: 19.94 } };
-      mockFetch.mockResolvedValueOnce(createMockResponse(result));
-
-      const response = await enrichAddressApi('Krakow, Poland');
-
-      expectCalledWithPath(`${API_BASE}/tools/enrich-address`);
-      const init = mockFetch.mock.calls[0][1] as RequestInit;
-      expect(init.method).toBe('POST');
-      expect(JSON.parse(init.body as string)).toEqual({ address: 'Krakow, Poland' });
-      expect(response.address).toBe('Krakow, Poland');
-    });
-
-    it('throws on error', async () => {
-      mockFetch.mockResolvedValueOnce(createErrorResponse('Error', 500));
-
-      await expect(enrichAddressApi('bad address')).rejects.toThrow(ApiError);
     });
   });
 

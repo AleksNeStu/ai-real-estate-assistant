@@ -14,7 +14,7 @@ import { SITE_URL } from './site';
 export interface StructuredDataCopy {
   description: string;
   keywords: string;
-  /** The nine supported languages, named in the reader's language. */
+  /** The supported languages, named in the reader's language. */
   languages: string[];
 }
 
@@ -27,6 +27,7 @@ const DEFAULT_COPY: StructuredDataCopy = {
     'Polish',
     'Russian',
     'German',
+    'French',
     'Spanish',
     'Italian',
     'Portuguese',
@@ -48,7 +49,7 @@ const DEFAULT_COPY: StructuredDataCopy = {
  *
  * All @id anchors use the SITE_URL origin for stability.
  * Claims are limited to facts visible in the README and package metadata:
- *   MIT license (free / price "0"), GitHub source, 9 supported languages,
+ *   MIT license (free / price "0"), GitHub source, 10 supported languages,
  *   and PropVector AI as a sameAs related link — NOT the canonical app URL.
  *
  * @param locale — the current locale (BCP-47 two-letter tag)

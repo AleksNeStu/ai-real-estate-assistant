@@ -73,7 +73,9 @@ export function MapShell({
         'bg-muted/40',
         expanded
           ? 'fixed inset-0 z-[2000] flex flex-col bg-background'
-          : cn('relative overflow-hidden', className ?? 'h-full w-full')
+          : // `isolate`: the layers of the map are counted inside it. Without it
+            // its buttons lay over the open menu and the cookie notice.
+            cn('relative isolate overflow-hidden', className ?? 'h-full w-full')
       )}
     >
       {expanded ? (

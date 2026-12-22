@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { BuildMetadata } from '@/components/layout/build-metadata';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { CookieSettingsLink } from '@/components/shell/cookie-consent';
+import { defaultLocale, localeNames, locales } from '@/i18n/config';
 import { LANDING_SLOTS, type UtmCampaign, withSlot, withUtm } from '@/lib/utm';
 
 /**
@@ -26,21 +27,8 @@ type FooterLink = {
   campaign?: UtmCampaign;
 };
 
-/** The order the footer has always shown them in. */
-const LOCALE_ORDER = ['en', 'pl', 'ru', 'de', 'es', 'it', 'pt', 'tr', 'uk'] as const;
-
-/** Each language in its own words, so the link is named for the reader who needs it. */
-const LOCALE_NAMES: Record<string, string> = {
-  en: 'English',
-  pl: 'Polski',
-  ru: 'Русский',
-  de: 'Deutsch',
-  es: 'Español',
-  it: 'Italiano',
-  pt: 'Português',
-  tr: 'Türkçe',
-  uk: 'Українська',
-};
+/** English first, then the order of the switcher. */
+const LOCALE_ORDER = [defaultLocale, ...locales.filter((locale) => locale !== defaultLocale)];
 
 export async function LandingFooter({ locale }: { locale: string }) {
   const t = await getTranslations('landing');
@@ -200,7 +188,7 @@ export async function LandingFooter({ locale }: { locale: string }) {
               // axe strips a parenthetical before it compares the two, so
               // "Polski (PL)" reads to the scanner as the name "Polski",
               // and the visible "PL" is nowhere in it.
-              aria-label={`${LOCALE_NAMES[code] ?? code}, ${code.toUpperCase()}`}
+              aria-label={`${localeNames[code]}, ${code.toUpperCase()}`}
               aria-current={code === locale ? 'true' : undefined}
               className={`inline-flex min-h-11 min-w-11 items-center justify-center hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring ${
                 code === locale ? 'font-semibold text-foreground' : ''

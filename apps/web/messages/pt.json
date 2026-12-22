@@ -2490,26 +2490,13 @@
         "variable": "Variável {name}"
       },
       "valuation": {
-        "title": "Avaliação (stub CE)",
+        "title": "Avaliação",
         "estimate": "Avaliar",
         "estimating": "A estimar...",
         "failed": "Não foi possível avaliar"
       },
-      "legal": {
-        "title": "Verificação do contrato (stub CE)",
-        "contract": "Texto do contrato",
-        "analyzing": "A analisar...",
-        "failed": "Não foi possível verificar o contrato"
-      },
-      "enrich": {
-        "title": "Enriquecimento de dados (stub CE)",
-        "address": "Morada",
-        "enrich": "Enriquecer",
-        "enriching": "A enriquecer...",
-        "failed": "Não foi possível enriquecer"
-      },
       "crm": {
-        "title": "Sincronização de contacto com o CRM (stub CE)",
+        "title": "Sincronização de contacto com o CRM",
         "name": "Nome",
         "phone": "Telefone",
         "email": "E-mail",
@@ -2527,17 +2514,13 @@
         "city": "Cidade: {value}",
         "neighborhood": "Bairro: {value}",
         "latLon": "Lat/Lon: {lat}, {lon}",
-        "score": "Pontuação: {value}",
-        "risks": "Riscos: {value}",
         "address": "Morada: {value}",
         "contactId": "ID de contacto: {id}",
         "estimatedValue": "Valor estimado: {value}"
       },
       "hints": {
-        "dataEnrichment": "Ativa no backend: define DATA_ENRICHMENT_ENABLED=true e reinicia a API.",
         "crm": "Configura no backend: define CRM_WEBHOOK_URL e reinicia a API.",
         "valuation": "Configura no backend: define VALUATION_MODE=simple e reinicia a API.",
-        "legalCheck": "Configura no backend: define LEGAL_CHECK_MODE=basic e reinicia a API.",
         "vectorStore": "Carrega e inicializa o arquivo de vetores (Chroma) antes de usar a ferramenta."
       },
       "analyze": "Analisar"
@@ -3353,7 +3336,7 @@
       "coverageLive": "Fornecedor ao vivo",
       "coverageWorks": "funciona",
       "coveragePlanned": "previsto",
-      "coverageNote": "9 idiomas de interface · cada preço na moeda do próprio anúncio · o catálogo de demonstração está em zł.",
+      "coverageNote": "10 idiomas de interface · cada preço na moeda do próprio anúncio · o catálogo de demonstração está em zł.",
       "adaptersTitle": "Adaptadores de enriquecimento",
       "adaptersNote": "Independentes do país: funcionam em quaisquer coordenadas.",
       "adapters": [

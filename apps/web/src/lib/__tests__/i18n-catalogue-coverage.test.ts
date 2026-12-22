@@ -18,10 +18,12 @@ import { DEFAULT_TCO_PDF_COPY } from '../pdf-export';
 import { DEFAULT_INVESTMENT_PDF_COPY } from '../investment-pdf-export';
 import { mergeMessages } from '../../i18n/merge';
 
+import { locales } from '@/i18n/config';
 import enCatalog from '../../../messages/en.json';
 import plCatalog from '../../../messages/pl.json';
 import ruCatalog from '../../../messages/ru.json';
 import deCatalog from '../../../messages/de.json';
+import frCatalog from '../../../messages/fr.json';
 import esCatalog from '../../../messages/es.json';
 import itCatalog from '../../../messages/it.json';
 import ptCatalog from '../../../messages/pt.json';
@@ -35,6 +37,7 @@ const RAW_CATALOGS: Record<string, Catalog> = {
   pl: plCatalog as Catalog,
   ru: ruCatalog as Catalog,
   de: deCatalog as Catalog,
+  fr: frCatalog as Catalog,
   es: esCatalog as Catalog,
   it: itCatalog as Catalog,
   pt: ptCatalog as Catalog,
@@ -82,7 +85,7 @@ describe('message catalogue covers the PDF and JSON-LD helpers', () => {
       expect(typeof get(catalog, 'seo.structuredData.keywords')).toBe('string');
 
       const languages = get(catalog, 'seo.structuredData.languages') as Catalog;
-      expect(Object.keys(languages)).toHaveLength(9);
+      expect(Object.keys(languages)).toHaveLength(locales.length);
 
       const faq = get(catalog, 'landing.faq') as Catalog;
       for (let i = 1; i <= 8; i++) {

@@ -2490,26 +2490,13 @@
         "variable": "Variable {name}"
       },
       "valuation": {
-        "title": "Valoración (stub CE)",
+        "title": "Valoración",
         "estimate": "Valorar",
         "estimating": "Estimando...",
         "failed": "No se pudo valorar"
       },
-      "legal": {
-        "title": "Revisión legal (stub CE)",
-        "contract": "Texto del contrato",
-        "analyzing": "Analizando...",
-        "failed": "No se pudo revisar el contrato"
-      },
-      "enrich": {
-        "title": "Enriquecimiento de datos (stub CE)",
-        "address": "Dirección",
-        "enrich": "Enriquecer",
-        "enriching": "Enriqueciendo...",
-        "failed": "No se pudo enriquecer"
-      },
       "crm": {
-        "title": "Sincronización de contacto con CRM (stub CE)",
+        "title": "Sincronización de contacto con CRM",
         "name": "Nombre",
         "phone": "Teléfono",
         "email": "Correo electrónico",
@@ -2527,17 +2514,13 @@
         "city": "Ciudad: {value}",
         "neighborhood": "Barrio: {value}",
         "latLon": "Lat/Lon: {lat}, {lon}",
-        "score": "Puntuación: {value}",
-        "risks": "Riesgos: {value}",
         "address": "Dirección: {value}",
         "contactId": "ID de contacto: {id}",
         "estimatedValue": "Valor estimado: {value}"
       },
       "hints": {
-        "dataEnrichment": "Actívalo en el backend: define DATA_ENRICHMENT_ENABLED=true y reinicia la API.",
         "crm": "Configúralo en el backend: define CRM_WEBHOOK_URL y reinicia la API.",
         "valuation": "Configúralo en el backend: define VALUATION_MODE=simple y reinicia la API.",
-        "legalCheck": "Configúralo en el backend: define LEGAL_CHECK_MODE=basic y reinicia la API.",
         "vectorStore": "Carga e inicializa el almacén de vectores (Chroma) antes de usar la herramienta."
       },
       "analyze": "Analizar"

@@ -12,6 +12,7 @@ import { AuthCard, AuthField, AuthHeading, AuthLinks, AuthNote } from '@/compone
 import { OAuthButtons } from '@/components/auth/OAuthButtons';
 import { MagicLinkForm } from '@/components/auth/MagicLinkForm';
 import { login } from '@/lib/auth';
+import { useIsDemo } from '@/lib/deployment';
 import { useAuth } from '@/hooks/useAuth';
 
 function LoginForm({
@@ -25,6 +26,7 @@ function LoginForm({
 }) {
   const t = useTranslations('auth.login');
   const locale = useLocale();
+  const isDemo = useIsDemo();
 
   return (
     <>
@@ -69,7 +71,7 @@ function LoginForm({
         </Button>
       </form>
 
-      {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' ? (
+      {isDemo ? (
         <Link href={`/${locale}`} className="w-full">
           <Button variant="outline" className="w-full gap-2" type="button">
             <Play className="w-4 h-4" />

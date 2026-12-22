@@ -2490,26 +2490,13 @@
         "variable": "Variabile {name}"
       },
       "valuation": {
-        "title": "Valutazione (stub CE)",
+        "title": "Valutazione",
         "estimate": "Valuta",
         "estimating": "Stima in corso...",
         "failed": "Valutazione non riuscita"
       },
-      "legal": {
-        "title": "Verifica del contratto (stub CE)",
-        "contract": "Testo del contratto",
-        "analyzing": "Analisi in corso...",
-        "failed": "Verifica del contratto non riuscita"
-      },
-      "enrich": {
-        "title": "Arricchimento dei dati (stub CE)",
-        "address": "Indirizzo",
-        "enrich": "Arricchisci",
-        "enriching": "Arricchimento in corso...",
-        "failed": "Arricchimento non riuscito"
-      },
       "crm": {
-        "title": "Sincronizzazione del contatto con il CRM (stub CE)",
+        "title": "Sincronizzazione del contatto con il CRM",
         "name": "Nome",
         "phone": "Telefono",
         "email": "Email",
@@ -2527,17 +2514,13 @@
         "city": "Città: {value}",
         "neighborhood": "Quartiere: {value}",
         "latLon": "Lat/Lon: {lat}, {lon}",
-        "score": "Punteggio: {value}",
-        "risks": "Rischi: {value}",
         "address": "Indirizzo: {value}",
         "contactId": "ID contatto: {id}",
         "estimatedValue": "Valore stimato: {value}"
       },
       "hints": {
-        "dataEnrichment": "Attivalo sul backend: imposta DATA_ENRICHMENT_ENABLED=true e riavvia l’API.",
         "crm": "Configuralo sul backend: imposta CRM_WEBHOOK_URL e riavvia l’API.",
         "valuation": "Configuralo sul backend: imposta VALUATION_MODE=simple e riavvia l’API.",
-        "legalCheck": "Configuralo sul backend: imposta LEGAL_CHECK_MODE=basic e riavvia l’API.",
         "vectorStore": "Carica e inizializza l’archivio vettoriale (Chroma) prima di usare lo strumento."
       },
       "analyze": "Analizza"

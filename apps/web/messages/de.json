@@ -2490,26 +2490,13 @@
         "variable": "Variable {name}"
       },
       "valuation": {
-        "title": "Bewertung (CE-Platzhalter)",
+        "title": "Bewertung",
         "estimate": "Bewerten",
         "estimating": "Wird geschätzt...",
         "failed": "Bewertung fehlgeschlagen"
       },
-      "legal": {
-        "title": "Vertragsprüfung (CE-Platzhalter)",
-        "contract": "Vertragstext",
-        "analyzing": "Wird geprüft...",
-        "failed": "Vertragsprüfung fehlgeschlagen"
-      },
-      "enrich": {
-        "title": "Datenanreicherung (CE-Platzhalter)",
-        "address": "Adresse",
-        "enrich": "Anreichern",
-        "enriching": "Wird angereichert...",
-        "failed": "Anreicherung fehlgeschlagen"
-      },
       "crm": {
-        "title": "CRM-Kontakt synchronisieren (CE-Platzhalter)",
+        "title": "CRM-Kontakt synchronisieren",
         "phone": "Telefon",
         "email": "E-Mail",
         "sync": "Synchronisieren",
@@ -2527,17 +2514,13 @@
         "city": "Stadt: {value}",
         "neighborhood": "Viertel: {value}",
         "latLon": "Breite/Länge: {lat}, {lon}",
-        "score": "Wertung: {value}",
-        "risks": "Risiken: {value}",
         "address": "Adresse: {value}",
         "contactId": "Kontakt-ID: {id}",
         "estimatedValue": "Geschätzter Wert: {value}"
       },
       "hints": {
-        "dataEnrichment": "Im Backend aktivieren: DATA_ENRICHMENT_ENABLED=true setzen und die API neu starten.",
         "crm": "Im Backend konfigurieren: CRM_WEBHOOK_URL setzen und die API neu starten.",
         "valuation": "Im Backend konfigurieren: VALUATION_MODE=simple setzen und die API neu starten.",
-        "legalCheck": "Im Backend konfigurieren: LEGAL_CHECK_MODE=basic setzen und die API neu starten.",
         "vectorStore": "Den Vektorspeicher (Chroma) laden und initialisieren, bevor das Werkzeug läuft."
       },
       "analyze": "Analysieren"

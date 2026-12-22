@@ -31,19 +31,11 @@ async def list_tools():
         [
             ToolInfo(
                 name="valuation",
-                description="Estimate property value from listing metadata (CE stub; may be disabled).",
-            ),
-            ToolInfo(
-                name="legal_check",
-                description="Basic contract text risk check (CE stub; may be disabled).",
-            ),
-            ToolInfo(
-                name="enrich_address",
-                description="Address enrichment (CE stub; gated by DATA_ENRICHMENT_ENABLED).",
+                description="Estimate a price from the sales of the register or comparable listings.",
             ),
             ToolInfo(
                 name="crm_sync_contact",
-                description="CRM contact sync via webhook (CE stub; gated by CRM_WEBHOOK_URL).",
+                description="Send a contact to the CRM behind CRM_WEBHOOK_URL.",
             ),
         ]
     )

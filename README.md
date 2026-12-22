@@ -84,7 +84,7 @@ measured, are published on the site:
 |---|---|
 | `19` LLM providers | 17 answer over the internet with a key, 2 run on your own machine (Ollama and any OpenAI-compatible runtime) |
 | `8` deployment targets | A self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes — 2 of them deployed by the CI on its own |
-| `9` languages | English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, Ukrainian |
+| `10` languages | English, Polish, Russian, German, French, Spanish, Italian, Portuguese, Turkish, Ukrainian |
 | `7` deployment recipes · `5` compose files · `5` workflows | the documents, the stacks and the pipeline that ship it |
 
 ## What it does
@@ -95,7 +95,7 @@ measured, are published on the site:
 | **Financial tools** | Mortgage calculator, rent-vs-buy, ROI, TCO, comparative market analysis, AI valuation with a multi-year forecast |
 | **Neighbourhood one-liner** | An AI summary of a district's character, lifestyle and accessibility, on every property page |
 | **Maps** | Clustered markers, area comparisons, city-overview analytics |
-| **Localisation** | `9` languages; every AI answer is labelled as AI |
+| **Localisation** | `10` languages; every AI answer is labelled as AI |
 | **Security** | Rate limits, a verifiable audit log, SSRF protection, accounts or an API key, and security scans on every change |
 
 ## Why developers pick this
@@ -393,7 +393,7 @@ listing feeds, in more countries, many agencies on one installation, and the CRM
 around them — bi-directional sync, connectors, SSO, white-label and SLAs — see [PropVector AI](https://propvectorai.com).
 
 **Which languages?**
-Nine in the interface: English, Polish, Russian, German, Spanish, Italian,
+Ten in the interface: English, Polish, Russian, German, French, Spanish, Italian,
 Portuguese, Turkish and Ukrainian. The documentation is English-first.
 
 **Is the data mine?**

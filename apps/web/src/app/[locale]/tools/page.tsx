@@ -7,8 +7,6 @@ import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { ToolRail, type ToolRailEntry } from '@/components/tools/tool-rail';
 import { CompareSection } from '@/components/tools/sections/compare-section';
 import { CrmSyncSection } from '@/components/tools/sections/crm-sync-section';
-import { EnrichAddressSection } from '@/components/tools/sections/enrich-address-section';
-import { LegalCheckSection } from '@/components/tools/sections/legal-check-section';
 import { LocationAnalysisSection } from '@/components/tools/sections/location-analysis-section';
 import { MortgageSection } from '@/components/tools/sections/mortgage-section';
 import { NeighborhoodQualitySection } from '@/components/tools/sections/neighborhood-quality-section';
@@ -32,8 +30,6 @@ export default function ToolsPage({ initialTool }: { initialTool?: string }) {
     { id: 'tool-neighborhood_quality', name: 'neighborhood_quality' },
     { id: 'tool-prompt_templates', name: 'prompt_templates' },
     { id: 'tool-valuation', name: 'valuation', status: 'needsConfig' },
-    { id: 'tool-legal_check', name: 'legal_check', status: 'needsConfig' },
-    { id: 'tool-enrich_address', name: 'enrich_address', status: 'needsConfig' },
     { id: 'tool-crm_sync_contact', name: 'crm_sync_contact', status: 'needsAccount' },
   ];
 
@@ -46,8 +42,6 @@ export default function ToolsPage({ initialTool }: { initialTool?: string }) {
     'tool-neighborhood_quality': <NeighborhoodQualitySection />,
     'tool-prompt_templates': <PromptTemplatesSection />,
     'tool-valuation': <ValuationSection />,
-    'tool-legal_check': <LegalCheckSection />,
-    'tool-enrich_address': <EnrichAddressSection />,
     'tool-crm_sync_contact': <CrmSyncSection />,
   };
 

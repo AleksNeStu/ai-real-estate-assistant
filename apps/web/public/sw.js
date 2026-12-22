@@ -3,10 +3,10 @@
 // Service Worker for PropVector AI PWA
 // Provides offline caching, asset pre-caching, and network strategies
 
-const CACHE_NAME = 'realestate-ai-v1';
-const STATIC_CACHE = 'static-v1';
-const API_CACHE = 'api-v1';
-const _OFFLINE_URL = '/offline';
+// A new number drops what the earlier worker kept, the answers of the API
+// among it.
+const CACHE_NAME = 'realestate-ai-v2';
+const STATIC_CACHE = 'static-v2';
 
 // The app shell to pre-cache on install.
 //
@@ -22,10 +22,6 @@ const PRECACHE_URLS = [
   '/icon-512x512.svg',
   '/icon-maskable.svg',
 ];
-
-// Cache duration for API responses (5 minutes)
-const _API_CACHE_MAX_AGE = 5 * 60 * 1000;
-const _API_CACHE_MAX_ENTRIES = 50;
 
 // Install event — pre-cache essential assets (fail soft per-URL so a
 // single 404 doesn't break the whole install).
@@ -58,7 +54,7 @@ self.addEventListener('install', (event) => {
 
 // Activate event — clean up old caches
 self.addEventListener('activate', (event) => {
-  const allowedCaches = new Set([CACHE_NAME, STATIC_CACHE, API_CACHE]);
+  const allowedCaches = new Set([CACHE_NAME, STATIC_CACHE]);
 
   event.waitUntil(
     caches
@@ -74,7 +70,15 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch event — route requests to appropriate caching strategy
+// Fetch event — pages and the files they are made of.
+//
+// Everything else goes to the network untouched:
+// - another host (map tiles, photos, the measurement beacon): a request the
+//   worker repeats is held to its own rules for connections, and was refused;
+// - the API: an answer belongs to the account that asked for it, and a kept one
+//   would be there for the next person at this browser;
+// - the data of a page change inside the app: a made-up "offline" answer is not
+//   what the router expects, and a failed request makes it load the page.
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -82,14 +86,8 @@ self.addEventListener('fetch', (event) => {
   // Skip non-GET requests
   if (request.method !== 'GET') return;
 
-  // Skip chrome-extension and other non-http(s) requests
-  if (!url.protocol.startsWith('http')) return;
-
-  // Route: API requests → Network First
-  if (url.pathname.startsWith('/api/')) {
-    event.respondWith(networkFirst(request, API_CACHE));
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   // Route: Static assets → Cache First
   if (isStaticAsset(url.pathname)) {
@@ -100,11 +98,7 @@ self.addEventListener('fetch', (event) => {
   // Route: Navigation requests → Network First with offline fallback
   if (request.mode === 'navigate') {
     event.respondWith(networkFirstWithOfflineFallback(request));
-    return;
   }
-
-  // Default: Network First
-  event.respondWith(networkFirst(request, CACHE_NAME));
 });
 
 /**
@@ -130,30 +124,6 @@ async function cacheFirst(request, cacheName) {
 }
 
 /**
- * Network First strategy — try network, fallback to cache
- * Best for API calls where fresh data is preferred
- */
-async function networkFirst(request, cacheName) {
-  try {
-    const response = await fetch(request);
-    if (response.ok) {
-      const cache = await caches.open(cacheName);
-      cache.put(request, response.clone());
-    }
-    return response;
-  } catch {
-    const cached = await caches.match(request);
-    if (cached) {
-      return cached;
-    }
-    return new Response(JSON.stringify({ error: 'Offline' }), {
-      status: 503,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-}
-
-/**
  * Network First with offline fallback for navigation requests
  */
 async function networkFirstWithOfflineFallback(request) {
@@ -170,9 +140,9 @@ async function networkFirstWithOfflineFallback(request) {
     if (cached) {
       return cached;
     }
-    // The shell of the app, when the visitor opens it for the first time
+    // The shell of the app, when the visitor opens a page they have not seen
     // while the connection is gone.
-    for (const url of ['/pl', '/en']) {
+    for (const url of ['/en', '/pl']) {
       const fallback = await caches.match(url);
       if (fallback) {
         return fallback;

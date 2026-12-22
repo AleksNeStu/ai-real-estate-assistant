@@ -42,6 +42,7 @@ const FALLBACK_LOCALES: Record<string, string> = {
   en: 'en-US',
   ru: 'ru-RU',
   de: 'de-DE',
+  fr: 'fr-FR',
   es: 'es-ES',
   it: 'it-IT',
   pt: 'pt-PT',

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
+import { notFound } from 'next/navigation';
 import { WebMcpProvider } from '@/components/webmcp/webmcp-provider';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
@@ -14,10 +15,11 @@ import { Toaster } from '@/components/ui/sonner';
 import { OnboardingTour } from '@/components/onboarding/Tour';
 import { UpdateBanner } from '@/components/pwa/update-banner';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import type { Locale } from '@/i18n/config';
+import { isValidLocale, type Locale } from '@/i18n/config';
 import { catalogueFor } from '@/i18n/catalogue';
 import { routing } from '@/i18n/routing';
 import { CookieConsent } from '@/components/shell/cookie-consent';
+import { DeploymentProvider } from '@/lib/deployment';
 import { SITE_URL } from '@/lib/site';
 import { parseTheme, THEME_COLOR, THEME_COOKIE, THEME_SCRIPT } from '@/lib/theme';
 import { buildStructuredData, inlineJsonLd } from '@/lib/structured-data';
@@ -34,6 +36,7 @@ const OPEN_GRAPH_LOCALE: Record<Locale, string> = {
   pl: 'pl_PL',
   ru: 'ru_RU',
   de: 'de_DE',
+  fr: 'fr_FR',
   es: 'es_ES',
   it: 'it_IT',
   pt: 'pt_PT',
@@ -81,6 +84,7 @@ export async function generateMetadata({
     en: 'PropVector AI — Interactive Demo',
     ru: 'PropVector AI — Интерактивное демо',
     de: 'PropVector AI — Interaktive Demo',
+    fr: 'PropVector AI — Démo interactive',
     es: 'PropVector AI — Demo interactivo',
     it: 'PropVector AI — Demo interattiva',
     pt: 'PropVector AI — Demonstração interativa',
@@ -93,6 +97,7 @@ export async function generateMetadata({
     en: 'PropVector AI Demo — conversational property search, valuation and market analytics. The public sandbox of the full PropVector AI product.',
     ru: 'PropVector AI Demo — диалоговый поиск недвижимости, оценка и аналитика рынка. Публичная демо-версия продукта PropVector AI.',
     de: 'PropVector AI Demo — dialogische Immobiliensuche, Bewertung und Marktanalyse. Die öffentliche Demo des vollständigen PropVector AI.',
+    fr: 'PropVector AI Demo — recherche immobilière en langage courant, estimation et analyse du marché. La démo publique du produit PropVector AI.',
     es: 'PropVector AI Demo — búsqueda conversacional de propiedades, valoración y análisis de mercado. La demo pública del producto PropVector AI.',
     it: 'PropVector AI Demo — ricerca immobiliare conversazionale, valutazione e analisi di mercato. La demo pubblica del prodotto PropVector AI.',
     pt: 'PropVector AI Demo — pesquisa imobiliária conversacional, avaliação e análise de mercado. A demo pública do produto PropVector AI.',
@@ -196,6 +201,10 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
 
+  // A path with a dot in it never passes the proxy, so "/index.php" arrives
+  // here as a language. It is a page that does not exist.
+  if (!isValidLocale(locale)) notFound();
+
   // Enable static rendering
   setRequestLocale(locale);
 
@@ -218,6 +227,7 @@ export default async function LocaleLayout({
       tSeo('languages.pl'),
       tSeo('languages.ru'),
       tSeo('languages.de'),
+      tSeo('languages.fr'),
       tSeo('languages.es'),
       tSeo('languages.it'),
       tSeo('languages.pt'),
@@ -248,21 +258,23 @@ export default async function LocaleLayout({
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen flex flex-col`}
       >
         <NextIntlClientProvider messages={messages}>
-          <Providers>
-            <UpdateBanner />
-            <SkipNav />
-            <ArrivalReporter />
-            <WebMcpProvider />
-            <TopBar />
-            <DemoStrip />
-            <main id="main-content" className="flex-1">
-              <ErrorBoundary>{children}</ErrorBoundary>
-            </main>
-            <AppFooter />
-            <OnboardingTour />
-            <CookieConsent />
-            <Toaster />
-          </Providers>
+          <DeploymentProvider demo={process.env.NEXT_PUBLIC_DEMO_MODE === 'true'}>
+            <Providers>
+              <UpdateBanner />
+              <SkipNav />
+              <ArrivalReporter />
+              <WebMcpProvider />
+              <TopBar />
+              <DemoStrip />
+              <main id="main-content" className="flex-1">
+                <ErrorBoundary>{children}</ErrorBoundary>
+              </main>
+              <AppFooter />
+              <OnboardingTour />
+              <CookieConsent />
+              <Toaster />
+            </Providers>
+          </DeploymentProvider>
         </NextIntlClientProvider>
       </body>
     </html>

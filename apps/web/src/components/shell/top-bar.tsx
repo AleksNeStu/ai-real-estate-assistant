@@ -305,9 +305,17 @@ export function TopBar() {
         <div
           data-bar-panel=""
           data-testid="top-bar-menu"
-          className="border-b border-border bg-background"
+          // The bar is sticky, so a menu taller than the screen scrolls in
+          // itself: the page behind it cannot bring its end into view.
+          className="max-h-[calc(100dvh-var(--topbar-h))] overflow-y-auto border-b border-border bg-background"
         >
           <div className="mx-auto flex max-w-page flex-col px-6 py-4">
+            {/* The language and the theme come first: the cookie notice lies
+                over the lower part of a phone's screen, and it covered them. */}
+            <div className="mb-2 flex items-center gap-2 border-b border-border pb-3 sm:hidden">
+              <LanguageSwitcher />
+              <ThemeToggle label={t('toggleTheme')} onToggle={toggleTheme} className="size-8" />
+            </div>
             {isLanding
               ? landingLinks.map((link) => (
                   <a
@@ -345,13 +353,8 @@ export function TopBar() {
                 </Link>
               ))}
 
-            {/* What the bar has no room for on a phone: the language, the
-                theme, the install, and the way into the app from the
-                landing. */}
-            <div className="mt-2 flex items-center gap-2 border-t border-border pt-3 sm:hidden">
-              <LanguageSwitcher />
-              <ThemeToggle label={t('toggleTheme')} onToggle={toggleTheme} className="size-8" />
-            </div>
+            {/* What the bar has no room for on a phone: the install, and the
+                way into the app from the landing. */}
             <InstallButton className="mt-2 w-full sm:hidden" />
             {isLanding ? (
               <Link

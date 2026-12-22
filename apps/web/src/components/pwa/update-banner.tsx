@@ -18,6 +18,10 @@ interface UpdateBannerProps {
  * The version waits: the banner announces it, the visitor accepts it, and
  * only then does the new worker take over. A version that replaced the page
  * on its own would take the reader's work with it.
+ *
+ * It stands above the page, in the flow of it. Laid over the page it covered
+ * the bar - the logo, the menu and the language - and on a phone that was the
+ * whole of the navigation.
  */
 export function UpdateBanner({ className }: UpdateBannerProps) {
   const [showBanner, setShowBanner] = useState(false);
@@ -51,7 +55,7 @@ export function UpdateBanner({ className }: UpdateBannerProps) {
   return (
     <div
       className={cn(
-        'fixed top-0 left-0 right-0 z-50 border-b border-border bg-muted px-4 py-2.5 text-center text-label leading-5 text-foreground transition-all',
+        'border-b border-border bg-muted px-4 py-2.5 text-center text-label leading-5 text-foreground',
         className
       )}
       role="status"

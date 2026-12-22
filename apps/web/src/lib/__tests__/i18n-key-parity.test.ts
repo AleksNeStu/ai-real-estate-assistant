@@ -84,8 +84,19 @@ function placeholders(node: unknown, prefix = ''): Map<string, string[]> {
 }
 
 describe('the message catalogues', () => {
-  it('covers the nine locales of the interface', () => {
-    expect([...locales].sort()).toEqual(['de', 'en', 'es', 'it', 'pl', 'pt', 'ru', 'tr', 'uk']);
+  it('covers the ten locales of the interface', () => {
+    expect([...locales].sort()).toEqual([
+      'de',
+      'en',
+      'es',
+      'fr',
+      'it',
+      'pl',
+      'pt',
+      'ru',
+      'tr',
+      'uk',
+    ]);
   });
 
   describe('the maintained set', () => {

@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { buildFaqStructuredData, buildStructuredData, inlineJsonLd } from '../structured-data';
 import { SITE_URL } from '../site';
+import { locales } from '@/i18n/config';
 
 describe('buildStructuredData', () => {
   const locale = 'en' as const;
@@ -55,12 +56,12 @@ describe('buildStructuredData', () => {
     expect((app as Record<string, unknown>)['codeRepository']).toBe('https://github.com/AleksNeStu/ai-real-estate-assistant');
   });
 
-  it('SoftwareApplication lists 9 supported languages', () => {
+  it('SoftwareApplication lists every language of the interface', () => {
     const graph = result['@graph'] as Record<string, unknown>[];
     const app = graph.find((item) => item['@type'] === 'SoftwareApplication');
     expect(app).toBeDefined();
     const langs = app!.availableLanguage as unknown[];
-    expect(langs).toHaveLength(9);
+    expect(langs).toHaveLength(locales.length);
   });
 
   it('Organization has name NestLab Tech', () => {
@@ -157,7 +158,7 @@ describe('buildStructuredData', () => {
     const graph = result['@graph'] as Record<string, unknown>[];
     const app = graph.find((item) => item['@type'] === 'SoftwareApplication') as Record<string, unknown>;
     expect(app.description).toContain('Open-source');
-    expect(app.availableLanguage).toHaveLength(9);
+    expect(app.availableLanguage).toHaveLength(locales.length);
   });
 });
 

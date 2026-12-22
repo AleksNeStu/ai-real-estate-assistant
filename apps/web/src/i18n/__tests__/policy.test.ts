@@ -2,7 +2,7 @@ import { describe, it, expect } from '@jest/globals';
 import { isMaintained, maintainedLocales } from '../policy';
 
 /**
- * The interface ships in nine languages and is maintained in three of them.
+ * The interface ships in ten languages and is maintained in three of them.
  * The lists themselves are asserted where they are named, in `config.test.ts`;
  * this file holds the question a rule or a test asks.
  */

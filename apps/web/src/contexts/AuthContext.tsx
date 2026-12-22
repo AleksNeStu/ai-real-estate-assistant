@@ -11,6 +11,8 @@ import React, {
 
 import { ApiError, getCapabilities, type DeploymentCapabilities } from '@/lib/api';
 import { getCsrfToken } from '@/lib/api/client';
+import { forgetChat } from '@/lib/chat-memory';
+import { forgetOwnModelKey } from '@/lib/model-key';
 import * as authApi from '@/lib/auth';
 import type { User } from '@/lib/auth';
 import { updateSentryUser } from '@/sentry.client';
@@ -167,6 +169,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const logout = useCallback(async () => {
     setError(null);
     setIsLoading(true);
+    // What the account said and the key it used do not wait for the next
+    // person at this computer.
+    forgetChat();
+    forgetOwnModelKey();
 
     try {
       await authApi.logout();

@@ -145,8 +145,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
    * A sitemap is an INDEX, so it names a page once and describes the rest of
    * its cluster beside it. The `hreflang` alternates carry every locale
    * version of that same path, and `x-default` names the default locale's
-   * version of it, so a crawler still reaches all nine languages and can
-   * tell that the nine are one page rather than nine.
+   * version of it, so a crawler still reaches all the languages and can
+   * tell that they are one page.
    */
   const addPage = (path: string, lastModified: Date) => {
     const alternates = languageAlternates(path);

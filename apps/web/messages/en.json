@@ -1559,7 +1559,8 @@
       "warsaw": "Compare properties in Warsaw city center",
       "mortgage": "Calculate a mortgage for a 700,000 PLN flat with 20% down",
       "gardens": "Show me houses with gardens in suburban areas"
-    }
+    },
+    "newConversation": "New conversation"
   },
   "favorites": {
     "title": "My Favorites",
@@ -3015,26 +3016,13 @@
         "copyFailed": "Could not copy to the clipboard."
       },
       "valuation": {
-        "title": "Valuation (CE Stub)",
+        "title": "Valuation",
         "estimate": "Estimate",
         "estimating": "Estimating...",
         "failed": "Valuation failed"
       },
-      "legal": {
-        "title": "Legal Check (CE Stub)",
-        "contract": "Contract text",
-        "analyzing": "Analyzing...",
-        "failed": "Legal check failed"
-      },
-      "enrich": {
-        "title": "Data Enrichment (CE Stub)",
-        "address": "Address",
-        "enrich": "Enrich",
-        "enriching": "Enriching...",
-        "failed": "Enrichment failed"
-      },
       "crm": {
-        "title": "CRM Sync Contact (CE Stub)",
+        "title": "CRM Sync Contact",
         "name": "Name",
         "phone": "Phone",
         "email": "Email",
@@ -3052,17 +3040,13 @@
         "city": "City: {value}",
         "neighborhood": "Neighborhood: {value}",
         "latLon": "Lat/Lon: {lat}, {lon}",
-        "score": "Score: {value}",
-        "risks": "Risks: {value}",
         "address": "Address: {value}",
         "contactId": "Contact ID: {id}",
         "estimatedValue": "Estimated value: {value}"
       },
       "hints": {
-        "dataEnrichment": "Enable on the backend: set DATA_ENRICHMENT_ENABLED=true and restart the API.",
         "crm": "Configure on the backend: set CRM_WEBHOOK_URL and restart the API.",
         "valuation": "Configure on the backend: set VALUATION_MODE=simple and restart the API.",
-        "legalCheck": "Configure on the backend: set LEGAL_CHECK_MODE=basic and restart the API.",
         "vectorStore": "Load/initialize the vector store (Chroma) before running this tool."
       },
       "analyze": "Analyze",
@@ -4130,6 +4114,7 @@
         "pl": "Polish",
         "ru": "Russian",
         "de": "German",
+        "fr": "French",
         "es": "Spanish",
         "it": "Italian",
         "pt": "Portuguese",
@@ -4257,7 +4242,7 @@
       "coverageLive": "Live provider",
       "coverageWorks": "works",
       "coveragePlanned": "planned",
-      "coverageNote": "9 interface languages · every price in the currency of its own listing · the demo catalogue is in zł.",
+      "coverageNote": "10 interface languages · every price in the currency of its own listing · the demo catalogue is in zł.",
       "adaptersTitle": "Enrichment adapters",
       "adaptersNote": "Country-agnostic: they run on any coordinates.",
       "adapters": [

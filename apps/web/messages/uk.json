@@ -2478,26 +2478,13 @@
         "variable": "Змінна {name}"
       },
       "valuation": {
-        "title": "Оцінка (заглушка CE)",
+        "title": "Оцінка",
         "estimate": "Оцінити",
         "estimating": "Оцінюємо...",
         "failed": "Не вдалося оцінити"
       },
-      "legal": {
-        "title": "Перевірка договора (заглушка CE)",
-        "contract": "Текст договора",
-        "analyzing": "Аналізуємо...",
-        "failed": "Не вдалося перевірити договір"
-      },
-      "enrich": {
-        "title": "Збагачення даних (заглушка CE)",
-        "address": "Адреса",
-        "enrich": "Збагатити",
-        "enriching": "Збагачуємо...",
-        "failed": "Не вдалося збагатити дані"
-      },
       "crm": {
-        "title": "Синхронізація контакту з CRM (заглушка CE)",
+        "title": "Синхронізація контакту з CRM",
         "name": "Ім’я",
         "phone": "Телефон",
         "email": "Електронна пошта",
@@ -2515,17 +2502,13 @@
         "city": "Місто: {value}",
         "neighborhood": "Район: {value}",
         "latLon": "Широта/довгота: {lat}, {lon}",
-        "score": "Бал: {value}",
-        "risks": "Ризики: {value}",
         "address": "Адреса: {value}",
         "contactId": "ID контакту: {id}",
         "estimatedValue": "Оцінна вартість: {value}"
       },
       "hints": {
-        "dataEnrichment": "Увімкніть на бекенді: задайте DATA_ENRICHMENT_ENABLED=true і перезапустіть API.",
         "crm": "Налаштуйте на бекенді: задайте CRM_WEBHOOK_URL і перезапустіть API.",
         "valuation": "Налаштуйте на бекенді: задайте VALUATION_MODE=simple і перезапустіть API.",
-        "legalCheck": "Налаштуйте на бекенді: задайте LEGAL_CHECK_MODE=basic і перезапустіть API.",
         "vectorStore": "Завантажте та ініціалізуйте векторне сховище (Chroma) перед запуском інструмента."
       },
       "analyze": "Аналізувати"

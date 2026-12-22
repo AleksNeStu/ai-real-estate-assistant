@@ -2478,26 +2478,13 @@
         "variable": "Değişken {name}"
       },
       "valuation": {
-        "title": "Değerleme (CE yer tutucusu)",
+        "title": "Değerleme",
         "estimate": "Değerle",
         "estimating": "Tahmin ediliyor...",
         "failed": "Değerleme başarısız"
       },
-      "legal": {
-        "title": "Sözleşme kontrolü (CE yer tutucusu)",
-        "contract": "Sözleşme metni",
-        "analyzing": "Analiz ediliyor...",
-        "failed": "Sözleşme kontrolü başarısız"
-      },
-      "enrich": {
-        "title": "Veri zenginleştirme (CE yer tutucusu)",
-        "address": "Adres",
-        "enrich": "Zenginleştir",
-        "enriching": "Zenginleştiriliyor...",
-        "failed": "Zenginleştirme başarısız"
-      },
       "crm": {
-        "title": "CRM iletişim senkronizasyonu (CE yer tutucusu)",
+        "title": "CRM iletişim senkronizasyonu",
         "name": "Ad",
         "phone": "Telefon",
         "email": "E-posta",
@@ -2515,17 +2502,13 @@
         "city": "Şehir: {value}",
         "neighborhood": "Mahalle: {value}",
         "latLon": "Enlem/Boylam: {lat}, {lon}",
-        "score": "Puan: {value}",
-        "risks": "Riskler: {value}",
         "address": "Adres: {value}",
         "contactId": "İletişim kimliği: {id}",
         "estimatedValue": "Tahmini değer: {value}"
       },
       "hints": {
-        "dataEnrichment": "Backend’de etkinleştirin: DATA_ENRICHMENT_ENABLED=true ayarlayın ve API’yi yeniden başlatın.",
         "crm": "Backend’de yapılandırın: CRM_WEBHOOK_URL ayarlayın ve API’yi yeniden başlatın.",
         "valuation": "Backend’de yapılandırın: VALUATION_MODE=simple ayarlayın ve API’yi yeniden başlatın.",
-        "legalCheck": "Backend’de yapılandırın: LEGAL_CHECK_MODE=basic ayarlayın ve API’yi yeniden başlatın.",
         "vectorStore": "Aracı çalıştırmadan önce vektör deposunu (Chroma) yükleyin ve başlatın."
       },
       "analyze": "Analiz et"

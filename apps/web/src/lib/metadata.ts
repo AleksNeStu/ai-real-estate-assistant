@@ -26,10 +26,11 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { locales } from '@/i18n/config';
 import { absoluteUrl } from '@/lib/site';
 
 /** Every locale the app ships, in the order the routing config lists them. */
-export const LOCALES = ['pl', 'en', 'ru', 'de', 'es', 'it', 'pt', 'tr', 'uk'] as const;
+export const LOCALES = locales;
 
 /**
  * The social image every page advertises.
@@ -106,7 +107,7 @@ export function pageMetadata(locale: string, path: string): Metadata {
  * sees fourteen pages that claim to be about the same thing, and it has no way
  * to tell that /market-trends is about price history and /agents is about
  * brokers. The copy was already there - the message catalogue carries a
- * `pages` namespace with a title and a description per route, in nine
+ * `pages` namespace with a title and a description per route, in ten
  * languages - it was simply never wired into the metadata.
  *
  * The title and the description come from that catalogue, so a page speaks

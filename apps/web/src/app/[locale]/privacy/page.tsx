@@ -14,7 +14,7 @@ import { pageMetadata } from '@/lib/metadata';
  * The text is English on purpose - see the note in `@/lib/legal`. The page
  * carries its own title and description (the catalogue does not translate a
  * legal document), and the canonical plus the hreflang map, so the page
- * claims one URL in every language instead of nine.
+ * claims one URL in every language instead of one per language.
  *
  * THE PAGE IS RENDERED PER REQUEST, on purpose: the document names the
  * operator of the deployment, and the operator is read from the runtime

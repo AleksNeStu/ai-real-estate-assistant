@@ -2,6 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
+import { useIsDemo } from '@/lib/deployment';
+
 /**
  * The "Preview signed-in state" escape hatch of the gate.
  *
@@ -18,8 +20,9 @@ const PREVIEW_KEY = 're2-auth';
 
 export function GatePreview() {
   const t = useTranslations('gate');
+  const isDemo = useIsDemo();
 
-  if (process.env.NEXT_PUBLIC_DEMO_MODE !== 'true') {
+  if (!isDemo) {
     return null;
   }
 

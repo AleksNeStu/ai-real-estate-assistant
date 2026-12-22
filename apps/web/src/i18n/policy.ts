@@ -7,10 +7,10 @@
  * demo catalogue and the currency still come from it. Russian joined them on
  * 2026-11-24. A new key lands in these three catalogues only.
  *
- * The other six keep the wording they were given. They still ship: their
+ * The other seven keep the wording they were given. They still ship: their
  * URLs, their hreflang entries and the language switcher stay, and the merge
  * in `merge.ts` fills whatever they do not carry with the English wording. A
- * feature therefore costs three translations instead of nine, and the six
+ * feature therefore costs three translations instead of ten, and the seven
  * older catalogues age into the backlog instead of blocking every change.
  *
  * The lists live in `config.ts` — that is where the locales of the interface

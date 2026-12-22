@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **The interface speaks French.** Ten languages in all.
+- **The conversation stays** when the page is loaded again - in another language,
+  or after a look at a listing - until the tab is closed, "New conversation" is
+  pressed or the account is signed out.
 - **Your own provider key on the chat page.** It stays in the browser tab, goes
   with each question to the provider you chose, and the server keeps it nowhere.
   `OWN_MODEL_KEYS_ENABLED=false` turns it off.
@@ -38,6 +42,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   site's own type, tokens and search.
 
 ### Fixed
+- **Choosing a language took the work of the visitor away.** The search, its
+  filters and the conversation were gone, a slow answer showed nothing, and a
+  piece of the old page stayed on the screen. The page is loaded anew now, with
+  the search in its address, and the button shows that it works.
+- On a phone the cookie notice covered the choice of language in the menu; the
+  language and the theme are the first line of it now, and a long menu scrolls.
+- The buttons of the map lay over the open menu and the cookie notice.
+- **"A new version is available" covered the logo, the menu and the languages**,
+  which on a phone was the whole navigation. It stands above the bar now, does
+  not appear on a first visit, and its button no longer waits without an end.
+- The published image drew the demo strip on the server and lost it in the
+  browser: the setting reaches both now.
+- The offline worker no longer answers for map tiles, photos and other hosts, and
+  keeps no answer of the API.
+- An address such as `/index.php` is a page that does not exist, not an error.
+- The contract check and the address enrichment are gone from the tools: nothing
+  stood behind them, and the check found no risk in any text.
 - An import no longer invents what the file does not say: an empty field stays
   empty instead of becoming "no garage" or the year 2000.
 - Alerts are compared with the searches of the person who gets them, and are

@@ -24,7 +24,7 @@ export const LLMS_TXT_BASE = `# PropVector AI Demo
 - You want an AI-first property search (natural-language queries, hybrid semantic + keyword retrieval) instead of a filter-first portal.
 - You want a self-hostable FastAPI + Next.js 16 + ChromaDB reference stack with multi-provider LLM routing and automatic fallback.
 - You want to see the engine that PropVector AI (https://propvectorai.com), the hosted version in development, is built on.
-- You want a 9-language UI + chat out of the box (English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, Ukrainian).
+- You want a 10-language UI + chat out of the box (English, Polish, Russian, German, French, Spanish, Italian, Portuguese, Turkish, Ukrainian).
 
 ## When NOT to use this
 
@@ -36,7 +36,7 @@ export const LLMS_TXT_BASE = `# PropVector AI Demo
 
 - **19 LLM providers** — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama and a generic local runtime (OpenAI-compatible). 17 of them answer over the internet with a key; 2 run on your own machine.
 - **8 deployment targets** — a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. 2 of them are deployed by the CI on its own, with no console to open.
-- **7 deployment recipes**, **5 compose files**, **5 workflows**, **9 languages** of the interface.
+- **7 deployment recipes**, **5 compose files**, **5 workflows**, **10 languages** of the interface.
 - **The live numbers** — the page that publishes them, each with the day it was measured: ${SITE_URL.origin}/en/metrics
 
 ## Capabilities
@@ -140,7 +140,7 @@ A: Not yet. PropVector AI (https://propvectorai.com), the hosted version with li
 - **Demo hosting:** the public demo at ${SITE_URL.origin} runs on a single small host with a fixed memory budget. Lazy provider loading is used to stay within it. Performance is best-effort, not production-grade.
 - **Demo catalogue:** the browse surface is a seeded catalogue of listings in Polish cities, counted at the end of this document. It is not a feed, and the valuation does not come from it — the valuation reads the official register of notarial transaction prices.
 - **No listing feed out of the box:** no integration with Idealista, Otodom, Zillow, Rightmove, Immobilienscout24, or any other portal. The live data here is the register of notarial transaction prices, not a stream of listings.
-- **English-first technical docs:** while the UI is in 9 languages, the README, architecture, and API reference are English-first. Translated docs are a community contribution.
+- **English-first technical docs:** while the UI is in 10 languages, the README, architecture, and API reference are English-first. Translated docs are a community contribution.
 - **No native mobile app:** PWA only. No iOS / Android native app.
 
 ## Quick start

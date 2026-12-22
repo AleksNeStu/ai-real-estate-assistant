@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { Globe, Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { usePathname, useRouter } from '@/i18n/navigation';
+
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -9,23 +11,41 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Globe } from 'lucide-react';
-import { locales, localeNames, localeFlags, type Locale } from '@/i18n/config';
+import { localeFlags, localeNames, locales, type Locale } from '@/i18n/config';
+import { usePathname } from '@/i18n/navigation';
+import { leaveFor } from '@/lib/leave';
 
+const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
+
+/**
+ * The language of the interface.
+ *
+ * A choice loads the page anew. The language is the root of the document -
+ * `<html lang>`, the fonts, every message - and a transition inside the page
+ * had to take the whole tree down and build it again: what the visitor had
+ * done was gone, a slow answer showed nothing at all, and a node the new tree
+ * did not know stayed on the screen. A load keeps the address with its query,
+ * so a search is still the same search, and the browser shows that it works.
+ */
 export function LanguageSwitcher() {
   const locale = useLocale() as Locale;
   const t = useTranslations('common');
   const pathname = usePathname();
-  const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
 
-  const switchLocale = (newLocale: Locale) => {
-    // Store preference in cookie before navigation
-    const maxAge = 365 * 24 * 60 * 60; // 1 year
-    // eslint-disable-next-line react-hooks/immutability -- cookie setting is a side effect needed for locale persistence
-    document.cookie = `NEXT_LOCALE=${newLocale};path=/;max-age=${maxAge};SameSite=Lax`;
+  // "Back" can bring this very page out of the browser's cache.
+  useEffect(() => {
+    const arrived = () => setLeaving(false);
+    window.addEventListener('pageshow', arrived);
+    return () => window.removeEventListener('pageshow', arrived);
+  }, []);
 
-    // Use next-intl's router.replace with locale override for proper context switch
-    router.replace(pathname, { locale: newLocale });
+  const switchLocale = (chosen: Locale) => {
+    if (chosen === locale) return;
+    document.cookie = `NEXT_LOCALE=${chosen};path=/;max-age=${ONE_YEAR_SECONDS};SameSite=Lax`;
+    setLeaving(true);
+    const { search, hash } = window.location;
+    leaveFor(`/${chosen}${pathname === '/' ? '' : pathname}${search}${hash}`);
   };
 
   return (
@@ -39,10 +59,16 @@ export function LanguageSwitcher() {
           // on the screen. The code is not in brackets - a name in brackets
           // reads as an aside, and an aside is not the text on the screen.
           aria-label={`${t('changeLanguage')}: ${locale}`}
+          aria-busy={leaving}
+          disabled={leaving}
           data-testid="language-switcher"
           className="gap-1 px-2 text-annot font-medium uppercase"
         >
-          <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+          {leaving ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+          )}
           {locale}
         </Button>
       </DropdownMenuTrigger>
@@ -50,7 +76,7 @@ export function LanguageSwitcher() {
         {locales.map((loc) => (
           <DropdownMenuItem
             key={loc}
-            onClick={() => switchLocale(loc)}
+            onSelect={() => switchLocale(loc)}
             className={loc === locale ? 'bg-accent' : ''}
             aria-current={loc === locale ? 'true' : undefined}
           >

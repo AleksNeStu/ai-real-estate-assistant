@@ -57,8 +57,6 @@ export {
   priceAnalysisApi,
   locationAnalysisApi,
   valuationApi,
-  legalCheckApi,
-  enrichAddressApi,
   calculateAdvancedInvestment,
   analyzePortfolio,
   calculateRentVsBuy,

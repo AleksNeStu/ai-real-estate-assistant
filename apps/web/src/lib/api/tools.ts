@@ -196,24 +196,6 @@ export async function locationAnalysisApi(propertyId: string) {
   }>(response);
 }
 
-export async function legalCheckApi(text: string) {
-  const response = await fetch(`${getApiUrl()}/tools/legal-check`, {
-    method: 'POST',
-    headers: buildHeaders(),
-    body: JSON.stringify({ text }),
-  });
-  return handleResponse<{ risks: Array<Record<string, unknown>>; score: number }>(response);
-}
-
-export async function enrichAddressApi(address: string) {
-  const response = await fetch(`${getApiUrl()}/tools/enrich-address`, {
-    method: 'POST',
-    headers: buildHeaders(),
-    body: JSON.stringify({ address }),
-  });
-  return handleResponse<{ address: string; data: Record<string, unknown> }>(response);
-}
-
 // ============================================================================
 // Advanced Investment Analytics
 // ============================================================================

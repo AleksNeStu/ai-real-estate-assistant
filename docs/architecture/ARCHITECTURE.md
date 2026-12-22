@@ -115,8 +115,8 @@ The digest system bridges raw property data and user notifications.
 ## API Surface
 - **Search**: `/api/v1/search`
 - **Chat**: `/api/v1/chat` (SSE supported; responses include `X-Request-ID`; streaming emits text deltas plus a final `meta` event with `sources` that may be truncated via `CHAT_SOURCES_*` limits)
-- **Tools**: `/api/v1/tools/*` (mortgage, compare, price analysis, location analysis; CE stubs:
-  valuation, legal-check, enrich-address, crm-sync-contact)
+- **Tools**: `/api/v1/tools/*` (mortgage, compare, price analysis, location analysis,
+  valuation, crm-sync-contact; legal-check and enrich-address are places for a service of your own)
 - **Prompt Templates**: `/api/v1/prompt-templates`, `/api/v1/prompt-templates/apply`
 - **Settings**: `/api/v1/settings/notifications`, `/api/v1/settings/models` (local providers include `runtime_available`/`available_models`/`runtime_error`), `/api/v1/settings/test-runtime` (targeted local runtime check), `/api/v1/settings/model-preferences`
 - **Auth**: `/api/v1/auth/*`

@@ -1,4 +1,4 @@
-export const locales = ['pl', 'en', 'ru', 'de', 'es', 'it', 'pt', 'tr', 'uk'] as const;
+export const locales = ['pl', 'en', 'ru', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'uk'] as const;
 export const defaultLocale = 'en' as const;
 
 export type Locale = (typeof locales)[number];
@@ -13,10 +13,10 @@ export type Locale = (typeof locales)[number];
  * to the maintained set on 2026-11-24: it now carries every key, so
  * a new key lands in these three catalogues only.
  *
- * The other six keep the wording they were given. They still ship: their
+ * The other seven keep the wording they were given. They still ship: their
  * URLs, their hreflang entries and the language switcher stay, and the merge
  * in `merge.ts` fills whatever they do not carry with the English wording.
- * A feature therefore costs three translations instead of nine.
+ * A feature therefore costs three translations instead of ten.
  */
 export const maintainedLocales = ['en', 'pl', 'ru'] as const;
 
@@ -33,6 +33,7 @@ export const localeNames: Record<Locale, string> = {
   en: 'English',
   ru: 'Русский',
   de: 'Deutsch',
+  fr: 'Français',
   es: 'Español',
   it: 'Italiano',
   pt: 'Português',
@@ -45,6 +46,7 @@ export const localeFlags: Record<Locale, string> = {
   en: '🇬🇧',
   ru: '🇷🇺',
   de: '🇩🇪',
+  fr: '🇫🇷',
   es: '🇪🇸',
   it: '🇮🇹',
   pt: '🇵🇹',

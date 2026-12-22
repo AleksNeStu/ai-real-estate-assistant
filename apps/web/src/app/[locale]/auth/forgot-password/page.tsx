@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { AuthCard, AuthField, AuthHeading, AuthLinks, AuthNote, AuthStatus } from '@/components/auth/auth-shell';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { forgotPassword } from '@/lib/auth';
+import { useIsDemo } from '@/lib/deployment';
 
 export default function ForgotPasswordPage() {
   const t = useTranslations('auth');
@@ -24,7 +25,7 @@ export default function ForgotPasswordPage() {
   // capabilities endpoint knows, so the line under the heading follows it
   // instead of the build flag.
   const emailEnabled = capabilities?.email?.enabled ?? true;
-  const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
+  const demoMode = useIsDemo();
   // In demo mode the mail never leaves the API: the console mail provider
   // prints it, link and all, into the API log. A deployment without a mail
   // service says the same thing.
