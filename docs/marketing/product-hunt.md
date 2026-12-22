@@ -38,8 +38,8 @@ on 2026-12-02, the chat frame and the clip included.
         `register-dark.png`) — the visual proof of the Google and Microsoft
         sign-in that switches the buyer memory on
 - [x] og-image: 1200×630 (already created at `apps/web/public/og-image.png`)
-- [x] Demo GIF (≤ 30s, optional but high-impact) — `assets/clips/demo-6s.gif`
-      (six seconds, dark; re-cut on 2026-12-02 from the running deployment,
+- [x] Demo GIF (≤ 30s, optional but high-impact) — `assets/clips/demo.gif`
+      (fifteen seconds, dark; re-cut on 2026-12-22 from the running deployment,
       commit `4e35c1fe9` — the chat scene now captures a real answer)
 - [x] Maker profile: AleksNeStu GitHub profile pic + bio
 - [x] **The chat answers before the launch.** Re-checked on 2026-12-08 after

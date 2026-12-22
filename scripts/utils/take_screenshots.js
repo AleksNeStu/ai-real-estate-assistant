@@ -86,12 +86,11 @@ const SCREENSHOTS = [
   { name: "home", path: "/en", desc: "Landing page" },
   { name: "login", path: "/en/auth/login", desc: "Login form" },
   { name: "register", path: "/en/auth/register", desc: "Registration" },
-  { name: "search", path: "/en/search", desc: "Property search" },
-  { name: "search-results", path: "/en/search?q=apartment+krakow", desc: "Search results" },
-  // The catalogue is seeded data, so the id of one listing is stable. It is
-  // the Wrocław loft of the demo set - `GET /api/v1/properties` answers with
-  // it, and `/en/property/prop-0159` renders it.
-  { name: "property-detail", path: "/en/property/prop-0159", desc: "Property detail page", settle: true },
+  { name: "search", path: "/en/search?q=Apartment+with+a+balcony+in+Krak%C3%B3w+under+700k", desc: "Property search" },
+  { name: "search-results", path: "/en/search?q=flat+in+Krak%C3%B3w", desc: "Search results" },
+  // The catalogue is seeded data, so the id of one listing is stable.
+  { name: "property-detail", path: "/en/property/prop-0049", desc: "Property detail page", settle: true },
+  { name: "official-price", path: "/en/valuation/krakow", desc: "The official prices of a city" },
   { name: "chat", path: "/en/chat", desc: "AI chat" },
   { name: "analytics", path: "/en/analytics", desc: "Analytics tools" },
   { name: "agents", path: "/en/agents", desc: "Agent directory" },
@@ -111,8 +110,17 @@ const SCREENSHOTS = [
   { name: "usage", path: "/en/usage", desc: "Usage dashboard" },
   { name: "home-mobile", path: "/en", desc: "Landing (mobile)", mobile: true },
   { name: "chat-mobile", path: "/en/chat", desc: "AI chat (mobile)", mobile: true },
-  { name: "search-mobile", path: "/en/search?q=apartment+berlin", desc: "Search (mobile)", mobile: true },
+  { name: "search-mobile", path: "/en/search?q=flat+in+Krak%C3%B3w", desc: "Search (mobile)", mobile: true },
 ];
+
+/** The build stamp in the bar is there for the maintainer's address only. */
+function hideBuildStamp() {
+  const style = document.createElement("style");
+  style.textContent = '[data-bar-row] a[href*="/commit/"]{display:none!important}';
+  new MutationObserver(() => {
+    if (document.head && !style.isConnected) document.head.append(style);
+  }).observe(document, { childList: true, subtree: true });
+}
 
 async function captureScreenshots(browser, screenshots) {
   const context = await browser.newContext({
@@ -146,6 +154,7 @@ async function captureScreenshots(browser, screenshots) {
   }, THEME);
 
   const page = await context.newPage();
+  await context.addInitScript(hideBuildStamp);
 
   // The first-visit tour is a popup over the interface. A screenshot of the
   // product is not a screenshot of a welcome dialog, so the tour is
@@ -308,6 +317,7 @@ async function main() {
       localStorage.setItem("onboarding-tour-dismissed-v1", "1");
     });
 
+    await mobileContext.addInitScript(hideBuildStamp);
     const mobilePage = await mobileContext.newPage();
 
     for (const shot of mobile) {
@@ -316,6 +326,13 @@ async function main() {
       try {
         await mobilePage.goto(url, { waitUntil: "load", timeout: 30000 });
         await mobilePage.waitForTimeout(5000);
+
+        // The notice covers a third of a phone; it is answered once.
+        await mobilePage
+          .getByRole("button", { name: "Reject" })
+          .click({ timeout: 1500 })
+          .catch(() => {});
+        await mobilePage.waitForTimeout(600);
 
         const outPath = path.join(OUT_DIR, `${shot.name}${NAME_SUFFIX}.png`);
         await mobilePage.screenshot({ path: outPath, fullPage: false });

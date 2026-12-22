@@ -10,7 +10,7 @@
 |---|---|---|
 | The README and the images in it | `README.md`, `assets/screenshots/` | dark |
 | The screenshots of the application | `assets/screenshots/*-dark.png` | dark |
-| The social preview card | `.github/social-preview.svg` + `.png` | dark |
+| The link previews | `.github/social-preview.png`, `apps/web/public/og-image.png` | dark |
 | The demo clips and the creatives | `assets/` | dark |
 | The launch drafts | `docs/marketing/` | dark where they carry an image |
 | The design references | `docs/reviews/` | dark |
@@ -42,34 +42,35 @@ interfere with the capture).
 
 ## How the clip is made
 
-The six-second clip is three scenes of the live deployment — the landing, the
-search with its results, the assistant answering with its sources — cut into one
-master and one inline GIF.
+One take of the live deployment, about fifteen seconds: the landing, the search
+with its map, a listing, the assistant answering with its sources. The camera
+stops while a page loads or the model thinks. One command, and it needs ffmpeg:
 
 ```bash
-node scripts/utils/capture_demo_clip.js https://demo.propvectorai.com chat
-bash scripts/utils/build_demo_clip.sh
+node scripts/utils/record_demo_clip.js https://demo.propvectorai.com
 ```
 
 | Asset | Where | What it is |
 |---|---|---|
-| The frames | `tmp/clip/*.png` | the three scenes, an intermediate, not published |
-| `demo-6s.mp4` | `assets/clips/` | the master — what the landing plays |
-| `demo-6s.gif` | `assets/clips/` | what a forum post inlines |
-| `poster.png` | `assets/clips/` | the frame the landing shows before the play button |
+| `demo.mp4` | `assets/clips/` | the master |
+| `demo.gif` | `assets/clips/` | what the README and a forum post play by themselves |
+| `poster.png` | `assets/clips/` | the first frame, where motion is not possible |
 
-Two traps, both of them paid for in a real published frame:
+**The free tier answers with the error inside a 200.** An address gets 20
+requests an hour and 200 a day (`apps/api/utils/free_tier.py`), and the chat
+delivers "Hourly limit exceeded" as a normal answer. The recorder reads the
+answer and stops instead of publishing it.
 
-- **The free tier answers with the error inside a 200.** An address gets 20
-  requests an hour and 200 a day (`apps/api/utils/free_tier.py`), and the chat
-  delivers "Hourly limit exceeded" as a normal answer. A capture that checks
-  only the status code publishes the error. The capture reads the pane and
-  rejects the frame.
-- **At document-start `document.documentElement` is still null.** A
-  `classList.add("dark")` in an init script throws there, and inside one script
-  every statement after the throw is skipped — including the flag that
-  dismisses the onboarding tour. Every statement carries its own guard, and the
-  two init scripts stay separate.
+## How the link previews are made
+
+```bash
+node scripts/utils/build_social_preview.js https://demo.propvectorai.com
+```
+
+The cards are set in the site's own type and tokens around a photograph of the
+search, and the numbers on them come from `apps/web/src/lib/metrics/data.json`.
+GitHub shows its card only after it is uploaded in Settings → General → Social
+preview; the site serves `og-image.png` itself.
 
 ## The old set — retired
 
@@ -77,8 +78,7 @@ Two traps, both of them paid for in a real published frame:
 application from before the redesign (2026-06-17). It was **retired** on
 2026-11-11 rather than re-cut: nothing referenced it, it showed screens that
 no longer exist, and the light theme breaks the house style. The dark
-animation is `assets/clips/demo-6s.gif` — the six-second clip of the
-application as it runs.
+animation is `assets/clips/demo.gif` — one take of the application as it runs.
 
 ## How the copy is written
 

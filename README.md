@@ -12,8 +12,8 @@ answers from a semantic index over your own catalogue — with 19 LLM providers,
 a toolbelt behind the chat (mortgage, comparison, ROI, valuation) and nine
 languages.
 
-MIT licensed, an open landing page and a free account for the app itself, and
-it runs on your own server as happily as it runs on a managed platform.
+MIT licensed. Search, the map, the prices and the assistant are open without an
+account, and it runs on your own server.
 
 [![Python](https://img.shields.io/badge/Python-3.12+-blue?style=flat&logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -22,6 +22,55 @@ it runs on your own server as happily as it runs on a managed platform.
 [![CI](https://github.com/AleksNeStu/ai-real-estate-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AleksNeStu/ai-real-estate-assistant/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Demo-Live-success?style=flat)](https://demo.propvectorai.com/)
+
+## Live demo
+
+<div align="center">
+
+### [**Try the live demo →**](https://demo.propvectorai.com/)
+
+**No signup and no keys. An account is only for what you save.**
+
+[![Fifteen seconds of the live demo: a question, the matches on a map, a listing, the assistant with its sources](assets/clips/demo.gif)](https://demo.propvectorai.com/)
+
+</div>
+
+One take of the running site: a sentence becomes filters, the matches stand in
+the list and on the map, a listing opens with its numbers, and the assistant
+answers with its sources. As a video file:
+[`assets/clips/demo.mp4`](assets/clips/demo.mp4).
+
+- **Natural-language search** — ask *"2-bedroom apartment in Kraków under 500k"* and get matched listings
+- **One map everywhere** — every match with its price on it; point at a row and its price lights up
+- **What homes really sold for** — the median and the spread per m² from Poland's official register of notarial prices, with the number of sales and the period
+- **A real toolbelt behind the chat** — mortgage calculator, rent-vs-buy, ROI, TCO, valuation with a multi-year price forecast
+- **Tools for an agent in your browser** — five read-only WebMCP tools: search, a listing, the official price, a city's market, a mortgage estimate
+- **Honest about its limits** — the listings are a demo catalogue and past sales, not live offers; the demo answers with a model we pay for, and a real deployment uses the provider key you bring
+
+| | |
+|---|---|
+| ![The search with its filters, its list and its map](assets/screenshots/search-dark.png) | ![A listing with its price, its map and its details](assets/screenshots/property-detail-dark.png) |
+| **Search** — the filters read out of the sentence, the matches as a ledger of prices, the map beside them | **Listing** — the price, the monthly payment with its assumptions, the place and the facts |
+| ![The official prices of Kraków](assets/screenshots/official-price-dark.png) | ![The market of every city on one map](assets/screenshots/city-overview-dark.png) |
+| **Official price** — what a square metre costs in a city, on how many registered sales | **Cities** — listings, medians and rents, city by city |
+| ![The assistant answering with its sources](assets/screenshots/chat-dark.png) | ![The calculators the assistant calls](assets/screenshots/tools-dark.png) |
+| **Assistant** — the answer, the tool it called and the sources behind it | **Tools** — the same calculators the assistant calls, by hand |
+
+**On a phone:**
+
+| | | |
+|---|---|---|
+| ![The landing on a phone](assets/screenshots/home-mobile-dark.png) | ![The map on a phone](assets/screenshots/search-mobile-dark.png) | ![The assistant on a phone](assets/screenshots/chat-mobile-dark.png) |
+
+**Go straight to a part of it:**
+
+| Route | What it does |
+|---|---|
+| [`/en/search`](https://demo.propvectorai.com/en/search) | Semantic search over the demo catalogue, with filters and a map |
+| [`/en/chat`](https://demo.propvectorai.com/en/chat) | The chat and its tools — mortgage, ROI, comparison |
+| [`/en/city-overview`](https://demo.propvectorai.com/en/city-overview) | Per-city market analytics |
+| [`/en/documents`](https://demo.propvectorai.com/en/documents) | Upload and query your own files |
+| [`/en/agents`](https://demo.propvectorai.com/en/agents) | The agent directory and their listings |
 
 ## By the numbers
 
@@ -37,89 +86,6 @@ measured, are published on the site:
 | `8` deployment targets | A self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes — 2 of them deployed by the CI on its own |
 | `9` languages | English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, Ukrainian |
 | `7` deployment recipes · `5` compose files · `6` workflows | the documents, the stacks and the pipeline that ship it |
-
-## Live demo
-
-<div align="center">
-
-### [**Try the live demo →**](https://demo.propvectorai.com/)
-
-**The landing page is open — the app asks for a free account**
-
-</div>
-
-![The landing page at demo.propvectorai.com](assets/screenshots/home-dark.png)
-
-**Six seconds of the demo** — the landing, the search with its results, the
-assistant answering with its sources:
-
-![Six seconds of the demo](assets/clips/demo-6s.gif)
-
-The master is [`assets/clips/demo-6s.mp4`](assets/clips/demo-6s.mp4) — the same
-six seconds as a video file.
-
-Everything is live — no keys, no setup, and the account is free:
-
-- **Natural-language search** — ask *"2-bedroom apartment in Kraków under 500k"* and get matched listings
-- **A real toolbelt behind the chat** — mortgage calculator, rent-vs-buy, ROI, TCO, valuation with a multi-year price forecast
-- **Interactive maps** — clustered markers with area analytics
-- **`9` languages** — English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, Ukrainian
-- **Honest about its limits** — the demo answers with a model we pay for, so it costs nothing to explore, and falls back to a local one if the hosted one is unreachable; a real deployment uses the provider key you bring
-
-The assistant answers with the catalogue in front of it, and shows where every
-number came from:
-
-![The assistant answering at demo.propvectorai.com](assets/screenshots/chat-dark.png)
-
-**And the application behind it** — the same design system, the same tokens,
-the same ledger:
-
-| | |
-|---|---|
-| ![The search with its filters and map](assets/screenshots/search-dark.png) | ![The market trends with its indicators](assets/screenshots/market-trends-dark.png) |
-| **Search** — the query, the filters and the map in one screen, the results as a ledger of prices | **Market trends** — the indicators, the price curve and the districts that moved |
-| ![The tools of the assistant](assets/screenshots/tools-dark.png) | ![The market of a city](assets/screenshots/city-overview-dark.png) |
-| **Tools** — the mortgage, the comparison, the valuation and the neighbourhood, in the chat | **City overview** — the market of a city, district by district |
-| ![The agent directory](assets/screenshots/agents-dark.png) | ![The knowledge base](assets/screenshots/knowledge-dark.png) |
-| **Agents** — the directory of the agents and their listings | **Knowledge** — the documents the assistant reads, and what it found in them |
-
-**Go straight to a part of it:**
-
-| Route | What it does |
-|---|---|
-| [`/en/search`](https://demo.propvectorai.com/en/search) | Semantic search over the demo catalogue, with filters and a map |
-| [`/en/chat`](https://demo.propvectorai.com/en/chat) | The chat and its tools — mortgage, ROI, comparison |
-| [`/en/city-overview`](https://demo.propvectorai.com/en/city-overview) | Per-city market analytics |
-| [`/en/documents`](https://demo.propvectorai.com/en/documents) | Upload and query your own files |
-| [`/en/agents`](https://demo.propvectorai.com/en/agents) | The agent directory and their listings |
-
-## The design
-
-**The interface this project is being ported to — the design, not the product.**
-The screens below are a static prototype of the next version of the interface,
-with no live data, no account and no model behind it. **They are not
-screenshots of the running application** — the screens in
-[Live demo](#live-demo) are, and those are the ones that show the product as it
-runs today.
-
-What the two share is the palette: the same tokens, out of
-[`apps/web/src/app/globals.css`](apps/web/src/app/globals.css), in the light
-theme and in the dark one. The comparison between them is therefore between two
-renderings of one design, and not between two designs.
-
-| | |
-|---|---|
-| ![The landing of the design](assets/design/Landing-dark.png) | ![The search of the design](assets/design/Search-dark.png) |
-| **Landing** — five steps of the real interface, from a sentence to the official price | **Search** — the query, the filters and the map in one screen |
-| ![The assistant of the design](assets/design/Chat-dark.png) | ![The mobile screens of the design](assets/design/Mobile-dark.png) |
-| **Assistant** — the conversation, its tool calls and the ledger of the matches | **Mobile** — the key screens at 390 |
-
-The full reference set — the analytics, the market trends, the valuation, the
-CMA wizard, the knowledge base, the sign-in — is in
-[`assets/design/`](assets/design), and both sets of images come out of one
-capture pipeline —
-`node scripts/utils/take_screenshots.js <page> dark <folder> -dark` — so the
-live screens and the reference are captured the same way.
 
 ## What it does
 

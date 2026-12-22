@@ -60,28 +60,11 @@ that decays.
 
 | File | Role |
 |------|------|
-| `.github/social-preview.svg` | Source of the live card |
 | `.github/social-preview.png` | **The live card** — 1280×640, the canvas GitHub reads |
-| `.github/social-preview-v2.svg` / `.png` | A wording variant, kept as a source; not published (it still carries the draft `v2` chip) |
 
-The PNG is generated from the SVG by `.runtime/render.mjs` (sharp), so a wording
-change is an edit to the SVG and a re-render — never a hand-painted PNG.
-
-### What the card claims, and what backs it up (checked 2026-11-08)
-
-| On the card | Evidence |
-|-------------|----------|
-| HYBRID RAG — RAG + VECTOR SEARCH | `agents/hybrid_agent/` — retrieval plus the ChromaDB vector store |
-| 8,000+ TESTS | 7,033 backend tests collected by pytest, 1,309 frontend Jest tests, 182 Playwright end-to-end tests |
-| 80%+ coverage | Backend 85.10% — the union of the unit and integration coverage artifacts of CI run 42502491594; frontend 85.18% of lines |
-| 9 LANGUAGES | `en`, `pl`, `ru`, `de`, `es`, `it`, `pt`, `tr`, `uk` |
-| WCAG 2.1 — AA audited | `ACCESSIBILITY.md` (audit of 2026-05-09: 69 fixes across 15 components, 3 documented map-component limitations), `jest-axe` suites under `apps/web/src/components/ui/__tests__/`, Lighthouse accessibility 92 on the live demo |
-| MIT License · Live Demo · FastAPI · Next.js · ChromaDB | `LICENSE`, the demo URL, the stack |
-
-Two of those claims were corrected on 2026-11-08: the card used to read
-**"90%+ backend coverage"** (the real figure is 85.10%) and **"AA compliant"**
-(the audit itself documents three components where full compliance needs an
-architectural change). Both now say what is true.
+The PNG is built from the live site by `node scripts/utils/build_social_preview.js`
+- see `docs/marketing/materials.md`. Its two numbers, the providers and the
+languages, come from `apps/web/src/lib/metrics/data.json`.
 
 ## Growth experiment ledger
 

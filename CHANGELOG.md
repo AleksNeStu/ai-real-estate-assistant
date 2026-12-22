@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The README, the demo clip and the link previews show the product as it is now:
+  one take of the live site instead of three stills, and cards built from the
+  site's own type, tokens and search.
+
+### Fixed
+- The market page said "rising" beside "not enough data": the indicator reads the
+  same series as the chart now.
+- IndexNow waits for a sitemap that is still cold after a deploy.
+
 ## [5.15.1] - 2026-12-22
 
 ### Added

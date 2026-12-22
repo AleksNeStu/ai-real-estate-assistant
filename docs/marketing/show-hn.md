@@ -160,13 +160,13 @@ deployment, which now runs the build **`066f409a4`**
 - [x] GitHub repo link works
 - [x] og:image renders: `https://demo.propvectorai.com/og-image.png` answers 200 with
       a PNG of 1200×630 (the card a Twitter validator asks for)
-- [x] One good demo GIF or screenshot linked in post — the six-second dark demo
-      is at `assets/clips/demo-6s.gif` (and `assets/clips/demo-6s.mp4` for the
+- [x] One good demo GIF or screenshot linked in post — the fifteen-second dark demo
+      is at `assets/clips/demo.gif` (and `assets/clips/demo.mp4` for the
       video), and the dark screenshot set is at `assets/screenshots/`. The whole
       set was re-captured from the live demo on 2026-12-02, and the chat frame
       and the clip with it: the provider answers again, so
       `assets/screenshots/chat-dark.png` shows a real answer with its sources
-      and `assets/clips/demo-6s.gif` is cut from the running deployment
+      and `assets/clips/demo.gif` is cut from the running deployment
       (commit `4e35c1fe9`, 2026-12-02). No asset carries the frames of
       2026-11-11 any more.
 - [x] The sign-in screen, for the buyer-memory claim —
