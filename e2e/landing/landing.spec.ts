@@ -169,7 +169,12 @@ test.describe('The Landing', () => {
 
     await page.goto('/en/');
 
-    const studioLink = page.getByRole('link', { name: /PropVector AI/ }).first();
+    // In the page, not in the bar: the logo carries the product's name too,
+    // and it leads nowhere outside.
+    const studioLink = page
+      .locator('#main-content')
+      .getByRole('link', { name: /PropVector AI/ })
+      .first();
     await expect(studioLink).toBeVisible({ timeout: 15000 });
     await studioLink.click();
 
