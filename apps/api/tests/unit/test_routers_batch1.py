@@ -183,6 +183,7 @@ def _make_mock_cma_report(
         "std_deviation": 0.0,
     }
     report.market_context = None
+    report.share_token = None
     report.created_at = datetime.now(UTC)
     report.updated_at = datetime.now(UTC)
     report.expires_at = datetime.now(UTC) + timedelta(days=90)
