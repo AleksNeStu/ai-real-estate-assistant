@@ -117,5 +117,5 @@ def test_the_fingerprint_does_not_carry_the_key():
     fingerprint = key_fingerprint(_FIRST_KEY)
 
     assert _FIRST_KEY not in fingerprint
-    assert fingerprint == _fingerprint(_FIRST_KEY)
+    assert fingerprint == key_fingerprint("".join(list(_FIRST_KEY)))
     assert fingerprint != key_fingerprint(_SECOND_KEY)

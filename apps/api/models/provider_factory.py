@@ -19,7 +19,6 @@ on other PaaS providers the eager path is preserved (no behavior change, no
 surprise in tests or local dev).
 """
 
-import hashlib
 import importlib
 import logging
 import os
@@ -195,16 +194,16 @@ _PROVIDER_KEY_SNAPSHOT: Dict[str, Optional[str]] = dict(_PROVIDER_KEY_MAP)
 
 
 def key_fingerprint(api_key: Optional[str]) -> str:
-    """A short, non-reversible fingerprint of an API key.
+    """A short fingerprint of an API key, good within this process.
 
     The caches key on this, never on the key itself: a fingerprint says
     "the same key" without the key being readable in a cache key, a log line
-    or a failure message. Compare two keys by their fingerprints, never by
-    their values.
+    or a failure message. It is Python's own salted hash: the salt is new in
+    every process, so a fingerprint that got out says nothing about the key.
     """
     if not isinstance(api_key, str) or not api_key:
         return ""
-    return hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:16]
+    return f"{hash(api_key) & 0xFFFFFFFFFFFFFFFF:016x}"
 
 
 # "your-minimax-api-key", "sk-your-openai-key", "sk-ant-your-...": the examples of

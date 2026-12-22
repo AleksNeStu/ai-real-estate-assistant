@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.16.0] - 2026-12-23
+
+**Before you upgrade:** the first start changes the schema of the database, so
+back it up. `DEMO_LLM_MODE` does nothing any more: put a provider key into the
+environment, or the assistant says that it has no model.
+
 ### Added
 - **The interface speaks French.** Ten languages in all.
 - **The conversation stays** when the page is loaded again - in another language,
