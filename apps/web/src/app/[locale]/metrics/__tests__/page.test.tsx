@@ -49,7 +49,7 @@ jest.mock('@/lib/metrics', () => ({
 // runtime. The mock returns the key, so the test reads the numbers in the
 // markup and the keys in the assertions about the copy.
 jest.mock('next-intl/server', () => ({
-  getTranslations: jest.fn(async () => (key: string) => key),
+  getTranslations: jest.fn(async () => Object.assign((key: string) => key, { has: () => false })),
   setRequestLocale: () => undefined,
 }));
 

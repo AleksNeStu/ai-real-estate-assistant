@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import PlacePage from '@/components/valuation/place-page';
+import PlacePage, { placeAnswer, placeCrumbs } from '@/components/valuation/place-page';
 import { RegisterValuation } from '@/components/valuation/register-valuation';
 import { ValuationShare } from '@/components/valuation/valuation-share';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import { fetchServerPlaceFigures, fetchServerValuation } from '@/lib/api/server';
@@ -133,11 +134,7 @@ async function placeMetadata(locale: string, slug: string): Promise<Metadata> {
 
   const place = figures.district ? `${figures.district}, ${figures.place}` : figures.place;
   const title = t('page.title', { place });
-  const description = t('page.description', {
-    count: figures.sample_size,
-    start: figures.period_start ?? '',
-    end: figures.period_end ?? '',
-  });
+  const description = placeAnswer(t, figures, locale);
 
   return {
     title,
@@ -185,17 +182,19 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
       end: figures.period_end ?? '',
     });
 
+    const crumbs = await placeCrumbs(locale, figures);
+
     return (
       <>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(
-              buildPlaceStructuredData(figures, { url, locale, basis }),
+              buildPlaceStructuredData(figures, { url, locale, basis, crumbs }),
             ),
           }}
         />
-        <PlacePage locale={locale} figures={figures} />
+        <PlacePage locale={locale} figures={figures} crumbs={crumbs} />
       </>
     );
   }
@@ -217,14 +216,21 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
         })
       : undefined;
 
+  const crumbs = [
+    { name: t('crumb'), url: absoluteUrl(`/${locale}/valuation`) },
+    { name: address, url },
+  ];
+  const tNav = await getTranslations({ locale, namespace: 'nav' });
+
   return (
     <div className={cn(pageShellClass('page', true), 'gap-6')}>
+      <Breadcrumbs crumbs={crumbs} label={tNav('breadcrumb')} />
       {valuation ? (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(
-              buildValuationStructuredData(valuation, subject, { url, locale, basis }),
+              buildValuationStructuredData(valuation, subject, { url, locale, basis, crumbs }),
             ),
           }}
         />

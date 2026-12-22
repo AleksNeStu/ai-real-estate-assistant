@@ -73,7 +73,8 @@
     "settings": "Settings",
     "marketTrends": "Market Trends",
     "savedSearches": "Saved Searches",
-    "tools": "Tools"
+    "tools": "Tools",
+    "breadcrumb": "Breadcrumb"
   },
   "auth": {
     "signIn": "Sign In",
@@ -286,7 +287,7 @@
   },
   "search": {
     "title": "Find your property",
-    "description": "Search across thousands of listings using AI-powered semantic search.",
+    "description": "Describe the flat in one sentence. The city, the price and the rooms are read from it, and the matches appear on a map. A demo catalogue, no account needed.",
     "placeholder": "Describe what you're looking for...",
     "filters": {
       "title": "Filters",
@@ -335,7 +336,7 @@
     },
     "emptyState": {
       "title": "Start Your Property Search",
-      "description": "Enter a search query to explore thousands of property listings.",
+      "description": "Write what you are looking for, the way you would say it.",
       "tryExamples": "Try these examples:",
       "exportHint": "Export will be available once you have search results."
     },
@@ -2406,7 +2407,8 @@
   "pages": {
     "search": {
       "title": "Find your property",
-      "description": "Search across thousands of listings using AI-powered semantic search."
+      "description": "Describe the flat in one sentence. The city, the price and the rooms are read from it, and the matches appear on a map. A demo catalogue, no account needed.",
+      "metaTitle": "Property search in plain language"
     },
     "favorites": {
       "title": "My Favorites",
@@ -2739,7 +2741,8 @@
         "description": "The catalogue holds no dated listings for this city and period. Widen the period or clear the city."
       },
       "notEnoughData": "not enough data",
-      "notInCatalogue": "{city} is not in this catalogue."
+      "notInCatalogue": "{city} is not in this catalogue.",
+      "metaTitle": "Property price trends by city"
     },
     "cityOverview": {
       "title": "City Overview",
@@ -2957,7 +2960,7 @@
     },
     "tools": {
       "title": "Tools",
-      "description": "Useful calculators and utilities for real estate.",
+      "description": "Mortgage, comparison, price, location and neighbourhood calculators. They run in the browser, with no account and no key.",
       "console": {
         "tools": "Tools",
         "endpoint": "POST /api/v1/tools/{name}",
@@ -3107,7 +3110,8 @@
       "validation": {
         "required": "Fill in {field}.",
         "number": "Enter a number for {field}."
-      }
+      },
+      "metaTitle": "Mortgage and property calculators"
     },
     "analytics": {
       "title": "Analytics",
@@ -3123,12 +3127,13 @@
       },
       "sections": {
         "advancedInvestment": "Advanced Investment Analytics"
-      }
+      },
+      "metaTitle": "Property investment calculators"
     },
     "valuation": {
       "title": "AI property valuation and forecast",
       "forecastChart": "Forecast chart",
-      "description": "Modeled price range for a specific address.",
+      "description": "An estimate for one address, and what a square metre costs in the Polish cities the official register covers.",
       "errors": {
         "requiredFields": "Please fill in at least city, area (sqm), and price (or use a property id).",
         "propertyId": "Please enter a property id.",
@@ -3234,7 +3239,18 @@
         "high": "High",
         "medium": "Medium",
         "low": "Low"
-      }
+      },
+      "metaTitle": "Official property prices in Poland, by city and address",
+      "official": {
+        "title": "What does a square metre cost, city by city?",
+        "lede": "Medians of registered notarial sales, not asking prices. Each row names how many sales it rests on and the period they cover; the city opens the sales themselves.",
+        "city": "City",
+        "median": "Median per m²",
+        "middleHalf": "Middle half of sales",
+        "sales": "Sales used",
+        "period": "Period"
+      },
+      "crumb": "Valuation"
     },
     "usage": {
       "title": "Usage Dashboard",
@@ -4055,9 +4071,9 @@
       "emptyHint": "Add your work location or other frequent destinations to check commute times."
     },
     "place": {
-      "heading": "{place}: what the register holds",
+      "heading": "{place}: what does a square metre cost?",
       "page": {
-        "title": "{place}: prices from the official register",
+        "title": "{place}: price per m² from the official register",
         "description": "What a square metre costs in {place}, measured on {count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices.",
         "notFoundTitle": "Place not found"
       },
@@ -4074,7 +4090,8 @@
       "districts": "Districts",
       "wholeCity": "The whole of {place}",
       "backToForm": "Value another address",
-      "registerSource": "RCN · Rejestr Cen Nieruchomości — official notarial prices"
+      "registerSource": "RCN · Rejestr Cen Nieruchomości — official notarial prices",
+      "answer": "The median is {median} per m², and the middle half of the sales falls between {low} and {high}. Measured on {count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices."
     }
   },
   "states": {
@@ -4159,26 +4176,6 @@
         "pt": "Portuguese",
         "tr": "Turkish",
         "uk": "Ukrainian"
-      },
-      "faq": {
-        "q1": "What is PropVector AI Demo?",
-        "a1": "An open-source conversational AI platform for property search, analytics, and market insights. Ask in natural language, for example \"2-bedroom apartment in Kraków under 500k\", and get matched listings. Built with FastAPI, Next.js, and ChromaDB.",
-        "q2": "How is it different from Zillow, Rightmove, or Idealista?",
-        "a2": "It is AI-first and conversational rather than filter-first. The natural-language interface, hybrid semantic + keyword search, multi-provider LLM fallback chain, and self-hostable MIT-licensed stack make it a developer-friendly alternative for building custom property experiences.",
-        "q3": "Can I self-host it?",
-        "a3": "Yes. MIT-licensed with Docker Compose, a 5-minute quickstart, and full source on GitHub. Add your own LLM API keys (OpenAI, Anthropic, Google, Grok, DeepSeek, or local Ollama) and ChromaDB-backed data.",
-        "q4": "Is the live demo real?",
-        "a4": "The live demo answers with a real language model (the visitor may choose the provider among the ones the deployment offers, grouped by region) and its valuation comes from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every estimate shows the comparable sales, the period and the comparison area behind it. The 250-property seeded catalogue is the browse surface, not a live listing feed.",
-        "q5": "What is the difference from PropVector AI?",
-        "a5": "PropVector AI (propvectorai.com) is a hosted SaaS tier built on this open-source codebase, with managed accounts, live data feeds, AI CRM, and enterprise capabilities. The repository stays open-core: the engine remains free, while commercial features live in the hosted product.",
-        "q6": "Which languages are supported?",
-        "a6": "9 languages for the UI and chat: English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, and Ukrainian. EU AI Act compliance labels are included.",
-        "q7": "Which LLM providers are supported?",
-        "a7": "19: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama, and local runtime (OpenAI-compatible). Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.",
-        "q8": "Is there a hosted version with real data?",
-        "a8": "Yes. PropVector AI (propvectorai.com) offers hosted tiers with live data, managed accounts, and enterprise capabilities. The open-source repo stays focused on the core engine and a self-hostable demo experience.",
-        "q9": "How many deployment targets does it support?",
-        "a9": "9: Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. Three of them are deployed by the CI on its own; the rest ship as documented recipes."
       }
     }
   },
@@ -4511,7 +4508,11 @@
       "q5": "Where does my data go?",
       "a5": "On a deployment you run, your listings stay on your own volume (SQLite plus a ChromaDB index), behind your own authentication. The question you type goes to the model provider you chose, or stays on your machine with a local Ollama. On the public demo it goes to the hosted model that answers it.",
       "q6": "Can I use it commercially?",
-      "a6": "MIT. Fork it, change it, ship it. The hosted version is the commercial path for teams that want the managed pieces instead of running the stack."
+      "a6": "MIT. Fork it, change it, ship it. The hosted version is the commercial path for teams that want the managed pieces instead of running the stack.",
+      "q7": "Is the live demo real?",
+      "a7": "The live demo answers with a real language model (the visitor may choose the provider among the ones the deployment offers, grouped by region) and its valuation comes from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every estimate shows the comparable sales, the period and the comparison area behind it. The seeded catalogue is the browse surface, not a live listing feed.",
+      "q8": "How is it different from Zillow, Rightmove, or Idealista?",
+      "a8": "It is AI-first and conversational rather than filter-first. The natural-language interface, hybrid semantic + keyword search, multi-provider LLM fallback chain, and self-hostable MIT-licensed stack make it a developer-friendly alternative for building custom property experiences."
     },
     "footer": {
       "brand": "PropVector AI Demo",

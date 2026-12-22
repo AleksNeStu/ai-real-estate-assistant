@@ -64,7 +64,7 @@ export const LLMS_TXT_BASE = `# PropVector AI Demo
 
 ### Maps and visual
 
-- Interactive maps with clustered property markers (Mapbox / Leaflet).
+- Interactive vector maps (MapLibre GL on OpenFreeMap, no key and no quota) with the price on every pin, clusters and a heatmap; a raster map takes over where the browser has no WebGL.
 - Area comparisons and city-overview analytics.
 - 12 dark-theme desktop screenshots (1280x800) under \`assets/screenshots/\`.
 
@@ -118,7 +118,7 @@ A: AI-first and conversational rather than filter-first; self-hostable; multi-pr
 A: Yes. MIT license, Docker Compose, 5-minute quickstart, full source on GitHub.
 
 **Q: Is the live demo real?**
-A: Yes. The demo answers with a real language model — the deployed instance runs MiniMax. Its valuation comes from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every estimate shows the comparable sales, the period and the comparison area behind it. The 250+ properties across Polish cities are a seeded catalogue for browsing, not a live listing feed.
+A: Yes. The demo answers with a real language model — the deployed instance runs MiniMax. Its valuation comes from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every estimate shows the comparable sales, the period and the comparison area behind it. The listings are a seeded catalogue for browsing, not a live listing feed; its size and its cities are stated at the end of this document.
 
 **Q: What is the difference between this demo and PropVector AI?**
 A: This site is the public sandbox of PropVector AI. The full product at https://propvectorai.com adds live data feeds, managed accounts, saved searches, alerts, AI CRM and enterprise capabilities, built on the same engine.
@@ -138,7 +138,7 @@ A: Yes — PropVector AI at https://propvectorai.com is the full hosted product 
 ## Known limitations
 
 - **Demo hosting:** the public demo at ${SITE_URL.origin} runs on a single small host with a fixed memory budget. Lazy provider loading is used to stay within it. Performance is best-effort, not production-grade.
-- **Demo catalogue:** the browse surface is a seeded catalogue of 250+ listings across 5 Polish cities. It is not a feed, and the valuation does not come from it — the valuation reads the official register of notarial transaction prices.
+- **Demo catalogue:** the browse surface is a seeded catalogue of listings in Polish cities, counted at the end of this document. It is not a feed, and the valuation does not come from it — the valuation reads the official register of notarial transaction prices.
 - **No listing feed out of the box:** no integration with Idealista, Otodom, Zillow, Rightmove, Immobilienscout24, or any other portal. The live data here is the register of notarial transaction prices, not a stream of listings. Use PropVector AI for listing feeds.
 - **English-first technical docs:** while the UI is in 9 languages, the README, architecture, and API reference are English-first. Translated docs are a community contribution.
 - **No native mobile app:** PWA only. No iOS / Android native app.

@@ -1390,7 +1390,8 @@
     "settings": "Ustawienia",
     "marketTrends": "Trendy rynkowe",
     "savedSearches": "Zapisane wyszukiwania",
-    "tools": "Narzędzia"
+    "tools": "Narzędzia",
+    "breadcrumb": "Ścieżka nawigacji"
   },
   "neighborhood": {
     "title": "Informacje o dzielnicy",
@@ -1827,7 +1828,7 @@
   },
   "search": {
     "title": "Znajdź swoją nieruchomość",
-    "description": "Przeszukaj tysiące ofert za pomocą semantycznego wyszukiwania AI.",
+    "description": "Opisz mieszkanie jednym zdaniem. Miasto, cena i liczba pokoi są z niego odczytywane, a wyniki trafiają na mapę. Katalog demonstracyjny, bez konta.",
     "placeholder": "Opisz czego szukasz...",
     "filters": {
       "title": "Filtry",
@@ -1876,7 +1877,7 @@
     },
     "emptyState": {
       "title": "Rozpocznij wyszukiwanie nieruchomości",
-      "description": "Wprowadź zapytanie, aby przeszukać tysiące ofert.",
+      "description": "Napisz, czego szukasz, tak jak byś to powiedział na głos.",
       "tryExamples": "Wypróbuj te przykłady:",
       "exportHint": "Eksport będzie dostępny po uzyskaniu wyników wyszukiwania."
     },
@@ -2406,7 +2407,8 @@
   "pages": {
     "search": {
       "title": "Znajdź nieruchomość",
-      "description": "Przeszukaj tysiące ofert dzięki wyszukiwaniu semantycznemu opartemu na AI."
+      "description": "Opisz mieszkanie jednym zdaniem. Miasto, cena i liczba pokoi są z niego odczytywane, a wyniki trafiają na mapę. Katalog demonstracyjny, bez konta.",
+      "metaTitle": "Wyszukiwanie mieszkań zwykłym językiem"
     },
     "favorites": {
       "title": "Moje ulubione",
@@ -2739,7 +2741,8 @@
         "description": "Katalog nie zawiera ofert z datą dla tego miasta i okresu. Wydłuż okres lub wyczyść miasto."
       },
       "notEnoughData": "za mało danych",
-      "notInCatalogue": "{city} nie ma w tym katalogu."
+      "notInCatalogue": "{city} nie ma w tym katalogu.",
+      "metaTitle": "Trendy cen nieruchomości według miasta"
     },
     "cityOverview": {
       "title": "Przegląd miasta",
@@ -2957,7 +2960,7 @@
     },
     "tools": {
       "title": "Narzędzia",
-      "description": "Kalkulatory i analizy, które zamieniają ofertę w decyzję.",
+      "description": "Kalkulatory kredytu, porównania, ceny, lokalizacji i okolicy. Działają w przeglądarce, bez konta i bez klucza.",
       "console": {
         "tools": "Narzędzia",
         "endpoint": "POST /api/v1/tools/{name}",
@@ -3107,7 +3110,8 @@
       "validation": {
         "required": "Uzupełnij pole: {field}.",
         "number": "Wpisz liczbę w polu: {field}."
-      }
+      },
+      "metaTitle": "Kalkulatory kredytu i nieruchomości"
     },
     "analytics": {
       "title": "Analityka",
@@ -3123,11 +3127,12 @@
       },
       "sections": {
         "advancedInvestment": "Zaawansowana analityka inwestycji"
-      }
+      },
+      "metaTitle": "Kalkulatory inwestycji w nieruchomości"
     },
     "valuation": {
       "title": "AI wycena i prognoza nieruchomości",
-      "description": "Modelowy zakres cen dla konkretnego adresu.",
+      "description": "Wycena dla jednego adresu oraz cena metra kwadratowego w miastach, które obejmuje oficjalny rejestr.",
       "forecastChart": "Wykres prognozy",
       "errors": {
         "requiredFields": "Podaj co najmniej miasto, powierzchnię (m²) i cenę (lub użyj identyfikatora nieruchomości).",
@@ -3234,7 +3239,18 @@
         "high": "Wysoka",
         "medium": "Średnia",
         "low": "Niska"
-      }
+      },
+      "metaTitle": "Oficjalne ceny mieszkań w Polsce według miasta i adresu",
+      "official": {
+        "title": "Ile kosztuje metr kwadratowy w poszczególnych miastach?",
+        "lede": "Mediany zarejestrowanych transakcji notarialnych, a nie ceny ofertowe. Każdy wiersz podaje liczbę transakcji i okres, z którego pochodzą; nazwa miasta otwiera same transakcje.",
+        "city": "Miasto",
+        "median": "Mediana za m²",
+        "middleHalf": "Środkowa połowa transakcji",
+        "sales": "Użyte transakcje",
+        "period": "Okres"
+      },
+      "crumb": "Wycena"
     },
     "usage": {
       "title": "Panel użycia",
@@ -4055,9 +4071,9 @@
       "emptyHint": "Dodaj miejsce pracy lub inne częste cele, aby sprawdzić czas dojazdu."
     },
     "place": {
-      "heading": "{place}: co mówi rejestr",
+      "heading": "{place}: ile kosztuje metr kwadratowy?",
       "page": {
-        "title": "{place}: ceny z oficjalnego rejestru",
+        "title": "{place}: cena za m² z oficjalnego rejestru",
         "description": "Ile kosztuje metr kwadratowy w {place}, policzone na {count, plural, one {# zarejestrowanej transakcji} few {# zarejestrowane transakcje} other {# zarejestrowanych transakcji}} zarejestrowanych między {start} a {end}, w oficjalnym rejestrze cen notarialnych.",
         "notFoundTitle": "Nie znaleziono miejsca"
       },
@@ -4074,7 +4090,8 @@
       "districts": "Dzielnice",
       "wholeCity": "Całe {place}",
       "backToForm": "Wycena innego adresu",
-      "registerSource": "RCN · Rejestr Cen Nieruchomości — oficjalne ceny notarialne"
+      "registerSource": "RCN · Rejestr Cen Nieruchomości — oficjalne ceny notarialne",
+      "answer": "Mediana wynosi {median} za m², a środkowa połowa transakcji mieści się między {low} a {high}. Policzono na podstawie {count, plural, one {# zarejestrowanej transakcji} other {# zarejestrowanych transakcji}} od {start} do {end}, z oficjalnego rejestru cen notarialnych."
     }
   },
   "states": {
@@ -4159,26 +4176,6 @@
         "pt": "Portugalski",
         "tr": "Turecki",
         "uk": "Ukraiński"
-      },
-      "faq": {
-        "q1": "Czym jest PropVector AI Demo?",
-        "a1": "Otwartoźródłowa konwersacyjna platforma AI do wyszukiwania nieruchomości, analityki i informacji o rynku. Zadaj pytanie w języku naturalnym, na przykład „mieszkanie 2-pokojowe w Krakowie poniżej 500 tys.”, i otrzymaj dopasowane oferty. Zbudowana w FastAPI, Next.js i ChromaDB.",
-        "q2": "Czym różni się od Zillow, Rightmove lub Idealista?",
-        "a2": "Jest oparta na AI i prowadzi rozmowę, zamiast być filtrem. Interfejs w języku naturalnym, hybrydowe wyszukiwanie semantyczne i po słowach kluczowych, łańcuch zapasowy wielu dostawców LLM oraz stos z licencją MIT, który można postawić samodzielnie, czynią ją przyjazną deweloperom alternatywą do budowania własnych rozwiązań nieruchomościowych.",
-        "q3": "Czy mogę uruchomić je samodzielnie?",
-        "a3": "Tak. Licencja MIT, Docker Compose, 5-minutowy start i pełny kod na GitHubie. Dodaj własne klucze API LLM (OpenAI, Anthropic, Google, Grok, DeepSeek lub lokalny Ollama) oraz dane oparte na ChromaDB.",
-        "q4": "Czy działające demo jest prawdziwe?",
-        "a4": "Działające demo odpowiada prawdziwym modelem językowym (odwiedzający może wybrać dostawcę spośród oferowanych przez wdrożenie, pogrupowanych według regionu), a wycenę bierze z oficjalnego rejestru cen notarialnych (Rejestr Cen Nieruchomości), który od 13 lutego 2026 jest bezpłatny na mocy prawa: przy każdej wycenie widać sprzedaże porównawcze, okres i obszar porównania, na których opiera się wynik. Katalog 250 przygotowanych ofert służy do przeglądania — to nie jest strumień ofert na żywo.",
-        "q5": "Czym różni się od PropVector AI?",
-        "a5": "PropVector AI (propvectorai.com) to hostowana wersja SaaS zbudowana na tym otwartym kodzie, z zarządzanymi kontami, strumieniami danych na żywo, CRM AI i funkcjami dla enterprise. Repozytorium pozostaje open-core: silnik jest darmowy, a funkcje komercyjne żyją w produkcie hostowanym.",
-        "q6": "Które języki są obsługiwane?",
-        "a6": "9 języków interfejsu i czatu: angielski, polski, rosyjski, niemiecki, hiszpański, włoski, portugalski, turecki i ukraiński. Dołączone są etykiety zgodności z unijnym AI Act.",
-        "q7": "Którzy dostawcy LLM są obsługiwani?",
-        "a7": "19: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, lokalny Ollama oraz lokalny serwer (OpenAI-kompatybilny). Automatyczny łańcuch zapasowy zapewnia niezawodność. Wybór dostawcy odbywa się per zadanie i per użytkownik, z kaskadą priorytetów.",
-        "q8": "Czy istnieje wersja hostowana z prawdziwymi danymi?",
-        "a8": "Tak. PropVector AI (propvectorai.com) oferuje hostowane warianty z danymi na żywo, zarządzanymi kontami i funkcjami dla enterprise. Otwarte repozytorium skupia się na rdzeniu silnika i samodzielnie uruchamialnym demo.",
-        "q9": "Ile celów wdrożeniowych obsługuje?",
-        "a9": "9: Render, VPS na własnym serwerze, lokalny Docker Compose, Railway, Fly.io, Google Cloud Run, samodzielny panel PaaS, Vercel i Kubernetes. Trzy z nich wdraża samo CI; reszta ma udokumentowane przepisy."
       }
     }
   },
@@ -4511,7 +4508,11 @@
       "q5": "Dokąd trafiają moje dane?",
       "a5": "We wdrożeniu, które sam uruchamiasz, oferty zostają na Twoim woluminie (SQLite i indeks ChromaDB), za Twoim uwierzytelnianiem. Pytanie, które wpisujesz, trafia do wybranego dostawcy modelu albo zostaje na Twoim komputerze z lokalnym Ollama. W publicznym demo trafia do modelu hostowanego, który odpowiada.",
       "q6": "Czy mogę używać tego komercyjnie?",
-      "a6": "MIT. Skopiuj, zmień, wydaj. Wersja hostowana to ścieżka komercyjna dla zespołów, które wola elementy zarządzane zamiast prowadzić stos samodzielnie."
+      "a6": "MIT. Skopiuj, zmień, wydaj. Wersja hostowana to ścieżka komercyjna dla zespołów, które wola elementy zarządzane zamiast prowadzić stos samodzielnie.",
+      "q7": "Czy działające demo jest prawdziwe?",
+      "a7": "Działające demo odpowiada prawdziwym modelem językowym (odwiedzający może wybrać dostawcę spośród oferowanych przez wdrożenie, pogrupowanych według regionu), a wycenę bierze z oficjalnego rejestru cen notarialnych (Rejestr Cen Nieruchomości), który od 13 lutego 2026 jest bezpłatny na mocy prawa: przy każdej wycenie widać sprzedaże porównawcze, okres i obszar porównania, na których opiera się wynik. Katalog przygotowanych ofert służy do przeglądania — to nie jest strumień ofert na żywo.",
+      "q8": "Czym różni się od Zillow, Rightmove lub Idealista?",
+      "a8": "Jest oparta na AI i prowadzi rozmowę, zamiast być filtrem. Interfejs w języku naturalnym, hybrydowe wyszukiwanie semantyczne i po słowach kluczowych, łańcuch zapasowy wielu dostawców LLM oraz stos z licencją MIT, który można postawić samodzielnie, czynią ją przyjazną deweloperom alternatywą do budowania własnych rozwiązań nieruchomościowych."
     },
     "footer": {
       "brand": "PropVector AI Demo",

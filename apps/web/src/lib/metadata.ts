@@ -127,7 +127,12 @@ export async function routeMetadata(
   const t = await getTranslations({ locale, namespace });
   // An empty page key means the namespace carries the copy itself - the chat
   // route reads `chat.title`, not `chat.chat.title`.
-  const title = pageKey ? t(`${pageKey}.title` as never) : t('title' as never);
+  // A page's own heading is written for the reader who is already on it; the
+  // title of a search result has to say it to somebody who is not.
+  const metaKey = pageKey ? `${pageKey}.metaTitle` : 'metaTitle';
+  const title = t.has(metaKey as never)
+    ? t(metaKey as never)
+    : t((pageKey ? `${pageKey}.title` : 'title') as never);
   const description = pageKey
     ? t(`${pageKey}.description` as never)
     : t('description' as never);

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import PlacePage from '@/components/valuation/place-page';
+import PlacePage, { placeAnswer, placeCrumbs } from '@/components/valuation/place-page';
 import { fetchServerPlaceFigures } from '@/lib/api/server';
 import { languageAlternates, OG_IMAGE } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
@@ -42,11 +42,7 @@ export async function generateMetadata({
 
   const name = figures.district ? `${figures.district}, ${figures.place}` : figures.place;
   const title = t('page.title', { place: name });
-  const description = t('page.description', {
-    count: figures.sample_size,
-    start: figures.period_start ?? '',
-    end: figures.period_end ?? '',
-  });
+  const description = placeAnswer(t, figures, locale);
 
   return {
     title,
@@ -86,15 +82,17 @@ export default async function DistrictRoute({ params }: DistrictRouteProps) {
     end: figures.period_end ?? '',
   });
 
+  const crumbs = await placeCrumbs(locale, figures);
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(buildPlaceStructuredData(figures, { url, locale, basis })),
+          __html: JSON.stringify(buildPlaceStructuredData(figures, { url, locale, basis, crumbs })),
         }}
       />
-      <PlacePage locale={locale} figures={figures} />
+      <PlacePage locale={locale} figures={figures} crumbs={crumbs} />
     </>
   );
 }

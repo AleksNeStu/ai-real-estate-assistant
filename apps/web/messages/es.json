@@ -1291,7 +1291,8 @@
     "settings": "Ajustes",
     "marketTrends": "Tendencias del mercado",
     "savedSearches": "Búsquedas guardadas",
-    "tools": "Herramientas"
+    "tools": "Herramientas",
+    "breadcrumb": "Ruta de navegación"
   },
   "neighborhood": {
     "title": "Análisis del barrio",
@@ -1704,7 +1705,7 @@
   },
   "search": {
     "title": "Encuentra tu inmueble",
-    "description": "Busca entre miles de anuncios con la búsqueda semántica potenciada por IA.",
+    "description": "Describe el piso en una frase. La ciudad, el precio y las habitaciones se leen de ella y los resultados aparecen en el mapa. Catálogo de demostración, sin cuenta.",
     "placeholder": "Describe lo que buscas...",
     "filters": {
       "title": "Filtros",
@@ -1747,7 +1748,7 @@
     },
     "emptyState": {
       "title": "Empieza tu búsqueda de inmuebles",
-      "description": "Introduce una consulta para explorar miles de anuncios de inmuebles.",
+      "description": "Escribe lo que buscas, tal como lo dirías.",
       "tryExamples": "Prueba con estos ejemplos:",
       "exportHint": "La exportación estará disponible cuando tengas resultados de búsqueda."
     },
@@ -2228,7 +2229,7 @@
   "pages": {
     "search": {
       "title": "Encuentra tu inmueble",
-      "description": "Busca entre miles de anuncios con búsqueda semántica respaldada por IA."
+      "description": "Describe el piso en una frase. La ciudad, el precio y las habitaciones se leen de ella y los resultados aparecen en el mapa. Catálogo de demostración, sin cuenta."
     },
     "favorites": {
       "title": "Mis favoritos",
@@ -2695,7 +2696,8 @@
         "neighborhoodMedian": "Mediana del barrio",
         "keyDrivers": "Factores clave",
         "today": "Hoy"
-      }
+      },
+      "crumb": "Valoración"
     },
     "usage": {
       "title": "Panel de uso",
@@ -3341,24 +3343,6 @@
         "pt": "Portugués",
         "tr": "Turco",
         "uk": "Ucraniano"
-      },
-      "faq": {
-        "q1": "¿Qué es PropVector AI Demo?",
-        "a1": "Una plataforma de IA conversacional de código abierto para la búsqueda de inmuebles, la analítica y el conocimiento del mercado. Pregunte en lenguaje natural, por ejemplo, «apartamento de 2 dormitorios en Cracovia por menos de 500 mil», y obtenga anuncios que encajan. Construido con FastAPI, Next.js y ChromaDB.",
-        "q2": "¿En qué se diferencia de Zillow, Rightmove o Idealista?",
-        "a2": "Es una herramienta IA-first y conversacional, no centrada en filtros. La interfaz en lenguaje natural, la búsqueda híbrida semántica y por palabras clave, la cadena de respaldo con varios proveedores de LLM y el stack con licencia MIT que puedes alojar por tu cuenta la convierten en una alternativa amigable para desarrolladores frente a crear experiencias inmobiliarias a medida.",
-        "q3": "¿Puedo alojarlo por mi cuenta?",
-        "a3": "Sí. Licencia MIT, Docker Compose, puesta en marcha en 5 minutos y código fuente completo en GitHub. Añada sus propias claves de API de LLM (OpenAI, Anthropic, Google, Grok, DeepSeek u Ollama local) y datos basados en ChromaDB.",
-        "q4": "¿La demo en vivo es real?",
-        "a4": "La demo en vivo responde con un modelo de lenguaje real (el visitante puede elegir el proveedor entre los que ofrece el despliegue, agrupados por región) y su valoración procede del registro oficial de precios notariales de transacciones (Rejestr Cen Nieruchomości), gratuito por ley desde el 13 de febrero de 2026: cada estimación muestra las ventas comparables, el periodo y la zona de comparación. El catálogo de 250 inmuebles de ejemplo sirve para explorar; no es un feed de anuncios en vivo.",
-        "q5": "¿Cuál es la diferencia con PropVector AI?",
-        "a5": "PropVector AI (propvectorai.com) es un nivel SaaS alojado construido sobre este código abierto, con cuentas gestionadas, feeds de datos en vivo, CRM con IA y capacidades empresariales. El repositorio sigue siendo open-core: el motor es gratuito y las funciones comerciales viven en el producto alojado.",
-        "q6": "¿Qué idiomas se admiten?",
-        "a6": "9 idiomas para la interfaz y el chat: inglés, polaco, ruso, alemán, español, italiano, portugués, turco y ucraniano. Se incluyen las etiquetas de cumplimiento del AI Act de la UE.",
-        "q7": "¿Qué proveedores de LLM se admiten?",
-        "a7": "OpenAI, Anthropic, Google, Grok, DeepSeek y Ollama local. La cadena de respaldo automática garantiza la fiabilidad. La elección de proveedor es por tarea y por usuario, con una cascada de prioridades.",
-        "q8": "¿Existe una versión alojada con datos reales?",
-        "a8": "Sí. PropVector AI (propvectorai.com) ofrece niveles alojados con datos en vivo, cuentas gestionadas y capacidades empresariales. El repositorio de código abierto se centra en el motor principal y en una demo que puedes alojar por tu cuenta."
       }
     }
   },
@@ -3654,7 +3638,11 @@
       "q5": "¿Adónde van mis datos?",
       "a5": "En un despliegue que ejecutas tú, tus anuncios se quedan en tu propio volumen (SQLite más un índice ChromaDB), tras tu propia autenticación. La pregunta que escribes va al proveedor de modelo que elijas, o se queda en tu equipo con un Ollama local. En la demo pública va al modelo alojado que responde.",
       "q6": "¿Puedo usarlo comercialmente?",
-      "a6": "MIT. Haz un fork, cámbialo, publícalo. La versión alojada es la vía comercial para los equipos que prefieren las piezas gestionadas en lugar de ejecutar el stack."
+      "a6": "MIT. Haz un fork, cámbialo, publícalo. La versión alojada es la vía comercial para los equipos que prefieren las piezas gestionadas en lugar de ejecutar el stack.",
+      "q7": "¿La demo en vivo es real?",
+      "a7": "La demo en vivo responde con un modelo de lenguaje real (el visitante puede elegir el proveedor entre los que ofrece el despliegue, agrupados por región) y su valoración procede del registro oficial de precios notariales de transacciones (Rejestr Cen Nieruchomości), gratuito por ley desde el 13 de febrero de 2026: cada estimación muestra las ventas comparables, el periodo y la zona de comparación. El catálogo de inmuebles de ejemplo sirve para explorar; no es un feed de anuncios en vivo.",
+      "q8": "¿En qué se diferencia de Zillow, Rightmove o Idealista?",
+      "a8": "Es una herramienta IA-first y conversacional, no centrada en filtros. La interfaz en lenguaje natural, la búsqueda híbrida semántica y por palabras clave, la cadena de respaldo con varios proveedores de LLM y el stack con licencia MIT que puedes alojar por tu cuenta la convierten en una alternativa amigable para desarrolladores frente a crear experiencias inmobiliarias a medida."
     },
     "footer": {
       "brand": "PropVector AI Demo",

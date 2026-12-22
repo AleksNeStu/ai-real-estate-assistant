@@ -1291,7 +1291,8 @@
     "marketTrends": "Tendenze di mercato",
     "savedSearches": "Ricerche salvate",
     "tools": "Strumenti",
-    "home": "Home"
+    "home": "Home",
+    "breadcrumb": "Percorso di navigazione"
   },
   "neighborhood": {
     "title": "Approfondimenti sul quartiere",
@@ -1704,7 +1705,7 @@
   },
   "search": {
     "title": "Trova il tuo immobile",
-    "description": "Cerca tra migliaia di annunci con la ricerca semantica basata sull’IA.",
+    "description": "Descrivi l'appartamento in una frase. Città, prezzo e stanze vengono letti da lì e i risultati compaiono sulla mappa. Catalogo dimostrativo, senza account.",
     "placeholder": "Descrivi cosa stai cercando...",
     "filters": {
       "title": "Filtri",
@@ -1747,7 +1748,7 @@
     },
     "emptyState": {
       "title": "Inizia la tua ricerca immobiliare",
-      "description": "Inserisci una ricerca per esplorare migliaia di annunci immobiliari.",
+      "description": "Scrivi cosa cerchi, come lo diresti a voce.",
       "tryExamples": "Prova questi esempi:",
       "exportHint": "L'esportazione sarà disponibile quando avrai risultati di ricerca."
     },
@@ -2228,7 +2229,7 @@
   "pages": {
     "search": {
       "title": "Trova il tuo immobile",
-      "description": "Cerca tra migliaia di annunci con la ricerca semantica basata sull'IA."
+      "description": "Descrivi l'appartamento in una frase. Città, prezzo e stanze vengono letti da lì e i risultati compaiono sulla mappa. Catalogo dimostrativo, senza account."
     },
     "favorites": {
       "title": "I miei preferiti",
@@ -2695,7 +2696,8 @@
         "neighborhoodMedian": "Mediana del quartiere",
         "keyDrivers": "Fattori chiave",
         "today": "Oggi"
-      }
+      },
+      "crumb": "Valutazione"
     },
     "usage": {
       "title": "Panel di utilizzo",
@@ -3341,24 +3343,6 @@
         "pt": "Portoghese",
         "tr": "Turco",
         "uk": "Ucraino"
-      },
-      "faq": {
-        "q1": "Cos'è PropVector AI Demo?",
-        "a1": "Una piattaforma AI conversazionale open source per la ricerca immobiliare, l'analisi e la conoscenza del mercato. Chiedi in linguaggio naturale, ad esempio «appartamento 2 locali a Cracovia sotto 500 mila», e ottieni annunci adatti. Costruita con FastAPI, Next.js e ChromaDB.",
-        "q2": "Come differisce da Zillow, Rightmove o Idealista?",
-        "a2": "È AI-first e conversazionale, non filter-first. L'interfaccia in linguaggio naturale, la ricerca ibrida semantica e per parole chiave, la catena di fallback tra più provider LLM e lo stack con licenza MIT ospitabile in proprio lo rendono un'alternativa amichevole per sviluppatori rispetto a costruire esperienze immobiliari su misura.",
-        "q3": "Posso ospitarlo in proprio?",
-        "a3": "Sì. Licenza MIT, Docker Compose, avvio in 5 minuti e codice sorgente completo su GitHub. Aggiungi le tue chiavi API per gli LLM (OpenAI, Anthropic, Google, Grok, DeepSeek o Ollama locale) e i dati basati su ChromaDB.",
-        "q4": "La demo live è reale?",
-        "a4": "La demo live risponde con un vero modello linguistico (il visitatore può scegliere il fornitore tra quelli offerti dall'installazione, raggruppati per regione) e la sua valutazione viene dal registro ufficiale dei prezzi notarili delle transazioni (Rejestr Cen Nieruchomości), gratuito per legge dal 13 febbraio 2026: ogni stima mostra le vendite comparabili, il periodo e l'area di confronto. Il catalogo di 250 immobili di esempio serve per esplorare, non è un feed di annunci in tempo reale.",
-        "q5": "Qual è la differenza con PropVector AI?",
-        "a5": "PropVector AI (propvectorai.com) è un livello SaaS ospitato costruito su questo codebase open source, con account gestiti, feed di dati live, CRM con AI e funzionalità enterprise. Il repository resta open-core: il motore resta gratuito, mentre le funzionalità commerciali vivono nel prodotto ospitato.",
-        "q6": "Quali lingue sono supportate?",
-        "a6": "9 lingue per interfaccia e chat: inglese, polacco, russo, tedesco, spagnolo, italiano, portoghese, turco e ucraino. Sono incluse le etichette di conformità all'AI Act dell'UE.",
-        "q7": "Quali provider LLM sono supportati?",
-        "a7": "OpenAI, Anthropic, Google, Grok, DeepSeek e Ollama locale. La catena di fallback automatica garantisce l'affidabilità. La scelta del provider è per task e per utente, con una cascata di priorità.",
-        "q8": "Esiste una versione ospitata con dati reali?",
-        "a8": "Sì. PropVector AI (propvectorai.com) offre livelli ospitati con dati live, account gestiti e funzionalità enterprise. Il repository open source resta focalizzato sul motore e su una demo ospitabile in proprio."
       }
     }
   },
@@ -3654,7 +3638,11 @@
       "q5": "Dove vanno i miei dati?",
       "a5": "In un'installazione che gestisci tu, i tuoi annunci restano sul tuo volume (SQLite più un indice ChromaDB), dietro la tua autenticazione. La domanda che scrivi va al provider di modelli che hai scelto, oppure resta sul tuo computer con un Ollama locale. Nella demo pubblica va al modello ospitato che risponde.",
       "q6": "Posso usarlo in ambito commerciale?",
-      "a6": "MIT. Fai un fork, modificalo, distribuiscilo. La versione ospitata è la strada commerciale per i team che vogliono i componenti gestiti invece di eseguire lo stack."
+      "a6": "MIT. Fai un fork, modificalo, distribuiscilo. La versione ospitata è la strada commerciale per i team che vogliono i componenti gestiti invece di eseguire lo stack.",
+      "q7": "La demo live è reale?",
+      "a7": "La demo live risponde con un vero modello linguistico (il visitatore può scegliere il fornitore tra quelli offerti dall'installazione, raggruppati per regione) e la sua valutazione viene dal registro ufficiale dei prezzi notarili delle transazioni (Rejestr Cen Nieruchomości), gratuito per legge dal 13 febbraio 2026: ogni stima mostra le vendite comparabili, il periodo e l'area di confronto. Il catalogo di immobili di esempio serve per esplorare, non è un feed di annunci in tempo reale.",
+      "q8": "Come differisce da Zillow, Rightmove o Idealista?",
+      "a8": "È AI-first e conversazionale, non filter-first. L'interfaccia in linguaggio naturale, la ricerca ibrida semantica e per parole chiave, la catena di fallback tra più provider LLM e lo stack con licenza MIT ospitabile in proprio lo rendono un'alternativa amichevole per sviluppatori rispetto a costruire esperienze immobiliari su misura."
     },
     "footer": {
       "brand": "PropVector AI Demo",

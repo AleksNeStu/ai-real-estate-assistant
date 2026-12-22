@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 
 import { Ledger, LedgerRow, MutedText, MonoAnnotation } from '@/components/ui/ledger';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatTile } from '@/components/ui/stat-tile';
 import { ErrorState, LoadingState } from '@/components/ui/states';
@@ -19,6 +20,8 @@ import { PropertyCard } from '@/components/property/property-card';
 import { getProperty, getRelatedProperties } from '@/lib/api';
 import { ApiError } from '@/lib/api/client';
 import { formatPrice, isRentalListing, priceCurrency } from '@/lib/format';
+import { lastSearchHref } from '@/lib/last-search';
+import type { Crumb } from '@/lib/structured-data';
 import type { Property } from '@/lib/types';
 import { pageShellClass } from '@/components/ui/page-shell';
 
@@ -34,6 +37,8 @@ interface PropertyViewProps {
   initialProperty?: Property | null;
   /** The comparables, read on the server for the same reason. */
   initialRelated?: Property[];
+  /** Where the listing sits in the site. */
+  crumbs?: Crumb[];
 }
 
 /**
@@ -51,10 +56,12 @@ export default function PropertyView({
   propertyId,
   initialProperty,
   initialRelated,
+  crumbs = [],
 }: PropertyViewProps) {
   const t = useTranslations();
   const tDetails = useTranslations('property.details');
   const tCard = useTranslations('property.card');
+  const tNav = useTranslations('nav');
   const locale = useLocale();
 
   const [property, setProperty] = useState<Property | null>(initialProperty ?? null);
@@ -105,9 +112,15 @@ export default function PropertyView({
     };
   }, [propertyId, initialProperty, attempt]);
 
+  // Back to the search the visitor came from, with its question.
+  const [searchHref, setSearchHref] = useState(`/${locale}/search`);
+  useEffect(() => {
+    setSearchHref(lastSearchHref(locale));
+  }, [locale]);
+
   const backLink = (
     <Link
-      href={`/${locale}/search`}
+      href={searchHref}
       className="inline-flex items-center gap-2 text-app text-muted-foreground underline underline-offset-4"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -192,7 +205,10 @@ export default function PropertyView({
 
   return (
     <div className={pageShellClass('page', true)}>
-      <div className="mb-6">{backLink}</div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        {crumbs.length ? <Breadcrumbs crumbs={crumbs} label={tNav('breadcrumb')} /> : null}
+        {backLink}
+      </div>
 
       <PageHeader
         title={title}

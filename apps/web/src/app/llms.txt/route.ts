@@ -25,7 +25,7 @@ const ROUTES = [
   ['/chat', 'The assistant: multi-turn questions about properties and markets.'],
   ['/city-overview', 'Listing counts and prices for the cities of the catalogue.'],
   ['/market-trends', 'Price history, listing volume and market indicators per city.'],
-  ['/valuation', 'Modelled price range and a multi-year forecast for an address.'],
+  ['/valuation', 'What a square metre costs by city, from registered notarial sales, and an estimate for one address.'],
   ['/tools', 'The financial calculators: mortgage, rent-vs-buy, ROI, TCO.'],
   ['/agents', 'The agent directory of the deployment.'],
   ['/knowledge', 'The knowledge base: documents and the questions asked of them.'],
@@ -108,7 +108,7 @@ async function catalogueSection(): Promise<string> {
           ? ` — ${property.price.toLocaleString('en-US')} ${property.currency ?? ''}`
           : '';
       const rooms = property.rooms ? `, ${property.rooms} rooms` : '';
-      return `- [${property.title ?? property.id}](${absoluteUrl(`/pl/property/${property.id}`)}) — ${where}${rooms}${price}`;
+      return `- [${property.title ?? property.id}](${absoluteUrl(`/en/property/${property.id}`)}) — ${where}${rooms}${price}`;
     });
 
     return [
@@ -118,7 +118,7 @@ async function catalogueSection(): Promise<string> {
       '',
       ...lines,
       '',
-      `The whole catalogue: ${absoluteUrl('/pl/search')}.`,
+      `The whole catalogue: ${absoluteUrl('/en/search')}.`,
       '',
     ].join('\n');
   } catch {
@@ -130,7 +130,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(): Promise<Response> {
   const routes = ROUTES.map(([path, description]) => {
-    const line = path === '/' ? '- [The landing page](/)' : `- [${path}](${absoluteUrl(`/pl${path}`)})`;
+    const line = path === '/' ? '- [The landing page](/)' : `- [${path}](${absoluteUrl(`/en${path}`)})`;
     return `${line}: ${description}`;
   });
 

@@ -17,17 +17,23 @@ import { generateMetadata, default as PropertyPage } from '../page';
 
 jest.mock('@/lib/api/server', () => ({
   fetchServerProperty: jest.fn(),
+  readServerProperty: jest.fn(),
   fetchServerRelated: jest.fn(),
+}));
+
+const mockNotFound = jest.fn(() => {
+  throw new Error('NEXT_NOT_FOUND');
+});
+jest.mock('next/navigation', () => ({
+  ...jest.requireActual('next/navigation'),
+  notFound: () => mockNotFound(),
 }));
 
 // The metadata helper reads the message catalogue through next-intl, whose
 // server build is ESM and cannot be loaded by the test runtime. The catalogue
 // is not what this test is about.
 jest.mock('next-intl/server', () => ({
-  getTranslations: jest.fn(async () => ({
-    title: 'a title',
-    description: 'a description',
-  })),
+  getTranslations: jest.fn(async () => (key: string) => key),
 }));
 
 // The view reaches the i18n routing module through the heart button, and that
@@ -45,6 +51,11 @@ jest.mock('@/components/property/NeighborhoodSummary', () => ({
 jest.mock('@/components/property/property-card', () => ({
   PropertyCard: () => <div data-testid="property-card" />,
 }));
+
+const CRUMBS = [
+  { name: 'Search', url: 'https://demo.propvectorai.com/en/search' },
+  { name: 'Listing', url: 'https://demo.propvectorai.com/en/property/listing-1' },
+];
 
 const listing: Property = {
   id: 'listing-1',
@@ -121,7 +132,10 @@ describe('the structured data of a listing', () => {
     // - so a deployment that cannot reach its own backend serves a listing
     // page with no structured data at all.
     jest.clearAllMocks();
-    (serverApi.fetchServerProperty as jest.Mock).mockResolvedValue(listing);
+    (serverApi.readServerProperty as jest.Mock).mockResolvedValue({
+      status: 'found',
+      property: listing,
+    });
     (serverApi.fetchServerRelated as jest.Mock).mockResolvedValue([]);
 
     const rendered = await PropertyPage({
@@ -139,19 +153,39 @@ describe('the structured data of a listing', () => {
     const document = JSON.parse(block?.[1] ?? '{}') as {
       '@graph': Record<string, unknown>[];
     };
-    const property = document['@graph'].find((node) => node['@type'] === 'Property');
-    expect(property).toMatchObject({ numberOfRooms: 2 });
-    expect(JSON.stringify(property)).toContain('2800');
+    const home = document['@graph'].find((node) => node['@type'] === 'Apartment');
+    expect(home).toMatchObject({ numberOfRooms: 2 });
+    const page = document['@graph'].find((node) => node['@type'] === 'RealEstateListing');
+    expect(JSON.stringify(page)).toContain('2800');
+    // The path on the page is the path in the graph.
+    expect(html).toContain('data-testid="breadcrumbs"');
+  });
+
+  it('answers 404 for a listing the catalogue does not hold', async () => {
+    (serverApi.readServerProperty as jest.Mock).mockResolvedValue({ status: 'missing' });
+    (serverApi.fetchServerRelated as jest.Mock).mockResolvedValue([]);
+    await expect(
+      PropertyPage({ params: Promise.resolve({ locale: 'en', id: 'nope' }) })
+    ).rejects.toThrow('NEXT_NOT_FOUND');
+  });
+
+  it('does not answer 404 when the catalogue cannot be reached', async () => {
+    mockNotFound.mockClear();
+    (serverApi.readServerProperty as jest.Mock).mockResolvedValue({ status: 'unreachable' });
+    (serverApi.fetchServerRelated as jest.Mock).mockResolvedValue([]);
+    await PropertyPage({ params: Promise.resolve({ locale: 'en', id: 'listing-1' }) });
+    expect(mockNotFound).not.toHaveBeenCalled();
   });
 
   it('describes the listing, its position and its offer', () => {
     const document = buildPropertyStructuredData(listing, {
       url: 'https://demo.propvectorai.com/en/property/listing-1',
       locale: 'en',
+      crumbs: CRUMBS,
     });
 
     const graph = document['@graph'] as Record<string, unknown>[];
-    const property = graph.find((node) => node['@type'] === 'Property');
+    const property = graph.find((node) => node['@type'] === 'Apartment');
     expect(property).toBeDefined();
 
     const node = property as Record<string, unknown>;
@@ -159,7 +193,11 @@ describe('the structured data of a listing', () => {
     expect(node.numberOfRooms).toBe(2);
     expect(node.geo).toMatchObject({ latitude: 50.0614, longitude: 19.9374 });
     expect(node.floorSize).toMatchObject({ value: 54 });
-    expect(node.offers).toMatchObject({ price: 2800, priceCurrency: 'PLN' });
+    const page = graph.find((entry) => entry['@type'] === 'RealEstateListing');
+    expect(page).toMatchObject({
+      mainEntity: { '@id': node['@id'] },
+      offers: { price: 2800, priceCurrency: 'PLN', itemOffered: { '@id': node['@id'] } },
+    });
 
     // The breadcrumb says where the listing sits.
     const breadcrumb = graph.find((node) => node['@type'] === 'BreadcrumbList');
@@ -169,11 +207,11 @@ describe('the structured data of a listing', () => {
   it('carries no offer for a listing without a price', () => {
     const document = buildPropertyStructuredData(
       { ...listing, price: undefined },
-      { url: 'https://demo.propvectorai.com/en/property/listing-1', locale: 'en' },
+      { url: 'https://demo.propvectorai.com/en/property/listing-1', locale: 'en', crumbs: CRUMBS },
     );
 
     const graph = document['@graph'] as Record<string, unknown>[];
-    const property = graph.find((node) => node['@type'] === 'Property') as Record<string, unknown>;
+    const property = graph.find((node) => node['@type'] === 'RealEstateListing') as Record<string, unknown>;
     expect(property.offers).toBeUndefined();
   });
 });

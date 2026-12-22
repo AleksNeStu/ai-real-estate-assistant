@@ -2,9 +2,13 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
 import { PlaceFiguresView } from '@/components/valuation/place-figures';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import type { PlaceFigures } from '@/lib/api/places';
+import { formatPrice } from '@/lib/format';
+import { absoluteUrl } from '@/lib/site';
+import type { Crumb } from '@/lib/structured-data';
 import { pageShellClass } from '@/components/ui/page-shell';
 import { cn } from '@/lib/utils';
 
@@ -23,9 +27,50 @@ import { cn } from '@/lib/utils';
 export interface PlacePageProps {
   locale: string;
   figures: PlaceFigures;
+  crumbs: Crumb[];
 }
 
-export default async function PlacePage({ locale, figures }: PlacePageProps) {
+/** Valuation / city / district: the path of a place page. */
+export async function placeCrumbs(locale: string, figures: PlaceFigures): Promise<Crumb[]> {
+  const t = await getTranslations({ locale, namespace: 'pages.valuation' });
+  const root = absoluteUrl(`/${locale}/valuation`);
+  const crumbs = [
+    { name: t('crumb'), url: root },
+    { name: figures.place, url: `${root}/${figures.slug}` },
+  ];
+  if (figures.district) {
+    crumbs.push({
+      name: figures.district,
+      url: `${root}/${figures.slug}/${figures.district_slug}`,
+    });
+  }
+  return crumbs;
+}
+
+/**
+ * The answer in one sentence: the price, the range, the sales, the period.
+ *
+ * It is the sentence a reader quotes and an answer engine lifts, so it says
+ * all four things or falls back to the evidence alone when there is no median.
+ */
+export function placeAnswer(
+  t: Awaited<ReturnType<typeof getTranslations<'pages.place'>>>,
+  figures: PlaceFigures,
+  locale: string
+): string {
+  const evidence = {
+    count: figures.sample_size,
+    start: figures.period_start ?? '',
+    end: figures.period_end ?? '',
+  };
+  const { median_price_per_sqm: median } = figures;
+  const { first_quartile_price_per_sqm: low, third_quartile_price_per_sqm: high } = figures;
+  if (median === null || low === null || high === null) return t('basis', evidence);
+  const money = (value: number) => formatPrice(Math.round(value), figures.currency, locale);
+  return t('answer', { ...evidence, median: money(median), low: money(low), high: money(high) });
+}
+
+export default async function PlacePage({ locale, figures, crumbs }: PlacePageProps) {
   const t = await getTranslations({ locale, namespace: 'pages.place' });
 
   const place = figures.district
@@ -34,13 +79,10 @@ export default async function PlacePage({ locale, figures }: PlacePageProps) {
 
   return (
     <div className={cn(pageShellClass('page', true), 'gap-6')}>
+      <Breadcrumbs crumbs={crumbs} label={(await getTranslations({ locale, namespace: 'nav' }))('breadcrumb')} />
       <PageHeader
         title={t('heading', { place })}
-        description={t('basis', {
-          count: figures.sample_size,
-          start: figures.period_start ?? '',
-          end: figures.period_end ?? '',
-        })}
+        description={placeAnswer(t, figures, locale)}
         actions={<MonoAnnotation>{t('registerSource')}</MonoAnnotation>}
       />
 

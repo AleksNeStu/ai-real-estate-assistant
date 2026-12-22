@@ -1,4 +1,4 @@
-import { buildStructuredData } from '../structured-data';
+import { buildFaqStructuredData, buildStructuredData } from '../structured-data';
 import { SITE_URL } from '../site';
 
 describe('buildStructuredData', () => {
@@ -115,22 +115,29 @@ describe('buildStructuredData', () => {
     expect(site.inLanguage).toBe('pl');
   });
 
-  it('FAQPage.inLanguage reflects the locale, not a hard-coded English', () => {
-    // The FAQ used to declare `inLanguage: 'en'` on every locale, which told
-    // the crawlers that the Polish page carried an English FAQ.
-    const result = buildStructuredData('pl' as const);
+  it('carries no FAQ: the questions are on one page, and this graph is on all of them', () => {
     const graph = result['@graph'] as Record<string, unknown>[];
-    const faq = graph.find((item) => item['@type'] === 'FAQPage') as Record<string, unknown>;
-    expect(faq).toBeDefined();
-    expect(faq.inLanguage).toBe('pl');
+    expect(graph.some((item) => item['@type'] === 'FAQPage')).toBe(false);
   });
 
-  it('uses the translated description, keywords, language names and FAQ answers', () => {
+  it('builds the FAQ of a page from the strings that page shows', () => {
+    const faq = buildFaqStructuredData([{ question: 'Pytanie?', answer: 'Odpowiedź.' }], {
+      url: 'https://demo.propvectorai.com/pl',
+      locale: 'pl',
+    });
+    expect(faq).toMatchObject({
+      '@type': 'FAQPage',
+      '@id': 'https://demo.propvectorai.com/pl#faq',
+      inLanguage: 'pl',
+      mainEntity: [{ name: 'Pytanie?', acceptedAnswer: { text: 'Odpowiedź.' } }],
+    });
+  });
+
+  it('uses the translated description, keywords, and language names', () => {
     const result = buildStructuredData('pl' as const, {
       description: 'Opis testowy',
       keywords: 'kluczowe,wartości',
       languages: ['Jeden', 'Dwa', 'Trzy', 'Cztery', 'Pięć', 'Sześć', 'Siedem', 'Osiem', 'Dziewięć'],
-      faq: [{ question: 'Pytanie?', answer: 'Odpowiedź.' }],
     });
     const graph = result['@graph'] as Record<string, unknown>[];
 
@@ -141,12 +148,6 @@ describe('buildStructuredData', () => {
 
     const site = graph.find((item) => item['@type'] === 'WebSite') as Record<string, unknown>;
     expect(site.keywords).toBe('kluczowe,wartości');
-
-    const faq = graph.find((item) => item['@type'] === 'FAQPage') as Record<string, unknown>;
-    const entities = faq.mainEntity as Record<string, unknown>[];
-    expect(entities).toHaveLength(1);
-    expect(entities[0].name).toBe('Pytanie?');
-    expect((entities[0].acceptedAnswer as Record<string, unknown>).text).toBe('Odpowiedź.');
   });
 
   it('falls back to the English defaults when no copy is given', () => {
@@ -154,7 +155,6 @@ describe('buildStructuredData', () => {
     const graph = result['@graph'] as Record<string, unknown>[];
     const app = graph.find((item) => item['@type'] === 'SoftwareApplication') as Record<string, unknown>;
     expect(app.description).toContain('Open-source');
-    const faq = graph.find((item) => item['@type'] === 'FAQPage') as Record<string, unknown>;
-    expect((faq.mainEntity as unknown[]).length).toBe(9);
+    expect(app.availableLanguage).toHaveLength(9);
   });
 });

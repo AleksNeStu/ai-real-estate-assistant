@@ -1,5 +1,6 @@
 'use client';
 
+import { DEFAULT_AGENT_SORT } from './agent-filter-defaults';
 import { useTranslations } from 'next-intl';
 
 /**
@@ -33,7 +34,7 @@ export const EMPTY_AGENT_FILTERS: AgentFilterState = {
   city: null,
   specialty: null,
   minRating: null,
-  sort: 'rating',
+  sort: DEFAULT_AGENT_SORT,
 };
 
 const RATING_OPTIONS: Array<{ value: number | null; label: string }> = [

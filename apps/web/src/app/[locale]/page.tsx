@@ -103,7 +103,7 @@ export default async function Home({
 
       <HostedTier />
       <CompareTable />
-      <Faq />
+      <Faq locale={locale} />
       <FinalCta locale={locale} />
       <OpenSource />
       <StudioStrip />

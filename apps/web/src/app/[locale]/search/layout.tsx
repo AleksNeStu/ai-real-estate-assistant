@@ -20,6 +20,13 @@ export async function generateMetadata({
   return routeMetadata(locale, '/search', 'search', 'pages');
 }
 
+/**
+ * The search reads its question from the address, so it is rendered per
+ * request. Prerendered, everything that reads the address waits for the
+ * browser, and the page arrives as an empty frame.
+ */
+export const dynamic = 'force-dynamic';
+
 export default function SearchLayout({ children }: { children: ReactNode }) {
   return children;
 }

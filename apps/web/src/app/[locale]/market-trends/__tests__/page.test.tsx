@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import MarketTrendsPage from '../page';
+import MarketTrendsPage from '../market-trends-view';
 import * as api from '@/lib/api';
 
 // Mock recharts components

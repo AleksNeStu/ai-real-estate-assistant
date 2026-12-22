@@ -80,3 +80,9 @@ export function PageBand({
 }) {
   return <div className={cn(PAGE_BAND, className)}>{children}</div>;
 }
+
+/**
+ * A second band of a page, under its shell: the same measure and gutter,
+ * opened by a rule. The shell already fills the window, so the band does not.
+ */
+export const PAGE_SECTION = 'mx-auto w-full max-w-page border-t border-border px-6 pb-16 pt-12';

@@ -111,6 +111,7 @@ function primitivePreviews() {
   const pageShell = require(path.join(UI_DIR, 'page-shell.tsx'));
   const progress = require(path.join(UI_DIR, 'progress.tsx'));
   const select = require(path.join(UI_DIR, 'select.tsx'));
+  const breadcrumbs = require(path.join(UI_DIR, 'breadcrumbs.tsx'));
   const separator = require(path.join(UI_DIR, 'separator.tsx'));
   const skeleton = require(path.join(UI_DIR, 'skeleton.tsx'));
   const sonner = require(path.join(UI_DIR, 'sonner.tsx'));
@@ -322,6 +323,20 @@ function primitivePreviews() {
         h(monoAnnotation.MonoAnnotation, { tone: 'warning' }, 'degraded'),
         h(monoAnnotation.MonoAnnotation, { tone: 'destructive' }, 'failed')
       ),
+  });
+
+  previews.push({
+    id: 'breadcrumbs',
+    title: 'Breadcrumbs',
+    note: 'The path of a nested page; the same list feeds its BreadcrumbList.',
+    render: () =>
+      h(breadcrumbs.Breadcrumbs, {
+        label: 'Breadcrumb',
+        crumbs: [
+          { name: 'Valuation', url: 'https://example.com/en/valuation' },
+          { name: 'Krakow', url: 'https://example.com/en/valuation/krakow' },
+        ],
+      }),
   });
 
   previews.push({

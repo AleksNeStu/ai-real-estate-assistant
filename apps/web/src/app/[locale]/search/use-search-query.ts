@@ -9,6 +9,7 @@ import { extractMapPoints, type PropertyMapPoint } from '@/components/search/pro
 import { type MapFilterOptions, DEFAULT_CLUSTER_OPTIONS } from '@/components/search/map-controls';
 import { useTrackSearchDebounced } from '@/hooks/useLeadTracking';
 import { formatPrice, priceCurrency } from '@/lib/format';
+import { rememberSearch } from '@/lib/last-search';
 import { userErrorMessage } from '@/lib/api/error-message';
 import { useCatalogueCities } from './use-catalogue-cities';
 import type { MapHandle } from '@/components/search/property-map-utils';
@@ -86,8 +87,11 @@ export function useSearchQuery() {
     const value = raw ? Number(raw) : NaN;
     return Number.isFinite(value) && value > 0 ? String(value) : '';
   });
-  const [rooms, setRooms] = useState<string>('');
-  const [propertyType, setPropertyType] = useState<string>('');
+  const [rooms, setRooms] = useState<string>(() => {
+    const value = Number(searchParams.get('rooms'));
+    return Number.isInteger(value) && value > 0 ? String(value) : '';
+  });
+  const [propertyType, setPropertyType] = useState<string>(() => searchParams.get('type') ?? '');
   const [sortBy, setSortBy] = useState<string>('relevance');
   const [sortOrder, setSortOrder] = useState<string>('desc');
 
@@ -267,6 +271,16 @@ export function useSearchQuery() {
         setError(filterError);
         return;
       }
+
+      // The question goes into the address: a reload, a shared link and Back
+      // from a listing all return to this search.
+      rememberSearch({
+        q: query.trim(),
+        min_price: minPrice.trim() || undefined,
+        max_price: maxPrice.trim() || undefined,
+        rooms: rooms.trim() || undefined,
+        type: propertyType.trim() || undefined,
+      });
 
       // Lead tracking: record the search intent (debounced, best-effort).
       try {

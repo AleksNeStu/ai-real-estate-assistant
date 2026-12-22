@@ -1291,7 +1291,8 @@
     "settings": "Ayarlar",
     "marketTrends": "Pazar eğilimleri",
     "savedSearches": "Kayıtlı aramalar",
-    "tools": "Araçlar"
+    "tools": "Araçlar",
+    "breadcrumb": "Gezinme yolu"
   },
   "neighborhood": {
     "title": "Mahalle analizi",
@@ -1704,7 +1705,7 @@
   },
   "search": {
     "title": "Emlazınızı bulun",
-    "description": "Binlerce ilanda yapay zekâ destekli anlamsal arama ile ara.",
+    "description": "Daireyi tek cümleyle anlatın. Şehir, fiyat ve oda sayısı cümleden okunur, sonuçlar haritada görünür. Demo kataloğu, hesap gerekmez.",
     "placeholder": "Ne aradığınızı açıklayın...",
     "filters": {
       "title": "Filtreler",
@@ -1747,7 +1748,7 @@
     },
     "emptyState": {
       "title": "Emlak aramanıza başlayın",
-      "description": "Binlerce emlak ilanını keşfetmek için bir arama sorgusu girin.",
+      "description": "Ne aradığınızı, söyleyeceğiniz gibi yazın.",
       "tryExamples": "Şu örnekleri deneyin:",
       "exportHint": "Arama sonuçlarınız olduğunda dışa aktarma kullanılabilir olacak."
     },
@@ -2222,7 +2223,7 @@
   "pages": {
     "search": {
       "title": "Evinizi bulun",
-      "description": "Yapay zekâ destekli anlamsal aramayla binlerce ilan arasında arama yapın."
+      "description": "Daireyi tek cümleyle anlatın. Şehir, fiyat ve oda sayısı cümleden okunur, sonuçlar haritada görünür. Demo kataloğu, hesap gerekmez."
     },
     "favorites": {
       "title": "Favorilerim",
@@ -2683,7 +2684,8 @@
         "neighborhoodMedian": "Mahalle medyanı",
         "keyDrivers": "Ana etkenler",
         "today": "Bugün"
-      }
+      },
+      "crumb": "Değerleme"
     },
     "usage": {
       "title": "Kullanım panosu",
@@ -3329,24 +3331,6 @@
         "pt": "Portekizce",
         "tr": "Türkçe",
         "uk": "Ukraynaca"
-      },
-      "faq": {
-        "q1": "PropVector AI Demo nedir?",
-        "a1": "Emlak arama ve pazar analitiği için açık kaynaklı, sohbet tabanlı bir yapay zekâ platformu. Doğal dilde sorun, örneğin \"Krakow'da 500 bin altında 2+1 daire\", ve size uygun ilanları gösterir. FastAPI, Next.js ve ChromaDB ile geliştirildi.",
-        "q2": "Zillow, Rightmove veya Idealista'dan farkı ne?",
-        "a2": "Filtre öncelikli değil, yapay zekâ ve sohbet öncelikli bir çözüm. Doğal dil arayüzü, anlamsal ve anahtar kelime aramasını birleştiren hibrit arama, birden fazla LLM sağlayıcısına yayılan yedek zinciri ve kendiniz barındırabileceğiniz MIT lisanslı yığın, özel emlak deneyimleri geliştirmek için geliştirici dostu bir alternatif sunar.",
-        "q3": "Kendi sunucumda çalıştırabilir miyim?",
-        "a3": "Evet. MIT lisansı, Docker Compose, 5 dakikada başlangıç ve GitHub'da eksiksiz kaynak kodu. Kendi LLM API anahtarlarınızı (OpenAI, Anthropic, Google, Grok, DeepSeek veya yerel Ollama) ve ChromaDB destekli verileri ekleyin.",
-        "q4": "Canlı demo gerçek mi?",
-        "a4": "Canlı demo gerçek bir dil modeliyle yanıt verir (ziyaretçi, kurulumun sunduğu ve bölgeye göre gruplanan sağlayıcılar arasından seçim yapabilir); değerleme ise 13 Şubat 2026 itibarıyla yasa gereği ücretsiz olan resmi noter işlem fiyatları sicilinden (Rejestr Cen Nieruchomości) gelir: her tahmin, dayandığı emsal satışları, dönemi ve karşılaştırma bölgesini gösterir. 250 örnek mülklük katalog göz atmak içindir, canlı ilan akışı değildir.",
-        "q5": "PropVector AI ile farkı ne?",
-        "a5": "PropVector AI (propvectorai.com), bu açık kaynak kodu üzerine kurulmuş, yönetilen hesaplar, canlı veri akışları, yapay zekâ CRM ve kurumsal özellikler sunan barındırılmış bir SaaS katmanıdır. Depo open-core olarak kalır: motor ücretsizdir, ticari özellikler barındırılan üründe yaşar.",
-        "q6": "Hangi diller destekleniyor?",
-        "a6": "Arayüz ve sohbet için 9 dil: İngilizce, Lehçe, Rusça, Almanca, İspanyolca, İtalyanca, Portekizce, Türkçe ve Ukraynaca. AB Yapay Zekâ Tüzüğü uyumluluk etiketleri de dahildir.",
-        "q7": "Hangi LLM sağlayıcıları destekleniyor?",
-        "a7": "OpenAI, Anthropic, Google, Grok, DeepSeek ve yerel Ollama. Otomatik yedek zinciri güvenilirliği sağlar. Sağlayıcı seçimi görev ve kullanıcı bazlıdır ve öncelik kaskadıyla yapılır.",
-        "q8": "Gerçek veriyle barındırılmış bir sürüm var mı?",
-        "a8": "Evet. PropVector AI (propvectorai.com) canlı veri, yönetilen hesaplar ve kurumsal özelliklerle barındırılmış katmanlar sunuyor. Açık kaynak depo çekirdek motor ve kendiniz barındırabileceğiniz demo üzerine odaklanır."
       }
     }
   },
@@ -3642,7 +3626,11 @@
       "q5": "Verilerim nereye gidiyor?",
       "a5": "Kendi çalıştırdığın bir kurulumda ilanların kendi diskinde (SQLite ve bir ChromaDB dizini), kendi kimlik doğrulamanın arkasında kalır. Yazdığın soru seçtiğin model sağlayıcısına gider ya da yerel Ollama ile makinende kalır. Herkese açık demoda yanıtı veren barındırılan modele gider.",
       "q6": "Ticari olarak kullanabilir miyim?",
-      "a6": "MIT. Fork'layın, değiştirin, yayınlayın. Barındırılan sürüm, yığını kendileri çalıştırmak yerine yönetilen parçaları tercih eden ekipler için ticari yoldur."
+      "a6": "MIT. Fork'layın, değiştirin, yayınlayın. Barındırılan sürüm, yığını kendileri çalıştırmak yerine yönetilen parçaları tercih eden ekipler için ticari yoldur.",
+      "q7": "Canlı demo gerçek mi?",
+      "a7": "Canlı demo gerçek bir dil modeliyle yanıt verir (ziyaretçi, kurulumun sunduğu ve bölgeye göre gruplanan sağlayıcılar arasından seçim yapabilir); değerleme ise 13 Şubat 2026 itibarıyla yasa gereği ücretsiz olan resmi noter işlem fiyatları sicilinden (Rejestr Cen Nieruchomości) gelir: her tahmin, dayandığı emsal satışları, dönemi ve karşılaştırma bölgesini gösterir. Örnek mülk kataloğu göz atmak içindir, canlı ilan akışı değildir.",
+      "q8": "Zillow, Rightmove veya Idealista'dan farkı ne?",
+      "a8": "Filtre öncelikli değil, yapay zekâ ve sohbet öncelikli bir çözüm. Doğal dil arayüzü, anlamsal ve anahtar kelime aramasını birleştiren hibrit arama, birden fazla LLM sağlayıcısına yayılan yedek zinciri ve kendiniz barındırabileceğiniz MIT lisanslı yığın, özel emlak deneyimleri geliştirmek için geliştirici dostu bir alternatif sunar."
     },
     "footer": {
       "brand": "PropVector AI Demo",

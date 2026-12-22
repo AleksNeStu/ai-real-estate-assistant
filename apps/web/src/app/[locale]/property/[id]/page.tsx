@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
-import { fetchServerProperty, fetchServerRelated } from '@/lib/api/server';
+import { fetchServerProperty, fetchServerRelated, readServerProperty } from '@/lib/api/server';
 import { languageAlternates } from '@/lib/metadata';
-import { buildPropertyStructuredData } from '@/lib/structured-data';
+import { buildPropertyStructuredData, type Crumb } from '@/lib/structured-data';
 import { absoluteUrl } from '@/lib/site';
 
 import PropertyView from './property-view';
@@ -114,12 +116,27 @@ export async function generateMetadata({
 export default async function PropertyPage({ params }: PropertyPageProps) {
   const { locale, id } = await params;
 
-  const [property, related] = await Promise.all([
-    fetchServerProperty(id),
+  const [result, related] = await Promise.all([
+    readServerProperty(id),
     fetchServerRelated(id, 3),
   ]);
+  // A listing the catalogue does not hold is a 404, with that status. A
+  // catalogue that cannot be reached is not: the view asks again.
+  if (result.status === 'missing') notFound();
+  const property = result.status === 'found' ? result.property : null;
 
   const url = absoluteUrl(`/${locale}/property/${id}`);
+  const t = await getTranslations({ locale, namespace: 'nav' });
+  const crumbs: Crumb[] = property
+    ? [
+        { name: t('search'), url: absoluteUrl(`/${locale}/search`) },
+        {
+          name: property.city,
+          url: absoluteUrl(`/${locale}/search?q=${encodeURIComponent(property.city)}`),
+        },
+        { name: property.title || id, url },
+      ]
+    : [];
 
   return (
     <>
@@ -128,7 +145,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(
-              buildPropertyStructuredData(property, { url, locale }),
+              buildPropertyStructuredData(property, { url, locale, crumbs }),
             ),
           }}
         />
@@ -137,6 +154,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         propertyId={id}
         initialProperty={property}
         initialRelated={related}
+        crumbs={crumbs}
       />
     </>
   );

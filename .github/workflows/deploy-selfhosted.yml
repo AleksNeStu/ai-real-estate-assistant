@@ -611,6 +611,25 @@ jobs:
           exit 0
           REMOTE
 
+      # The search engines that speak IndexNow learn which pages changed. The
+      # roll is already done and healthy, so a failure here is a warning.
+      - name: Check out the IndexNow script
+        if: steps.target.outputs.configured == 'true' && vars.SITE_URL != ''
+        continue-on-error: true
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            scripts/ops/indexnow_submit.py
+            apps/web/public
+          sparse-checkout-cone-mode: false
+
+      - name: Submit the changed pages to IndexNow
+        if: steps.target.outputs.configured == 'true' && vars.SITE_URL != ''
+        continue-on-error: true
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python3 scripts/ops/indexnow_submit.py
+
       - name: Summary
         if: steps.target.outputs.configured == 'true'
         run: |

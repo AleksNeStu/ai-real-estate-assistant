@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import * as serverApi from '@/lib/api/server';
 import type { PlaceFigures } from '@/lib/api/places';
 
-import PlacePage from '@/components/valuation/place-page';
+import PlacePage, { placeCrumbs } from '@/components/valuation/place-page';
 import { generateMetadata } from '../page';
 
 /**
@@ -98,14 +98,14 @@ describe('the page of a place', () => {
   });
 
   it('shows what a square metre costs there', async () => {
-    render(await PlacePage({ locale: 'en', figures: krakow }));
+    render(await PlacePage({ locale: 'en', figures: krakow, crumbs: await placeCrumbs('en', krakow) }));
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Kraków');
     expect(screen.getByTestId('place-figures')).toHaveTextContent('15,019');
   });
 
   it('says how many sales the register holds and how many it measured on', async () => {
-    render(await PlacePage({ locale: 'en', figures: krakow }));
+    render(await PlacePage({ locale: 'en', figures: krakow, crumbs: await placeCrumbs('en', krakow) }));
 
     const figures = screen.getByTestId('place-figures');
     expect(figures).toHaveTextContent('267,603 registered sales');
@@ -113,7 +113,7 @@ describe('the page of a place', () => {
   });
 
   it('names the period the sales cover', async () => {
-    render(await PlacePage({ locale: 'en', figures: krakow }));
+    render(await PlacePage({ locale: 'en', figures: krakow, crumbs: await placeCrumbs('en', krakow) }));
 
     expect(screen.getByTestId('place-figures')).toHaveTextContent(
       '2024-11-23 → 2026-11-20',
@@ -121,7 +121,7 @@ describe('the page of a place', () => {
   });
 
   it('lists the sales the figure is measured on', async () => {
-    render(await PlacePage({ locale: 'en', figures: krakow }));
+    render(await PlacePage({ locale: 'en', figures: krakow, crumbs: await placeCrumbs('en', krakow) }));
 
     const figures = screen.getByTestId('place-figures');
     expect(figures).toHaveTextContent('Floriańska 12');
@@ -129,7 +129,7 @@ describe('the page of a place', () => {
   });
 
   it('links the districts of the city', async () => {
-    render(await PlacePage({ locale: 'en', figures: krakow }));
+    render(await PlacePage({ locale: 'en', figures: krakow, crumbs: await placeCrumbs('en', krakow) }));
 
     expect(screen.getByRole('link', { name: 'Old Town' })).toHaveAttribute(
       'href',

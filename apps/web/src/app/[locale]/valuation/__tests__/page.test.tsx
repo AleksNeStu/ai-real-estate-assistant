@@ -14,7 +14,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
-import ValuationPage from '../page';
+import ValuationPage from '../valuation-view';
 
 const mockFetch = globalThis.fetch as unknown as jest.Mock;
 

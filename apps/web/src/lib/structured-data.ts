@@ -1,5 +1,6 @@
 import type { Locale } from '@/i18n/config';
 import type { Property } from './types';
+import { PLANS } from './plans';
 import { SITE_URL } from './site';
 
 /**
@@ -15,7 +16,6 @@ export interface StructuredDataCopy {
   keywords: string;
   /** The nine supported languages, named in the reader's language. */
   languages: string[];
-  faq: { question: string; answer: string }[];
 }
 
 const DEFAULT_COPY: StructuredDataCopy = {
@@ -33,68 +33,18 @@ const DEFAULT_COPY: StructuredDataCopy = {
     'Turkish',
     'Ukrainian',
   ],
-  faq: [
-    {
-      question: 'What is PropVector AI Demo?',
-      answer:
-        'The public interactive demo of PropVector AI — a conversational AI platform for property search, valuation, and market analytics. Ask in natural language — for example "2-bedroom apartment in Kraków under 500k" — and get matched listings. Built with FastAPI, Next.js, and ChromaDB.',
-    },
-    {
-      question: 'How is it different from Zillow, Rightmove, or Idealista?',
-      answer:
-        'It is AI-first and conversational rather than filter-first. The natural-language interface, hybrid semantic + keyword search, multi-provider LLM fallback chain, and self-hostable MIT-licensed stack make it a developer-friendly alternative for building custom property experiences.',
-    },
-    {
-      question: 'Can I self-host it?',
-      answer:
-        'Yes. MIT-licensed with Docker Compose, a 5-minute quickstart, and full source on GitHub. Add your own LLM API keys (OpenAI, Anthropic, Google, Grok, DeepSeek, or local Ollama) and ChromaDB-backed data.',
-    },
-    {
-      question: 'Is the live demo real?',
-      // The demo answers with a real model, and the valuation behind it comes
-      // from the official register of notarial prices — the seeded catalogue is
-      // the browse surface, not a feed of live listings. Say which is which.
-      answer:
-        'The live demo answers with a real language model — the deployed instance runs MiniMax — and its valuation comes from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every estimate shows the comparable sales, the period and the comparison area behind it. The 250-property seeded catalogue is the browse surface, not a live listing feed.',
-    },
-    {
-      question: 'What is the difference between this demo and PropVector AI?',
-      answer:
-        'This site is the public sandbox of PropVector AI (propvectorai.com), the hosted product built on the same engine. The demo shows conversational property search, valuation from the official register of notarial prices, and the financial tools without an account. The full product adds live data feeds, managed accounts, saved searches, alerts, and an AI CRM.',
-    },
-    {
-      question: 'Which languages are supported?',
-      answer:
-        '9 languages for the UI and chat: English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, and Ukrainian. EU AI Act compliance labels are included.',
-    },
-    {
-      question: 'Which LLM providers are supported?',
-      // The registry carries nineteen, not the six the answer used to name.
-      // A count that is wrong here is the same lie the FAQ told about the demo.
-      answer:
-        '19: OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama, and local runtime (OpenAI-compatible). Automatic fallback chain ensures reliability. Provider selection is per-task and per-user with priority cascade.',
-    },
-    {
-      question: 'Is there a full version with live data?',
-      answer:
-        'Yes — PropVector AI at https://propvectorai.com is the full hosted product, with live data feeds, managed accounts, saved searches, alerts, and enterprise capabilities. This demo stays focused on the core engine and the self-hostable open-source experience.',
-    },
-    {
-      question: 'How many deployment targets does it support?',
-      answer:
-        '9: Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. Three of them are deployed by the CI on its own; the rest ship as documented recipes.',
-    },
-  ],
 };
 
 /**
  * Build a Schema.org @graph JSON-LD structure for the PropVector AI Demo.
  *
- * Contains exactly one each of:
+ * It is the graph of EVERY page, so it holds only what is true of every page:
  *   - Organization  — the project maintainer entity
  *   - WebSite       — the canonical deployed application
  *   - SoftwareApplication — the OSS product itself
- *   - FAQPage       — the product FAQ, in the language of the reader
+ *
+ * The FAQ is not here. A FAQPage says "these questions are on this page", and
+ * they are on the landing page only: see `buildFaqStructuredData`.
  *
  * All @id anchors use the SITE_URL origin for stability.
  * Claims are limited to facts visible in the README and package metadata:
@@ -102,7 +52,7 @@ const DEFAULT_COPY: StructuredDataCopy = {
  *   and PropVector AI as a sameAs related link — NOT the canonical app URL.
  *
  * @param locale — the current locale (BCP-47 two-letter tag)
- * @param copy — localized description, keywords, language names and FAQ
+ * @param copy — localized description, keywords and language names
  */
 export function buildStructuredData(
   locale: Locale,
@@ -156,28 +106,69 @@ export function buildStructuredData(
         availableLanguage: supportedLanguages,
         offers: {
           '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'EUR',
+          price: String(PLANS.free.amount),
+          priceCurrency: PLANS.free.currency,
           availability: 'https://schema.org/OnlineOnly',
         },
         license: 'https://spdx.org/licenses/MIT',
       },
-      {
-        '@type': 'FAQPage',
-        '@id': `${origin}/#faq`,
-        inLanguage: locale,
-        mainEntity: c.faq.map(({ question, answer }) => ({
-          '@type': 'Question',
-          name: question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: answer,
-          },
-        })),
-      },
     ],
   };
 }
+
+/**
+ * The questions of one page, as that page shows them.
+ *
+ * The caller passes the very strings it renders, so the graph cannot answer a
+ * question the reader does not see.
+ */
+export function buildFaqStructuredData(
+  items: { question: string; answer: string }[],
+  { url, locale }: { url: string; locale: string }
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    inLanguage: locale,
+    mainEntity: items.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  };
+}
+
+/** One step of the path from the site to the page. */
+export interface Crumb {
+  name: string;
+  /** The absolute address of the step. */
+  url: string;
+}
+
+/** The path to a page, in the words the page's own breadcrumb shows. */
+export function breadcrumbNode(url: string, crumbs: Crumb[]): Record<string, unknown> {
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${url}#breadcrumb`,
+    itemListElement: crumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  };
+}
+
+/** Which schema.org type a property type of the catalogue is. */
+const ACCOMMODATION_TYPES: Record<string, string> = {
+  apartment: 'Apartment',
+  studio: 'Apartment',
+  loft: 'Apartment',
+  house: 'House',
+  townhouse: 'House',
+  villa: 'SingleFamilyResidence',
+};
 
 /**
  * The structured data of ONE listing.
@@ -189,8 +180,10 @@ export function buildStructuredData(
  * page whose subject it can identify.
  *
  * The graph carries:
- *   - Property     — the listing itself, with its address, its geo position
- *                    and its offer
+ *   - RealEstateListing — the page: an offer to sell or let a home
+ *   - Apartment / House — the home, with its address, position and rooms.
+ *                    (`Property` is schema.org's word for an attribute; a flat
+ *                    marked up with it was read as nothing.)
  *   - Offer        — the price, the currency and what the price is (a rent
  *                    or a sale), which is the field a buyer filters on
  *   - BreadcrumbList — where the listing sits in the site
@@ -201,10 +194,10 @@ export function buildStructuredData(
  */
 export function buildPropertyStructuredData(
   property: Property,
-  options: { url: string; locale: string },
+  options: { url: string; locale: string; crumbs: Crumb[] },
 ): Record<string, unknown> {
-  const { url, locale } = options;
-  const origin = SITE_URL.origin;
+  const { url, locale, crumbs } = options;
+  const home = ACCOMMODATION_TYPES[(property.property_type ?? '').toLowerCase()] ?? 'Accommodation';
 
   const addressParts = [
     property.address,
@@ -216,12 +209,20 @@ export function buildPropertyStructuredData(
   ].filter((part): part is string => Boolean(part));
 
   const propertyNode: Record<string, unknown> = {
-    '@type': 'Property',
-    '@id': `${url}#property`,
+    '@type': home,
+    '@id': `${url}#home`,
     name: property.title || `${property.property_type} in ${property.city}`,
     description: property.description || undefined,
+  };
+  const listingNode: Record<string, unknown> = {
+    '@type': 'RealEstateListing',
+    '@id': `${url}#listing`,
+    name: propertyNode.name,
     url,
     inLanguage: locale,
+    mainEntity: { '@id': `${url}#home` },
+    ...(property.images?.length ? { image: property.images.slice(0, 4) } : {}),
+    ...(property.scraped_at ? { datePosted: property.scraped_at } : {}),
   };
 
   if (addressParts.length) {
@@ -262,15 +263,16 @@ export function buildPropertyStructuredData(
     propertyNode.floorLevel = property.floor;
   }
   if (property.property_type) {
-    propertyNode.accommodationType = property.property_type;
+    propertyNode.accommodationCategory = property.property_type;
   }
 
   if (typeof property.price === 'number') {
-    propertyNode.offers = {
+    listingNode.offers = {
       '@type': 'Offer',
       price: property.price,
       priceCurrency: property.currency || 'PLN',
       availability: 'https://schema.org/InStock',
+      itemOffered: { '@id': `${url}#home` },
       businessFunction:
         property.listing_type === 'sale'
           ? 'http://purl.org/goodrelations/v1#Sell'
@@ -282,31 +284,9 @@ export function buildPropertyStructuredData(
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      listingNode,
       propertyNode,
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${url}#breadcrumb`,
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Search',
-            item: `${origin}/${locale}/search`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: property.city,
-            item: `${origin}/${locale}/city-overview`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: property.title || property.id || 'Property',
-            item: url,
-          },
-        ],
-      },
+      breadcrumbNode(url, crumbs),
     ],
   };
 }
@@ -338,10 +318,9 @@ export function buildValuationStructuredData(
     period_end?: string | null;
   },
   subject: { city: string; street?: string | null; area_sqm?: number | null; rooms?: number | null },
-  options: { url: string; locale: string; basis?: string },
+  options: { url: string; locale: string; basis?: string; crumbs: Crumb[] },
 ): Record<string, unknown> {
   const { url, locale } = options;
-  const origin = SITE_URL.origin;
   const street = subject.street?.trim();
 
   const residenceNode: Record<string, unknown> = {
@@ -386,24 +365,7 @@ export function buildValuationStructuredData(
     });
   }
 
-  graph.push({
-    '@type': 'BreadcrumbList',
-    '@id': `${url}#breadcrumb`,
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Valuation',
-        item: `${origin}/${locale}/valuation`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: valuation.comparison_area || subject.city,
-        item: url,
-      },
-    ],
-  });
+  graph.push(breadcrumbNode(url, options.crumbs));
 
   return {
     '@context': 'https://schema.org',
@@ -437,10 +399,9 @@ export function buildPlaceStructuredData(
     period_end?: string | null;
     currency?: string | null;
   },
-  options: { url: string; locale: string; basis?: string },
+  options: { url: string; locale: string; basis?: string; crumbs: Crumb[] },
 ): Record<string, unknown> {
   const { url, locale } = options;
-  const origin = SITE_URL.origin;
   const name = [figures.district, figures.place].filter(Boolean).join(', ');
 
   const placeNode: Record<string, unknown> = {
@@ -455,8 +416,16 @@ export function buildPlaceStructuredData(
     },
   };
 
+  // `priceRange` belongs to a business; a place carries a measured figure as a
+  // named property, with its unit.
   if (typeof figures.median_price_per_sqm === 'number') {
-    placeNode.priceRange = `${figures.currency || 'PLN'} ${figures.median_price_per_sqm} per m²`;
+    placeNode.additionalProperty = {
+      '@type': 'PropertyValue',
+      name: 'Median price per square metre',
+      value: Math.round(figures.median_price_per_sqm),
+      unitText: `${figures.currency || 'PLN'}/m²`,
+      measurementTechnique: 'Median of registered notarial sales (Rejestr Cen Nieruchomości)',
+    };
   }
 
   if (options.basis) {
@@ -467,24 +436,7 @@ export function buildPlaceStructuredData(
     '@context': 'https://schema.org',
     '@graph': [
       placeNode,
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${url}#breadcrumb`,
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Valuation',
-            item: `${origin}/${locale}/valuation`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name,
-            item: url,
-          },
-        ],
-      },
+      breadcrumbNode(url, options.crumbs),
     ],
   };
 }

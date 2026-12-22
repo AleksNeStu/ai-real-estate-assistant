@@ -2,12 +2,11 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { locales } from '../../i18n/config';
-import { buildStructuredData } from '../structured-data';
 import { LLMS_TXT_BASE } from '../llms-txt';
 
 /**
- * The three public surfaces — the FAQ JSON-LD, the message catalogues it is
- * built from, and llms.txt — have to agree with what the deployment actually
+ * The public surfaces — the FAQ of the landing (its JSON-LD is built from the
+ * same strings) and llms.txt — have to agree with what the deployment actually
  * does.
  *
  * They used to say the demo answers with simulated responses over mock data.
@@ -52,19 +51,6 @@ const PROVIDER_NAMES: Record<string, string> = {
   nvidia: 'NVIDIA NIM',
 };
 
-/** The wording a locale uses for the providers it does not translate. */
-const PROVIDER_NAMES_BY_LOCALE: Record<string, Record<string, string>> = {
-  en: {},
-  pl: {
-    local: 'lokalny serwer (OpenAI-kompatybilny)',
-    ollama: 'lokalny Ollama',
-  },
-  ru: {
-    local: 'локальный сервер (OpenAI-совместимый)',
-    ollama: 'локальный Ollama',
-  },
-};
-
 function message(locale: string): Record<string, unknown> {
   const raw = JSON.parse(readFileSync(join(MESSAGES_DIR, `${locale}.json`), 'utf-8')) as Record<
     string,
@@ -73,29 +59,10 @@ function message(locale: string): Record<string, unknown> {
   return raw;
 }
 
+/** The landing's answer to "is the live demo real?" - the FAQPage carries the same string. */
 function faqAnswer(locale: string): string {
-  const catalogue = message(locale);
-  const seo = catalogue.seo as Record<string, unknown>;
-  const structuredData = seo.structuredData as Record<string, unknown>;
-  const faq = structuredData.faq as Record<string, string>;
-  return faq.a4;
-}
-
-function faqProviderAnswer(locale: string): string {
-  const catalogue = message(locale);
-  const seo = catalogue.seo as Record<string, unknown>;
-  const structuredData = seo.structuredData as Record<string, unknown>;
-  const faq = structuredData.faq as Record<string, string>;
-  return faq.a7;
-}
-
-/** The answer that states how many deployment targets the project supports. */
-function faqDeploymentAnswer(locale: string): string {
-  const catalogue = message(locale);
-  const seo = catalogue.seo as Record<string, unknown>;
-  const structuredData = seo.structuredData as Record<string, unknown>;
-  const faq = structuredData.faq as Record<string, string>;
-  return faq.a9;
+  const landing = message(locale).landing as { faq: Record<string, string> };
+  return landing.faq.a7;
 }
 
 /** The provider keys the backend registry declares. */
@@ -121,33 +88,6 @@ function llmsProviderAnswer(): { count: number; names: string[] } {
 }
 
 describe('the public surfaces do not contradict the deployment', () => {
-  describe('the FAQ JSON-LD', () => {
-    const graph = buildStructuredData('en')['@graph'] as Record<string, unknown>[];
-    const faq = graph.find((node) => node['@type'] === 'FAQPage');
-    const answers = (
-      faq!.mainEntity as { acceptedAnswer: { text: string } }[]
-    ).map((question) => question.acceptedAnswer.text);
-
-    it('no longer says the demo answers with simulated responses', () => {
-      expect(answers.join(' ')).not.toMatch(/simulated AI responses|mock data/i);
-    });
-
-    it('says the demo answers with a real model', () => {
-      expect(answers.join(' ')).toMatch(/MiniMax/);
-    });
-
-    it('names the official register of notarial transaction prices', () => {
-      expect(answers.join(' ')).toMatch(/Rejestr Cen Nieruchomości/);
-    });
-
-    it('keeps the seeded catalogue apart from a live listing feed', () => {
-      const answer = answers.find((text) => text.includes('Rejestr Cen Nieruchomości'));
-      expect(answer).toBeDefined();
-      expect(answer).toMatch(/catalogue/i);
-      expect(answer).toMatch(/not a live listing feed/i);
-    });
-  });
-
   describe('the message catalogues the JSON-LD is built from', () => {
     it('the English catalogue carries the same answer', () => {
       // A real model answers, and the visitor chooses which: no single
@@ -169,14 +109,19 @@ describe('the public surfaces do not contradict the deployment', () => {
       expect(faqAnswer('pl')).not.toBe(faqAnswer('en'));
     });
 
-    it('both catalogues name every provider', () => {
-      for (const locale of ['en', 'pl', 'ru']) {
-        const answer = faqProviderAnswer(locale);
-        const overrides = PROVIDER_NAMES_BY_LOCALE[locale] ?? {};
-        expect(answer).toMatch(new RegExp(`^${registryProviders().length}: `));
-        for (const [key, name] of Object.entries(PROVIDER_NAMES)) {
-          expect(answer).toContain(overrides[key] ?? name);
-        }
+    it('keeps the seeded catalogue apart from a live listing feed, and counts neither', () => {
+      expect(faqAnswer('en')).toMatch(/seeded catalogue/);
+      expect(faqAnswer('en')).toMatch(/not a live listing feed/);
+      // The size of the catalogue belongs to the deployment: a number written
+      // into nine catalogues said 250 while the demo served 750.
+      for (const locale of locales) expect(faqAnswer(locale)).not.toMatch(/\b250\b/);
+    });
+
+    it('promises no thousands of listings in any language', () => {
+      const claim = /thousands of|tysiące ofert|тысяч|tausende|miles de anuncios|migliaia di annunci|milhares de anúncios|binlerce ilan|тисяч/i;
+      for (const locale of locales) {
+        const { search } = message(locale).pages as { search?: { description?: string } };
+        expect(search?.description ?? '').not.toMatch(claim);
       }
     });
   });
@@ -520,14 +465,6 @@ describe('the public surfaces do not contradict the deployment', () => {
     it('is stamped with the moment it was measured', () => {
       expect(snapshot().measured_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
       expect(snapshot().source).toBe('scripts/metrics/collect_metrics.py');
-    });
-
-    it('the FAQ names as many deployment targets as the index holds', () => {
-      for (const locale of ['en', 'pl', 'ru']) {
-        expect(faqDeploymentAnswer(locale)).toMatch(
-          new RegExp(`^${snapshot().product.deployment_targets}: `)
-        );
-      }
     });
 
     it('llms.txt carries the same numbers', () => {

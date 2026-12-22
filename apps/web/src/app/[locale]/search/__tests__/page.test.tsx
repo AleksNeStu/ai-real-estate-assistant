@@ -172,7 +172,7 @@ describe('SearchPage', () => {
     render(<SearchPage />);
     expect(screen.getByText('Start Your Property Search')).toBeInTheDocument();
     expect(
-      screen.getByText(/Enter a search query to explore thousands of property listings/)
+      screen.getByText(/Write what you are looking for, the way you would say it/)
     ).toBeInTheDocument();
   });
 

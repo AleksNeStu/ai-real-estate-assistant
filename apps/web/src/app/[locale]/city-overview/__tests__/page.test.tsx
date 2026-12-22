@@ -1,5 +1,5 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import CityOverviewPage from '../page';
+import CityOverviewPage from '../city-overview-view';
 
 // The map is a pane of its own: the test does not drive Leaflet, it checks
 // that the route draws one and hands the pick back.

@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 
-import AgentsPage from '../page';
+import AgentsPage from '../agents-view';
 import * as api from '@/lib/api';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import type { AgentProfile } from '@/lib/types';

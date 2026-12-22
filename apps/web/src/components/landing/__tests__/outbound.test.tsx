@@ -91,7 +91,7 @@ describe('the outbound links of the landing', () => {
   });
 
   it('reports the click on the question link of the FAQ', async () => {
-    render(await Faq());
+    render(await Faq({ locale: 'en' }));
 
     fireEvent.click(screen.getByRole('link', { name: 'faq.ask →' }));
 

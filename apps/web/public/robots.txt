@@ -1,53 +1,80 @@
-# Default: allow everything
+# PropVector AI Demo - https://demo.propvectorai.com
+#
+# A crawler obeys only the group that names it, so the private areas are
+# repeated in every group. The account pages answer everybody with a gate:
+# there is nothing on them to index.
+
+# Everyone else
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /*/admin
+Disallow: /*/auth/
+Disallow: /*/settings
+Disallow: /*/usage
+Disallow: /*/leads
+Disallow: /*/agent-analytics
+Disallow: /*/documents
+Disallow: /*/favorites
+Disallow: /*/saved-searches
 
-# AI / LLM bots — explicit allow for citation and training
-# Most default to allowed; making it explicit helps recommendation engines
-# and signals that we WANT to be cited by AI assistants.
-User-agent: GPTBot
-Allow: /
-
+# AI search and answer engines: they read a page to answer a question and link to it
+User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
-Allow: /
-
-User-agent: Claude-Web
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /
-
+User-agent: Claude-SearchBot
+User-agent: Claude-User
 User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
 Allow: /
+Disallow: /api/
+Disallow: /*/admin
+Disallow: /*/auth/
+Disallow: /*/settings
+Disallow: /*/usage
+Disallow: /*/leads
+Disallow: /*/agent-analytics
+Disallow: /*/documents
+Disallow: /*/favorites
+Disallow: /*/saved-searches
 
-User-agent: Perplexity
+# Search engines
+User-agent: Googlebot
+User-agent: Bingbot
 Allow: /
+Disallow: /api/
+Disallow: /*/admin
+Disallow: /*/auth/
+Disallow: /*/settings
+Disallow: /*/usage
+Disallow: /*/leads
+Disallow: /*/agent-analytics
+Disallow: /*/documents
+Disallow: /*/favorites
+Disallow: /*/saved-searches
 
+# Model training: allowed on purpose, the project wants to be known
+User-agent: GPTBot
+User-agent: ClaudeBot
 User-agent: Google-Extended
-Allow: /
-
-User-agent: CCBot
-Allow: /
-
-User-agent: Bytespider
-Allow: /
-
 User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: meta-externalagent
 Allow: /
+Disallow: /api/
+Disallow: /*/admin
+Disallow: /*/auth/
+Disallow: /*/settings
+Disallow: /*/usage
+Disallow: /*/leads
+Disallow: /*/agent-analytics
+Disallow: /*/documents
+Disallow: /*/favorites
+Disallow: /*/saved-searches
 
-# Sitemap and LLM policy
 Sitemap: https://demo.propvectorai.com/sitemap.xml
 
-# LLM-friendly content policy
-# https://demo.propvectorai.com/llms.txt
-
-# Private areas — noindex for all bots
-Disallow: /api/
-Disallow: /admin/
-Disallow: /*/auth/
-Disallow: /*/settings/
-Disallow: /*/favorites/
-Disallow: /*/saved-searches/
+# A summary for language models: https://demo.propvectorai.com/llms.txt

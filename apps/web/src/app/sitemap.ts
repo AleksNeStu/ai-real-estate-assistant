@@ -38,12 +38,12 @@ const PUBLIC_PATHS = [
  * site changed a fraction of a second ago, every second. A crawler that
  * believes that re-crawls the whole site constantly and learns nothing.
  *
- * The static routes change when the route list changes, so their date is
- * written down here and bumped with the list. The listings carry their own
+ * The static routes change with a release that changes their content, so
+ * their date is written down here and bumped with it. The listings carry their own
  * date - the moment their data was scraped - because that is when their
  * content really changed.
  */
-const ROUTES_LASTMOD = new Date('2026-11-20T00:00:00.000Z');
+const ROUTES_LASTMOD = new Date('2026-12-22T00:00:00.000Z');
 
 type CatalogueEntry = {
   id: string;

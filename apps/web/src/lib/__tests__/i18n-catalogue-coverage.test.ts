@@ -77,14 +77,14 @@ describe('message catalogue covers the PDF and JSON-LD helpers', () => {
       expect(missing).toEqual([]);
     });
 
-    it('has the JSON-LD description, keywords, language names and FAQ', () => {
+    it('has the JSON-LD description, keywords, language names and the FAQ the landing shows', () => {
       expect(typeof get(catalog, 'seo.structuredData.description')).toBe('string');
       expect(typeof get(catalog, 'seo.structuredData.keywords')).toBe('string');
 
       const languages = get(catalog, 'seo.structuredData.languages') as Catalog;
       expect(Object.keys(languages)).toHaveLength(9);
 
-      const faq = get(catalog, 'seo.structuredData.faq') as Catalog;
+      const faq = get(catalog, 'landing.faq') as Catalog;
       for (let i = 1; i <= 8; i++) {
         expect(typeof faq[`q${i}`]).toBe('string');
         expect(typeof faq[`a${i}`]).toBe('string');

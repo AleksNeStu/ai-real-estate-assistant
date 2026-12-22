@@ -17,7 +17,13 @@
  * take the page down with it. The caller decides what to do with a `null`.
  */
 
-import type { Property } from '../types';
+import type {
+  AgentProfileListResponse,
+  CatalogueStats,
+  MarketIndicators,
+  MarketTrends,
+  Property,
+} from '../types';
 import type { PlaceCatalogue, PlaceFigures } from './places';
 import type { ValuationResponse } from './tools';
 import type { ValuationSubject } from '../valuation-slug';
@@ -32,14 +38,19 @@ export function serverApiUrl(): string {
 }
 
 /**
- * One listing, read on the server.
+ * One listing, read on the server, and why there is none when there is none.
  *
- * Returns `null` when the listing does not exist or the catalogue cannot be
- * reached - the two cases the page renders differently but neither of which
- * is an error worth a stack trace.
+ * The two empty answers are different pages: a listing the catalogue does not
+ * hold is a 404, a catalogue that cannot be reached is not. Answering 404 for
+ * an outage would tell a search engine to drop every listing of the site.
  */
-export async function fetchServerProperty(propertyId: string): Promise<Property | null> {
-  if (!propertyId) return null;
+export type ServerPropertyResult =
+  | { status: 'found'; property: Property }
+  | { status: 'missing' }
+  | { status: 'unreachable' };
+
+export async function readServerProperty(propertyId: string): Promise<ServerPropertyResult> {
+  if (!propertyId) return { status: 'missing' };
   try {
     const response = await fetch(
       `${serverApiUrl()}/properties/${encodeURIComponent(propertyId)}`,
@@ -50,13 +61,68 @@ export async function fetchServerProperty(propertyId: string): Promise<Property 
         next: { revalidate: 300 },
       },
     );
-    if (!response.ok) return null;
+    if (response.status === 404) return { status: 'missing' };
+    if (!response.ok) return { status: 'unreachable' };
     const data = (await response.json()) as Property;
+    return data && typeof data === 'object'
+      ? { status: 'found', property: data }
+      : { status: 'unreachable' };
+  } catch {
+    return { status: 'unreachable' };
+  }
+}
+
+/** One listing, or `null` when there is none to show for whatever reason. */
+export async function fetchServerProperty(propertyId: string): Promise<Property | null> {
+  const result = await readServerProperty(propertyId);
+  return result.status === 'found' ? result.property : null;
+}
+
+/**
+ * A public read of the API for a page's first paint.
+ *
+ * The page used to arrive as a skeleton and ask for its data from the
+ * browser: a reader without scripts, and every crawler that does not run
+ * them, got a page with no content. `null` means "ask from the browser, as
+ * before" - a server read never takes a page down.
+ */
+async function readForFirstPaint<T>(path: string, revalidate = 300): Promise<T | null> {
+  const key = serverApiKey();
+  try {
+    const response = await fetch(`${serverApiUrl()}${path}`, {
+      headers: { Accept: 'application/json', ...(key ? { 'X-API-Key': key } : {}) },
+      next: { revalidate },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as T;
     return data && typeof data === 'object' ? data : null;
   } catch {
     return null;
   }
 }
+
+/** What the catalogue holds, city by city. */
+export const fetchServerCatalogueStats = () =>
+  readForFirstPaint<CatalogueStats>('/catalogue/stats');
+
+/** The market page's default view: a year of sales, month by month, every city. */
+export async function fetchServerMarket(): Promise<{
+  trends: MarketTrends | null;
+  indicators: MarketIndicators | null;
+}> {
+  const [trends, indicators] = await Promise.all([
+    readForFirstPaint<MarketTrends>('/market/trends?interval=month&months_back=12&listing_type=sale'),
+    readForFirstPaint<MarketIndicators>('/market/indicators?listing_type=sale'),
+  ]);
+  return { trends, indicators };
+}
+
+/** The agent directory's default view. */
+export const fetchServerAgents = (sortBy: string, pageSize: number) =>
+  readForFirstPaint<AgentProfileListResponse>(
+    `/agents?page=1&page_size=${pageSize}&sort_by=${encodeURIComponent(sortBy)}`
+  );
 
 /**
  * The comparables of one listing, read on the server.

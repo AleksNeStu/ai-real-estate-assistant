@@ -223,8 +223,7 @@ export default async function LocaleLayout({
   // browser as well.
   const messages = await catalogueFor(locale);
 
-  // The JSON-LD document speaks the language of the reader too — the FAQ
-  // answers and the description come from the message catalogue.
+  // The JSON-LD document speaks the language of the reader too.
   const tSeo = await getTranslations('seo.structuredData');
   const structuredData = buildStructuredData(locale as Locale, {
     description: tSeo('description'),
@@ -240,10 +239,6 @@ export default async function LocaleLayout({
       tSeo('languages.tr'),
       tSeo('languages.uk'),
     ],
-    faq: Array.from({ length: 9 }, (_, index) => ({
-      question: tSeo(`faq.q${index + 1}`),
-      answer: tSeo(`faq.a${index + 1}`),
-    })),
   });
 
   return (
