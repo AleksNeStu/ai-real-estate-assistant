@@ -61,7 +61,7 @@ export const PRIVACY: LegalDocument = {
   title: 'Privacy policy',
   description:
     'What this deployment stores when you sign in, where it stores it, and who can read it.',
-  updated: '30 November 2026',
+  updated: '22 December 2026',
   sections: [
     {
       heading: 'What this site is',
@@ -81,6 +81,7 @@ export const PRIVACY: LegalDocument = {
       heading: 'What you create yourself',
       paragraphs: [
         'Favourites, saved searches, uploaded documents and the questions you ask are stored against your account, because that is how the site can show them back to you.',
+        'You can also ask questions about documents without an account. Those documents belong to your browser: nobody else can ask about them, and they are deleted after 24 hours.',
       ],
     },
     {
@@ -90,11 +91,18 @@ export const PRIVACY: LegalDocument = {
         'The memory belongs to your signed-in account. It is not attached to visitors who are not signed in, and it is not shared between accounts.',
         'The memory is read back into the answers the assistant gives you, so that you do not have to repeat what you said.',
         'It also steers what you are shown: a budget you stated narrows the price range, an area you ruled out and a listing you disliked are not returned at all, and a listing you liked weighs more than the rest.',
-        'The memory stays in the same database as the rest of your account data, on the operator’s own infrastructure. No third party receives it, and no new sub-processor is involved.',
+        'The memory stays in the same database as the rest of your account data, on the operator’s own infrastructure. When the assistant answers you, the facts that matter for the question travel to the language model with it, as described below.',
       ],
       points: [
         'How long it is kept: a fact is kept for a year after it is recorded, and then it expires and is removed.',
         'How to delete it: the signed-in account can delete the whole memory at any time, through the account endpoint /api/v1/me/buyer-memory, and deleting your account removes it with the account.',
+      ],
+    },
+    {
+      heading: 'The language model',
+      paragraphs: [
+        'The assistant is a language model that somebody else runs. To write an answer, the deployment sends that provider your question, the recent messages of the conversation, the matching listings or passages of your documents, and the remembered facts that matter. It does not send your name, your e-mail address or your account.',
+        'On the public demo the provider is MiniMax. You can choose another provider in Settings, or use your own key, and then your questions go to the provider you chose. Do not type into the chat what you would not send to a third party.',
       ],
     },
     {
@@ -127,6 +135,7 @@ export const PRIVACY: LegalDocument = {
         'oauth_state, oauth_code_verifier, oauth_provider - necessary - a sign-in with a provider while it is under way; 10 minutes.',
         'NEXT_LOCALE - necessary - the language you chose; one year.',
         'cookie_consent - necessary - your answer to the cookie banner; 180 days.',
+        'knowledge_visitor - necessary - set when you upload a document to ask about without an account; it lets only your browser read that document; httpOnly; 24 hours.',
         'visitor_id - analytics, only with your consent - ties the pages of one visitor together so the studio can see which pages led to a contact; one year.',
         'The error tracker (Sentry) records a masked session replay only with your consent; error reports without a replay carry no personal data.',
         'The theme and the onboarding tour are remembered in your browser (localStorage) and never leave it.',
@@ -141,7 +150,8 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'Your choices',
       paragraphs: [
-        'You can ask for your account to be deleted, you can sign out, and you can sign in with a different account. The deployment sends no marketing e-mail and runs no newsletter.',
+        'In Settings, under Privacy, you can download everything the deployment holds about your account, and you can delete the account. The deletion is immediate and takes your searches, documents and reports with it. Messages you sent to an agent stay with that agent, and the record of actions stays without your address.',
+        'You can sign out, and you can sign in with a different account. The deployment sends no marketing e-mail and runs no newsletter.',
       ],
     },
     {

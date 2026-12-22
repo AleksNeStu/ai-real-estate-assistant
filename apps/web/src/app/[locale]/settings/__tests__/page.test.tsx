@@ -52,8 +52,8 @@ jest.mock('@/components/settings/profile-settings', () => ({
   ProfileSettings: () => <div data-testid="profile-settings">Profile Settings Component</div>,
 }));
 
-jest.mock('@/components/settings/privacy-settings', () => ({
-  PrivacySettings: () => <div data-testid="privacy-settings">Privacy Settings Component</div>,
+jest.mock('@/components/settings/your-data', () => ({
+  YourData: () => <div data-testid="your-data" />,
 }));
 
 jest.mock('@/components/settings/buyer-memory-settings', () => ({
@@ -149,7 +149,7 @@ describe('SettingsPage', () => {
     expect(screen.getByTestId('profile-settings')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Privacy' }));
-    expect(screen.getByTestId('privacy-settings')).toBeInTheDocument();
+    expect(screen.getByTestId('your-data')).toBeInTheDocument();
   });
 
   it('renders the models tab with the catalogue, its context and its prices', async () => {

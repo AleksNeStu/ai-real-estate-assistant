@@ -316,6 +316,8 @@ desktop.ini
 *.sqlite
 *.sqlite3
 *.db
+# The copy a schema upgrade makes
+*.before-upgrade
 
 # Generated files
 *.generated.*

@@ -7,9 +7,6 @@ from datetime import datetime
 
 from api.routers.profile import (
     AvatarUploadResponse,
-    DataExportRequest,
-    DataExportResponse,
-    DataExportStatusResponse,
     PrivacySettings,
     ProfileResponse,
     ProfileUpdate,
@@ -130,113 +127,6 @@ class TestPrivacySettings:
         assert dump["activity_visible"] is False
         assert dump["show_phone"] is False
         assert dump["allow_contact"] is True
-
-
-class TestDataExportRequest:
-    """Tests for DataExportRequest schema validation."""
-
-    def test_default_values(self):
-        """Test default export request."""
-        request = DataExportRequest()
-        assert request.format == "json"
-        assert request.include_favorites is True
-        assert request.include_search_history is True
-        assert request.include_documents is True
-
-    def test_custom_format(self):
-        """Test custom format."""
-        request = DataExportRequest(format="csv")
-        assert request.format == "csv"
-
-    def test_selective_includes(self):
-        """Test selective data includes."""
-        request = DataExportRequest(
-            include_favorites=True,
-            include_search_history=False,
-            include_documents=True,
-        )
-        assert request.include_favorites is True
-        assert request.include_search_history is False
-        assert request.include_documents is True
-
-    def test_minimal_export(self):
-        """Test minimal export (only profile)."""
-        request = DataExportRequest(
-            include_favorites=False,
-            include_search_history=False,
-            include_documents=False,
-        )
-        assert request.include_favorites is False
-        assert request.include_search_history is False
-        assert request.include_documents is False
-
-
-class TestDataExportResponse:
-    """Tests for DataExportResponse schema validation."""
-
-    def test_response_creation(self):
-        """Test creating export response."""
-        now = datetime.now()
-        response = DataExportResponse(
-            export_id="export_123",
-            status="pending",
-            format="json",
-            includes=["favorites", "documents"],
-            created_at=now,
-        )
-        assert response.export_id == "export_123"
-        assert response.status == "pending"
-        assert response.format == "json"
-        assert response.includes == ["favorites", "documents"]
-        assert response.created_at == now
-
-    def test_response_defaults(self):
-        """Test export response with defaults."""
-        now = datetime.now()
-        response = DataExportResponse(
-            export_id="export_456",
-            format="json",
-            includes=[],
-            created_at=now,
-        )
-        assert response.status == "pending"
-
-
-class TestDataExportStatusResponse:
-    """Tests for DataExportStatusResponse schema validation."""
-
-    def test_status_response_creation(self):
-        """Test creating status response."""
-        now = datetime.now()
-        response = DataExportStatusResponse(
-            export_id="export_789",
-            status="processing",
-            progress_percent=50,
-            created_at=now,
-        )
-        assert response.export_id == "export_789"
-        assert response.status == "processing"
-        assert response.progress_percent == 50
-        assert response.download_url is None
-        assert response.expires_at is None
-        assert response.error_message is None
-        assert response.completed_at is None
-
-    def test_status_response_completed(self):
-        """Test completed status response."""
-        now = datetime.now()
-        response = DataExportStatusResponse(
-            export_id="export_complete",
-            status="completed",
-            progress_percent=100,
-            download_url="/uploads/exports/export_complete.json",
-            expires_at=now,
-            created_at=now,
-            completed_at=now,
-        )
-        assert response.status == "completed"
-        assert response.download_url is not None
-        assert response.progress_percent == 100
 
 
 class TestAvatarUploadResponse:

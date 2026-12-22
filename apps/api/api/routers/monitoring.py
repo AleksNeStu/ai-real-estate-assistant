@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, Request, status
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.dependencies import get_vector_store
@@ -20,7 +20,7 @@ from api.rbac import Permission
 from api.routers.catalogue import count_catalogue
 from config.settings import get_settings
 from db.database import get_db
-from vector_store.knowledge_store import KnowledgeStore
+from db.models import KnowledgeChunk
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Monitoring"])
@@ -243,17 +243,13 @@ async def monitoring_overview(
         except Exception as e:
             logger.warning("Failed to fetch cache stats: %s", e)
 
-    # Knowledge store stats (if RAG enabled)
-    knowledge_stats = {}
-    try:
-        store = KnowledgeStore()
-        stats = store.get_stats()
-        knowledge_stats = {
-            "documents": int(stats.get("documents", 0)),
-            "chunks": int(stats.get("chunks", 0)),
-        }
-    except Exception as e:
-        logger.warning("Failed to fetch knowledge store stats: %s", e)
+    documents = select(KnowledgeChunk.user_id, KnowledgeChunk.visitor, KnowledgeChunk.source)
+    knowledge_stats = {
+        "documents": await db.scalar(
+            select(func.count()).select_from(documents.distinct().subquery())
+        ),
+        "chunks": await db.scalar(select(func.count()).select_from(KnowledgeChunk)),
+    }
 
     return {
         "database": {

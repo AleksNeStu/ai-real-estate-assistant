@@ -149,9 +149,6 @@ export type {
   ProfileResponse,
   PrivacySettings,
   AvatarUploadResponse,
-  DataExportRequest,
-  DataExportResponse,
-  DataExportStatusResponse,
 } from './user';
 
 export type {

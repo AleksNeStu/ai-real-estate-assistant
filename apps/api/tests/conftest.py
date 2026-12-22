@@ -188,21 +188,18 @@ def clear_lru_caches() -> Iterator[None]:
     """Clear all lru_cache instances before each test.
 
     Prevents test isolation issues when tests run in parallel.
-    Particularly important for get_vector_store() and get_knowledge_store().
+    Particularly important for get_vector_store().
     """
     from api.dependencies import (
-        clear_knowledge_store_cache,
         clear_llm_cache,
         clear_vector_store_cache,
     )
 
     clear_vector_store_cache()
-    clear_knowledge_store_cache()
     clear_llm_cache()
     yield
     # Clear again after test
     clear_vector_store_cache()
-    clear_knowledge_store_cache()
     clear_llm_cache()
 
 

@@ -2,11 +2,12 @@ import asyncio
 import hashlib
 import json
 import logging
+import secrets
 import time
 import uuid
 from typing import Annotated, Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile, status
 from fastapi.responses import StreamingResponse
 from langchain_core.language_models import BaseChatModel
 
@@ -16,6 +17,12 @@ from api.models import RagQaRequest, RagQaResponse, RagResetResponse
 from config.settings import get_settings
 from core.security_utils import sanitize_for_log
 from services.citation_service import CitationService
+from services.knowledge import (
+    VISITOR_COOKIE,
+    VISITOR_KEEPS,
+    KnowledgeStore,
+    forget_old_visitors,
+)
 from utils.document_text_extractor import (
     DocumentTextExtractionError,
     OptionalDependencyMissingError,
@@ -30,7 +37,6 @@ from utils.streaming import (
     format_sse_heartbeat,
     should_send_heartbeat,
 )
-from vector_store.knowledge_store import KnowledgeStore
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["RAG"])
@@ -69,18 +75,16 @@ def _build_qa_prompt(context: str, question: str) -> str:
 @router.post("/rag/upload", tags=["RAG"])
 async def upload_documents(
     files: list[UploadFile],
-    store: Annotated[Optional[KnowledgeStore], Depends(get_knowledge_store)],
+    response: Response,
+    store: Annotated[KnowledgeStore, Depends(get_knowledge_store)],
 ):
     """
-    Upload documents and index for local RAG (CE-safe).
+    Keep documents to ask questions about. Only the caller can ask.
+
+    They belong to the account of the caller. Without one they belong to the
+    browser, which gets a cookie, and are deleted after 24 hours.
     PDF/DOCX require optional dependencies; unsupported types return a 422 when nothing is indexed.
     """
-    if not store:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Knowledge store is not available",
-        )
-
     if not files:
         raise HTTPException(status_code=400, detail="No files provided")
 
@@ -91,6 +95,19 @@ async def upload_documents(
 
     if len(files) > max_files:
         raise HTTPException(status_code=400, detail=f"Too many files (max {max_files})")
+
+    if not store.has_owner:
+        visitor = secrets.token_urlsafe(32)
+        store = KnowledgeStore(store.session, visitor=visitor)
+        response.set_cookie(
+            VISITOR_COOKIE,
+            visitor,
+            max_age=int(VISITOR_KEEPS.total_seconds()),
+            httponly=True,
+            secure=settings.environment.lower() == "production",
+            samesite="strict",
+        )
+    await forget_old_visitors(store.session)
 
     total_chunks = 0
     total_bytes = 0
@@ -143,12 +160,7 @@ async def upload_documents(
                 errors.append(f"{name}: No extractable text found")
                 continue
 
-            try:
-                added = store.ingest_text_segments(segments=filtered_segments, source=name)
-                total_chunks += added
-            except Exception as e:
-                logger.warning("Failed to ingest %s: %s", name, e)
-                errors.append(f"{name}: {e}")
+            total_chunks += await store.add(name, filtered_segments)
         except Exception as e:
             logger.warning("Failed to ingest %s: %s", name, e)
             errors.append(f"{name}: {e}")
@@ -164,23 +176,15 @@ async def upload_documents(
 
 @router.post("/rag/reset", tags=["RAG"], response_model=RagResetResponse)
 async def reset_rag_knowledge(
-    store: Annotated[Optional[KnowledgeStore], Depends(get_knowledge_store)],
+    store: Annotated[KnowledgeStore, Depends(get_knowledge_store)],
 ):
     """
-    Clear all indexed knowledge documents for local RAG (CE-safe).
+    Delete the documents of the caller.
     """
-    if not store:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Knowledge store is not available",
-        )
-
-    removed = store.clear()
-    stats = store.get_stats()
     return {
         "message": "Knowledge cleared",
-        "documents_removed": removed,
-        "documents_remaining": int(stats.get("documents", 0)),
+        "documents_removed": await store.clear(),
+        "documents_remaining": await store.count(),
     }
 
 
@@ -193,14 +197,14 @@ async def reset_rag_knowledge(
 async def rag_qa(
     rag_request: Annotated[RagQaRequest, Depends(parse_rag_qa_request)],
     req: Request,
-    store: Annotated[Optional[KnowledgeStore], Depends(get_knowledge_store)],
+    store: Annotated[KnowledgeStore, Depends(get_knowledge_store)],
     llm_details: Annotated[
         tuple[Optional[BaseChatModel], Optional[str], Optional[str]],
         Depends(get_rag_qa_llm_details),
     ],
 ):
     """
-    Simple QA over uploaded knowledge with citations.
+    Answer a question from the documents of the caller, with citations.
     If LLM is unavailable, returns concatenated context as answer.
     Supports SSE streaming when stream=true.
     """
@@ -212,7 +216,13 @@ async def rag_qa(
     if cache and not rag_request.stream:
         body_hash = hashlib.sha256(
             json.dumps(
-                {"question": rag_request.question, "top_k": rag_request.top_k},
+                {
+                    "question": rag_request.question,
+                    "top_k": rag_request.top_k,
+                    # An answer is made of somebody's documents. It is theirs, and
+                    # only until the documents change.
+                    "documents": await store.revision(),
+                },
                 sort_keys=True,
             ).encode()
         ).hexdigest()[:16]
@@ -220,23 +230,12 @@ async def rag_qa(
         if cached and isinstance(cached.data, dict) and "answer" in cached.data:
             return cached.data
 
-    if not store:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Knowledge store is not available",
-        )
-
     llm, effective_provider, effective_model = llm_details
     settings = get_settings()
 
-    # The knowledge store is a blocking client. The retrieval runs in a
-    # worker thread: on the event loop a slow search stops the whole
-    # deployment from answering, not only this request.
-    results = await asyncio.to_thread(
-        store.similarity_search_with_score,
-        rag_request.question,
-        k=rag_request.top_k,
-    )
+    results = await store.search(rag_request.question, k=rag_request.top_k)
+    # The answer takes seconds. The connection goes back to the pool first.
+    await store.session.commit()
     docs = [d for d, _s in results]
     scores = [s for _d, s in results]
 
@@ -333,7 +332,7 @@ async def rag_qa(
                             yield f"data: {json.dumps({'content': chunk_text}, ensure_ascii=False)}\n\n"
                     else:
                         # Fallback to non-streaming invoke
-                        msg = llm.invoke(prompt)
+                        msg = await asyncio.to_thread(llm.invoke, prompt)
                         content = getattr(msg, "content", str(msg))
                         yield f"data: {json.dumps({'content': content}, ensure_ascii=False)}\n\n"
                         stream_metrics.record_chunk(len(content.encode("utf-8")))
@@ -392,7 +391,7 @@ async def rag_qa(
     if llm:
         try:
             prompt = _build_qa_prompt(context, rag_request.question)
-            msg = llm.invoke(prompt)
+            msg = await asyncio.to_thread(llm.invoke, prompt)
             content = getattr(msg, "content", str(msg))
             base_response["answer"] = content
             base_response["llm_used"] = True

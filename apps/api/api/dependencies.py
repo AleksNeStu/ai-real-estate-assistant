@@ -22,7 +22,7 @@ from agents.services.valuation import (
     SimpleValuationProvider,
     ValuationProvider,
 )
-from api.deps.auth import get_proven_user_email
+from api.deps.auth import get_current_user_optional, get_proven_user_email
 from api.models import RagQaRequest
 from config.settings import settings
 from db.database import get_db
@@ -33,6 +33,7 @@ from models.provider_factory import (
     provider_key_fingerprint,
 )
 from services.buyer_memory_service import BuyerMemoryService
+from services.knowledge import VISITOR_COOKIE, KnowledgeStore
 from services.model_preference_service import SYSTEM_DEFAULTS, ModelPreferenceService
 from utils.circuit import get_circuit_breaker_manager
 from utils.free_tier import should_use_demo_llm
@@ -42,7 +43,6 @@ if TYPE_CHECKING:
     from services.esignature_service import ESignatureService
     from services.template_service import TemplateService
     from vector_store.chroma_store import ChromaPropertyStore
-    from vector_store.knowledge_store import KnowledgeStore
 
 logger = logging.getLogger(__name__)
 
@@ -51,13 +51,6 @@ try:
 except Exception as e:
     logger.warning("ChromaPropertyStore not available, vector search disabled: %s", e)
     ChromaPropertyStore = None  # type: ignore
-
-try:
-    from vector_store.knowledge_store import KnowledgeStore  # type: ignore
-except Exception as e:
-    logger.warning("KnowledgeStore not available, knowledge RAG disabled: %s", e)
-    KnowledgeStore = None  # type: ignore
-
 
 _vector_store_instance: Optional["ChromaPropertyStore"] = None
 _vector_store_lock = threading.Lock()
@@ -510,14 +503,6 @@ def clear_vector_store_cache() -> None:
     _clear_vector_store_cache()
 
 
-def clear_knowledge_store_cache() -> None:
-    """Clear knowledge store cache.
-
-    Useful for testing to ensure fresh state between tests.
-    """
-    get_knowledge_store.cache_clear()
-
-
 # =============================================================================
 # Task-Specific Model Preferences (Task #87)
 # =============================================================================
@@ -797,23 +782,15 @@ def get_crm_connector() -> Optional[CRMConnector]:
     return WebhookCRMConnector(url)
 
 
-@lru_cache()
-def get_knowledge_store() -> Optional[KnowledgeStore]:
-    """
-    Get cached knowledge store instance for RAG uploads (CE-safe).
-    Returns None if embeddings are not available.
-    """
-    if KnowledgeStore is None:
-        return None
-    try:
-        store = KnowledgeStore(
-            persist_directory=str(settings.chroma_dir),
-            collection_name="knowledge",
-        )
-        return store
-    except Exception as e:
-        logger.warning("Knowledge store initialization failed: %s", e)
-        return None
+async def get_knowledge_store(
+    request: Request,
+    user: Annotated[Optional[User], Depends(get_current_user_optional)],
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> KnowledgeStore:
+    """The documents of the caller: of their account, or of their browser."""
+    if user:
+        return KnowledgeStore(session, user_id=user.id)
+    return KnowledgeStore(session, visitor=request.cookies.get(VISITOR_COOKIE))
 
 
 def get_data_enrichment_service() -> Optional[DataEnrichmentService]:

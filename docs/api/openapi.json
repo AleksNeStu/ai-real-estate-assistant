@@ -4689,147 +4689,6 @@
         "title": "DataEnrichmentResponse",
         "type": "object"
       },
-      "DataExportRequest": {
-        "description": "Schema for requesting GDPR data export.",
-        "properties": {
-          "format": {
-            "default": "json",
-            "title": "Format",
-            "type": "string"
-          },
-          "include_documents": {
-            "default": true,
-            "title": "Include Documents",
-            "type": "boolean"
-          },
-          "include_favorites": {
-            "default": true,
-            "title": "Include Favorites",
-            "type": "boolean"
-          },
-          "include_search_history": {
-            "default": true,
-            "title": "Include Search History",
-            "type": "boolean"
-          }
-        },
-        "title": "DataExportRequest",
-        "type": "object"
-      },
-      "DataExportResponse": {
-        "description": "GDPR data export response.",
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "export_id": {
-            "title": "Export Id",
-            "type": "string"
-          },
-          "format": {
-            "title": "Format",
-            "type": "string"
-          },
-          "includes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Includes",
-            "type": "array"
-          },
-          "status": {
-            "default": "pending",
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "export_id",
-          "format",
-          "includes",
-          "created_at"
-        ],
-        "title": "DataExportResponse",
-        "type": "object"
-      },
-      "DataExportStatusResponse": {
-        "description": "Schema for export job status.",
-        "properties": {
-          "completed_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Completed At"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "download_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Download Url"
-          },
-          "error_message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error Message"
-          },
-          "expires_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expires At"
-          },
-          "export_id": {
-            "title": "Export Id",
-            "type": "string"
-          },
-          "progress_percent": {
-            "default": 0,
-            "title": "Progress Percent",
-            "type": "integer"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "export_id",
-          "status",
-          "created_at"
-        ],
-        "title": "DataExportStatusResponse",
-        "type": "object"
-      },
       "DataSourceCreate": {
         "description": "Request model for creating a data source.",
         "properties": {
@@ -19760,6 +19619,20 @@
         ],
         "title": "SharedCMAReportResponse",
         "description": "A CMA report as anyone with its link sees it. It does not name the owner."
+      },
+      "AccountDeletion": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "AccountDeletion",
+        "description": "The address of the account, typed by the person who deletes it."
       }
     },
     "securitySchemes": {
@@ -31377,6 +31250,62 @@
         "tags": [
           "Profile"
         ]
+      },
+      "delete": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Delete Profile",
+        "description": "Delete the account, its data and its files. There is no way back.",
+        "operationId": "delete_profile_api_v1_profile_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/profile/avatar": {
@@ -31496,87 +31425,22 @@
       }
     },
     "/api/v1/profile/export": {
-      "post": {
-        "description": "Request GDPR data export (async processing).",
-        "operationId": "request_data_export_api_v1_profile_export_post",
-        "parameters": [
-          {
-            "in": "cookie",
-            "name": "access_token",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Access Token"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DataExportRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataExportResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Request Data Export",
-        "tags": [
-          "Profile"
-        ]
-      }
-    },
-    "/api/v1/profile/export/{export_id}": {
       "get": {
-        "description": "Get data export job status.",
-        "operationId": "get_export_status_api_v1_profile_export__export_id__get",
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Export Data",
+        "description": "Everything this service holds about the account, as one JSON file.",
+        "operationId": "export_data_api_v1_profile_export_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
-            "in": "path",
-            "name": "export_id",
-            "required": true,
-            "schema": {
-              "title": "Export Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "cookie",
             "name": "access_token",
+            "in": "cookie",
             "required": false,
             "schema": {
               "anyOf": [
@@ -31593,35 +31457,24 @@
         ],
         "responses": {
           "200": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataExportStatusResponse"
-                }
+                "schema": {}
               }
-            },
-            "description": "Successful Response"
+            }
           },
           "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Validation Error"
+            }
           }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Export Status",
-        "tags": [
-          "Profile"
-        ]
+        }
       }
     },
     "/api/v1/profile/privacy": {
@@ -32053,7 +31906,7 @@
     },
     "/api/v1/rag/qa": {
       "post": {
-        "description": "Simple QA over uploaded knowledge with citations.\nIf LLM is unavailable, returns concatenated context as answer.\nSupports SSE streaming when stream=true.",
+        "description": "Answer a question from the documents of the caller, with citations.\nIf LLM is unavailable, returns concatenated context as answer.\nSupports SSE streaming when stream=true.",
         "operationId": "rag_qa_api_v1_rag_qa_post",
         "parameters": [
           {
@@ -32189,7 +32042,7 @@
     },
     "/api/v1/rag/reset": {
       "post": {
-        "description": "Clear all indexed knowledge documents for local RAG (CE-safe).",
+        "description": "Delete the documents of the caller.",
         "operationId": "reset_rag_knowledge_api_v1_rag_reset_post",
         "responses": {
           "200": {
@@ -32201,23 +32054,54 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Reset Rag Knowledge",
         "tags": [
           "RAG",
           "RAG"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },
     "/api/v1/rag/upload": {
       "post": {
-        "description": "Upload documents and index for local RAG (CE-safe).\nPDF/DOCX require optional dependencies; unsupported types return a 422 when nothing is indexed.",
+        "description": "Keep documents to ask questions about. Only the caller can ask.\n\nThey belong to the account of the caller. Without one they belong to the\nbrowser, which gets a cookie, and are deleted after 24 hours.\nPDF/DOCX require optional dependencies; unsupported types return a 422 when nothing is indexed.",
         "operationId": "upload_documents_api_v1_rag_upload_post",
         "requestBody": {
           "content": {
@@ -32252,12 +32136,33 @@
         "security": [
           {
             "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "Upload Documents",
         "tags": [
           "RAG",
           "RAG"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
         ]
       }
     },

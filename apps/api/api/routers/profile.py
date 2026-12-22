@@ -1,20 +1,24 @@
 """Profile management router (Task #88: User Profile Management)."""
 
-import json
 import logging
 import os
-from datetime import UTC, datetime, timedelta
-from typing import Any, Optional
+from datetime import UTC, datetime
+from typing import Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.deps.auth import get_current_active_user
+from api.routers.auth_jwt.security import _clear_auth_cookies
+from api.routers.leads.privacy import _is_demo_actor
 from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.models import User
+from models.user_model_preferences import MODEL_PREFS_MANAGER
+from services.account_data import delete_account, export_account, remove_files
 
 logger = logging.getLogger(__name__)
 
@@ -25,9 +29,6 @@ router = APIRouter(prefix="/profile", tags=["Profile"])
 _AVATAR_UPLOAD_DIR = "uploads/avatars"
 _AVATAR_MAX_SIZE_BYTES = 2 * 1024 * 1024  # 2 MB
 _AVATAR_ALLOWED_TYPES = {"image/png", "image/jpeg", "image/webp"}
-
-# In-memory storage for export jobs (dev mode)
-_export_jobs: dict[str, dict] = {}
 
 
 # --- Pydantic Models ---
@@ -82,51 +83,13 @@ class AvatarUploadResponse(BaseModel):
     message: str = "Avatar uploaded successfully"
 
 
-class DataExportRequest(BaseModel):
-    """Schema for requesting GDPR data export."""
+class AccountDeletion(BaseModel):
+    """The address of the account, typed by the person who deletes it."""
 
-    format: str = "json"  # json or csv
-    include_favorites: bool = True
-    include_search_history: bool = True
-    include_documents: bool = True
-
-
-class DataExportResponse(BaseModel):
-    """GDPR data export response."""
-
-    export_id: str
-    status: str = "pending"  # pending, processing, completed, failed
-    format: str
-    includes: list[str]
-    created_at: datetime
-
-
-class DataExportStatusResponse(BaseModel):
-    """Schema for export job status."""
-
-    export_id: str
-    status: str
-    progress_percent: int = 0
-    download_url: Optional[str] = None
-    expires_at: Optional[datetime] = None
-    error_message: Optional[str] = None
-    created_at: datetime
-    completed_at: Optional[datetime] = None
+    email: str
 
 
 # --- Helper Functions ---
-
-
-def _get_export_includes(export_request: DataExportRequest) -> list[str]:
-    """Get list of included data types for export."""
-    includes = []
-    if export_request.include_favorites:
-        includes.append("favorites")
-    if export_request.include_search_history:
-        includes.append("saved_searches")
-    if export_request.include_documents:
-        includes.append("documents")
-    return includes
 
 
 def _delete_avatar_file(avatar_path: str) -> None:
@@ -282,224 +245,38 @@ async def update_privacy_settings(
     return ProfileResponse.model_validate(user)
 
 
-@router.post("/export", response_model=DataExportResponse)
-async def request_data_export(
-    export_request: DataExportRequest,
-    background_tasks: BackgroundTasks,
+@router.get("/export", response_class=JSONResponse)
+async def export_data(
     user: User = Depends(get_current_active_user),
     session: AsyncSession = Depends(get_db),
-):
-    """Request GDPR data export (async processing)."""
-    # Check rate limit (1 export per day per user)
-    if user.data_export_requested_at:
-        # Handle both timezone-aware and naive datetimes
-        last_request = user.data_export_requested_at
-        if last_request.tzinfo is None:
-            # Naive datetime - assume UTC
-            last_request = last_request.replace(tzinfo=UTC)
-        time_since_last = datetime.now(UTC) - last_request
-        if time_since_last.total_seconds() < 86400:  # 24 hours
-            wait_seconds = int(86400 - time_since_last.total_seconds())
-            raise HTTPException(
-                status_code=429,
-                detail=f"Rate limit exceeded. Please wait {wait_seconds // 3600} hours before requesting another export.",
-            )
-
-    # Create export job
-    export_id = f"export_{user.id}_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}"
-
-    # Initialize job status
-    _export_jobs[export_id] = {
-        "export_id": export_id,
-        "status": "pending",
-        "progress_percent": 0,
-        "user_id": user.id,
-        "created_at": datetime.now(UTC),
+) -> Response:
+    """Everything this service holds about the account, as one JSON file."""
+    data = {
+        "exported_at": datetime.now(UTC),
+        **await export_account(session, user),
     }
-
-    # Update user's export request timestamp
-    user.data_export_requested_at = datetime.now(UTC)
-    session.add(user)
-    await session.commit()
-
-    # Start background export processing
-    background_tasks.add_task(
-        _process_data_export,
-        user.id,
-        export_id,
-        export_request.model_dump(),
-    )
-
-    return DataExportResponse(
-        export_id=export_id,
-        status="pending",
-        format=export_request.format,
-        includes=_get_export_includes(export_request),
-        created_at=datetime.now(UTC),
+    return JSONResponse(
+        jsonable_encoder(data),
+        headers={"Content-Disposition": 'attachment; filename="my-data.json"'},
     )
 
 
-@router.get("/export/{export_id}", response_model=DataExportStatusResponse)
-async def get_export_status(
-    export_id: str,
+@router.delete("", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_profile(
+    confirmation: AccountDeletion,
+    response: Response,
     user: User = Depends(get_current_active_user),
-):
-    """Get data export job status."""
-    job = _export_jobs.get(export_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Export job not found")
-
-    # Check if job belongs to user
-    if job["user_id"] != user.id:
-        raise HTTPException(status_code=403, detail="Access denied")
-
-    return DataExportStatusResponse(
-        export_id=job["export_id"],
-        status=job["status"],
-        progress_percent=job["progress_percent"],
-        download_url=job.get("download_url"),
-        expires_at=job.get("expires_at"),
-        error_message=job.get("error_message"),
-        created_at=job["created_at"],
-        completed_at=job.get("completed_at"),
-    )
-
-
-# --- Background Task Functions ---
-
-
-async def _process_data_export(
-    user_id: str,
-    export_id: str,
-    export_request: dict,
+    session: AsyncSession = Depends(get_db),
 ) -> None:
-    """Process GDPR data export in background."""
-    try:
-        _export_jobs[export_id]["status"] = "processing"
-        _export_jobs[export_id]["progress_percent"] = 10
-
-        # Get user from database
-        from db.database import get_db_context
-
-        async with get_db_context() as session:
-            result = await session.execute(select(User).where(User.id == user_id))
-            user = result.scalar_one_or_none()
-
-            if not user:
-                raise ValueError(f"User {user_id} not found")
-
-            # Gather all user data
-            export_data: dict[str, Any] = {
-                "user": {
-                    "id": user.id,
-                    "email": user.email,
-                    "full_name": user.full_name,
-                    "phone": user.phone,
-                    "bio": user.bio,
-                    "timezone": user.timezone,
-                    "language": user.language,
-                    "created_at": user.created_at.isoformat() if user.created_at else None,
-                    "last_login_at": user.last_login_at.isoformat() if user.last_login_at else None,
-                },
-                "privacy_settings": user.privacy_settings,
-            }
-
-            _export_jobs[export_id]["progress_percent"] = 30
-
-            # Add favorites if requested
-            if export_request.get("include_favorites"):
-                from db.repositories import FavoriteRepository
-
-                fav_repo = FavoriteRepository(session)
-                favorites = await fav_repo.get_by_user(user_id)
-                export_data["favorites"] = [
-                    {
-                        "id": fav.id,
-                        "property_id": fav.property_id,
-                        "notes": fav.notes,
-                        "created_at": fav.created_at.isoformat() if fav.created_at else None,
-                    }
-                    for fav in favorites
-                ]
-
-            _export_jobs[export_id]["progress_percent"] = 50
-
-            # Add saved searches if requested
-            if export_request.get("include_search_history"):
-                from db.repositories import SavedSearchRepository
-
-                search_repo = SavedSearchRepository(session)
-                searches = await search_repo.get_by_user(user_id)
-                export_data["saved_searches"] = [
-                    {
-                        "id": s.id,
-                        "name": s.name,
-                        "filters": s.filters,
-                        "created_at": s.created_at.isoformat() if s.created_at else None,
-                    }
-                    for s in searches
-                ]
-
-            _export_jobs[export_id]["progress_percent"] = 70
-
-            # Add documents metadata if requested
-            if export_request.get("include_documents"):
-                from db.models import DocumentDB
-
-                docs_result = await session.execute(
-                    select(DocumentDB).where(DocumentDB.user_id == user_id)
-                )
-                docs = docs_result.scalars().all()
-                export_data["documents"] = [
-                    {
-                        "id": doc.id,
-                        "original_filename": doc.original_filename,
-                        "file_type": doc.file_type,
-                        "category": doc.category,
-                        "created_at": doc.created_at.isoformat() if doc.created_at else None,
-                    }
-                    for doc in docs
-                ]
-
-            _export_jobs[export_id]["progress_percent"] = 90
-
-        # Generate JSON export
-        export_json = json.dumps(export_data, indent=2, default=str)
-
-        # Ensure export directory exists
-        export_dir = "uploads/exports"
-        os.makedirs(export_dir, exist_ok=True)
-
-        # Save to file
-        export_path = os.path.join(export_dir, f"{export_id}.json")
-        with open(export_path, "w") as f:
-            f.write(export_json)
-
-        # Generate download URL (expires in 24 hours)
-        expires_at = datetime.now(UTC) + timedelta(hours=24)
-
-        # Update job status
-        _export_jobs[export_id].update(
-            {
-                "status": "completed",
-                "progress_percent": 100,
-                "download_url": f"/uploads/exports/{export_id}.json",
-                "expires_at": expires_at,
-                "completed_at": datetime.now(UTC),
-            }
+    """Delete the account, its data and its files. There is no way back."""
+    if _is_demo_actor(user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "The demo account cannot be deleted")
+    if confirmation.email.strip().lower() != user.email.lower():
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "This is not the e-mail address of the account"
         )
-
-        logger.info(
-            "Data export %s completed for user %s",
-            sanitize_for_log(export_id),
-            sanitize_for_log(user_id),
-        )
-
-    except Exception as e:
-        logger.error("Data export failed: %s", sanitize_for_log(e))
-        _export_jobs[export_id].update(
-            {
-                "status": "failed",
-                "error_message": str(e),
-            }
-        )
+    files = await delete_account(session, user)
+    await session.commit()
+    remove_files(files)
+    MODEL_PREFS_MANAGER.forget(user.email)
+    _clear_auth_cookies(response)

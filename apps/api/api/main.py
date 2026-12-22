@@ -363,29 +363,23 @@ async def startup_event():
     #     catalogue and an empty vector index. Measured 2026-11-06 on the public
     #     deployment: /api/v1/search returned {"results":[],"count":0}.
     #
-    #     It runs when accounts are on or a seed step is going to write. The call
-    #     creates the tables, or upgrades those of an earlier release.
+    #     The call creates the tables, or upgrades those of an earlier release.
     #
     #     A failure stops the start. It used to be one line in the log: the
     #     service then reported itself healthy with no accounts, no leads and an
     #     empty catalogue, and nothing said why.
-    _seeding = (
-        os.getenv("SEED_ON_STARTUP", "false").lower() == "true"
-        or os.getenv("DEMO_MODE", "false").lower() == "true"
-    )
-    if settings.auth_jwt_enabled or _seeding:
-        logger.info("Initializing Database Schema...")
-        from db.database import get_engine, init_db
+    logger.info("Initializing Database Schema...")
+    from db.database import get_engine, init_db
 
-        try:
-            await init_db()
-            logger.info("Database schema initialized successfully.")
-        except Exception:
-            logger.critical(
-                "The database cannot be opened or upgraded: %s. Check DATABASE_URL.",
-                get_engine().url.render_as_string(hide_password=True),
-            )
-            raise
+    try:
+        await init_db()
+        logger.info("Database schema initialized successfully.")
+    except Exception:
+        logger.critical(
+            "The database cannot be opened or upgraded: %s. Check DATABASE_URL.",
+            get_engine().url.render_as_string(hide_password=True),
+        )
+        raise
 
     # 1.05 Free the data sources whose sync died with the process that ran it.
     #      A source left in `syncing` by a deployment that was replaced in the

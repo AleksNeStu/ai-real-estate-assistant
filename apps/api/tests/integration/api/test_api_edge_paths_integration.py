@@ -253,8 +253,6 @@ async def test_the_readiness_probe_answers_with_its_checks(db_session):
 
 
 # ---------------------------------------------------------------------------
-# profile: the export
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.asyncio

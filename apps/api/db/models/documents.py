@@ -295,3 +295,26 @@ class SignedDocumentDB(Base):
 
     def __repr__(self) -> str:
         return f"<SignedDocumentDB(id={self.id[:8]}..., request_id={self.signature_request_id[:8]}...)>"
+
+
+class KnowledgeChunk(Base):
+    """A piece of a document somebody asks questions about.
+
+    It belongs to an account, or to the browser of a visitor without one.
+    """
+
+    __tablename__ = "knowledge_chunks"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    user_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    # The hash of the visitor's cookie.
+    visitor: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
+    source: Mapped[str] = mapped_column(String(255), nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    details: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )

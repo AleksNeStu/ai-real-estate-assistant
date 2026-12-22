@@ -4156,6 +4156,32 @@ Update current user's profile (partial update).
 | 200 | Successful Response | ProfileResponse |
 | 422 | Validation Error | HTTPValidationError |
 
+## DELETE /api/v1/profile
+
+**Summary**: Delete Profile
+
+**Tags**: Profile
+
+Delete the account, its data and its files. There is no way back.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: AccountDeletion
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
 ## POST /api/v1/profile/avatar
 
 **Summary**: Upload Avatar
@@ -4203,13 +4229,13 @@ Delete user's avatar.
 | 200 | Successful Response | object |
 | 422 | Validation Error | HTTPValidationError |
 
-## POST /api/v1/profile/export
+## GET /api/v1/profile/export
 
-**Summary**: Request Data Export
+**Summary**: Export Data
 
 **Tags**: Profile
 
-Request GDPR data export (async processing).
+Everything this service holds about the account, as one JSON file.
 
 **Parameters**
 
@@ -4217,38 +4243,11 @@ Request GDPR data export (async processing).
 |---|---|---|---|---|
 | access_token | cookie | string \| null | no |  |
 
-**Request Body**
-
-- Required: yes
-- application/json: DataExportRequest
-
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
-| 200 | Successful Response | DataExportResponse |
-| 422 | Validation Error | HTTPValidationError |
-
-## GET /api/v1/profile/export/{export_id}
-
-**Summary**: Get Export Status
-
-**Tags**: Profile
-
-Get data export job status.
-
-**Parameters**
-
-| Name | In | Type | Required | Description |
-|---|---|---|---|---|
-| export_id | path | string | yes |  |
-| access_token | cookie | string \| null | no |  |
-
-**Responses**
-
-| Status | Description | Body (application/json) |
-|---|---|---|
-| 200 | Successful Response | DataExportStatusResponse |
+| 200 | Successful Response | object |
 | 422 | Validation Error | HTTPValidationError |
 
 ## PUT /api/v1/profile/privacy
@@ -4508,7 +4507,7 @@ Get VAPID public key for browser push subscription. This endpoint is public (no 
 
 **Tags**: RAG, RAG
 
-Simple QA over uploaded knowledge with citations. If LLM is unavailable, returns concatenated context as answer. Supports SSE streaming when stream=true.
+Answer a question from the documents of the caller, with citations. If LLM is unavailable, returns concatenated context as answer. Supports SSE streaming when stream=true.
 
 **Parameters**
 
@@ -4538,13 +4537,20 @@ Simple QA over uploaded knowledge with citations. If LLM is unavailable, returns
 
 **Tags**: RAG, RAG
 
-Clear all indexed knowledge documents for local RAG (CE-safe).
+Delete the documents of the caller.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | RagResetResponse |
+| 422 | Validation Error | HTTPValidationError |
 
 ## POST /api/v1/rag/upload
 
@@ -4552,7 +4558,13 @@ Clear all indexed knowledge documents for local RAG (CE-safe).
 
 **Tags**: RAG, RAG
 
-Upload documents and index for local RAG (CE-safe). PDF/DOCX require optional dependencies; unsupported types return a 422 when nothing is indexed.
+Keep documents to ask questions about. Only the caller can ask. They belong to the account of the caller. Without one they belong to the browser, which gets a cookie, and are deleted after 24 hours. PDF/DOCX require optional dependencies; unsupported types return a 422 when nothing is indexed.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 

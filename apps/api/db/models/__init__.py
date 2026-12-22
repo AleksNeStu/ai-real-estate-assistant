@@ -29,6 +29,7 @@ from .collections import (
 from .documents import (
     DocumentDB,
     DocumentTemplateDB,
+    KnowledgeChunk,
     SignatureRequestDB,
     SignedDocumentDB,
 )
@@ -89,6 +90,7 @@ __all__ = [
     "Deal",
     "DocumentDB",
     "DocumentTemplateDB",
+    "KnowledgeChunk",
     "EmailVerificationToken",
     "FavoriteDB",
     "FilterPresetDB",

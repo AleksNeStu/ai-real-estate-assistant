@@ -25,9 +25,8 @@ import {
   updateProfile,
   uploadAvatar,
   deleteAvatar,
-  updatePrivacySettings,
-  requestDataExport,
-  getExportStatus,
+  downloadMyData,
+  deleteAccount,
 } from '@/lib/api/user';
 
 import { ApiError } from '@/lib/api/client';
@@ -516,81 +515,27 @@ describe('user.ts API', () => {
     });
   });
 
-  describe('updatePrivacySettings', () => {
-    it('updates privacy settings via PUT with credentials', async () => {
-      const result = { id: 'user-1', email: 'john@example.com', privacy: 'private' };
-      mockFetch.mockResolvedValueOnce(createMockResponse(result));
+  describe('downloadMyData', () => {
+    it('returns the file', async () => {
+      const file = new Blob(['{}']);
+      (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true, blob: async () => file });
 
-      const input = { profile_visibility: 'private', show_activity: false };
-      const response = await updatePrivacySettings(input);
-
-      expectCalledWithPath(`${API_BASE}/profile/privacy`);
-      const init = mockFetch.mock.calls[0][1] as RequestInit;
-      expect(init.method).toBe('PUT');
-      expect(init.credentials).toBe('include');
-      expect(JSON.parse(init.body as string)).toEqual(input);
-      expect(response.id).toBe('user-1');
-    });
-
-    it('throws on error', async () => {
-      mockFetch.mockResolvedValueOnce(createErrorResponse('Bad request', 400));
-
-      await expect(updatePrivacySettings({})).rejects.toThrow(ApiError);
-    });
-  });
-
-  describe('requestDataExport', () => {
-    it('requests data export via POST with credentials', async () => {
-      const result = { export_id: 'export-1', status: 'processing', estimated_time_minutes: 5 };
-      mockFetch.mockResolvedValueOnce(createMockResponse(result));
-
-      const input = { format: 'json' as const };
-      const response = await requestDataExport(input);
-
+      expect(await downloadMyData()).toBe(file);
       expectCalledWithPath(`${API_BASE}/profile/export`);
-      const init = mockFetch.mock.calls[0][1] as RequestInit;
-      expect(init.method).toBe('POST');
-      expect(init.credentials).toBe('include');
-      expect(JSON.parse(init.body as string)).toEqual(input);
-      expect(response.export_id).toBe('export-1');
-    });
-
-    it('throws on error', async () => {
-      mockFetch.mockResolvedValueOnce(createErrorResponse('Error', 500));
-
-      await expect(requestDataExport({})).rejects.toThrow(ApiError);
     });
   });
 
-  describe('getExportStatus', () => {
-    it('fetches export status via GET with credentials', async () => {
-      const result = {
-        export_id: 'export-1',
-        status: 'completed',
-        download_url: 'https://cdn.example.com/export.zip',
-      };
-      mockFetch.mockResolvedValueOnce(createMockResponse(result));
+  describe('deleteAccount', () => {
+    it('sends the address that confirms it', async () => {
+      (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true });
 
-      const response = await getExportStatus('export-1');
+      await deleteAccount('anna@example.com');
 
-      const calledUrl = mockFetch.mock.calls[0][0] as string;
-      expect(calledUrl).toContain(`${API_BASE}/profile/export/export-1`);
-      const init = mockFetch.mock.calls[0][1] as RequestInit;
-      expect(init.method).toBe('GET');
-      expect(init.credentials).toBe('include');
-      expect(response.status).toBe('completed');
-    });
-
-    it('throws on error', async () => {
-      mockFetch.mockResolvedValueOnce(createErrorResponse('Not found', 404));
-
-      await expect(getExportStatus('bad-id')).rejects.toThrow(ApiError);
+      const [, request] = (global.fetch as jest.Mock).mock.calls[0];
+      expect(request.method).toBe('DELETE');
+      expect(JSON.parse(request.body)).toEqual({ email: 'anna@example.com' });
     });
   });
-
-  // =========================================================================
-  // Re-exports
-  // =========================================================================
 
   describe('ApiError', () => {
     it('is available from client module', () => {

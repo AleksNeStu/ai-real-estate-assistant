@@ -6,11 +6,7 @@
 import type {
   ProfileUpdate,
   ProfileResponse,
-  PrivacySettings,
   AvatarUploadResponse,
-  DataExportRequest,
-  DataExportResponse,
-  DataExportStatusResponse,
   UserActivitySummary,
   UserActivityTrendsResponse,
   RagQaRequest,
@@ -245,39 +241,27 @@ export async function deleteAvatar(): Promise<void> {
 }
 
 /**
- * Update privacy settings
+ * Everything the deployment holds about the account, as one JSON file.
  */
-export async function updatePrivacySettings(settings: PrivacySettings): Promise<ProfileResponse> {
-  const response = await safeFetch(`${getApiUrl()}/profile/privacy`, {
-    method: 'PUT',
-    headers: buildHeaders(),
-    credentials: 'include',
-    body: JSON.stringify(settings),
-  });
-  return handleResponse<ProfileResponse>(response);
-}
-
-/**
- * Request GDPR data export
- */
-export async function requestDataExport(request: DataExportRequest): Promise<DataExportResponse> {
+export async function downloadMyData(): Promise<Blob> {
   const response = await safeFetch(`${getApiUrl()}/profile/export`, {
-    method: 'POST',
-    headers: buildHeaders(),
-    credentials: 'include',
-    body: JSON.stringify(request),
-  });
-  return handleResponse<DataExportResponse>(response);
-}
-
-/**
- * Get data export job status
- */
-export async function getExportStatus(exportId: string): Promise<DataExportStatusResponse> {
-  const response = await safeFetch(`${getApiUrl()}/profile/export/${exportId}`, {
     method: 'GET',
     headers: buildHeaders(),
     credentials: 'include',
   });
-  return handleResponse<DataExportStatusResponse>(response);
+  if (!response.ok) await handleResponse(response);
+  return response.blob();
+}
+
+/**
+ * Delete the account and its data. The address of the account confirms it.
+ */
+export async function deleteAccount(email: string): Promise<void> {
+  const response = await safeFetch(`${getApiUrl()}/profile`, {
+    method: 'DELETE',
+    headers: buildHeaders(),
+    credentials: 'include',
+    body: JSON.stringify({ email }),
+  });
+  if (!response.ok) await handleResponse(response);
 }

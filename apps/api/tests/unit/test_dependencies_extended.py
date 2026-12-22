@@ -5,8 +5,7 @@ Covers:
 - _create_llm_with_api_key()
 - _set_provider_api_key() / _restore_provider_api_key()
 - _create_llm_with_multi_key_fallback()
-- clear_llm_cache() / clear_vector_store_cache() / clear_knowledge_store_cache()
-- get_knowledge_store() (None module path)
+- clear_llm_cache() / clear_vector_store_cache()
 - get_agent() with different store types
 - get_enrichment_pipeline()
 - get_enrichment_status()
@@ -32,14 +31,12 @@ from api.dependencies import (
     _create_llm_with_multi_key_fallback,
     _restore_provider_api_key,
     _set_provider_api_key,
-    clear_knowledge_store_cache,
     clear_llm_cache,
     clear_vector_store_cache,
     get_agent,
     get_enrichment_pipeline,
     get_enrichment_status,
     get_esignature_service,
-    get_knowledge_store,
     get_llm,
     get_llm_for_task,
     get_optional_llm_for_task,
@@ -102,11 +99,9 @@ def _reset_caches():
     """Clear all LRU caches before and after every test."""
     clear_llm_cache()
     clear_vector_store_cache()
-    clear_knowledge_store_cache()
     yield
     clear_llm_cache()
     clear_vector_store_cache()
-    clear_knowledge_store_cache()
 
 
 # ===========================================================================
@@ -512,10 +507,6 @@ class TestClearCaches:
         clear_vector_store_cache()
         clear_vector_store_cache()
 
-    def test_clear_knowledge_store_cache_does_not_raise(self):
-        clear_knowledge_store_cache()
-        clear_knowledge_store_cache()
-
     def test_clear_llm_cache_clears_factory(self, monkeypatch):
         """Verify clear_llm_cache also clears ModelProviderFactory cache."""
         mock_clear = MagicMock()
@@ -542,71 +533,6 @@ class TestClearCaches:
         s2 = get_vector_store()
         assert s1 is not s2
         assert call_count == 2
-
-    def test_knowledge_store_cache_cleared_returns_fresh(self, monkeypatch):
-        call_count = 0
-
-        class _CountingKS:
-            def __init__(self, *args, **kwargs):
-                nonlocal call_count
-                call_count += 1
-                self.id = call_count
-
-        get_knowledge_store.cache_clear()
-        monkeypatch.setattr(deps, "KnowledgeStore", _CountingKS)
-
-        s1 = get_knowledge_store()
-        clear_knowledge_store_cache()
-        s2 = get_knowledge_store()
-        assert s1 is not s2
-        assert call_count == 2
-
-
-# ===========================================================================
-# get_knowledge_store
-# ===========================================================================
-
-
-class TestGetKnowledgeStore:
-    """Tests for get_knowledge_store."""
-
-    def test_returns_none_when_module_is_none(self, monkeypatch):
-        get_knowledge_store.cache_clear()
-        monkeypatch.setattr(deps, "KnowledgeStore", None)
-        result = get_knowledge_store()
-        assert result is None
-
-    def test_returns_store_on_success(self, monkeypatch):
-        class _GoodStore:
-            def __init__(self, *args, **kwargs):
-                self.initialized = True
-
-        get_knowledge_store.cache_clear()
-        monkeypatch.setattr(deps, "KnowledgeStore", _GoodStore)
-        result = get_knowledge_store()
-        assert result is not None
-        assert result.initialized is True
-
-    def test_returns_none_on_exception(self, monkeypatch):
-        class _BadStore:
-            def __init__(self, *args, **kwargs):
-                raise RuntimeError("init failed")
-
-        get_knowledge_store.cache_clear()
-        monkeypatch.setattr(deps, "KnowledgeStore", _BadStore)
-        result = get_knowledge_store()
-        assert result is None
-
-    def test_caches_result(self, monkeypatch):
-        class _OkStore:
-            def __init__(self, *args, **kwargs):
-                pass
-
-        get_knowledge_store.cache_clear()
-        monkeypatch.setattr(deps, "KnowledgeStore", _OkStore)
-        s1 = get_knowledge_store()
-        s2 = get_knowledge_store()
-        assert s1 is s2
 
 
 # ===========================================================================

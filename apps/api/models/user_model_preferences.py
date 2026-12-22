@@ -88,6 +88,11 @@ class UserModelPreferencesManager:
         self.save_preferences(prefs)
         return prefs
 
+    def forget(self, user_email: str) -> None:
+        """Drop what is stored for the address."""
+        if self._preferences_cache.pop(user_email.strip(), None):
+            self._save_all_preferences()
+
     def _load_all_preferences(self) -> None:
         if not self.preferences_file.exists():
             return

@@ -8,6 +8,11 @@
 
 /* eslint-disable */
 
+/** The address of the account, typed by the person who deletes it. */
+export interface AccountDeletion {
+  email: string;
+}
+
 export interface AdminVersionInfo {
   app_title: string;
   environment: string;
@@ -1029,35 +1034,6 @@ export interface DataEnrichmentRequest {
 export interface DataEnrichmentResponse {
   address: string;
   data?: Record<string, unknown>;
-}
-
-/** Schema for requesting GDPR data export. */
-export interface DataExportRequest {
-  format?: string;
-  include_documents?: boolean;
-  include_favorites?: boolean;
-  include_search_history?: boolean;
-}
-
-/** GDPR data export response. */
-export interface DataExportResponse {
-  created_at: string;
-  export_id: string;
-  format: string;
-  includes: string[];
-  status?: string;
-}
-
-/** Schema for export job status. */
-export interface DataExportStatusResponse {
-  completed_at?: string | null;
-  created_at: string;
-  download_url?: string | null;
-  error_message?: string | null;
-  expires_at?: string | null;
-  export_id: string;
-  progress_percent?: number;
-  status: string;
 }
 
 /** Request model for creating a data source. */

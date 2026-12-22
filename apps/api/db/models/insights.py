@@ -205,12 +205,9 @@ class AuditLogEntry(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
 
     # Who performed the action
-    actor_id: Mapped[Optional[str]] = mapped_column(
-        String(36),
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
-        index=True,
-    )
+    # Not a foreign key: the hash of an entry covers this id, so an account that
+    # is deleted must not change it. Without the account it names nobody.
+    actor_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True, index=True)
     actor_email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     actor_role: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
 

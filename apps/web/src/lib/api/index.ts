@@ -254,9 +254,8 @@ export {
   updateProfile,
   uploadAvatar,
   deleteAvatar,
-  updatePrivacySettings,
-  requestDataExport,
-  getExportStatus,
+  downloadMyData,
+  deleteAccount,
 } from './user';
 
 // Buyer Memory: what the platform remembers about the signed-in buyer, and the erasure of it

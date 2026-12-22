@@ -160,26 +160,3 @@ def test_get_crm_connector_requires_webhook_url():
         assert getattr(connector, "webhook_url", None) == "http://example.invalid"
     finally:
         dep_mod.settings.crm_webhook_url = old_url
-
-
-def test_get_knowledge_store_returns_none_on_exception(monkeypatch):
-    class _Boom:
-        def __init__(self, *args, **kwargs):
-            raise RuntimeError("boom")
-
-    dep_mod.get_knowledge_store.cache_clear()
-    monkeypatch.setattr(dep_mod, "KnowledgeStore", _Boom)
-    store = dep_mod.get_knowledge_store()
-    assert store is None
-
-
-def test_get_knowledge_store_caches_success(monkeypatch):
-    class _OK:
-        def __init__(self, *args, **kwargs):
-            self.created = True
-
-    dep_mod.get_knowledge_store.cache_clear()
-    monkeypatch.setattr(dep_mod, "KnowledgeStore", _OK)
-    s1 = dep_mod.get_knowledge_store()
-    s2 = dep_mod.get_knowledge_store()
-    assert s1 is s2

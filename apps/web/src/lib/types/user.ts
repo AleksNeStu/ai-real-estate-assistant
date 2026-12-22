@@ -300,29 +300,3 @@ export interface AvatarUploadResponse {
   avatar_url: string;
   message: string;
 }
-
-export interface DataExportRequest {
-  format: 'json' | 'csv';
-  include_favorites: boolean;
-  include_search_history: boolean;
-  include_documents: boolean;
-}
-
-export interface DataExportResponse {
-  export_id: string;
-  status: 'pending' | 'processing' | 'completed' | 'failed';
-  format: string;
-  includes: string[];
-  created_at: string;
-}
-
-export interface DataExportStatusResponse {
-  export_id: string;
-  status: 'pending' | 'processing' | 'completed' | 'failed';
-  progress_percent: number;
-  download_url: string | null;
-  expires_at: string | null;
-  error_message: string | null;
-  created_at: string;
-  completed_at: string | null;
-}

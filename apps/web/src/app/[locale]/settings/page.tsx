@@ -15,7 +15,7 @@ import { ModelCatalogue, LocalRuntimeNote } from '@/components/settings/model-ca
 import { LiveModelsPanel } from '@/components/settings/live-models';
 import { NotificationSettings } from '@/components/settings/notification-settings';
 import { ProfileSettings } from '@/components/settings/profile-settings';
-import { PrivacySettings } from '@/components/settings/privacy-settings';
+import { YourData } from '@/components/settings/your-data';
 import { BuyerMemorySettings } from '@/components/settings/buyer-memory-settings';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCapabilities } from '@/hooks/useCapabilities';
@@ -140,7 +140,7 @@ export default function SettingsPage() {
       case 'privacy':
         return (
           <div className="flex flex-col gap-8">
-            <PrivacySettings userEmail={userEmail} />
+            <YourData userEmail={userEmail} />
             <BuyerMemorySettings />
           </div>
         );
