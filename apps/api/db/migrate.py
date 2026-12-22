@@ -6,12 +6,17 @@ Three kinds of database arrive here:
 - **unversioned** - an earlier release created it with `create_all` and left
   no version behind. It gets what is missing, is marked, and then moves on;
 - **versioned** - the pending migrations run.
+
+A deployment that upgrades its database in a step of its own sets
+`MIGRATE_ON_START=false`. The service then changes nothing, and does not start
+on a schema that is behind.
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -41,6 +46,10 @@ OPTIONAL_LINK = "c4d8f2a1b7e9"  # pragma: allowlist secret - a revision id
 
 # Any number will do, as long as every replica asks for the same one.
 _LOCK_ID = 7_201_455
+
+
+class SchemaIsBehind(RuntimeError):
+    """The database needs an upgrade, and this deployment does it elsewhere."""
 
 
 def _config(url: str | None = None) -> Config:
@@ -150,6 +159,11 @@ async def upgrade_schema(engine: AsyncEngine, url: str) -> None:
 
         if version == head():
             return
+        if os.getenv("MIGRATE_ON_START", "true").strip().lower() in {"0", "false", "no", "off"}:
+            raise SchemaIsBehind(
+                f"The database is at {version or 'no version'} and this release needs {head()}. "
+                "Run `alembic upgrade head` first, or remove MIGRATE_ON_START=false."
+            )
 
         if not has_tables:
             async with engine.begin() as connection:

@@ -94,6 +94,7 @@ services:
       # Accounts, leads and saved work. The file lives in ./state, so it
       # outlives the container. For Postgres see DATABASE_URL in .env.example.
       - DATABASE_URL=${DATABASE_URL:-sqlite+aiosqlite:////app/state/auth.db}
+      - MIGRATE_ON_START=${MIGRATE_ON_START:-true}
       - POOL_MAX_WORKERS=${POOL_MAX_WORKERS:-10}
       # Auth configuration
       - AUTH_JWT_ENABLED=${AUTH_JWT_ENABLED:-true}

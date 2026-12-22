@@ -118,6 +118,23 @@ async def test_a_database_behind_the_latest_version_is_moved_forward(deployment)
     assert _columns(deployment, "deals")["agent_id"] is False
 
 
+async def test_a_deployment_that_upgrades_elsewhere_does_not_start_on_an_old_schema(
+    deployment, monkeypatch
+):
+    await _previous_release(deployment)
+    before = _columns(deployment, "saved_searches")
+    monkeypatch.setenv("MIGRATE_ON_START", "false")
+
+    with pytest.raises(migrate.SchemaIsBehind, match=migrate.head()):
+        await database.init_db()
+
+    assert _columns(deployment, "saved_searches") == before
+    monkeypatch.delenv("MIGRATE_ON_START")
+    await database.init_db()
+    monkeypatch.setenv("MIGRATE_ON_START", "false")
+    await database.init_db()
+
+
 async def test_the_migrations_build_the_schema_the_models_describe(deployment):
     """A model changed without a migration fails here, before it reaches a deployment."""
     await migrate.run("upgrade", "head", str(database.get_database_url()))
