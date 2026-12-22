@@ -297,8 +297,8 @@ drafts now say what the answer says.
 The demo was held out of the index while the product was unfinished. That
 hold is over: the deployment answers no `X-Robots-Tag: noindex, nofollow`,
 its `robots.txt` allows crawling (and names the AI crawlers it invites), and
-the zone `kittray.com` is verified in the Search Console property
-`sc-domain:kittray.com` — the first impression was recorded on 2026-11-17.
+the demo is covered by the Search Console property
+`sc-domain:propvectorai.com` and its sitemap is submitted there.
 
 **To put it back out of the index:** set `SEARCH_INDEXING=false` in the
 deployment environment. `apps/web/src/lib/indexing.ts` adds the header to every

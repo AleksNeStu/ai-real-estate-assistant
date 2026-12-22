@@ -12,7 +12,8 @@ TaskMaster #138 — "the login flow is verified against the running deployment".
 ## What was checked
 
 The authentication flow was walked end to end against the **running public demo**
-(`https://realty.kittray.com`), not against a local stack, with a throwaway test
+(at its address of that day, retired since — the demo lives at
+`https://demo.propvectorai.com`), not against a local stack, with a throwaway test
 account. The check was carried out by
 
 `scripts/ops/verify_live_auth_flow.py`
@@ -24,7 +25,7 @@ printed or written anywhere.
 Reproduce with:
 
 ```bash
-export AIRE_BASE_URL="https://realty.kittray.com"
+export AIRE_BASE_URL="https://demo.propvectorai.com"
 export AIRE_TEST_EMAIL="<a neutral test alias>"
 export AIRE_TEST_PASSWORD="<the password of that test account>"
 python scripts/ops/verify_live_auth_flow.py
