@@ -96,12 +96,10 @@ concurrency:
 
 **Purpose:** Deploy the application to your own environment
 
-> The repository ships **two** deployment workflows, and the CI drives both:
-> [`deploy.yml`](../../.github/workflows/deploy.yml) rolls the images onto the
-> Render services on every green CI run on `dev` or `main`, and
+> The repository ships **one** deployment workflow:
 > [`deploy-selfhosted.yml`](../../.github/workflows/deploy-selfhosted.yml) rolls
-> the published images onto a server you own on every `v*` tag. Deploying to
-> your own host is still a manual step beyond that — see
+> the published images onto a server you own on every `v*` tag. For any other
+> host see
 > [docs/deployment/DEPLOYMENT.md](../deployment/DEPLOYMENT.md) and
 > [docs/guides/deployment.md](../guides/deployment.md).
 
@@ -364,7 +362,7 @@ mypy . --explicit-package-bases
 
 **Check:**
 1. Environment variables set correctly
-2. Render.com service IDs valid
+2. Deployment secrets valid
 3. API key has correct permissions
 4. Health endpoint responding
 

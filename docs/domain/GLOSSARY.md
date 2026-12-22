@@ -83,5 +83,5 @@
 | **Route** | the API prefix under `/api/v1` (`apps/api/api/routers/`) — one module per domain |
 | **Document (RAG)** | a LangChain `Document` in the knowledge store — a *different* thing from the document vault above |
 | **Capability** | one key of `GET /api/v1/capabilities` — what the running deployment can actually do |
-| **Deploy** | the platform-hosted staging (`deploy.yml`) or the self-hosted server (`deploy-selfhosted.yml`); the public address runs on the second |
+| **Deploy** | the self-hosted server (`deploy-selfhosted.yml`), rolled by a release tag; the public address runs on it |
 | **Release** | a `vX.Y.Z` tag — it publishes the images and rolls the server; the tag is cut only after the CI on that commit is green |

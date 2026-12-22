@@ -12,14 +12,10 @@ This document describes the supported deployment variants of the PropVector AI D
 |---------|----------------|----------|--------------------|---------------|
 | **Local Docker** | Your workstation | Contributors, evaluators, demos | 1 GB backend + 256 MB frontend (configurable) | ✅ Yes |
 | **Self-hosted VPS** | A server you own | Real users, custom domain | Whatever your server has (≥ 2 GB recommended) | ✅ Yes |
-| **Render** | Render's free plan — the CI deploys it | Public demo link, marketing | 512 MB | ⚠️ Partial — see matrix |
-| **Constrained single host** | Any other host with 512 MB per service | The same profile, off Render | 512 MB | ⚠️ Partial — see matrix |
+| **Constrained single host** | Any host with 512 MB per service | A demo on a free or tiny plan | 512 MB | ⚠️ Partial — see matrix |
 
-**Render and the self-hosted VPS are the two variants the CI deploys** — see
-[the deployment index](docs/deployment/README.md). Render's free plan and the
-constrained single host are the same profile (512 MB per service, a partial
-feature set); Render is named on its own row because it is the host the CI
-rolls out on every green push.
+**The self-hosted VPS is the variant the CI deploys** — see
+[the deployment index](docs/deployment/README.md).
 
 Two further options exist, and neither is a variant of its own: **Kubernetes
 manifests** ([`k8s/base/`](k8s/base/) and [`k8s/production/`](k8s/production/)),
@@ -49,9 +45,8 @@ below, which run the same published images on a host the CI does not touch.
 
 Legend: ✅ supported · ⚠️ supported with caveats · ❌ not supported / disabled
 
-The third column describes the **constrained single host**, and Render's free
-plan is exactly that — the [blueprint](render.yaml) pins the same knobs
-the constrained recipe below lists (`WEB_CONCURRENCY=1`,
+The third column describes the **constrained single host**: the knobs its
+recipe below lists (`WEB_CONCURRENCY=1`,
 `VECTOR_PERSIST_ENABLED=false`, `CACHE_ENABLED=false`,
 `UPTIME_MONITOR_ENABLED=false`, `ENABLE_NOTIFICATIONS=false`).
 
@@ -163,53 +158,6 @@ The Caddy example in [docs/guides/deployment.md](docs/guides/deployment.md) walk
 - ✅ Persistent data (Postgres, ChromaDB on disk, sessions, audit logs)
 - ✅ Multi-day uptime without cold starts
 - ✅ Custom resource limits sized to your server
-
----
-
-## Render — the CI-deployed platform variant
-
-Render runs the backend and the frontend as two web services, and it is the host
-the CI deploys on its own. The blueprint is [`render.yaml`](render.yaml): the
-backend service `realestate-api` and the frontend service `realestate-web`, each
-built by the platform from the repository's own Dockerfiles.
-
-**Render's free plan caps each service at 512 MB**, so Render runs the
-[constrained single host](#constrained-single-host--limited-functionality)
-profile — the same knobs, the same partial feature set. The blueprint pins them
-(`WEB_CONCURRENCY=1`, `VECTOR_PERSIST_ENABLED=false`, `CACHE_ENABLED=false`,
-`UPTIME_MONITOR_ENABLED=false`, `ENABLE_NOTIFICATIONS=false`,
-`SEED_ON_STARTUP=false`), because a single uvicorn worker is what fits under the
-cap.
-
-### What the CI does on a push
-
-`.github/workflows/deploy.yml` waits for a green CI run on `dev` or `main`,
-triggers a deploy through the Render API, waits for that deploy to settle
-(the service keeps answering from the previous build while a new one is
-building), warms the container — the free tier hibernates after ~15 minutes of
-idle and answers `503` with a `Retry-After` on the first request — polls the
-health path, and finishes with a smoke test.
-
-Both services set `autoDeployTrigger: 'off'`. The platform's own auto-deploy
-built the same commit a second time on every push, and the Hobby plan's 500
-build minutes a month were spent in days.
-
-### Ports and health
-
-The backend binds `PORT=10000` — the platform's router talks to that port — and
-the frontend binds the same one. The health paths are the backend's `/health`
-and the frontend's `/`; the full contract, with the files it is read from, is in
-[the deployment index](docs/deployment/README.md#ports-and-health-checks).
-
-The browser never talks to the backend: the frontend's `BACKEND_API_URL` points
-at the API service and the Next.js route handler proxies `/api/v1/*` server-side,
-injecting the API key.
-
-### The recipe
-
-[docs/deployment/DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md) walks through the
-setup, and [docs/deployment/README.md](docs/deployment/README.md) is the index of
-every host.
 
 ---
 
@@ -327,7 +275,6 @@ the backend; there is no frontend manifest, and the CI does not apply them.
 | Develop or evaluate locally with full features | `docker-compose.yml` (with optional profiles) |
 | Develop locally with GPU-accelerated Ollama | `docker-compose.yml` + `--profile local-llm,gpu` |
 | Host for real users on your own infrastructure | The self-hosted VPS — `docker-compose.yml` + `docker-compose.prod.yml` overlay, or the CI's own roll-out |
-| Let the CI host it for you, on a platform | Render (the CI deploys it on every green push) |
 | Host on a Kubernetes cluster | The [`k8s/base/`](k8s/base/) and [`k8s/production/`](k8s/production/) manifests |
 | Public staging link for a PR / demo | Constrained single host (acknowledge feature limits) |
 

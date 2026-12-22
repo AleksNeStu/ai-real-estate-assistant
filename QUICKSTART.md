@@ -56,9 +56,9 @@
 
 ---
 
-## 3. Deploy to Render
+## 3. Deploy to your own server
 
-See [Deployment Guide](docs/deployment/DEPLOYMENT.md) for full Render staging setup.
+See the [Deployment Guide](docs/deployment/DEPLOYMENT.md).
 
 ---
 

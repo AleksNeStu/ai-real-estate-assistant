@@ -75,7 +75,7 @@ const PRODUCT_ROWS = [
   },
   {
     key: 'ciDeployTargets',
-    source: '.github/workflows/deploy.yml',
+    source: '.github/workflows/deploy-selfhosted.yml',
   },
   {
     key: 'deploymentRecipes',

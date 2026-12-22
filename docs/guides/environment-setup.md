@@ -287,9 +287,9 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 **Important:** `NEXT_PUBLIC_*` variables are exposed to the browser. Never put secrets here.
 
-### Production Frontend (Render)
+### Production Frontend
 
-Set these in Render Dashboard:
+Set these in the environment of the deployment:
 
 | Variable | Value | Environment |
 |----------|-------|-------------|

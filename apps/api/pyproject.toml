@@ -99,7 +99,7 @@ dependencies = [
     # greenlet re-pinned: required by sqlalchemy[asyncio] >=2.1; uv re-resolution during
     # the anyio/soupsieve bump dropped it (orphaned transitive). Symptom: ImportError
     # at api.main.py:30 → get_vector_store → "SQLAlchemy asyncio module requires
-    # that the Python 'greenlet' library is installed" → Render healthcheck timeout
+    # that the Python 'greenlet' library is installed" → healthcheck timeout
     # → deploy marked update_failed even though app recovers afterward.
     "greenlet>=3.3.1",
 ]

@@ -30,13 +30,13 @@ The PropVector AI Demo consists of:
                     └────────┬────────┘
                              │
                     ┌────────▼────────┐
-                    │  Render (Front) │  ← HTTPS
+                    │    Frontend     │  ← HTTPS
                     │  Next.js App    │
                     │  /api/v1/*      │
                     └────────┬────────┘
                              │ Server-side proxy
                     ┌────────▼────────┐
-                    │  Render (Back)  │  ← HTTPS
+                    │     Backend     │  ← HTTPS
                     │  FastAPI        │
                     │  Port 10000     │
                     └─────────────────┘
@@ -88,7 +88,6 @@ OPENAI_API_KEY=sk-...
 | Method | Backend | Frontend | Difficulty |
 |--------|---------|----------|------------|
 | Docker Compose | Docker | Docker | Medium |
-| Render (staging) | Render | Render | Easy |
 
 ---
 
@@ -192,9 +191,7 @@ docker run -d --name caddy \
 
 ## Staging Deployment
 
-The CI deploys the staging services on Render — the platform-hosted pair listed
-in [docs/deployment/README.md](../deployment/README.md) — on every green run on
-`dev`. To run a staging environment on your own host instead, use the Docker
+To run a staging environment on your own host, use the Docker
 Compose stack below (see the Caddy walkthrough above).
 
 ### Services
@@ -308,11 +305,6 @@ docker compose logs -f backend
 docker compose logs > deployment-logs.txt
 ```
 
-For Render:
-
-1. Go to Render Dashboard → Your Service → Logs
-2. Use `render logs` CLI command
-
 ### Metrics
 
 The backend exposes Prometheus metrics at `/metrics` when `METRICS_ENABLED=true`.
@@ -333,12 +325,6 @@ git checkout <previous-tag>
 # Rebuild and start
 docker compose up -d --build
 ```
-
-### Render Rollback
-
-1. Go to Render Dashboard → Your Service → Deployments
-2. Find previous successful deployment
-3. Click "Promote to Production"
 
 ---
 
@@ -380,14 +366,6 @@ docker compose logs backend
 1. Enable Redis caching
 2. Check LLM provider latency
 3. Consider using faster model (e.g., gpt-4o-mini)
-
-### Issue: Render Cold Start 502
-
-**Cause:** Free tier services spin down after inactivity.
-
-**Solution:**
-- Wait ~2-3 minutes after first 502, then retry
-- Or use a health check ping service to keep services warm
 
 ---
 

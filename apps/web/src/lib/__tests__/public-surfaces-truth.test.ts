@@ -220,9 +220,8 @@ describe('the public surfaces do not contradict the deployment', () => {
   describe('the deployment story', () => {
     /**
      * The landing page that says which host runs this project. The deployment
-     * story rotted the same way the provider count did: the CI deploys to two
-     * hosts, the documents described seven, and the host the CI actually
-     * deploys — Render — was missing from the matrix that named the others.
+     * story rotted the same way the provider count did: the host the CI
+     * actually deployed was missing from the matrix that named the others.
      *
      * The guard reads the page and the workflows together, so a host that
      * enters the CI has to enter the page, and a page that names a host the
@@ -238,7 +237,6 @@ describe('the public surfaces do not contradict the deployment', () => {
      * the page cannot claim a host by writing its name.
      */
     const CI_HOSTS: Record<string, { workflow: string; marker: string }> = {
-      Render: { workflow: 'deploy.yml', marker: 'api.render.com' },
       'Self-hosted VPS (Docker)': { workflow: 'deploy-selfhosted.yml', marker: 'DEPLOY_HOST' },
     };
 
@@ -275,7 +273,7 @@ describe('the public surfaces do not contradict the deployment', () => {
       );
     }
 
-    it('the page names every host, and the two the CI deploys', () => {
+    it('the page names every host, and the one the CI deploys', () => {
       const hosts = deploymentHosts();
       expect(hosts.length).toBeGreaterThanOrEqual(Object.keys(CI_HOSTS).length);
       const claimed = hosts.filter((host) => host.ci).map((host) => host.host);

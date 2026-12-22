@@ -34,7 +34,7 @@ measured, are published on the site:
 | Measure | What it is |
 |---|---|
 | `19` LLM providers | 17 answer over the internet with a key, 2 run on your own machine (Ollama and any OpenAI-compatible runtime) |
-| `9` deployment targets | Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes — 3 of them deployed by the CI on its own |
+| `8` deployment targets | A self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes — 2 of them deployed by the CI on its own |
 | `9` languages | English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, Ukrainian |
 | `7` deployment recipes · `5` compose files · `7` workflows | the documents, the stacks and the pipeline that ship it |
 
@@ -270,29 +270,17 @@ python scripts/utils/generate_sample_spreadsheet.py
 There is a live deployment of this project — the demo above runs the release
 images, with a seeded catalogue and a model the studio pays for, on a server
 its maintainer controls. You do not have to stop there: the same images are
-published on every release, and they are supported on Render and on your own
+published on every release, and they are supported on your own
 VPS, with manual recipes for Railway, Fly.io, Cloud Run and a self-hosted PaaS
 panel — see [docs/deployment/README.md](docs/deployment/README.md).
 
-| | A hosted platform | Your own VPS | The published images |
-|---|---|---|---|
-| **What you need** | an account on the platform | a machine with Docker and a spare gigabyte of RAM | a machine with Docker |
-| **What you do** | one click, the platform builds and serves it | copy one compose file, `docker compose up -d` | pull two images, point them at your own secrets |
-| **Who builds it** | the platform | you — or CI, on every release tag | you, or CI |
-| **Your data** | on the platform | on your disk, in your country | on your disk, in your country |
-| **Best for** | a demo, a trial, a first look | production, on your own terms | an existing setup that already runs containers |
-
-### On a hosted platform, one click
-
-[![Deploy to Render](https://img.shields.io/badge/Deploy%20to%20Render-46b3a0?style=for-the-badge&logo=render&logoColor=white)](https://render.com/deploy?repo=https://github.com/AleksNeStu/ai-real-estate-assistant)
-
-The blueprint in [`render.yaml`](render.yaml) declares the web service and the
-API, the build steps and the health check. The one-click button deploys the
-repository as it stands — for your own account, the platform builds it. The
-platform's own auto-deploy is off (`autoDeployTrigger: 'off'`), so a change
-that reaches the maintained deployment arrives through the pipeline: the CI
-builds the images and [`deploy.yml`](.github/workflows/deploy.yml) rolls them
-onto the services on every green run.
+| | Your own VPS | The published images |
+|---|---|---|
+| **What you need** | a machine with Docker and a spare gigabyte of RAM | a machine with Docker |
+| **What you do** | copy one compose file, `docker compose up -d` | pull two images, point them at your own secrets |
+| **Who builds it** | you — or CI, on every release tag | you, or CI |
+| **Your data** | on your disk, in your country | on your disk, in your country |
+| **Best for** | production, on your own terms | an existing setup that already runs containers |
 
 ### On your own VPS server
 

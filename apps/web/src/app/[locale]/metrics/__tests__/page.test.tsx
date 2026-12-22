@@ -27,7 +27,7 @@ jest.mock('@/lib/metrics', () => ({
       local_providers: 2,
       hosted_providers: 17,
       provider_surfaces: 9,
-      deployment_targets: 9,
+      deployment_targets: 8,
       ci_deploy_targets: 3,
       deployment_recipes: 7,
       compose_files: 5,

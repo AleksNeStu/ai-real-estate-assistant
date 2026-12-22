@@ -50,9 +50,9 @@ This is the Next.js frontend for the PropVector AI Demo.
 
 ## Deployment
 
-### Render Deployment
+### Docker Deployment
 
-The frontend is deployed to Render using Docker. See [Deployment Guide](../../docs/deployment/DEPLOYMENT.md) for full setup.
+The frontend is deployed as a Docker image. See [Deployment Guide](../../docs/deployment/DEPLOYMENT.md) for full setup.
 
 **Environment Variables (Server-Side Only):**
 

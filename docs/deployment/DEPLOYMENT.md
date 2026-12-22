@@ -25,7 +25,7 @@ Before deploying, ensure you have:
 
 **Key:** The frontend proxies all `/api/v1/*` requests server-side, injecting the API key. The browser never sees backend credentials.
 
-That diagram is the platform-hosted (Render) topology, where the backend binds `10000` (`render.yaml`). The Docker Compose stack has the same shape with the backend on `8000` inside the container and `8082` on the host — the full port and health-check contract is in [the deployment index](README.md#ports-and-health-checks).
+The diagram shows the topology of a platform that assigns the port. The Docker Compose stack has the same shape with the backend on `8000` inside the container and `8082` on the host — the full port and health-check contract is in [the deployment index](README.md#ports-and-health-checks).
 
 ---
 

@@ -1,10 +1,10 @@
 """Guards on the public repository's CI surface.
 
-The deployment workflow and the platform blueprint are part of this public
-repository again (operator decision, 2026-11-07). A visitor who lands on the
-repository should see a pipeline that actually deploys, and the demo keeps
-deploying to its hosted services. What lives in the private operations
-repository is the SECONDARY stack - the studio's own host - not this one.
+The deployment workflow is part of this public repository. A visitor who lands
+on it should see the pipeline that actually deploys the demo: a release tag
+rolls the published images onto a server. The hosted staging that used to
+deploy beside it was retired on 2026-12-22 (operator decision) - nobody used
+it, and a deployment nobody uses only reports its own outages.
 
 So the deployment topology of THIS project is public on purpose. What stays
 private is everything that is not the project's own deployment:
@@ -24,11 +24,7 @@ import re
 import subprocess
 from pathlib import Path
 
-# The deployment files that are public on purpose.
-DEPLOY_WORKFLOW = ".github/workflows/deploy.yml"
-DEPLOY_BLUEPRINT = "render.yaml"
-
-# The second deployment target: a server the visitor owns.
+# The deployment files that are public on purpose: a server the visitor owns.
 SELFHOSTED_WORKFLOW = ".github/workflows/deploy-selfhosted.yml"
 SELFHOSTED_COMPOSE = "deploy/docker-compose.selfhosted.yml"
 
@@ -38,7 +34,6 @@ CI_WORKFLOW = ".github/workflows/ci.yml"
 # The workflows a public repository of this project carries.
 EXPECTED_WORKFLOWS = {
     "ci.yml",
-    "deploy.yml",
     "deploy-selfhosted.yml",
     "dependabot-auto-merge.yml",
     "llm-costs.yml",
@@ -136,8 +131,8 @@ def test_ci_workflow_has_no_mvp_disable_flag() -> None:
 
 def test_public_repo_has_the_deploy_pipeline() -> None:
     """The pipeline a visitor reads about must actually be in the tree."""
-    assert _workflow_path("deploy.yml").exists()
-    assert (_repo_root() / DEPLOY_BLUEPRINT).exists()
+    assert (_repo_root() / SELFHOSTED_WORKFLOW).exists()
+    assert (_repo_root() / SELFHOSTED_COMPOSE).exists()
 
 
 def test_public_repo_workflow_set_is_the_expected_one() -> None:
@@ -146,36 +141,16 @@ def test_public_repo_workflow_set_is_the_expected_one() -> None:
     assert present == EXPECTED_WORKFLOWS
 
 
-def test_deploy_workflow_keeps_its_guards() -> None:
-    """The properties that make the pipeline safe to keep in a public repo.
-
-    These were pinned in the private operations repository while the workflow
-    lived there; they are pinned here now that it is public again.
-    """
-    text = _workflow_path("deploy.yml").read_text(encoding="utf-8")
-
-    # It only runs for the owner of this repository.
-    assert "github.repository_owner == 'AleksNeStu'" in text
-    # It deploys only after the CI workflow has finished.
-    assert "workflow_run:" in text
-    assert 'workflows: ["CI/CD PropVector AI Demo"]' in text
-    # It serialises same-branch deploys instead of cancelling them.
-    assert "concurrency:" in text
-    assert "cancel-in-progress: false" in text
-    # Every credential it uses comes from the repository secrets.
-    assert "secrets.RENDER_API_KEY" in text
-
-
 def test_deploy_files_carry_no_credential_value() -> None:
     """The deploy pipeline reads its credentials; it never carries them."""
-    for relative in (DEPLOY_WORKFLOW, DEPLOY_BLUEPRINT, SELFHOSTED_WORKFLOW, SELFHOSTED_COMPOSE):
+    for relative in (SELFHOSTED_WORKFLOW, SELFHOSTED_COMPOSE):
         text = (_repo_root() / relative).read_text(encoding="utf-8")
         for pattern in CREDENTIAL_VALUE_PATTERNS:
             assert not pattern.search(text), f"{relative} carries a credential value"
 
 
 def test_selfhosted_workflow_is_generic_and_guarded() -> None:
-    """The second deployment target stays generic.
+    """The deployment target stays generic.
 
     A visitor may copy this workflow into their own fork and point it at
     their own server. That only works while the file names NO host, no user,

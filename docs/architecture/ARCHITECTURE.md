@@ -97,7 +97,7 @@ The digest system bridges raw property data and user notifications.
 - **Vector Store**: ChromaDB 0.5+
 - **Embeddings**: FastEmbed (BGE) or OpenAI embeddings
 - **Testing**: Pytest (Backend), Jest (Frontend)
-- **Deployment**: Docker, Render (staging)
+- **Deployment**: Docker, a self-hosted server
 - **CI/CD**: GitHub Actions (ruff lint, unit and integration pytest with coverage artifacts)
 
 ## Security & Licensing

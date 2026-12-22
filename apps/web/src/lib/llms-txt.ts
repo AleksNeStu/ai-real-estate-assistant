@@ -35,8 +35,8 @@ export const LLMS_TXT_BASE = `# PropVector AI Demo
 ## By the numbers
 
 - **19 LLM providers** — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama and a generic local runtime (OpenAI-compatible). 17 of them answer over the internet with a key; 2 run on your own machine.
-- **9 deployment targets** — Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. 3 of them are deployed by the CI on its own, with no console to open.
-- **7 deployment recipes**, **5 compose files**, **7 workflows**, **9 languages** of the interface.
+- **8 deployment targets** — a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. 2 of them are deployed by the CI on its own, with no console to open.
+- **7 deployment recipes**, **5 compose files**, **6 workflows**, **9 languages** of the interface.
 - **The live numbers** — the page that publishes them, each with the day it was measured: ${SITE_URL.origin}/en/metrics
 
 ## Capabilities
@@ -130,7 +130,7 @@ A: 9 — English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish
 A: 19 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama, and local runtime (OpenAI-compatible). Automatic fallback chain. Per-user and per-task selection.
 
 **Q: How many deployment targets are supported?**
-A: 9 — Render, a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. Three of them are deployed by the CI on its own; the rest ship as documented recipes.
+A: 8 — a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. Two of them are deployed by the CI on its own; the rest ship as documented recipes.
 
 **Q: Is there a full version with live data?**
 A: Yes — PropVector AI at https://propvectorai.com is the full hosted product with live data, managed accounts, alerts, and enterprise features.
