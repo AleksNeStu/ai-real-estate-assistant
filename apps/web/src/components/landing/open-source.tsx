@@ -43,7 +43,7 @@ export async function OpenSource() {
             <span className="text-annot font-medium text-success">{t('exits.run.badge')}</span>
           </div>
 
-          <div className="overflow-x-auto rounded-md border border-border bg-background px-3.5 py-3 font-mono text-annot leading-5 text-foreground">
+          <div className="overflow-x-auto rounded-md bg-background px-3.5 py-3 font-mono text-annot leading-5 text-foreground">
             {code.map((line) => (
               <div key={line} className="flex gap-2">
                 {line.startsWith('$') ? <span className="text-muted-foreground">$</span> : null}

@@ -126,7 +126,7 @@ test.describe('The search map', () => {
   });
 
   test('a row and its price light up together', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'a touch screen has no pointer to rest on a row');
+    test.skip(isMobile, 'a touch screen has no pointer to rest on a row'); // quality-gate-allow: no hover on touch
     await page.getByTestId('property-card').first().hover();
     await expect(page.locator(`${FRAME} .map-marker[data-active]`)).toHaveCount(1);
   });

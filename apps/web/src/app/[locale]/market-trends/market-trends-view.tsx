@@ -153,7 +153,7 @@ export default function MarketTrendsView({
       void fetchData();
     }, 400);
     return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- quality-gate-allow: the city waits for "Apply", so it must not refetch here
   }, [interval, monthsBack, market]);
 
   const chooseMarket = (next: MarketListingType) => {

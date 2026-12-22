@@ -246,13 +246,14 @@ export function useMaplibreMap(
   const fittedOnce = useRef(false);
   useEffect(() => {
     view.current = { bounds, fitMaxZoom };
+  }, [bounds, fitMaxZoom]);
+  useEffect(() => {
     if (!map || !boundsKey) return;
     moved.current = false;
     fit(map, animate && fittedOnce.current);
     fittedOnce.current = true;
     // `boundsKey` is `bounds` by value: a caller may hand over a new array
     // with the same corners on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, boundsKey, fitMaxZoom, animate, fit]);
 
   /** The toolbar's three buttons. Zooming is the visitor moving the map. */

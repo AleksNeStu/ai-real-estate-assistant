@@ -43,11 +43,11 @@ const OPEN_GRAPH_LOCALE: Record<Locale, string> = {
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
-  subsets: ['latin', 'latin-ext', 'cyrillic'],
+  subsets: ['latin', 'latin-ext'],
 });
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
-  subsets: ['latin', 'latin-ext', 'cyrillic'],
+  subsets: ['latin', 'latin-ext'],
 });
 
 export async function generateViewport(): Promise<Viewport> {

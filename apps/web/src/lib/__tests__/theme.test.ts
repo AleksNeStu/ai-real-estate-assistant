@@ -1,8 +1,10 @@
 import { chooseTheme, currentTheme, parseTheme, THEME_COLOR, THEME_SCRIPT } from '../theme';
 
 function runHeadScript() {
-  // The head script is a string the server prints; the test runs that string.
-  new Function(THEME_SCRIPT)();
+  // The browser runs it the way the server prints it: as an inline script.
+  const script = document.createElement('script');
+  script.textContent = THEME_SCRIPT;
+  document.head.append(script);
 }
 
 describe('the theme', () => {

@@ -13,13 +13,13 @@ submit, 1 the submission failed, 2 the site is not configured for it.
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
 import sys
 import urllib.error
 import urllib.request
-import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -29,7 +29,7 @@ PUBLIC_DIR = Path(__file__).resolve().parents[2] / "apps" / "web" / "public"
 FRESH_DAYS = 14
 MAX_URLS = 10_000
 TIMEOUT = 20
-NAMESPACE = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+ENTRY = re.compile(r"<url>(.*?)</url>", re.DOTALL)
 
 
 def find_key(public_dir: Path = PUBLIC_DIR) -> str | None:
@@ -43,17 +43,20 @@ def find_key(public_dir: Path = PUBLIC_DIR) -> str | None:
     return None
 
 
+def field(entry: str, name: str) -> str:
+    """The text of one plain element of a sitemap entry, or an empty string."""
+    found = re.search(rf"<{name}>([^<]*)</{name}>", entry)
+    return html.unescape(found.group(1)).strip() if found else ""
+
+
 def fresh_urls(
     sitemap: str, host: str, now: datetime, days: int = FRESH_DAYS
 ) -> list[str]:
     """The URLs of this host whose ``lastmod`` is within ``days``."""
-    # The sitemap is our own deployment's, fetched over HTTPS from SITE_URL.
-    root = ET.fromstring(sitemap)  # noqa: S314  # nosec B314
     since = now - timedelta(days=days)
     urls: list[str] = []
-    for entry in root.findall("s:url", NAMESPACE):
-        loc = (entry.findtext("s:loc", "", NAMESPACE) or "").strip()
-        raw = (entry.findtext("s:lastmod", "", NAMESPACE) or "").strip()
+    for entry in ENTRY.findall(sitemap):
+        loc, raw = field(entry, "loc"), field(entry, "lastmod")
         if urlsplit(loc).netloc != host or not raw:
             continue
         try:
@@ -69,7 +72,7 @@ def fresh_urls(
 
 def fetch(url: str) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": "indexnow-submit/1.0"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:  # noqa: S310  # nosec B310
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
         return response.read().decode("utf-8")
 
 
@@ -91,7 +94,7 @@ def submit(host: str, key: str, urls: list[str]) -> int:
         },
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:  # noqa: S310  # nosec B310
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
         return response.status
 
 
@@ -115,7 +118,7 @@ def main() -> int:
             print("no page changed recently; nothing to submit")
             return 0
         status = submit(parts.netloc, key, urls)
-    except (urllib.error.URLError, TimeoutError, ET.ParseError) as error:
+    except (urllib.error.URLError, TimeoutError) as error:
         print(f"IndexNow submission failed: {error}")
         return 1
     print(f"IndexNow accepted {len(urls)} URLs (HTTP {status})")
