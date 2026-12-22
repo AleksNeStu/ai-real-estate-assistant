@@ -1,9 +1,11 @@
 """The embedding model and the collection the store reads and writes."""
 
+import importlib.util
 import logging
 import os
 import platform
-from typing import Optional, cast
+import threading
+from typing import Callable, List, Optional, cast
 
 from langchain_core.embeddings import Embeddings
 
@@ -14,6 +16,37 @@ from .base import ChromaStoreBase
 from .runtime import Chroma
 
 logger = logging.getLogger(__name__)
+
+
+class OnDemandFastEmbedEmbeddings(Embeddings):
+    """The FastEmbed model, loaded by the first text that needs a vector.
+
+    Counting the catalogue or reading a listing opens the store and embeds
+    nothing. Loading the model for that costs a few hundred megabytes, and a
+    512 Mi instance was killed for it by the first page view after a deploy.
+
+    One thread loads it; the others wait for the same model. A load that
+    failed is tried again by the next text - the callers already fall back to
+    the cached listings when an embedding raises.
+    """
+
+    def __init__(self, model_name: str, build: Callable[[], Embeddings]) -> None:
+        self.model_name = model_name
+        self._build = build
+        self._model: Optional[Embeddings] = None
+        self._lock = threading.Lock()
+
+    def _loaded(self) -> Embeddings:
+        with self._lock:
+            if self._model is None:
+                self._model = self._build()
+            return self._model
+
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
+        return self._loaded().embed_documents(texts)
+
+    def embed_query(self, text: str) -> List[float]:
+        return self._loaded().embed_query(text)
 
 
 class EmbeddingsMixin(ChromaStoreBase):
@@ -29,12 +62,19 @@ class EmbeddingsMixin(ChromaStoreBase):
             force_fastembed = (
                 os.getenv("CHROMA_FORCE_FASTEMBED") == "1" or os.getenv("FORCE_FASTEMBED") == "1"
             )
-            fastembed_embeddings = runtime._load_fastembed_embeddings()
-            if fastembed_embeddings is not None and not is_windows:
-                return cast(Embeddings, fastembed_embeddings(model_name=model_name))
-            if fastembed_embeddings is not None and is_windows and force_fastembed:
-                return cast(Embeddings, fastembed_embeddings(model_name=model_name))
-            if fastembed_embeddings is not None and is_windows:
+            # Asked for without importing it: the import alone is the memory.
+            imported = getattr(runtime.package(), "_FastEmbedEmbeddings", None)
+            installed = imported is not None or importlib.util.find_spec("fastembed") is not None
+            if installed and (not is_windows or force_fastembed):
+
+                def build() -> Embeddings:
+                    embedder = imported or runtime._load_fastembed_embeddings()
+                    if embedder is None:
+                        raise RuntimeError("fastembed_unavailable")
+                    return cast(Embeddings, embedder(model_name=model_name))
+
+                return OnDemandFastEmbedEmbeddings(model_name, build)
+            if installed:
                 logger.warning(
                     "FastEmbed is disabled on Windows for stability. "
                     "Set CHROMA_FORCE_FASTEMBED=1 to force enable."

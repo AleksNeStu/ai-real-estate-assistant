@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 from functools import lru_cache
 from typing import TYPE_CHECKING, Annotated, Any, Optional
 
@@ -59,6 +60,7 @@ except Exception as e:
 
 
 _vector_store_instance: Optional["ChromaPropertyStore"] = None
+_vector_store_lock = threading.Lock()
 
 
 def get_vector_store() -> Optional[ChromaPropertyStore]:
@@ -75,16 +77,21 @@ def get_vector_store() -> Optional[ChromaPropertyStore]:
         return _vector_store_instance
     if ChromaPropertyStore is None:
         return None
-    try:
-        _vector_store_instance = ChromaPropertyStore(
-            persist_directory=str(settings.chroma_dir),
-            collection_name="properties",
-            embedding_model=settings.embedding_model,
-        )
-        return _vector_store_instance
-    except Exception as e:
-        logger.warning("Vector store initialization failed: %s", e)
-        return None
+    # Requests resolve this in worker threads: without the lock the first two
+    # of them open two stores.
+    with _vector_store_lock:
+        if _vector_store_instance is not None:
+            return _vector_store_instance
+        try:
+            _vector_store_instance = ChromaPropertyStore(
+                persist_directory=str(settings.chroma_dir),
+                collection_name="properties",
+                embedding_model=settings.embedding_model,
+            )
+            return _vector_store_instance
+        except Exception as e:
+            logger.warning("Vector store initialization failed: %s", e)
+            return None
 
 
 def _clear_vector_store_cache() -> None:
