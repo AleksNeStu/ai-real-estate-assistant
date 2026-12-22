@@ -909,7 +909,10 @@ jobs:
           API_ACCESS_KEY: ci-test-key
           PLAYWRIGHT_BASE_URL: http://localhost:3082
           PLAYWRIGHT_START_WEB: 'false'
-        run: npx playwright test e2e/infrastructure --project=desktop-chromium
+        # The languages are tested here and not against a development server:
+        # what the published image knows at run time differs from what the
+        # build saw, and only a page of the image shows it.
+        run: npx playwright test e2e/infrastructure e2e/i18n --project=desktop-chromium
 
       - name: Upload the stack e2e report
         if: always()

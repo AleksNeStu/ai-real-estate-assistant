@@ -152,19 +152,6 @@ test.describe('Language Switcher', () => {
     await expect(page.locator('body')).not.toHaveCSS('pointer-events', 'none');
   });
 
-  test('should be reachable on a phone while the cookie notice is open', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 664 });
-    await page.goto('/en/search');
-    await expect(page.getByTestId('cookie-consent')).toBeVisible({ timeout: 15000 });
-
-    // A click fails when another element lies over the button.
-    const switcherButton = await openLanguageSwitcher(page);
-    await switcherButton.click();
-    await page.getByRole('menuitem', { name: /Polski/i }).click();
-
-    await expect(page).toHaveURL(/\/pl\/search/, { timeout: 15000 });
-  });
-
   test('should display different content after locale switch', async ({ page }) => {
     // Load the Polish page first
     await page.goto('/pl/');
@@ -191,5 +178,22 @@ test.describe('Language Switcher', () => {
 
     // Content should be different after switching locales
     expect(englishText).not.toBe(polishText);
+  });
+});
+
+test.describe('Language Switcher on a phone, on the first visit', () => {
+  // The suite answers the cookie notice in advance; here nobody has yet.
+  test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 390, height: 664 } });
+
+  test('should be reachable on a phone while the cookie notice is open', async ({ page }) => {
+    await page.goto('/en/search');
+    await expect(page.getByTestId('cookie-consent')).toBeVisible({ timeout: 15000 });
+
+    // A click fails when another element lies over the button.
+    const switcherButton = await openLanguageSwitcher(page);
+    await switcherButton.click();
+    await page.getByRole('menuitem', { name: /Polski/i }).click();
+
+    await expect(page).toHaveURL(/\/pl\/search/, { timeout: 15000 });
   });
 });
