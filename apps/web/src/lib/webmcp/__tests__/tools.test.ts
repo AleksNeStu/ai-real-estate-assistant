@@ -150,4 +150,37 @@ describe('the WebMCP tools', () => {
     expect(search.searchProperties).not.toHaveBeenCalled();
     expect(properties.getProperty).not.toHaveBeenCalled();
   });
+
+  it('the city market is rounded, and a city without sales or rents names none', async () => {
+    (search.getCatalogueStats as jest.Mock).mockResolvedValue({
+      total: 12,
+      currencies: ['PLN'],
+      cities: [
+        {
+          name: 'Kraków',
+          count: 9,
+          sale: { median_price: 700000.4, median_price_per_sqm: 14000.6 },
+          rent: { median_rent: 3500.2 },
+        },
+        { name: 'Łódź', count: 3 },
+      ],
+    });
+    const result = await run('get_city_market');
+    expect(result.listings).toBe(12);
+    expect(result.cities).toEqual([
+      { name: 'Kraków', listings: 9, sale_median: 700000, sale_per_m2: 14001, rent_median: 3500 },
+      { name: 'Łódź', listings: 3 },
+    ]);
+  });
+
+  it('an answer over the budget is a short sentence, not a cut-off one', async () => {
+    (search.getCatalogueStats as jest.Mock).mockResolvedValue({
+      total: 1,
+      cities: Array.from({ length: 10 }, () => ({ name: 'x'.repeat(200), count: 1 })),
+    });
+    expect(await run('get_city_market')).toEqual({
+      error: expect.stringMatching(/too long/),
+      url: expect.stringContaining('/city-overview'),
+    });
+  });
 });

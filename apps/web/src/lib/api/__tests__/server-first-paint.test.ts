@@ -1,5 +1,13 @@
 /** @jest-environment node */
-import { fetchServerOfficialPrices, readServerProperty } from '../server';
+import {
+  fetchServerAgents,
+  fetchServerCatalogueStats,
+  fetchServerMarket,
+  fetchServerOfficialPrices,
+  fetchServerProperty,
+  fetchServerRelated,
+  readServerProperty,
+} from '../server';
 
 const json = (body: unknown, status = 200) =>
   ({ ok: status < 400, status, json: async () => body }) as unknown as Response;
@@ -56,5 +64,67 @@ describe('the server reads of a page', () => {
     const started = Date.now();
     expect(await fetchServerOfficialPrices(50)).toBeNull();
     expect(Date.now() - started).toBeLessThan(1000);
+  });
+
+  it('hands over the listing it found, and nothing for an empty id or a broken body', async () => {
+    global.fetch = jest.fn(async () => json({ id: 'p1' })) as unknown as typeof fetch;
+    expect(await readServerProperty('p1')).toEqual({ status: 'found', property: { id: 'p1' } });
+    expect(await fetchServerProperty('p1')).toEqual({ id: 'p1' });
+    expect(await readServerProperty('')).toEqual({ status: 'missing' });
+
+    global.fetch = jest.fn(async () => json(null)) as unknown as typeof fetch;
+    expect(await fetchServerProperty('p1')).toBeNull();
+  });
+
+  it('a first paint without data is null, so the browser asks again', async () => {
+    global.fetch = jest.fn(async () => json({}, 500)) as unknown as typeof fetch;
+    expect(await fetchServerCatalogueStats()).toBeNull();
+    global.fetch = jest.fn(async () => json(null)) as unknown as typeof fetch;
+    expect(await fetchServerCatalogueStats()).toBeNull();
+    global.fetch = jest.fn(async () => {
+      throw new Error('down');
+    }) as unknown as typeof fetch;
+    expect(await fetchServerMarket()).toEqual({ trends: null, indicators: null });
+  });
+
+  it('the market keeps the half that answered', async () => {
+    global.fetch = jest.fn(async (url: string) =>
+      url.includes('/market/trends') ? json({ data_points: [] }) : json({}, 503)
+    ) as unknown as typeof fetch;
+    expect(await fetchServerMarket()).toEqual({ trends: { data_points: [] }, indicators: null });
+  });
+
+  describe('the API key', () => {
+    const env = process.env;
+    afterEach(() => {
+      process.env = env;
+    });
+
+    it.each([
+      ['the primary key', { API_ACCESS_KEY: ' one ', API_ACCESS_KEYS: 'two' }, 'one'],
+      ['the first rotated key', { API_ACCESS_KEY: '', API_ACCESS_KEYS: ' , two,three' }, 'two'],
+      ['no key', { API_ACCESS_KEY: '', API_ACCESS_KEYS: '' }, undefined],
+    ])('a server read carries %s', async (_name, keys, expected) => {
+      process.env = { ...env, ...keys };
+      const fetchMock = jest.fn(async (_url: string, _init: RequestInit) => json({ items: [] }));
+      global.fetch = fetchMock as unknown as typeof fetch;
+      await fetchServerAgents('rating & name', 12);
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toContain('page_size=12&sort_by=rating%20%26%20name');
+      expect((init.headers as Record<string, string>)['X-API-Key']).toBe(expected);
+    });
+  });
+
+  it('comparables are a list, whatever the backend says', async () => {
+    global.fetch = jest.fn(async () => json({ properties: [{ id: 'a' }] })) as unknown as typeof fetch;
+    expect(await fetchServerRelated('p1')).toEqual([{ id: 'a' }]);
+    global.fetch = jest.fn(async () => json({})) as unknown as typeof fetch;
+    expect(await fetchServerRelated('p1')).toEqual([]);
+    global.fetch = jest.fn(async () => json({}, 500)) as unknown as typeof fetch;
+    expect(await fetchServerRelated('p1')).toEqual([]);
+    global.fetch = jest.fn(async () => {
+      throw new Error('down');
+    }) as unknown as typeof fetch;
+    expect(await fetchServerRelated('p1')).toEqual([]);
   });
 });
