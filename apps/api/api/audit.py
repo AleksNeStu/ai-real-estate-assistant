@@ -75,6 +75,7 @@ class AuditEventType(str, Enum):
     DATA_DELETE = "data.delete"
     DATA_EXPORT = "data.export"
     DATA_UPLOAD = "data.upload"
+    DOCUMENT_SIGNATURE = "document.signature"
 
     # Configuration events
     CONFIG_CHANGE = "config.change"

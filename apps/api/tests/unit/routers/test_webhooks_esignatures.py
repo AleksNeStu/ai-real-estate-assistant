@@ -106,9 +106,7 @@ def _make_webhook_payload(
 
 @pytest.fixture
 def mock_audit_logger():
-    logger = MagicMock()
-    logger.log_event = AsyncMock()
-    return logger
+    return MagicMock()
 
 
 @pytest.fixture
@@ -242,15 +240,8 @@ class TestWebhookSignatureVerification:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
         ):
             mock_settings.hellosign_webhook_secret = secret
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -327,15 +318,8 @@ class TestWebhookPayloadParsing:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -396,15 +380,8 @@ class TestWebhookEventTypes:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -430,15 +407,8 @@ class TestWebhookEventTypes:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -472,16 +442,9 @@ class TestWebhookEventTypes:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
             patch("api.routers.webhooks.esignatures.get_esignature_service") as mock_get_svc,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
             mock_get_svc.return_value = None  # skip download
 
             mock_repo = MagicMock()
@@ -519,15 +482,8 @@ class TestWebhookEventTypes:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -560,15 +516,8 @@ class TestWebhookEventTypes:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -594,15 +543,8 @@ class TestWebhookEventTypes:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -629,15 +571,8 @@ class TestWebhookEventTypes:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -662,15 +597,8 @@ class TestWebhookEventTypes:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -726,15 +654,8 @@ class TestWebhookEventTypes:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -778,10 +699,6 @@ class TestSignedDocumentDownload:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
             patch("api.routers.webhooks.esignatures.get_esignature_service") as mock_get_svc,
             patch(
                 "api.routers.webhooks.esignatures._download_and_store_signed_document",
@@ -789,9 +706,6 @@ class TestSignedDocumentDownload:
             ) as mock_download,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
             mock_get_svc.return_value = mock_esignature_service
 
             mock_repo = MagicMock()
@@ -828,10 +742,6 @@ class TestSignedDocumentDownload:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
             patch("api.routers.webhooks.esignatures.get_esignature_service") as mock_get_svc,
             patch(
                 "api.routers.webhooks.esignatures._download_and_store_signed_document",
@@ -840,9 +750,6 @@ class TestSignedDocumentDownload:
             ),
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
             mock_get_svc.return_value = mock_esignature_service
 
             mock_repo = MagicMock()
@@ -877,19 +784,12 @@ class TestSignedDocumentDownload:
         with (
             patch("api.routers.webhooks.esignatures.settings") as mock_settings,
             patch("api.routers.webhooks.esignatures.SignatureRequestRepository") as mock_repo_cls,
-            patch("api.routers.webhooks.esignatures.get_audit_logger") as mock_get_logger,
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
             patch(
                 "api.routers.webhooks.esignatures.get_esignature_service",
                 return_value=None,
             ),
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
-            mock_get_logger.return_value.log_event = AsyncMock()
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -999,13 +899,8 @@ class TestWebhookAuditLogging:
                 "api.routers.webhooks.esignatures.get_audit_logger",
                 return_value=mock_audit_logger,
             ),
-            patch("api.routers.webhooks.esignatures.AuditEvent", return_value=MagicMock()),
-            patch("api.routers.webhooks.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.webhooks.esignatures.AuditLevel") as mock_al,
         ):
             mock_settings.hellosign_webhook_secret = None
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
-            mock_al.INFO = "info"
 
             mock_repo = MagicMock()
             mock_repo.get_by_provider_envelope_id = AsyncMock(return_value=mock_sr)
@@ -1018,7 +913,7 @@ class TestWebhookAuditLogging:
             )
 
         assert resp.status_code == status.HTTP_200_OK
-        mock_audit_logger.log_event.assert_called_once()
+        mock_audit_logger.log.assert_called_once()
 
     @pytest.mark.asyncio
     async def test_no_audit_for_ignored_events(self, webhook_client, mock_audit_logger):
@@ -1035,4 +930,4 @@ class TestWebhookAuditLogging:
             )
 
         assert resp.status_code == status.HTTP_200_OK
-        mock_audit_logger.log_event.assert_not_called()
+        mock_audit_logger.log.assert_not_called()

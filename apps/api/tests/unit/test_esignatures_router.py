@@ -216,13 +216,6 @@ def mock_document_storage():
     return svc
 
 
-@pytest.fixture
-def mock_audit_logger():
-    logger = MagicMock()
-    logger.log_event = AsyncMock()
-    return logger
-
-
 def _get_app(client):
     """Extract the FastAPI app from an httpx AsyncClient with ASGITransport."""
     return client._transport.app
@@ -358,7 +351,6 @@ class TestCreateSignatureRequest:
         mock_esignature_service,
         mock_template_service,
         mock_document_storage,
-        mock_audit_logger,
     ):
         """Successful creation from a template."""
         from services.document_storage import get_document_storage
@@ -388,12 +380,6 @@ class TestCreateSignatureRequest:
         app.dependency_overrides[get_document_storage] = lambda: mock_document_storage
 
         with (
-            patch(
-                "api.routers.esignatures.get_audit_logger",
-                return_value=mock_audit_logger,
-            ),
-            patch("api.routers.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.esignatures.AuditEvent", return_value=MagicMock()),
             patch("api.routers.esignatures.SignatureRequestRepository") as mock_repo_cls,
             patch(
                 "api.routers.esignatures._get_template",
@@ -401,7 +387,6 @@ class TestCreateSignatureRequest:
                 return_value=mock_template,
             ),
         ):
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
             mock_repo = MagicMock()
             mock_sr = _make_signature_request()
             mock_repo.create = AsyncMock(return_value=mock_sr)
@@ -421,7 +406,6 @@ class TestCreateSignatureRequest:
         esignatures_client,
         mock_esignature_service,
         mock_document_storage,
-        mock_audit_logger,
     ):
         """Successful creation from an existing document."""
         from services.document_storage import get_document_storage
@@ -447,16 +431,9 @@ class TestCreateSignatureRequest:
         app.dependency_overrides[get_document_storage] = lambda: mock_document_storage
 
         with (
-            patch(
-                "api.routers.esignatures.get_audit_logger",
-                return_value=mock_audit_logger,
-            ),
-            patch("api.routers.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.esignatures.AuditEvent", return_value=MagicMock()),
             patch("api.routers.esignatures.SignatureRequestRepository") as mock_repo_cls,
             patch("api.routers.esignatures.DocumentRepository") as mock_doc_repo_cls,
         ):
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
             mock_repo = MagicMock()
             mock_sr = _make_signature_request(document_id="doc-1")
             mock_repo.create = AsyncMock(return_value=mock_sr)
@@ -807,9 +784,7 @@ class TestCancelSignatureRequest:
     """Test POST /signatures/{request_id}/cancel"""
 
     @pytest.mark.asyncio
-    async def test_cancel_sent_request_success(
-        self, esignatures_client, mock_esignature_service, mock_audit_logger
-    ):
+    async def test_cancel_sent_request_success(self, esignatures_client, mock_esignature_service):
         """Successfully cancel a 'sent' request."""
         from services.esignature_service import get_esignature_service
 
@@ -819,15 +794,8 @@ class TestCancelSignatureRequest:
         app.dependency_overrides[get_esignature_service] = lambda: mock_esignature_service
 
         with (
-            patch(
-                "api.routers.esignatures.get_audit_logger",
-                return_value=mock_audit_logger,
-            ),
-            patch("api.routers.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.esignatures.AuditEvent", return_value=MagicMock()),
             patch("api.routers.esignatures.SignatureRequestRepository") as mock_repo_cls,
         ):
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
             mock_repo = MagicMock()
             mock_repo.get_by_id = AsyncMock(return_value=mock_sr)
             cancelled_sr = _make_signature_request(sr_status="cancelled")
@@ -867,7 +835,7 @@ class TestCancelSignatureRequest:
         assert "Cannot cancel" in resp.json()["detail"]
 
     @pytest.mark.asyncio
-    async def test_cancel_draft_request_success(self, esignatures_client, mock_audit_logger):
+    async def test_cancel_draft_request_success(self, esignatures_client):
         """Cancel a 'draft' request succeeds."""
         from services.esignature_service import get_esignature_service
 
@@ -877,15 +845,8 @@ class TestCancelSignatureRequest:
         app.dependency_overrides[get_esignature_service] = lambda: None
 
         with (
-            patch(
-                "api.routers.esignatures.get_audit_logger",
-                return_value=mock_audit_logger,
-            ),
-            patch("api.routers.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.esignatures.AuditEvent", return_value=MagicMock()),
             patch("api.routers.esignatures.SignatureRequestRepository") as mock_repo_cls,
         ):
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
             mock_repo = MagicMock()
             mock_repo.get_by_id = AsyncMock(return_value=mock_sr)
             mock_repo.cancel = AsyncMock(
@@ -899,7 +860,7 @@ class TestCancelSignatureRequest:
 
     @pytest.mark.asyncio
     async def test_cancel_provider_failure_still_succeeds(
-        self, esignatures_client, mock_esignature_service, mock_audit_logger
+        self, esignatures_client, mock_esignature_service
     ):
         """Provider cancel failure is logged but does not block DB cancel."""
         from services.esignature_service import get_esignature_service
@@ -911,15 +872,8 @@ class TestCancelSignatureRequest:
         app.dependency_overrides[get_esignature_service] = lambda: mock_esignature_service
 
         with (
-            patch(
-                "api.routers.esignatures.get_audit_logger",
-                return_value=mock_audit_logger,
-            ),
-            patch("api.routers.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.esignatures.AuditEvent", return_value=MagicMock()),
             patch("api.routers.esignatures.SignatureRequestRepository") as mock_repo_cls,
         ):
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
             mock_repo = MagicMock()
             mock_repo.get_by_id = AsyncMock(return_value=mock_sr)
             mock_repo.cancel = AsyncMock(
@@ -932,9 +886,7 @@ class TestCancelSignatureRequest:
         assert resp.status_code == status.HTTP_200_OK
 
     @pytest.mark.asyncio
-    async def test_cancel_without_provider_still_cancels_db(
-        self, esignatures_client, mock_audit_logger
-    ):
+    async def test_cancel_without_provider_still_cancels_db(self, esignatures_client):
         """Cancel works even when esignature_service is None."""
         from services.esignature_service import get_esignature_service
 
@@ -944,15 +896,8 @@ class TestCancelSignatureRequest:
         app.dependency_overrides[get_esignature_service] = lambda: None
 
         with (
-            patch(
-                "api.routers.esignatures.get_audit_logger",
-                return_value=mock_audit_logger,
-            ),
-            patch("api.routers.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.esignatures.AuditEvent", return_value=MagicMock()),
             patch("api.routers.esignatures.SignatureRequestRepository") as mock_repo_cls,
         ):
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
             mock_repo = MagicMock()
             mock_repo.get_by_id = AsyncMock(return_value=mock_sr)
             mock_repo.cancel = AsyncMock(
@@ -979,7 +924,7 @@ class TestCancelSignatureRequest:
         assert resp.status_code == status.HTTP_400_BAD_REQUEST
 
     @pytest.mark.asyncio
-    async def test_cancel_viewed_request_success(self, esignatures_client, mock_audit_logger):
+    async def test_cancel_viewed_request_success(self, esignatures_client):
         """Cancel a 'viewed' request succeeds (viewed is in allowed list)."""
         from services.esignature_service import get_esignature_service
 
@@ -989,15 +934,8 @@ class TestCancelSignatureRequest:
         app.dependency_overrides[get_esignature_service] = lambda: None
 
         with (
-            patch(
-                "api.routers.esignatures.get_audit_logger",
-                return_value=mock_audit_logger,
-            ),
-            patch("api.routers.esignatures.AuditEventType") as mock_aet,
-            patch("api.routers.esignatures.AuditEvent", return_value=MagicMock()),
             patch("api.routers.esignatures.SignatureRequestRepository") as mock_repo_cls,
         ):
-            mock_aet.DOCUMENT_SIGNED = "document.signed"
             mock_repo = MagicMock()
             mock_repo.get_by_id = AsyncMock(return_value=mock_sr)
             mock_repo.cancel = AsyncMock(

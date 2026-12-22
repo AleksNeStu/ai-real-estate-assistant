@@ -136,8 +136,10 @@ async def create_signature_request(
         expires_at=expires_at,
     )
 
-    # Generate the document
-    document_path: Optional[Path] = None
+    document_path: Path
+    # What is rendered from a template is ours to remove. A document the agent
+    # stored is not.
+    rendered: Optional[Path] = None
 
     try:
         if request_data.template_id and template_service:
@@ -157,7 +159,7 @@ async def create_signature_request(
 
             # Generate PDF
             with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
-                tmp_path = Path(tmp.name)
+                tmp_path = rendered = Path(tmp.name)
                 success, error = template_service.generate_pdf(
                     template.content,
                     request_data.variables or {},
@@ -227,10 +229,9 @@ async def create_signature_request(
         await session.flush()
 
         # Log audit event
-        audit_logger = get_audit_logger()
-        await audit_logger.log_event(  # type: ignore[attr-defined]
+        get_audit_logger().log(
             AuditEvent(
-                event_type=AuditEventType.DOCUMENT_SIGNED,  # type: ignore[attr-defined]
+                event_type=AuditEventType.DOCUMENT_SIGNATURE,
                 level=AuditLevel.INFO,
                 user_id=user.id,
                 resource=f"signature_request:{signature_request.id}",
@@ -247,19 +248,16 @@ async def create_signature_request(
         return SignatureRequestResponse.model_validate(signature_request)
 
     except HTTPException:
-        # Clean up temp file on re-raise
-        if document_path and document_path.exists():
-            document_path.unlink()
         raise
     except Exception as e:
         logger.error("Error creating signature request: %s", sanitize_for_log(e))
-        # Clean up temp file
-        if document_path and document_path.exists():
-            document_path.unlink()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to create signature request: {str(e)}",
         ) from None
+    finally:
+        if rendered:
+            rendered.unlink(missing_ok=True)
 
 
 async def _get_template(
@@ -375,10 +373,9 @@ async def cancel_signature_request(
     signature_request = await repo.cancel(signature_request)
 
     # Log audit event
-    audit_logger = get_audit_logger()
-    await audit_logger.log_event(  # type: ignore[attr-defined]
+    get_audit_logger().log(
         AuditEvent(
-            event_type=AuditEventType.DOCUMENT_SIGNED,  # type: ignore[attr-defined]
+            event_type=AuditEventType.DOCUMENT_SIGNATURE,
             level=AuditLevel.INFO,
             user_id=user.id,
             resource=f"signature_request:{signature_request.id}",

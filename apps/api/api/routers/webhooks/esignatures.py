@@ -57,6 +57,27 @@ def _verify_hellosign_signature(
         return False
 
 
+def _mark_signers(
+    signature_request: Any, data: dict[str, Any], answer: str, signed_at: Optional[datetime] = None
+) -> None:
+    """Write the answer of the people the callback names."""
+    named = {
+        signature.get("signer_email_address")
+        for signature in data.get("signature_request", {}).get("signatures", [])
+    }
+    # A new list: the database does not notice a change inside the old one.
+    signature_request.signers = [
+        {
+            **signer,
+            "status": answer,
+            "signed_at": signed_at.isoformat() if signed_at else signer.get("signed_at"),
+        }
+        if signer["email"] in named
+        else signer
+        for signer in signature_request.signers
+    ]
+
+
 @router.post(
     "/hellosign",
     status_code=status.HTTP_200_OK,
@@ -129,15 +150,7 @@ async def handle_hellosign_webhook(
         signature_request.viewed_at = now
 
     elif event_type == "signature_request_signed":
-        signer_data = data.get("signature_request", {}).get("signatures", [])
-        for sig in signer_data:
-            signer_email = sig.get("signer_email_address")
-            if signer_email:
-                for signer in signature_request.signers:
-                    if signer["email"] == signer_email:
-                        signer["status"] = "signed"
-                        signer["signed_at"] = now
-                        break
+        _mark_signers(signature_request, data, "signed", now)
 
         all_signed = all(s.get("status") == "signed" for s in signature_request.signers)
         if all_signed:
@@ -148,14 +161,7 @@ async def handle_hellosign_webhook(
 
     elif event_type == "signature_request_declined":
         signature_request.status = "declined"
-        signer_data = data.get("signature_request", {}).get("signatures", [])
-        for sig in signer_data:
-            signer_email = sig.get("signer_email_address")
-            if signer_email:
-                for signer in signature_request.signers:
-                    if signer["email"] == signer_email:
-                        signer["status"] = "declined"
-                        break
+        _mark_signers(signature_request, data, "declined")
 
     elif event_type == "signature_request_canceled":
         signature_request.status = "cancelled"
@@ -172,10 +178,9 @@ async def handle_hellosign_webhook(
     await session.flush()
 
     # Log audit event
-    audit_logger = get_audit_logger()
-    await audit_logger.log_event(  # type: ignore[attr-defined]
+    get_audit_logger().log(
         AuditEvent(
-            event_type=AuditEventType.DOCUMENT_SIGNED,  # type: ignore[attr-defined]
+            event_type=AuditEventType.DOCUMENT_SIGNATURE,
             level=AuditLevel.INFO,
             user_id=signature_request.user_id,
             resource=f"signature_request:{signature_request.id}",
@@ -221,10 +226,7 @@ async def _download_and_store_signed_document(
         storage = get_document_storage()
         user_dir = storage._get_user_dir(signature_request.user_id)
 
-        filename = (
-            f"{signature_request.title}_signed_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}.pdf"
-        )
-        storage_path = user_dir / "signed_documents" / filename
+        storage_path = user_dir / "signed_documents" / f"{signature_request.id}.pdf"
 
         storage_path.parent.mkdir(parents=True, exist_ok=True)
 
