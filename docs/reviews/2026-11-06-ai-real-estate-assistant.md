@@ -7,7 +7,7 @@ what is still open. Everything below was measured on 2026-11-06 against the `dev
 > **Update 2026-11-20** — the passages below about the demo being deliberately kept out of
 > the index describe the state of 2026-11-06. The operator lifted that hold on **2026-11-16**:
 > the deployment answers no `X-Robots-Tag`, its `robots.txt` allows crawling, and the zone
-> `kittray.com` is verified in the Search Console property `sc-domain:kittray.com`.
+> `former-domain.invalid` is verified in the Search Console property `sc-domain:former-domain.invalid`.
 
 ---
 
@@ -42,7 +42,7 @@ to carry the work that was actually outstanding.
 
 ### 2.2 The demo was already deployed on the operator's own server — and nobody knew
 
-While auditing the fleet for a suitable host, the review found that `https://realty.kittray.com`
+While auditing the fleet for a suitable host, the review found that `https://former-demo.invalid`
 **already served this application**, behind a Cloudflare tunnel, on the operator's own machine —
 with a working health endpoint, a tunnel of its own and a hostname of its own.
 
@@ -136,7 +136,7 @@ products". The demo therefore lives on a host of its own, and `realestate.nestla
 the DNS record and the ingress rules on the three tunnels that served it are gone.
 
 **Where it went.** The demo runs on the operator's own server, behind a Cloudflare Worker on a
-domain of its own, `https://realty.kittray.com`. The Worker is
+domain of its own, `https://former-demo.invalid`. The Worker is
 the front door: it forwards every request to the node, and the node admits that one port from the
 edge's ranges only. The application's own repository keeps a second, platform-hosted deployment — the
 repository's deploy workflow still publishes to it — but the address the public links point at is the

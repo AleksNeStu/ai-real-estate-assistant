@@ -30,11 +30,11 @@ the repository itself publishes — `scripts/metrics/collect_metrics.py` reads
 the provider registry and the deployment index):
 
 ```text
-Open-source PropVector AI Demo: RAG + vector search over your own listings, 19 LLM providers, 9 deployment targets. Run it anywhere with Docker, or try the live demo.
+Open-source PropVector AI Demo: RAG + vector search over your own listings, 19 LLM providers, 8 deployment targets. Run it anywhere with Docker, or try the live demo.
 ```
 
 ```bash
-gh repo edit AleksNeStu/ai-real-estate-assistant --description "Open-source PropVector AI Demo: RAG + vector search over your own listings, 19 LLM providers, 9 deployment targets. Run it anywhere with Docker, or try the live demo."
+gh repo edit AleksNeStu/ai-real-estate-assistant --description "Open-source PropVector AI Demo: RAG + vector search over your own listings, 19 LLM providers, 8 deployment targets. Run it anywhere with Docker, or try the live demo."
 ```
 
 Publishing under the operator's identity is Rule 306 gate 4, so the command is
@@ -91,7 +91,7 @@ architectural change). Both now say what is true.
 | Evergreen social preview (no star count on the card) | 2026-07-21 → now | The card carries no decaying number; the star count was replaced by test and coverage figures, which grow | keep — re-check the numbers at each release |
 | Hosted star-history chart | 2026-07 → 2026-08-15 | Removed: the PAT lacked the `Starring: Read` scope, and the workflow's orphan-branch pattern destroyed its own history | stopped — the README carries no star-history chart |
 | Weekly metrics workflow | 2026-08-15 → now | Removed together with star-history; the weekly snapshot is collected by hand and committed | manual — see [`METRICS.md`](./METRICS.md) |
-| Indexing the demo | 2026-07-22 → 2026-11-16 | robots.txt was flipped to index/follow for a star-attraction test, then reversed (the demo served a Disallow-all robots.txt and `X-Robots-Tag: noindex, nofollow`). On 2026-11-16 the operator lifted it for good: the product is the open-source funnel, and a demo no search engine can find is a demo nobody arrives at | done — the demo is indexable on its canonical host `realty.kittray.com`; the first impressions arrived on 2026-11-17 — 24 impressions over four days (1 on the 17th, 1 on the 18th, 1 on the 19th, 21 on the 20th), the site's first click on the 20th, an average position of 33.9 — with both sitemaps submitted and no errors |
+| Indexing the demo | 2026-07-22 → 2026-11-16 | robots.txt was flipped to index/follow for a star-attraction test, then reversed (the demo served a Disallow-all robots.txt and `X-Robots-Tag: noindex, nofollow`). On 2026-11-16 the operator lifted it for good: the product is the open-source funnel, and a demo no search engine can find is a demo nobody arrives at | done — the demo is indexable on its canonical host `former-demo.invalid`; the first impressions arrived on 2026-11-17 — 24 impressions over four days (1 on the 17th, 1 on the 18th, 1 on the 19th, 21 on the 20th), the site's first click on the 20th, an average position of 33.9 — with both sitemaps submitted and no errors |
 | Pre-launch checks on the live demo | 2026-11-08 | Tour, try-these chips, lead capture with redaction, and og:image all verified against the running deployment | passed |
 | Dependency auto-merge | 2026-06 → 2026-11-11 | The workflow never merged anything, for two reasons: it waited 60 s for the PR's CI checks to appear and gave up before they existed, and it ran on `pull_request_target` while the merge action reads the bump's type only on `pull_request` — so the update type arrived empty and the action refused with "Semver bump '' is invalid!". Both fixed on 2026-11-11; eight bumps merged the same day | fixed — a safety net, not a silent failure |
 
@@ -109,7 +109,7 @@ views, 203 unique visitors, +11 stars in thirty days — 0.37 a day.
 | t.co | 3 | One visitor, through social |
 | yandex.ru | 2 | A search engine |
 | discuss.pytorch.kr | 2 | A single discussion thread |
-| realty.kittray.com | 2 | The demo's own address — new to the split |
+| former-demo.invalid | 2 | The demo's own address — new to the split |
 | search.brave.com | 2 | A search engine |
 | m.facebook.com | 1 | One visitor, through social |
 
@@ -148,9 +148,9 @@ anonymous commit.
 2026-11-16; the property carries no search data before 2026-11-11, and the demo
 was `noindex` until the 16th. The site has produced its first impressions ever
 — 257 over the 28-day window, 238 of them in November alone — and its first
-two clicks, on 2026-11-20 (`https://realty.kittray.com/en/property/prop-0038`,
+two clicks, on 2026-11-20 (`https://former-demo.invalid/en/property/prop-0038`,
 position 6) and 2026-11-30
-(`https://realty.kittray.com/tr/property/prop-0038`, position 2); the query
+(`https://former-demo.invalid/tr/property/prop-0038`, position 2); the query
 behind either of them is not one Google discloses. The average position is
 29.9. Both sitemaps are submitted without errors, and the product's own
 sitemap now lists 282 `<loc>` entries — one per path, with ten `xhtml:link`
@@ -170,7 +170,7 @@ result.
   longer mounts a Disallow-all `robots.txt` over the product's own file, so
   the pages are indexable and a crawler reads the product's own robots.txt —
   the one that explicitly invites the AI crawlers. The canonical host is
-  `realty.kittray.com`; the apex `kittray.com` carries the index of the
+  `former-demo.invalid`; the apex `former-domain.invalid` carries the index of the
   domain. The procedure, and the one-command undo, are in
   [`SEO_INDEXING_SETUP.md`](./SEO_INDEXING_SETUP.md) and in the deployment
   notes.

@@ -220,7 +220,7 @@ registers no account and creates no lead.
 | | |
 |---|---|
 | Against the local deployment | **30 routes, 30 ok, 0 failed** |
-| Against the deployed demo (`https://realty.kittray.com`) | **30 routes, 30 ok, 0 failed** |
+| Against the deployed demo (`https://former-demo.invalid`) | **30 routes, 30 ok, 0 failed** |
 
 The deployed demo was swept twice. The first sweep reported one failure,
 `/api/v1/agents/{id}`, which answered 500: the agent's user was lazy-loaded outside an awaited

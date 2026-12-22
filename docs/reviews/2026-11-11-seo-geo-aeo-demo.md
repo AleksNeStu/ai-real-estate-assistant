@@ -1,13 +1,13 @@
-# SEO / AEO / GEO audit — realty.kittray.com
+# SEO / AEO / GEO audit — former-demo.invalid
 
-**Date:** 2026-11-11 · **Target:** `https://realty.kittray.com` (the public demo of
+**Date:** 2026-11-11 · **Target:** `https://former-demo.invalid` (the public demo of
 `AleksNeStu/ai-real-estate-assistant`) · **Task:** TaskMaster #74 · **Method:** live
 requests against the deployed domain + a read of the repository's own SEO surface.
 
 > **Update 2026-11-20 — the indexing hold is over.** The operator lifted it on
 > **2026-11-16**: the deployment answers no `X-Robots-Tag`, its `robots.txt` allows
 > crawling, and the zone is verified in the Search Console property
-> `sc-domain:kittray.com`. The premise of this audit is therefore historical — read it
+> `sc-domain:former-domain.invalid`. The premise of this audit is therefore historical — read it
 > as the state of 2026-11-11, not as the state of the site. `SEARCH_INDEXING=false` in
 > the deployment environment puts the hold back.
 
@@ -77,7 +77,7 @@ never wired into the metadata.
 
 Two hreflang clusters existed, and they disagreed:
 
-* the page's own `<link rel="alternate">` — `https://realty.kittray.com/pl` ✔
+* the page's own `<link rel="alternate">` — `https://former-demo.invalid/pl` ✔
 * the HTTP `Link` header — `http://141.147.62.106.sslip.io:3100/pl` ✘
 
 The header came from next-intl's middleware, which resolves its alternates

@@ -44,7 +44,7 @@ on its next start.
 
 | | |
 |---|---|
-| Address | `https://realty.kittray.com` |
+| Address | `https://former-demo.invalid` |
 | Backend image | `ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.6.0` |
 | Build SHA | `da08881ef92d037539449b98b7ce1aed0cb1291f` |
 | Built at | `2026-11-24T00:25:59Z` |
@@ -202,7 +202,7 @@ followed the release of this repository's `v5.7.0` tag).
 
 | | |
 |---|---|
-| Address | `https://realty.kittray.com` |
+| Address | `https://former-demo.invalid` |
 | Backend image | `ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.7.0` |
 | Build SHA | `0ead8e51855448ed18555cefb042b9c505c72cbd` |
 | Built at | `26.11.2026 01:31` |
@@ -275,7 +275,7 @@ build that fixes the profile write and the audit entry.
 
 | | |
 |---|---|
-| Address | `https://realty.kittray.com` |
+| Address | `https://former-demo.invalid` |
 | Backend image | `ghcr.io/aleksnestu/ai-real-estate-assistant/backend:5.7.2` |
 | Build SHA | `06cfa18c27bbd42351c260f314e322e488c300b8` |
 | Built at | `26.11.2026 05:03` |

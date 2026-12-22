@@ -80,19 +80,19 @@
     "referrers_note": "The traffic API returned an empty referrer list for this window, so no referrer split is recorded. The W46 measurement attributed 81 of the 262 unique visitors to aocr.org, a radiology college's site; the drop of 77 unique visitors is that single referrer leaving, not a fall in arrival."
   },
   "indexing": {
-    "property": "sc-domain:kittray.com",
+    "property": "sc-domain:former-domain.invalid",
     "demo_indexable_since": "2026-11-16",
     "first_impressions": "2026-11-17",
     "impressions_28d": 2,
     "clicks_28d": 0,
     "indexed_urls_with_impressions": [
-      "http://kittray.com/",
-      "https://realty.kittray.com/pl",
-      "https://realty.kittray.com/tr/"
+      "http://former-domain.invalid/",
+      "https://former-demo.invalid/pl",
+      "https://former-demo.invalid/tr/"
     ],
     "sitemaps": [
-      "https://kittray.com/sitemap.xml",
-      "https://realty.kittray.com/sitemap.xml"
+      "https://former-domain.invalid/sitemap.xml",
+      "https://former-demo.invalid/sitemap.xml"
     ],
     "sitemap_urls": 263,
     "sitemap_errors": 0,

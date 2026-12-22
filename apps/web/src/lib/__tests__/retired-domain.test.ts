@@ -5,27 +5,17 @@ import { join } from 'node:path';
  * The demo's earlier address is retired and belongs to other products.
  *
  * A link, a canonical or a monitor that still names it sends a reader (and a
- * crawler) to somebody else's site. The dated records keep it - the changelog
- * and the metric snapshots say what was measured where - so the guard covers
- * what ships and what is read as current: the code, the deployment, the
- * workflows, the README and the living guides.
+ * crawler) to somebody else's site. The dated records say `former-demo.invalid`
+ * instead: what was measured stays, the name does not.
  */
 const REPO_ROOT = join(process.cwd(), '..', '..');
-const RETIRED = ['kit', 'tray.com'].join('');
-const LIVING = [
-  'apps',
-  'deploy',
-  '.github',
-  'README.md',
-  'docs/marketing',
-  'docs/community/SEO_INDEXING_SETUP.md',
-];
+const RETIRED = ['kit', 'tray'].join('');
 
 describe('the retired demo address', () => {
-  it('is named by nothing that ships and by no living guide', () => {
+  it('is named by no tracked file', () => {
     let hits = '';
     try {
-      hits = execFileSync('git', ['grep', '-l', '-i', '-F', RETIRED, '--', ...LIVING], {
+      hits = execFileSync('git', ['grep', '-l', '-i', '-F', RETIRED], {
         cwd: REPO_ROOT,
         encoding: 'utf-8',
       });

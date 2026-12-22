@@ -111,7 +111,7 @@
     "referrers_note": "The endpoint served the same 14-day window (2026-11-06 → 2026-11-19) as the 2026-11-20 collection, so the totals are unchanged — the window has not advanced. The referrer list, which came back empty on 2026-11-20, answers this time: github.com carries 73 of the 185 unique visitors, Google 18. The aocr.org referrer that carried 81 uniques in the W46 window is gone."
   },
   "indexing": {
-    "property": "sc-domain:kittray.com",
+    "property": "sc-domain:former-domain.invalid",
     "demo_indexable_since": "2026-11-16",
     "first_impressions": "2026-11-17",
     "period": "2026-10-24 → 2026-11-20",
@@ -128,27 +128,27 @@
       "2026-11-20": 17
     },
     "indexed_urls_with_impressions": [
-      "http://kittray.com/",
-      "https://kittray.com/",
-      "https://realty.kittray.com/de/property/prop-0202",
-      "https://realty.kittray.com/en/property/prop-0238",
-      "https://realty.kittray.com/en/valuation",
-      "https://realty.kittray.com/es/property/prop-0025",
-      "https://realty.kittray.com/es/property/prop-0121",
-      "https://realty.kittray.com/es/property/prop-0197",
-      "https://realty.kittray.com/pl",
-      "https://realty.kittray.com/pl/property/prop-0025",
-      "https://realty.kittray.com/pl/property/prop-0121",
-      "https://realty.kittray.com/ru/property/prop-0112",
-      "https://realty.kittray.com/ru/property/prop-0121",
-      "https://realty.kittray.com/ru/property/prop-0131",
-      "https://realty.kittray.com/tr/",
-      "https://realty.kittray.com/tr/property/prop-0025",
-      "https://realty.kittray.com/uk/valuation"
+      "http://former-domain.invalid/",
+      "https://former-domain.invalid/",
+      "https://former-demo.invalid/de/property/prop-0202",
+      "https://former-demo.invalid/en/property/prop-0238",
+      "https://former-demo.invalid/en/valuation",
+      "https://former-demo.invalid/es/property/prop-0025",
+      "https://former-demo.invalid/es/property/prop-0121",
+      "https://former-demo.invalid/es/property/prop-0197",
+      "https://former-demo.invalid/pl",
+      "https://former-demo.invalid/pl/property/prop-0025",
+      "https://former-demo.invalid/pl/property/prop-0121",
+      "https://former-demo.invalid/ru/property/prop-0112",
+      "https://former-demo.invalid/ru/property/prop-0121",
+      "https://former-demo.invalid/ru/property/prop-0131",
+      "https://former-demo.invalid/tr/",
+      "https://former-demo.invalid/tr/property/prop-0025",
+      "https://former-demo.invalid/uk/valuation"
     ],
     "sitemaps": [
       {
-        "path": "https://kittray.com/sitemap.xml",
+        "path": "https://former-domain.invalid/sitemap.xml",
         "last_submitted": "2026-11-17T12:35:56Z",
         "last_downloaded": "2026-11-19T17:44:51Z",
         "urls_in_file": 2,
@@ -156,10 +156,10 @@
         "indexed": 0,
         "warnings": 1,
         "errors": 0,
-        "urls": ["https://kittray.com/", "https://realty.kittray.com/pl"]
+        "urls": ["https://former-domain.invalid/", "https://former-demo.invalid/pl"]
       },
       {
-        "path": "https://realty.kittray.com/sitemap.xml",
+        "path": "https://former-demo.invalid/sitemap.xml",
         "last_submitted": "2026-11-17T10:35:11Z",
         "last_downloaded": "2026-11-21T06:42:03Z",
         "urls_in_file": 2349,
@@ -195,19 +195,19 @@
       "page_rows": 19,
       "first_click": {
         "date": "2026-11-20",
-        "page": "https://realty.kittray.com/en/property/prop-0038",
+        "page": "https://former-demo.invalid/en/property/prop-0038",
         "position": 6,
         "query": null,
         "query_note": "The page+query cut returns no row for this page at all, so Google withholds the query behind the click; the click is attributable to the page and to the date, not to a search term."
       },
       "queries": [
-        { "query": "ai property valuation", "page": "https://realty.kittray.com/en/valuation", "clicks": 0, "impressions": 1, "position": 35 },
-        { "query": "instant property valuation ai", "page": "https://realty.kittray.com/en/valuation", "clicks": 0, "impressions": 9, "position": 74.2 },
-        { "query": "оцінка квартири онлайн", "page": "https://realty.kittray.com/uk/valuation", "clicks": 0, "impressions": 1, "position": 46 }
+        { "query": "ai property valuation", "page": "https://former-demo.invalid/en/valuation", "clicks": 0, "impressions": 1, "position": 35 },
+        { "query": "instant property valuation ai", "page": "https://former-demo.invalid/en/valuation", "clicks": 0, "impressions": 9, "position": 74.2 },
+        { "query": "оцінка квартири онлайн", "page": "https://former-demo.invalid/uk/valuation", "clicks": 0, "impressions": 1, "position": 46 }
       ],
       "urls_with_impressions_added_since_collection": [
-        "https://realty.kittray.com/en/property/prop-0038",
-        "https://realty.kittray.com/pl/property/prop-0038"
+        "https://former-demo.invalid/en/property/prop-0038",
+        "https://former-demo.invalid/pl/property/prop-0038"
       ],
       "note": "The site's first organic click, on 2026-11-20, one day after the demo became indexable. The property total (24 impressions) is the byProperty aggregate; the page rows sum to 33 because the http:// and https:// variants of a URL are counted separately there."
     },
