@@ -9,7 +9,6 @@ Create Date: 2026-11-30 12:00:00.000000
 from typing import Sequence, Union
 
 import sqlalchemy as sa
-
 from alembic import op  # type: ignore[attr-defined]
 
 # revision identifiers, used by Alembic.

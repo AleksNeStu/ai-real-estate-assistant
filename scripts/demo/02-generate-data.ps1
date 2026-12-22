@@ -56,7 +56,7 @@ docker exec ai-re-prod-backend python -c "
 import asyncio
 import sys
 import logging
-from alembic.demo_data_generator import generate_comprehensive_demo_data
+from seeding.demo_data_generator import generate_comprehensive_demo_data
 from db.database import get_db_context
 
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')

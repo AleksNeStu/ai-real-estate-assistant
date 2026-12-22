@@ -141,7 +141,9 @@ def test_every_engine_in_the_application_goes_through_the_factory():
     # so: a table rebuild under enforced foreign keys deletes the child rows.
     allowed = {
         "db/database.py",
-        "alembic/env.py",
+        "migrations/env.py",
+        # Copies the file with the backup API; it reads and writes no row.
+        "db/migrate.py",
         # The metrics database is a separate file with no relations; it goes
         # through its own helper, which sets the pragma the same way.
         "agents/classification_metrics.py",

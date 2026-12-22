@@ -45,7 +45,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.auth import get_api_key, get_optional_api_key
-from api.dependencies import get_vector_store
 from api.deps.auth import require_admin_access
 from api.health import HealthStatus, get_git_info, get_health_status
 from api.middleware.csrf import add_csrf_middleware
@@ -256,20 +255,6 @@ SHUTDOWN_DRAIN_SECONDS = int(os.getenv("SHUTDOWN_DRAIN_SECONDS", "30"))
 SHUTDOWN_MAX_WAIT_SECONDS = int(os.getenv("SHUTDOWN_MAX_WAIT_SECONDS", "60"))
 
 
-class _LazyVectorStore:
-    """Hands out the vector store when something first needs it.
-
-    The vector store loads the embedding model, and that costs a few hundred
-    megabytes of resident memory. A demo deployment on a 512 Mi instance was
-    killed for memory before it could answer its health check, so the store is
-    not built at startup: whoever needs it first pays for it.
-    """
-
-    def __getattr__(self, name: str) -> Any:
-        store = get_vector_store()
-        return getattr(store, name)
-
-
 def _register_stack_dump_signal() -> bool:
     """Let a signal dump every thread's stack into the log. Was it registered?
 
@@ -312,8 +297,8 @@ async def _seed_demo_data_in_background() -> None:
     background task and the API serves while the catalogue fills up.
     """
     try:
-        from alembic.demo_data_generator import generate_comprehensive_demo_data
         from db.database import get_db_context
+        from seeding.demo_data_generator import generate_comprehensive_demo_data
 
         async with get_db_context() as session:
             await generate_comprehensive_demo_data(session)
@@ -378,24 +363,29 @@ async def startup_event():
     #     catalogue and an empty vector index. Measured 2026-11-06 on the public
     #     deployment: /api/v1/search returned {"results":[],"count":0}.
     #
-    #     The scope is deliberately unchanged for every deployment that is not a
-    #     demo: init_db() runs when JWT auth is enabled (as before) OR when a
-    #     seed step is going to run. create_all() creates the tables directly,
-    #     so on a deployment whose schema is owned by alembic migrations it must
-    #     not run before `alembic upgrade head` — hence the narrow condition.
+    #     It runs when accounts are on or a seed step is going to write. The call
+    #     creates the tables, or upgrades those of an earlier release.
+    #
+    #     A failure stops the start. It used to be one line in the log: the
+    #     service then reported itself healthy with no accounts, no leads and an
+    #     empty catalogue, and nothing said why.
     _seeding = (
         os.getenv("SEED_ON_STARTUP", "false").lower() == "true"
         or os.getenv("DEMO_MODE", "false").lower() == "true"
     )
     if settings.auth_jwt_enabled or _seeding:
         logger.info("Initializing Database Schema...")
-        try:
-            from db.database import init_db
+        from db.database import get_engine, init_db
 
+        try:
             await init_db()
             logger.info("Database schema initialized successfully.")
-        except Exception as e:
-            logger.error("Failed to initialize database schema: %s", sanitize_for_log(e))
+        except Exception:
+            logger.critical(
+                "The database cannot be opened or upgraded: %s. Check DATABASE_URL.",
+                get_engine().url.render_as_string(hide_password=True),
+            )
+            raise
 
     # 1.05 Free the data sources whose sync died with the process that ran it.
     #      A source left in `syncing` by a deployment that was replaced in the
@@ -407,7 +397,7 @@ async def startup_event():
     if os.getenv("SEED_ON_STARTUP", "false").lower() == "true":
         logger.info("SEED_ON_STARTUP enabled — seeding demo data...")
         try:
-            from alembic.seed import seed_all
+            from seeding.seed import seed_all
 
             await seed_all()
             logger.info("Demo data seeded successfully.")
@@ -464,13 +454,10 @@ async def startup_event():
     # 3. Initialize and Start Scheduler
     logger.info("Starting Notification Scheduler...")
     try:
-        # The vector store is handed over lazily: the scheduler only needs it
-        # when a digest is built, and building it loads the embedding model.
-        vs = _LazyVectorStore()
         scheduler = NotificationScheduler(
             email_service=email_service,
-            vector_store=vs,
             poll_interval_seconds=60,
+            can_deliver=app.state.email_enabled,
         )
         scheduler.start()
         app.state.scheduler = scheduler

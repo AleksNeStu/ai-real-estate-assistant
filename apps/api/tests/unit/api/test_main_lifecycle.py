@@ -28,7 +28,6 @@ async def test_startup_initializes_scheduler(monkeypatch):
         main_mod, "EmailServiceFactory", SimpleNamespace(create_from_env=lambda: None)
     )
     monkeypatch.setattr(main_mod, "NotificationScheduler", _DummyScheduler)
-    monkeypatch.setattr(main_mod, "get_vector_store", lambda: None)
 
     await startup_event()
 
@@ -68,7 +67,6 @@ class TestTask17Features:
             main_mod, "EmailServiceFactory", SimpleNamespace(create_from_env=lambda: None)
         )
         monkeypatch.setattr(main_mod, "NotificationScheduler", _DummyScheduler)
-        monkeypatch.setattr(main_mod, "get_vector_store", lambda: None)
 
         await startup_event()
 
@@ -87,7 +85,6 @@ class TestTask17Features:
             main_mod, "EmailServiceFactory", SimpleNamespace(create_from_env=lambda: None)
         )
         monkeypatch.setattr(main_mod, "NotificationScheduler", _DummyScheduler)
-        monkeypatch.setattr(main_mod, "get_vector_store", lambda: None)
 
         await startup_event()
 

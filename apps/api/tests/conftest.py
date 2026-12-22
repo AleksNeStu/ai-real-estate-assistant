@@ -8,6 +8,8 @@ import os
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("API_ACCESS_KEY", "dev-secret-key")
 os.environ.setdefault("ENABLE_JWT_AUTH", "true")
+# A stopping server waits 30 s for requests in flight. A test has none.
+os.environ.setdefault("SHUTDOWN_DRAIN_SECONDS", "0")
 
 import importlib
 import importlib.util

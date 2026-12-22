@@ -1,0 +1,134 @@
+"""An upgrade brings the database along, whatever release created it.
+
+The application used to call `create_all` and nothing else: a new table
+appeared, a new column never did, and the migrations could not run at all,
+because the project's own `alembic` folder hid the library of that name.
+"""
+
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from db import database, migrate
+from db.models import User
+
+API = Path(__file__).resolve().parents[2]
+pytestmark = pytest.mark.asyncio
+
+
+@pytest.fixture
+async def deployment(tmp_path, monkeypatch):
+    """A deployment with its own database file, started as the application does."""
+    path = tmp_path / "auth.db"
+    monkeypatch.setattr(database, "get_database_url", lambda: f"sqlite+aiosqlite:///{path}")
+    monkeypatch.setattr(database, "_engine", None)
+    monkeypatch.setattr(database, "_session_factory", None)
+    yield path
+    await database.close_db()
+
+
+def _query(path: Path, sql: str) -> list[tuple]:
+    connection = sqlite3.connect(path)
+    try:
+        rows = connection.execute(sql).fetchall()
+        connection.commit()
+        return rows
+    finally:
+        connection.close()
+
+
+def _columns(path: Path, table: str) -> dict[str, bool]:
+    """Column name -> whether it must have a value."""
+    return {row[1]: bool(row[3]) for row in _query(path, f"PRAGMA table_info({table})")}
+
+
+def _version(path: Path) -> str:
+    return str(_query(path, "SELECT version_num FROM alembic_version")[0][0])
+
+
+async def _previous_release(path: Path) -> None:
+    """A database `create_all` made: no version, and a column is still missing."""
+    await database.init_db()
+    async with database.get_session_factory()() as session:
+        session.add(User(id="u1", email="a@example.com"))
+        await session.commit()
+    await database.close_db()
+    _query(path, "DROP TABLE alembic_version")
+    _query(path, "ALTER TABLE leads DROP COLUMN consent_at")
+    _query(path, "ALTER TABLE users DROP COLUMN failed_login_attempts")
+
+
+async def test_a_new_deployment_starts_at_the_latest_version(deployment):
+    await database.init_db()
+
+    assert _version(deployment) == migrate.head()
+    assert "consent_at" in _columns(deployment, "leads")
+
+
+async def test_a_database_of_an_earlier_release_gains_the_column_and_keeps_its_rows(deployment):
+    await _previous_release(deployment)
+
+    await database.init_db()
+
+    assert "consent_at" in _columns(deployment, "leads")
+    assert _query(deployment, "SELECT email FROM users") == [("a@example.com",)]
+    assert _version(deployment) == migrate.head()
+
+
+async def test_a_new_column_gives_the_old_rows_its_default(deployment):
+    await _previous_release(deployment)
+
+    await database.init_db()
+
+    assert _query(deployment, "SELECT failed_login_attempts FROM users") == [(0,)]
+
+
+async def test_the_database_is_copied_before_it_is_changed(deployment):
+    await _previous_release(deployment)
+
+    await database.init_db()
+
+    copy = deployment.with_name("auth.db.before-upgrade")
+    assert "consent_at" not in _columns(copy, "leads")
+    assert _query(copy, "SELECT email FROM users") == [("a@example.com",)]
+
+
+async def test_a_restart_changes_nothing_and_makes_no_copy(deployment):
+    await database.init_db()
+    before = _query(deployment, "SELECT name, sql FROM sqlite_master ORDER BY name")
+
+    await database.init_db()
+
+    assert _query(deployment, "SELECT name, sql FROM sqlite_master ORDER BY name") == before
+    assert not deployment.with_name("auth.db.before-upgrade").exists()
+
+
+async def test_a_database_behind_the_latest_version_is_moved_forward(deployment):
+    await migrate.run("upgrade", "103eadae4a99", str(database.get_database_url()))
+    assert "buyer_memory_facts" not in {
+        row[0] for row in _query(deployment, "SELECT name FROM sqlite_master")
+    }
+
+    await database.init_db()
+
+    assert _version(deployment) == migrate.head()
+    assert _columns(deployment, "deals")["agent_id"] is False
+
+
+async def test_the_migrations_build_the_schema_the_models_describe(deployment):
+    """A model changed without a migration fails here, before it reaches a deployment."""
+    await migrate.run("upgrade", "head", str(database.get_database_url()))
+
+    assert await migrate.differences(database.get_engine()) == []
+
+
+async def test_the_documented_command_runs():
+    result = subprocess.run(
+        [sys.executable, "-m", "alembic", "heads"], cwd=API, capture_output=True, text=True
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert migrate.head() in result.stdout

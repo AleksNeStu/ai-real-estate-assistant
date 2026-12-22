@@ -64,7 +64,7 @@ class IntegrityChecks:
 
         # 3. Alembic migrations directory
         self._log("  Checking Alembic migrations...")
-        alembic_dir = self.root_dir / "apps" / "api" / "alembic"
+        alembic_dir = self.root_dir / "apps" / "api" / "migrations"
         if alembic_dir.exists():
             versions_dir = alembic_dir / "versions"
             if versions_dir.exists():
@@ -97,7 +97,7 @@ class IntegrityChecks:
 
         # 1. Alembic downgrade paths
         self._log("  Checking Alembic downgrade paths...")
-        alembic_dir = self.root_dir / "apps" / "api" / "alembic" / "versions"
+        alembic_dir = self.root_dir / "apps" / "api" / "migrations" / "versions"
         if alembic_dir.exists():
             migration_files = list(alembic_dir.glob("*.py"))
             downgrade_ok = True

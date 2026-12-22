@@ -289,10 +289,10 @@ async def standalone_session() -> AsyncGenerator[AsyncSession, None]:
 
 
 async def init_db() -> None:
-    """Initialize database tables."""
-    engine = get_engine()
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    """Create the tables, or bring those of an earlier release up to date."""
+    from db.migrate import upgrade_schema
+
+    await upgrade_schema(get_engine(), get_database_url())
 
 
 async def close_db() -> None:

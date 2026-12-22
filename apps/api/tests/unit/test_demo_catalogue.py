@@ -10,7 +10,8 @@ reached the vector store either, so a visitor saw 250 cards that all said
 import pytest
 from sqlalchemy import select
 
-from alembic.demo_data_generator import (
+from data.schemas import Property
+from seeding.demo_data_generator import (
     CITY_PRICE_PER_SQM,
     CITY_RENT_PER_SQM,
     DISTRICT_STREETS,
@@ -18,7 +19,6 @@ from alembic.demo_data_generator import (
     build_demo_listing,
     ordinal,
 )
-from data.schemas import Property
 from vector_store.chroma_store import ChromaPropertyStore
 
 LISTINGS = [build_demo_listing(i) for i in range(300)]
@@ -159,9 +159,9 @@ async def test_the_seeded_accounts_carry_the_deployments_password(db_session, mo
     so they are worth signing into - and the password is the deployment's
     own, never the repository's.
     """
-    from alembic.demo_data_generator import ComprehensiveDemoDataGenerator
     from core.password import verify_password
     from db.models import User
+    from seeding.demo_data_generator import ComprehensiveDemoDataGenerator
 
     monkeypatch.setenv("DEMO_USER_PASSWORD", "the-deployment-password")
     generator = ComprehensiveDemoDataGenerator(db_session)
@@ -178,8 +178,8 @@ async def test_the_seeded_accounts_carry_the_deployments_password(db_session, mo
 @pytest.mark.asyncio
 async def test_the_seeded_accounts_carry_no_password_without_one(db_session, monkeypatch):
     """Without the deployment's password the accounts carry none at all."""
-    from alembic.demo_data_generator import ComprehensiveDemoDataGenerator
     from db.models import User
+    from seeding.demo_data_generator import ComprehensiveDemoDataGenerator
 
     monkeypatch.delenv("DEMO_USER_PASSWORD", raising=False)
     generator = ComprehensiveDemoDataGenerator(db_session)
@@ -199,8 +199,8 @@ async def test_the_seeded_agents_carry_their_listings(db_session):
     read the agent_listings table, so a seed that creates agents but no
     listings would show an empty column in the demo.
     """
-    from alembic.demo_data_generator import ComprehensiveDemoDataGenerator
     from db.models import AgentListing, AgentProfile, User
+    from seeding.demo_data_generator import ComprehensiveDemoDataGenerator
 
     generator = ComprehensiveDemoDataGenerator(db_session)
     generator.agent_ids = ["agent-1", "agent-2", "agent-3"]
@@ -232,10 +232,10 @@ async def test_the_seeded_agents_carry_their_listings(db_session):
 async def _cleared(session):
     from unittest.mock import patch
 
-    from alembic.demo_data_generator import ComprehensiveDemoDataGenerator
+    from seeding.demo_data_generator import ComprehensiveDemoDataGenerator
 
     generator = ComprehensiveDemoDataGenerator(session)
-    with patch("alembic.demo_data_generator.ChromaPropertyStore"):
+    with patch("seeding.demo_data_generator.ChromaPropertyStore"):
         await generator._clear_existing_data()
     return generator
 

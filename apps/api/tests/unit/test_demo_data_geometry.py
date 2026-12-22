@@ -8,7 +8,7 @@ left the CMA without a single comparable. A listing belongs to its district.
 
 import math
 
-from alembic.demo_data_generator import (
+from seeding.demo_data_generator import (
     CITIES,
     DISTRICT_CENTRES,
     district_centre,

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The seed script (`apps/api/alembic/seed.py`) populates the system with sample data for local development and demo purposes. It is **idempotent** — safe to run multiple times.
+The seed script (`apps/api/seeding/seed.py`) populates the system with sample data for local development and demo purposes. It is **idempotent** — safe to run multiple times.
 
 ## Data Architecture
 
@@ -21,10 +21,10 @@ Properties are stored as vector-embedded documents in ChromaDB for semantic sear
 cd apps/api
 
 # Seed all data (idempotent — skips existing records)
-python -m alembic.seed
+python -m seeding.seed
 
 # Clear everything first, then seed fresh
-python -m alembic.seed --clear
+python -m seeding.seed --clear
 ```
 
 ## What Gets Seeded
@@ -68,7 +68,7 @@ When enabled, the backend runs the seed script on startup if ChromaDB is empty.
 ## Programmatic Usage
 
 ```python
-from alembic.seed import seed_all
+from seeding.seed import seed_all
 
 # Seed all data
 await seed_all()
@@ -79,7 +79,7 @@ await seed_all(clear=True)
 
 ## Extending Sample Data
 
-To add more sample properties, edit the `SAMPLE_PROPERTIES` list in `apps/api/alembic/seed.py`. Each entry is a dict matching the `Property` Pydantic schema fields:
+To add more sample properties, edit the `SAMPLE_PROPERTIES` list in `apps/api/seeding/seed.py`. Each entry is a dict matching the `Property` Pydantic schema fields:
 
 ```python
 {

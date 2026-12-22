@@ -8,12 +8,12 @@ for database migrations supporting both SQLite and PostgreSQL.
 import asyncio
 from logging.config import fileConfig
 
+from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from alembic import context
-from config.settings import settings
+from db.database import get_database_url
 
 # Import models to ensure they are registered with Base.metadata
 from db.models import Base
@@ -24,7 +24,7 @@ config = context.config
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-if config.config_file_name is not None:
+if config.config_file_name is not None and not config.attributes.get("keep_logging"):
     fileConfig(config.config_file_name)
 
 # add your model's MetaData object here
@@ -38,8 +38,8 @@ target_metadata = Base.metadata
 
 
 def get_url() -> str:
-    """Get database URL from settings or environment."""
-    return settings.database_url or "sqlite+aiosqlite:///./data/auth.db"
+    """The database the application uses, unless the caller names another one."""
+    return config.attributes.get("url") or get_database_url()
 
 
 def run_migrations_offline() -> None:

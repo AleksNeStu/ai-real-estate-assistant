@@ -80,7 +80,7 @@ alembic upgrade head
 - `models/` — LLM provider factory and per-provider implementations
 - `config/` — Settings (Pydantic)
 - `db/` — SQLAlchemy models, schemas, repositories, database session
-- `alembic/` — Database migrations
+- `migrations/` — Database migrations (applied at start)
 - `vector_store/` — ChromaPropertyStore, KnowledgeStore, reranker
 - `data/` — Data loaders, enrichment pipeline, schemas
 - `services/` — Business logic services

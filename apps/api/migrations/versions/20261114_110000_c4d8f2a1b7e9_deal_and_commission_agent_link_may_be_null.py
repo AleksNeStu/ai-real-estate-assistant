@@ -14,7 +14,6 @@ link. The columns are widened so the rule they declare can actually happen.
 from typing import Sequence, Union
 
 import sqlalchemy as sa
-
 from alembic import op  # type: ignore[attr-defined]
 
 # revision identifiers, used by Alembic.

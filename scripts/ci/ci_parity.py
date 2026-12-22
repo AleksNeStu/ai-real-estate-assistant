@@ -228,7 +228,7 @@ def build_unit_diff_coverage_gate_cmd(
         # lines can never be covered. Counting them made the gate
         # structurally unpassable for any change that adds a migration.
         "--exclude",
-        "alembic/versions/*",
+        "migrations/versions/*",
     ]
     if base_ref:
         cmd.extend(["--base-ref", base_ref])
@@ -286,7 +286,7 @@ def build_integration_diff_coverage_gate_cmd(
         # A migration is a declarative script that no test imports, so its
         # lines can never be covered.
         "--exclude",
-        "alembic/versions/*",
+        "migrations/versions/*",
     ]
     if base_ref:
         cmd.extend(["--base-ref", base_ref])

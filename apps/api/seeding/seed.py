@@ -6,8 +6,8 @@ preferences (PostgreSQL) for local development and demo purposes.
 Safe to run multiple times.
 
 Usage:
-    python -m alembic.seed
-    python -m alembic.seed --clear   # Clear existing data first
+    python -m seeding.seed
+    python -m seeding.seed --clear   # Clear existing data first
 """
 
 import logging

@@ -12,12 +12,12 @@ same way.
 import pytest
 from sqlalchemy import func, select
 
-from alembic.seed import (
+from db.models import NotificationPreferenceDB, SavedSearchDB, User
+from seeding.seed import (
     _seed_notification_preferences,
     _seed_saved_searches,
     _seed_users,
 )
-from db.models import NotificationPreferenceDB, SavedSearchDB, User
 
 pytestmark = pytest.mark.asyncio
 
@@ -76,12 +76,14 @@ async def test_notification_preferences_survive_a_broken_row(db_session):
     db_session.flush = real_flush  # type: ignore[method-assign]
 
     rows = (
-        await db_session.execute(
-            select(NotificationPreferenceDB.user_id).order_by(
-                NotificationPreferenceDB.user_id
+        (
+            await db_session.execute(
+                select(NotificationPreferenceDB.user_id).order_by(NotificationPreferenceDB.user_id)
             )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     # The ids are compared as plain strings: the rollback inside the seed
     # expires the ORM objects, and reading an expired attribute of an
     # async session raises MissingGreenlet.
@@ -98,9 +100,7 @@ async def test_saved_searches_are_created_once(db_session):
     await db_session.commit()
 
     count = await db_session.scalar(
-        select(func.count())
-        .select_from(SavedSearchDB)
-        .where(SavedSearchDB.user_id == user.id)
+        select(func.count()).select_from(SavedSearchDB).where(SavedSearchDB.user_id == user.id)
     )
     assert count == 1
 
