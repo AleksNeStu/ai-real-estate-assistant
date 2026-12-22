@@ -32,6 +32,7 @@ from db.schemas import (
     ViewingAppointmentResponse,
     ViewingAppointmentUpdate,
 )
+from notifications.agent_requests import announce_answer, announce_inquiry, announce_viewing
 
 router = APIRouter(prefix="/agents", tags=["Agents"])
 
@@ -510,6 +511,7 @@ async def list_own_appointments(
 async def update_appointment(
     appointment_id: str,
     body: ViewingAppointmentUpdate,
+    request: Request,
     user: User = Depends(get_current_active_user),
     session: AsyncSession = Depends(get_db),
 ) -> ViewingAppointmentResponse:
@@ -539,8 +541,15 @@ async def update_appointment(
         )
 
     # Update appointment
+    told = (appointment.status, appointment.confirmed_datetime)
     update_data = body.model_dump(exclude_unset=True)
+    if update_data.get("status") == "confirmed" and not appointment.confirmed_datetime:
+        update_data.setdefault("confirmed_datetime", appointment.proposed_datetime)
     appointment = await appointment_repo.update(appointment, **update_data)
+
+    news = (appointment.status, appointment.confirmed_datetime) != told
+    if news and appointment.status in ("confirmed", "cancelled"):
+        announce_answer(request.app.state, profile, appointment)
 
     return ViewingAppointmentResponse(
         id=appointment.id,
@@ -664,6 +673,7 @@ async def contact_agent(
     body: AgentInquiryCreate,
     request: Request,
     session: AsyncSession = Depends(get_db),
+    user: Optional[User] = Depends(get_current_user_optional),
     _limit: None = Depends(_CONTACT_LIMIT),
 ) -> AgentInquiryResponse:
     """Send an inquiry to an agent."""
@@ -678,11 +688,6 @@ async def contact_agent(
             detail="Agent not found",
         )
 
-    # Get optional user info
-    user = await get_current_user_optional(request)
-    user_id = user.id if user else None
-    visitor_id = None  # Could extract from cookie/header
-
     # Create inquiry
     inquiry = await inquiry_repo.create(
         agent_id=agent_id,
@@ -692,9 +697,9 @@ async def contact_agent(
         property_id=body.property_id,
         inquiry_type=body.inquiry_type,
         message=body.message,
-        user_id=user_id,
-        visitor_id=visitor_id,
+        user_id=user.id if user else None,
     )
+    announce_inquiry(request.app.state, profile, inquiry)
 
     return AgentInquiryResponse(
         id=inquiry.id,
@@ -726,6 +731,7 @@ async def schedule_viewing(
     body: ViewingAppointmentCreate,
     request: Request,
     session: AsyncSession = Depends(get_db),
+    user: Optional[User] = Depends(get_current_user_optional),
     _limit: None = Depends(_VIEWING_LIMIT),
 ) -> ViewingAppointmentResponse:
     """Request a viewing appointment."""
@@ -747,10 +753,6 @@ async def schedule_viewing(
             detail="Proposed datetime must be in the future",
         )
 
-    # Get optional user info
-    user = await get_current_user_optional(request)
-    user_id = user.id if user else None
-
     # Create appointment
     appointment = await appointment_repo.create(
         agent_id=agent_id,
@@ -761,8 +763,9 @@ async def schedule_viewing(
         client_email=body.client_email,
         client_phone=body.client_phone,
         notes=body.notes,
-        user_id=user_id,
+        user_id=user.id if user else None,
     )
+    announce_viewing(request.app.state, profile, appointment)
 
     return ViewingAppointmentResponse(
         id=appointment.id,

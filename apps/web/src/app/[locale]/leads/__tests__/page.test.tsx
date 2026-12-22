@@ -16,6 +16,11 @@ jest.mock('@/components/shell/gate', () => ({
   AccountGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+// The inbox has tests of its own.
+jest.mock('@/components/leads/agent-inbox', () => ({
+  AgentInbox: () => <div data-testid="agent-inbox" />,
+}));
+
 // Mock the API module
 jest.mock('@/lib/api', () => ({
   getLeads: jest.fn(),
@@ -30,7 +35,7 @@ function makeLead(
   id: string,
   name: string,
   status: LeadWithScore['status'],
-  total_score: number
+  current_score: number
 ): LeadWithScore {
   const now = new Date().toISOString();
   return {
@@ -39,15 +44,11 @@ function makeLead(
     email: `${id}@example.com`,
     name,
     status,
-    total_score,
-    search_activity_score: 30,
-    engagement_score: 25,
-    intent_score: 30,
     interaction_count: 12,
     last_activity_at: now,
     created_at: now,
     source: 'organic',
-    current_score: total_score,
+    current_score,
     updated_at: now,
     first_seen_at: now,
     consent_given: true,
@@ -104,6 +105,12 @@ describe('LeadsPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1, name: 'Leads' })).toBeInTheDocument();
     });
+  });
+
+  it('opens with the requests that wait for an answer', async () => {
+    render(<LeadsPage />);
+
+    expect(await screen.findByTestId('agent-inbox')).toBeInTheDocument();
   });
 
   it('opens with the funnel, counted from the leads', async () => {

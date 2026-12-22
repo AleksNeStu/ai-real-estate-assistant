@@ -1,9 +1,18 @@
 """Agent performance analytics and agent/broker system schemas."""
 
-from datetime import datetime
-from typing import Any, Literal, Optional
+from datetime import UTC, datetime
+from typing import Annotated, Any, Literal, Optional
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import AfterValidator, BaseModel, EmailStr, Field
+
+
+def _in_utc(moment: datetime) -> datetime:
+    return moment.astimezone(UTC) if moment.tzinfo else moment.replace(tzinfo=UTC)
+
+
+# SQLite keeps the clock and drops the zone, so a moment goes in as UTC and is
+# labelled UTC when it comes back. A moment without a zone is read as UTC.
+UtcDatetime = Annotated[datetime, AfterValidator(_in_utc)]
 
 # =============================================================================
 # Agent Performance Analytics Schemas (Task #56)
@@ -475,9 +484,9 @@ class AgentInquiryResponse(BaseModel):
     # Status
     status: str
     # Timestamps
-    created_at: datetime
-    read_at: Optional[datetime] = None
-    responded_at: Optional[datetime] = None
+    created_at: UtcDatetime
+    read_at: Optional[UtcDatetime] = None
+    responded_at: Optional[UtcDatetime] = None
     # Optional property data
     property: Optional[dict[str, Any]] = None
 
@@ -499,7 +508,7 @@ class ViewingAppointmentCreate(BaseModel):
     """Schema for creating a viewing appointment request."""
 
     property_id: str = Field(..., max_length=255)
-    proposed_datetime: datetime
+    proposed_datetime: UtcDatetime
     duration_minutes: int = Field(default=60, ge=15, le=480)  # 15 min to 8 hours
     client_name: str = Field(..., min_length=1, max_length=255)
     client_email: EmailStr
@@ -511,7 +520,7 @@ class ViewingAppointmentUpdate(BaseModel):
     """Schema for updating an appointment (agent only)."""
 
     status: Optional[AppointmentStatusType] = None
-    confirmed_datetime: Optional[datetime] = None
+    confirmed_datetime: Optional[UtcDatetime] = None
     notes: Optional[str] = Field(None, max_length=2000)
     cancellation_reason: Optional[str] = Field(None, max_length=1000)
 
@@ -530,16 +539,16 @@ class ViewingAppointmentResponse(BaseModel):
     # Property
     property_id: str
     # Scheduling
-    proposed_datetime: datetime
-    confirmed_datetime: Optional[datetime] = None
+    proposed_datetime: UtcDatetime
+    confirmed_datetime: Optional[UtcDatetime] = None
     duration_minutes: int
     # Status
     status: str
     notes: Optional[str] = None
     cancellation_reason: Optional[str] = None
     # Timestamps
-    created_at: datetime
-    updated_at: datetime
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
     # Optional property data
     property: Optional[dict[str, Any]] = None
     # Optional agent info

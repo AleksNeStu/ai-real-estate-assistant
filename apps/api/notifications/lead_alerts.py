@@ -59,7 +59,7 @@ def alert_budget_per_hour() -> int:
     return ALERT_BUDGET_PER_HOUR_DEFAULT
 
 
-def _within_alert_budget() -> bool:
+def within_alert_budget() -> bool:
     """Whether another alert fits in the hourly budget."""
     now = time.monotonic()
     with _alert_lock:
@@ -99,7 +99,7 @@ def send_lead_alert(lead: Any, email_service: EmailService, recipient: str) -> b
     ``EmailSendError`` when the transport refused the message - the caller
     decides what that means.
     """
-    if not _within_alert_budget():
+    if not within_alert_budget():
         logger.warning(
             "Lead alert skipped: the hourly budget of %s is spent",
             alert_budget_per_hour(),
