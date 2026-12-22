@@ -412,18 +412,32 @@ the underlying vulnerable ranges).
 - **Disposition:** accepted, reachability-based, exactly like the four chromadb advisories
   above. The CI pip-audit gate names the same four ids in
   `scripts/ci/ci_parity.py::build_pip_audit_cmd()`.
-- **Unverified:** the live **Dependabot** alert state for these four could not be read on
-  2026-12-11 — the local `gh` token is read-only and
-  `GET /repos/AleksNeStu/ai-real-estate-assistant/dependabot/alerts` answers HTTP 403
-  ("This API operation needs the delete_repo scope"). Whether Dependabot has opened
-  alerts against `orjson` is therefore **NOT MEASURED**. What IS measured: the pip-audit
-  findings against the compiled closure, and the reachability proof above.
+- **Dependabot:** alerts #736-#740 and #742-#744 opened on 2026-12-22 for the same four
+  advisories (one per manifest, two of them critical, no patched version). They are dismissed
+  as a tolerable risk with a link to this section. The reachability still holds on that day:
+  no file of the application imports `orjson`, and ChromaDB is opened with a
+  `PersistentClient` only.
 - **Next review:** re-check when orjson publishes a release that carries a fix for any of
   the four, and read the Dependabot alert state from a token with the required scope.
+
+## MEDIUM (1) — Pillow ImageMath integer division (CVE-2026-137940)
+
+- **Package:** `Pillow` 13.0.0, the latest release; no patched version exists.
+- **Advisory:** GHSA-rr9w-vmjp-9cg9. `ImageMath` divides `INT32_MIN` by `-1` and the process
+  stops with a hardware exception. It needs an application that evaluates an `ImageMath`
+  division on a visitor's image.
+- **Why it is not reachable:** the application never imports `ImageMath`. Pillow is used in one
+  place, `services/ocr_service.py`, to open an uploaded page for text recognition.
+- **Disposition:** accepted, 2026-12-22 (Dependabot alerts #741 and #745).
+- **Next review:** when Pillow publishes a release after 13.0.0.
 
 ---
 
 ## History
+
+- **2026-12-22** — Ten Dependabot alerts opened overnight: eight for the four `orjson` advisories
+  already accepted on 2026-12-11 and two for `Pillow` CVE-2026-137940. None has a patched version;
+  both are recorded above and dismissed as tolerable risks before the 5.15.0 release.
 
 - **2026-12-11** — Four new advisories surfaced against `orjson` 3.13.0 in the compiled
   closure (`PYSEC-2026-4403`, `-4404`, `-4405`, `-4406`; published 2026-12-08/2026-12-10,

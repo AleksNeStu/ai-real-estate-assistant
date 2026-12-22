@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.15.0] - 2026-12-22
+
 ### Changed
 - **The public demo's canonical address moves to `demo.propvectorai.com`.**
   The default `SITE_URL`, CSP `connect-src`, `utm_source`, map-tile headers,
@@ -41,7 +43,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Breadcrumbs on listings and register pages, from the list that feeds their
   `BreadcrumbList`.
 
+### Removed
+- **The hosted staging on Render.** Its workflow, its blueprint and the one-click
+  button are gone: the demo runs on its own server, which a release tag rolls,
+  and nobody used the second deployment.
+
+### Security
+- A listing's title or address could close the page's structured-data block and
+  run what followed. Every page now writes that block through one escaping
+  function.
+- `orjson` and `Pillow` advisories without a patched version are recorded with
+  their reachability in `docs/operations/security/accepted-risks.md`.
+
 ### Fixed
+- **A restart of the demo deleted what real visitors had left.** The demo
+  generator emptied the leads, the accounts and the saved searches on every
+  start; it now removes only the rows it generated.
+- **The market trend was made up.** The API compared two halves of an undated
+  list and said "+66%, high confidence" about a single month. It compares the
+  first and the last period now, and one period is "not enough data".
+- **An outage looked like a missing page.** With the backend down the price pages
+  answered 404 and the listings said `noindex`.
+- Counting the catalogue no longer loads the embedding model.
 - **Every public page sent readers without scripts a spinner.** The route-level
   loading boundaries parked the content in a hidden block; they are gone, and
   the city, market, agent and valuation pages read their data on the server.
@@ -879,7 +902,7 @@ paid, not from one listing's asking price.
   CDP: no warning at all, both sitemaps successful, both drilldowns
   processed. What the UI gives is the one exclusion reason of the property —
   "Page with redirect", 3 pages, all host variants of the studio landing
-  page, one of them listed in the kittray.com sitemap itself. The
+  page, one of them listed in the former-domain.invalid sitemap itself. The
   full-scale probe answers the rest: 2349 URLs, 2349 x 200, zero redirects,
   zero errors, the file structurally clean with correct hreflang clusters.
   The diagnosis lands in `SEO_INDEXING_SETUP.md` section 1.7 with the
@@ -1194,8 +1217,8 @@ pipeline checks.
   also the product the README sends people to. Both mechanisms were runtime
   knobs, so the switch was two edits and one container recreate: no rebuild,
   no new image, no release. The canonical host is
-  `https://realty.kittray.com` — the sitemap, the canonical URLs and the
-  `hreflang` cluster already named it — and the apex `kittray.com` carries
+  `https://former-demo.invalid` — the sitemap, the canonical URLs and the
+  `hreflang` cluster already named it — and the apex `former-domain.invalid` carries
   the index of the operator's own domain.
 - **Nine of the seventeen advertised providers had no variable in the
   example configuration** — a self-hoster read the list in the README and
@@ -1395,7 +1418,7 @@ pipeline checks.
 
 ### Documentation
 - **The SEO / AEO / GEO audit of the public domain** —
-  `docs/reviews/2026-11-11-seo-geo-aeo-realty-kittray.md` measures the live
+  `docs/reviews/2026-11-11-seo-geo-aeo-demo.md` measures the live
   domain, names the gaps and states what is left open.
 - **The indexing switch, and the switch back** —
   `docs/community/SEO_INDEXING_SETUP.md` now carries the procedure and the
@@ -1583,7 +1606,7 @@ pipeline checks.
 
 ### Changed
 - **The public address is a domain of its own** — the demo now lives at
-  `https://realty.kittray.com` instead of a platform subdomain. The address is
+  `https://former-demo.invalid` instead of a platform subdomain. The address is
   a build argument (`SITE_URL`), so the canonical link, the `hreflang` set, the
   social card and the sitemap all follow it; the fallback in `site.ts` and the
   CSP entry in `next.config.ts` follow it too. The README badge, the
