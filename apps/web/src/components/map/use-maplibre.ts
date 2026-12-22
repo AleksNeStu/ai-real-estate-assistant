@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useLocale } from 'next-intl';
 import maplibregl, { type Map as MaplibreMap } from 'maplibre-gl';
 
 import { OPENFREEMAP_STYLE_DARK, OPENFREEMAP_STYLE_LIGHT } from '@/lib/map-provider';
@@ -66,6 +67,24 @@ function prefersReducedMotion(): boolean {
   );
 }
 
+/**
+ * Names the places in the reader's language where the map data knows them.
+ *
+ * The styles print the English name of everything; on the Polish page Warsaw
+ * was a city in the "Masovian Voivodeship". A place without a name in that
+ * language keeps the one the style gives it.
+ */
+export function localiseLabels(map: MaplibreMap, locale: string): void {
+  if (locale === 'en') return;
+  const key = `name:${locale}`;
+  for (const layer of map.getStyle()?.layers ?? []) {
+    if (layer.type !== 'symbol') continue;
+    const field = layer.layout?.['text-field'];
+    if (!field || !JSON.stringify(field).includes('name_en')) continue;
+    map.setLayoutProperty(layer.id, 'text-field', ['case', ['has', key], ['get', key], field]);
+  }
+}
+
 export interface UseMaplibreOptions {
   /** Where the map opens, [longitude, latitude]. */
   center: [number, number];
@@ -127,6 +146,8 @@ export function useMaplibreMap(
   const theme = useDocumentTheme();
   const initial = useRef({ center, zoom, maxZoom });
   const styleTheme = useRef<MapTheme | null>(null);
+  // The locale is a part of the address: another one is another page.
+  const language = useRef(useLocale());
 
   // The view the map returns to, readable from the observer and the buttons.
   const view = useRef({ bounds, fitMaxZoom });
@@ -184,6 +205,7 @@ export function useMaplibreMap(
     instance.on('movestart', (event) => {
       if ((event as { originalEvent?: unknown }).originalEvent) moved.current = true;
     });
+    instance.on('style.load', () => localiseLabels(instance, language.current));
     setMap(instance);
 
     const observer = new ResizeObserver(() => {

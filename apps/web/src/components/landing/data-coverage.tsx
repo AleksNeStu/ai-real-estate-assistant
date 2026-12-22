@@ -103,7 +103,7 @@ export function DataCoverage({
                   >
                     {city.listingCount}
                   </span>
-                  <span className="rounded-sm bg-popover px-1 text-micro font-medium text-foreground">
+                  <span className="rounded-sm bg-popover px-1 text-annot font-medium text-foreground">
                     {city.catalogueName ?? city.label}
                   </span>
                 </span>

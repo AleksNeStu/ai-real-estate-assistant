@@ -28,10 +28,27 @@ describe('the server reads of a page', () => {
     global.fetch = jest.fn(async (url: string) =>
       url.endsWith('/places')
         ? json({ places: Object.keys(medians).map((slug) => ({ slug })) })
-        : json({ slug: url.at(-1), median_price_per_sqm: medians[url.at(-1) as string] })
+        : json({
+            slug: url.at(-1),
+            median_price_per_sqm: medians[url.at(-1) as string],
+            sample_size: 500,
+          })
     ) as unknown as typeof fetch;
     const prices = await fetchServerOfficialPrices();
     expect(prices?.map((place) => place.slug)).toEqual(['b', 'a']);
+  });
+
+  it('does not compare a city on a sale or two', async () => {
+    global.fetch = jest.fn(async (url: string) =>
+      url.endsWith('/places')
+        ? json({ places: [{ slug: 'big' }, { slug: 'thin' }] })
+        : json({
+            slug: url.split('/').pop(),
+            median_price_per_sqm: 6248,
+            sample_size: url.endsWith('/thin') ? 2 : 5000,
+          })
+    ) as unknown as typeof fetch;
+    expect((await fetchServerOfficialPrices())?.map((place) => place.slug)).toEqual(['big']);
   });
 
   it('does not keep a page waiting for a register that is still measuring', async () => {

@@ -24,6 +24,8 @@ import type { WebMcpTool } from './types';
 /** The size an answer keeps under: an agent pays for every character. */
 export const MAX_ANSWER = 1500;
 const MAX_LISTINGS = 5;
+/** Under this many sales a median is named with a warning. */
+const SMALL_SAMPLE = 30;
 const DEMO_NOTE = 'Demo catalogue: seeded listings and past register deeds, not live offers.';
 
 /** The answer as text, never longer than the budget. */
@@ -224,6 +226,9 @@ export function buildTools(locale: string): WebMcpTool[] {
           currency: figures.currency,
           sales: figures.sample_size,
           period: [figures.period_start, figures.period_end],
+          ...(figures.sample_size < SMALL_SAMPLE
+            ? { warning: 'Very few sales: too small a sample to judge a price by.' }
+            : {}),
           source: 'Rejestr Cen Nieruchomości, the official register of notarial prices',
           url: absoluteUrl(`/${locale}/valuation/${figures.slug}`),
         });

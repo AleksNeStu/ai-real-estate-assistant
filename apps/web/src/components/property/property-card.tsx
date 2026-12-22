@@ -156,14 +156,6 @@ export function PropertyCard({
           <h3 className="font-sans text-lede font-semibold leading-snug tracking-tight text-balance line-clamp-2">
             {title}
           </h3>
-          {showMortgageEstimate && property.price && !isRent ? (
-            <MortgageEstimate
-              price={property.price}
-              currency={currency}
-              locale={locale}
-              className="shrink-0"
-            />
-          ) : null}
           {!photo && heart ? <div className="shrink-0">{heart}</div> : null}
         </div>
 
@@ -185,6 +177,12 @@ export function PropertyCard({
           </span>
           <ListingKindTag listing={property} />
         </p>
+
+        {/* Under the price it is worked out from: beside the title it left the
+            name of the listing two words of room. */}
+        {showMortgageEstimate && property.price && !isRent ? (
+          <MortgageEstimate price={property.price} currency={currency} locale={locale} />
+        ) : null}
 
         <p className="text-app text-muted-foreground">
           {[

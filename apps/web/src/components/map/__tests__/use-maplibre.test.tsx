@@ -15,7 +15,7 @@ jest.mock('maplibre-gl', () => ({
   },
 }));
 
-import { fitPadding, toLngLatBox, useMaplibreMap } from '../use-maplibre';
+import { fitPadding, localiseLabels, toLngLatBox, useMaplibreMap } from '../use-maplibre';
 
 function useHarness() {
   const ref = { current: document.createElement('div') };
@@ -82,5 +82,43 @@ describe('toLngLatBox', () => {
       [22, 54],
     ]);
     expect(toLngLatBox(null)).toBeNull();
+  });
+});
+
+describe('the language of the labels', () => {
+  const english = ['coalesce', ['get', 'name_en'], ['get', 'name']];
+  const fakeMap = () => {
+    const set = jest.fn();
+    return {
+      set,
+      map: {
+        getStyle: () => ({
+          layers: [
+            { id: 'city', type: 'symbol', layout: { 'text-field': english } },
+            { id: 'shield', type: 'symbol', layout: { 'text-field': ['get', 'ref'] } },
+            { id: 'water', type: 'fill' },
+          ],
+        }),
+        setLayoutProperty: set,
+      } as unknown as Parameters<typeof localiseLabels>[0],
+    };
+  };
+
+  it('is the reader\'s, and falls back to the name the style gives', () => {
+    const { map, set } = fakeMap();
+    localiseLabels(map, 'pl');
+    expect(set).toHaveBeenCalledTimes(1);
+    expect(set).toHaveBeenCalledWith('city', 'text-field', [
+      'case',
+      ['has', 'name:pl'],
+      ['get', 'name:pl'],
+      english,
+    ]);
+  });
+
+  it('leaves the English page as the style draws it', () => {
+    const { map, set } = fakeMap();
+    localiseLabels(map, 'en');
+    expect(set).not.toHaveBeenCalled();
   });
 });

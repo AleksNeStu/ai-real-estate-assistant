@@ -12,6 +12,8 @@ import { PageHeader } from '@/components/ui/page-header';
 import { StatTile } from '@/components/ui/stat-tile';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 
+import { ListingMap } from '@/components/map/listing-map';
+import { extractMapPoints } from '@/components/search/property-map-utils';
 import { HeartButton } from '@/components/property/heart-button';
 import { MortgageEstimate } from '@/components/property/MortgageEstimate';
 import { NeighborhoodSummary } from '@/components/property/NeighborhoodSummary';
@@ -226,7 +228,7 @@ export default function PropertyView({
               label={rental ? tDetails('rent') : tDetails('price')}
             />
             {pricePerSqm ? (
-              <StatTile value={pricePerSqm} hint="/m²" label={tDetails('pricePerSqm')} />
+              <StatTile value={pricePerSqm} label={tDetails('pricePerSqm')} />
             ) : null}
             {property.rooms ? (
               <StatTile value={String(property.rooms)} label={tDetails('rooms')} />
@@ -252,6 +254,16 @@ export default function PropertyView({
                 alt={title}
                 className="size-full object-cover"
                 loading="lazy"
+              />
+            </div>
+          ) : null}
+
+          {typeof property.latitude === 'number' && typeof property.longitude === 'number' ? (
+            <div className="h-80 overflow-hidden rounded-lg border border-border">
+              <ListingMap
+                title={title}
+                points={extractMapPoints([{ property, score: 1 }])}
+                testId="property-map-frame"
               />
             </div>
           ) : null}
@@ -288,7 +300,7 @@ export default function PropertyView({
               <h2 className="text-h3 font-semibold text-foreground">{tDetails('facts')}</h2>
               <Ledger>
                 {facts.map((fact) => (
-                  <LedgerRow key={fact.label}>
+                  <LedgerRow key={fact.label} className="grid-cols-[auto_minmax(0,1fr)] py-2.5 text-app">
                     <MutedText>{fact.label}</MutedText>
                     <MonoAnnotation className="text-right">{fact.value}</MonoAnnotation>
                   </LedgerRow>

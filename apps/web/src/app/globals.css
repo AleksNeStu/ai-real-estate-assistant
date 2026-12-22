@@ -69,7 +69,7 @@
      order matches the series order the charts already used. */
   --chart-1: 221 83% 53%;
   --chart-2: 142 71% 28%;
-  --chart-3: 32 95% 44%;
+  --chart-3: 32 95% 41%;
   --chart-4: 262 83% 58%;
   --chart-5: 192 91% 39%;
   --chart-6: 330 81% 60%;
@@ -839,7 +839,7 @@ body:has([data-demo-strip]) {
 .maplibregl-ctrl-attrib {
   background: hsl(var(--background) / 0.85) !important;
   color: hsl(var(--muted-foreground)) !important;
-  font-size: 10px;
+  font-size: 11px;
 }
 .maplibregl-ctrl-attrib a {
   color: inherit;

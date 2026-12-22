@@ -291,6 +291,14 @@ export async function fetchServerPlaceFigures(
   }
 }
 
+/**
+ * The fewest sales a city is compared on. The register covers some cities with
+ * a sale or two; a median of two deeds from three years ago is true, and next
+ * to a median of seven thousand it misleads. Such a city keeps its own page,
+ * where its sample is the first thing said.
+ */
+export const MIN_COMPARED_SALES = 30;
+
 /** How many cities the price tables read: the register covers a handful. */
 const MAX_PRICED_PLACES = 12;
 
@@ -308,7 +316,11 @@ export async function fetchServerOfficialPrices(budgetMs = 2500): Promise<PlaceF
     const places = (catalogue?.places ?? []).slice(0, MAX_PRICED_PLACES);
     const figures = await Promise.all(places.map((place) => fetchServerPlaceFigures(place.slug)));
     const priced = figures
-      .filter((entry): entry is PlaceFigures => typeof entry?.median_price_per_sqm === 'number')
+      .filter(
+        (entry): entry is PlaceFigures =>
+          typeof entry?.median_price_per_sqm === 'number' &&
+          entry.sample_size >= MIN_COMPARED_SALES
+      )
       .sort((a, b) => (b.median_price_per_sqm ?? 0) - (a.median_price_per_sqm ?? 0));
     return priced.length ? priced : null;
   };

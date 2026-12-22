@@ -196,3 +196,14 @@ test.describe('The real backend', () => {
     expect([200, 401]).toContain(response.status());
   });
 });
+
+test.describe('A page that does not exist', () => {
+  // The answer needs a real catalogue: without one the listing page says it
+  // could not ask, and that is not a 404.
+  test('answers 404, for a listing and for a place', async ({ request }) => {
+    for (const path of ['/en/property/no-such-listing', '/en/valuation/no-such-city']) {
+      const response = await request.get(`${FRONTEND_URL}${path}`);
+      expect([path, response.status()]).toEqual([path, 404]);
+    }
+  });
+});

@@ -112,7 +112,7 @@ export function StillMap({
         })}
       </div>
       {credit ? (
-        <figcaption className="absolute bottom-0 right-0 rounded-tl-md bg-popover px-2 py-0.5 text-micro text-muted-foreground">
+        <figcaption className="absolute bottom-0 right-0 rounded-tl-md bg-popover px-2 py-0.5 text-annot text-muted-foreground">
           © OpenMapTiles © OpenStreetMap
         </figcaption>
       ) : null}

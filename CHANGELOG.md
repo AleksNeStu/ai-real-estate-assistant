@@ -13,12 +13,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `robots.txt`, `security.txt`, `llms.txt`, footer copy in every locale, scripts
   and docs now name the PropVector demo host; `llms.txt`, the tile route, UTM
   source and the CSP read the canonical origin from `SITE_URL` instead of
-  repeating it, so the next move is the build variable plus a redirect. The old
-  `realty.kittray.com` host stays in historical snapshots and gets a single-hop
-  301 at cutover (infrastructure checklist in
-  `docs/community/SEO_INDEXING_SETUP.md`).
+  repeating it, so the next move is the build variable. The earlier address is
+  retired: no living document, monitor or line of code names it, and a test
+  keeps it that way.
+- **One map for the whole product.** Search, the city overview, an agent's page
+  and a listing draw the same map (`components/map/`): price chips, count discs
+  and empty rings, one toolbar, one fallback without WebGL, both styles in the
+  product's zinc and the labels in the reader's language. The camera is
+  declarative: a map opens on its box, returns to it when its frame changes
+  size and lets go once the visitor moves it.
+- **Dark is the default theme**, and the choice is a cookie the server reads, so
+  nothing flashes. Surfaces are graded in four steps of one zinc.
+- **The landing is nine blocks on alternating grounds.** The walkthrough shows
+  the map with the answers on it, the official price stands with its sales and
+  its period, the coverage is drawn on the country and the plans are one block.
+- **The valuation page answers "what does a square metre cost"** for every city
+  the register covers with at least 30 sales, before any form is filled in.
+
+### Added
+- **Tools for an agent in the visitor's browser (WebMCP).** Five read-only
+  tools - search, a listing, the official price of a city, the city market and
+  a mortgage estimate - through the functions the pages call. Private routes
+  answer `Permissions-Policy: tools=()`. Off for ordinary visitors until the
+  deployment sets `WEBMCP_ORIGIN_TRIAL_TOKEN`.
+- **IndexNow after a deploy:** the self-hosted roll submits the pages whose
+  `lastmod` is recent. A failure is a warning, never a failed deploy.
+- Breadcrumbs on listings and register pages, from the list that feeds their
+  `BreadcrumbList`.
 
 ### Fixed
+- **Every public page sent readers without scripts a spinner.** The route-level
+  loading boundaries parked the content in a hidden block; they are gone, and
+  the city, market, agent and valuation pages read their data on the server.
+- **A listing or a place that does not exist answers 404** instead of 200, and a
+  catalogue that cannot be reached is still not a 404.
+- **`robots.txt` applied its private paths to one bot of eleven**: they stood
+  after the last group. Every named group carries them now.
+- **The heatmap switch did nothing on the default map**, a price at the edge of
+  the search map was cut in half, and on a phone half the cities were outside
+  the frame.
+- The FAQ markup stood on every page and answered questions only the landing
+  shows; a listing was marked up as `Property`, which is not a type of thing;
+  copy in nine languages promised "thousands of listings".
+- A search keeps its question in the address, so a reload and "back to search"
+  return to it.
 - **The build metadata survives a manual restart of the demo.** The deploy
   delivered the commit, the build time and the run id through the environment of
   the roll, so they reached the containers that time and nowhere else: a later
