@@ -165,6 +165,28 @@ def _insights(listings: list[Property], listing_type: str) -> MarketInsights:
     )
 
 
+def _price_history(
+    listings: list[Property], listing_type: str, interval: IntervalType, months_back: int
+) -> list[MarketTrendPoint]:
+    """The prices of a market, period by period."""
+    historical = _insights(listings, listing_type).get_historical_price_trends(
+        interval=interval, months_back=months_back
+    )
+    return [
+        MarketTrendPoint(
+            period=point.period,
+            start_date=point.start_date,
+            end_date=point.end_date,
+            average_price=point.average_price,
+            median_price=point.median_price,
+            volume=point.volume,
+            avg_price_per_sqm=point.avg_price_per_sqm,
+            currency=point.currency,
+        )
+        for point in historical
+    ]
+
+
 # A period under this many listings has a median, and not one to compare on.
 MIN_PERIOD_LISTINGS = 5
 
@@ -228,29 +250,12 @@ async def get_market_trends(
     if not listings:
         return empty
 
-    insights = _insights(listings, listing_type)
     try:
-        historical = insights.get_historical_price_trends(
-            interval=interval,
-            months_back=months_back,
-        )
+        data_points = _price_history(listings, listing_type, interval, months_back)
     except Exception as exc:  # noqa: BLE001 - the page says "not enough data"
         logger.warning("Market trends could not be computed: %s", sanitize_for_log(exc))
         return empty
 
-    data_points = [
-        MarketTrendPoint(
-            period=point.period,
-            start_date=point.start_date,
-            end_date=point.end_date,
-            average_price=point.average_price,
-            median_price=point.median_price,
-            volume=point.volume,
-            avg_price_per_sqm=point.avg_price_per_sqm,
-            currency=point.currency,
-        )
-        for point in historical
-    ]
     direction, change_percent, confidence = _trend_over_time(data_points)
     return MarketTrendsResponse(
         city=city_name,
@@ -314,7 +319,8 @@ async def get_market_indicators(
     overall_trend = "insufficient_data"
     if listings:
         try:
-            direction = _insights(listings, listing_type).get_price_trend().direction.value
+            # The same series the chart draws, so the two never disagree.
+            direction, _, _ = _trend_over_time(_price_history(listings, listing_type, "month", 12))
             overall_trend = {
                 "increasing": "rising",
                 "decreasing": "falling",

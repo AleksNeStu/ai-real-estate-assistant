@@ -217,6 +217,8 @@ class TestGetMarketIndicators:
             assert data["total_listings"] == 4
             assert "hottest_districts" in data
             assert "coldest_districts" in data
+            # Four undated listings are one moment, and a moment has no trend.
+            assert data["overall_trend"] == "insufficient_data"
 
 
 class TestCompareAreas:
