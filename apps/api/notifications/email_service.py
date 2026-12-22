@@ -14,7 +14,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
 from enum import Enum
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 
 class EmailProvider(str, Enum):
@@ -95,6 +95,7 @@ class EmailService:
         html: bool = False,
         cc: Optional[List[str]] = None,
         bcc: Optional[List[str]] = None,
+        headers: Optional[Dict[str, str]] = None,
     ) -> bool:
         """
         Send an email.
@@ -106,6 +107,7 @@ class EmailService:
             html: Whether body is HTML
             cc: CC recipients
             bcc: BCC recipients
+            headers: Extra message headers, such as List-Unsubscribe
 
         Returns:
             True if sent successfully, False otherwise
@@ -131,6 +133,8 @@ class EmailService:
 
         # Create message
         msg = self._create_message(to_email, subject, body, html, cc, bcc)
+        for name, value in (headers or {}).items():
+            msg[name] = value
 
         # Send with retry logic
         for attempt in range(self.max_retries):

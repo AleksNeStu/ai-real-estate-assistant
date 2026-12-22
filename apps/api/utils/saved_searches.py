@@ -60,21 +60,23 @@ class SavedSearch(BaseModel):
             True if property matches all criteria
         """
         # City filter
-        if self.city and property_dict.get("city", "").lower() != self.city.lower():
+        if self.city and (property_dict.get("city") or "").lower() != self.city.lower():
             return False
 
         # Price filter
-        price = property_dict.get("price", 0)
-        if self.min_price and price < self.min_price:
+        # A limit needs a number to compare. A listing that states none does
+        # not meet it.
+        price = property_dict.get("price")
+        if self.min_price and (price is None or price < self.min_price):
             return False
-        if self.max_price and price > self.max_price:
+        if self.max_price and (price is None or price > self.max_price):
             return False
 
         # Rooms filter
-        rooms = property_dict.get("rooms", 0)
-        if self.min_rooms and rooms < self.min_rooms:
+        rooms = property_dict.get("rooms")
+        if self.min_rooms and (rooms is None or rooms < self.min_rooms):
             return False
-        if self.max_rooms and rooms > self.max_rooms:
+        if self.max_rooms and (rooms is None or rooms > self.max_rooms):
             return False
 
         # Property type filter
@@ -113,7 +115,7 @@ class SavedSearch(BaseModel):
         if self.energy_certs:
             allow = {str(x).strip().lower() for x in self.energy_certs if str(x).strip()}
             if allow:
-                raw_cert = property_dict.get("energy_cert")
+                raw_cert = property_dict.get("energy_cert") or property_dict.get("energy_rating")
                 cert = str(raw_cert).strip().lower() if raw_cert is not None else ""
                 if cert not in allow:
                     return False

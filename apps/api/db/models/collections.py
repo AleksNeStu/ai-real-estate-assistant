@@ -47,6 +47,13 @@ class SavedSearchDB(Base):
     notify_on_new: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     notify_on_price_drop: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
+    # What the owner has been told about: listing id -> the price at that moment.
+    # Empty until the first look, which mails nothing.
+    alert_seen: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    alert_checked_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
     # Metadata
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False

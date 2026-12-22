@@ -13,7 +13,6 @@ from db.schemas import (
     SavedSearchResponse,
     SavedSearchUpdate,
 )
-from notifications.search_adapter import db_to_pydantic
 
 router = APIRouter(prefix="/saved-searches", tags=["Saved Searches"])
 
@@ -42,12 +41,6 @@ async def create_saved_search(
         notify_on_new=body.notify_on_new,
         notify_on_price_drop=body.notify_on_price_drop,
     )
-
-    # Sync to scheduler for notifications
-    scheduler = getattr(request.app.state, "scheduler", None)
-    if scheduler:
-        pydantic_search = db_to_pydantic(search)
-        scheduler.add_or_update_search(pydantic_search)
 
     return SavedSearchResponse.model_validate(search)
 
@@ -119,12 +112,6 @@ async def update_saved_search(
     update_data = body.model_dump(exclude_unset=True)
     search = await repo.update(search, **update_data)
 
-    # Sync to scheduler for notifications
-    scheduler = getattr(request.app.state, "scheduler", None)
-    if scheduler:
-        pydantic_search = db_to_pydantic(search)
-        scheduler.add_or_update_search(pydantic_search)
-
     return SavedSearchResponse.model_validate(search)
 
 
@@ -150,11 +137,6 @@ async def delete_saved_search(
         )
     await repo.delete(search)
 
-    # Sync to scheduler for notifications
-    scheduler = getattr(request.app.state, "scheduler", None)
-    if scheduler:
-        scheduler.remove_search(search_id)
-
 
 @router.post(
     "/{search_id}/toggle-alert",
@@ -178,12 +160,6 @@ async def toggle_alert(
             detail="Saved search not found",
         )
     search = await repo.update(search, is_active=enabled)
-
-    # Sync to scheduler for notifications
-    scheduler = getattr(request.app.state, "scheduler", None)
-    if scheduler:
-        pydantic_search = db_to_pydantic(search)
-        scheduler.add_or_update_search(pydantic_search)
 
     return SavedSearchResponse.model_validate(search)
 

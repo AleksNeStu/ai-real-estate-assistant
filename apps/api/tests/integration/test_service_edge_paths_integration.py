@@ -296,7 +296,7 @@ async def test_one_anomaly_is_read_by_its_id(db_session):
 
 def test_the_demo_data_generator_starts_with_empty_lists():
     """The generator collects the identifiers it creates."""
-    from alembic.demo_data_generator import ComprehensiveDemoDataGenerator
+    from seeding.demo_data_generator import ComprehensiveDemoDataGenerator
 
     generator = ComprehensiveDemoDataGenerator(MagicMock())
 
@@ -308,7 +308,7 @@ def test_the_demo_data_generator_starts_with_empty_lists():
 @pytest.mark.asyncio
 async def test_the_seed_clears_the_tables_it_fills(db_session):
     """The seed clears the tables it is about to fill again."""
-    from alembic import seed
+    from seeding import seed
 
     class _Factory:
         def __call__(self):
@@ -324,12 +324,12 @@ async def test_the_seed_clears_the_tables_it_fills(db_session):
     # clears the property store of the machine it runs on, and that is not
     # what this test is about.
     with (
-        patch("alembic.seed.get_session_factory", return_value=_Factory()),
-        patch("alembic.seed.ChromaPropertyStore"),
-        patch("alembic.seed._seed_properties_chroma", return_value=0),
-        patch("alembic.seed._seed_users", return_value=[]),
-        patch("alembic.seed._seed_saved_searches"),
-        patch("alembic.seed._seed_notification_preferences"),
+        patch("seeding.seed.get_session_factory", return_value=_Factory()),
+        patch("seeding.seed.ChromaPropertyStore"),
+        patch("seeding.seed._seed_properties_chroma", return_value=0),
+        patch("seeding.seed._seed_users", return_value=[]),
+        patch("seeding.seed._seed_saved_searches"),
+        patch("seeding.seed._seed_notification_preferences"),
     ):
         await seed.seed_all(clear=True)
 
