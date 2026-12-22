@@ -8,13 +8,12 @@ against the free-tier limiter, and a request that does carry one is not.
 
 import time
 
-import pytest
-from fastapi import HTTPException
 from starlette.requests import Request
 
 from api.routers import chat
 from config.settings import get_settings
-from utils.free_tier import client_ip, get_free_tier_rate_limiter
+from utils.free_tier import admit_model_call, client_ip, get_free_tier_rate_limiter
+from utils.model_errors import VisitorLimitReached
 
 
 def _request(
@@ -151,16 +150,17 @@ class TestTheCounter:
         allowed, reason, _ = await limiter.check("198.51.100.5")
         assert allowed is True, reason
 
-    async def test_the_router_refuses_the_request_over_the_limit(self):
+    async def test_the_router_refuses_the_request_over_the_limit(self, monkeypatch):
+        monkeypatch.setattr(get_settings(), "demo_api_key_bypass", True, raising=False)
         limiter = get_free_tier_rate_limiter()
         for _ in range(limiter.hourly_limit):
             await limiter.check("203.0.113.7")
 
-        with pytest.raises(HTTPException) as raised:
-            await chat._check_free_tier_rate_limit(_request())
+        refusal = await admit_model_call(_request(), anonymous=True)
 
-        assert raised.value.status_code == 429
-        assert (raised.value.headers or {}).get("Retry-After")
+        assert isinstance(refusal, VisitorLimitReached)
+        assert refusal.status_code == 429
+        assert (refusal.headers or {}).get("Retry-After")
 
     async def test_the_dead_buckets_are_swept(self):
         """A public demo sees a new address on every visitor."""

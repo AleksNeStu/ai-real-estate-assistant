@@ -98,7 +98,7 @@ const deployment = (demoUserBypass = false) => ({
     oauth: { google: false, apple: false },
   },
   email: { enabled: true, provider: 'smtp' },
-  llm: { demo_llm_mode: false, mode: 'provider', provider: 'minimax', model: 'm3' },
+  llm: { mode: 'provider', provider: 'minimax', model: 'm3' },
   data: { demo_data_mode: true },
   lead_capture: { waitlist_enabled: true },
   observability: { error_tracking: false },

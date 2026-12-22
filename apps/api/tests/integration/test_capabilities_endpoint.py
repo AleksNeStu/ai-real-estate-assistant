@@ -66,7 +66,7 @@ async def test_the_demo_flags_are_published_split(client):
 
     assert response.status_code == 200
     body = response.json()
-    assert "demo_llm_mode" in body["llm"]
+    assert body["llm"]["mode"] in {"provider", "none", "test-double"}
     assert "demo_mode" not in body["llm"]
     assert "demo_data_mode" in body["data"]
 

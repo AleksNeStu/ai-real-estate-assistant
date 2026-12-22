@@ -224,12 +224,6 @@ def _build_backend_env(
             if candidate.is_dir():
                 env.setdefault("CHROMA_DIR", str(candidate))
                 break
-        # The free-tier cascade of the local loop leaves the Google provider
-        # out: a Google key in the local .env is a paid key, and the
-        # development loop uses no paid provider. The repository default
-        # still carries it for a self-hoster with a Gemini key of their own.
-        # A cascade exported in the shell before the launch wins over this.
-        env.setdefault("FREE_TIER_PROVIDER_CASCADE", "minimax,groq,ollama,openrouter")
     return env
 
 

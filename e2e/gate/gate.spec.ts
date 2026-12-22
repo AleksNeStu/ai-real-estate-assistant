@@ -23,7 +23,7 @@ function capabilities(emailEnabled = false) {
       oauth: { google: false, apple: false },
     },
     email: { enabled: emailEnabled, provider: emailEnabled ? 'smtp' : 'dummy' },
-    llm: { demo_llm_mode: true, mode: 'local-model', provider: 'ollama', model: 'demo' },
+    llm: { mode: 'test-double', provider: 'ollama', model: 'demo' },
     data: { demo_data_mode: true },
     ingest: { formats: ['.xlsx', '.xls', '.ods', '.csv'], excel: true, register: false },
     lead_capture: { waitlist_enabled: emailEnabled },

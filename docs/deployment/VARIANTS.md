@@ -28,7 +28,7 @@ below, which run the same published images on a host the CI does not touch.
 
 | Feature | Local Docker | VPS | Constrained single host | Notes |
 |---------|--------------|-----|-------------|-------|
-| Conversational AI (hosted LLM) | ✅ | ✅ | ✅ | Requires an API key for OpenAI / Anthropic / Google / etc. |
+| Conversational AI (hosted LLM) | ✅ | ✅ | ✅ | Needs one provider key: yours in the environment, or the visitor's own on the chat page |
 | Conversational AI (local Ollama) | ✅ via `--profile local-llm` | ✅ | ❌ OOMs at 512 MB | Needs 4–8 GB RAM for a useful model |
 | Vector search (ChromaDB) | ✅ persistent volume | ✅ | ⚠️ in-memory only | `VECTOR_PERSIST_ENABLED=false`; disk is ephemeral |
 | Web search (SearXNG) | ✅ via `--profile internet` | ✅ | ❌ | `INTERNET_ENABLED=false` |
@@ -37,7 +37,7 @@ below, which run the same published images on a host the CI does not touch.
 | SMTP / email | ✅ | ✅ | ✅ | Requires `SMTP_*` envs |
 | Notifications scheduler | ✅ | ✅ | ✅ | Conditional on env config |
 | Uptime monitor | ✅ | ✅ | ⚠️ (no scheduler) | Use an external monitor (UptimeRobot, Better Stack) |
-| Demo mode (MockLLM) | ✅ | ✅ | ✅ | Toggleable from the UI |
+| Demo mode (seeded catalogue, open API) | ✅ | ✅ | ✅ | `DEMO_MODE=true`; the model is a separate matter |
 | Response cache (Redis) | ✅ | ✅ | ❌ not provisioned | Backend env is set, but no Redis service runs alongside |
 | Persistent sessions | ✅ via volumes | ✅ | ❌ ephemeral filesystem | The instance restarts on every deploy |
 | GPU acceleration (Ollama) | ✅ via `--profile local-llm,gpu` | ✅ | ❌ | Local development only; needs NVIDIA Container Toolkit |
@@ -173,7 +173,7 @@ environment recipe below are what you get. It is not a description of the hosted
 ### What works on a 512 MB host
 
 - Conversational AI with any hosted LLM provider (OpenAI, Anthropic, Google, etc.)
-- Demo mode (MockLLM)
+- Demo mode (the seeded catalogue)
 - OAuth login (if Google env vars are set)
 - SMTP / email (if SMTP env vars are set)
 - The full chat, search, favorites, and lead-management UI
@@ -197,7 +197,7 @@ Set the env vars below so the service can boot and stay under 512 MB. This is th
 
 | Env var | Value | Why |
 |---------|-------|-----|
-| `DEMO_MODE` | `true` | Use `MockLLM` instead of real provider calls. **No external LLM API needed for the demo flow.** |
+| `DEMO_MODE` | `true` | Seed the catalogue and let visitors in without an account. The assistant still needs a provider key. |
 | `INTERNET_ENABLED` | `false` | Don't start SearXNG. Saves the agent process ~1 GB it would otherwise need for the search worker. |
 | `SEED_ON_STARTUP` | `true` | Populate demo data on first boot so the chat and search UIs have something to show. |
 | `VECTOR_PERSIST_ENABLED` | `false` | ChromaDB stays in-memory; no disk writes. |
@@ -212,7 +212,7 @@ Set the env vars below so the service can boot and stay under 512 MB. This is th
 
 **Net effect of the knobs above:** the backend boots in ~250–350 MB of RSS (vs. ~600–800 MB with defaults), which fits under the 512 MB cap with ~150–250 MB of headroom for request bursts. The frontend is a Next.js standalone build (~150 MB RSS) and fits well within the same plan.
 
-**Trade-off:** in this mode, the demo can't answer questions that need real LLM reasoning, real embeddings, or real web search. The UI works end-to-end (chat, search, favorites, leads) but the LLM replies are scripted (MockLLM). For a diploma demo, that's usually fine — the goal is to show the architecture and UX, not the model quality.
+**Trade-off:** no web search, no local model and nothing that survives a restart. The assistant answers with a hosted model when the environment holds a provider key. Without one the search, the map and the calculators work, and the chat asks the visitor for a key of their own.
 
 ### How to deploy on a constrained single host
 
@@ -223,7 +223,7 @@ See [docs/deployment/DEPLOYMENT.md](DEPLOYMENT.md) for step-by-step instructions
 - You want a public URL that anyone can hit without setting up Docker
 - Marketing screenshots, link sharing, a "look, it works" demo
 - A cheap staging environment to verify a PR end-to-end
-- A **diploma / coursework demo** — the configured knobs (DEMO_MODE, no Ollama, no SearXNG, single worker) keep the service under 512 MB so the full UI is reachable end-to-end on a small host. The trade-off is that the LLM replies are scripted (MockLLM), not real. See "Constrained-single-host memory configuration" above.
+- A **diploma / coursework demo** — the configured knobs (DEMO_MODE, no Ollama, no SearXNG, single worker) keep the service under 512 MB so the full UI is reachable end-to-end on a small host. A free key from Groq or OpenRouter is enough for the assistant. See "Constrained-single-host memory configuration" above.
 
 ### When a constrained single host is the wrong choice
 

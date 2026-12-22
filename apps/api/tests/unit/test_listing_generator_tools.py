@@ -130,7 +130,7 @@ class TestPropertyDescriptionGeneratorTool:
             language="en",
         )
         assert "Error" in result
-        assert "LLM not available" in result
+        assert "no AI model" in result
 
     # --- _build_prompt tests ---
 
@@ -210,8 +210,9 @@ class TestPropertyDescriptionGeneratorTool:
         tool._llm.invoke.side_effect = RuntimeError("API timeout")
 
         result = tool._run(property_data="Test property", tone="professional", language="en")
-        assert "Error generating property description" in result
-        assert "API timeout" in result
+        assert result == "Error: the description could not be generated."
+        # The provider's own words stay in the log.
+        assert "API timeout" not in result
 
     def test_run_calls_llm_with_correct_prompt(self):
         """Test that _run invokes LLM with a well-formed prompt."""
@@ -285,7 +286,7 @@ class TestHeadlineGeneratorTool:
         generator._llm = None
         result = generator._run(property_data="A nice apartment", language="en")
         assert "Error" in result
-        assert "LLM not available" in result
+        assert "no AI model" in result
 
     # --- _build_prompt tests ---
 
@@ -396,8 +397,8 @@ class TestHeadlineGeneratorTool:
         tool._llm.invoke.side_effect = RuntimeError("Service unavailable")
 
         result = tool._run(property_data="Test", count=3, language="en")
-        assert "Error generating headlines" in result
-        assert "Service unavailable" in result
+        assert result == "Error: the headlines could not be generated."
+        assert "Service unavailable" not in result
 
     def test_run_calls_llm_with_correct_prompt(self):
         """Test that _run invokes LLM with a well-formed prompt."""
@@ -489,7 +490,7 @@ class TestSocialMediaContentGeneratorTool:
         generator._llm = None
         result = generator._run(property_data="Test", platform="facebook", language="en")
         assert "Error" in result
-        assert "LLM not available" in result
+        assert "no AI model" in result
 
     # --- _get_platform_hashtags tests ---
 
@@ -679,8 +680,8 @@ class TestSocialMediaContentGeneratorTool:
         tool._llm.invoke.side_effect = RuntimeError("Rate limit exceeded")
 
         result = tool._run(property_data="Test", platform="facebook", language="en")
-        assert "Error generating social media content" in result
-        assert "Rate limit exceeded" in result
+        assert result == "Error: the post could not be generated."
+        assert "Rate limit exceeded" not in result
 
     def test_run_calls_llm_with_correct_prompt(self):
         """Test that _run invokes LLM with a well-formed prompt."""

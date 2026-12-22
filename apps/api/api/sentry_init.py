@@ -38,6 +38,7 @@ _PII_FIELDS = frozenset(
         "authorization",
         "cookie",
         "x-api-key",
+        "x-model-key",
         "x-session-token",
         "query",
         "message",

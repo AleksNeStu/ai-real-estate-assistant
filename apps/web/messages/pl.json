@@ -621,7 +621,7 @@
     },
     "poweredBy": {
       "title": "Obsługiwane przez:",
-      "description": "Routing wielu dostawców LLM z integracjami narzędzi do wyszukiwania, analizy cen i obliczeń kredytowych."
+      "description": "Odpowiada prawdziwy model AI. Przeszukuje ten katalog i korzysta z kalkulatorów. Sprawdź liczby, zanim na nich polegasz."
     },
     "debug": {
       "trace": "Śledzenie debugowania ({count})",
@@ -1628,7 +1628,8 @@
       "coordinates": "Współrzędne: {latitude}, {longitude}"
     },
     "noSummary": "Brak podsumowania dla tej okolicy.",
-    "aiLabel": "Podsumowanie AI — nie jest źródłem"
+    "aiLabel": "Podsumowanie AI — nie jest źródłem",
+    "askSummary": "Zapytaj AI o tę okolicę"
   },
   "portfolio": {
     "title": "Analiza portfela",
@@ -4291,7 +4292,7 @@
         "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
         "code2": "cd ai-real-estate-assistant && cp deploy/compose/.env.example deploy/compose/.env",
         "code3": "docker compose -f deploy/compose/docker-compose.yml up --build",
-        "code4": "→ web :3082 · api :8082/docs · bez kluczy",
+        "code4": "→ web :3082 · api :8082/docs · wyszukiwanie działa bez klucza, asystent go potrzebuje",
         "copy": "Kopiuj polecenia",
         "copied": "Skopiowano"
       },
@@ -4610,7 +4611,9 @@
     },
     "demoStrip": {
       "note": "Przeglądanie nic nie kosztuje; prawdziwe wdrożenie korzysta z klucza dostawcy, którego przynosisz sam.",
-      "cta": "Uruchom z własnym kluczem →"
+      "cta": "Uruchom z własnym kluczem →",
+      "noModelPill": "Dane demo, bez modelu AI",
+      "noModelNote": "Wyszukiwanie, mapa i kalkulatory działają. Asystent odpowie po dodaniu klucza dostawcy."
     },
     "star": {
       "star": "Gwiazdka",
@@ -4796,5 +4799,45 @@
       "Kliknij Zapisz wyszukiwanie.",
       "Nowe wyniki i obniżki cen przyjdą do ciebie."
     ]
+  },
+  "model": {
+    "reasons": {
+      "notConfigured": {
+        "title": "Model AI nie jest jeszcze podłączony.",
+        "body": "Wyszukiwanie i kalkulatory działają bez niego. Aby zadawać pytania, użyj własnego klucza albo dodaj go w ustawieniach serwera."
+      },
+      "budgetSpent": {
+        "title": "Dzisiejsze darmowe odpowiedzi się skończyły",
+        "body": "Nowe pojawią się {when}. Wyszukiwanie i kalkulatory działają dalej. Z własnym kluczem tego limitu nie ma."
+      },
+      "visitorLimit": {
+        "title": "Na razie wykorzystano darmowe pytania",
+        "body": "Kolejne pytanie można zadać {when} albo od razu, z własnym kluczem."
+      },
+      "ownKeyRefused": {
+        "title": "Dostawca odrzucił ten klucz",
+        "body": "Sprawdź, czy klucz jest pełny, aktywny i należy do tego dostawcy."
+      },
+      "ownKeyLimit": {
+        "title": "Na koncie u dostawcy skończyły się zapytania lub środki",
+        "body": "Doładuj konto albo poczekaj. Możesz też usunąć klucz i korzystać z darmowych odpowiedzi."
+      },
+      "unavailable": {
+        "title": "Dostawca AI teraz nie odpowiada",
+        "body": "Spróbuj ponownie za chwilę."
+      }
+    },
+    "ownKey": {
+      "open": "Użyj własnego klucza",
+      "title": "Odpowiedzi z własnym kluczem",
+      "intro": "Pytania trafią do wybranego dostawcy, na Twoje konto.",
+      "provider": "Dostawca",
+      "key": "Klucz API",
+      "privacy": "Klucz zostaje w tej karcie przeglądarki i jest wysyłany z każdym pytaniem. Serwer go nie zapisuje.",
+      "save": "Użyj tego klucza",
+      "cancel": "Anuluj",
+      "active": "Odpowiada Twój klucz {provider}",
+      "forget": "Usuń klucz"
+    }
   }
 }

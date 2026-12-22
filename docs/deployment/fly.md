@@ -28,7 +28,8 @@ current terms.
 - Two unique app names (Fly app names are global), for example `myname-aire-api`
   and `myname-aire-web`.
 - `API_ACCESS_KEY` (`openssl rand -hex 32`), the same on both apps.
-- Optional: an LLM provider key. Without one the app runs in demo mode (MockLLM).
+- An LLM provider key for the assistant. Without one the search and the
+  calculators work, and the chat asks the visitor for a key of their own.
 
 ## Steps
 
@@ -48,10 +49,11 @@ fly deploy -c deploy/fly/frontend.fly.toml -a myname-aire-web
 fly secrets set CORS_ALLOW_ORIGINS=https://myname-aire-web.fly.dev -a myname-aire-api
 ```
 
-For real answers instead of demo mode:
+For the assistant (and `DEMO_MODE=false` for your own listings instead of the
+seeded ones):
 
 ```bash
-fly secrets set DEMO_MODE=false DEFAULT_PROVIDER=openai OPENAI_API_KEY=<key> -a myname-aire-api
+fly secrets set DEFAULT_PROVIDER=openai OPENAI_API_KEY=<key> -a myname-aire-api
 ```
 
 ## Verify

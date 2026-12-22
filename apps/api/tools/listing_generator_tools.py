@@ -14,6 +14,7 @@ from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field, PrivateAttr
 
 from tools.llm_resolution import resolve_tool_llm
+from utils.model_errors import ModelNotConfigured, NoModelAnswer
 
 logger = logging.getLogger(__name__)
 
@@ -208,10 +209,7 @@ Write the property description now:"""
 
             # LLM availability check
             if self._llm is None:
-                return (
-                    "Error: LLM not available. Please configure an API key "
-                    "for a supported provider (OpenAI, Anthropic, Google, etc.)."
-                )
+                return f"Error: {ModelNotConfigured.default_message}"
 
             prompt = self._build_prompt(property_data, tone, language, max_words)
 
@@ -230,9 +228,12 @@ Write the property description now:"""
 
             return description
 
+        except NoModelAnswer:
+            raise
         except Exception as e:
+            # The provider's own text stays in the log.
             logger.error("Error generating property description: %s", e)
-            return f"Error generating property description: {str(e)}"
+            return "Error: the description could not be generated."
 
     async def _arun(
         self,
@@ -322,10 +323,7 @@ Generate {count} unique headlines now:"""
 
             # LLM availability check
             if self._llm is None:
-                return (
-                    "Error: LLM not available. Please configure an API key "
-                    "for a supported provider (OpenAI, Anthropic, Google, etc.)."
-                )
+                return f"Error: {ModelNotConfigured.default_message}"
 
             prompt = self._build_prompt(property_data, count, style, language)
 
@@ -359,9 +357,11 @@ Generate {count} unique headlines now:"""
 
             return "\n".join(result_lines)
 
+        except NoModelAnswer:
+            raise
         except Exception as e:
             logger.error("Error generating headlines: %s", e)
-            return f"Error generating headlines: {str(e)}"
+            return "Error: the headlines could not be generated."
 
     async def _arun(
         self,
@@ -488,10 +488,7 @@ Generate the {platform} post now:"""
 
             # LLM availability check
             if self._llm is None:
-                return (
-                    "Error: LLM not available. Please configure an API key "
-                    "for a supported provider (OpenAI, Anthropic, Google, etc.)."
-                )
+                return f"Error: {ModelNotConfigured.default_message}"
 
             prompt = self._build_prompt(
                 property_data,
@@ -521,9 +518,11 @@ Generate the {platform} post now:"""
 
             return header + content
 
+        except NoModelAnswer:
+            raise
         except Exception as e:
             logger.error("Error generating social media content: %s", e)
-            return f"Error generating social media content: {str(e)}"
+            return "Error: the post could not be generated."
 
     async def _arun(
         self,

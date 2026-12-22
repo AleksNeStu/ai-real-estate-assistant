@@ -31,22 +31,22 @@ class ModelLlmFields(BaseModel):
     )
     free_tier_hourly_limit: int = Field(
         default_factory=lambda: int(os.getenv("FREE_TIER_HOURLY_LIMIT", "20")),
-        description="Max LLM requests per hour for free tier users",
+        description="Max LLM requests per hour for one anonymous visitor (0 = unlimited)",
     )
     free_tier_daily_limit: int = Field(
         default_factory=lambda: int(os.getenv("FREE_TIER_DAILY_LIMIT", "200")),
-        description="Max LLM requests per day for free tier users",
+        description="Max LLM requests per day for one anonymous visitor (0 = unlimited)",
     )
     demo_llm_daily_budget: int = Field(
-        default_factory=lambda: int(os.getenv("DEMO_LLM_DAILY_BUDGET", "300")),
+        default_factory=lambda: int(os.getenv("DEMO_LLM_DAILY_BUDGET", "1000")),
         description=(
-            "Max anonymous LLM requests per day across ALL visitors "
-            "(0 = unlimited). Over it the demo answers 429 instead of spending the key."
+            "Max model answers per day an open deployment pays for, across all callers "
+            "(0 = unlimited). Over it the assistant says so and asks for the visitor's own key."
         ),
     )
     free_tier_provider_cascade: list[str] = Field(
         default_factory=lambda: _parse_csv_list(
-            os.getenv("FREE_TIER_PROVIDER_CASCADE", "minimax,groq,google,ollama,openrouter")
+            os.getenv("FREE_TIER_PROVIDER_CASCADE", "minimax,groq,ollama,openrouter")
         ),
         description="Provider cascade order for free tier (comma-separated)",
     )
@@ -62,27 +62,42 @@ class ModelLlmFields(BaseModel):
         description="The model the free tier answers with on Groq's LPU",
     )
 
+    own_model_keys_enabled: bool = Field(
+        default_factory=lambda: (
+            os.getenv("OWN_MODEL_KEYS_ENABLED", "true").strip().lower()
+            in {"1", "true", "yes", "on"}
+        ),
+        description=(
+            "Let a visitor answer with their own provider key. The key comes with the "
+            "request and is kept nowhere on the server."
+        ),
+    )
+    # A fixed reply instead of a model, for the automated tests. It follows no
+    # other flag: a demo that could turn it on by itself would show visitors a
+    # prepared text as an answer.
+    llm_test_double: bool = Field(
+        default_factory=lambda: (
+            os.getenv("LLM_TEST_DOUBLE", "false").strip().lower() in {"1", "true", "yes", "on"}
+        ),
+        description="Automated tests only: every answer is one fixed sentence",
+    )
+
     # Demo Mode
     demo_mode: bool = Field(
         default_factory=lambda: (
             os.getenv("DEMO_MODE", "false").strip().lower() in {"1", "true", "yes", "on"}
         ),
-        description="Enable demo mode: bypasses auth, returns mock LLM responses",
+        description="Enable demo mode: the seeded catalogue, the open API and the demo user",
     )
 
-    # The demo was one flag for four different things: the seeded catalogue,
-    # the canned LLM, the fake API key and the synthetic user. A deployment
-    # that wants a real catalogue and a real model - and a real sign-in -
-    # could not ask for one without the others. Each flag below follows
+    # The demo was one flag for different things: the seeded catalogue, the
+    # fake API key and the synthetic user. A deployment that wants a real
+    # catalogue and a real sign-in could not ask for one without the others. Each flag below follows
     # DEMO_MODE unless it is set on its own, so an existing deployment keeps
     # behaving exactly as it does today.
     demo_data_mode: bool = Field(
         default_factory=lambda: _demo_env_flag("DEMO_DATA_MODE"),
         description="Seed the demo catalogue at start-up (follows DEMO_MODE)",
-    )
-    demo_llm_mode: bool = Field(
-        default_factory=lambda: _demo_env_flag("DEMO_LLM_MODE"),
-        description="Answer with the canned local model instead of a provider (follows DEMO_MODE)",
     )
     demo_api_key_bypass: bool = Field(
         default_factory=lambda: _demo_env_flag("DEMO_API_KEY_BYPASS"),

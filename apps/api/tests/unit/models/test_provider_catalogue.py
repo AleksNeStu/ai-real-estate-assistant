@@ -349,3 +349,17 @@ def test_the_selfhosted_stack_passes_its_own_env_file():
         "deploy/docker-compose.selfhosted.yml has no env_file: - the deployment "
         "would carry none of the provider keys."
     )
+
+
+@pytest.mark.parametrize(
+    "example", ["your-minimax-api-key", "sk-your-openai-key", "sk-ant-your-anthropic-key"]
+)
+def test_an_unfilled_example_is_not_a_key(monkeypatch, example):
+    """An .env copied from the example would otherwise claim to have a model."""
+    from models import provider_factory
+
+    monkeypatch.setattr(provider_factory, "_resolve_api_key", lambda _name: example)
+
+    assert provider_factory.resolve_api_key("minimax") is None
+    provider = provider_factory.ModelProviderFactory.get_provider("minimax", use_cache=False)
+    assert provider.get_api_key() is None

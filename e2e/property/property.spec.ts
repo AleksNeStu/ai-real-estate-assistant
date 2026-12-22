@@ -104,6 +104,8 @@ test.describe('The Property page', () => {
   test('shows the neighbourhood one-liner', async ({ page }) => {
     await page.goto(PROPERTY_ROUTE);
 
+    // The model is asked when the visitor asks for it, not on every listing.
+    await page.getByRole('button', { name: 'Ask AI about this area' }).click();
     await expect(page.getByText(/Kazimierz is a walkable riverside quarter/)).toBeVisible();
   });
 

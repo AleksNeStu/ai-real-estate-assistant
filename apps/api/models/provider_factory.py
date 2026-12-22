@@ -23,6 +23,7 @@ import hashlib
 import importlib
 import logging
 import os
+import re
 from typing import Any, Dict, List, Optional, Tuple, Type
 
 from langchain_core.language_models import BaseChatModel
@@ -206,8 +207,19 @@ def key_fingerprint(api_key: Optional[str]) -> str:
     return hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:16]
 
 
+# "your-minimax-api-key", "sk-your-openai-key", "sk-ant-your-...": the examples of
+# an .env file that nobody filled in.
+_PLACEHOLDER = re.compile(r"^(sk-)?(ant-)?(or-)?your[-_]", re.IGNORECASE)
+
+
 def resolve_api_key(provider_name: str) -> Optional[str]:
-    """The API key this provider carries right now.
+    """The API key this provider carries right now; an unfilled example is none."""
+    key = _resolve_api_key(provider_name)
+    return None if key and _PLACEHOLDER.match(key.strip()) else key
+
+
+def _resolve_api_key(provider_name: str) -> Optional[str]:
+    """The value the deployment holds for this provider's key.
 
     The environment is read at call time, so a key rotated in the running
     process - a failover rotating to the next key, an operator writing the
@@ -379,6 +391,10 @@ class ModelProviderFactory:
             api_key = resolve_api_key(provider_name)
             if api_key:
                 config["api_key"] = api_key
+            elif _resolve_api_key(provider_name):
+                # An unfilled example. The provider module would read the same
+                # variable on its own and take it for a key.
+                config["api_key"] = None
 
         cache_key = (provider_name, key_fingerprint(config.get("api_key")))
 

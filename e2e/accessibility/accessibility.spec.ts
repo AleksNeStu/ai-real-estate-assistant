@@ -73,7 +73,7 @@ async function mockEmptyApi(page: Page): Promise<void> {
           ? {
               auth: { jwt_enabled: true, demo_user_bypass: false, oauth: { google: false } },
               email: { enabled: false, provider: 'dummy' },
-              llm: { demo_llm_mode: true, mode: 'local-model', provider: 'minimax', model: 'demo' },
+              llm: { mode: 'test-double', provider: 'minimax', model: 'demo' },
               data: { demo_data_mode: true },
               ingest: { formats: ['.xlsx', '.xls', '.ods', '.csv'], excel: true, register: false },
               lead_capture: { waitlist_enabled: false },

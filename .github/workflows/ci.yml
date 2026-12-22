@@ -852,13 +852,13 @@ jobs:
           # but Compose interpolates the whole file - without the variable the
           # stack refuses to come up at all.
           POSTGRES_PASSWORD: ci-profile-not-started # pragma: allowlist secret - a throwaway value for a service that never starts
-          # The provider is mocked (the local MockLLM), so the pipeline needs
-          # no paid API key and no answer leaves the runner.
+          # The model is the test double, so the pipeline needs no paid API key
+          # and no question leaves the runner.
           DEMO_MODE: 'true'
           # The demo catalogue is seeded when the backend starts, and the map
           # of the public demo draws it - so the stack needs it.
           DEMO_DATA_MODE: 'true'
-          DEMO_LLM_MODE: 'true'
+          LLM_TEST_DOUBLE: 'true'
           DEMO_API_KEY_BYPASS: 'true' # pragma: allowlist secret - a flag, not a credential
           # The stack talks to itself: the browser's preflight is checked
           # against the stack's own origins. Without the list the preflight is
@@ -920,7 +920,7 @@ jobs:
 
       # The backend's end-to-end suite, against the stack this job built:
       # the real middleware, the real seeded catalogue, the real provider
-      # (the local MockLLM - no paid key, no answer leaves the runner).
+      # (the test double - no paid key, no question leaves the runner).
       #
       # It runs AFTER the Playwright step on purpose: the suite resets the
       # knowledge store, and the map the Playwright suite draws is read

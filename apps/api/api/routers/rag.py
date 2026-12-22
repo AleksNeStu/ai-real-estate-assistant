@@ -30,6 +30,7 @@ from utils.document_text_extractor import (
     extract_text_segments_from_upload,
 )
 from utils.free_tier import llm_spend_guard
+from utils.model_errors import NoModelAnswer
 from utils.streaming import (
     HeartbeatConfig,
     StreamMetrics,
@@ -192,7 +193,8 @@ async def reset_rag_knowledge(
     "/rag/qa",
     tags=["RAG"],
     response_model=RagQaResponse,
-    dependencies=[Depends(llm_spend_guard())],
+    # Without a model the endpoint returns the passages it found and says so.
+    dependencies=[Depends(llm_spend_guard(refuse=False))],
 )
 async def rag_qa(
     rag_request: Annotated[RagQaRequest, Depends(parse_rag_qa_request)],
@@ -367,8 +369,10 @@ async def rag_qa(
                 )
                 # The client gets a sentence it can show; the provider's own
                 # error text stays in the log.
+                reason = e if isinstance(e, NoModelAnswer) else NoModelAnswer()
                 error_payload = {
-                    "error": "The assistant is temporarily unavailable. Please retry in a moment.",
+                    "error": reason.message,
+                    "code": reason.code,
                     "request_id": request_id,
                 }
                 yield "event: error\n"
@@ -399,6 +403,8 @@ async def rag_qa(
             if cache:
                 await cache.set(req, data=base_response, status_code=200, body_hash=body_hash)
             return base_response
+        except NoModelAnswer:
+            raise
         except Exception as e:
             # A model that failed is not an answer. The retrieved text is not
             # an answer either - it is the material the answer would have been
@@ -417,7 +423,5 @@ async def rag_qa(
     snippet = context[:500]
     base_response["answer"] = snippet
     base_response["llm_used"] = False
-    # Cache non-streaming fallback response
-    if cache:
-        await cache.set(req, data=base_response, status_code=200, body_hash=body_hash)
+    # Not cached: the next request may have a model.
     return base_response

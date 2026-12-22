@@ -7,7 +7,11 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
+import pytest
+
+from tools.llm_resolution import NO_MODEL
 from tools.neighborhood_summary import NeighborhoodSummaryTool
+from utils.model_errors import ModelNotConfigured, NoModelAnswer
 
 
 def _llm_returning(text: str) -> MagicMock:
@@ -46,8 +50,7 @@ def test_postprocess_strips_quotes_and_fences():
 
 def test_summarize_returns_llm_output_truncated():
     llm = _llm_returning(
-        "It's a quiet pocket. Loved by young families. Close to the metro. "
-        "Has a big park too."
+        "It's a quiet pocket. Loved by young families. Close to the metro. Has a big park too."
     )
     tool = NeighborhoodSummaryTool()
     tool._llm = llm  # type: ignore[assignment]
@@ -66,30 +69,27 @@ def test_summarize_returns_llm_output_truncated():
     assert "Salamanca" not in out  # LLM mocked, doesn't follow prompt
 
 
-def test_summarize_falls_back_when_llm_missing():
-    tool = NeighborhoodSummaryTool()
-    tool._llm = None  # type: ignore[assignment]
-    out = tool.summarize(
-        {"city": "Warsaw", "neighborhood": "Mokotow", "language": "en"}
-    )
-    assert "Mokotow" in out
-    assert "Warsaw" in out
+def test_without_a_model_nothing_is_said_about_the_place():
+    """A prepared sentence about an area nobody described is an invention."""
+    tool = NeighborhoodSummaryTool(llm=NO_MODEL)
+    with pytest.raises(ModelNotConfigured):
+        tool.summarize({"city": "Warsaw", "neighborhood": "Mokotow", "language": "en"})
 
 
-def test_summarize_handles_llm_exception_with_fallback():
+def test_a_model_that_failed_is_not_replaced_by_a_prepared_text():
     llm = MagicMock()
     llm.invoke.side_effect = RuntimeError("provider down")
     tool = NeighborhoodSummaryTool()
     tool._llm = llm  # type: ignore[assignment]
-    out = tool.summarize(
-        {"city": "Krakow", "neighborhood": "Kazimierz", "language": "en"}
-    )
-    assert "Kazimierz" in out
-    assert "Krakow" in out
+    with pytest.raises(NoModelAnswer) as caught:
+        tool.summarize({"city": "Krakow", "neighborhood": "Kazimierz", "language": "en"})
+    assert "provider down" not in str(caught.value)
 
 
 def test_tool_metadata_and_run_format():
-    tool = NeighborhoodSummaryTool()
+    llm = MagicMock()
+    llm.invoke.return_value = MagicMock(content="Wola has offices. It has a metro.")
+    tool = NeighborhoodSummaryTool(llm=llm)
     assert tool.name == "neighborhood_summary"
     out = tool._run(city="Warsaw", neighborhood="Wola", language="en", max_sentences=2)
     assert isinstance(out, str)

@@ -5,9 +5,8 @@
  * page renders an OAuth button only for a provider the backend says is
  * configured, and the footer states plainly when e-mail is not actually sent.
  *
- * The demo flags are published split - the canned model, the seeded
- * catalogue - because a deployment can answer with a live model and still
- * hold the seeded catalogue. The ingestion keys say what the deployment can
+ * Whether a model answers and whether the catalogue is the seeded one are two
+ * facts, published apart. The ingestion keys say what the deployment can
  * read, so a page never offers a file it would refuse.
  */
 
@@ -36,16 +35,12 @@ export interface DeploymentCapabilities {
   };
   llm: {
     /**
-     * True means the answers come from the canned local model, not from a
-     * provider.
-     *
-     * The master demo flag is not published: it is the fallback of the four
-     * split flags, and a deployment that answers with a live model must not
-     * read as a demo.
+     * "provider": a model answers. "none": the deployment has no key and no
+     * local model, so the interface says so before a question is typed.
+     * "test-double": the automated tests, where every answer is one sentence.
      */
-    demo_llm_mode: boolean;
-    /** "local-model" means canned answers; "provider" means a real model answers. */
-    mode: 'local-model' | 'provider';
+    mode: 'provider' | 'none' | 'test-double';
+    /** Who answers an anonymous visitor; empty when nobody does. */
     provider: string;
     model: string;
     /**
@@ -53,6 +48,11 @@ export interface DeploymentCapabilities {
      * free cascade, buildable now. Absent or empty means no choice.
      */
     choices?: ProviderChoice[];
+    /**
+     * The providers a visitor may answer with on their own key. Absent or
+     * empty means the deployment has it switched off.
+     */
+    own_key_providers?: { id: string; label: string }[];
   };
   data: {
     /** True means the catalogue of the deployment is the seeded demo one. */

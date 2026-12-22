@@ -17,6 +17,7 @@ from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field, PrivateAttr
 
 from tools.llm_resolution import resolve_tool_llm
+from utils.model_errors import ModelNotConfigured, NoModelAnswer
 
 logger = logging.getLogger(__name__)
 
@@ -82,8 +83,6 @@ class NeighborhoodSummaryTool(BaseTool):
         **kwargs: Any,
     ) -> None:
         super().__init__(**kwargs)
-        # The model comes from the application - the injected one, or the
-        # mock model of a demo deployment.
         self._llm = resolve_tool_llm(
             llm,
             task_type="neighborhood summary",
@@ -138,7 +137,7 @@ class NeighborhoodSummaryTool(BaseTool):
     def summarize(self, args: Dict[str, Any]) -> str:
         """Compute the summary. Public for testability."""
         if self._llm is None:
-            return self._fallback(args)
+            raise ModelNotConfigured()
         language = (args.get("language") or "en").lower()
         language_name = _LANG_NAMES.get(language, "English")
         max_sentences = int(args.get("max_sentences") or 3)
@@ -154,19 +153,11 @@ class NeighborhoodSummaryTool(BaseTool):
             response = self._llm.invoke(prompt)
             raw = response.content if hasattr(response, "content") else str(response)
         except Exception as e:
+            if isinstance(e, NoModelAnswer):
+                raise
             logger.warning("Neighborhood summary LLM call failed: %s", e)
-            return self._fallback(args)
+            raise NoModelAnswer() from e
         return self._postprocess(str(raw), max_sentences)
-
-    @staticmethod
-    def _fallback(args: Dict[str, Any]) -> str:
-        city = args.get("city") or "the city"
-        nbh = args.get("neighborhood") or "this area"
-        return (
-            f"{nbh} is a residential pocket of {city}. The area combines "
-            f"everyday amenities with easy access to public transport, "
-            f"making it a practical choice for most buyers."
-        )
 
     def _run(
         self,

@@ -57,7 +57,7 @@ class _FakeModel(BaseChatModel):
 class _Settings:
     """A deployment with a free tier and a cascade of its own."""
 
-    demo_llm_mode = False
+    llm_test_double = False
     free_tier_enabled = True
 
     def __init__(self, cascade: list[str]) -> None:
@@ -331,7 +331,7 @@ async def test_the_endpoint_answers_503_naming_the_failed_providers(monkeypatch)
 
     class _Settings:
         free_tier_enabled = True
-        demo_llm_mode = False
+        llm_test_double = False
 
     def _boom(*_args, **_kwargs):
         raise free_tier.FreeTierProvidersUnavailable(
@@ -352,7 +352,8 @@ async def test_the_endpoint_answers_503_naming_the_failed_providers(monkeypatch)
         )
 
     assert excinfo.value.status_code == 503
-    detail = excinfo.value.detail
+    assert excinfo.value.detail["code"] == "model_unavailable"
+    detail = excinfo.value.detail["message"]
     assert "google" in detail
     assert "minimax" in detail
     assert "RuntimeError" not in detail

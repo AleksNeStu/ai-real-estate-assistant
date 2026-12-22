@@ -57,7 +57,7 @@ def _clean_caches():
 @pytest.fixture(autouse=True)
 def _no_demo_llm(monkeypatch):
     """The demo's mock model would answer instead of the provider."""
-    monkeypatch.setattr(settings, "demo_llm_mode", False)
+    monkeypatch.setattr(settings, "llm_test_double", False)
 
 
 def test_a_rotated_key_reaches_the_next_provider(monkeypatch):

@@ -31,12 +31,20 @@ from models.provider_factory import (
     PROVIDER_ENV_VARS,
     ModelProviderFactory,
     provider_key_fingerprint,
+    resolve_api_key,
 )
 from services.buyer_memory_service import BuyerMemoryService
 from services.knowledge import VISITOR_COOKIE, KnowledgeStore
 from services.model_preference_service import SYSTEM_DEFAULTS, ModelPreferenceService
 from utils.circuit import get_circuit_breaker_manager
-from utils.free_tier import should_use_demo_llm
+from utils.free_tier import (
+    CascadingFreeTierModel,
+    get_llm_for_free_user,
+    get_llm_for_own_key,
+    model_refusal,
+    request_is_anonymous,
+)
+from utils.model_errors import ModelNotConfigured, NoModelAnswer
 
 if TYPE_CHECKING:
     from data.enrichment.pipeline import EnrichmentPipeline
@@ -120,15 +128,10 @@ def _create_llm_with_resolved_model_id_for_key(
     provider under a different key is a different model, so a rotated key
     never reads the stale one.
     """
-    # The mock answer belongs to the LLM flag alone. DEMO_MODE still carries
-    # the seeded catalogue and the API-key bypass, so a deployment that
-    # answers with a real model runs with DEMO_MODE=true and
-    # DEMO_LLM_MODE=false - and the mock must not win here.
-    if settings.demo_llm_mode:
-        from core.demo import get_demo_llm
+    if settings.llm_test_double:
+        from core.test_double import get_test_double
 
-        logger.info("Demo mode enabled — using MockLLM (no real API calls)")
-        return get_demo_llm(), "demo-mock"
+        return get_test_double(), "test-double"
 
     factory_provider = ModelProviderFactory.get_provider(provider_name)
     resolved_model_id = model_id
@@ -390,6 +393,71 @@ async def _create_llm_with_multi_key_fallback(
         ) from e
 
 
+def _fallback_llm(tried: str, error: Exception) -> tuple[BaseChatModel, str, str]:
+    """A model from what this deployment does have, after `tried` failed.
+
+    Ollama when it runs, then the first provider that holds a key: a person who
+    put one key into the environment has configured the assistant, whatever
+    DEFAULT_PROVIDER says.
+
+    Raises:
+        ModelNotConfigured: there is no key and no local model.
+        NoModelAnswer: there is one, and it does not work.
+    """
+    if tried != "ollama":
+        try:
+            ollama_provider = ModelProviderFactory.get_provider("ollama")
+            runtime_ok, _runtime_error = ollama_provider.validate_connection()
+            if runtime_ok:
+                llm, model_id = _create_llm_with_resolved_model_id(
+                    "ollama", settings.ollama_default_model
+                )
+                return llm, "ollama", model_id
+        except Exception as ollama_err:
+            logger.warning("Ollama fallback failed: %s", ollama_err)
+
+    configured = [name for name in ModelProviderFactory.list_providers() if resolve_api_key(name)]
+    for name in configured:
+        if name == tried:
+            continue
+        try:
+            llm, model_id = _create_llm_with_resolved_model_id(name, None)
+            logger.warning("Provider %s is not usable, answering with %s", tried, name)
+            return llm, name, model_id
+        except Exception as provider_err:
+            logger.warning("Provider %s failed as a fallback: %s", name, provider_err)
+
+    logger.error("No model available. Provider %s: %s", tried, error)
+    if configured:
+        raise NoModelAnswer() from error
+    raise ModelNotConfigured() from error
+
+
+def _visitor_llm(request: Optional[Request]) -> Optional[tuple[BaseChatModel, str, str]]:
+    """The model for a request that does not use the deployment's own choice.
+
+    A visitor's own key comes first and spends nothing of the deployment. An
+    anonymous visitor of an open deployment gets the free cascade. None means
+    the caller resolves the deployment's model.
+
+    Raises:
+        NoModelAnswer: the request may not reach a model.
+    """
+    own = get_llm_for_own_key(request)
+    if own is not None:
+        return own
+
+    refusal = model_refusal(request)
+    if refusal is not None:
+        raise refusal
+
+    if request is not None and request_is_anonymous(request):
+        cascade = get_llm_for_free_user()
+        if isinstance(cascade, CascadingFreeTierModel) and cascade.providers:
+            return cascade, cascade.providers[0][0], cascade.model_name
+    return None
+
+
 async def get_llm(
     proven_email: Annotated[Optional[str], Depends(get_proven_user_email)] = None,
     request: Request = None,  # type: ignore[assignment]
@@ -398,17 +466,22 @@ async def get_llm(
     Get Language Model instance.
     Uses settings to determine provider and model.
     Supports multi-key and multi-provider fallback when enabled.
-    Returns MockLLM when DEMO_MODE is enabled.
+    When there is no model to answer with it raises the reason
+    (`utils.model_errors`), which the API sends as 429 or 503.
 
     The preferences are read for the identity the request proved - the row
     behind a verified token. An `X-User-Email` header is an assertion, not an
     identity, so it is never read here: a request that proves nothing gets
     the deployment default.
     """
-    if settings.demo_llm_mode or should_use_demo_llm(request):
-        from core.demo import get_demo_llm
+    if settings.llm_test_double:
+        from core.test_double import get_test_double
 
-        return get_demo_llm()
+        return get_test_double()
+
+    visitor = _visitor_llm(request)
+    if visitor is not None:
+        return visitor[0]
 
     default_provider_name = settings.default_provider
     default_model_id = settings.default_model
@@ -460,17 +533,7 @@ async def get_llm(
                 return _create_llm(default_provider_name, default_model_id)
             except Exception as fallback_err:
                 logger.warning("Default provider fallback also failed: %s", fallback_err)
-        if primary_provider != "ollama":
-            try:
-                ollama_provider = ModelProviderFactory.get_provider("ollama")
-                runtime_ok, _runtime_error = ollama_provider.validate_connection()
-                if runtime_ok:
-                    return _create_llm("ollama", settings.ollama_default_model)
-            except Exception as ollama_err:
-                logger.warning("Ollama fallback failed: %s", ollama_err)
-        raise RuntimeError(
-            f"Could not initialize LLM with provider '{primary_provider}': {e}"
-        ) from e
+        return _fallback_llm(primary_provider, e)[0]
 
 
 async def get_optional_llm(
@@ -479,6 +542,12 @@ async def get_optional_llm(
 ) -> Optional[BaseChatModel]:
     try:
         return await get_llm(proven_email=proven_email, request=request)
+    except NoModelAnswer as reason:
+        # A key of their own that does not work is the visitor's to know about.
+        if reason.code.startswith("own_key"):
+            raise
+        logger.info("Answering without a model: %s", reason.code)
+        return None
     except Exception as e:
         logger.warning("LLM unavailable: %s", e)
         return None
@@ -517,12 +586,12 @@ async def get_llm_for_task(
     Get Language Model instance configured for a specific task type.
 
     Priority order:
-    1. Demo mode (returns MockLLM if DEMO_MODE=true)
+    1. The test double, when the automated tests ask for it
     2. User's task-specific preference (from DB via ModelPreferenceService)
     3. User's global preference (from legacy UserModelPreferencesManager)
     4. System default for task type
     5. Settings default
-    6. Fallback to Ollama
+    6. Fallback to Ollama, then to any provider with a key
 
     Args:
         task_type: Task type (chat, search, tools, analysis, embedding)
@@ -533,10 +602,10 @@ async def get_llm_for_task(
     Returns:
         Configured LLM instance
     """
-    if settings.demo_llm_mode:
-        from core.demo import get_demo_llm
+    if settings.llm_test_double:
+        from core.test_double import get_test_double
 
-        return get_demo_llm()
+        return get_test_double()
 
     primary_provider: Optional[str] = None
     primary_model: Optional[str] = None
@@ -609,20 +678,8 @@ async def get_llm_for_task(
                     "Default provider fallback for task %s failed: %s", task_type, fallback_err
                 )
 
-        # 5. Fallback to Ollama if configured
-        if primary_provider != "ollama":
-            try:
-                ollama_provider = ModelProviderFactory.get_provider("ollama")
-                runtime_ok, _runtime_error = ollama_provider.validate_connection()
-                if runtime_ok:
-                    logger.info("Falling back to Ollama for task %s", task_type)
-                    return _create_llm("ollama", settings.ollama_default_model)
-            except Exception as ollama_err:
-                logger.warning("Ollama fallback for task %s failed: %s", task_type, ollama_err)
-
-        raise RuntimeError(
-            f"Could not initialize LLM for task '{task_type}' with provider '{primary_provider}': {e}"
-        ) from e
+        # 5. Whatever else this deployment has
+        return _fallback_llm(primary_provider, e)[0]
 
 
 async def get_optional_llm_for_task(
@@ -645,10 +702,32 @@ def get_optional_llm_with_details(
     model_override: str | None,
     request: Request = None,  # type: ignore[assignment]
 ) -> tuple[Optional[BaseChatModel], Optional[str], Optional[str]]:
-    if settings.demo_llm_mode or should_use_demo_llm(request):
-        from core.demo import get_demo_llm
+    """The model with its provider and id; None for the model when there is none.
 
-        return get_demo_llm(), "demo", "mock"
+    The caller has an answer without a model, so a reason not to use one is a
+    None here and not an error. A key the visitor sent is the exception: a
+    refusal of it is told to them.
+    """
+    if settings.llm_test_double:
+        from core.test_double import get_test_double
+
+        return get_test_double(), "test-double", "test-double"
+
+    # A provider and a model named in the request are honoured only for a
+    # caller of the deployment. An anonymous visitor does not choose what the
+    # deployment pays for.
+    own = get_llm_for_own_key(request)
+    if own is not None:
+        return own
+    try:
+        visitor = _visitor_llm(request)
+    except NoModelAnswer as refusal:
+        logger.info("Answering without a model: %s", refusal.code)
+        return None, None, None
+    if visitor is not None:
+        return visitor
+    if request is not None and request_is_anonymous(request):
+        provider_override = model_override = None
 
     default_provider_name = settings.default_provider
     default_model_id = settings.default_model
@@ -704,21 +783,10 @@ def get_optional_llm_with_details(
                 return llm, default_provider_name, resolved_model_id
             except Exception as fallback_err:
                 logger.warning("Default provider fallback failed: %s", fallback_err)
-        if primary_provider != "ollama":
-            try:
-                ollama_provider = ModelProviderFactory.get_provider("ollama")
-                runtime_ok, _runtime_error = ollama_provider.validate_connection()
-                if runtime_ok:
-                    llm, resolved_model_id = _create_llm_with_resolved_model_id(
-                        "ollama",
-                        settings.ollama_default_model,
-                    )
-                    return llm, "ollama", resolved_model_id
-            except Exception as ollama_err:
-                logger.warning("Ollama fallback failed: %s", ollama_err)
-
-        logger.warning("LLM unavailable: %s", e)
-        return None, primary_provider, primary_model
+        try:
+            return _fallback_llm(primary_provider, e)
+        except NoModelAnswer:
+            return None, primary_provider, primary_model
 
 
 def parse_rag_qa_request(

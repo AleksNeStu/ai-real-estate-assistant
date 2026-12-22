@@ -189,8 +189,8 @@ e2e:
 ## ============================================================================
 ## THE REAL-PROVIDER PROOF
 ## ============================================================================
-## The demo's headline claim is that it answers with a real model. The mock
-## answers too - with four canned sentences - so a green suite on the mock
+## The demo's headline claim is that it answers with a real model. The test
+## double answers too - with one fixed sentence - so a green suite on it
 ## proves nothing about the provider. This target brings the stack up with a
 ## REAL provider and runs the spec that says so.
 ##
@@ -269,7 +269,6 @@ e2e-real-provider:
 		FRONTEND_HOST_PORT=$(E2E_REAL_FRONTEND_PORT) \
 		CORS_ALLOW_ORIGINS=$(E2E_REAL_CORS_ORIGIN),$(E2E_REAL_BASE_URL) \
 		DEMO_MODE=true DEMO_DATA_MODE=true \
-		DEMO_LLM_MODE=false \
 		OPENAI_API_KEY= ANTHROPIC_API_KEY= GOOGLE_API_KEY= \
 		MINIMAX_API_KEY= REALT_MINIMAX_API_KEY= \
 		XAI_API_KEY= DEEPSEEK_API_KEY= OPENROUTER_API_KEY= \

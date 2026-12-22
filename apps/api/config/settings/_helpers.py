@@ -25,9 +25,9 @@ def _dedupe_preserve_order(values: list[str]) -> list[str]:
 def _demo_env_flag(name: str) -> bool:
     """Read a demo flag, falling back to DEMO_MODE.
 
-    A deployment that sets DEMO_DATA_MODE, DEMO_LLM_MODE,
-    DEMO_API_KEY_BYPASS or DEMO_USER_BYPASS says what it means; one that
-    says nothing keeps the old behaviour of DEMO_MODE.
+    A deployment that sets DEMO_DATA_MODE, DEMO_API_KEY_BYPASS or
+    DEMO_USER_BYPASS says what it means; one that says nothing keeps the old
+    behaviour of DEMO_MODE.
     """
     raw = os.getenv(name)
     if raw is None:

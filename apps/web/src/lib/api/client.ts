@@ -4,7 +4,7 @@
  * All domain modules import from this file for shared infrastructure.
  */
 
-import { readableDetail } from './error-detail';
+import { errorReason, readableDetail, type ErrorReason } from './error-detail';
 
 /**
  * Error category for classification and handling.
@@ -42,15 +42,22 @@ export type ApiErrorCategory =
 export class ApiError extends Error {
   public readonly category: ApiErrorCategory;
   public readonly isRetryable: boolean;
+  /** The reason the backend names, when it names one ("model_budget_spent"). */
+  public readonly code?: string;
+  /** Seconds until the request is worth repeating, when the backend says. */
+  public readonly retryAfter?: number;
 
   constructor(
     message: string,
     public readonly status: number,
     public readonly request_id?: string,
-    category?: ApiErrorCategory
+    category?: ApiErrorCategory,
+    reason?: ErrorReason
   ) {
     super(message);
     this.name = 'ApiError';
+    this.code = reason?.code;
+    this.retryAfter = reason?.retryAfter;
 
     // Determine category if not provided
     this.category = category ?? ApiError.categorizeStatus(status);
@@ -183,7 +190,13 @@ export async function handleResponse<T>(response: Response): Promise<T> {
         ? headers.get('X-Request-ID') || undefined
         : undefined;
     const message = readableDetail(errorText, response.status);
-    throw new ApiError(message, response.status, requestId || undefined);
+    throw new ApiError(
+      message,
+      response.status,
+      requestId || undefined,
+      undefined,
+      errorReason(errorText)
+    );
   }
   return response.json();
 }

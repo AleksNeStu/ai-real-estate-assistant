@@ -15,7 +15,7 @@ Two modes, and the mode is chosen by the environment:
   a real server over HTTP. The pipeline runs it this way against the compose
   stack, so the assertions are made against the product as it is deployed:
   the real middleware stack, the real catalogue, the real provider (the local
-  MockLLM — no paid key, no answer leaves the runner).
+  test double — no paid key, no question leaves the runner).
 
 The two modes have to agree, or the suite only proves one of them.
 """

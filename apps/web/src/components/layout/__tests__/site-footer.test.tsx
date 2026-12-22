@@ -21,7 +21,7 @@ const mockFetch = global.fetch as unknown as jest.Mock;
 const capabilitiesBody = {
   auth: { jwt_enabled: false, oauth: { google: false, apple: false } },
   email: { enabled: false, provider: 'dummy' },
-  llm: { demo_llm_mode: true, default_provider: 'zai' },
+  llm: { mode: 'provider' as const, default_provider: 'zai' },
   observability: { error_tracking: false },
 };
 

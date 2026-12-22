@@ -81,7 +81,9 @@ class HybridStreamingMixin(HybridAgentBase):
             try:
                 result = self.process_query(query, buyer_memory=memory_block)
                 answer = content_to_text(result.get("answer", ""))
-                if answer:
+                # A result that carries an error holds an apology, not an
+                # answer: it goes out as the failure below.
+                if answer and not result.get("error"):
                     yield json.dumps({"content": answer})
                     return
             except Exception as fallback_error:

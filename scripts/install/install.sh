@@ -7,9 +7,10 @@
 # secrets in the .env are generated rather than left as placeholders, and the
 # script waits for the health check instead of telling you to.
 #
-# It needs Docker and Git, and it needs no API key: the stack starts in demo
-# mode and the assistant answers with the built-in demo model until you put a
-# provider key in the .env.
+# It needs Docker and Git. The stack starts in demo mode, with a seeded
+# catalogue; search and the calculators need no key. The assistant needs a
+# model: a provider key in the .env, a local Ollama, or a key typed on the chat
+# page.
 #
 # It is reachable before the repository is cloned:
 #
@@ -106,11 +107,6 @@ else
         -e "s|REPLACE_WITH_SECURE_JWT_SECRET_32_CHARS|$JWT_SECRET|" \
         "$TMP_ENV"
     rm -f "$TMP_ENV.bak"
-    # The demo answers with the built-in model, so the stack starts with no
-    # provider key at all.
-    if ! grep -q '^DEMO_LLM_MODE=' "$TMP_ENV"; then
-        printf '\n# Set by the installer: the assistant answers with the built-in demo\n# model, so no provider key is needed. Put a key in MINIMAX_API_KEY and set\n# this to false to use a real model.\nDEMO_LLM_MODE=true\n' >> "$TMP_ENV"
-    fi
     mv "$TMP_ENV" "$ENV_FILE"
     info "wrote $ENV_FILE with a generated API key and database password"
 fi
@@ -157,6 +153,9 @@ log "It is running"
 printf '\n    Frontend   http://localhost:%s\n' "$FRONTEND_PORT"
 printf '    API docs   http://localhost:%s/docs\n' "$BACKEND_PORT"
 printf '    Health     http://localhost:%s/health\n\n' "$BACKEND_PORT"
-printf '    The assistant answers with the built-in demo model. To use a real one,\n'
-printf '    put a provider key in %s and set DEMO_LLM_MODE=false.\n\n' "$ENV_FILE"
+printf '    Search and the calculators work now. The assistant needs a model:\n'
+printf '      - put one provider key in %s (for example OPENAI_API_KEY)\n' "$ENV_FILE"
+printf '        and run: docker compose -f %s up -d\n' "$COMPOSE_FILE"
+printf '      - or run a local one, no key: docker compose -f %s --profile local-llm up -d\n' "$COMPOSE_FILE"
+printf '      - or type a key on the chat page; it stays in the browser tab\n\n'
 printf '    Stop it with: docker compose -f %s down\n\n' "$COMPOSE_FILE"

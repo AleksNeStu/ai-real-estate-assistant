@@ -3361,7 +3361,6 @@
         "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
         "code2": "cd ai-real-estate-assistant && cp deploy/compose/.env.example deploy/compose/.env",
         "code3": "docker compose -f deploy/compose/docker-compose.yml up --build",
-        "code4": "→ web :3082 · api :8082/docs · ключі не потрібні",
         "copy": "Скопіювати команди",
         "copied": "Скопійовано"
       },

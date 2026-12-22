@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { NeighborhoodSummary } from '../NeighborhoodSummary';
 import { neighborhoodSummaryApi } from '@/lib/api';
@@ -8,6 +8,13 @@ jest.mock('@/lib/api', () => ({
 }));
 
 const mockSummary = neighborhoodSummaryApi as jest.Mock;
+
+/** The model is asked when the visitor asks for it. */
+async function ask() {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Ask AI about this area' }));
+  });
+}
 
 describe('NeighborhoodSummary', () => {
   beforeEach(() => {
@@ -20,6 +27,7 @@ describe('NeighborhoodSummary', () => {
     await act(async () => {
       render(<NeighborhoodSummary city="Kraków" neighborhood="Kazimierz" />);
     });
+    await ask();
 
     await waitFor(() =>
       expect(screen.getByText('A quiet district by the river.')).toBeInTheDocument()
@@ -34,24 +42,45 @@ describe('NeighborhoodSummary', () => {
     await act(async () => {
       render(<NeighborhoodSummary city="Kraków" />);
     });
+    await ask();
 
     await waitFor(() => expect(screen.getByText('No summary for this area.')).toBeInTheDocument());
     expect(screen.queryByTestId('neighborhood-summary-loading')).not.toBeInTheDocument();
   });
 
   it('says the summary is unavailable when the call fails', async () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     mockSummary.mockRejectedValue(new Error('down'));
 
     await act(async () => {
       render(<NeighborhoodSummary city="Kraków" />);
     });
+    await ask();
 
     await waitFor(() =>
-      expect(screen.getByTestId('neighborhood-summary')).not.toHaveTextContent('Kraków down')
+      expect(screen.getByText('Neighborhood summary unavailable right now.')).toBeInTheDocument()
     );
+    // It can be asked again.
+    expect(screen.getByRole('button', { name: 'Ask AI about this area' })).toBeInTheDocument();
     expect(screen.queryByTestId('neighborhood-summary-loading')).not.toBeInTheDocument();
-    warn.mockRestore();
+  });
+
+  it('spends no question of a visitor who only opened the listing', () => {
+    render(<NeighborhoodSummary city="Kraków" neighborhood="Kazimierz" />);
+
+    expect(mockSummary).not.toHaveBeenCalled();
+  });
+
+  it('drops an answer that belongs to the listing before', async () => {
+    let answer: (value: { summary: string }) => void = () => {};
+    mockSummary.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { rerender } = render(<NeighborhoodSummary city="Kraków" neighborhood="Kazimierz" />);
+    await ask();
+
+    rerender(<NeighborhoodSummary city="Gdynia" neighborhood="Orłowo" />);
+    await act(async () => answer({ summary: 'About Kazimierz.' }));
+
+    expect(screen.queryByText('About Kazimierz.')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ask AI about this area' })).toBeInTheDocument();
   });
 
   it('renders nothing without a place', () => {

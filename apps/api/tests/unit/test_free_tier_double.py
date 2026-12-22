@@ -1,57 +1,48 @@
-"""The free tier must never reach a paid provider on a demo deployment.
+"""The test double is for the automated tests, and nothing else selects it.
 
-A public demo is open to anyone: if the anonymous chat endpoint builds a real
-OpenRouter/Google/Ollama client, every visitor spends the operator's keys.
+A visitor cannot tell a prepared text from an answer. So the double follows its
+own switch only: not the demo flags, not a spent budget, not a missing key.
 """
 
 from __future__ import annotations
 
-import pytest
-
+from core.test_double import TestDoubleLLM
 from models.providers.google import GoogleProvider
 from utils import free_tier
 
 
-class TestFreeTierDemoMode:
-    """`get_llm_for_free_user` honours the demo flag before the cascade."""
+class TestTheDoubleAndTheCascade:
+    def test_the_switch_of_the_tests_returns_the_double(self, monkeypatch):
+        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings(llm_test_double=True))
 
-    def test_demo_mode_returns_the_mock(self, monkeypatch):
-        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings(demo_llm_mode=True))
+        assert isinstance(free_tier.get_llm_for_free_user(), TestDoubleLLM)
 
-        llm = free_tier.get_llm_for_free_user()
-
-        assert llm is not None
-        assert type(llm).__name__ == "MockLLM"
-
-    def test_demo_mode_never_builds_a_real_provider(self, monkeypatch):
-        """The provider factories are not even called in demo mode."""
-        calls: list[str] = []
-
+    def test_the_double_never_builds_a_real_provider(self, monkeypatch):
         def _fail(name: str):
             def _boom():
-                raise AssertionError(f"demo mode must not build the {name} provider")
+                raise AssertionError(f"the double must not build the {name} provider")
 
             return _boom
 
-        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings(demo_llm_mode=True))
+        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings(llm_test_double=True))
         for name in free_tier._PROVIDERS_BY_NAME:
             monkeypatch.setitem(free_tier._PROVIDERS_BY_NAME, name, _fail(name))
 
         free_tier.get_llm_for_free_user()
 
-        assert calls == []
+    def test_the_reply_says_that_it_is_not_an_answer(self):
+        assert "not an answer from a model" in TestDoubleLLM().invoke("What is 17 plus 25?").content
 
     def test_free_tier_disabled_returns_none(self, monkeypatch):
         monkeypatch.setattr(
             free_tier,
             "get_settings",
-            lambda: _settings(demo_llm_mode=False, free_tier_enabled=False),
+            lambda: _settings(free_tier_enabled=False),
         )
 
         assert free_tier.get_llm_for_free_user() is None
 
-    def test_a_demo_with_a_real_model_reaches_the_cascade(self, monkeypatch):
-        """The split: a demo catalogue may still answer with a real model."""
+    def test_the_default_cascade_is_walked(self, monkeypatch):
         built: list[str] = []
 
         def _fake(name: str):
@@ -61,7 +52,7 @@ class TestFreeTierDemoMode:
 
             return _build
 
-        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings(demo_llm_mode=False))
+        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings())
         for name in free_tier._PROVIDERS_BY_NAME:
             monkeypatch.setitem(free_tier._PROVIDERS_BY_NAME, name, _fake(name))
 
@@ -70,6 +61,8 @@ class TestFreeTierDemoMode:
         # The default cascade is walked; the opt-in providers (mistral,
         # deepseek) are reached only when the deployment names them.
         assert built == free_tier.DEFAULT_FREE_TIER_CASCADE
+        # The free Gemini tier is not for visitors from the EEA.
+        assert "google" not in built
 
 
 class TestGoogleFallbackModel:
@@ -116,7 +109,7 @@ class _GoogleSettings:
     """A deployment with a Google key."""
 
     google_api_key = "test-key"  # pragma: allowlist secret - a stub, not a credential
-    demo_llm_mode = False
+    llm_test_double = False
     free_tier_enabled = True
     free_tier_provider_cascade: list[str] = []
 
@@ -126,16 +119,11 @@ def _google_settings() -> _GoogleSettings:
 
 
 class _Settings:
-    def __init__(self, demo_llm_mode: bool, free_tier_enabled: bool = True) -> None:
-        self.demo_llm_mode = demo_llm_mode
+    def __init__(self, llm_test_double: bool, free_tier_enabled: bool) -> None:
+        self.llm_test_double = llm_test_double
         self.free_tier_enabled = free_tier_enabled
         self.free_tier_provider_cascade: list[str] = []
 
 
-def _settings(demo_llm_mode: bool, free_tier_enabled: bool = True) -> _Settings:
-    return _Settings(demo_llm_mode=demo_llm_mode, free_tier_enabled=free_tier_enabled)
-
-
-@pytest.mark.parametrize("demo_llm_mode", [True, False])
-def test_settings_helper_is_consistent(demo_llm_mode: bool) -> None:
-    assert _settings(demo_llm_mode).demo_llm_mode is demo_llm_mode
+def _settings(llm_test_double: bool = False, free_tier_enabled: bool = True) -> _Settings:
+    return _Settings(llm_test_double=llm_test_double, free_tier_enabled=free_tier_enabled)

@@ -38,7 +38,7 @@ def _runtime(models: list[str], answers: bool = True):
 def _settings(cascade: list[str]):
     """The settings of a deployment whose free tier is the local runtime."""
     return SimpleNamespace(
-        demo_llm_mode=False,
+        llm_test_double=False,
         free_tier_enabled=True,
         free_tier_provider_cascade=cascade,
     )

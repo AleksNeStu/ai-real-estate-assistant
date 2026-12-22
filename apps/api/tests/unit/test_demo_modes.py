@@ -1,6 +1,6 @@
-"""The four demo flags, the catalogue numbers and the outbound click.
+"""The demo flags, the catalogue numbers and the outbound click.
 
-The demo was one flag for four things. These tests pin what each flag now
+The demo was one flag for several things. These tests pin what each flag now
 means, so the split cannot quietly change the behaviour of a deployment that
 set DEMO_MODE and nothing else.
 """
@@ -21,7 +21,6 @@ from db.database import get_db
 FLAG_ENV_VARS = (
     "DEMO_MODE",
     "DEMO_DATA_MODE",
-    "DEMO_LLM_MODE",
     "DEMO_API_KEY_BYPASS",
     "DEMO_USER_BYPASS",
 )
@@ -51,44 +50,37 @@ class TestDemoFlags:
     def test_without_any_flag_everything_is_off(self, clean_env: pytest.MonkeyPatch) -> None:
         settings = AppSettings()
         assert settings.demo_data_mode is False
-        assert settings.demo_llm_mode is False
+        assert settings.llm_test_double is False
         assert settings.demo_api_key_bypass is False
         assert settings.demo_user_bypass is False
 
-    def test_demo_mode_carries_all_four(self, clean_env: pytest.MonkeyPatch) -> None:
+    def test_demo_mode_carries_all_three(self, clean_env: pytest.MonkeyPatch) -> None:
         clean_env.setenv("DEMO_MODE", "true")
         settings = AppSettings()
         assert settings.demo_data_mode is True
-        assert settings.demo_llm_mode is True
+        # A demo answers with a real model or says that it has none.
+        assert settings.llm_test_double is False
         assert settings.demo_api_key_bypass is True
         assert settings.demo_user_bypass is True
 
     def test_one_flag_can_leave_the_others_alone(self, clean_env: pytest.MonkeyPatch) -> None:
         """The point of the split: a real model, a real catalogue, a real sign-in."""
         clean_env.setenv("DEMO_MODE", "true")
-        clean_env.setenv("DEMO_LLM_MODE", "false")
         clean_env.setenv("DEMO_USER_BYPASS", "false")
         settings = AppSettings()
         assert settings.demo_data_mode is True
         assert settings.demo_api_key_bypass is True
-        assert settings.demo_llm_mode is False
         assert settings.demo_user_bypass is False
 
     def test_the_helper_reads_the_own_flag_first(self, clean_env: pytest.MonkeyPatch) -> None:
         clean_env.setenv("DEMO_MODE", "true")
         clean_env.setenv("DEMO_DATA_MODE", "false")
         assert _demo_env_flag("DEMO_DATA_MODE") is False
-        assert _demo_env_flag("DEMO_LLM_MODE") is True
+        assert _demo_env_flag("DEMO_USER_BYPASS") is True
 
 
-class TestTheMockFollowsTheLlmFlag:
-    """The mock answer belongs to the LLM flag alone.
-
-    The demo runs with DEMO_MODE=true - the seeded catalogue and the
-    API-key bypass - and DEMO_LLM_MODE=false, so a real model answers.
-    The factory that builds the model read DEMO_MODE directly, so the mock
-    won and the deployment answered every question with the canned text.
-    """
+class TestTheDoubleFollowsItsOwnSwitch:
+    """The model factory builds the double for the tests' switch alone."""
 
     @staticmethod
     def _stub_provider(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -108,13 +100,13 @@ class TestTheMockFollowsTheLlmFlag:
             staticmethod(lambda provider_name, *args, **kwargs: StubProvider()),
         )
 
-    def test_the_real_provider_wins_when_the_llm_flag_is_off(
+    def test_the_provider_answers_when_the_switch_is_off(
         self, clean_env: pytest.MonkeyPatch, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         from api import dependencies
 
         self._stub_provider(monkeypatch)
-        monkeypatch.setattr(dependencies.settings, "demo_llm_mode", False)
+        monkeypatch.setattr(dependencies.settings, "llm_test_double", False)
         dependencies.clear_llm_cache()
         try:
             llm, model_id = dependencies._create_llm_with_resolved_model_id("stub", None)
@@ -122,23 +114,23 @@ class TestTheMockFollowsTheLlmFlag:
             dependencies.clear_llm_cache()
 
         assert model_id == "stub-model"
-        assert "Mock" not in type(llm).__name__
+        assert type(llm).__name__ != "TestDoubleLLM"
 
-    def test_the_mock_answers_when_the_llm_flag_is_on(
+    def test_the_double_answers_when_the_switch_is_on(
         self, clean_env: pytest.MonkeyPatch, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         from api import dependencies
 
         self._stub_provider(monkeypatch)
-        monkeypatch.setattr(dependencies.settings, "demo_llm_mode", True)
+        monkeypatch.setattr(dependencies.settings, "llm_test_double", True)
         dependencies.clear_llm_cache()
         try:
             llm, model_id = dependencies._create_llm_with_resolved_model_id("stub", None)
         finally:
             dependencies.clear_llm_cache()
 
-        assert model_id == "demo-mock"
-        assert "Mock" in type(llm).__name__
+        assert model_id == "test-double"
+        assert type(llm).__name__ == "TestDoubleLLM"
 
 
 class TestTokenPriority:

@@ -161,10 +161,11 @@ class HybridProcessingMixin(HybridAgentBase):
             intermediate_steps = []
             failure = str(e)
 
-        try:
-            self.memory.save_context({"input": query}, {"answer": content})
-        except Exception as e:
-            logger.warning("Failed to save web search response to memory: %s", e)
+        if failure is None:
+            try:
+                self.memory.save_context({"input": query}, {"answer": content})
+            except Exception as e:
+                logger.warning("Failed to save web search response to memory: %s", e)
 
         return {
             "answer": content,
@@ -265,6 +266,11 @@ class HybridProcessingMixin(HybridAgentBase):
                 rag_response = self._process_with_rag(query, analysis, buyer_memory=memory_block)
             else:
                 rag_response = self._process_with_rag(query, analysis)
+
+            # The model failed: its apology is not an answer to build on, and
+            # the caller has to see the failure.
+            if rag_response.get("error"):
+                return rag_response
 
             # Check if RAG answer is sufficient
             answer = rag_response["answer"]

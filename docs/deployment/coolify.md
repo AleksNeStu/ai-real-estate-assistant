@@ -41,8 +41,8 @@ truth and the panel docs win over this page. Corrections are welcome.
   Coolify needs Docker Compose 2.25 or later on the server.
 - A domain whose DNS points at the server.
 - `API_ACCESS_KEY`: generate one with `openssl rand -hex 32`.
-- Optional: one LLM provider key (see `.env.example`). Without a key the stack
-  runs in demo mode on the built-in MockLLM (`DEMO_MODE=true`, the default here).
+- One LLM provider key for the assistant (see `.env.example`). Without it the
+  search and the calculators work, and the chat asks the visitor for a key.
 
 ## Environment variables
 
@@ -52,9 +52,9 @@ Set these in the panel's environment editor.
 |----------|----------|-------|
 | `API_ACCESS_KEY` | yes | Shared by backend and frontend; the stack refuses to start without it |
 | `CORS_ALLOW_ORIGINS` | recommended | Your public frontend URL, e.g. `https://realty.example.com`. Defaults to `*` |
-| `DEMO_MODE` | no | `true` by default (MockLLM). Set `false` and add a provider key for real answers |
+| `DEMO_MODE` | no | `true` by default: a seeded catalogue, open to visitors. Set `false` for your own listings |
 | `DEFAULT_PROVIDER` | no | `minimax` by default; match it to the key you set |
-| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `MINIMAX_API_KEY` | one if `DEMO_MODE=false` | Provider keys |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `MINIMAX_API_KEY` | one, for the assistant | Provider keys |
 | `AIRE_IMAGE_TAG` | no | Pin a release such as `v5.7.4`. Defaults to `latest` |
 
 ## Coolify
@@ -80,7 +80,7 @@ curl -fsS https://your-domain.example.com/api/v1/health
 # {"status":"healthy", ...}
 ```
 
-Then open the domain: the UI loads, and demo mode answers without any provider key.
+Then open the domain: the search answers at once, and the chat does as soon as there is a provider key.
 
 ## Data and upgrades
 

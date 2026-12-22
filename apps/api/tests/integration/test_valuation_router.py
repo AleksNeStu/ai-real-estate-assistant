@@ -73,12 +73,24 @@ def mock_llm():
             "drivers": ["modern build", "below median ppsqm"],
             "explanation": "Based on local comparables.",
             "forecast": [
-                {"years_ahead": 1, "estimated_value": 510000,
-                 "lower_bound": 480000, "upper_bound": 540000},
-                {"years_ahead": 3, "estimated_value": 540000,
-                 "lower_bound": 490000, "upper_bound": 590000},
-                {"years_ahead": 5, "estimated_value": 580000,
-                 "lower_bound": 510000, "upper_bound": 650000},
+                {
+                    "years_ahead": 1,
+                    "estimated_value": 510000,
+                    "lower_bound": 480000,
+                    "upper_bound": 540000,
+                },
+                {
+                    "years_ahead": 3,
+                    "estimated_value": 540000,
+                    "lower_bound": 490000,
+                    "upper_bound": 590000,
+                },
+                {
+                    "years_ahead": 5,
+                    "estimated_value": 580000,
+                    "lower_bound": 510000,
+                    "upper_bound": 650000,
+                },
             ],
         }
     )
@@ -89,7 +101,7 @@ def mock_llm():
 @pytest.fixture
 def client(mock_vector_store, mock_llm):
     """Build a TestClient with dependencies overridden."""
-    from api.dependencies import get_llm, get_vector_store
+    from api.dependencies import get_llm, get_optional_llm, get_vector_store
 
     def _vec():
         return mock_vector_store
@@ -99,6 +111,7 @@ def client(mock_vector_store, mock_llm):
 
     app.dependency_overrides[get_vector_store] = _vec
     app.dependency_overrides[get_llm] = _llm
+    app.dependency_overrides[get_optional_llm] = _llm
     # Auth is required; use the API key dependency directly bypassed by patching
     from api.auth import get_api_key
 
@@ -268,7 +281,7 @@ def test_neighborhood_summary_rejects_empty_request(client):
     assert "city" in resp.json()["detail"] or "neighborhood" in resp.json()["detail"]
 
 
-def test_neighborhood_summary_falls_back_on_llm_failure(client):
+def test_a_failed_model_is_not_replaced_by_a_prepared_text(client):
     failing = MagicMock()
     failing.invoke.side_effect = RuntimeError("down")
     from api.dependencies import get_llm
@@ -284,10 +297,11 @@ def test_neighborhood_summary_falls_back_on_llm_failure(client):
             headers={"X-API-Key": "test-key"},
         )
     finally:
+
         async def _restore_llm():
             return MagicMock()
 
         app.dependency_overrides[get_llm] = _restore_llm
 
-    assert resp.status_code == 200
-    assert "Kazimierz" in resp.json()["summary"]
+    assert resp.status_code == 503
+    assert resp.json()["detail"]["code"] == "model_unavailable"

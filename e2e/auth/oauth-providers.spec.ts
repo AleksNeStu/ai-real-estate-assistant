@@ -24,7 +24,7 @@ async function publishProviders(page: Page, oauth: Record<string, boolean>) {
       body: JSON.stringify({
         auth: { jwt_enabled: true, demo_user_bypass: false, oauth, magic_link: false },
         email: { enabled: false, provider: 'dummy' },
-        llm: { demo_llm_mode: true, mode: 'local-model', provider: 'local', model: 'demo' },
+        llm: { mode: 'test-double', provider: 'local', model: 'demo' },
         data: { demo_data_mode: true },
         lead_capture: { waitlist_enabled: false },
         observability: { error_tracking: false },

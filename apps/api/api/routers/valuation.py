@@ -4,7 +4,7 @@ AI Neighborhood One-Liner endpoints.
 
 These endpoints complement the existing /tools/valuation CE stub by
 providing an LLM-only forecast and a 2-3 sentence neighborhood summary.
-They work in demo mode without any external paid APIs.
+The forecast works without a model; the summary needs one.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from langchain_core.language_models import BaseChatModel
 
 from agents.services.valuation import read_register_context_sync
-from api.dependencies import get_llm, get_vector_store
+from api.dependencies import get_llm, get_optional_llm, get_vector_store
 from api.models import (
     ForecastPointResponse,
     NeighborhoodSummaryRequest,
@@ -25,6 +25,7 @@ from api.models import (
     PriceForecastResponse,
 )
 from config.settings import get_settings
+from tools.llm_resolution import NO_MODEL
 from tools.neighborhood_summary import NeighborhoodSummaryTool
 from tools.price_forecast_tools import (
     PriceForecastResult,
@@ -116,12 +117,13 @@ def _validate_request(req: PriceForecastRequest) -> List[int]:
     "/tools/price-forecast",
     response_model=PriceForecastResponse,
     tags=["Valuation"],
-    dependencies=[Depends(llm_spend_guard())],
+    # Without a model the forecast is computed from the comparables alone.
+    dependencies=[Depends(llm_spend_guard(refuse=False))],
 )
 async def price_forecast(
     request: PriceForecastRequest,
     store: Annotated[Any, Depends(get_vector_store)],
-    _llm: Annotated[BaseChatModel, Depends(get_llm)],
+    _llm: Annotated[Optional[BaseChatModel], Depends(get_optional_llm)],
 ) -> PriceForecastResponse:
     """Estimate current value and project value at the requested horizons.
 
@@ -144,7 +146,7 @@ async def price_forecast(
 
     tool = PriceForecastTool(
         vector_store=store,
-        llm=_llm,
+        llm=_llm if _llm is not None else NO_MODEL,
         register_reader=read_register_context_sync,
     )
     try:
@@ -215,6 +217,8 @@ async def neighborhood_summary(
                 "max_sentences": request.max_sentences,
             }
         )
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception("Neighborhood summary failed: %s", e)
         raise HTTPException(

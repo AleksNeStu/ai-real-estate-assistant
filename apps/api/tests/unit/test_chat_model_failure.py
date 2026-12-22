@@ -56,7 +56,7 @@ def _mock_settings():
     # A private deployment: the API key identifies it, and its own provider
     # answers. The open-deployment case turns the bypass on.
     settings.demo_api_key_bypass = False
-    settings.demo_llm_mode = False
+    settings.llm_test_double = False
     return settings
 
 
@@ -119,7 +119,8 @@ async def test_a_failed_model_answers_503(chat_client):
 
     assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
     detail = response.json()["detail"]
-    assert "temporarily unavailable" in detail
+    assert detail["code"] == "model_unavailable"
+    assert "try again" in detail["message"]
 
 
 @pytest.mark.asyncio

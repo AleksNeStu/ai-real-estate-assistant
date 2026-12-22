@@ -102,7 +102,8 @@ export const PRIVACY: LegalDocument = {
       heading: 'The language model',
       paragraphs: [
         'The assistant is a language model that somebody else runs. To write an answer, the deployment sends that provider your question, the recent messages of the conversation, the matching listings or passages of your documents, and the remembered facts that matter. It does not send your name, your e-mail address or your account.',
-        'On the public demo the provider is MiniMax. You can choose another provider in Settings, or use your own key, and then your questions go to the provider you chose. Do not type into the chat what you would not send to a third party.',
+        'On the public demo the provider is MiniMax, and another one answers when it cannot. Under each answer stands the name of the one that wrote it. Do not type into the chat what you would not send to a third party.',
+        'You can answer with your own provider key instead. Your browser keeps the key until you close the tab and sends it with each question; the server passes it to the provider you chose and does not store it.',
       ],
     },
     {

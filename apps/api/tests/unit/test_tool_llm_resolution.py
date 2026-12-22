@@ -1,21 +1,20 @@
 """
 Tests for the model a tool speaks with.
 
-five tools built their own LLM instead of using the one the
-application resolved, so on the demo - which has no provider key - every
-one of them died with "Zhipu AI API key required" while the rest of the
-application ran on the mock model.
+A tool uses the model the application resolved. When the application decided
+against a model - no key, or the limit is reached - the tool must not build one
+of its own on the deployment's account.
 """
 
 from unittest.mock import patch
 
-from core.demo import MockLLM
+from core.test_double import TestDoubleLLM
 from tools.listing_generator_tools import (
     HeadlineGeneratorTool,
     PropertyDescriptionGeneratorTool,
     SocialMediaContentGeneratorTool,
 )
-from tools.llm_resolution import resolve_tool_llm
+from tools.llm_resolution import NO_MODEL, resolve_tool_llm
 from tools.neighborhood_summary import NeighborhoodSummaryTool
 from tools.price_forecast_tools import PriceForecastTool
 
@@ -34,14 +33,20 @@ class TestResolveToolLLM:
 
         assert resolve_tool_llm(model) is model
 
-    def test_a_demo_deployment_speaks_with_the_mock_model(self):
-        with patch("config.settings.settings.demo_llm_mode", True):
+    def test_no_model_means_no_model(self):
+        with patch("models.provider_factory.ModelProviderFactory.create_model") as create_model:
+            assert resolve_tool_llm(NO_MODEL) is None
+
+        create_model.assert_not_called()
+
+    def test_the_test_double_answers_when_the_tests_ask_for_it(self):
+        with patch("config.settings.settings.llm_test_double", True):
             model = resolve_tool_llm()
 
-        assert isinstance(model, MockLLM)
+        assert isinstance(model, TestDoubleLLM)
 
-    def test_a_demo_deployment_never_asks_a_provider_for_a_model(self):
-        with patch("config.settings.settings.demo_llm_mode", True):
+    def test_with_the_double_no_provider_is_asked(self):
+        with patch("config.settings.settings.llm_test_double", True):
             with patch("models.provider_factory.ModelProviderFactory.create_model") as create_model:
                 resolve_tool_llm()
 
@@ -56,14 +61,14 @@ class TestTheToolsSpeakWithTheApplicationModel:
             tool = tool_class(llm=model)
             assert tool._llm is model, tool_class.__name__
 
-    def test_every_tool_speaks_with_the_mock_model_on_a_demo(self):
-        with patch("config.settings.settings.demo_llm_mode", True):
+    def test_every_tool_speaks_with_the_double(self):
+        with patch("config.settings.settings.llm_test_double", True):
             for tool_class in AI_TOOLS:
                 tool = tool_class()
-                assert isinstance(tool._llm, MockLLM), tool_class.__name__
+                assert isinstance(tool._llm, TestDoubleLLM), tool_class.__name__
 
-    def test_no_tool_asks_a_provider_for_a_model_on_a_demo(self):
-        with patch("config.settings.settings.demo_llm_mode", True):
+    def test_no_tool_asks_a_provider_with_the_double(self):
+        with patch("config.settings.settings.llm_test_double", True):
             with patch("models.provider_factory.ModelProviderFactory.create_model") as create_model:
                 for tool_class in AI_TOOLS:
                     tool_class()

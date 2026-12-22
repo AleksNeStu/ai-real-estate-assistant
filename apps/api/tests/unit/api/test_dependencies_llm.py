@@ -6,6 +6,7 @@ from fastapi import HTTPException
 import api.dependencies as deps
 from config.settings import settings
 from models.provider_factory import ModelProviderFactory
+from utils.model_errors import ModelBudgetSpent, ModelNotConfigured, NoModelAnswer
 
 
 class FakeProvider:
@@ -58,7 +59,7 @@ async def test_get_llm_raises_when_no_models(monkeypatch):
     monkeypatch.setattr(
         ModelProviderFactory, "get_provider", lambda name, config=None, use_cache=True: fake
     )
-    with pytest.raises(RuntimeError):
+    with pytest.raises(NoModelAnswer):
         _ = await deps.get_llm()
 
 
@@ -310,35 +311,114 @@ def test_parse_rag_qa_request_builds_from_query_params():
     assert out.model is None
 
 
-async def test_get_llm_answers_anonymous_caller_with_the_canned_model_when_budget_is_spent(
-    monkeypatch,
-):
-    from starlette.requests import Request
-
-    from core.demo import MockLLM, get_demo_llm
+@pytest.fixture
+def open_deployment(monkeypatch):
+    """An open deployment with a budget of one answer a day."""
     from utils import free_tier
 
-    monkeypatch.setattr(settings, "demo_llm_mode", False)
+    monkeypatch.setattr(settings, "llm_test_double", False)
     monkeypatch.setattr(settings, "demo_api_key_bypass", True)
+    monkeypatch.setattr(settings, "free_tier_enabled", True)
     monkeypatch.setattr(free_tier, "get_settings", lambda: settings)
     monkeypatch.setattr(
         free_tier,
         "_rate_limiter",
         free_tier.FreeTierRateLimiter(hourly_limit=100, daily_limit=100, global_daily_budget=1),
     )
-    await free_tier.get_free_tier_rate_limiter().check("seed")
-    request = Request({"type": "http", "method": "POST", "path": "/", "headers": []})
+    return free_tier
 
-    llm = await deps.get_llm(request=request)
-    assert isinstance(llm, MockLLM)
 
-    details = deps.get_optional_llm_with_details(
+def _visitor(headers: dict[str, str] | None = None):
+    from starlette.requests import Request
+
+    raw = [(k.lower().encode(), v.encode()) for k, v in (headers or {}).items()]
+    return Request({"type": "http", "method": "POST", "path": "/", "headers": raw})
+
+
+async def test_a_spent_budget_is_told_and_no_model_answers(open_deployment):
+    await open_deployment.get_free_tier_rate_limiter().check("seed")
+
+    with pytest.raises(ModelBudgetSpent):
+        await deps.get_llm(request=_visitor())
+    # Where the endpoint has an answer of its own there is simply no model.
+    assert await deps.get_optional_llm(request=_visitor()) is None
+    assert deps.get_optional_llm_with_details(
         proven_email=None,
         provider_override="openai",
         model_override="model-x",
-        request=request,
+        request=_visitor(),
+    ) == (None, None, None)
+
+
+def test_a_visitor_does_not_choose_what_the_deployment_pays_for(open_deployment, monkeypatch):
+    """A provider and a model in the request are for a caller of the deployment."""
+    asked: list[str] = []
+
+    class Cheap:
+        model_name = "cheap"
+
+    monkeypatch.setattr(settings, "free_tier_provider_cascade", ["minimax"])
+    monkeypatch.setitem(open_deployment._PROVIDERS_BY_NAME, "minimax", lambda: Cheap())
+    monkeypatch.setattr(
+        ModelProviderFactory,
+        "get_provider",
+        lambda name, config=None, use_cache=True: asked.append(name),
     )
-    assert details == (get_demo_llm(), "demo", "mock")
+
+    _llm, provider, model = deps.get_optional_llm_with_details(
+        proven_email=None,
+        provider_override="anthropic",
+        model_override="the-expensive-one",
+        request=_visitor(),
+    )
+
+    assert (provider, model) == ("minimax", "cheap")
+    assert "anthropic" not in asked
+
+
+async def test_any_key_answers_when_the_default_provider_has_none(monkeypatch):
+    """One key in the environment is a configured assistant."""
+    monkeypatch.setattr(settings, "llm_test_double", False)
+    monkeypatch.setattr(settings, "demo_api_key_bypass", False)
+    monkeypatch.setattr(settings, "default_provider", "minimax")
+    monkeypatch.setattr(settings, "default_model", None)
+    monkeypatch.setattr(deps, "resolve_api_key", lambda name: "k" if name == "mistral" else None)
+    built: list[str] = []
+
+    def _create(name, _model):
+        built.append(name)
+        if name != "mistral":
+            raise RuntimeError("no key")
+        return object(), "mistral-small-latest"
+
+    monkeypatch.setattr(deps, "_create_llm_with_resolved_model_id", _create)
+    monkeypatch.setattr(deps, "_create_llm", lambda name, model: _create(name, model)[0])
+    monkeypatch.setattr(ModelProviderFactory, "get_provider", lambda *a, **k: _DeadRuntime())
+
+    assert await deps.get_llm() is not None
+    assert built[-1] == "mistral"
+
+
+async def test_without_any_key_the_reason_is_told(monkeypatch):
+    monkeypatch.setattr(settings, "llm_test_double", False)
+    monkeypatch.setattr(settings, "demo_api_key_bypass", False)
+    monkeypatch.setattr(deps, "resolve_api_key", lambda _name: None)
+
+    def _create(_name, _model):
+        raise RuntimeError("key required")
+
+    monkeypatch.setattr(deps, "_create_llm", _create)
+    monkeypatch.setattr(ModelProviderFactory, "get_provider", lambda *a, **k: _DeadRuntime())
+
+    with pytest.raises(ModelNotConfigured) as caught:
+        await deps.get_llm()
+    assert caught.value.status_code == 503
+    assert caught.value.detail["code"] == "model_not_configured"
+
+
+class _DeadRuntime:
+    def validate_connection(self):
+        return False, "not running"
 
 
 def test_get_optional_llm_with_details_uses_explicit_overrides(monkeypatch):

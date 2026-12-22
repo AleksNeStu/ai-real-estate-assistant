@@ -3,22 +3,15 @@ import ChatPage from '../page';
 import { streamChatMessage, ApiError } from '@/lib/api';
 
 // Mock the API module
-jest.mock('@/lib/api', () => {
-  class MockApiError extends Error {
-    constructor(
-      message: string,
-      public status: number,
-      public request_id?: string
-    ) {
-      super(message);
-      this.name = 'ApiError';
-    }
-  }
-  return {
-    streamChatMessage: jest.fn(),
-    ApiError: MockApiError,
-  };
-});
+jest.mock('@/lib/api', () => ({
+  streamChatMessage: jest.fn(),
+  ApiError: jest.requireActual('@/lib/api/client').ApiError,
+}));
+
+const mockCapabilities = jest.fn();
+jest.mock('@/hooks/useCapabilities', () => ({
+  useCapabilities: () => ({ capabilities: mockCapabilities(), loading: false }),
+}));
 
 // The global next-intl mock returns the raw translation key. The page renders
 // user-visible English, so the mock resolves the real `en` messages (including
@@ -53,6 +46,8 @@ jest.mock('next-intl', () => {
 const mockStream = streamChatMessage as jest.Mock;
 beforeEach(() => {
   jest.clearAllMocks();
+  mockCapabilities.mockReturnValue(null);
+  window.sessionStorage.clear();
 });
 
 // Mock scrollIntoView
@@ -299,7 +294,7 @@ describe('ChatPage', () => {
     mockStream.mockImplementation(() => new Promise<void>(() => {}));
 
     render(<ChatPage />);
-    expect(screen.getAllByText(/Multi-provider LLM routing with tool integrations/)).toHaveLength(
+    expect(screen.getAllByText(/A real AI model answers here/)).toHaveLength(
       1
     );
 
@@ -310,6 +305,54 @@ describe('ChatPage', () => {
 
     await waitFor(() => expect(screen.getAllByLabelText('Thinking...')).toHaveLength(1));
     expect(document.querySelectorAll('main')).toHaveLength(0);
+  });
+
+  it('says why there is no answer, and answers with the key of the visitor', async () => {
+    mockCapabilities.mockReturnValue({
+      llm: { mode: 'provider', own_key_providers: [{ id: 'openai', label: 'OpenAI' }] },
+    });
+    mockStream.mockRejectedValueOnce(
+      new ApiError('english text of the server', 429, 'req-9', undefined, {
+        code: 'model_budget_spent',
+        retryAfter: 2 * 3600,
+      })
+    );
+    render(<ChatPage />);
+
+    await act(async () => {
+      fireEvent.change(screen.getByTestId('chat-input'), { target: { value: 'Flats in Gdynia' } });
+      fireEvent.click(screen.getByTestId('chat-send'));
+    });
+
+    const error = await screen.findByTestId('chat-error');
+    expect(error).toHaveTextContent("Today's free answers are used up");
+    expect(error).toHaveTextContent('New ones open in 2 hours.');
+    expect(error).not.toHaveTextContent('english text of the server');
+
+    // The key goes in, and the same question is asked again with it.
+    mockStream.mockImplementationOnce(async (_req, onChunk) => onChunk('Three flats.'));
+    fireEvent.click(error.querySelector('[data-testid="own-key-open"]') as HTMLElement);
+    fireEvent.change(screen.getByLabelText('API key'), { target: { value: 'sk-of-the-visitor' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Use this key' }));
+    });
+
+    expect(await screen.findByText('Three flats.')).toBeInTheDocument();
+    expect(mockStream.mock.calls[1][0].message).toBe('Flats in Gdynia');
+    expect(screen.queryByTestId('chat-error')).not.toBeInTheDocument();
+    expect(screen.getByTestId('own-key-active')).toHaveTextContent('Your OpenAI key answers');
+  });
+
+  it('says that there is no model before a question is typed', () => {
+    mockCapabilities.mockReturnValue({
+      llm: { mode: 'none', own_key_providers: [{ id: 'openai', label: 'OpenAI' }] },
+    });
+    render(<ChatPage />);
+
+    expect(screen.getByTestId('chat-no-model')).toHaveTextContent(
+      'Search and the calculators work without one.'
+    );
+    expect(screen.queryByText(/A real AI model answers here/)).not.toBeInTheDocument();
   });
 
   it('does not submit empty message', async () => {

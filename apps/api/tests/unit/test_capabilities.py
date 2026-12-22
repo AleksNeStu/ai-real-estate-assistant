@@ -29,7 +29,7 @@ def _settings(**overrides):
     settings.frontend_url = "https://app.example.com"
     settings.demo_user_bypass = False
     settings.demo_mode = False
-    settings.demo_llm_mode = False
+    settings.llm_test_double = False
     settings.demo_data_mode = False
     settings.default_provider = "minimax"
     settings.default_model = "MiniMax-M3.1-Flash"

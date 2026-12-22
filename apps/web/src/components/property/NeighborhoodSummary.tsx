@@ -1,8 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MessageSquareText } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+
+import { noAnswerOf } from '@/components/model/no-answer';
+import { Button } from '@/components/ui/button';
 import { neighborhoodSummaryApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
@@ -20,10 +23,11 @@ interface NeighborhoodSummaryProps {
 /**
  * 2-3 sentence AI summary of a neighborhood for a property detail page.
  *
- * Shows a skeleton while the LLM call is in flight. An empty answer says
- * there is no summary for the area, and a failure says the summary is not
- * available - neither leaves a spinner turning. The summary is labelled as
- * the model's words: it carries no source.
+ * The model is asked when the visitor asks for it: every open listing used to
+ * spend one of their free questions on a text they may not have wanted. An
+ * empty answer says there is no summary for the area, and a failure says why -
+ * neither leaves a spinner turning. The summary is labelled as the model's
+ * words: it carries no source.
  */
 export function NeighborhoodSummary({
   city,
@@ -36,16 +40,24 @@ export function NeighborhoodSummary({
   className,
 }: NeighborhoodSummaryProps) {
   const t = useTranslations();
+  const locale = useLocale();
   const [summary, setSummary] = useState<string | null>(null);
-  const [loading, setLoading] = useState(Boolean(city || neighborhood));
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Counts the requests: an answer for another listing is not shown.
+  const asked = useRef(0);
 
   useEffect(() => {
-    // Skip if neither city nor neighborhood is provided
-    if (!city && !neighborhood) {
-      return;
-    }
-    let cancelled = false;
+    asked.current += 1;
+    setSummary(null);
+    setLoading(false);
+    setError(null);
+  }, [city, neighborhood, language]);
+
+  if (!city && !neighborhood) return null;
+
+  const ask = () => {
+    const mine = ++asked.current;
     setLoading(true);
     setError(null);
     neighborhoodSummaryApi({
@@ -58,26 +70,22 @@ export function NeighborhoodSummary({
       max_sentences: maxSentences,
     })
       .then((res: { summary?: string | null }) => {
-        if (cancelled) return;
+        if (mine !== asked.current) return;
         setSummary(typeof res?.summary === 'string' ? res.summary : '');
       })
       .catch((err: unknown) => {
-        if (cancelled) return;
-        // Don't surface a noisy error to the user; just log it.
-        const msg = err instanceof Error ? err.message : 'failed';
-        console.warn('Neighborhood summary failed:', err);
-        setError(msg);
+        if (mine !== asked.current) return;
+        const reason = noAnswerOf(err, locale);
+        setError(
+          reason
+            ? t(`model.reasons.${reason.message}.title`)
+            : t('neighborhood.summaryUnavailable')
+        );
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (mine === asked.current) setLoading(false);
       });
-    return () => {
-      cancelled = true;
-    };
-    // Re-fetch only when the inputs materially change.
-  }, [city, neighborhood, propertyType, rooms, area_sqm, language, maxSentences]);
-
-  if (!city && !neighborhood) return null;
+  };
 
   const place = [neighborhood, city].filter(Boolean).join(', ');
 
@@ -105,12 +113,15 @@ export function NeighborhoodSummary({
           </div>
         ) : summary && summary.trim() ? (
           <p className="mt-2 max-w-measure text-app leading-relaxed text-foreground">{summary}</p>
-        ) : error ? (
-          <p className="mt-2 text-app text-muted-foreground">
-            {t('neighborhood.summaryUnavailable')}
-          </p>
-        ) : (
+        ) : summary !== null ? (
           <p className="mt-2 text-app text-muted-foreground">{t('neighborhood.noSummary')}</p>
+        ) : (
+          <>
+            {error ? <p className="mt-2 text-app text-muted-foreground">{error}</p> : null}
+            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={ask}>
+              {t('neighborhood.askSummary')}
+            </Button>
+          </>
         )}
       </div>
     </section>

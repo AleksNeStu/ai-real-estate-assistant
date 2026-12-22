@@ -142,7 +142,7 @@ Full system design: [docs/architecture/large-saas-overview.md](docs/architecture
 
 ## Quick start
 
-One command, no API key:
+One command:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AleksNeStu/ai-real-estate-assistant/main/scripts/install/install.sh | sh
@@ -156,9 +156,19 @@ irm https://raw.githubusercontent.com/AleksNeStu/ai-real-estate-assistant/main/s
 
 The installer clones the repository, writes the `.env` with a generated API key
 and database password, creates the state directories, starts the stack, waits
-for the health check and prints the URL it started. The assistant answers with
-the built-in demo model; put a provider key in `deploy/compose/.env` and set
-`DEMO_LLM_MODE=false` to use a real one.
+for the health check and prints the URL it started.
+
+Search, the map and the calculators work at once. The assistant needs a model,
+and there are three ways to give it one:
+
+- put a key of any provider into `deploy/compose/.env` (one line, for example
+  `OPENAI_API_KEY=...`) and run the start command again;
+- run a local model with no key and no bill: start the stack with
+  `--profile local-llm` (Ollama);
+- type a key on the chat page. It stays in that browser tab, and the server does
+  not store it.
+
+Without a model the chat says so. It never answers with a prepared text.
 
 Doing it by hand is eight lines:
 
@@ -166,7 +176,7 @@ Doing it by hand is eight lines:
 git clone https://github.com/AleksNeStu/ai-real-estate-assistant.git
 cd ai-real-estate-assistant
 
-# Docker, demo mode, no API keys required
+# Docker, with the demo catalogue; the assistant needs a model, see above
 cp deploy/compose/.env.example deploy/compose/.env
 # The backend runs as uid 999 and writes its state into these directories.
 # On Linux Docker creates them as root, so they need write access for that
@@ -433,19 +443,19 @@ Trivy, CodeQL. Full details in the
 | Job | Where it runs | What it proves |
 |---|---|---|
 | `backend-tests` | every push and pull request | the backend's unit and integration suites, with the coverage floors above |
-| `compose-stack` | every push and pull request | the same suite against the stack the pipeline builds — the seeded catalogue and the local mock provider (so no key and no answer leaves the runner): it proves the transport and the app's behaviour, not the provider |
+| `compose-stack` | every push and pull request | the same suite against the stack the pipeline builds — the seeded catalogue and a test double for the model (so no key is needed and no question leaves the runner): it proves the transport and the app's behaviour, not the provider |
 | `backend-resilience` | every push and pull request | the fallback chain and the degradation answer, proved with a provider that fails locally — no outage, no key |
 | `api-contract` · `cli-tests` | every push and pull request | a change that breaks the published contract or the command-line client fails the pipeline |
 | `frontend-tests` · `lighthouse` | every push and pull request | the frontend's suites and the performance, accessibility and layout budgets |
 | `gitleaks` · `secret-validation` · `security-sast` | every push and pull request | no secret in the tree, no unsafe pattern in the changed files |
 
 **A green pull request says nothing about which provider answers.** The
-pull-request suite mocks the provider, so it proves the transport, the
+pull-request suite replaces the model with a test double, so it proves the transport, the
 middleware and the app's behaviour — not the model behind them. The demo's
 real-model claim has its own proof:
 `apps/api/tests/e2e_backend/test_real_provider.py` asks the stack a question
-the mock cannot answer and asserts the answer is not one of the mock's canned
-sentences. It runs only where a backend is named (`E2E_BASE_URL`) and that
+the double cannot answer and asserts that the answer is not the double's fixed
+sentence. It runs only where a backend is named (`E2E_BASE_URL`) and that
 backend promises a real model (`E2E_REQUIRE_REAL_PROVIDER=1`), and a local
 Ollama is a real model with no key and no bill:
 

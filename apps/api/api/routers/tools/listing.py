@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from api.dependencies import (
-    get_optional_llm,
+    get_llm,
     get_vector_store,
 )
 from api.deps.auth import get_proven_user_email
@@ -18,8 +18,8 @@ from tools.listing_generator_tools import (
     PropertyDescriptionGeneratorTool,
     SocialMediaContentGeneratorTool,
 )
-from tools.llm_resolution import resolve_tool_llm
 from utils.free_tier import llm_spend_guard
+from utils.model_errors import NoModelAnswer
 from vector_store.chroma_store import ChromaPropertyStore
 
 logger = logging.getLogger(__name__)
@@ -178,15 +178,9 @@ async def generate_listing(
 
     # The model is resolved here and not through a dependency: a request
     # with a wrong tone has to be answered with 400 even on a deployment
-    # that holds no provider key at all. The dependency raised before the
-    # handler ever ran, so the endpoint answered 500 for a mistake in the
-    # request - and the tests of the endpoint needed a key to run.
-    llm = await get_optional_llm(proven_email=proven_email, request=http_request)
-    if llm is None:
-        # The tools resolve the model themselves when they get none: the
-        # mock model of a demo deployment, the configured provider
-        # otherwise.
-        llm = resolve_tool_llm(task_type="generate listing")
+    # that holds no provider key at all. Without a model there is no text to
+    # return, so the reason goes out as the error (429 or 503).
+    llm = await get_llm(proven_email=proven_email, request=http_request)
 
     # Initialize tools
     description_tool = PropertyDescriptionGeneratorTool(llm=llm)
@@ -254,6 +248,8 @@ async def generate_listing(
                 if not error:
                     error = social_content
 
+    except NoModelAnswer:
+        raise
     except Exception as e:
         logger.error("Listing generation failed: %s", sanitize_for_log(e))
         error = "Generation failed. Please try again."

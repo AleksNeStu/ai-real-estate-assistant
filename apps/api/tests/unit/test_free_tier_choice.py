@@ -66,7 +66,7 @@ def _offer(monkeypatch, models: dict[str, _FakeModel]) -> None:
     """The deployment's cascade is exactly these fake providers, in this order."""
     settings = get_settings()
     monkeypatch.setattr(settings, "free_tier_enabled", True)
-    monkeypatch.setattr(settings, "demo_llm_mode", False)
+    monkeypatch.setattr(settings, "llm_test_double", False)
     monkeypatch.setattr(settings, "free_tier_provider_cascade", list(models))
     for name, model in models.items():
         monkeypatch.setitem(free_tier._PROVIDERS_BY_NAME, name, lambda model=model: model)
@@ -163,8 +163,8 @@ def test_a_provider_that_cannot_be_built_is_not_offered(monkeypatch):
     assert [c["id"] for c in free_tier.free_tier_choices()] == ["groq"]
 
 
-def test_demo_mode_ignores_the_choice(monkeypatch):
+def test_the_double_offers_no_choice(monkeypatch):
     _offer(monkeypatch, {"groq": _FakeModel()})
-    monkeypatch.setattr(get_settings(), "demo_llm_mode", True)
+    monkeypatch.setattr(get_settings(), "llm_test_double", True)
 
     assert free_tier.free_tier_choices() == []

@@ -54,15 +54,21 @@ services:
       - MINIMAX_BASE_URL=${MINIMAX_BASE_URL:-https://api.minimax.io/v1}
       - DEFAULT_MODEL=${DEFAULT_MODEL:-MiniMax-M3.1-Flash}
       - DEMO_MODE=${DEMO_MODE:-true}
-      - DEMO_LLM_MODE=${DEMO_LLM_MODE:-false}
+      # Automated tests only: a fixed sentence instead of a model.
+      - LLM_TEST_DOUBLE=${LLM_TEST_DOUBLE:-false}
+      # A visitor may answer with their own provider key; it is kept nowhere.
+      - OWN_MODEL_KEYS_ENABLED=${OWN_MODEL_KEYS_ENABLED:-true}
       - DEMO_USER_BYPASS=${DEMO_USER_BYPASS:-false}
       - DEMO_USER_PASSWORD=${DEMO_USER_PASSWORD:-}
       - DEMO_API_KEY_BYPASS=${DEMO_API_KEY_BYPASS:-true}
       - DEMO_DATA_MODE=${DEMO_DATA_MODE:-true}
       - FREE_TIER_ENABLED=${FREE_TIER_ENABLED:-true}
-      # Anonymous model calls per day across ALL visitors; over it the API answers 429.
-      - DEMO_LLM_DAILY_BUDGET=${DEMO_LLM_DAILY_BUDGET:-300}
-      - FREE_TIER_PROVIDER_CASCADE=${FREE_TIER_PROVIDER_CASCADE:-minimax,ollama,openrouter,google}
+      # Questions one anonymous visitor may ask per hour and per day, and the
+      # answers a day this deployment pays for in all. 0 is no limit.
+      - FREE_TIER_HOURLY_LIMIT=${FREE_TIER_HOURLY_LIMIT:-20}
+      - FREE_TIER_DAILY_LIMIT=${FREE_TIER_DAILY_LIMIT:-200}
+      - DEMO_LLM_DAILY_BUDGET=${DEMO_LLM_DAILY_BUDGET:-1000}
+      - FREE_TIER_PROVIDER_CASCADE=${FREE_TIER_PROVIDER_CASCADE:-minimax,groq,ollama,openrouter}
       - CONTEXT7_API_KEY=${CONTEXT7_API_KEY}
       - OLLAMA_API_BASE=${OLLAMA_API_BASE:-http://ollama:11434}
       - SMTP_USERNAME=${SMTP_USERNAME}

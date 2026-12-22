@@ -26,7 +26,7 @@ const CAPABILITIES = {
     oauth: { google: false, apple: false },
   },
   email: { enabled: false, provider: 'dummy' },
-  llm: { demo_llm_mode: false, mode: 'provider' as const, provider: 'zai', model: 'test' },
+  llm: { mode: 'provider' as const, provider: 'zai', model: 'test' },
   data: { demo_data_mode: false },
   ingest: { formats: ['.xlsx', '.xls', '.ods', '.csv'], excel: true, register: true },
   lead_capture: { waitlist_enabled: false },

@@ -111,14 +111,14 @@ async def local_deployment(e2e_client, monkeypatch):
     The suite replaces the model with a mock that is not a chat model, and the
     vector store with a mock whose retriever is not a retriever - so the chat
     fails with a 500 before the visitor is asked anything, and a test that
-    accepts a 500 proves nothing. Here the model is the local demo model (a
+    accepts a 500 proves nothing. Here the model is the test double (a
     real chat model, with no key and no network) and the retriever is a real
     one with nothing in it, so the chat answers 200 the way the deployment
     answers it.
 
     The free chat is a second boundary: it resolves its own provider from the
     cascade of the free tier, and that resolution is a call, not a dependency
-    - so the demo model is put in its place as well. Without that, the free
+    - so the double is put in its place as well. Without that, the free
     chat answers 503 on a machine that holds no provider key, and the suite
     would be asserting the keyring of the machine it runs on.
 
@@ -134,9 +134,9 @@ async def local_deployment(e2e_client, monkeypatch):
     from api.dependencies import get_llm, get_optional_llm_with_details, get_vector_store
     from api.main import app
     from api.routers import chat as chat_router
-    from core.demo import get_demo_llm
+    from core.test_double import get_test_double
 
-    model = get_demo_llm()
+    model = get_test_double()
     store = MagicMock()
     store.similarity_search_with_score.return_value = []
     store.get_stats.return_value = {"documents": 0}
@@ -152,8 +152,8 @@ async def local_deployment(e2e_client, monkeypatch):
     app.dependency_overrides[get_llm] = lambda: model
     app.dependency_overrides[get_optional_llm_with_details] = lambda: (
         model,
-        "demo-mock",
-        "demo-mock",
+        "test-double",
+        "test-double",
     )
     monkeypatch.setattr(chat_router, "get_llm_for_free_user", lambda: model)
     try:

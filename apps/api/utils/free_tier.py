@@ -10,6 +10,9 @@ The cascade is walked twice: once to find the providers whose client can be
 built, and once more, at call time, to find the one that can actually
 answer. A provider that builds and then fails — depleted credits, a rate
 limit, an outage — must not end the request; the next provider takes over.
+
+When nothing can answer, the request ends with the reason
+(``utils.model_errors``) and never with a prepared text.
 """
 
 import asyncio
@@ -28,22 +31,30 @@ from pydantic import Field
 from starlette.requests import Request
 
 from config.settings import get_settings
+from utils.model_errors import (
+    ModelBudgetSpent,
+    NoModelAnswer,
+    OwnKeyLimit,
+    OwnKeyRefused,
+    VisitorLimitReached,
+)
+from utils.own_key import own_key_of
 
 logger = logging.getLogger(__name__)
 
 # How many checks pass between two sweeps of the dead buckets.
 SWEEP_EVERY_CHECKS = 100
 
-# The reason the limiter gives when the shared daily budget is spent. It is
-# not a refusal: the request is answered by the canned model instead of a
-# paid provider, and only the per-address hourly/daily windows return 429.
+# The reason the limiter gives when the shared daily budget is spent.
 DEMO_BUDGET_EXHAUSTED = "Demo daily budget exhausted"
 
 # How long a provider that could not be built stays out of the cascade.
 PROVIDER_UNAVAILABLE_TTL_SECONDS = 300
 
-# The cascade a deployment walks when it names none of its own.
-DEFAULT_FREE_TIER_CASCADE = ["minimax", "groq", "google", "ollama", "openrouter"]
+# The cascade a deployment walks when it names none of its own. Google is not in
+# it: the terms of its free Gemini tier do not cover visitors from the EEA,
+# Switzerland and the UK, so a deployment with a paid key names it itself.
+DEFAULT_FREE_TIER_CASCADE = ["minimax", "groq", "ollama", "openrouter"]
 
 # Where each provider of the cascade answers from, so a visitor can choose an
 # aggregator or a region. The region is where the provider is based and
@@ -95,10 +106,22 @@ def _record_answer(name: str) -> None:
     holder = _ANSWERED_BY.get()
     if holder is not None:
         holder["provider"] = name
+        holder.pop("failure", None)
+
+
+def _record_failure(code: str) -> None:
+    """Why the model did not answer. The agent turns the exception into text,
+    so the reason travels next to it."""
+    holder = _ANSWERED_BY.get()
+    if holder is not None:
+        holder["failure"] = code
 
 
 class FreeTierRateLimiter:
-    """In-memory rate limiter with hourly and daily windows, keyed by client IP."""
+    """In-memory limits: two windows per visitor and one daily budget for all.
+
+    A limit of 0 is no limit.
+    """
 
     def __init__(
         self,
@@ -117,11 +140,13 @@ class FreeTierRateLimiter:
         self._lock = asyncio.Lock()
         self._checks_since_sweep = 0
 
-    async def check(self, key: str, cost: int = 1) -> tuple[bool, Optional[str], int]:
+    async def check(self, key: Optional[str], cost: int = 1) -> tuple[bool, Optional[str], int]:
         """Check if request is allowed.
 
-        `cost` is how many model calls the request makes; it counts against the
-        global budget only. Returns (allowed, reason_if_blocked, retry_after_seconds).
+        `key` is the visitor the two windows belong to; None counts against
+        the shared budget only (a signed-in caller). `cost` is how many model
+        calls the request makes; it counts against the shared budget only.
+        Returns (allowed, reason_if_blocked, retry_after_seconds).
         """
         now = time.monotonic()
 
@@ -129,39 +154,41 @@ class FreeTierRateLimiter:
             hour_cutoff = now - 3600
             day_cutoff = now - 86400
 
-            self._hourly[key] = [t for t in self._hourly[key] if t > hour_cutoff]
-            self._daily[key] = [t for t in self._daily[key] if t > day_cutoff]
+            if key is not None:
+                self._hourly[key] = [t for t in self._hourly[key] if t > hour_cutoff]
+                self._daily[key] = [t for t in self._daily[key] if t > day_cutoff]
 
-            if len(self._daily[key]) >= self.daily_limit:
-                oldest = self._daily[key][0]
-                retry_after = int(oldest + 86400 - now) + 1
-                return False, "Daily limit exceeded", max(retry_after, 1)
+                if self.daily_limit > 0 and len(self._daily[key]) >= self.daily_limit:
+                    retry_after = int(self._daily[key][0] + 86400 - now) + 1
+                    return False, "Daily limit exceeded", max(retry_after, 1)
 
-            if len(self._hourly[key]) >= self.hourly_limit:
-                oldest = self._hourly[key][0]
-                retry_after = int(oldest + 3600 - now) + 1
-                return False, "Hourly limit exceeded", max(retry_after, 1)
-
-            # The request is admitted (paid model while the shared budget lasts,
-            # the canned model after it), so it always counts against this
-            # address's hourly and daily windows.
-            self._hourly[key].append(now)
-            self._daily[key].append(now)
-
-            self._checks_since_sweep += 1
-            if self._checks_since_sweep >= SWEEP_EVERY_CHECKS:
-                self._sweep(now)
-                self._checks_since_sweep = 0
+                if self.hourly_limit > 0 and len(self._hourly[key]) >= self.hourly_limit:
+                    retry_after = int(self._hourly[key][0] + 3600 - now) + 1
+                    return False, "Hourly limit exceeded", max(retry_after, 1)
 
             if self.global_daily_budget > 0:
                 self._global = [t for t in self._global if t > day_cutoff]
                 if len(self._global) + cost > self.global_daily_budget:
-                    oldest = self._global[0] if self._global else now
-                    retry_after = int(oldest + 86400 - now) + 1
-                    return False, DEMO_BUDGET_EXHAUSTED, max(retry_after, 1)
+                    return False, DEMO_BUDGET_EXHAUSTED, self._budget_retry_after(now)
                 self._global.extend([now] * cost)
 
+            # Only an admitted request counts against the visitor: a question
+            # nobody answered is not one they used.
+            if key is not None:
+                self._hourly[key].append(now)
+                self._daily[key].append(now)
+
+                self._checks_since_sweep += 1
+                if self._checks_since_sweep >= SWEEP_EVERY_CHECKS:
+                    self._sweep(now)
+                    self._checks_since_sweep = 0
+
             return True, None, 0
+
+    def _budget_retry_after(self, now: float) -> int:
+        """Seconds until the oldest answer of the day leaves the budget."""
+        oldest = self._global[0] if self._global else now
+        return max(int(oldest + 86400 - now) + 1, 1)
 
     def _sweep(self, now: float) -> None:
         """Drop the buckets that no live request belongs to.
@@ -182,15 +209,19 @@ class FreeTierRateLimiter:
     def budget_exhausted(self) -> bool:
         """True when the shared daily budget of paid model calls is spent.
 
-        Read without the lock: the check is a cheap look at a list that only
-        grows under the lock, and it is used to pick the canned model rather
-        than to admit a paid call.
+        Read without the lock: a cheap look at a list that only grows under
+        the lock. It refuses a request nobody counted; it never admits one.
         """
         if self.global_daily_budget <= 0:
             return False
         cutoff = time.monotonic() - 86400
         self._global = [t for t in self._global if t > cutoff]
         return len(self._global) >= self.global_daily_budget
+
+    @property
+    def budget_retry_after(self) -> int:
+        """Seconds until the shared budget has room again."""
+        return self._budget_retry_after(time.monotonic())
 
     def get_usage(self, key: str) -> dict[str, int]:
         """Return current usage counts for a key."""
@@ -298,44 +329,81 @@ def request_is_anonymous(request: Request) -> bool:
     return False
 
 
-def llm_spend_guard(cost: int = 1):
-    """FastAPI dependency: cap what an anonymous caller can spend on the model.
+async def admit_model_call(
+    request: Request,
+    cost: int = 1,
+    *,
+    anonymous: Optional[bool] = None,
+    open_route: bool = False,
+) -> Optional[NoModelAnswer]:
+    """Count this request; None admits it, a reason does not.
 
-    `cost` is the number of model calls the endpoint makes. It does nothing
-    on a deployment that answers with the canned model (nothing to spend) or
-    for a signed-in caller.
+    An open deployment answers with its own provider key, so every caller
+    counts against its daily budget - a signed-in one too, or an account would
+    be all it takes to spend the key without an end. The two windows of a
+    single visitor hold for the anonymous only.
+
+    Nothing is counted when nobody unknown can spend: a private deployment has
+    checked the API key, the test double is free, and a request with its own key
+    is paid by the visitor. ``open_route`` is for a route that asks for no API
+    key on any deployment - it is counted everywhere.
+
+    The decision stays on the request, so the model dependency reads the same
+    one instead of making a second.
     """
-    from fastapi import HTTPException, status
+    settings = get_settings()
+    if settings.llm_test_double or own_key_of(request):
+        return None
+    if not settings.demo_api_key_bypass and not open_route:
+        return None
+    if anonymous is None:
+        anonymous = request_is_anonymous(request)
+    allowed, reason, retry_after = await get_free_tier_rate_limiter().check(
+        client_ip(request) if anonymous else None, cost=cost
+    )
+    refusal: Optional[NoModelAnswer] = None
+    if not allowed:
+        kind = ModelBudgetSpent if reason == DEMO_BUDGET_EXHAUSTED else VisitorLimitReached
+        refusal = kind(retry_after=retry_after)
+    request.state.model_admission = refusal or True
+    return refusal
+
+
+def llm_spend_guard(cost: int = 1, *, refuse: bool = True):
+    """FastAPI dependency: count what this endpoint spends on the model.
+
+    `cost` is the number of model calls the endpoint makes. With
+    ``refuse=False`` a request over the limit goes on without a model: that is
+    for an endpoint that has an honest answer of its own, such as a forecast
+    computed from the sales.
+    """
 
     async def _guard(request: Request) -> None:
-        if get_settings().demo_llm_mode or not request_is_anonymous(request):
-            return
-        allowed, reason, retry_after = await get_free_tier_rate_limiter().check(
-            client_ip(request), cost=cost
-        )
-        # A spent shared budget is not the visitor's error: the request goes
-        # on and the model dependency hands it the canned model. The per-IP
-        # hourly and daily windows are the only refusals.
-        if not allowed and reason != DEMO_BUDGET_EXHAUSTED:
-            raise HTTPException(
-                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail=f"Free tier rate limit: {reason}. Retry after {retry_after}s.",
-                headers={"Retry-After": str(retry_after)},
-            )
+        refusal = await admit_model_call(request, cost=cost)
+        if refusal is not None and refuse:
+            raise refusal
 
     return _guard
 
 
-def should_use_demo_llm(request: Optional[Request]) -> bool:
-    """True when this request must be answered by the canned model.
+def model_refusal(request: Optional[Request]) -> Optional[NoModelAnswer]:
+    """Why this request may not reach a model on the deployment's account.
 
-    An anonymous visitor whose shared demo budget is spent gets the mock
-    model rather than a paid provider call or a 429. A signed-in caller and a
-    private deployment keep their own model resolution.
+    The guard of the endpoint has usually decided already. An endpoint without
+    one is still held to the shared budget.
     """
     if request is None:
-        return False
-    return request_is_anonymous(request) and get_free_tier_rate_limiter().budget_exhausted
+        return None
+    decided = getattr(request.state, "model_admission", None)
+    if decided is not None:
+        return decided if isinstance(decided, NoModelAnswer) else None
+    settings = get_settings()
+    if not settings.demo_api_key_bypass or settings.llm_test_double:
+        return None
+    limiter = get_free_tier_rate_limiter()
+    if limiter.budget_exhausted:
+        return ModelBudgetSpent(retry_after=limiter.budget_retry_after)
+    return None
 
 
 def _try_create_minimax() -> Optional[BaseChatModel]:
@@ -590,7 +658,7 @@ for _slug, _builder in _BESPOKE_BUILDERS.items():
     _PROVIDERS_BY_NAME.setdefault(_slug, _builder)
 
 
-class FreeTierProvidersUnavailable(RuntimeError):
+class FreeTierProvidersUnavailable(NoModelAnswer):
     """Every provider of the free cascade failed to answer.
 
     The message names the providers and nothing else: the visitor gets the
@@ -601,7 +669,18 @@ class FreeTierProvidersUnavailable(RuntimeError):
     def __init__(self, failures: Sequence[tuple[str, str]]) -> None:
         self.failures = list(failures)
         names = ", ".join(name for name, _ in self.failures) or "none"
-        super().__init__(f"no free LLM provider could answer ({names})")
+        super().__init__(f"No AI provider could answer ({names}). Please try again in a moment.")
+
+
+def _own_key_failure(exc: Exception) -> NoModelAnswer:
+    """What the provider's refusal of a visitor's own key means to them."""
+    status_code = getattr(exc, "status_code", None) or getattr(exc, "code", None)
+    name = type(exc).__name__
+    if status_code in (401, 403) or "Authentication" in name or "PermissionDenied" in name:
+        return OwnKeyRefused()
+    if status_code in (402, 429) or "RateLimit" in name or "ResourceExhausted" in name:
+        return OwnKeyLimit()
+    return NoModelAnswer()
 
 
 class CascadingFreeTierModel(BaseChatModel):
@@ -620,6 +699,9 @@ class CascadingFreeTierModel(BaseChatModel):
     """
 
     providers: list[tuple[str, Any]] = Field(default_factory=list)
+    # The one provider here runs on the visitor's own key. Its error text may
+    # quote the key, so only the kind of the error reaches the log.
+    own_key: bool = False
 
     @property
     def _llm_type(self) -> str:
@@ -657,9 +739,14 @@ class CascadingFreeTierModel(BaseChatModel):
                 logger.warning("Free tier provider %s cannot bind tools: %s", name, exc)
         if not bound:
             return self
-        return CascadingFreeTierModel(providers=bound)
+        return CascadingFreeTierModel(providers=bound, own_key=self.own_key)
 
     def _failed(self, name: str, exc: Exception) -> tuple[str, str]:
+        if self.own_key:
+            refusal = _own_key_failure(exc)
+            logger.info("A visitor's own %s key failed: %s", name, type(exc).__name__)
+            _record_failure(refusal.code)
+            raise refusal from None
         logger.warning("Free tier provider %s failed: %s: %s", name, type(exc).__name__, exc)
         return (name, type(exc).__name__)
 
@@ -679,6 +766,7 @@ class CascadingFreeTierModel(BaseChatModel):
                 continue
             _record_answer(name)
             return ChatResult(generations=[ChatGeneration(message=message)])
+        _record_failure(FreeTierProvidersUnavailable.code)
         raise FreeTierProvidersUnavailable(failures)
 
     async def _agenerate(
@@ -697,6 +785,7 @@ class CascadingFreeTierModel(BaseChatModel):
                 continue
             _record_answer(name)
             return ChatResult(generations=[ChatGeneration(message=message)])
+        _record_failure(FreeTierProvidersUnavailable.code)
         raise FreeTierProvidersUnavailable(failures)
 
 
@@ -769,11 +858,10 @@ def free_tier_choices() -> list[dict[str, str]]:
 
     Each one carries its id, a label and a region (``aggregator``, ``eu``,
     ``us``, ``cn``, ``local``) and nothing else - never a key, never a model a
-    visitor cannot get. A demo deployment answers with the canned model, so it
-    offers no choice.
+    visitor cannot get.
     """
     settings = get_settings()
-    if settings.demo_llm_mode or not settings.free_tier_enabled:
+    if settings.llm_test_double or not settings.free_tier_enabled:
         return []
     choices: list[dict[str, str]] = []
     for name in _cascade(settings):
@@ -793,24 +881,13 @@ def get_llm_for_free_user(preferred: Optional[str] = None) -> Optional[BaseChatM
     cascade; the rest still follow, so a choice never costs an answer.
     """
     settings = get_settings()
-    if settings.demo_llm_mode:
-        # A demo deployment must never reach a paid provider: the mock answers
-        # every request, so a visitor cannot spend the operator's keys.
-        from core.demo import get_demo_llm
+    if settings.llm_test_double:
+        from core.test_double import get_test_double
 
-        return get_demo_llm()
+        return get_test_double()
 
     if not settings.free_tier_enabled:
         return None
-
-    # The shared daily budget protects the operator's key from a whole day of
-    # visitor traffic. Once it is spent the demo does not go silent: it
-    # answers with the canned model, which costs nothing, instead of a 429
-    # that reads like the visitor did something wrong.
-    if get_free_tier_rate_limiter().budget_exhausted:
-        from core.demo import get_demo_llm
-
-        return get_demo_llm()
 
     cascade = _cascade(settings)
     if preferred and preferred in cascade:
@@ -826,3 +903,28 @@ def get_llm_for_free_user(preferred: Optional[str] = None) -> Optional[BaseChatM
         return None
 
     return CascadingFreeTierModel(providers=providers)
+
+
+def get_llm_for_own_key(request: Optional[Request]) -> Optional[tuple[BaseChatModel, str, str]]:
+    """The model on the visitor's own key: (model, provider, model id), or None.
+
+    It goes through the cascade class with one provider in it, so a refusal of
+    the key ends as a reason the visitor can act on and no part of the key
+    reaches a log.
+    """
+    own = own_key_of(request)
+    if own is None:
+        return None
+    from utils.own_key import own_key_model
+
+    try:
+        model, model_id = own_key_model(own)
+    except NoModelAnswer:
+        raise
+    except Exception as exc:  # noqa: BLE001 - the text may quote the key
+        logger.info(
+            "A model on a visitor's own %s key failed: %s", own.provider, type(exc).__name__
+        )
+        raise NoModelAnswer() from None
+    cascade = CascadingFreeTierModel(providers=[(own.provider, model)], own_key=True)
+    return cascade, own.provider, model_id

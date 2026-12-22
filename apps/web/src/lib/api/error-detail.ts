@@ -54,3 +54,28 @@ export function readableDetail(body: string, status: number): string {
   }
   return fallback;
 }
+
+/** The machine-readable half of an error: a code, and when to come back. */
+export interface ErrorReason {
+  code?: string;
+  retryAfter?: number;
+}
+
+/** The code and the wait an error object carries. */
+export function reasonOf(value: unknown): ErrorReason {
+  if (!value || typeof value !== 'object') return {};
+  const { code, retry_after: retryAfter } = value as { code?: unknown; retry_after?: unknown };
+  return {
+    code: typeof code === 'string' && code ? code : undefined,
+    retryAfter: typeof retryAfter === 'number' && retryAfter > 0 ? retryAfter : undefined,
+  };
+}
+
+/** The same, read from the body of a failed response (`{"detail": {...}}`). */
+export function errorReason(body: string): ErrorReason {
+  try {
+    return reasonOf((JSON.parse(body) as { detail?: unknown } | null)?.detail);
+  } catch {
+    return {};
+  }
+}

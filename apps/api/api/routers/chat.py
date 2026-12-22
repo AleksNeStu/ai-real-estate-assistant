@@ -29,14 +29,15 @@ from db.models import User
 from services.buyer_memory_service import BuyerMemoryService
 from services.personalization_service import DeclaredPreferences
 from utils.free_tier import (
-    FreeTierProvidersUnavailable,
-    client_ip,
+    admit_model_call,
     free_tier_choices,
-    get_free_tier_rate_limiter,
     get_llm_for_free_user,
+    get_llm_for_own_key,
     track_answering_provider,
 )
 from utils.llm_content import content_to_text
+from utils.model_errors import ModelNotConfigured, NoModelAnswer, by_code
+from utils.own_key import own_key_of
 from utils.sanitization import (
     sanitize_chat_message,
     sanitize_for_logging,
@@ -104,26 +105,6 @@ def _answer_text_of(chunk: str) -> str:
 router = APIRouter(tags=["Chat"])
 
 
-DEMO_BUDGET_EXHAUSTED = "Demo daily budget exhausted"
-
-
-async def _check_free_tier_rate_limit(req: Request) -> None:
-    """Enforce free tier rate limits keyed by client IP.
-
-    The shared daily budget is not an error for the visitor: when it is
-    spent the free-tier selector answers with the canned model instead of a
-    paid provider, so the request still gets an answer.
-    """
-    limiter = get_free_tier_rate_limiter()
-    allowed, reason, retry_after = await limiter.check(client_ip(req))
-    if not allowed and reason != DEMO_BUDGET_EXHAUSTED:
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail=f"Free tier rate limit: {reason}. Retry after {retry_after}s.",
-            headers={"Retry-After": str(retry_after)},
-        )
-
-
 def _request_is_anonymous(req: Request, user: Optional[User] = None) -> bool:
     """True when the request proves no session of its own.
 
@@ -145,22 +126,41 @@ def _request_is_anonymous(req: Request, user: Optional[User] = None) -> bool:
     return user is None
 
 
-def _raise_if_the_model_failed(result: Any) -> None:
+def _raise_if_the_model_failed(result: Any, answered: dict[str, str]) -> None:
     """A model that failed is not an answer.
 
-    The agent reports the failure in the `error` field; the API answers 503
-    with a sentence the reader can act on. The provider's own error text stays
-    in the log: it names the account, the quota and the request id, and none of
-    that is the visitor's business.
+    The agent reports the failure in the `error` field; the API answers with
+    the reason (`utils.model_errors`) and a sentence the reader can act on. The
+    provider's own error text stays in the log: it names the account, the quota
+    and the request id, and none of that is the visitor's business.
     """
     failure = result.get("error") if isinstance(result, dict) else None
     if not failure:
         return
     logger.error("The model could not answer: %s", failure)
-    raise HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail="The assistant is temporarily unavailable. Please try again in a moment.",
-    )
+    raise by_code(answered.get("failure"))
+
+
+def _stream_failure(chunk: str) -> bool:
+    """True when a streamed chunk is the agent saying that it failed."""
+    if "error" not in chunk:
+        return False
+    try:
+        payload = json.loads(chunk)
+    except (TypeError, ValueError):
+        return False
+    return isinstance(payload, dict) and bool(payload.get("error"))
+
+
+def _error_event(reason: NoModelAnswer, request_id: str) -> str:
+    """The error event of a stream: the sentence, its code, the request."""
+    payload = {
+        "error": reason.message,
+        "code": reason.code,
+        **({"retry_after": reason.retry_after} if reason.retry_after is not None else {}),
+        "request_id": request_id,
+    }
+    return f"event: error\ndata: {json.dumps(payload)}\n\n"
 
 
 def _build_agent_and_process(
@@ -399,15 +399,12 @@ def _astream_with_memory(agent: Any, message: str, memory_block: str) -> Any:
     return agent.astream_query(message)
 
 
-def _free_tier_llm_for(request: ChatRequest) -> tuple[Optional[BaseChatModel], dict[str, str]]:
-    """The cascade for an anonymous visitor, with their choice first, and the
-    record the cascade writes the answering provider into.
+def _free_tier_llm_for(request: ChatRequest) -> Optional[BaseChatModel]:
+    """The cascade for an anonymous visitor, with their choice first.
 
-    A choice outside the deployment's offer is a 422 that names the offer. A
-    demo deployment answers with the canned model and ignores the choice.
+    A choice outside the deployment's offer is a 422 that names the offer.
     """
-    answered = track_answering_provider()
-    if request.provider and not get_settings().demo_llm_mode:
+    if request.provider and not get_settings().llm_test_double:
         offered = [choice["id"] for choice in free_tier_choices()]
         if request.provider not in offered:
             raise HTTPException(
@@ -417,8 +414,8 @@ def _free_tier_llm_for(request: ChatRequest) -> tuple[Optional[BaseChatModel], d
                     f"Choose one of: {', '.join(offered) or 'none'}."
                 ),
             )
-        return get_llm_for_free_user(preferred=request.provider), answered
-    return get_llm_for_free_user(), answered
+        return get_llm_for_free_user(preferred=request.provider)
+    return get_llm_for_free_user()
 
 
 @router.post("/chat", response_model=ChatResponse, tags=["Chat"])
@@ -438,8 +435,11 @@ async def chat_endpoint(
     request_id = getattr(req.state, "request_id", None) or str(uuid.uuid4())
 
     is_anonymous = _request_is_anonymous(req, user)
-    if is_anonymous:
-        await _check_free_tier_rate_limit(req)
+    # The cascade writes here which provider answered, or why none did.
+    answered = track_answering_provider()
+    refusal = await admit_model_call(req, anonymous=is_anonymous)
+    if refusal is not None:
+        raise refusal
 
     # An anonymous visitor has no account: no memory is read and none is
     # written, and the prompt is exactly the prompt of before the memory.
@@ -449,11 +449,9 @@ async def chat_endpoint(
     # free providers and hands the request over when one of them cannot answer
     # - a depleted plan on the first provider is a fact of the day, not a fact
     # of the deployment. A private deployment keeps its own provider.
-    answered: dict[str, str] = {}
-    if is_anonymous:
-        cascade_llm, answered = _free_tier_llm_for(request)
-        if cascade_llm is not None:
-            llm = cascade_llm
+    # A visitor's own key is already in `llm`: it replaces both.
+    if is_anonymous and own_key_of(req) is None:
+        llm = _free_tier_llm_for(request) or llm
 
     try:
         agent, sanitized_message, session_id = _build_agent_and_process(request, req, llm, store)
@@ -522,15 +520,7 @@ async def chat_endpoint(
                             if failure:
                                 logger.error("The web research could not answer: %s", failure)
                                 stream_metrics.record_error()
-                                error_payload = {
-                                    "error": (
-                                        "The assistant is temporarily unavailable. "
-                                        "Please retry in a moment."
-                                    ),
-                                    "request_id": request_id,
-                                }
-                                yield "event: error\n"
-                                yield f"data: {json.dumps(error_payload)}\n\n"
+                                yield _error_event(by_code(answered.get("failure")), request_id)
                                 yield "data: [DONE]\n\n"
                                 return
                             raw_answer = result.get("answer", "")
@@ -588,6 +578,13 @@ async def chat_endpoint(
                                 if call is not None:
                                     tool_calls.append(call)
                                     continue
+                                # The agent failed: the stream ends with the
+                                # reason, and nothing is learnt from the turn.
+                                if isinstance(chunk, str) and _stream_failure(chunk):
+                                    stream_metrics.record_error()
+                                    yield _error_event(by_code(answered.get("failure")), request_id)
+                                    yield "data: [DONE]\n\n"
+                                    return
                                 # Check if heartbeat needed
                                 if should_send_heartbeat(last_heartbeat, heartbeat_config):
                                     yield format_sse_heartbeat()
@@ -693,12 +690,7 @@ async def chat_endpoint(
                     logger.error(f"Stream error (request_id={request_id}): {e}")
                     # The client gets a sentence it can show; the provider's own
                     # error text stays in the log.
-                    error_payload = {
-                        "error": "The assistant is temporarily unavailable. Please retry in a moment.",
-                        "request_id": request_id,
-                    }
-                    yield "event: error\n"
-                    yield f"data: {json.dumps(error_payload)}\n\n"
+                    yield _error_event(by_code(answered.get("failure")), request_id)
                     yield "data: [DONE]\n\n"
                 finally:
                     # Always ensure stream terminates
@@ -719,7 +711,7 @@ async def chat_endpoint(
             )
 
         result = await _process_with_memory(agent, sanitized_message, memory_block)
-        _raise_if_the_model_failed(result)
+        _raise_if_the_model_failed(result, answered)
 
         answer = content_to_text(result.get("answer", ""))
         if "sources" in result and isinstance(result.get("sources"), list):
@@ -820,9 +812,8 @@ async def chat_free_endpoint(
     Free tier chat — no API key required.
 
     Uses the free LLM provider cascade configured by
-    FREE_TIER_PROVIDER_CASCADE (the repository default is MiniMax → Ollama →
-    OpenRouter free → Google Flash) with hourly/daily rate limits per client
-    IP.
+    FREE_TIER_PROVIDER_CASCADE (by default MiniMax → Groq → Ollama →
+    OpenRouter free) with hourly/daily rate limits per client IP.
     """
     settings = get_settings()
 
@@ -832,16 +823,16 @@ async def chat_free_endpoint(
             detail="Free tier is not enabled. Provide X-API-Key for full access.",
         )
 
-    # Rate limit check
-    await _check_free_tier_rate_limit(req)
+    # This route counts every caller as a visitor: it asks for no key.
+    answered = track_answering_provider()
+    own_key = get_llm_for_own_key(req)
+    refusal = await admit_model_call(req, anonymous=True, open_route=True)
+    if refusal is not None:
+        raise refusal
 
-    # Resolve free tier LLM
-    free_llm, answered = _free_tier_llm_for(request)
+    free_llm = own_key[0] if own_key is not None else _free_tier_llm_for(request)
     if free_llm is None:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="No free LLM providers available. Please try again later.",
-        )
+        raise ModelNotConfigured()
 
     # An anonymous visitor has no account: no memory is read and none is
     # written, and the prompt is exactly the prompt of before the memory.
@@ -860,7 +851,7 @@ async def chat_free_endpoint(
         sources_max_total_bytes = max(0, int(settings.chat_sources_max_total_bytes))
 
         result = await _process_with_memory(agent, sanitized_message, memory_block)
-        _raise_if_the_model_failed(result)
+        _raise_if_the_model_failed(result, answered)
 
         answer = content_to_text(result.get("answer", ""))
         sources, sources_truncated = serialize_chat_sources(
@@ -890,21 +881,9 @@ async def chat_free_endpoint(
         )
 
     except HTTPException:
-        # A client error that the router already decided on keeps its status.
+        # A client error that the router already decided on keeps its status,
+        # and a reason for no answer goes out as it is.
         raise
-    except FreeTierProvidersUnavailable as e:
-        # Every provider of the cascade failed. The visitor gets the names of
-        # the providers that failed and nothing else - the raw provider error
-        # is in the server log, not in the response.
-        logger.error("Free tier chat: every provider failed: %s", e.failures)
-        failed = ", ".join(name for name, _ in e.failures) or "none"
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=(
-                "The assistant is temporarily unavailable - no free AI provider could "
-                f"answer ({failed}). Please try again in a moment."
-            ),
-        ) from e
     except ServiceDegradedError as e:
         logger.warning("Free tier chat degraded: %s", e)
         raise HTTPException(

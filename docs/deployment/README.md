@@ -65,7 +65,7 @@ carries the command and the date; a row without a measurement does not go in.
 | Probe | Command | Answered | What it showed |
 |---|---|---|---|
 | The public demo's health | `curl https://demo.propvectorai.com/api/health` | **200** in 0.29 s | `{"status":"healthy","service":"ai-real-estate-assistant"}` |
-| The public demo's capabilities | `curl https://demo.propvectorai.com/api/v1/capabilities` | **200** in 0.20 s | `demo_llm_mode: false`, `provider: minimax`, `model: MiniMax-M3.1-Flash` |
+| The public demo's capabilities | `curl https://demo.propvectorai.com/api/v1/capabilities` | **200** in 0.20 s | `provider: minimax`, `model: MiniMax-M3.1-Flash` |
 | The public demo's search | `curl -X POST https://demo.propvectorai.com/api/v1/search -d '{"query":"2-bedroom apartments in Krakow under 500000 EUR","limit":3}'` | **200** in 0.39 s | a real deed from the register of transaction prices — `rcn-63570188`, ul. Aleja Kijowska 10, Kraków, 500 000 PLN, 38.27 m² |
 
 **The demo still runs the released image.** Its `/capabilities` offers two

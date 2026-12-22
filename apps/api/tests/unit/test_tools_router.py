@@ -45,6 +45,7 @@ from api.routers.tools import (
     router as tools_router,
 )
 from config.settings import settings
+from utils.model_errors import ModelNotConfigured
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -2056,10 +2057,9 @@ class TestGenerateListingWithoutAProvider:
 
         with (
             patch(
-                "api.routers.tools.listing.get_optional_llm",
-                AsyncMock(return_value=None),
+                "api.routers.tools.listing.get_llm",
+                AsyncMock(side_effect=ModelNotConfigured()),
             ),
-            patch("api.routers.tools.listing.resolve_tool_llm", return_value=None),
         ):
             transport = ASGITransport(app=app)
             async with AsyncClient(transport=transport, base_url="http://test") as c:
@@ -2078,11 +2078,9 @@ class TestGenerateListingWithoutAProvider:
 
         with (
             patch(
-                "api.routers.tools.listing.get_optional_llm",
-                AsyncMock(return_value=None),
+                "api.routers.tools.listing.get_llm",
+                AsyncMock(side_effect=ModelNotConfigured()),
             ),
-            patch("api.routers.tools.listing.resolve_tool_llm", return_value=None),
-            patch("tools.listing_generator_tools.resolve_tool_llm", return_value=None),
         ):
             transport = ASGITransport(app=app)
             async with AsyncClient(transport=transport, base_url="http://test") as c:
@@ -2091,10 +2089,8 @@ class TestGenerateListingWithoutAProvider:
                     json={"property_id": "p1"},
                 )
 
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert data["error"] is not None
-        assert "LLM not available" in data["error"]
+        assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+        assert response.json()["detail"]["code"] == "model_not_configured"
 
 
 # ===========================================================================

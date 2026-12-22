@@ -6,7 +6,7 @@ import { streamChatMessage } from '@/lib/api';
 import { userErrorMessage } from '@/lib/api/error-message';
 import type { ChatResponse, CitationStats } from '@/lib/types';
 import CitationDisplay, { type DisplayCitation } from '@/components/CitationDisplay';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
@@ -25,7 +25,10 @@ import {
   ProviderPicker,
   rememberedProvider,
 } from '@/components/chat/provider-picker';
+import { OwnKey } from '@/components/model/own-key';
+import { noAnswerOf, type NoAnswer } from '@/components/model/no-answer';
 import { useCapabilities } from '@/hooks/useCapabilities';
+import { useOwnModelKey } from '@/lib/model-key';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -39,6 +42,8 @@ interface Message {
   /** The stream of this answer has ended; what is missing now is missing. */
   done?: boolean;
   isError?: boolean;
+  /** The model gave no answer, and this is why. */
+  noAnswer?: NoAnswer;
   requestId?: string;
   /** The provider that answered this turn, when the deployment says. */
   answeredBy?: string;
@@ -110,6 +115,8 @@ function toCitation(source: NonNullable<ChatResponse['sources']>[number]): Displ
 export default function ChatPage() {
   const t = useTranslations('chat');
   const tError = useTranslations('error');
+  const tReason = useTranslations('model.reasons');
+  const locale = useLocale();
 
   // Suggested prompts for empty state
   const suggestedPrompts = [
@@ -127,8 +134,15 @@ export default function ChatPage() {
   useEffect(() => {
     if (providerChoices.length) setProvider(rememberedProvider(providerChoices));
   }, [providerChoices]);
+  // The providers a visitor may answer with on their own key, and the key.
+  const ownKeyProviders = useMemo(
+    () => capabilities?.llm?.own_key_providers ?? [],
+    [capabilities]
+  );
+  const ownKey = useOwnModelKey();
+  const noModel = capabilities?.llm?.mode === 'none' && !ownKey;
   const providerLabel = (id: string) =>
-    providerChoices.find((choice) => choice.id === id)?.label ?? id;
+    [...providerChoices, ...ownKeyProviders].find((choice) => choice.id === id)?.label ?? id;
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -252,10 +266,14 @@ export default function ChatPage() {
       );
       setMessages((prev) => updateLastAssistant(prev, (message) => ({ ...message, done: true })));
     } catch (error) {
+      const noAnswer = noAnswerOf(error, locale) ?? undefined;
       const failure: Message = {
         role: 'assistant',
-        content: userErrorMessage(error, tError),
+        content: noAnswer
+          ? tReason(`${noAnswer.message}.title`)
+          : userErrorMessage(error, tError),
         isError: true,
+        noAnswer,
         requestId: requestIdOf(error),
       };
       setMessages((prev) => {
@@ -309,14 +327,16 @@ export default function ChatPage() {
       <div className="flex min-w-0 flex-1 flex-col">
         <div ref={scrollerRef} onScroll={handleScroll} className="flex flex-1 overflow-y-auto">
           <div className="mx-auto flex w-full max-w-read flex-col gap-7 px-6 py-7">
-            {/* The demo banner: the honest note about the model behind the answer. */}
-            <div
-              className="flex items-center justify-center gap-2.5 rounded-md bg-muted px-3 py-2 text-annot text-muted-foreground"
-              role="status"
-            >
-              <span className="size-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />
-              <span>{t('poweredBy.description')}</span>
-            </div>
+            {/* The honest note about the model behind the answer - where there is one. */}
+            {noModel ? null : (
+              <div
+                className="flex items-center justify-center gap-2.5 rounded-md bg-muted px-3 py-2 text-annot text-muted-foreground"
+                role="status"
+              >
+                <span className="size-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />
+                <span>{t('poweredBy.description')}</span>
+              </div>
+            )}
 
             {/* STATE 1: Empty state (zero-data) - before user starts */}
             {!hasStarted && messages.length === 0 && (
@@ -370,8 +390,22 @@ export default function ChatPage() {
                   <ErrorState
                     className="py-4"
                     title={message.content}
+                    description={
+                      message.noAnswer
+                        ? tReason(`${message.noAnswer.message}.body`, {
+                            when: message.noAnswer.when,
+                          })
+                        : undefined
+                    }
                     action={
                       <div className="flex flex-wrap items-center gap-3">
+                        {message.noAnswer?.ownKey && !ownKey ? (
+                          <OwnKey
+                            providers={ownKeyProviders}
+                            onSaved={handleRetry}
+                            variant="outline"
+                          />
+                        ) : null}
                         <Button
                           type="button"
                           variant="ghost"
@@ -497,11 +531,20 @@ export default function ChatPage() {
         </div>
 
         {/* The composer */}
-        <form
-          ref={formRef}
-          onSubmit={handleSubmit}
-          className="mx-auto flex w-full max-w-read flex-col gap-2.5 px-6 pb-6 pt-4"
-        >
+        <div className="mx-auto flex w-full max-w-read flex-col gap-2.5 px-6 pb-6 pt-4">
+          {noModel ? (
+            <p
+              className="m-0 border-t border-border pt-3 text-app text-muted-foreground"
+              role="status"
+              data-testid="chat-no-model"
+            >
+              <span className="font-semibold text-foreground">
+                {tReason('notConfigured.title')}
+              </span>{' '}
+              {tReason('notConfigured.body')}
+            </p>
+          ) : null}
+          <form ref={formRef} onSubmit={handleSubmit}>
           <div className="flex gap-2">
             <input
               data-testid="chat-input"
@@ -527,13 +570,21 @@ export default function ChatPage() {
               )}
             </Button>
           </div>
-          <ProviderPicker
-            choices={providerChoices}
-            value={provider}
-            onChange={setProvider}
-            disabled={isLoading}
-          />
-        </form>
+          </form>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* A choice among the deployment's providers means nothing while the
+                visitor's own account answers. */}
+            {ownKey ? null : (
+              <ProviderPicker
+                choices={providerChoices}
+                value={provider}
+                onChange={setProvider}
+                disabled={isLoading}
+              />
+            )}
+            <OwnKey providers={ownKeyProviders} />
+          </div>
+        </div>
       </div>
 
       {/* The pane is the index of the calls the assistant made. With no

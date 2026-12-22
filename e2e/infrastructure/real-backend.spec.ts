@@ -6,8 +6,8 @@
  * or a broken auth dependency passes every mocked test. This suite talks to
  * the running stack and asserts the actual server-sent-event contract.
  *
- * Only the provider is mocked (DEMO_LLM_MODE=true selects the local MockLLM),
- * so no paid API key is needed and no answer leaves the machine. Everything
+ * Only the model is replaced (LLM_TEST_DOUBLE=true selects a fixed reply), so
+ * no paid API key is needed and no answer leaves the machine. Everything
  * else - the router, the auth dependency, the agent, the SSE framing - is the
  * production code path.
  *

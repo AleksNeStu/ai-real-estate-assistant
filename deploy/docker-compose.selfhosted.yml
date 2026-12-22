@@ -25,9 +25,9 @@
 #   SECURITY_PEPPER   the pepper for the password hashing.
 #
 # Everything else has a working default. The defaults are the ones this
-# project runs with in its own demo deployment: no paid model key (the app
-# answers with its local demo model), a seeded catalogue, and a persistent
-# volume for the database and the vector index.
+# project runs with in its own demo deployment: a seeded catalogue, and a
+# persistent volume for the database and the vector index. The assistant needs
+# one provider key; without it the chat asks the visitor for one of their own.
 #
 # WHY THE STATE LIVES IN ITS OWN PATH
 #   The application's defaults would put the SQLite file and the audit log
@@ -49,8 +49,8 @@ services:
     environment:
       - ENVIRONMENT=staging
       - PORT=8000
-      # No paid model key is needed: in demo mode the app answers with its
-      # local model. Set a provider key and DEMO_MODE=false to use a real one.
+      # The demo mode seeds a catalogue and opens the API to visitors. It says
+      # nothing about the model: put a provider key into .env for the assistant.
       - DEMO_MODE=${DEMO_MODE:-true}
       - AUTH_JWT_ENABLED=${AUTH_JWT_ENABLED:-true}
       - INTERNET_ENABLED=${INTERNET_ENABLED:-false}

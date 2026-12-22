@@ -36,6 +36,7 @@ import type {
   CommuteRankingResponse,
 } from '../types';
 
+import { ownModelHeaders } from '../model-key';
 import { getApiUrl, buildHeaders, safeFetch, handleResponse } from './client';
 
 // Re-export client types used in signatures
@@ -290,7 +291,7 @@ export async function generateListing(
 ): Promise<ListingGenerationResult> {
   const response = await safeFetch(`${getApiUrl()}/tools/generate-listing`, {
     method: 'POST',
-    headers: buildHeaders(),
+    headers: buildHeaders(ownModelHeaders()),
     credentials: 'include',
     body: JSON.stringify(input),
   });
@@ -372,7 +373,7 @@ export async function priceForecastApi(
 ): Promise<PriceForecastResponse> {
   const response = await safeFetch(`${getApiUrl()}/tools/price-forecast`, {
     method: 'POST',
-    headers: buildHeaders(),
+    headers: buildHeaders(ownModelHeaders()),
     credentials: 'include',
     body: JSON.stringify(input),
   });
@@ -462,7 +463,7 @@ export async function neighborhoodSummaryApi(
 ): Promise<NeighborhoodSummaryResponse> {
   const response = await safeFetch(`${getApiUrl()}/tools/neighborhood-summary`, {
     method: 'POST',
-    headers: buildHeaders(),
+    headers: buildHeaders(ownModelHeaders()),
     credentials: 'include',
     body: JSON.stringify(input),
   });

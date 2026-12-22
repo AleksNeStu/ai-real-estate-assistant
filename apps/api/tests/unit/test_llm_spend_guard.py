@@ -11,11 +11,11 @@ import asyncio
 from types import SimpleNamespace
 
 import pytest
-from fastapi import HTTPException
 from starlette.requests import Request
 
 from utils import free_tier
-from utils.free_tier import FreeTierRateLimiter, client_ip, llm_spend_guard
+from utils.free_tier import FreeTierRateLimiter, client_ip, llm_spend_guard, model_refusal
+from utils.model_errors import ModelBudgetSpent, VisitorLimitReached
 
 
 def _request(headers: dict[str, str] | None = None, cookies: str = "") -> Request:
@@ -33,7 +33,7 @@ def _request(headers: dict[str, str] | None = None, cookies: str = "") -> Reques
 
 
 def _settings(**overrides):
-    base = {"demo_llm_mode": False, "demo_api_key_bypass": True}
+    base = {"llm_test_double": False, "demo_api_key_bypass": True}
     base.update(overrides)
     return SimpleNamespace(**base)
 
@@ -84,7 +84,7 @@ class TestGlobalBudget:
 
         assert asyncio.run(run()) == [True, False]
 
-    def test_a_spent_budget_still_counts_toward_the_address_hourly_window(self):
+    def test_a_question_nobody_answered_is_not_one_the_visitor_used(self):
         limiter = FreeTierRateLimiter(hourly_limit=2, daily_limit=100, global_daily_budget=1)
 
         async def run():
@@ -96,13 +96,22 @@ class TestGlobalBudget:
         first, second, third = asyncio.run(run())
         assert first[0] is True
         assert second[0] is False and second[1] == "Demo daily budget exhausted"
-        assert third[0] is False and third[1] == "Hourly limit exceeded"
+        assert third[0] is False and third[1] == "Demo daily budget exhausted"
+        assert limiter.get_usage("a") == {"hourly_used": 1, "daily_used": 1}
 
     def test_zero_means_unlimited(self):
         limiter = FreeTierRateLimiter(hourly_limit=1000, daily_limit=1000, global_daily_budget=0)
 
         async def run() -> bool:
             return all([(await limiter.check(f"ip-{i}"))[0] for i in range(50)])
+
+        assert asyncio.run(run()) is True
+
+    def test_zero_lifts_the_windows_of_one_visitor_too(self):
+        limiter = FreeTierRateLimiter(hourly_limit=0, daily_limit=0, global_daily_budget=0)
+
+        async def run() -> bool:
+            return all([(await limiter.check("a"))[0] for _ in range(50)])
 
         assert asyncio.run(run()) is True
 
@@ -116,7 +125,7 @@ class TestGuardDependency:
             FreeTierRateLimiter(hourly_limit=100, daily_limit=100, global_daily_budget=2),
         )
 
-    def test_the_spent_shared_budget_is_answered_by_the_canned_model(self, monkeypatch):
+    def test_a_spent_budget_says_so_and_when_it_opens_again(self, monkeypatch):
         monkeypatch.setattr(free_tier, "get_settings", lambda: _settings())
         guard = llm_spend_guard()
 
@@ -124,10 +133,28 @@ class TestGuardDependency:
             for _ in range(3):
                 await guard(_request())
 
-        # The third call exceeds the shared budget; it is admitted, not 429,
-        # because the model dependency hands it the canned model.
+        with pytest.raises(ModelBudgetSpent) as caught:
+            asyncio.run(run())
+
+        assert caught.value.status_code == 429
+        assert caught.value.detail["code"] == "model_budget_spent"
+        assert 86000 < caught.value.detail["retry_after"] <= 86401
+
+    def test_an_endpoint_with_an_answer_of_its_own_goes_on_without_a_model(self, monkeypatch):
+        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings())
+        guard = llm_spend_guard(refuse=False)
+        requests = [_request() for _ in range(3)]
+
+        async def run():
+            for request in requests:
+                await guard(request)
+
         asyncio.run(run())
-        assert free_tier.should_use_demo_llm(_request()) is True
+
+        # The last admitted request keeps its model although it spent the
+        # budget to the end; the one after it has none.
+        assert model_refusal(requests[1]) is None
+        assert isinstance(model_refusal(requests[2]), ModelBudgetSpent)
 
     def test_the_hourly_window_still_stops_an_anonymous_caller_with_429(self, monkeypatch):
         monkeypatch.setattr(
@@ -142,19 +169,15 @@ class TestGuardDependency:
             for _ in range(3):
                 await guard(_request())
 
-        with pytest.raises(HTTPException) as caught:
+        with pytest.raises(VisitorLimitReached) as caught:
             asyncio.run(run())
 
         assert caught.value.status_code == 429
         assert "Retry-After" in caught.value.headers
 
-    def test_should_use_demo_llm_only_for_an_anonymous_caller_with_a_spent_budget(
-        self, monkeypatch
-    ):
-        from core.jwt import create_access_token
-
+    def test_an_endpoint_without_a_guard_is_held_to_the_budget_too(self, monkeypatch):
         monkeypatch.setattr(free_tier, "get_settings", lambda: _settings())
-        assert free_tier.should_use_demo_llm(_request()) is False
+        assert model_refusal(_request()) is None
 
         async def spend() -> None:
             limiter = free_tier.get_free_tier_rate_limiter()
@@ -162,15 +185,30 @@ class TestGuardDependency:
             await limiter.check("b")
 
         asyncio.run(spend())
-        assert free_tier.should_use_demo_llm(_request()) is True
-        token = create_access_token("user-1")
-        assert (
-            free_tier.should_use_demo_llm(_request({"authorization": f"Bearer {token}"})) is False
-        )
-        assert free_tier.should_use_demo_llm(None) is False
+        assert isinstance(model_refusal(_request()), ModelBudgetSpent)
+        assert model_refusal(None) is None
 
-    def test_a_signed_in_caller_is_not_counted(self, monkeypatch):
+    def test_a_visitor_with_their_own_key_spends_nothing_of_ours(self, monkeypatch):
+        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings())
+        guard = llm_spend_guard()
+        own = {"x-model-provider": "openai", "x-model-key": "sk-visitor-key"}
+
+        async def run():
+            for _ in range(5):
+                await guard(_request(own))
+
+        asyncio.run(run())
+        assert model_refusal(_request()) is None
+
+    def test_a_signed_in_caller_has_no_window_and_shares_the_budget(self, monkeypatch):
+        """Registering must not be all it takes to spend the key without an end."""
         from core.jwt import create_access_token
+
+        monkeypatch.setattr(
+            free_tier,
+            "_rate_limiter",
+            FreeTierRateLimiter(hourly_limit=1, daily_limit=1, global_daily_budget=4),
+        )
 
         monkeypatch.setattr(free_tier, "get_settings", lambda: _settings())
         guard = llm_spend_guard()
@@ -178,7 +216,9 @@ class TestGuardDependency:
         token = create_access_token("user-1")
 
         async def run():
-            for _ in range(5):
+            for _ in range(4):
+                await guard(_request({"authorization": f"Bearer {token}"}))
+            with pytest.raises(ModelBudgetSpent):
                 await guard(_request({"authorization": f"Bearer {token}"}))
 
         asyncio.run(run())
@@ -196,11 +236,11 @@ class TestGuardDependency:
             for _ in range(5):
                 await guard(_request({"authorization": "Bearer abc"}))
 
-        with pytest.raises(HTTPException):
+        with pytest.raises(VisitorLimitReached):
             asyncio.run(run())
 
-    def test_the_canned_model_costs_nothing_so_nothing_is_counted(self, monkeypatch):
-        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings(demo_llm_mode=True))
+    def test_the_double_costs_nothing_so_nothing_is_counted(self, monkeypatch):
+        monkeypatch.setattr(free_tier, "get_settings", lambda: _settings(llm_test_double=True))
         guard = llm_spend_guard()
 
         async def run():

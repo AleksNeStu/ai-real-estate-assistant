@@ -25,7 +25,8 @@ enabled is still required; check the page for current terms.
 
 - A Google Cloud project with billing enabled and the `gcloud` CLI signed in.
 - `API_ACCESS_KEY` (`openssl rand -hex 32`), the same on both services.
-- Optional: an LLM provider key. Without one the app runs in demo mode (MockLLM).
+- An LLM provider key for the assistant. Without one the search and the
+  calculators work, and the chat asks the visitor for a key of their own.
 
 ```bash
 gcloud config set project <your-project>
@@ -65,9 +66,9 @@ gcloud run services update aire-backend --region $REGION \
   --update-env-vars CORS_ALLOW_ORIGINS=$FRONTEND_URL
 ```
 
-For real answers instead of demo mode, update the backend:
-`--update-env-vars DEMO_MODE=false,DEFAULT_PROVIDER=openai` and add the provider
-key. Prefer Secret Manager for keys (`--set-secrets API_ACCESS_KEY=<secret>:latest`)
+For the assistant, add a provider key to the backend: `--update-env-vars
+DEFAULT_PROVIDER=openai` and `OPENAI_API_KEY`. For your own listings instead of
+the seeded ones, set `DEMO_MODE=false`. Prefer Secret Manager for keys (`--set-secrets API_ACCESS_KEY=<secret>:latest`)
 over plain environment variables.
 
 ## Verify

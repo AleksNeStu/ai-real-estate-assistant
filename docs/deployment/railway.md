@@ -36,7 +36,8 @@ Railway is paid after the trial (Hobby plan, usage-based). Check
 - A Railway account and a new empty project.
 - `API_ACCESS_KEY`: any long random value (`openssl rand -hex 32`). In a
   template, Railway can generate it: `${{secret(64, "abcdef0123456789")}}`.
-- Optional: an LLM provider key. Without one the app runs in demo mode (MockLLM).
+- An LLM provider key for the assistant. Without one the search and the
+  calculators work, and the chat asks the visitor for a key of their own.
 
 ---
 
@@ -57,8 +58,7 @@ healthcheckPath = "/health"
 
 Railway reads the file when you create the service from this repository, so
 there is nothing to paste into the dashboard. Set the variables the backend
-needs — `API_ACCESS_KEY`, and a provider key unless you leave `DEMO_MODE=true`
-— and let Railway assign the port: the start command reads `$PORT`, and the
+needs — `API_ACCESS_KEY`, and a provider key for the assistant — and let Railway assign the port: the start command reads `$PORT`, and the
 health check follows it at `/health`.
 
 **What this path does not give you:**
@@ -94,7 +94,8 @@ Railway.
    | `PORT` | `8000` (set it explicitly so other services can reference it) |
    | `ENVIRONMENT` | `production` |
    | `API_ACCESS_KEY` | your key |
-   | `DEMO_MODE` | `true` (or `false` plus a provider key) |
+   | `DEMO_MODE` | `true` for the seeded catalogue, `false` for your own listings |
+   | `OPENAI_API_KEY` (or another provider) | your key, for the assistant |
    | `CORS_ALLOW_ORIGINS` | the frontend's public URL, set after step 2 |
    | `CACHE_ENABLED` | `false` unless you add a Redis service and set `CACHE_REDIS_URL` |
 

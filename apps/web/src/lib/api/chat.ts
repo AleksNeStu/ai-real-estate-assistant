@@ -5,7 +5,9 @@
 import type { ChatRequest, ChatResponse, ChatToolCall } from '../types';
 
 import { HeartbeatMonitor, StreamBuffer } from '../streaming';
+import { ownModelHeaders } from '../model-key';
 
+import { errorReason, readableDetail, reasonOf } from './error-detail';
 import { getApiUrl, buildHeaders, safeFetch, handleResponse, ApiError } from './client';
 
 // Re-export client types used in signatures
@@ -15,7 +17,7 @@ export async function chatMessage(request: ChatRequest): Promise<ChatResponse> {
   const response = await safeFetch(`${getApiUrl()}/chat`, {
     method: 'POST',
     headers: {
-      ...buildHeaders(),
+      ...buildHeaders(ownModelHeaders()),
     },
     body: JSON.stringify(request),
   });
@@ -72,7 +74,7 @@ export async function streamChatMessage(
   const response = await safeFetch(`${getApiUrl()}/chat`, {
     method: 'POST',
     headers: {
-      ...buildHeaders(),
+      ...buildHeaders(ownModelHeaders()),
     },
     body: JSON.stringify({ ...request, stream: true }),
   });
@@ -85,8 +87,13 @@ export async function streamChatMessage(
       headers && typeof headers.get === 'function'
         ? headers.get('X-Request-ID') || undefined
         : undefined;
-    const message = errorText || 'Failed to start stream';
-    throw new ApiError(message, response.status, requestId || undefined);
+    throw new ApiError(
+      errorText ? readableDetail(errorText, response.status) : 'Failed to start stream',
+      response.status,
+      requestId || undefined,
+      undefined,
+      errorReason(errorText)
+    );
   }
 
   const requestId = response.headers.get('X-Request-ID') || undefined;
@@ -153,7 +160,14 @@ export async function streamChatMessage(
           if (streamBuffer) {
             streamBuffer.persist();
           }
-          throw new Error(maybeError);
+          const failedId = (parsed as { request_id?: unknown }).request_id;
+          throw new ApiError(
+            maybeError,
+            503,
+            typeof failedId === 'string' ? failedId : requestId,
+            'server',
+            reasonOf(parsed)
+          );
         }
 
         if (eventName === 'meta') {

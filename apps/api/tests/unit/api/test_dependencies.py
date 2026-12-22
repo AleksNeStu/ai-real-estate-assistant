@@ -5,6 +5,7 @@ import pytest
 
 import api.dependencies as dep_mod
 from api.dependencies import get_agent, get_llm, get_vector_store
+from utils.model_errors import NoModelAnswer
 
 
 class _StubDocRetriever:
@@ -87,7 +88,7 @@ async def test_get_llm_raises_when_no_models(monkeypatch):
     import models.provider_factory as pf_mod
 
     monkeypatch.setattr(pf_mod.ModelProviderFactory, "get_provider", lambda name: _Provider())
-    with pytest.raises(RuntimeError):
+    with pytest.raises(NoModelAnswer):
         await get_llm()
 
 

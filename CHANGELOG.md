@@ -7,12 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Your own provider key on the chat page.** It stays in the browser tab, goes
+  with each question to the provider you chose, and the server keeps it nowhere.
+  `OWN_MODEL_KEYS_ENABLED=false` turns it off.
+- **An inbox for the agent.** Contact and viewing requests reach the agent by
+  e-mail and on the leads page. Both forms used to answer with an error.
+- **A report link that works.** A market analysis has a public link that can be
+  taken back at any time.
+- **Export and deletion of an account**, with everything stored about it.
+- **Extension points**: `EXTENSIONS=package` adds routes, tables and migrations,
+  and `src/extensions` adds pages to the web app, without a change to shared
+  files.
+
 ### Changed
+- **The assistant never answers with a prepared text.** Without a model it says
+  so; when the free answers of the day are used up it says when new ones open.
+  `DEMO_LLM_MODE` is gone, and the automated tests use `LLM_TEST_DOUBLE`.
+- Any provider key in the environment switches the assistant on, whichever
+  provider `DEFAULT_PROVIDER` names.
+- The daily budget of an open deployment is 1000 answers and counts signed-in
+  callers too. Free Gemini left the default cascade: its terms do not cover
+  visitors from the EEA, Switzerland and the UK.
+- The description of an area is written when a visitor asks for it, not on every
+  open listing.
+- The schema is upgraded by migrations at start (`MIGRATE_ON_START`).
+- Documents a visitor uploads belong to that visitor alone.
 - The README, the demo clip and the link previews show the product as it is now:
   one take of the live site instead of three stills, and cards built from the
   site's own type, tokens and search.
 
 ### Fixed
+- An import no longer invents what the file does not say: an empty field stays
+  empty instead of becoming "no garage" or the year 2000.
+- Alerts are compared with the searches of the person who gets them, and are
+  really sent.
+- A document sent for signature is not deleted when the provider refuses it.
+- A restart of the demo keeps the accounts and requests of real people.
+- An anonymous visitor cannot choose a model the deployment pays for.
 - The market page said "rising" beside "not enough data": the indicator reads the
   same series as the chart now.
 - IndexNow waits for a sitemap that is still cold after a deploy.

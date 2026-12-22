@@ -26,14 +26,11 @@ are two different facts, and the endpoint publishes both.
 
 THE DEMO FLAGS ARE PUBLISHED SPLIT
 
-The demo was one flag for four different things: the seeded catalogue, the
-canned model, the fake API key and the synthetic user. The settings module
-already splits it (`config/settings/`), and the deployment that runs a real
-model with a seeded catalogue is a real one. Publishing the master flag under
-``llm`` made that deployment answer "demo mode" while its chat answered with
-a live model, so the master flag is not published at all. Each split flag is
-published where it means something: the canned model under ``llm``, the seeded
-catalogue under ``data``, the synthetic user under ``auth``.
+The demo was one flag for different things: the seeded catalogue, the fake API
+key and the synthetic user. The settings module splits it (`config/settings/`),
+and the master flag is not published. Each split flag is published where it
+means something: the seeded catalogue under ``data``, the synthetic user under
+``auth``. Whether a model answers is a fact of its own, under ``llm.mode``.
 """
 
 import logging
@@ -251,9 +248,9 @@ async def _register_readable(session: AsyncSession) -> Optional[bool]:
 
 
 def _answering_provider(settings: Any) -> str:
-    """The provider the chat resolves for an anonymous visitor."""
-    if settings.demo_llm_mode:
-        return "local-model"
+    """The provider the chat resolves for an anonymous visitor; "" for none."""
+    if settings.llm_test_double:
+        return "test-double"
     if settings.demo_api_key_bypass and settings.free_tier_enabled:
         from utils.free_tier import DEFAULT_FREE_TIER_CASCADE, _build_provider
 
@@ -264,12 +261,50 @@ def _answering_provider(settings: Any) -> str:
                     return name
             except Exception:  # noqa: BLE001 - a capability read never fails
                 continue
-    return str(settings.default_provider)
+    return _deployment_provider(settings)
+
+
+def _deployment_provider(settings: Any) -> str:
+    """The provider a request of the deployment itself is answered by.
+
+    The same order as the model dependency: the default provider when it holds
+    a key, Ollama when it runs, then any provider with a key.
+    """
+    try:
+        from models.provider_factory import ModelProviderFactory, resolve_api_key
+        from utils.free_tier import _build_provider
+
+        default = str(settings.default_provider)
+        if resolve_api_key(default):
+            return default
+        # A local runtime needs no key: it is asked, and the answer is kept
+        # for a few minutes.
+        for local in dict.fromkeys((default, "ollama")):
+            if local in ("ollama", "local") and _build_provider(local) is not None:
+                return local
+        for name in ModelProviderFactory.list_providers():
+            if resolve_api_key(name):
+                return name
+    except Exception:  # noqa: BLE001 - a capability read never fails
+        logger.warning("Could not tell which provider answers", exc_info=True)
+    return ""
+
+
+def _own_key_choices() -> list[dict[str, str]]:
+    """The providers a visitor may bring a key for; empty when it is off."""
+    try:
+        from utils.own_key import own_key_providers
+
+        return own_key_providers()
+    except Exception:  # noqa: BLE001 - a capability read never fails
+        return []
 
 
 def _provider_choices(settings: Any) -> list[dict[str, str]]:
     """The free-tier providers an anonymous visitor may choose from."""
-    if settings.demo_llm_mode or not (settings.demo_api_key_bypass and settings.free_tier_enabled):
+    if settings.llm_test_double or not (
+        settings.demo_api_key_bypass and settings.free_tier_enabled
+    ):
         return []
     try:
         from utils.free_tier import free_tier_choices
@@ -293,6 +328,7 @@ def build_capabilities(
     read here.
     """
     settings = get_settings()
+    answering_provider = _answering_provider(settings)
 
     # The enablement rules below mirror the ones the OAuth endpoints
     # themselves apply, so a capability never disagrees with the endpoint it
@@ -360,24 +396,25 @@ def build_capabilities(
             "provider": "smtp" if email_enabled else "dummy",
         },
         "llm": {
-            # True means the answers come from the canned local model and not
-            # from a provider. The master flag is not published: it is the
-            # fallback of the four split flags, and a deployment that set
-            # only DEMO_MODE read "demo mode" while a real model answered
-            # the chat.
-            "demo_llm_mode": settings.demo_llm_mode,
-            # "local-model" means the canned answers; "provider" means a real
-            # model answers and the interface may say so.
-            "mode": "local-model" if settings.demo_llm_mode else "provider",
+            # "provider": a model answers. "none": there is no key and no local
+            # model, so the interface asks for one before a question is typed.
+            # "test-double": the automated tests, one fixed sentence.
+            "mode": (
+                "test-double"
+                if settings.llm_test_double
+                else ("provider" if answering_provider else "none")
+            ),
             # The provider that answers a visitor - the one the chat actually
             # resolves - not DEFAULT_PROVIDER: on an open deployment the
             # anonymous chat walks the free-tier cascade instead.
-            "provider": _answering_provider(settings),
+            "provider": answering_provider,
             "default_provider": settings.default_provider,
             "model": settings.default_model,
             # The providers a visitor may put first: the deployment's free
             # cascade, buildable now, each with a region - never a key.
             "choices": _provider_choices(settings),
+            # The providers a visitor may answer with on their own key.
+            "own_key_providers": _own_key_choices(),
         },
         "access": {
             # True: the API key is not checked, every visitor reaches the API.
@@ -422,9 +459,9 @@ def build_capabilities(
     summary="What this deployment can actually do",
     description=(
         "Reports the enabled authentication providers, whether e-mail is really "
-        "sent, and whether error tracking is configured. The demo flags are "
-        "published split - the canned model, the seeded catalogue - so a "
-        "deployment that answers with a real model never reads as a demo. The "
+        "sent, and whether error tracking is configured. `llm.mode` says "
+        "whether a model answers (`provider`) or the deployment has none "
+        "(`none`), and `llm.own_key_providers` whose keys a visitor may bring. The "
         "ingestion keys say which file formats the deployment can read and "
         "whether it holds the official register - true when it holds it, "
         "false when it holds none, and null when the deployment could not be "

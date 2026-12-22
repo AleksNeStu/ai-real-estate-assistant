@@ -164,9 +164,8 @@ class PriceForecastTool(BaseTool):
         **kwargs: Any,
     ) -> None:
         super().__init__(**kwargs)
-        # The model comes from the application - the injected one, or the
-        # mock model of a demo deployment. A tool that builds its own model
-        # dies on a deployment without a provider key.
+        # The model comes from the application. NO_MODEL means the forecast is
+        # computed from the comparables alone.
         self._llm = resolve_tool_llm(
             llm,
             task_type="price forecast",

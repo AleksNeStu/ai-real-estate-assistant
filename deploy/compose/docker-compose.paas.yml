@@ -10,8 +10,9 @@
 # never talks to the backend: the frontend proxies /api/v1/* server-side and
 # injects API_ACCESS_KEY.
 #
-# Required variables (set them in the panel): API_ACCESS_KEY, and one LLM
-# provider key - or leave DEMO_MODE=true to run on the built-in MockLLM.
+# Required variable (set it in the panel): API_ACCESS_KEY. The assistant also
+# needs one LLM provider key; without it search and the calculators work, and
+# the chat asks the visitor for a key of their own.
 
 services:
   backend:

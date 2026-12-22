@@ -46,6 +46,7 @@ from api.dependencies import (
 )
 from config.settings import settings
 from models.provider_factory import ModelProviderFactory
+from utils.model_errors import NoModelAnswer
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -955,7 +956,7 @@ class TestGetLlmForTask:
 
     @pytest.mark.asyncio
     async def test_raises_when_all_providers_fail(self, monkeypatch):
-        """When all providers including ollama fail, raises RuntimeError."""
+        """When every provider fails, the reason goes to the caller of the API."""
         settings.default_provider = "openai"
         settings.default_model = None
 
@@ -977,8 +978,10 @@ class TestGetLlmForTask:
         SYSTEM_DEFAULTS.clear()
 
         try:
-            with pytest.raises(RuntimeError, match="Could not initialize LLM"):
+            with pytest.raises(NoModelAnswer) as failed:
                 await get_llm_for_task("chat", proven_email=None, session=None)
+            assert failed.value.status_code == 503
+            assert "everything fails" not in str(failed.value)
         finally:
             SYSTEM_DEFAULTS.clear()
             SYSTEM_DEFAULTS.update(original_defaults)

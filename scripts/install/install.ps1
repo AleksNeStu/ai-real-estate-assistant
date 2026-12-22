@@ -6,9 +6,10 @@
 # secrets in the .env are generated rather than left as placeholders, and the
 # script waits for the health check instead of telling you to.
 #
-# It needs Docker and Git, and it needs no API key: the stack starts in demo
-# mode and the assistant answers with the built-in demo model until you put a
-# provider key in the .env.
+# It needs Docker and Git. The stack starts in demo mode, with a seeded
+# catalogue; search and the calculators need no key. The assistant needs a
+# model: a provider key in the .env, a local Ollama, or a key typed on the chat
+# page.
 #
 # It is reachable before the repository is cloned:
 #
@@ -105,11 +106,6 @@ if (Test-Path $EnvFile) {
     # The JWT secret is commented out in the example; it is filled in anyway,
     # so uncommenting the line does not expose a published secret.
     $content = $content -replace 'REPLACE_WITH_SECURE_JWT_SECRET_32_CHARS', (New-RandomHex)
-    # The demo answers with the built-in model, so the stack starts with no
-    # provider key at all.
-    if ($content -notmatch '(?m)^DEMO_LLM_MODE=') {
-        $content += "`n# Set by the installer: the assistant answers with the built-in demo`n# model, so no provider key is needed. Put a key in MINIMAX_API_KEY and set`n# this to false to use a real model.`nDEMO_LLM_MODE=true`n"
-    }
     Set-Content -Path $tmpEnv -Value $content -NoNewline -Encoding utf8
     Move-Item -Path $tmpEnv -Destination $EnvFile -Force
     Write-Info "wrote $EnvFile with a generated API key and database password"
@@ -158,8 +154,11 @@ Write-Host "    Frontend   http://localhost:$frontendPort"
 Write-Host "    API docs   http://localhost:$backendPort/docs"
 Write-Host "    Health     http://localhost:$backendPort/health"
 Write-Host ''
-Write-Host '    The assistant answers with the built-in demo model. To use a real one,'
-Write-Host "    put a provider key in $EnvFile and set DEMO_LLM_MODE=false."
+Write-Host '    Search and the calculators work now. The assistant needs a model:'
+Write-Host "      - put one provider key in $EnvFile (for example OPENAI_API_KEY)"
+Write-Host "        and run: docker compose -f $ComposeFile up -d"
+Write-Host "      - or run a local one, no key: docker compose -f $ComposeFile --profile local-llm up -d"
+Write-Host '      - or type a key on the chat page; it stays in the browser tab'
 Write-Host ''
 Write-Host "    Stop it with: docker compose -f $ComposeFile down"
 Write-Host ''

@@ -35,6 +35,10 @@ const FORWARDED_REQUEST_HEADERS = [
   // The double-submit half of the CSRF protection: the backend compares
   // this header with the csrf_token cookie, and both have to reach it.
   'x-csrf-token',
+  // A visitor's own provider key and the provider it belongs to. The backend
+  // answers on that account and keeps neither.
+  'x-model-key',
+  'x-model-provider',
   // CORS. Without `origin` the backend cannot tell that the request comes
   // from a browser on another host, and it drops the allow-origin header; a
   // preflight also loses the method and header it is asking about, so the

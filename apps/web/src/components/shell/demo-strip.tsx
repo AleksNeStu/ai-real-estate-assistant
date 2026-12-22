@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { OutboundLink } from '@/components/shell/outbound-link';
+import { useCapabilities } from '@/hooks/useCapabilities';
+import { cn } from '@/lib/utils';
 import { APP_SLOTS, withUtm } from '@/lib/utm';
 
 /**
@@ -14,13 +16,14 @@ import { APP_SLOTS, withUtm } from '@/lib/utm';
  * link goes to the quick start, because the other way to run this is with
  * your own key.
  *
- * The strip is honest by construction - it names the model rather than
- * claiming a local one, because the deployment answers with a hosted model
- * unless it is configured otherwise.
+ * A copy somebody runs without a provider key has no model at all, and the
+ * strip says that instead.
  */
 export function DemoStrip() {
   const t = useTranslations('shell');
   const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
+  const { capabilities } = useCapabilities();
+  const noModel = capabilities?.llm?.mode === 'none';
   const stripRef = useRef<HTMLDivElement>(null);
 
   // A route that fills the window (the chat) subtracts the strip's height,
@@ -53,10 +56,18 @@ export function DemoStrip() {
       role="status"
       className="flex min-h-9 items-center justify-center gap-2.5 border-b border-border bg-band px-4 py-1.5 text-label text-muted-foreground sm:px-6"
     >
-      <span className="size-1.5 shrink-0 self-start rounded-full bg-success mt-1.5" aria-hidden="true" />
+      <span
+        className={cn(
+          'mt-1.5 size-1.5 shrink-0 self-start rounded-full',
+          noModel ? 'bg-muted-foreground' : 'bg-success'
+        )}
+        aria-hidden="true"
+      />
       <span className="min-w-0">
-        <span className="font-medium text-foreground">{t('demoPill')}.</span>{' '}
-        {t('demoStrip.note')}
+        <span className="font-medium text-foreground">
+          {t(noModel ? 'demoStrip.noModelPill' : 'demoPill')}.
+        </span>{' '}
+        {t(noModel ? 'demoStrip.noModelNote' : 'demoStrip.note')}
       </span>
       <OutboundLink
         outboundTarget="github.com"

@@ -37,7 +37,7 @@ def _settings(**overrides):
         # browser flow cannot be delivered, so the capability stays off.
         "frontend_url": None,
         "demo_mode": True,
-        "demo_llm_mode": False,
+        "llm_test_double": False,
         "demo_data_mode": False,
         "demo_user_bypass": False,
         "default_provider": "zai",
@@ -257,31 +257,30 @@ class TestBuildCapabilities:
 
 
 class TestDemoFlags:
-    """The demo flags are published split - the master flag said four things.
+    """The demo flags are published split - the master flag said several things.
 
     The deployment that answers with a live model and holds a seeded
     catalogue is a real deployment, and the master flag said "demo mode"
     about it anyway.
     """
 
-    def test_the_flag_that_answers_the_chat_is_the_one_that_is_published(self):
-        with patch.object(capabilities, "get_settings", return_value=_settings(demo_llm_mode=True)):
-            result = capabilities.build_capabilities(email_enabled=False)
-
-        assert result["llm"]["demo_llm_mode"] is True
-        assert result["llm"]["mode"] == "local-model"
-
-    def test_a_deployment_with_a_real_model_does_not_read_as_a_demo(self):
+    def test_the_double_of_the_tests_is_named_as_one(self):
         with patch.object(
-            capabilities, "get_settings", return_value=_settings(demo_llm_mode=False)
+            capabilities, "get_settings", return_value=_settings(llm_test_double=True)
         ):
             result = capabilities.build_capabilities(email_enabled=False)
 
-        assert result["llm"]["demo_llm_mode"] is False
+        assert result["llm"]["mode"] == "test-double"
+
+    def test_a_deployment_with_a_key_says_that_a_provider_answers(self, monkeypatch):
+        monkeypatch.setattr("models.provider_factory.resolve_api_key", lambda _name: "k")
+        with patch.object(capabilities, "get_settings", return_value=_settings()):
+            result = capabilities.build_capabilities(email_enabled=False)
+
         assert result["llm"]["mode"] == "provider"
 
     def test_the_master_flag_is_not_published(self):
-        # The master flag is the fallback of the four split flags, and it is
+        # The master flag is the fallback of the split flags, and it is
         # the fallback of the settings module - it is not a fact about the
         # deployment, so it is not published.
         with patch.object(capabilities, "get_settings", return_value=_settings(demo_mode=True)):
@@ -298,18 +297,16 @@ class TestDemoFlags:
 
         assert result["data"]["demo_data_mode"] is True
 
-    def test_a_seeded_catalogue_is_told_apart_from_a_canned_model(self):
-        # The two flags are independent: a deployment can seed its catalogue
-        # and still answer with a real model.
+    def test_a_seeded_catalogue_says_nothing_about_the_model(self, monkeypatch):
+        # A deployment can seed its catalogue and still answer with a model.
+        monkeypatch.setattr("models.provider_factory.resolve_api_key", lambda _name: "k")
         with patch.object(
-            capabilities,
-            "get_settings",
-            return_value=_settings(demo_data_mode=True, demo_llm_mode=False),
+            capabilities, "get_settings", return_value=_settings(demo_data_mode=True)
         ):
             result = capabilities.build_capabilities(email_enabled=False)
 
         assert result["data"]["demo_data_mode"] is True
-        assert result["llm"]["demo_llm_mode"] is False
+        assert result["llm"]["mode"] == "provider"
 
 
 class TestIngestCapabilities:
@@ -725,7 +722,7 @@ class TestCapabilitiesEndpoint:
         assert body["auth"]["oauth"]["google"] is False
         assert "llm" in body
         assert "observability" in body
-        assert body["llm"]["demo_llm_mode"] is False
+        assert body["llm"]["mode"] in {"provider", "none"}
         assert body["data"]["demo_data_mode"] is False
         assert body["ingest"]["formats"]
         # The spreadsheet answer follows the formats: it says that the

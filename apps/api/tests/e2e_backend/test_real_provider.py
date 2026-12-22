@@ -1,17 +1,16 @@
 """
-The proof that the demo's answer comes from a real model, not the local mock.
+The proof that the demo's answer comes from a real model, not the test double.
 
 The demo claims to answer with a real model. The e2e suite mocks the provider at
-the browser boundary, and the one suite that talks to a running backend still
-selects the local `MockLLM`, so a green pipeline says nothing about the
-provider.
+the browser boundary, and the one suite that talks to a running backend selects
+the test double, so a green pipeline says nothing about the provider.
 
 This module is that proof, and it is a proof in both directions:
 
 * against a backend that PROMISES a real provider, the arithmetic probe
-  answers with the computed value and with nothing the mock could have said;
+  answers with the computed value and with nothing the double could have said;
 * the negative control runs in the ordinary in-process suite and shows that the
-  SAME assertions cannot pass under `MockLLM` - the discriminator discriminates
+  SAME assertions cannot pass under the double - the discriminator discriminates
   by construction, without any service being swapped.
 
 The two gates the live proof needs:
@@ -25,11 +24,11 @@ The two gates the live proof needs:
     the promise that this backend answers with a real model. It is what makes
     the proof a proof: the deployment is asserted, not asked whether it feels
     like asserting anything. The pipeline's own `compose-stack` job runs the
-    MOCK stack and sets `E2E_BASE_URL` against it, so it does not make the
+    stack with the double and sets `E2E_BASE_URL` against it, so it does not make the
     promise and the live tests skip there; the `make e2e-real-provider` target
     brings a stack up with a real provider and makes it.
 
-A deployment that promised a provider and then answered with the mock fails
+A deployment that promised a provider and then answered with the double fails
 the live proof - that is the whole point of the promise.
 """
 
@@ -41,20 +40,16 @@ import re
 
 import pytest
 
-# The canned answers the mock serves live in the module that defines them.
-# This suite's import root is apps/api (pytest.ini's `pythonpath = . ../..`),
-# so the module is `core.demo` here - the same way the sibling unit test
-# imports it. `apps.api.core.demo` would load a second copy of the module
-# under a different name, and the copy would drift from the one the mock
-# actually serves.
-from core.demo import DEMO_RESPONSES, MockLLM
+# The import root is apps/api (pytest.ini's `pythonpath = . ../..`), so this is
+# the same module the application loads and not a second copy of it.
+from core.test_double import TEST_DOUBLE_REPLY, TestDoubleLLM
 
 # The switch the suite already uses (see conftest.py): empty means the suite
 # runs in-process with the LLM mocked, set means it talks to a real backend.
 E2E_BASE_URL = os.environ.get("E2E_BASE_URL", "").strip()
 
 # The promise that the backend answers with a real model. See the module
-# docstring: the pipeline's mock stack does not make it.
+# docstring: the pipeline's own stack does not make it.
 REQUIRE_REAL_PROVIDER = os.environ.get("E2E_REQUIRE_REAL_PROVIDER", "").strip().lower() in {
     "1",
     "true",
@@ -62,8 +57,7 @@ REQUIRE_REAL_PROVIDER = os.environ.get("E2E_REQUIRE_REAL_PROVIDER", "").strip().
     "on",
 }
 
-# A question the mock cannot answer: `MockLLM` picks a random index into the
-# four canned strings and ignores the question entirely.
+# A question the double cannot answer: it ignores the question entirely.
 ARITHMETIC_QUESTION = "What is 17 plus 25? Reply with the number only."
 EXPECTED_ANSWER = 42
 
@@ -105,18 +99,16 @@ def _carries_the_computed_value(text: str) -> bool:
 
 def _assert_a_real_model_answered(answer: str) -> None:
     """
-    The assertions that tell a real model's answer from the mock's.
+    The assertions that tell a real model's answer from the double's.
 
     They are one function on purpose: the live test runs them against the
     backend's answer, and the negative control runs the SAME function against
-    the mock's answers and requires it to reject them. A discriminator that
+    the double's answer and requires it to reject it. A discriminator that
     only exists in the live test could be weakened without anyone noticing.
     """
     assert answer.strip(), "the answer is empty"
-    # The mock answers with one of the four canned strings, verbatim.
-    canned = {text.strip() for text in DEMO_RESPONSES}
-    assert answer.strip() not in canned, "the answer is one of the mock's canned answers"
-    # And the mock can never carry the computed value.
+    assert TEST_DOUBLE_REPLY not in answer, "the answer is the reply of the test double"
+    # And the double can never carry the computed value.
     assert _carries_the_computed_value(answer), (
         f"the answer does not carry {EXPECTED_ANSWER}: {answer[:200]!r}"
     )
@@ -179,17 +171,14 @@ async def _ask(client, headers: dict[str, str], question: str) -> str:
 class TestTheDemoAnswersWithARealModel:
     """The live proof - it runs only where a real provider is promised."""
 
-    async def test_the_capabilities_report_a_provider_and_not_the_mock(
+    async def test_the_capabilities_report_a_provider_and_not_the_double(
         self, e2e_client, api_headers
     ):
         resp = await e2e_client.get("/api/v1/capabilities", headers=api_headers)
         assert resp.status_code == 200, f"capabilities answered {resp.status_code}"
 
         llm = resp.json()["llm"]
-        # "provider" means a real model answers; "local-model" means the
-        # canned answers do.
         assert llm["mode"] == "provider", llm
-        assert llm["provider"] not in {"demo", "mock"}, llm
         assert llm["provider"], llm
 
     async def test_the_answer_is_the_model_s_own(self, e2e_client, api_headers):
@@ -198,35 +187,16 @@ class TestTheDemoAnswersWithARealModel:
         _assert_a_real_model_answered(answer)
 
 
-def test_the_mock_cannot_answer_the_arithmetic_question():
+def test_the_double_cannot_answer_the_arithmetic_question():
     """
     The negative control - no backend needed, so it runs in the ordinary suite.
 
-    This is #97's "it fails when the provider is swapped back to MockLLM"
-    criterion, met as a property rather than as a second CI run: the mock's
-    answers are the four canned strings, none of them carries the computed
-    value, and the assertions the live proof runs REJECT every one of them.
+    The assertions the live proof runs reject the double's reply. The same
+    function is used, so a weakened discriminator would fail here too.
     """
-    mock = MockLLM(response_selector="sequential")
-    canned = {text.strip() for text in DEMO_RESPONSES}
+    answer = TestDoubleLLM().invoke(ARITHMETIC_QUESTION).content
+    assert isinstance(answer, str)
 
-    seen: set[str] = set()
-    for _ in range(len(DEMO_RESPONSES)):
-        answer = mock.invoke(ARITHMETIC_QUESTION).content
-        # The mock always stores a string; narrowing it here keeps the rest of
-        # the assertions type-safe and documents the contract it keeps.
-        assert isinstance(answer, str), "the mock answers with a string"
-
-        # The mock ignores the question: every answer is one of the four.
-        assert answer.strip() in canned
-        seen.add(answer.strip())
-        # And none of them carries the computed value.
-        assert not _carries_the_computed_value(answer)
-        assert EXPECTED_ANSWER not in _numbers_in(answer)
-        # The live proof's own assertions reject every one of them - the same
-        # function, so a weakened discriminator would fail here too.
-        with pytest.raises(AssertionError):
-            _assert_a_real_model_answered(answer)
-
-    # The control saw every canned answer, not four copies of one of them.
-    assert seen == canned
+    assert not _carries_the_computed_value(answer)
+    with pytest.raises(AssertionError):
+        _assert_a_real_model_answered(answer)

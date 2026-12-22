@@ -2,8 +2,9 @@
 .SYNOPSIS
     Start PropVector AI Demo in Docker (Demo Mode)
 .DESCRIPTION
-    Quick start script for demo mode with MockLLM and seeded data.
-    No API keys required for demo functionality.
+    Quick start script for the demo mode: a seeded catalogue, open to visitors.
+    The assistant needs a provider key in deploy/compose/.env, or one typed on
+    the chat page.
 #>
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path (Split-Path $PSScriptRoot)
@@ -45,11 +46,12 @@ Ok ".env exists"
 # ── Demo Mode ────────────────────────────────────────────────────────
 Step "[3/5] Enabling Demo Mode..."
 $envContent = Get-Content $EnvFile -Raw
-if ($envContent -notmatch "NEXT_PUBLIC_DEMO_MODE=true") {
+if ($envContent -notmatch "(?m)^NEXT_PUBLIC_DEMO_MODE=true" -or $envContent -notmatch "(?m)^DEMO_MODE=true") {
     Warn "Enabling demo mode in .env..."
-    $envContent = $envContent -replace "NEXT_PUBLIC_DEMO_MODE=.*", "NEXT_PUBLIC_DEMO_MODE=true"
-    $envContent = $envContent -replace "SEED_ON_STARTUP=.*", "SEED_ON_STARTUP=true"
-    $envContent = $envContent -replace "DEMO_MODE=.*", "DEMO_MODE=false"
+    # Anchored: "DEMO_MODE=" is also the end of "NEXT_PUBLIC_DEMO_MODE=".
+    $envContent = $envContent -replace "(?m)^NEXT_PUBLIC_DEMO_MODE=[^\r\n]*", "NEXT_PUBLIC_DEMO_MODE=true"
+    $envContent = $envContent -replace "(?m)^SEED_ON_STARTUP=[^\r\n]*", "SEED_ON_STARTUP=true"
+    $envContent = $envContent -replace "(?m)^DEMO_MODE=[^\r\n]*", "DEMO_MODE=true"
     Set-Content $EnvFile $envContent -NoNewline
 }
 Ok "Demo mode configured"

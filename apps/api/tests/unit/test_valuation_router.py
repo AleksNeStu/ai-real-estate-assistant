@@ -14,8 +14,16 @@ from api.routers.valuation import price_forecast
 
 
 def _no_model(monkeypatch):
-    """The endpoint is tested without a model: the deterministic path."""
-    monkeypatch.setattr("tools.price_forecast_tools.resolve_tool_llm", lambda *args, **kwargs: None)
+    """The endpoint is tested without a model: the deterministic path.
+
+    The endpoint gets None for the model, and nothing may build one behind its
+    back - that would spend the deployment's key after the limit is reached.
+    """
+
+    def _refuse(**_kwargs):
+        raise AssertionError("the forecast built a model of its own")
+
+    monkeypatch.setattr("models.provider_factory.ModelProviderFactory.create_model", _refuse)
 
 
 class TestTheForecastEndpoint:

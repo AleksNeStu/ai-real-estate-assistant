@@ -81,7 +81,7 @@ def a_deployment_that_names_another_providers_model(monkeypatch):
     The deployment default is the whole point: one `DEFAULT_MODEL`, several
     possible providers, and a model id that belongs to one of them.
     """
-    monkeypatch.setattr(deps.settings, "demo_llm_mode", False)
+    monkeypatch.setattr(deps.settings, "llm_test_double", False)
     monkeypatch.setattr(deps.settings, "enable_multi_key_fallback", False)
     monkeypatch.setattr(deps.settings, "default_provider", "openai")
     monkeypatch.setattr(deps.settings, "default_model", REFUSED_MODEL)

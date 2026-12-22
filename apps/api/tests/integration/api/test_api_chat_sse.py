@@ -119,7 +119,8 @@ def test_chat_sse_error_event_on_streaming_failure():
             assert f'"request_id": "{test_request_id}"' in body
             # The reader gets a sentence they can act on; the provider's own
             # error text stays in the log.
-            assert "temporarily unavailable" in body
+            assert "Please try again" in body
+            assert '"code": "model_unavailable"' in body
             assert "streaming failed" not in body
             # Stream should still terminate properly
             assert "data: [DONE]" in body

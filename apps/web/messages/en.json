@@ -1233,7 +1233,8 @@
       "coordinates": "Coordinates: {latitude}, {longitude}"
     },
     "noSummary": "No summary for this area.",
-    "aiLabel": "AI summary — not a source"
+    "aiLabel": "AI summary — not a source",
+    "askSummary": "Ask AI about this area"
   },
   "settings": {
     "title": "Settings",
@@ -1532,7 +1533,7 @@
     },
     "poweredBy": {
       "title": "Powered by:",
-      "description": "Multi-provider LLM routing with tool integrations for search, price analysis, and mortgage calculations."
+      "description": "A real AI model answers here. It searches this catalogue and runs the calculators. Check the figures before you rely on them."
     },
     "debug": {
       "trace": "Debug trace ({count})",
@@ -4291,7 +4292,7 @@
         "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
         "code2": "cd ai-real-estate-assistant && cp deploy/compose/.env.example deploy/compose/.env",
         "code3": "docker compose -f deploy/compose/docker-compose.yml up --build",
-        "code4": "→ web :3082 · api :8082/docs · no keys needed",
+        "code4": "→ web :3082 · api :8082/docs · search needs no key, the assistant needs one",
         "copy": "Copy commands",
         "copied": "Copied"
       },
@@ -4585,7 +4586,9 @@
     "demoPill": "Demo mode — a model we pay for, no keys",
     "demoStrip": {
       "note": "Exploring costs nothing; a real deployment uses the provider key you bring.",
-      "cta": "Run it with your own key →"
+      "cta": "Run it with your own key →",
+      "noModelPill": "Demo data, no AI model yet",
+      "noModelNote": "Search, the map and the calculators work. The assistant answers once a provider key is added."
     },
     "github": "GitHub",
     "openApp": "Open the app",
@@ -4796,5 +4799,45 @@
       "Press Save Search.",
       "New matches and price drops come to you."
     ]
+  },
+  "model": {
+    "reasons": {
+      "notConfigured": {
+        "title": "No AI model is connected yet.",
+        "body": "Search and the calculators work without one. To ask questions, use your own key or add one to the server settings."
+      },
+      "budgetSpent": {
+        "title": "Today's free answers are used up",
+        "body": "New ones open {when}. Search and the calculators keep working. With your own key there is no such limit."
+      },
+      "visitorLimit": {
+        "title": "You have used your free questions for now",
+        "body": "You can ask again {when}, or go on now with your own key."
+      },
+      "ownKeyRefused": {
+        "title": "The provider refused your key",
+        "body": "Check that the key is complete, active and belongs to this provider."
+      },
+      "ownKeyLimit": {
+        "title": "Your provider account has no requests or credit left",
+        "body": "Top it up or wait. You can also remove the key and use the free answers."
+      },
+      "unavailable": {
+        "title": "The AI provider does not answer right now",
+        "body": "Please try again in a moment."
+      }
+    },
+    "ownKey": {
+      "open": "Use your own key",
+      "title": "Answer with your own key",
+      "intro": "Your questions go to the provider you choose, on your account.",
+      "provider": "Provider",
+      "key": "API key",
+      "privacy": "The key stays in this browser tab and is sent with each question. The server does not store it.",
+      "save": "Use this key",
+      "cancel": "Cancel",
+      "active": "Your {provider} key answers",
+      "forget": "Remove key"
+    }
   }
 }

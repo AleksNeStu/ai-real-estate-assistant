@@ -16,6 +16,7 @@ import type {
   PromptTemplateInfo,
   PromptTemplateApplyResponse,
 } from '../types';
+import { ownModelHeaders } from '../model-key';
 
 import {
   getApiUrl,
@@ -58,7 +59,7 @@ export async function resetRagKnowledge(): Promise<RagResetResponse> {
 export async function ragQa(request: RagQaRequest): Promise<RagQaResponse> {
   const response = await fetch(`${getApiUrl()}/rag/qa`, {
     method: 'POST',
-    headers: buildHeaders(),
+    headers: buildHeaders(ownModelHeaders()),
     body: JSON.stringify(request),
   });
   return handleResponse<RagQaResponse>(response);

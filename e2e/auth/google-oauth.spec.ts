@@ -241,7 +241,7 @@ async function signInWithGoogle(page: Page, options: { redirectUri?: string } = 
           oauth: { google: true, apple: false },
         },
         email: { enabled: false, provider: 'dummy' },
-        llm: { demo_llm_mode: true, mode: 'local-model', provider: 'minimax', model: 'MiniMax-M3.1-Flash' },
+        llm: { mode: 'test-double', provider: 'minimax', model: 'MiniMax-M3.1-Flash' },
         data: { demo_data_mode: true },
         ingest: { formats: ['.xlsx', '.xls', '.ods', '.csv'], excel: true, register: false },
         lead_capture: { waitlist_enabled: false },

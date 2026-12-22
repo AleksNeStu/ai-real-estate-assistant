@@ -1978,7 +1978,7 @@ Cancel a running bulk job. Only jobs in 'pending' or 'running' status can be can
 
 **Tags**: Capabilities
 
-Reports the enabled authentication providers, whether e-mail is really sent, and whether error tracking is configured. The demo flags are published split - the canned model, the seeded catalogue - so a deployment that answers with a real model never reads as a demo. The ingestion keys say which file formats the deployment can read and whether it holds the official register - true when it holds it, false when it holds none, and null when the deployment could not be asked. The frontend uses it to hide features the deployment cannot serve. A caller on the deployment's privileged list also gets the build it is talking to.
+Reports the enabled authentication providers, whether e-mail is really sent, and whether error tracking is configured. `llm.mode` says whether a model answers (`provider`) or the deployment has none (`none`), and `llm.own_key_providers` whose keys a visitor may bring. The ingestion keys say which file formats the deployment can read and whether it holds the official register - true when it holds it, false when it holds none, and null when the deployment could not be asked. The frontend uses it to hide features the deployment cannot serve. A caller on the deployment's privileged list also gets the build it is talking to.
 
 **Responses**
 
@@ -2053,7 +2053,7 @@ Process a chat message using the hybrid agent with session persistence. Requires
 
 **Tags**: Chat (Free Tier), Chat
 
-Free tier chat — no API key required. Uses the free LLM provider cascade configured by FREE_TIER_PROVIDER_CASCADE (the repository default is MiniMax → Ollama → OpenRouter free → Google Flash) with hourly/daily rate limits per client IP.
+Free tier chat — no API key required. Uses the free LLM provider cascade configured by FREE_TIER_PROVIDER_CASCADE (by default MiniMax → Groq → Ollama → OpenRouter free) with hourly/daily rate limits per client IP.
 
 **Parameters**
 

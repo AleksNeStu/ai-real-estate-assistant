@@ -292,8 +292,7 @@ def async_client():
         return "test-api-key"
 
     async def override_get_llm():
-        # Mock LLM
-        return MockLLM()
+        return TestDoubleLLM()
 
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_api_key] = override_get_api_key
