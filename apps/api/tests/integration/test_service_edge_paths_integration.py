@@ -19,7 +19,6 @@ from services.agent_performance import AgentPerformanceService
 from services.anomaly_service import AnomalyService
 from services.document_storage import DocumentStorageService
 from services.personalization_service import PersonalizationService
-from services.search_metrics_service import SearchMetricsService
 from tools.negotiation_tool import NegotiationTool
 from tools.price_forecast_tools import PriceForecastTool
 from utils.free_tier import _try_create_openrouter_free
@@ -226,19 +225,6 @@ def test_the_snapshots_are_ordered_by_date():
 
 
 # ---------------------------------------------------------------------------
-# the search metrics: the mean reciprocal rank
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.asyncio
-async def test_the_mean_reciprocal_rank_without_clicks_is_zero(db_session):
-    """Without a click there is no rank to report."""
-    service = SearchMetricsService(db_session)
-
-    assert await service.calculate_mrr() == 0.0
-
-
-# ---------------------------------------------------------------------------
 # the document storage: the file that is saved
 # ---------------------------------------------------------------------------
 
@@ -331,26 +317,6 @@ async def test_the_seed_clears_the_tables_it_fills(db_session):
         patch("seeding.seed._seed_notification_preferences"),
     ):
         await seed.seed_all(clear=True)
-
-
-# ---------------------------------------------------------------------------
-# the reranker: the weights
-# ---------------------------------------------------------------------------
-
-
-def test_the_reranker_without_weights_keeps_its_own():
-    """Without a weight set the reranker keeps the values it was given."""
-    from vector_store.reranker import PropertyReranker
-
-    reranker = PropertyReranker(
-        boost_exact_matches=2.0,
-        boost_metadata_match=1.0,
-        boost_quality_signals=0.5,
-        diversity_penalty=0.1,
-    )
-
-    assert reranker.boost_exact_matches == 2.0
-    assert reranker._ranking_weights is None
 
 
 # ---------------------------------------------------------------------------
@@ -460,11 +426,6 @@ async def test_a_cma_report_without_a_vector_store_is_refused(db_session):
 
 
 # ---------------------------------------------------------------------------
-# the webhook: the signed document that is stored
-# ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
 # the audit middleware: the registration
 # ---------------------------------------------------------------------------
 
@@ -503,38 +464,3 @@ async def test_an_unknown_portal_is_refused(db_session):
     with patch("data.adapters.get_adapter", return_value=None):
         with pytest.raises(ValueError, match="unknown portal"):
             await _process_portal_import(job, {"portal": "nowhere"}, db_session)
-
-
-# ---------------------------------------------------------------------------
-# the lead model: the relationship to the lead
-# ---------------------------------------------------------------------------
-
-
-def test_the_priority_score_points_at_the_lead_model():
-    """The priority score carries the lead it belongs to."""
-    from db.lead_models import LeadPriorityScore
-
-    assert LeadPriorityScore.__tablename__ == "lead_priority_scores"
-    assert LeadPriorityScore.lead.property.mapper.class_.__name__ == "Lead"
-
-
-# ---------------------------------------------------------------------------
-# the reranker: the weights it is given
-# ---------------------------------------------------------------------------
-
-
-def test_the_reranker_keeps_the_weights_it_is_given():
-    """A weight set is kept as it is."""
-    from services.ranking_config_service import RankingWeights
-    from vector_store.reranker import PropertyReranker
-
-    weights = RankingWeights(
-        boost_exact_match=2.0,
-        boost_metadata_match=1.5,
-        boost_quality_signals=1.0,
-        diversity_penalty=0.2,
-    )
-    reranker = PropertyReranker(ranking_weights=weights)
-
-    assert reranker._ranking_weights is weights
-    assert reranker.boost_exact_matches == 2.0

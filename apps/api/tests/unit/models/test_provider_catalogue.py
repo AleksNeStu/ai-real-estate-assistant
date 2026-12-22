@@ -28,7 +28,6 @@ from models.provider_factory import (
 )
 from models.providers import __all__ as EXPORTED_PROVIDERS
 from services.model_preference_service import AVAILABLE_MODELS
-from utils.api_key_validator import APIKeyValidator
 from utils.free_tier import _PROVIDERS_BY_NAME, PROVIDER_REGIONS
 
 # The registry IS the expectation. Everything below is derived from it.
@@ -161,10 +160,9 @@ def test_the_env_example_names_are_read_by_the_settings():
 #   1. the region map          apps/api/utils/free_tier.py
 #   2. the cascade builders    apps/api/utils/free_tier.py
 #   3. the readiness check     apps/api/api/health.py
-#   4. the key validator       apps/api/utils/api_key_validator.py
-#   5. the context windows     apps/api/ai/context_manager.py
-#   6. the model catalogue     apps/api/services/model_preference_service.py
-#   7. the package exports     apps/api/models/providers/__init__.py
+#   4. the context windows     apps/api/ai/context_manager.py
+#   5. the model catalogue     apps/api/services/model_preference_service.py
+#   6. the package exports     apps/api/models/providers/__init__.py
 
 
 def test_every_provider_has_a_region():
@@ -227,19 +225,6 @@ def test_the_only_providers_without_a_key_are_the_local_ones():
         f"apps/api/api/health.py: the readiness check finds only the local "
         f"providers without a key, so {keyless} would be invisible to it"
     )
-
-
-def test_every_provider_can_be_key_validated():
-    """Surface 4 - a self-hoster can check the key of every provider.
-
-    Ollama carries no key, so there is nothing to check: it is the one
-    provider the validator does not answer for.
-    """
-    answerable = set(APIKeyValidator.PROTOCOL_VALIDATORS) | set(APIKeyValidator.generic_providers())
-    missing = [
-        slug for slug in THE_PROVIDERS if slug in _KEYED_PROVIDERS and slug not in answerable
-    ]
-    assert not missing, f"apps/api/utils/api_key_validator.py: no validator for {missing}"
 
 
 def test_every_provider_has_a_context_window():

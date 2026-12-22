@@ -61,14 +61,11 @@ def build_bandit_cmd(python_exe: str) -> list[str]:
         "analytics",
         "config",
         "data",
-        "i18n",
         "models",
         "notifications",
-        "rules",
         "tools",
         "utils",
         "vector_store",
-        "workflows",
     ]
     existing_targets = [target for target in targets if Path(target).exists()]
     cmd = [
@@ -170,7 +167,7 @@ WINDOWS_WORKERS = "8"
 
 def build_unit_tests_cmd(python_exe: str) -> list[str]:
     # On Windows, pytest-xdist can cause MemoryError due to file locking
-    # (TASK-017: Production Deployment Optimization). The ini of the project
+    # (Production Deployment Optimization). The ini of the project
     # asks for `-n auto` in its addopts, and one worker per core is what
     # brings that MemoryError, so the count is capped here. The run cannot
     # simply be serial: every test that builds the application waits for the
@@ -223,7 +220,6 @@ def build_unit_diff_coverage_gate_cmd(
         "--exclude",
         "scripts/*",
         "--exclude",
-        "workflows/*",
         # A migration is a declarative script that no test imports, so its
         # lines can never be covered. Counting them made the gate
         # structurally unpassable for any change that adds a migration.
@@ -256,7 +252,6 @@ def build_unit_critical_coverage_gate_cmd(python_exe: str) -> list[str]:
         "--include",
         "api/routers/*.py",
         "--include",
-        "rules/*.py",
         "--include",
         "models/provider_factory.py",
         "--include",
@@ -282,7 +277,6 @@ def build_integration_diff_coverage_gate_cmd(
         "--exclude",
         "scripts/*",
         "--exclude",
-        "workflows/*",
         # A migration is a declarative script that no test imports, so its
         # lines can never be covered.
         "--exclude",

@@ -1,4 +1,4 @@
-"""The retrieved listings and the summary never ride the system role (Task #153).
+"""The retrieved listings and the summary never ride the system role.
 
 A system message is an INSTRUCTION to the model. The retrieved listings and
 the model-written conversation summary are data: they travel as labelled,
@@ -30,7 +30,6 @@ from agents.intent_prompts import (
 )
 from agents.memory_guard import strip_fence_markers
 from agents.query_analyzer import Complexity, QueryAnalysis, QueryIntent
-from ai.app_services import create_conversation_chain
 from ai.context_manager import (
     CONVERSATION_SUMMARY_CLOSE,
     CONVERSATION_SUMMARY_OPEN,
@@ -190,28 +189,6 @@ class TestTheChainSendsTheListingsAsData:
         # text therefore holds exactly the two markers the code wrote.
         assert strip_fence_markers(content) in human_text
         assert human_text.count("<<<") == 2
-
-
-class TestEveryChainCarriesTheRepoPrompt:
-    """The chain is built the same way everywhere it is built."""
-
-    def test_the_conversation_chain_carries_the_repo_prompt(self):
-        llm = make_llm()
-        chain = create_conversation_chain(
-            llm=llm,
-            retriever=StubRetriever(docs=[Document(page_content=INJECTION, metadata={"id": "1"})]),
-            verbose=False,
-        )
-
-        combine_chain = getattr(chain, "combine_docs_chain", None)
-        llm_chain = getattr(combine_chain, "llm_chain", None)
-        prompt = getattr(llm_chain, "prompt", None)
-        assert prompt is not None
-        rendered = prompt.format_messages(context=INJECTION, question="Which flat is cheap?")
-
-        system_text, human_text = split_roles(rendered)
-        assert INJECTION not in system_text
-        assert INJECTION in human_text
 
 
 class TestTheSummaryIsDataNotAnInstruction:

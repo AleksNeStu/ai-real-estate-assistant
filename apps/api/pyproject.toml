@@ -3,7 +3,7 @@ name = "ai-real-estate-assistant"
 version = "5.11.0"
 description = "AI-powered real estate assistant with FastAPI backend and Next.js frontend"
 authors = [
-    {name = "Alex Nesterovich", email = "alex@example.com"}
+    {name = "NestLab Tech"}
 ]
 license = {text = "MIT"}
 readme = "README.md"
@@ -45,18 +45,17 @@ dependencies = [
     "email-validator>=2.1.0,<3.0.0",
     "defusedxml>=0.7.1,<1.0.0",  # XXE protection for XML parsing
     "reportlab>=4.0.0,<5.0.0",
-    # Push notifications (Task #63)
-    "pywebpush>=2.0.0,<3.0.0",
-    # Web scraping (Task #72)
+    # Push notifications
+    # Web scraping
     "beautifulsoup4>=4.12.0,<5.0.0",
     "lxml>=6.1.0,<7.0.0",
-    # Response caching (Task #55)
+    # Response caching
     "redis>=5.0.0,<9.0.0",
-    # Error tracking & APM (Task #56)
+    # Error tracking & APM
     "sentry-sdk[fastapi]>=2.0.0,<3.0.0",
     # Retry logic for data adapters
     "backoff>=2.0.0,<3.0.0",
-    # Excel data loader (Task #110)
+    # Excel data loader
     "openpyxl>=3.1.0,<4.0.0",
     "urllib3>=2.7.0",
     "pillow>=13.0.0",  # heap overflow / argument injection fixes in 13.0.0
@@ -127,7 +126,7 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["api*", "agents*", "analytics*", "config*", "models*", "notifications*", "workflows*", "tools*", "utils*", "vector_store*", "i18n*", "data*", "rules*", "ai*"]
+include = ["api*", "agents*", "analytics*", "config*", "models*", "notifications*", "tools*", "utils*", "vector_store*", "data*", "ai*"]
 exclude = ["frontend*", "tests*", "assets*", "artifacts*", "node_modules*"]
 
 [tool.ruff]
@@ -151,7 +150,6 @@ ignore = ["E501"]
 "agents/services/__init__.py" = ["I001", "F401"]
 "agents/services/crm_connector.py" = ["I001"]
 "agents/services/data_enrichment.py" = ["I001"]
-"workflows/pipeline.py" = ["I001"]
 
 [tool.pytest.ini_options]
 minversion = "6.0"

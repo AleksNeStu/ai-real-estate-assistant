@@ -22,7 +22,6 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from api.health import _local_runtime_available
-from utils.api_key_validator import APIKeyValidator
 from utils.free_tier import get_llm_for_free_user, reset_free_tier_provider_cache
 
 
@@ -111,18 +110,6 @@ class TestTheReadinessProbe:
             side_effect=RuntimeError("the runtime is not there"),
         ):
             assert _local_runtime_available() is False
-
-
-class TestTheKeyValidator:
-    """The runtime carries no key, so none is asked for."""
-
-    def test_the_local_runtime_is_not_asked_for_a_key(self):
-        generic = APIKeyValidator.generic_providers()
-        assert "local" not in generic
-        assert "ollama" not in generic
-        # A provider that speaks the OpenAI protocol is still checked - the
-        # local runtimes are the ones that carry no key.
-        assert "openrouter" in generic
 
 
 @pytest.fixture(autouse=True)

@@ -27,11 +27,10 @@ from core.jwt import create_access_token
 from data.schemas import Property, PropertyCollection, PropertyType
 from db.database import Base, create_engine
 from db.models import (
-    DataSourceDB,  # noqa: F401 - Import to register model with Base (Task #79)
-    DataSourceSyncHistory,  # noqa: F401 - Import to register model with Base (Task #79)
+    DataSourceDB,  # noqa: F401 - Import to register model with Base
+    DataSourceSyncHistory,  # noqa: F401 - Import to register model with Base
     MarketAnomaly,  # noqa: F401 - Import to register model with Base
 )
-from vector_store.reranker import PropertyReranker
 
 
 def _install_stub_module(module_name: str, attrs: dict[str, object] | None = None) -> None:
@@ -169,12 +168,6 @@ def sample_documents(sample_properties):
         )
         documents.append(doc)
     return documents
-
-
-@pytest.fixture
-def reranker():
-    """Fixture for property reranker."""
-    return PropertyReranker()
 
 
 # === Async Database Fixtures ===
@@ -448,7 +441,7 @@ async def unauth_client() -> AsyncGenerator[AsyncClient, None]:
 
 
 # =============================================================================
-# Fixtures for User Activity Analytics (Task #82)
+# Fixtures for User Activity Analytics
 # =============================================================================
 
 
@@ -456,7 +449,7 @@ async def unauth_client() -> AsyncGenerator[AsyncClient, None]:
 def user_activity_service(db_session):
     """Create a UserActivityService instance for testing.
 
-    Task #82: User Activity Analytics
+    User Activity Analytics
     """
     from services.user_activity_service import UserActivityService
 
