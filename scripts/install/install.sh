@@ -28,7 +28,7 @@ TIMEOUT="${AIRE_TIMEOUT:-300}"
 COMPOSE_FILE="deploy/compose/docker-compose.yml"
 ENV_FILE="deploy/compose/.env"
 ENV_EXAMPLE="deploy/compose/.env.example"
-DATA_DIRS="chroma_db data/audit .preferences .notifications .sessions uploads"
+DATA_DIRS="state chroma_db data/audit .preferences .notifications .sessions uploads"
 
 log() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 info() { printf '    %s\n' "$*"; }
@@ -37,7 +37,7 @@ die() {
     printf 'To finish it by hand, from the checkout:\n' >&2
     printf '  cd %s\n' "$TARGET_DIR" >&2
     printf '  cp %s %s      # only if the .env is missing\n' "$ENV_EXAMPLE" "$ENV_FILE" >&2
-    printf '  mkdir -p deploy/compose/{chroma_db,data/audit,.preferences,.notifications,.sessions,uploads}\n' >&2
+    printf '  mkdir -p deploy/compose/{state,chroma_db,data/audit,.preferences,.notifications,.sessions,uploads}\n' >&2
     printf '  docker compose -f %s up --build -d\n' "$COMPOSE_FILE" >&2
     exit 1
 }
@@ -101,8 +101,7 @@ else
     # the line does not expose a published secret.
     sed -i.bak \
         -e "s|^API_ACCESS_KEY=.*|API_ACCESS_KEY=$API_KEY|" \
-        -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$PG_PASSWORD|" \
-        -e "s|^DATABASE_URL=.*|DATABASE_URL=postgresql+asyncpg://sprav_dev:$PG_PASSWORD@postgres:5432/realestate_db|" \
+        -e "s|REPLACE_WITH_SECURE_POSTGRES_PASSWORD|$PG_PASSWORD|" \
         -e "s|^SEARXNG_SECRET=.*|SEARXNG_SECRET=$SEARXNG_SECRET|" \
         -e "s|REPLACE_WITH_SECURE_JWT_SECRET_32_CHARS|$JWT_SECRET|" \
         "$TMP_ENV"
@@ -125,7 +124,7 @@ done
 # Linux Docker creates them as root, so they need write access for that user;
 # on macOS and Windows Docker's own permissions already allow it.
 if [ "$(uname -s)" = "Linux" ]; then
-    chmod -R a+rwX deploy/compose/chroma_db deploy/compose/data/audit \
+    chmod -R a+rwX deploy/compose/state deploy/compose/chroma_db deploy/compose/data/audit \
         deploy/compose/.preferences deploy/compose/.notifications deploy/compose/.sessions \
         deploy/compose/uploads 2>/dev/null || true
 fi

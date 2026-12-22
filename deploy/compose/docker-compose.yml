@@ -91,7 +91,9 @@ services:
       - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-20}
       - DB_POOL_TIMEOUT_SECONDS=${DB_POOL_TIMEOUT_SECONDS:-30}
       - DB_POOL_RECYCLE_SECONDS=${DB_POOL_RECYCLE_SECONDS:-3600}
-      - DATABASE_URL=${DATABASE_URL:-sqlite+aiosqlite:///./data/auth.db}
+      # Accounts, leads and saved work. The file lives in ./state, so it
+      # outlives the container. For Postgres see DATABASE_URL in .env.example.
+      - DATABASE_URL=${DATABASE_URL:-sqlite+aiosqlite:////app/state/auth.db}
       - POOL_MAX_WORKERS=${POOL_MAX_WORKERS:-10}
       # Auth configuration
       - AUTH_JWT_ENABLED=${AUTH_JWT_ENABLED:-true}
@@ -120,6 +122,7 @@ services:
       # Auto-seed on startup (set to "true" for fresh dev/demo data)
       - SEED_ON_STARTUP=${SEED_ON_STARTUP:-false}
     volumes:
+      - ./state:/app/state
       - ./chroma_db:/app/chroma_db
       - ./data/audit:/app/data/audit
       - ./.preferences:/app/.preferences

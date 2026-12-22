@@ -31,7 +31,7 @@ $Timeout = if ($env:AIRE_TIMEOUT) { [int]$env:AIRE_TIMEOUT } else { 300 }
 $ComposeFile = 'deploy/compose/docker-compose.yml'
 $EnvFile = 'deploy/compose/.env'
 $EnvExample = 'deploy/compose/.env.example'
-$DataDirs = @('chroma_db', 'data/audit', '.preferences', '.notifications', '.sessions', 'uploads')
+$DataDirs = @('state', 'chroma_db', 'data/audit', '.preferences', '.notifications', '.sessions', 'uploads')
 
 function Write-Step { param([string]$Message) Write-Host "`n==> $Message" -ForegroundColor Cyan }
 function Write-Info { param([string]$Message) Write-Host "    $Message" }
@@ -100,8 +100,7 @@ if (Test-Path $EnvFile) {
     # The placeholders in the example are literal - a stack started with them
     # would carry a public secret and a public database password.
     $content = $content -replace '(?m)^API_ACCESS_KEY=.*$', "API_ACCESS_KEY=$apiKey"
-    $content = $content -replace '(?m)^POSTGRES_PASSWORD=.*$', "POSTGRES_PASSWORD=$pgPassword"
-    $content = $content -replace '(?m)^DATABASE_URL=.*$', "DATABASE_URL=postgresql+asyncpg://sprav_dev:${pgPassword}@postgres:5432/realestate_db"
+    $content = $content -replace 'REPLACE_WITH_SECURE_POSTGRES_PASSWORD', $pgPassword
     $content = $content -replace '(?m)^SEARXNG_SECRET=.*$', "SEARXNG_SECRET=$(New-RandomHex)"
     # The JWT secret is commented out in the example; it is filled in anyway,
     # so uncommenting the line does not expose a published secret.

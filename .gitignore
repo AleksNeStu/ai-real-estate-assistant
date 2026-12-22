@@ -57,6 +57,7 @@ last.md
 chroma_db/
 deploy/compose/data/audit/
 deploy/compose/uploads/
+deploy/compose/state/
 
 # Local research and private materials (do not commit)
 docs/research/

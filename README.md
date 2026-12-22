@@ -205,8 +205,8 @@ cp deploy/compose/.env.example deploy/compose/.env
 # The backend runs as uid 999 and writes its state into these directories.
 # On Linux Docker creates them as root, so they need write access for that
 # user; on macOS and Windows Docker's own permissions already allow it.
-mkdir -p deploy/compose/{chroma_db,data/audit,.preferences,.notifications,.sessions,uploads}
-chmod -R a+rwX deploy/compose/{chroma_db,data/audit,.preferences,.notifications,.sessions,uploads}
+mkdir -p deploy/compose/{state,chroma_db,data/audit,.preferences,.notifications,.sessions,uploads}
+chmod -R a+rwX deploy/compose/{state,chroma_db,data/audit,.preferences,.notifications,.sessions,uploads}
 docker compose -f deploy/compose/docker-compose.yml up --build
 # Frontend: http://localhost:3082 · API: http://localhost:8082/docs
 ```
