@@ -2332,59 +2332,39 @@ export interface NeighborhoodSummaryResponse {
   summary: string;
 }
 
-/** Request to send a test notification. */
-export interface NotificationPreviewRequest {
-  channel?: string;
-  notification_type?: string;
-}
-
-/** Response after sending a test notification. */
-export interface NotificationPreviewResponse {
-  channel: string;
-  message: string;
-  notification_type: string;
-  success: boolean;
-}
-
-/** User notification settings (Task #86). */
+/** What the alerts about saved searches do for one person. */
 export interface NotificationSettings {
   alert_frequency?: string;
   daily_digest_time?: string;
   email_enabled?: boolean;
-  expert_mode?: boolean;
-  in_app_enabled?: boolean;
-  market_updates_enabled?: boolean;
-  marketing_emails?: boolean;
   new_listings_enabled?: boolean;
   price_alerts_enabled?: boolean;
   price_drop_threshold?: number;
-  push_enabled?: boolean;
   quiet_hours_end?: string | null;
   quiet_hours_start?: string | null;
   saved_search_enabled?: boolean;
-  unsubscribe_token?: string | null;
   unsubscribed_at?: string | null;
-  unsubscribed_types?: string[] | null;
   weekly_digest_day?: string;
 }
 
-/** Update payload for notification settings (partial updates allowed). */
+/** A change of the alerts. What is left out stays as it is. */
 export interface NotificationSettingsUpdate {
-  alert_frequency?: string | null;
+  alert_frequency?: "instant" | "daily" | "weekly" | null;
   daily_digest_time?: string | null;
   email_enabled?: boolean | null;
-  expert_mode?: boolean | null;
-  in_app_enabled?: boolean | null;
-  market_updates_enabled?: boolean | null;
-  marketing_emails?: boolean | null;
   new_listings_enabled?: boolean | null;
   price_alerts_enabled?: boolean | null;
   price_drop_threshold?: number | null;
-  push_enabled?: boolean | null;
   quiet_hours_end?: string | null;
   quiet_hours_start?: string | null;
   saved_search_enabled?: boolean | null;
   weekly_digest_day?: string | null;
+}
+
+/** Whether a test letter left the deployment. */
+export interface NotificationTestResponse {
+  sent: boolean;
+  reason?: "no_mail_server" | "refused" | null;
 }
 
 export interface NotificationsAdminStats {
@@ -2860,30 +2840,6 @@ export interface Property {
 
 /** Enumeration of property types. */
 export type PropertyType = "apartment" | "house" | "studio" | "loft" | "townhouse" | "other";
-
-/** Schema for creating a push subscription. */
-export interface PushSubscriptionCreate {
-  /** Push subscription endpoint URL */
-  endpoint: string;
-  /** VAPID keys with p256dh and auth */
-  keys: Record<string, string>;
-}
-
-/** Schema for list of push subscriptions. */
-export interface PushSubscriptionListResponse {
-  items: PushSubscriptionResponse[];
-  total: number;
-}
-
-/** Schema for push subscription response. */
-export interface PushSubscriptionResponse {
-  created_at: string;
-  device_name?: string | null;
-  endpoint: string;
-  id: string;
-  is_active: boolean;
-  last_used_at?: string | null;
-}
 
 export interface RagQaRequest {
   /** Citation format style: inline, footnote, or endnote */
@@ -3774,12 +3730,6 @@ export interface ValuationResponse {
   high?: number | null;
   notes?: string[];
   comparables?: ValuationComparable[];
-}
-
-/** Schema for VAPID public key response. */
-export interface VapidPublicKeyResponse {
-  enabled: boolean;
-  public_key: string;
 }
 
 export interface VerifyCodeBody {

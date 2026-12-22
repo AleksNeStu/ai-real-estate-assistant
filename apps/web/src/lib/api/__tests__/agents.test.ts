@@ -1,7 +1,7 @@
 /**
  * Tests for agents.ts API module.
- * Covers all exported functions for both Agent Performance Analytics (Task #56)
- * and Agent/Broker API (Task #45).
+ * Covers all exported functions for both Agent Performance Analytics
+ * and Agent/Broker API.
  */
 
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
@@ -281,7 +281,7 @@ describe('agents.ts API', () => {
   });
 
   // =========================================================================
-  // Agent Performance Analytics (Task #56)
+  // Agent Performance Analytics
   // =========================================================================
 
   describe('getAgentMetrics', () => {
@@ -522,7 +522,7 @@ describe('agents.ts API', () => {
   });
 
   // =========================================================================
-  // Agent/Broker API (Task #45)
+  // Agent/Broker API
   // =========================================================================
 
   describe('getAgents', () => {

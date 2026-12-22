@@ -5,7 +5,7 @@
  */
 
 // ============================================
-// Lead Scoring Types (Task #55)
+// Lead Scoring Types
 // ============================================
 
 export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'converted' | 'lost';

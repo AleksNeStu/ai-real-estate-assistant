@@ -1,7 +1,7 @@
 /**
  * The shared type declarations of the frontend.
  *
- * Split out of the former `src/lib/types.ts` (Task #181) into one module per
+ * Split out of the former `src/lib/types.ts` into one module per
  * domain. This barrel re-exports every type the old module exposed, so an
  * import of `@/lib/types` keeps working unchanged.
  */
@@ -121,8 +121,7 @@ export type {
 export type {
   NotificationSettings,
   NotificationSettingsUpdate,
-  NotificationPreviewRequest,
-  NotificationPreviewResponse,
+  NotificationTestResponse,
   AlertFrequency,
   SavedSearch,
   SavedSearchCreate,

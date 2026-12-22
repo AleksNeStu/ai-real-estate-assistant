@@ -66,7 +66,7 @@ export interface TCOResult {
   breakdown: Record<string, number>;
 }
 
-// Task #52: Enhanced TCO types
+// Enhanced TCO types
 export interface TCOProjection {
   year: number;
   cumulative_cost: number;
@@ -126,7 +126,7 @@ export interface TCOComparisonResult {
   priority_score_b: number;
 }
 
-// Task #42: Rent vs Buy Calculator
+// Rent vs Buy Calculator
 export interface RentVsBuyInput {
   property_price: number;
   monthly_rent: number;

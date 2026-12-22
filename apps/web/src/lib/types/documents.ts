@@ -5,7 +5,7 @@
  */
 
 // =============================================================================
-// Document Management Types (Task #43)
+// Document Management Types
 // =============================================================================
 
 export type DocumentCategory = 'contract' | 'inspection' | 'photo' | 'financial' | 'other';
@@ -70,7 +70,7 @@ export interface ExpiringDocumentsResponse {
 }
 
 // =============================================================================
-// E-Signature Types (Task #57)
+// E-Signature Types
 // =============================================================================
 
 export type TemplateType = 'rental_agreement' | 'purchase_offer' | 'lease_renewal' | 'custom';

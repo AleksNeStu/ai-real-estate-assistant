@@ -7,7 +7,7 @@
 import type { Property } from './property';
 
 // =============================================================================
-// Agent Performance Analytics Types (Task #56)
+// Agent Performance Analytics Types
 // =============================================================================
 
 export type DealStatus =
@@ -195,7 +195,7 @@ export interface AgentsNeedingSupportResponse {
 }
 
 // =============================================================================
-// Agent/Broker Types (Task #45)
+// Agent/Broker Types
 // =============================================================================
 
 export type InquiryStatus = 'new' | 'read' | 'responded' | 'closed';

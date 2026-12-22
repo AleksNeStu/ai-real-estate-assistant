@@ -4,7 +4,7 @@
  * Part of the `@/lib/types` package.
  */
 
-// Neighborhood Quality Index types for TASK-020 and Task #40
+// Neighborhood Quality Index types
 
 /**
  * Detailed information about a single scoring factor
@@ -100,7 +100,7 @@ export interface NeighborhoodQualityResult {
   data_sources: string[];
   // The factors that could not be measured, and the reason
   components_without_data?: Record<string, string>;
-  // New fields for Task #40
+  // New fields
   city_comparison?: CityComparison;
   nearby_pois?: NearbyPOIs;
   data_freshness?: DataFreshness;
@@ -110,7 +110,7 @@ export interface NeighborhoodQualityResult {
   neighborhood?: string;
 }
 
-// Price History types for Task #38
+// Price History types
 export interface PriceSnapshot {
   id: string;
   property_id: string;
@@ -172,7 +172,7 @@ export interface MarketIndicators {
   listing_type?: 'sale' | 'rent';
 }
 
-// Area Comparison types for Task #84
+// Area Comparison types
 export interface AreaInsights {
   city: string;
   property_count: number;
@@ -198,7 +198,7 @@ export interface AreaComparison {
   comparison_timestamp: string;
 }
 
-// Task #51: Commute Time Analysis
+// Commute Time Analysis
 export type CommuteMode = 'driving' | 'walking' | 'bicycling' | 'transit';
 
 export interface CommuteTimeRequest {
@@ -261,7 +261,7 @@ export interface SavedDestination {
   is_default?: boolean;
 }
 
-// Task #53: Market Anomaly Detection
+// Market Anomaly Detection
 export type AnomalyType =
   'price_spike' | 'price_drop' | 'volume_spike' | 'volume_drop' | 'unusual_pattern';
 

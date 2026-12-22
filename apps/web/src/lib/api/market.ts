@@ -24,7 +24,7 @@ export { ApiError } from './client';
 /** The two markets the catalogue keeps apart: sale prices and monthly rents. */
 export type MarketListingType = 'sale' | 'rent';
 
-// Market API functions for Task #38: Price History & Trends
+// Market API: price history and trends
 export async function getPriceHistory(
   propertyId: string,
   limit: number = 100
@@ -89,7 +89,7 @@ export async function getMarketIndicators(
 }
 
 /**
- * Task #84: Compare two areas/cities side by side.
+ * Compare two areas/cities side by side.
  * Returns comparison metrics including price differences and property counts.
  */
 export async function compareAreas(city1: string, city2: string): Promise<AreaComparison> {
@@ -104,7 +104,7 @@ export async function compareAreas(city1: string, city2: string): Promise<AreaCo
 }
 
 /**
- * Task #84: Get detailed market insights for a single area.
+ * Get detailed market insights for a single area.
  */
 export async function getAreaInsights(city: string): Promise<AreaInsights> {
   const url = `${getApiUrl()}/market/area/${encodeURIComponent(city)}`;
@@ -118,7 +118,7 @@ export async function getAreaInsights(city: string): Promise<AreaInsights> {
 }
 
 // ============================================================================
-// Task #53: Market Anomaly Detection
+// Market Anomaly Detection
 // ============================================================================
 
 /**

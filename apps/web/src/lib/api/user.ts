@@ -1,5 +1,5 @@
 /**
- * User Profile API (Task #88), User Activity Analytics API (Task #82),
+ * User Profile API, User Activity Analytics API,
  * RAG API, Prompt Templates API, CRM Sync.
  */
 
@@ -102,7 +102,7 @@ export async function applyPromptTemplate(
 }
 
 // =============================================================================
-// User Activity Analytics API (Task #82)
+// User Activity Analytics API
 // =============================================================================
 
 /**
@@ -181,7 +181,7 @@ export async function exportUserActivityCSV(params?: {
 }
 
 // ============================================================
-// Task #88: User Profile Management
+// User Profile Management
 // ============================================================
 
 /**

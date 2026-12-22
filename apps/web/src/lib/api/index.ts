@@ -27,7 +27,7 @@ export type { ErrorTranslator } from './error-message';
 export {
   getNotificationSettings,
   updateNotificationSettings,
-  sendNotificationPreview,
+  sendTestLetter,
   unsubscribeByToken,
   getModelsCatalog,
   testModelRuntime,

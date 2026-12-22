@@ -1,526 +1,213 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Bell, Smartphone, Mail, Monitor } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Button } from '../ui/button';
-import { Label } from '../ui/label';
-import { MonoAnnotation } from '../ui/mono-annotation';
-import { SettingsPanel, SettingsRow } from './settings-panel';
-import {
-  getNotificationSettings,
-  updateNotificationSettings,
-  sendNotificationPreview,
-} from '@/lib/api';
-import {
-  NotificationSettings as SettingsType,
-  NotificationSettingsUpdate,
-  NotificationPreviewRequest,
-} from '@/lib/types';
-import {
-  isPushSupported,
-  requestNotificationPermission,
-  getNotificationPermission,
-} from '@/lib/push';
 
-const DAYS_OF_WEEK = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { MonoAnnotation } from '@/components/ui/mono-annotation';
+import { getNotificationSettings, sendTestLetter, updateNotificationSettings } from '@/lib/api';
+import type { NotificationSettings as Settings } from '@/lib/types';
+
+import { SettingsPanel, SettingsRow } from './settings-panel';
+
+const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const FREQUENCIES = ['instant', 'daily', 'weekly'] as const;
+const FIELD = 'h-8 rounded-md border border-input bg-background px-2 font-mono text-label';
 
 /**
- * What reaches the inbox.
+ * The letters about saved searches: whether they come, about what, and when.
  *
- * The kinds of alert and the channels they travel over are two lists, so
- * they are two ledgers: one rule opens each and every row is one switch
- * with the label that says what it is. The times are values, so they are
- * mono.
+ * Every control here changes what the alerts do. A setting nothing reads does
+ * not belong on the page.
  */
 export function NotificationSettings({ userEmail }: { userEmail: string | null }) {
-  const [settings, setSettings] = useState<SettingsType | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [pushPermissionStatus, setPushPermissionStatus] = useState<NotificationPermission | null>(
-    null
-  );
-  const [sendingPreview, setSendingPreview] = useState(false);
   const t = useTranslations('settings');
   const tWeekdays = useTranslations('shellComponents.weekdays');
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [failedToLoad, setFailedToLoad] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null);
+
+  const load = useCallback(async () => {
+    setFailedToLoad(false);
+    try {
+      setSettings(await getNotificationSettings());
+    } catch {
+      setFailedToLoad(true);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!userEmail) {
-      setLoading(false);
-      return;
-    }
-    fetchSettings();
-    checkPushStatus();
-  }, [userEmail]);
+    if (userEmail) load();
+  }, [userEmail, load]);
 
-  const fetchSettings = async () => {
-    try {
-      const data = await getNotificationSettings();
-      setSettings(data);
-      setError(null);
-    } catch {
-      setError(t('notifications.loadFailed'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const checkPushStatus = async () => {
-    if (isPushSupported()) {
-      const status = await getNotificationPermission();
-      setPushPermissionStatus(status);
-    }
-  };
-
-  if (!userEmail) {
+  if (!userEmail || !settings) {
+    const text = !userEmail
+      ? t('emailRequired')
+      : t(failedToLoad ? 'notifications.loadFailed' : 'notifications.loadingSettings');
     return (
-      <SettingsPanel title={t('notifications.title')} description={t('emailRequired')}>
-        <div />
-      </SettingsPanel>
-    );
-  }
-
-  if (loading) {
-    return (
-      <SettingsPanel title={t('notifications.title')} description={t('notifications.loadingSettings')}>
-        <div />
-      </SettingsPanel>
-    );
-  }
-
-  if (!settings) {
-    return (
-      <SettingsPanel title={t('notifications.title')} description={error || t('notifications.somethingWentWrong')}>
-        <div className="flex items-center gap-3 py-4">
-          <Button onClick={fetchSettings} variant="outline" size="sm">
+      <SettingsPanel title={t('notifications.title')} description={text}>
+        {failedToLoad ? (
+          <Button className="my-4" variant="outline" size="sm" onClick={load}>
             {t('notifications.retry')}
           </Button>
-        </div>
+        ) : (
+          <div />
+        )}
       </SettingsPanel>
     );
   }
 
-  const handleSave = async () => {
-    setSaving(true);
-    setError(null);
-    setSuccess(null);
+  const change = (part: Partial<Settings>) => setSettings({ ...settings, ...part });
+  const on = settings.email_enabled && settings.saved_search_enabled;
 
+  const run = async (action: () => Promise<{ text: string; failed: boolean }>) => {
+    setBusy(true);
+    setMessage(null);
     try {
-      const updateData: NotificationSettingsUpdate = {
-        price_alerts_enabled: settings.price_alerts_enabled,
-        new_listings_enabled: settings.new_listings_enabled,
-        saved_search_enabled: settings.saved_search_enabled,
-        market_updates_enabled: settings.market_updates_enabled,
-        alert_frequency: settings.alert_frequency,
-        email_enabled: settings.email_enabled,
-        push_enabled: settings.push_enabled,
-        in_app_enabled: settings.in_app_enabled,
-        quiet_hours_start: settings.quiet_hours_start,
-        quiet_hours_end: settings.quiet_hours_end,
-        price_drop_threshold: settings.price_drop_threshold,
-        daily_digest_time: settings.daily_digest_time,
-        weekly_digest_day: settings.weekly_digest_day,
-        expert_mode: settings.expert_mode,
-        marketing_emails: settings.marketing_emails,
-      };
-      const updated = await updateNotificationSettings(updateData);
-      setSettings(updated);
-      setSuccess(t('saved'));
+      setMessage(await action());
     } catch {
-      setError(t('error'));
+      setMessage({ text: t('error'), failed: true });
     } finally {
-      setSaving(false);
+      setBusy(false);
     }
   };
 
-  const toggleSetting = (key: keyof SettingsType) => {
-    if (key === 'unsubscribe_token' || key === 'unsubscribed_at' || key === 'unsubscribed_types') {
-      return;
-    }
-    setSettings({ ...settings, [key]: !settings[key] } as SettingsType);
-  };
+  const save = () =>
+    run(async () => {
+      const { unsubscribed_at: _, ...changes } = settings;
+      setSettings(await updateNotificationSettings(changes));
+      return { text: t('saved'), failed: false };
+    });
 
-  const updateSetting = <K extends keyof SettingsType>(key: K, value: SettingsType[K]) => {
-    setSettings({ ...settings, [key]: value });
-  };
-
-  const handleEnablePush = async () => {
-    const permission = await requestNotificationPermission();
-    setPushPermissionStatus(permission);
-    if (permission === 'granted') {
-      setSettings({ ...settings, push_enabled: true });
-    }
-  };
-
-  const handleSendPreview = async (channel: 'email' | 'push' | 'in_app') => {
-    setSendingPreview(true);
-    setError(null);
-    setSuccess(null);
-
-    try {
-      const request: NotificationPreviewRequest = {
-        channel,
-        notification_type: 'price_alert',
+  const test = () =>
+    run(async () => {
+      const { sent, reason } = await sendTestLetter();
+      if (sent) return { text: t('notifications.testSent', { email: userEmail }), failed: false };
+      return {
+        text: t(reason === 'no_mail_server' ? 'notifications.noMail' : 'notifications.testFailed'),
+        failed: true,
       };
-      const result = await sendNotificationPreview(request);
-      if (result.success) {
-        setSuccess(result.message);
-      } else {
-        setError(result.message);
+    });
+
+  const toggle = (id: string, label: string, checked: boolean, onChange: (on: boolean) => void) => (
+    <SettingsRow
+      label={
+        <Label htmlFor={id} className="cursor-pointer">
+          {label}
+        </Label>
       }
-    } catch {
-      setError(t('notifications.sendPreviewFailed'));
-    } finally {
-      setSendingPreview(false);
-    }
-  };
+      action={
+        <input
+          type="checkbox"
+          id={id}
+          className="h-4 w-4 rounded border-border"
+          checked={checked}
+          disabled={id !== 'alerts' && !on}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+      }
+    />
+  );
+
+  const time = (field: 'daily_digest_time' | 'quiet_hours_start' | 'quiet_hours_end', label: string) => (
+    <SettingsRow label={<Label htmlFor={field}>{label}</Label>}>
+      <input
+        type="time"
+        id={field}
+        className={FIELD}
+        disabled={!on}
+        value={settings[field] ?? ''}
+        onChange={(event) =>
+          change({ [field]: event.target.value || (field === 'daily_digest_time' ? '09:00' : null) })
+        }
+      />
+    </SettingsRow>
+  );
 
   return (
     <div className="flex flex-col gap-8">
-      <SettingsPanel
-        title={t('notifications.notificationTypes')}
-        description={t('notifications.notificationTypesDesc')}
-      >
+      <SettingsPanel title={t('notifications.title')} description={t('notifications.description')}>
+        {toggle('alerts', t('notifications.alerts'), on, (value) =>
+          change({ email_enabled: value, saved_search_enabled: value })
+        )}
+        {toggle('new_listings', t('notifications.newListings'), settings.new_listings_enabled, (value) =>
+          change({ new_listings_enabled: value })
+        )}
+        {toggle('price_drops', t('notifications.priceDrops'), settings.price_alerts_enabled, (value) =>
+          change({ price_alerts_enabled: value })
+        )}
         <SettingsRow
-          label={
-            <Label htmlFor="price_alerts" className="cursor-pointer">
-              {t('notifications.priceAlerts')}
-            </Label>
-          }
-          description={t('notifications.priceAlertsDesc')}
-          action={
-            <input
-              type="checkbox"
-              id="price_alerts"
-              className="h-4 w-4 rounded border-border"
-              checked={settings.price_alerts_enabled}
-              onChange={() => toggleSetting('price_alerts_enabled')}
-            />
-          }
-        />
-
-        <SettingsRow
-          label={
-            <Label htmlFor="new_listings" className="cursor-pointer">
-              {t('notifications.newListings')}
-            </Label>
-          }
-          description={t('notifications.newListingsDesc')}
-          action={
-            <input
-              type="checkbox"
-              id="new_listings"
-              className="h-4 w-4 rounded border-border"
-              checked={settings.new_listings_enabled}
-              onChange={() => toggleSetting('new_listings_enabled')}
-            />
-          }
-        />
-
-        <SettingsRow
-          label={
-            <Label htmlFor="saved_search" className="cursor-pointer">
-              {t('notifications.savedSearchUpdates')}
-            </Label>
-          }
-          description={t('notifications.savedSearchUpdatesDesc')}
-          action={
-            <input
-              type="checkbox"
-              id="saved_search"
-              className="h-4 w-4 rounded border-border"
-              checked={settings.saved_search_enabled}
-              onChange={() => toggleSetting('saved_search_enabled')}
-            />
-          }
-        />
-
-        <SettingsRow
-          label={
-            <Label htmlFor="market_updates" className="cursor-pointer">
-              {t('notifications.marketUpdates')}
-            </Label>
-          }
-          description={t('notifications.marketUpdatesDesc')}
-          action={
-            <input
-              type="checkbox"
-              id="market_updates"
-              className="h-4 w-4 rounded border-border"
-              checked={settings.market_updates_enabled}
-              onChange={() => toggleSetting('market_updates_enabled')}
-            />
-          }
-        />
-      </SettingsPanel>
-
-      <SettingsPanel
-        title={t('notifications.channels')}
-        description={t('notifications.channelsDesc')}
-      >
-        <SettingsRow
-          label={
-            <Label htmlFor="email_channel" className="flex cursor-pointer items-center gap-2">
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              {t('notifications.emailChannel')}
-            </Label>
-          }
-          description={t('notifications.emailChannelDesc')}
-          action={
-            <input
-              type="checkbox"
-              id="email_channel"
-              className="h-4 w-4 rounded border-border"
-              checked={settings.email_enabled}
-              onChange={() => toggleSetting('email_enabled')}
-            />
-          }
-        />
-
-        <SettingsRow
-          label={
-            <Label htmlFor="push_channel" className="flex cursor-pointer items-center gap-2">
-              <Smartphone className="h-4 w-4" aria-hidden="true" />
-              {t('notifications.pushChannel')}
-            </Label>
-          }
-          description={t('notifications.pushChannelDesc')}
-          action={
-            <input
-              type="checkbox"
-              id="push_channel"
-              className="h-4 w-4 rounded border-border"
-              checked={settings.push_enabled}
-              onChange={() => toggleSetting('push_enabled')}
-              disabled={pushPermissionStatus === 'denied'}
-            />
-          }
-        />
-
-        {pushPermissionStatus === 'default' && settings.push_enabled ? (
-          <SettingsRow label={t('notifications.enablePushBrowser')}>
-            <Button size="sm" onClick={handleEnablePush}>
-              <Bell className="mr-2 h-4 w-4" aria-hidden="true" />
-              {t('notifications.enablePush')}
-            </Button>
-          </SettingsRow>
-        ) : null}
-
-        {pushPermissionStatus === 'denied' ? (
-          <SettingsRow label={t('notifications.pushBlocked')}>
-            <MonoAnnotation tone="destructive">{t('notifications.pushBlocked')}</MonoAnnotation>
-          </SettingsRow>
-        ) : null}
-
-        <SettingsRow
-          label={
-            <Label htmlFor="in_app_channel" className="flex cursor-pointer items-center gap-2">
-              <Monitor className="h-4 w-4" aria-hidden="true" />
-              {t('notifications.inAppChannel')}
-            </Label>
-          }
-          description={t('notifications.inAppChannelDesc')}
-          action={
-            <input
-              type="checkbox"
-              id="in_app_channel"
-              className="h-4 w-4 rounded border-border"
-              checked={settings.in_app_enabled}
-              onChange={() => toggleSetting('in_app_enabled')}
-            />
-          }
-        />
-      </SettingsPanel>
-
-      <SettingsPanel
-        title={t('notifications.frequencyDigest')}
-        description={t('notifications.frequencyDigestDesc')}
-      >
-        <SettingsRow label={t('notifications.alertFrequency')}>
-          <select
-            id="alert_frequency"
-            aria-label={t('notifications.alertFrequency')}
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
-            value={settings.alert_frequency}
-            onChange={(e) =>
-              updateSetting('alert_frequency', e.target.value as 'instant' | 'daily' | 'weekly')
-            }
-          >
-            <option value="instant">{t('notifications.instant')}</option>
-            <option value="daily">{t('notifications.dailyDigest')}</option>
-            <option value="weekly">{t('notifications.weeklyDigest')}</option>
-          </select>
-        </SettingsRow>
-
-        <SettingsRow label={t('notifications.dailyDigestTime')}>
+          label={<Label htmlFor="threshold">{t('notifications.priceDropThreshold')}</Label>}
+        >
           <input
-            type="time"
-            id="daily_digest_time"
-            aria-label={t('notifications.dailyDigestTime')}
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
-            value={settings.daily_digest_time}
-            onChange={(e) => updateSetting('daily_digest_time', e.target.value)}
+            type="number"
+            id="threshold"
+            min={0}
+            max={100}
+            step={0.5}
+            className={`${FIELD} w-24`}
+            disabled={!on || !settings.price_alerts_enabled}
+            value={settings.price_drop_threshold}
+            onChange={(event) => change({ price_drop_threshold: Number(event.target.value) })}
           />
         </SettingsRow>
+      </SettingsPanel>
 
-        <SettingsRow label={t('notifications.weeklyDigestDay')}>
+      <SettingsPanel title={t('notifications.when')}>
+        <SettingsRow label={<Label htmlFor="frequency">{t('notifications.alertFrequency')}</Label>}>
           <select
-            id="weekly_digest_day"
-            aria-label={t('notifications.weeklyDigestDay')}
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
-            value={settings.weekly_digest_day}
-            onChange={(e) => updateSetting('weekly_digest_day', e.target.value)}
+            id="frequency"
+            className={FIELD}
+            disabled={!on}
+            value={settings.alert_frequency}
+            onChange={(event) =>
+              change({ alert_frequency: event.target.value as Settings['alert_frequency'] })
+            }
           >
-            {DAYS_OF_WEEK.map((day) => (
-              <option key={day} value={day}>
-                {tWeekdays(day)}
+            {FREQUENCIES.map((frequency) => (
+              <option key={frequency} value={frequency}>
+                {t(`notifications.${frequency}`)}
               </option>
             ))}
           </select>
         </SettingsRow>
-      </SettingsPanel>
-
-      <SettingsPanel
-        title={t('notifications.advancedSettings')}
-        description={t('notifications.advancedSettingsDesc')}
-      >
-        <SettingsRow label={t('notifications.quietHoursStart')}>
-          <input
-            type="time"
-            id="quiet_hours_start"
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
-            value={settings.quiet_hours_start || ''}
-            onChange={(e) => updateSetting('quiet_hours_start', e.target.value || null)}
-          />
-        </SettingsRow>
-
-        <SettingsRow label={t('notifications.quietHoursEnd')}>
-          <input
-            type="time"
-            id="quiet_hours_end"
-            className="h-8 rounded-md border border-input bg-background px-2 font-mono text-label"
-            value={settings.quiet_hours_end || ''}
-            onChange={(e) => updateSetting('quiet_hours_end', e.target.value || null)}
-          />
-        </SettingsRow>
-
-        <SettingsRow
-          label={t('notifications.priceDropThreshold')}
-          description={t('notifications.priceDropThresholdDesc')}
-        >
-          <input
-            type="number"
-            id="price_drop_threshold"
-            min="1"
-            max="50"
-            step="0.5"
-            className="h-8 w-24 rounded-md border border-input bg-background px-2 font-mono text-label"
-            value={settings.price_drop_threshold}
-            onChange={(e) => updateSetting('price_drop_threshold', parseFloat(e.target.value))}
-          />
-        </SettingsRow>
-
-        <SettingsRow
-          label={
-            <Label htmlFor="expert_mode" className="cursor-pointer">
-              {t('notifications.expertMode')}
-            </Label>
-          }
-          description={t('notifications.expertModeDesc')}
-          action={
-            <input
-              type="checkbox"
-              id="expert_mode"
-              className="h-4 w-4 rounded border-border"
-              checked={settings.expert_mode}
-              onChange={() => toggleSetting('expert_mode')}
-            />
-          }
-        />
-
-        <SettingsRow
-          label={
-            <Label htmlFor="marketing_emails" className="cursor-pointer">
-              {t('notifications.productUpdates')}
-            </Label>
-          }
-          description={t('notifications.productUpdatesDesc')}
-          action={
-            <input
-              type="checkbox"
-              id="marketing_emails"
-              className="h-4 w-4 rounded border-border"
-              checked={settings.marketing_emails}
-              onChange={() => toggleSetting('marketing_emails')}
-            />
-          }
-        />
-      </SettingsPanel>
-
-      <SettingsPanel
-        title={t('notifications.testNotifications')}
-        description={t('notifications.testNotificationsDesc')}
-      >
-        <SettingsRow label={t('notifications.testNotificationsDesc')}>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleSendPreview('email')}
-              disabled={sendingPreview || !settings.email_enabled}
+        {settings.alert_frequency === 'weekly' ? (
+          <SettingsRow label={<Label htmlFor="weekday">{t('notifications.weeklyDigestDay')}</Label>}>
+            <select
+              id="weekday"
+              className={FIELD}
+              disabled={!on}
+              value={settings.weekly_digest_day}
+              onChange={(event) => change({ weekly_digest_day: event.target.value })}
             >
-              <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
-              {t('notifications.testEmail')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleSendPreview('push')}
-              disabled={sendingPreview || !settings.push_enabled}
-            >
-              <Smartphone className="mr-2 h-4 w-4" aria-hidden="true" />
-              {t('notifications.testPush')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleSendPreview('in_app')}
-              disabled={sendingPreview || !settings.in_app_enabled}
-            >
-              <Monitor className="mr-2 h-4 w-4" aria-hidden="true" />
-              {t('notifications.testInApp')}
-            </Button>
-          </div>
-        </SettingsRow>
-      </SettingsPanel>
-
-      {settings.unsubscribe_token ? (
-        <SettingsPanel
-          title={t('notifications.unsubscribe')}
-          description={t('notifications.unsubscribeDesc')}
-        >
-          <SettingsRow label={t('notifications.unsubscribeLinkText')}>
-            <MonoAnnotation className="text-foreground">
-              /unsubscribe/{settings.unsubscribe_token}
-            </MonoAnnotation>
-            {settings.unsubscribed_at ? (
-              <MonoAnnotation tone="destructive" className="mt-1 block">
-                {t('notifications.unsubscribedOn', {
-                  date: new Date(settings.unsubscribed_at).toLocaleDateString(),
-                })}
-              </MonoAnnotation>
-            ) : null}
+              {DAYS.map((day) => (
+                <option key={day} value={day}>
+                  {tWeekdays(day)}
+                </option>
+              ))}
+            </select>
           </SettingsRow>
-        </SettingsPanel>
-      ) : null}
+        ) : null}
+        {settings.alert_frequency === 'instant'
+          ? null
+          : time('daily_digest_time', t('notifications.digestTime'))}
+        {time('quiet_hours_start', t('notifications.quietHoursStart'))}
+        {time('quiet_hours_end', t('notifications.quietHoursEnd'))}
+      </SettingsPanel>
 
-      <div className="flex items-center justify-end gap-4">
-        {success ? <MonoAnnotation tone="success">{success}</MonoAnnotation> : null}
-        {error ? <MonoAnnotation tone="destructive">{error}</MonoAnnotation> : null}
-        <Button onClick={handleSave} disabled={saving}>
-          {saving ? t('notifications.saving') : t('notifications.savePreferences')}
+      <div className="flex flex-wrap items-center justify-end gap-4">
+        {message ? (
+          <MonoAnnotation tone={message.failed ? 'destructive' : 'success'}>
+            <span role={message.failed ? 'alert' : 'status'}>{message.text}</span>
+          </MonoAnnotation>
+        ) : null}
+        <Button variant="outline" onClick={test} disabled={busy}>
+          {t('notifications.sendTest')}
+        </Button>
+        <Button onClick={save} disabled={busy}>
+          {t('notifications.savePreferences')}
         </Button>
       </div>
     </div>

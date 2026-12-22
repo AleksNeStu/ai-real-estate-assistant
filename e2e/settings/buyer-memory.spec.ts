@@ -1,5 +1,5 @@
 /**
- * The buyer memory in the account area (Task #88).
+ * The buyer memory in the account area.
  *
  * The legal pages promise the visitor that the memory can be seen and deleted
  * "through your account". This spec drives that promise end to end: the

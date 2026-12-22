@@ -49,7 +49,7 @@ export async function streamChatMessage(
   const heartbeatTimeout = (options?.heartbeatTimeoutSeconds ?? 45) * 1000;
   const enableBuffer = options?.enableBuffer ?? false;
 
-  // Initialize heartbeat monitor (Task #74)
+  // Initialize heartbeat monitor
   let heartbeatMonitor: HeartbeatMonitor | null = null;
   if (enableHeartbeat) {
     heartbeatMonitor = new HeartbeatMonitor({
@@ -61,7 +61,7 @@ export async function streamChatMessage(
     });
   }
 
-  // Initialize stream buffer (Task #74)
+  // Initialize stream buffer
   let streamBuffer: StreamBuffer | null = null;
   if (enableBuffer && options?.bufferSessionId) {
     streamBuffer = new StreamBuffer(options.bufferSessionId);
@@ -117,7 +117,7 @@ export async function streamChatMessage(
       for (const rawLine of rawEvent.split('\n')) {
         const line = rawLine.trimEnd();
         if (!line) continue;
-        // Handle SSE heartbeat comments (Task #74)
+        // Handle SSE heartbeat comments
         if (line.startsWith(':')) {
           heartbeatMonitor?.handleHeartbeat();
           continue;
@@ -182,7 +182,7 @@ export async function streamChatMessage(
           continue;
         }
 
-        // Handle metrics event (Task #74)
+        // Handle metrics event
         if (eventName === 'metrics') {
           // Metrics are informational, no action needed
           continue;
@@ -190,7 +190,7 @@ export async function streamChatMessage(
 
         const content = (parsed as { content?: unknown }).content;
         if (typeof content === 'string') {
-          // Buffer chunk for recovery (Task #74)
+          // Buffer chunk for recovery
           if (streamBuffer) {
             streamBuffer.add(content);
           }

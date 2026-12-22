@@ -4,7 +4,7 @@
  * Part of the `@/lib/types` package.
  */
 
-// Investment Analysis types for TASK-019
+// Investment Analysis types
 export interface InvestmentAnalysisInput {
   property_price: number;
   monthly_rent: number;
@@ -57,7 +57,7 @@ export interface CompareInvestmentsResponse {
   summary: Record<string, unknown>;
 }
 
-// Advanced Investment Analytics types for Task #39
+// Advanced Investment Analytics types
 export interface YearlyCashFlow {
   year: number;
   gross_income: number;
@@ -104,7 +104,7 @@ export interface AdvancedInvestmentResult extends InvestmentAnalysisResult {
   recommendations: string[];
 }
 
-// Portfolio Analytics types for Task #39
+// Portfolio Analytics types
 export interface PropertyHolding {
   property_id: string;
   property_price: number;

@@ -35,21 +35,14 @@ def _make_prefs(**overrides):
         price_alerts_enabled=True,
         new_listings_enabled=True,
         saved_search_enabled=True,
-        market_updates_enabled=True,
         alert_frequency="instant",
         email_enabled=True,
-        push_enabled=False,
-        in_app_enabled=True,
         quiet_hours_start="22:00",
         quiet_hours_end="08:00",
         price_drop_threshold=5.0,
         daily_digest_time="09:00",
         weekly_digest_day="monday",
-        expert_mode=False,
-        marketing_emails=False,
-        unsubscribe_token="tok-123",
         unsubscribed_at=None,
-        unsubscribed_types=[],
     )
     defaults.update(overrides)
     prefs = MagicMock()
@@ -298,66 +291,52 @@ class TestUpdateNotificationSettings:
                 assert resp.status_code == 404
 
 
-class TestSendNotificationPreview:
-    @pytest.mark.asyncio
-    async def test_preview_success(self):
+class TestSendTestLetter:
+    @pytest.fixture
+    async def send(self, monkeypatch):
+        """Press the button on a deployment with, or without, a mail server."""
         user = _make_user()
-        prefs = _make_prefs(email_enabled=True)
-        with (
-            patch("api.routers.settings.get_db_context") as mock_db_ctx,
-            patch("api.routers.settings.UserRepository") as mock_user_repo_cls,
-            patch("api.routers.settings.NotificationPreferenceRepository") as mock_prefs_repo_cls,
-        ):
-            mock_session = AsyncMock()
-            mock_db_ctx.return_value.__aenter__ = AsyncMock(return_value=mock_session)
-            mock_db_ctx.return_value.__aexit__ = AsyncMock(return_value=False)
+        user.language = "pl"
+        users = MagicMock()
+        users.get_by_email = AsyncMock(return_value=user)
+        monkeypatch.setattr("api.routers.settings.UserRepository", lambda session: users)
+        context = MagicMock()
+        context.__aenter__ = AsyncMock()
+        context.__aexit__ = AsyncMock(return_value=False)
+        monkeypatch.setattr("api.routers.settings.get_db_context", lambda: context)
 
-            mock_user_repo = MagicMock()
-            mock_user_repo.get_by_email = AsyncMock(return_value=user)
-            mock_user_repo_cls.return_value = mock_user_repo
-
-            mock_prefs_repo = MagicMock()
-            mock_prefs_repo.get_or_create = AsyncMock(return_value=prefs)
-            mock_prefs_repo_cls.return_value = mock_prefs_repo
-
+        async def send(mailer):
+            _test_app.state.email_service = mailer
+            _test_app.state.email_enabled = mailer is not None
             transport = ASGITransport(app=_test_app)
             async with AsyncClient(transport=transport, base_url="http://test") as c:
-                resp = await c.post(
-                    "/settings/notifications/preview",
-                    json={"channel": "email", "notification_type": "price_alert"},
-                )
-                assert resp.status_code == 200
-                assert resp.json()["success"] is True
+                resp = await c.post("/settings/notifications/test")
+            assert resp.status_code == 200, resp.text
+            return resp.json()
+
+        yield send
+        _test_app.state.email_enabled = False
 
     @pytest.mark.asyncio
-    async def test_preview_disabled_channel(self):
-        user = _make_user()
-        prefs = _make_prefs(push_enabled=False)
-        with (
-            patch("api.routers.settings.get_db_context") as mock_db_ctx,
-            patch("api.routers.settings.UserRepository") as mock_user_repo_cls,
-            patch("api.routers.settings.NotificationPreferenceRepository") as mock_prefs_repo_cls,
-        ):
-            mock_session = AsyncMock()
-            mock_db_ctx.return_value.__aenter__ = AsyncMock(return_value=mock_session)
-            mock_db_ctx.return_value.__aexit__ = AsyncMock(return_value=False)
+    async def test_a_letter_really_leaves(self, send):
+        mailer = MagicMock()
 
-            mock_user_repo = MagicMock()
-            mock_user_repo.get_by_email = AsyncMock(return_value=user)
-            mock_user_repo_cls.return_value = mock_user_repo
+        assert await send(mailer) == {"sent": True, "reason": None}
 
-            mock_prefs_repo = MagicMock()
-            mock_prefs_repo.get_or_create = AsyncMock(return_value=prefs)
-            mock_prefs_repo_cls.return_value = mock_prefs_repo
+        letter = mailer.send_email.call_args.kwargs
+        assert letter["to_email"] == "test@test.com"
+        assert "alerty" in letter["subject"]
 
-            transport = ASGITransport(app=_test_app)
-            async with AsyncClient(transport=transport, base_url="http://test") as c:
-                resp = await c.post(
-                    "/settings/notifications/preview",
-                    json={"channel": "push", "notification_type": "price_alert"},
-                )
-                assert resp.status_code == 200
-                assert resp.json()["success"] is False
+    @pytest.mark.asyncio
+    async def test_a_deployment_without_mail_says_so(self, send):
+        assert await send(None) == {"sent": False, "reason": "no_mail_server"}
+
+    @pytest.mark.asyncio
+    async def test_a_refused_letter_is_not_called_sent(self, send):
+        mailer = MagicMock()
+        mailer.send_email.side_effect = RuntimeError("550")
+
+        assert await send(mailer) == {"sent": False, "reason": "refused"}
 
 
 class TestUnsubscribeByToken:

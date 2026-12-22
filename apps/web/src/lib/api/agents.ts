@@ -1,5 +1,5 @@
 /**
- * Agent/Broker API (Task #45) and Agent Performance Analytics API (Task #56).
+ * Agent/Broker API and Agent Performance Analytics API.
  */
 
 import type {
@@ -37,7 +37,7 @@ export type { ApiErrorCategory } from './client';
 export { ApiError } from './client';
 
 // =============================================================================
-// Agent Performance Analytics API (Task #56)
+// Agent Performance Analytics API
 // =============================================================================
 
 /**
@@ -254,7 +254,7 @@ export async function updateDeal(
 }
 
 // =============================================================================
-// Agent/Broker API (Task #45)
+// Agent/Broker API
 // =============================================================================
 
 /**

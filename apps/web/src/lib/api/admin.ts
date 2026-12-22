@@ -37,7 +37,7 @@ export async function getExcelSheets(request: ExcelSheetsRequest): Promise<Excel
   return handleResponse<ExcelSheetsResponse>(response);
 }
 
-// File upload API functions for Task #48
+// File upload API functions
 export async function ingestFileUpload(
   file: File,
   options?: {
@@ -72,7 +72,7 @@ export async function getExcelSheetsUpload(file: File): Promise<ExcelSheetsRespo
   return handleResponse<ExcelSheetsResponse>(response);
 }
 
-// Portal/API Integration functions for TASK-006
+// Portal/API Integration functions
 export async function listPortals(): Promise<PortalAdaptersResponse> {
   const response = await fetch(`${getApiUrl()}/admin/portals`, {
     method: 'GET',
@@ -92,7 +92,7 @@ export async function fetchFromPortal(
   return handleResponse<PortalIngestResponse>(response);
 }
 
-// Monitoring API functions for Task #57
+// Monitoring API functions
 export interface HealthStatus {
   status: 'healthy' | 'unhealthy' | 'degraded';
   timestamp: string;

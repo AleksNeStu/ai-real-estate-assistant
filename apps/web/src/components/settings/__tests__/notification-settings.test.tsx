@@ -1,219 +1,115 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { NotificationSettings } from '../notification-settings';
-import { getNotificationSettings, updateNotificationSettings } from '@/lib/api';
-import { NotificationSettings as SettingsType } from '@/lib/types';
 
-// Mock API
+import { getNotificationSettings, sendTestLetter, updateNotificationSettings } from '@/lib/api';
+import type { NotificationSettings as Settings } from '@/lib/types';
+
+import { NotificationSettings } from '../notification-settings';
+
 jest.mock('@/lib/api', () => ({
   getNotificationSettings: jest.fn(),
   updateNotificationSettings: jest.fn(),
-  sendNotificationPreview: jest.fn(),
+  sendTestLetter: jest.fn(),
 }));
 
-// The global next-intl mock returns the raw translation key. The component
-// renders user-visible English, so the mock resolves the real `en` messages
-// (including `{placeholder}` interpolation).
-jest.mock('next-intl', () => {
-  const messages = jest.requireActual<Record<string, unknown>>('../../../../messages/en.json');
-  const resolve = (path: string): unknown =>
-    path.split('.').reduce<unknown>(
-      (acc, part) =>
-        acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[part] : undefined,
-      messages
-    );
-  const interpolate = (template: string, params?: Record<string, unknown>) =>
-    params
-      ? template.replace(/\{(\w+)\}/g, (match, name) =>
-          name in params ? String(params[name]) : match
-        )
-      : template;
-  return {
-    useTranslations:
-      (namespace?: string) =>
-      (key: string, params?: Record<string, unknown>) => {
-        const value = resolve(namespace ? `${namespace}.${key}` : key);
-        return typeof value === 'string' ? interpolate(value, params) : key;
-      },
-    useLocale: () => 'en',
-    useMessages: () => messages,
-    NextIntlClientProvider: ({ children }: { children: React.ReactNode }) => children,
-  };
+const settings: Settings = {
+  email_enabled: true,
+  saved_search_enabled: true,
+  new_listings_enabled: true,
+  price_alerts_enabled: false,
+  price_drop_threshold: 5,
+  alert_frequency: 'daily',
+  daily_digest_time: '08:00',
+  weekly_digest_day: 'monday',
+  quiet_hours_start: null,
+  quiet_hours_end: null,
+  unsubscribed_at: null,
+};
+
+beforeEach(() => {
+  jest.resetAllMocks();
+  (getNotificationSettings as jest.Mock).mockResolvedValue(settings);
+  (updateNotificationSettings as jest.Mock).mockImplementation(async (changes) => ({
+    ...settings,
+    ...changes,
+  }));
 });
 
-const mockSettings: SettingsType = {
-  price_alerts_enabled: true,
-  new_listings_enabled: true,
-  saved_search_enabled: false,
-  market_updates_enabled: false,
-  alert_frequency: 'weekly',
-  email_enabled: true,
-  push_enabled: false,
-  in_app_enabled: true,
-  quiet_hours_start: '22:00',
-  quiet_hours_end: '07:00',
-  price_drop_threshold: 5,
-  daily_digest_time: '08:00',
-  weekly_digest_day: 'monday',
-  expert_mode: false,
-  marketing_emails: false,
-  unsubscribe_token: null,
-  unsubscribed_at: null,
-  unsubscribed_types: null,
-};
+async function open(changes: Partial<Settings> = {}) {
+  (getNotificationSettings as jest.Mock).mockResolvedValue({ ...settings, ...changes });
+  render(<NotificationSettings userEmail="anna@example.com" />);
+  await screen.findByLabelText('New listings');
+}
+const saved = () => (updateNotificationSettings as jest.Mock).mock.calls[0][0];
 
-// The payload the component sends on save (read-only unsubscribe fields excluded).
-const expectedUpdate = {
-  price_alerts_enabled: true,
-  new_listings_enabled: true,
-  saved_search_enabled: false,
-  market_updates_enabled: false,
-  alert_frequency: 'weekly' as const,
-  email_enabled: true,
-  push_enabled: false,
-  in_app_enabled: true,
-  quiet_hours_start: '22:00',
-  quiet_hours_end: '07:00',
-  price_drop_threshold: 5,
-  daily_digest_time: '08:00',
-  weekly_digest_day: 'monday',
-  expert_mode: false,
-  marketing_emails: false,
-};
+it('asks for an account', () => {
+  render(<NotificationSettings userEmail={null} />);
 
-describe('NotificationSettings Component', () => {
-  beforeEach(() => {
-    jest.resetAllMocks();
+  expect(screen.getByText(/belongs to an account/)).toBeInTheDocument();
+  expect(getNotificationSettings).not.toHaveBeenCalled();
+});
+
+it('shows the settings and saves a change', async () => {
+  await open();
+  expect(screen.getByLabelText('New listings')).toBeChecked();
+  expect(screen.getByLabelText('Lower prices')).not.toBeChecked();
+
+  fireEvent.click(screen.getByLabelText('Lower prices'));
+  fireEvent.change(screen.getByLabelText('Smallest price drop, %'), { target: { value: '3' } });
+  fireEvent.change(screen.getByLabelText('Quiet from'), { target: { value: '22:00' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+  expect(await screen.findByRole('status')).toBeInTheDocument();
+  expect(saved()).toMatchObject({
+    price_alerts_enabled: true,
+    price_drop_threshold: 3,
+    quiet_hours_start: '22:00',
   });
+  expect(saved()).not.toHaveProperty('unsubscribed_at');
+});
 
-  it('asks for a session when there is no account', () => {
-    render(<NotificationSettings userEmail={null} />);
-    expect(
-      screen.getByText('This section belongs to an account. Sign in to manage it.')
-    ).toBeInTheDocument();
-  });
+it('turns every letter on and off with one switch', async () => {
+  await open({ email_enabled: false, saved_search_enabled: false });
+  expect(screen.getByLabelText('New listings')).toBeDisabled();
 
-  it('renders loading state initially', () => {
-    (getNotificationSettings as jest.Mock).mockImplementation(() => new Promise(() => {}));
-    render(<NotificationSettings userEmail="user@example.com" />);
-    expect(screen.getByText('Loading settings...')).toBeInTheDocument();
-  });
+  fireEvent.click(screen.getByLabelText('Send me letters about my saved searches'));
+  expect(screen.getByLabelText('New listings')).toBeEnabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-  it('renders settings form after loading', async () => {
-    (getNotificationSettings as jest.Mock).mockResolvedValue(mockSettings);
-    render(<NotificationSettings userEmail="user@example.com" />);
+  await waitFor(() =>
+    expect(saved()).toMatchObject({ email_enabled: true, saved_search_enabled: true })
+  );
+});
 
-    await waitFor(() => {
-      expect(screen.getByText('Email Digests')).toBeInTheDocument();
-    });
+it('asks only for the times the chosen rhythm uses', async () => {
+  await open();
+  expect(screen.getByLabelText('Time')).toHaveValue('08:00');
+  expect(screen.queryByLabelText('Day')).not.toBeInTheDocument();
 
-    // Check checkboxes
-    const priceAlertsCheckbox = screen.getByLabelText(/Price Alerts/i);
-    expect(priceAlertsCheckbox).toBeChecked();
+  fireEvent.change(screen.getByLabelText('How often'), { target: { value: 'weekly' } });
+  expect(screen.getByLabelText('Day')).toHaveValue('monday');
 
-    const newListingsCheckbox = screen.getByLabelText(/New Listings/i);
-    expect(newListingsCheckbox).toBeChecked();
+  fireEvent.change(screen.getByLabelText('How often'), { target: { value: 'instant' } });
+  expect(screen.queryByLabelText('Time')).not.toBeInTheDocument();
+});
 
-    const savedSearchCheckbox = screen.getByLabelText(/Saved Search Updates/i);
-    expect(savedSearchCheckbox).not.toBeChecked();
+it.each([
+  [{ sent: true }, 'status', 'on its way to anna@example.com'],
+  [{ sent: false, reason: 'no_mail_server' }, 'alert', 'has no mail server'],
+  [{ sent: false, reason: 'refused' }, 'alert', 'refused the letter'],
+])('says what became of the test letter: %j', async (answer, role, text) => {
+  (sendTestLetter as jest.Mock).mockResolvedValue(answer);
+  await open();
 
-    const expertCheckbox = screen.getByLabelText(/Expert Mode/i);
-    expect(expertCheckbox).not.toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Send a test letter' }));
 
-    // Check select
-    const frequencySelect = screen.getByLabelText(/Alert Frequency/i) as HTMLSelectElement;
-    expect(frequencySelect.value).toBe('weekly');
-  });
+  expect(await screen.findByRole(role)).toHaveTextContent(text);
+});
 
-  it('handles error when loading fails', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    (getNotificationSettings as jest.Mock).mockRejectedValue(new Error('API Error'));
-    render(<NotificationSettings userEmail="user@example.com" />);
+it('offers to load again', async () => {
+  (getNotificationSettings as jest.Mock).mockRejectedValueOnce(new Error('down'));
+  render(<NotificationSettings userEmail="anna@example.com" />);
 
-    await waitFor(() => {
-      expect(screen.getByText('Failed to load settings. Please try again.')).toBeInTheDocument();
-    });
-    expect(screen.getByRole('button', { name: /Retry/i })).toBeInTheDocument();
-    expect(errorSpy).not.toHaveBeenCalled();
-    errorSpy.mockRestore();
-  });
+  fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
 
-  it('toggles checkboxes', async () => {
-    (getNotificationSettings as jest.Mock).mockResolvedValue(mockSettings);
-    render(<NotificationSettings userEmail="user@example.com" />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Email Digests')).toBeInTheDocument();
-    });
-
-    const expertCheckbox = screen.getByLabelText(/Expert Mode/i);
-    fireEvent.click(expertCheckbox);
-    expect(expertCheckbox).toBeChecked();
-  });
-
-  it('changes frequency', async () => {
-    (getNotificationSettings as jest.Mock).mockResolvedValue(mockSettings);
-    render(<NotificationSettings userEmail="user@example.com" />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Email Digests')).toBeInTheDocument();
-    });
-
-    const frequencySelect = screen.getByLabelText(/Alert Frequency/i);
-    fireEvent.change(frequencySelect, { target: { value: 'daily' } });
-    expect((frequencySelect as HTMLSelectElement).value).toBe('daily');
-  });
-
-  it('saves settings successfully', async () => {
-    (getNotificationSettings as jest.Mock).mockResolvedValue(mockSettings);
-    (updateNotificationSettings as jest.Mock).mockImplementation(async (s) => ({
-      ...mockSettings,
-      ...s,
-    }));
-
-    render(<NotificationSettings userEmail="user@example.com" />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Email Digests')).toBeInTheDocument();
-    });
-
-    // Change something
-    const expertCheckbox = screen.getByLabelText(/Expert Mode/i);
-    fireEvent.click(expertCheckbox);
-
-    // Click Save
-    const saveButton = screen.getByRole('button', { name: /Save Preferences/i });
-    fireEvent.click(saveButton);
-
-    expect(saveButton).toBeDisabled();
-    expect(screen.getByText('Saving...')).toBeInTheDocument();
-
-    await waitFor(() => {
-      expect(updateNotificationSettings).toHaveBeenCalledWith({
-        ...expectedUpdate,
-        expert_mode: true,
-      });
-      expect(screen.getByText('Settings saved successfully.')).toBeInTheDocument();
-    });
-  });
-
-  it('handles save error', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    (getNotificationSettings as jest.Mock).mockResolvedValue(mockSettings);
-    (updateNotificationSettings as jest.Mock).mockRejectedValue(new Error('Save failed'));
-
-    render(<NotificationSettings userEmail="user@example.com" />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Email Digests')).toBeInTheDocument();
-    });
-
-    const saveButton = screen.getByRole('button', { name: /Save Preferences/i });
-    fireEvent.click(saveButton);
-
-    await waitFor(() => {
-      expect(screen.getByText('Failed to save settings.')).toBeInTheDocument();
-    });
-    expect(errorSpy).not.toHaveBeenCalled();
-    errorSpy.mockRestore();
-  });
+  expect(await screen.findByLabelText('New listings')).toBeInTheDocument();
 });

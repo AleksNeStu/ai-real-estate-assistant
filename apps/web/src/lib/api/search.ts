@@ -72,7 +72,7 @@ export async function exportPropertiesByIds(
 }
 
 // ============================================================================
-// Task #118: Search Relevance Feedback
+// Search Relevance Feedback
 // ============================================================================
 
 /**

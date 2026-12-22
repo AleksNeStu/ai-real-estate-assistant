@@ -9,8 +9,7 @@ import type {
   ModelRuntimeTestResponse,
   NotificationSettings,
   NotificationSettingsUpdate,
-  NotificationPreviewRequest,
-  NotificationPreviewResponse,
+  NotificationTestResponse,
   TaskType,
   TaskModelPreference,
   TaskModelPreferenceCreate,
@@ -49,17 +48,15 @@ export async function updateNotificationSettings(
   return handleResponse<NotificationSettings>(response);
 }
 
-export async function sendNotificationPreview(
-  request: NotificationPreviewRequest
-): Promise<NotificationPreviewResponse> {
-  const response = await fetch(`${getApiUrl()}/settings/notifications/preview`, {
+/**
+ * Send the caller a letter of the kind an alert is.
+ */
+export async function sendTestLetter(): Promise<NotificationTestResponse> {
+  const response = await fetch(`${getApiUrl()}/settings/notifications/test`, {
     method: 'POST',
-    headers: {
-      ...buildHeaders(),
-    },
-    body: JSON.stringify(request),
+    headers: buildHeaders(),
   });
-  return handleResponse<NotificationPreviewResponse>(response);
+  return handleResponse<NotificationTestResponse>(response);
 }
 
 export async function unsubscribeByToken(
@@ -145,7 +142,7 @@ export async function updateModelPreferences(
 }
 
 // =============================================================================
-// Task #87: Per-Task Model Preferences API
+// Per-Task Model Preferences API
 // =============================================================================
 
 export async function getTaskModelPreferences(): Promise<TaskModelPreferenceListResponse> {

@@ -1,5 +1,5 @@
 /**
- * Data Sources API (Task #79), Bulk Jobs API (Task #80), MCP Connector API (Task #71).
+ * Data Sources API, Bulk Jobs API, MCP Connector API.
  */
 
 import type {
@@ -29,7 +29,7 @@ export type { ApiErrorCategory } from './client';
 export { ApiError } from './client';
 
 // =============================================================================
-// Data Sources API (Task #79)
+// Data Sources API
 // =============================================================================
 
 /**
@@ -158,7 +158,7 @@ export async function getDataSourceSyncHistory(
 }
 
 // =============================================================================
-// MCP Connector API (Task #71: MCP Registry API)
+// MCP Connector API (MCP Registry API)
 // =============================================================================
 
 /**
@@ -213,7 +213,7 @@ export async function healthCheckAllMCPConnectors(): Promise<MCPHealthResponse> 
 }
 
 // =============================================================================
-// Bulk Jobs API (Task #80: Import/Export Data API)
+// Bulk Jobs API (Import/Export Data API)
 // =============================================================================
 
 /**

@@ -17,12 +17,10 @@ from api.routers import (
     bulk_jobs,
     data_sources,
     monitoring,
-    push,
     search,
     tools,
 )
 from db.models import User
-from db.schemas import PushSubscriptionCreate
 from tools.tco_tools import TCOComparisonInput, TCOInput
 
 # ---------------------------------------------------------------------------
@@ -59,43 +57,6 @@ def test_a_ring_of_two_points_is_refused():
     assert search._validate_polygon([[50.0, 19.9], [50.1, 19.9]]) == (
         "Polygon must have at least 3 vertices"
     )
-
-
-# ---------------------------------------------------------------------------
-# push: the subscription that is already there
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.asyncio
-async def test_subscribing_again_answers_with_the_subscription(db_session):
-    """A second subscription for the same endpoint answers with the first one."""
-    existing = MagicMock()
-    existing.id = "sub-1"
-    existing.user_id = "user-1"
-    existing.endpoint = "https://push.example.com/sub/1"
-    existing.is_active = True
-    existing.device_name = None
-    existing.created_at = datetime(2025, 1, 1, tzinfo=UTC)
-    existing.last_used_at = None
-
-    repo = MagicMock()
-    repo.get_by_endpoint = AsyncMock(return_value=existing)
-
-    user = User(id="user-1", email="user@example.com")
-    body = PushSubscriptionCreate(
-        endpoint="https://push.example.com/sub/1",
-        keys={"p256dh": "key", "auth": "secret"},
-    )
-
-    with (
-        patch("api.routers.push.settings") as mock_settings,
-        patch("api.routers.push.PushSubscriptionRepository", return_value=repo),
-    ):
-        mock_settings.push_enabled = True
-        result = await push.subscribe_to_push(body, user, db_session)
-
-    assert result.endpoint == "https://push.example.com/sub/1"
-    assert result.id == "sub-1"
 
 
 # ---------------------------------------------------------------------------

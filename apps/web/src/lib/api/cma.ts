@@ -1,5 +1,5 @@
 /**
- * CMA (Comparative Market Analysis) API - Task #85.
+ * CMA (Comparative Market Analysis) API.
  */
 
 import type { CMAComparable, CMAReportCreate, CMAReport, CMAReportListResponse } from '../types';

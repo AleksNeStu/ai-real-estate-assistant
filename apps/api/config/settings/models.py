@@ -14,7 +14,6 @@ from .fields_feature_flags import FeatureFlagFields
 from .fields_integrations import IntegrationFields
 from .fields_llm_providers import LlmProviderFields
 from .fields_models_llm import ModelLlmFields
-from .fields_notifications import NotificationFields
 from .fields_oauth import OAuthFields
 from .fields_runtime_limits import RuntimeLimitFields
 
@@ -29,7 +28,6 @@ class AppSettings(
     EmailFields,
     OAuthFields,
     AccessAuthFields,
-    NotificationFields,
     LlmProviderFields,
     CoreFields,
 ):

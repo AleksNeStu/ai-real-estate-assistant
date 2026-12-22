@@ -13,7 +13,7 @@ const mockFetch = jest.fn();
 import {
   getNotificationSettings,
   updateNotificationSettings,
-  sendNotificationPreview,
+  sendTestLetter,
   unsubscribeByToken,
   getModelsCatalog,
   testModelRuntime,
@@ -124,28 +124,19 @@ describe('settings.ts API', () => {
   });
 
   // =========================================================================
-  // sendNotificationPreview
+  // sendTestLetter
   // =========================================================================
 
-  describe('sendNotificationPreview', () => {
-    it('sends notification preview via POST', async () => {
-      const result = { success: true, message: 'Preview sent' };
-      mockFetch.mockResolvedValueOnce(createMockResponse(result));
+  describe('sendTestLetter', () => {
+    it('says why no letter was sent', async () => {
+      mockFetch.mockResolvedValueOnce(
+        createMockResponse({ sent: false, reason: 'no_mail_server' })
+      );
 
-      const input = { channel: 'email', template_name: 'test' };
-      const response = await sendNotificationPreview(input);
+      const response = await sendTestLetter();
 
-      expectCalledWithPath(`${API_BASE}/settings/notifications/preview`);
-      const init = mockFetch.mock.calls[0][1] as RequestInit;
-      expect(init.method).toBe('POST');
-      expect(JSON.parse(init.body as string)).toEqual(input);
-      expect(response.success).toBe(true);
-    });
-
-    it('throws on error', async () => {
-      mockFetch.mockResolvedValueOnce(createErrorResponse('Error', 500));
-
-      await expect(sendNotificationPreview({ channel: 'bad' })).rejects.toThrow(ApiError);
+      expectCalledWithPath(`${API_BASE}/settings/notifications/test`);
+      expect(response).toEqual({ sent: false, reason: 'no_mail_server' });
     });
   });
 

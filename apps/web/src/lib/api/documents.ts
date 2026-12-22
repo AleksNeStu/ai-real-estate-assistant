@@ -1,6 +1,6 @@
 /**
- * Document Management API (Task #43), E-Signature API (Task #57),
- * and Document Template API (Task #57).
+ * Document Management API, E-Signature API,
+ * and Document Template API.
  */
 
 import type {
@@ -32,7 +32,7 @@ import {
 export type { ApiErrorCategory } from './client';
 
 // =============================================================================
-// Document Management API (Task #43)
+// Document Management API
 // =============================================================================
 
 /**
@@ -152,7 +152,7 @@ export async function deleteDocument(documentId: string): Promise<void> {
 }
 
 // =============================================================================
-// E-Signature API Functions (Task #57)
+// E-Signature API Functions
 // =============================================================================
 
 /**
@@ -260,7 +260,7 @@ export function getSignedDocumentDownloadUrl(requestId: string): string {
 }
 
 // =============================================================================
-// Document Template API Functions (Task #57)
+// Document Template API Functions
 // =============================================================================
 
 /**

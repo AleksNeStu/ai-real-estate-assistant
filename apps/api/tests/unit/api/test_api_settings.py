@@ -44,21 +44,14 @@ def _make_mock_prefs(**overrides):
         price_alerts_enabled=True,
         new_listings_enabled=True,
         saved_search_enabled=True,
-        market_updates_enabled=False,
         alert_frequency="weekly",
         email_enabled=True,
-        push_enabled=False,
-        in_app_enabled=True,
         quiet_hours_start=None,
         quiet_hours_end=None,
         price_drop_threshold=5.0,
         daily_digest_time="09:00",
         weekly_digest_day="monday",
-        expert_mode=True,
-        marketing_emails=False,
-        unsubscribe_token="tok-123",
         unsubscribed_at=None,
-        unsubscribed_types=None,
     )
     defaults.update(overrides)
     prefs = MagicMock()
@@ -111,8 +104,6 @@ def test_get_settings(mock_get_settings):
     assert response.status_code == 200
     data = response.json()
     assert data["alert_frequency"] == "weekly"
-    assert data["expert_mode"] is True
-    assert data["marketing_emails"] is False
 
 
 @patch("api.auth.get_settings")
@@ -129,8 +120,6 @@ def test_update_settings(mock_get_settings):
 
     payload = {
         "alert_frequency": "daily",
-        "expert_mode": True,
-        "marketing_emails": True,
     }
 
     with patch("api.routers.settings.get_db_context", ctx):
@@ -213,8 +202,6 @@ def test_update_settings_without_a_proven_identity_returns_401(mock_get_settings
             "/api/v1/settings/notifications",
             json={
                 "alert_frequency": "daily",
-                "expert_mode": False,
-                "marketing_emails": False,
             },
             headers=HEADERS_NO_USER,
         )
@@ -377,8 +364,6 @@ def test_update_settings_returns_500_on_unhandled_error(mock_get_settings):
             "/api/v1/settings/notifications",
             json={
                 "alert_frequency": "daily",
-                "expert_mode": False,
-                "marketing_emails": False,
             },
             headers=HEADERS,
         )

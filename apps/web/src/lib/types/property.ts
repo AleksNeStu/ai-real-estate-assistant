@@ -112,7 +112,7 @@ export interface ExportSearchRequest {
   search: SearchRequest;
 }
 
-// Task #54: Listing Generation
+// Listing Generation
 export type ListingTone = 'professional' | 'friendly' | 'luxury' | 'engaging';
 export type ListingLanguage = 'en' | 'pl' | 'es' | 'de' | 'fr' | 'it' | 'pt' | 'ru';
 export type HeadlineStyle = 'catchy' | 'professional' | 'seo';
@@ -139,7 +139,7 @@ export interface ListingGenerationResult {
 }
 
 // ============================================================================
-// CMA (Comparative Market Analysis) Types - Task #85
+// CMA (Comparative Market Analysis) Types
 // ============================================================================
 
 export type CMAStatus = 'draft' | 'completed' | 'expired';

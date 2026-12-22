@@ -43,6 +43,8 @@ TEXTS = {
         "why": "You receive this because you asked for alerts on a saved search.",
         "manage": "Change or stop alerts",
         "no_price": "price not stated",
+        "test_subject": "Alerts from your saved searches arrive here",
+        "test_body": "This is a test. A new listing or a lower price in a saved search arrives as a letter like this one.",
     },
     "pl": {
         "subject": "Zmiany w zapisanych wyszukiwaniach: {count}",
@@ -53,6 +55,8 @@ TEXTS = {
         "why": "Otrzymujesz tę wiadomość, bo włączono powiadomienia dla zapisanego wyszukiwania.",
         "manage": "Zmień lub wyłącz powiadomienia",
         "no_price": "cena nie została podana",
+        "test_subject": "Tu przychodzą alerty z zapisanych wyszukiwań",
+        "test_body": "To jest test. Nowe ogłoszenie lub niższa cena w zapisanym wyszukiwaniu przychodzi w takiej wiadomości.",
     },
     "ru": {
         "subject": "Изменения в сохранённых поисках: {count}",
@@ -63,6 +67,8 @@ TEXTS = {
         "why": "Вы получили это письмо, потому что включили уведомления для сохранённого поиска.",
         "manage": "Изменить или отключить уведомления",
         "no_price": "цена не указана",
+        "test_subject": "Сюда приходят уведомления о ваших поисках",
+        "test_body": "Это проверка. Новое объявление или снижение цены в сохранённом поиске придёт таким письмом.",
     },
 }
 
@@ -218,6 +224,20 @@ def _letter(
             "List-Unsubscribe": f"<{stop}>",
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
         },
+    }
+
+
+def test_letter(user: User) -> dict[str, Any]:
+    """The letter a person asks for to see that letters arrive."""
+    language = user.language or "en"
+    text = TEXTS.get(language, TEXTS["en"])
+    manage = f"{get_settings().frontend_url.rstrip('/')}/{language}/saved-searches"
+    return {
+        "to_email": user.email,
+        "subject": text["test_subject"],
+        "body": f"<p>{text['test_body']}</p>"
+        f'<hr><p><small><a href="{escape(manage)}">{text["manage"]}</a></small></p>',
+        "html": True,
     }
 
 

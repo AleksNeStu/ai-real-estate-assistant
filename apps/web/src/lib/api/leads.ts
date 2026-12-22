@@ -1,5 +1,5 @@
 /**
- * Lead Scoring API (Task #55): lead CRUD, scoring, bulk operations.
+ * Lead Scoring API: lead CRUD, scoring, bulk operations.
  */
 
 import type {

@@ -119,7 +119,7 @@ export interface ExcelSheetsResponse {
   row_count: Record<string, number>;
 }
 
-// Portal/API Integration types for TASK-006
+// Portal/API Integration types
 export interface PortalAdapterInfo {
   name: string;
   display_name: string;
@@ -158,7 +158,7 @@ export interface PortalIngestResponse {
 }
 
 // =============================================================================
-// Data Sources Types (Task #79)
+// Data Sources Types
 // =============================================================================
 
 export type DataSourceType = 'file_upload' | 'url' | 'portal_api' | 'json' | 'register';
@@ -226,7 +226,7 @@ export interface DataSourceTestResponse {
 }
 
 // =============================================================================
-// Task #71: MCP Connector Registry Types
+// MCP Connector Registry Types
 // ============================================================================
 
 export interface MCPConnectorInfo {
@@ -303,7 +303,7 @@ export interface SyncHistoryResponse {
 }
 
 // =============================================================================
-// Bulk Jobs Types (Task #80: Import/Export Data API)
+// Bulk Jobs Types (Import/Export Data API)
 // =============================================================================
 
 export type BulkJobType = 'import' | 'export';
@@ -358,7 +358,7 @@ export interface BulkJobCreateResponse {
 }
 
 // =============================================================================
-// Task #87: Per-Task Model Preferences Types
+// Per-Task Model Preferences Types
 // =============================================================================
 
 export type TaskType = 'chat' | 'search' | 'tools' | 'analysis' | 'embedding';

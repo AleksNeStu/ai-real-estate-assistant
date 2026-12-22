@@ -59,7 +59,7 @@ export interface RagQaCitation {
 }
 
 // ============================================================================
-// TASK-065: Enhanced Citation Types
+// Enhanced Citation Types
 // ============================================================================
 
 export type SourceType = 'pdf' | 'docx' | 'web' | 'database' | 'api' | 'unknown';

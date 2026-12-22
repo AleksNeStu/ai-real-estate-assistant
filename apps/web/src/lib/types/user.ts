@@ -7,81 +7,28 @@
 import type { Property } from './property';
 
 export interface NotificationSettings {
-  // Notification type toggles
-  price_alerts_enabled: boolean;
-  new_listings_enabled: boolean;
-  saved_search_enabled: boolean;
-  market_updates_enabled: boolean;
-
-  // Frequency settings
-  alert_frequency: 'instant' | 'daily' | 'weekly';
-
-  // Channel selection
   email_enabled: boolean;
-  push_enabled: boolean;
-  in_app_enabled: boolean;
-
-  // Advanced settings
-  quiet_hours_start: string | null; // HH:MM format
-  quiet_hours_end: string | null; // HH:MM format
-  price_drop_threshold: number; // percentage
-
-  // Digest settings
-  daily_digest_time: string; // HH:MM format
-  weekly_digest_day: string; // day name
-
-  // Expert/Marketing preferences
-  expert_mode: boolean;
-  marketing_emails: boolean;
-
-  // Unsubscribe info (read-only)
-  unsubscribe_token: string | null;
+  saved_search_enabled: boolean;
+  new_listings_enabled: boolean;
+  price_alerts_enabled: boolean;
+  /** Percent. */
+  price_drop_threshold: number;
+  alert_frequency: 'instant' | 'daily' | 'weekly';
+  daily_digest_time: string;
+  weekly_digest_day: string;
+  quiet_hours_start: string | null;
+  quiet_hours_end: string | null;
   unsubscribed_at: string | null;
-  unsubscribed_types: string[] | null;
 }
 
-export interface NotificationSettingsUpdate {
-  // Notification type toggles (all optional for partial updates)
-  price_alerts_enabled?: boolean;
-  new_listings_enabled?: boolean;
-  saved_search_enabled?: boolean;
-  market_updates_enabled?: boolean;
+export type NotificationSettingsUpdate = Partial<Omit<NotificationSettings, 'unsubscribed_at'>>;
 
-  // Frequency settings
-  alert_frequency?: 'instant' | 'daily' | 'weekly';
-
-  // Channel selection
-  email_enabled?: boolean;
-  push_enabled?: boolean;
-  in_app_enabled?: boolean;
-
-  // Advanced settings
-  quiet_hours_start?: string | null;
-  quiet_hours_end?: string | null;
-  price_drop_threshold?: number;
-
-  // Digest settings
-  daily_digest_time?: string;
-  weekly_digest_day?: string;
-
-  // Expert/Marketing preferences
-  expert_mode?: boolean;
-  marketing_emails?: boolean;
+export interface NotificationTestResponse {
+  sent: boolean;
+  reason?: 'no_mail_server' | 'refused' | null;
 }
 
-export interface NotificationPreviewRequest {
-  channel: 'email' | 'push' | 'in_app';
-  notification_type: 'price_alert' | 'new_listing' | 'saved_search' | 'market_update';
-}
-
-export interface NotificationPreviewResponse {
-  success: boolean;
-  message: string;
-  channel: string;
-  notification_type: string;
-}
-
-// Saved Search types for Task #36
+// Saved Search types
 export type AlertFrequency = 'instant' | 'daily' | 'weekly' | 'none';
 
 export interface SavedSearch {
@@ -124,7 +71,7 @@ export interface SavedSearchListResponse {
   total: number;
 }
 
-// Filter Preset types for Task #75
+// Filter Preset types
 export interface FilterPreset {
   id: string;
   user_id: string;
@@ -157,7 +104,7 @@ export interface FilterPresetListResponse {
   total: number;
 }
 
-// Collection types for Task #37
+// Collection types
 export interface Collection {
   id: string;
   user_id: string;
@@ -184,7 +131,7 @@ export interface CollectionListResponse {
   total: number;
 }
 
-// Favorite types for Task #37
+// Favorite types
 export interface Favorite {
   id: string;
   user_id: string;
@@ -225,7 +172,7 @@ export interface FavoriteCheckResponse {
 }
 
 // =============================================================================
-// User Activity Analytics Types (Task #82)
+// User Activity Analytics Types
 // =============================================================================
 
 export interface UserActivitySummary {
@@ -259,7 +206,7 @@ export interface UserActivityTrendsResponse {
 }
 
 // =============================================================================
-// Task #88: User Profile Management Types
+// User Profile Management Types
 // =============================================================================
 
 export interface ProfileUpdate {

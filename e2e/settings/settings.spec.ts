@@ -9,24 +9,17 @@ import { test, expect } from '../conftest';
 // --- Mock Data ---
 
 const MOCK_NOTIFICATION_SETTINGS = {
-  price_alerts_enabled: true,
-  new_listings_enabled: true,
-  saved_search_enabled: false,
-  market_updates_enabled: false,
-  alert_frequency: 'instant' as const,
   email_enabled: true,
-  push_enabled: false,
-  in_app_enabled: true,
-  quiet_hours_start: null,
-  quiet_hours_end: null,
+  saved_search_enabled: true,
+  new_listings_enabled: true,
+  price_alerts_enabled: true,
   price_drop_threshold: 5,
+  alert_frequency: 'instant' as const,
   daily_digest_time: '09:00',
   weekly_digest_day: 'monday',
-  expert_mode: false,
-  marketing_emails: false,
-  unsubscribe_token: null,
+  quiet_hours_start: null,
+  quiet_hours_end: null,
   unsubscribed_at: null,
-  unsubscribed_types: [],
 };
 
 const MOCK_MODEL_CATALOG = [
@@ -245,16 +238,15 @@ test.describe('Settings Page', () => {
     await page.goto('/settings');
 
     // Wait for notifications section to be visible. The tab carries the state
-    // of the panel it controls; the panel's own headings name its sections
-    // ("Notification Types"), so the tab is the handle.
+    // of the panel it controls, so the tab is the handle.
     const notificationsTab = page.getByRole('tab', { name: /^notifications$/i });
     await notificationsTab.click();
     await expect(notificationsTab).toHaveAttribute('aria-selected', 'true', {
       timeout: 15000,
     });
 
-    // Find the "Price Alerts" checkbox
-    const priceAlertsCheckbox = page.locator('#price_alerts');
+    // Find the "Lower prices" checkbox
+    const priceAlertsCheckbox = page.locator('#price_drops');
 
     await expect(priceAlertsCheckbox).toBeVisible({ timeout: 10000 });
 
@@ -267,8 +259,8 @@ test.describe('Settings Page', () => {
     // The checkbox should now be unchecked
     await expect(priceAlertsCheckbox).not.toBeChecked();
 
-    // Click "Save Preferences" button
-    const saveButton = page.getByRole('button', { name: /save preferences/i });
+    // Click "Save"
+    const saveButton = page.getByRole('button', { name: 'Save', exact: true });
     await saveButton.click();
 
     // Should show success message
@@ -411,11 +403,11 @@ test.describe('Settings Page', () => {
     });
 
     // Wait for settings to load
-    const priceAlertsCheckbox = page.locator('#price_alerts');
+    const priceAlertsCheckbox = page.locator('#price_drops');
     await expect(priceAlertsCheckbox).toBeVisible({ timeout: 10000 });
 
-    // Click Save Preferences (settings are already loaded, just trigger save)
-    const saveButton = page.getByRole('button', { name: /save preferences/i });
+    // Click Save (settings are already loaded, just trigger save)
+    const saveButton = page.getByRole('button', { name: 'Save', exact: true });
     await saveButton.click();
 
     // Should display error message

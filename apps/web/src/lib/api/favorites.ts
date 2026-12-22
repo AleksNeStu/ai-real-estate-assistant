@@ -27,7 +27,7 @@ import { getApiUrl, buildHeaders, safeFetch, ApiError, handleResponse } from './
 // Re-export client types used in signatures
 export type { ApiErrorCategory } from './client';
 
-// Saved Searches API functions for Task #36
+// Saved Searches API functions
 export async function getSavedSearches(
   includeInactive: boolean = false
 ): Promise<SavedSearchListResponse> {
@@ -107,7 +107,7 @@ export async function markSavedSearchUsed(id: string): Promise<SavedSearch> {
   return handleResponse<SavedSearch>(response);
 }
 
-// Favorites API functions for Task #37
+// Favorites API functions
 export async function getFavorites(
   collectionId?: string,
   limit: number = 50,
@@ -200,7 +200,7 @@ export async function moveFavoriteToCollection(
   return handleResponse<Favorite>(response);
 }
 
-// Collections API functions for Task #37
+// Collections API functions
 export async function getCollections(): Promise<CollectionListResponse> {
   const response = await safeFetch(`${getApiUrl()}/collections`, {
     method: 'GET',
@@ -261,7 +261,7 @@ export async function deleteCollection(id: string): Promise<void> {
 }
 
 // =============================================================================
-// Filter Presets API (Task #75: Advanced Filter Presets)
+// Filter Presets API (Advanced Filter Presets)
 // =============================================================================
 
 /**

@@ -60,7 +60,7 @@ describe('documents.ts', () => {
   });
 
   // ===========================================================================
-  // Document Management API (Task #43)
+  // Document Management API
   // ===========================================================================
   describe('uploadDocument', () => {
     const mockUploadResponse: DocumentUploadResponse = {
@@ -412,7 +412,7 @@ describe('documents.ts', () => {
   });
 
   // ===========================================================================
-  // E-Signature API Functions (Task #57)
+  // E-Signature API Functions
   // ===========================================================================
   describe('createSignatureRequest', () => {
     const mockSignatureRequest: SignatureRequest = {
@@ -723,7 +723,7 @@ describe('documents.ts', () => {
   });
 
   // ===========================================================================
-  // Document Template API Functions (Task #57)
+  // Document Template API Functions
   // ===========================================================================
   describe('getDocumentTemplates', () => {
     const mockTemplatesResponse: DocumentTemplateListResponse = {

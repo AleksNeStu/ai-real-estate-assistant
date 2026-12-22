@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 from typing import Annotated, Optional
@@ -6,6 +7,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 
 import models.user_model_preferences as user_model_preferences
 from api.deps.auth import get_proven_user_email
+from api.middleware.rate_limit import per_ip_route_limit
 from api.models import (
     LiveProviderModelsResponse,
     ModelCatalogItem,
@@ -14,10 +16,9 @@ from api.models import (
     ModelPricing,
     ModelProviderCatalog,
     ModelRuntimeTestResponse,
-    NotificationPreviewRequest,
-    NotificationPreviewResponse,
     NotificationSettings,
     NotificationSettingsUpdate,
+    NotificationTestResponse,
 )
 from config.settings import get_settings
 from db.database import get_db_context
@@ -29,6 +30,7 @@ from services.provider_status_service import (
     live_models_async,
     live_models_for,
 )
+from services.search_alerts import test_letter
 from utils.sanitization import sanitize_for_logging
 
 logger = logging.getLogger(__name__)
@@ -37,6 +39,9 @@ router = APIRouter(tags=["Settings"])
 
 # Simple in-memory store for demo mode preference (per-session)
 _DEMO_MODE_SESSIONS: dict[str, bool] = {}
+
+# A letter costs something, and the button is easy to press.
+_TEST_LETTER_LIMIT = per_ip_route_limit(3, "test-letter")
 
 
 async def _require_proven_email(
@@ -59,7 +64,7 @@ async def _require_proven_email(
 async def get_notification_settings(
     resolved_user_email: str = Depends(_require_proven_email),
 ):
-    """Get notification settings for the current user (Task #86)."""
+    """Get notification settings for the current user."""
     try:
         async with get_db_context() as session:
             user_repo = UserRepository(session)
@@ -70,26 +75,7 @@ async def get_notification_settings(
             prefs_repo = NotificationPreferenceRepository(session)
             prefs = await prefs_repo.get_or_create(user.id)
 
-            return NotificationSettings(
-                price_alerts_enabled=prefs.price_alerts_enabled,
-                new_listings_enabled=prefs.new_listings_enabled,
-                saved_search_enabled=prefs.saved_search_enabled,
-                market_updates_enabled=prefs.market_updates_enabled,
-                alert_frequency=prefs.alert_frequency,
-                email_enabled=prefs.email_enabled,
-                push_enabled=prefs.push_enabled,
-                in_app_enabled=prefs.in_app_enabled,
-                quiet_hours_start=prefs.quiet_hours_start,
-                quiet_hours_end=prefs.quiet_hours_end,
-                price_drop_threshold=prefs.price_drop_threshold,
-                daily_digest_time=prefs.daily_digest_time,
-                weekly_digest_day=prefs.weekly_digest_day,
-                expert_mode=prefs.expert_mode,
-                marketing_emails=prefs.marketing_emails,
-                unsubscribe_token=prefs.unsubscribe_token,
-                unsubscribed_at=prefs.unsubscribed_at,
-                unsubscribed_types=prefs.unsubscribed_types,
-            )
+            return NotificationSettings.model_validate(prefs)
     except HTTPException:
         raise
     except Exception as e:
@@ -102,7 +88,7 @@ async def update_notification_settings(
     settings: NotificationSettingsUpdate,
     resolved_user_email: str = Depends(_require_proven_email),
 ):
-    """Update notification settings for the current user (Task #86)."""
+    """Update notification settings for the current user."""
     try:
         async with get_db_context() as session:
             user_repo = UserRepository(session)
@@ -115,29 +101,12 @@ async def update_notification_settings(
 
             # Build update dict from non-None values
             update_data = settings.model_dump(exclude_unset=True)
+            if update_data.get("email_enabled"):
+                update_data["unsubscribed_at"] = None
             if update_data:
                 await prefs_repo.update(prefs, **update_data)
 
-            return NotificationSettings(
-                price_alerts_enabled=prefs.price_alerts_enabled,
-                new_listings_enabled=prefs.new_listings_enabled,
-                saved_search_enabled=prefs.saved_search_enabled,
-                market_updates_enabled=prefs.market_updates_enabled,
-                alert_frequency=prefs.alert_frequency,
-                email_enabled=prefs.email_enabled,
-                push_enabled=prefs.push_enabled,
-                in_app_enabled=prefs.in_app_enabled,
-                quiet_hours_start=prefs.quiet_hours_start,
-                quiet_hours_end=prefs.quiet_hours_end,
-                price_drop_threshold=prefs.price_drop_threshold,
-                daily_digest_time=prefs.daily_digest_time,
-                weekly_digest_day=prefs.weekly_digest_day,
-                expert_mode=prefs.expert_mode,
-                marketing_emails=prefs.marketing_emails,
-                unsubscribe_token=prefs.unsubscribe_token,
-                unsubscribed_at=prefs.unsubscribed_at,
-                unsubscribed_types=prefs.unsubscribed_types,
-            )
+            return NotificationSettings.model_validate(prefs)
     except HTTPException:
         raise
     except Exception as e:
@@ -145,54 +114,27 @@ async def update_notification_settings(
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
-@router.post("/settings/notifications/preview", response_model=NotificationPreviewResponse)
-async def send_notification_preview(
-    request: NotificationPreviewRequest,
+@router.post("/settings/notifications/test", response_model=NotificationTestResponse)
+async def send_test_letter(
+    request: Request,
     resolved_user_email: str = Depends(_require_proven_email),
-):
-    """Send a test notification to verify settings (Task #86)."""
+    _limit: None = Depends(_TEST_LETTER_LIMIT),
+) -> NotificationTestResponse:
+    """Send the caller a letter of the kind an alert is."""
+    mailer = getattr(request.app.state, "email_service", None)
+    if mailer is None or not getattr(request.app.state, "email_enabled", False):
+        return NotificationTestResponse(sent=False, reason="no_mail_server")
+    async with get_db_context() as session:
+        user = await UserRepository(session).get_by_email(resolved_user_email)
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        letter = test_letter(user)
     try:
-        async with get_db_context() as session:
-            user_repo = UserRepository(session)
-            user = await user_repo.get_by_email(resolved_user_email)
-            if not user:
-                raise HTTPException(status_code=404, detail="User not found")
-
-            prefs_repo = NotificationPreferenceRepository(session)
-            prefs = await prefs_repo.get_or_create(user.id)
-
-            # Check if the requested channel is enabled
-            channel_enabled = {
-                "email": prefs.email_enabled,
-                "push": prefs.push_enabled,
-                "in_app": prefs.in_app_enabled,
-            }
-
-            if not channel_enabled.get(request.channel, False):
-                return NotificationPreviewResponse(
-                    success=False,
-                    message=f"{request.channel.title()} notifications are disabled in your settings",
-                    channel=request.channel,
-                    notification_type=request.notification_type,
-                )
-
-            # Simulate sending notification (in real implementation, would trigger actual notification)
-            # For now, just log and return success
-            logger.info(
-                f"Preview notification: channel={sanitize_for_logging(request.channel)}, type={sanitize_for_logging(request.notification_type)}, user={sanitize_for_logging(user.email)}"
-            )
-
-            return NotificationPreviewResponse(
-                success=True,
-                message=f"Test {request.notification_type} sent via {request.channel}",
-                channel=request.channel,
-                notification_type=request.notification_type,
-            )
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error sending preview notification: {sanitize_for_logging(e)}")
-        raise HTTPException(status_code=500, detail=str(e)) from e
+        await asyncio.to_thread(mailer.send_email, **letter)
+    except Exception as e:  # noqa: BLE001 - the person hears that it did not go
+        logger.warning(f"A test letter was not sent: {sanitize_for_logging(e)}")
+        return NotificationTestResponse(sent=False, reason="refused")
+    return NotificationTestResponse(sent=True)
 
 
 @router.post("/settings/notifications/unsubscribe/{token}")
@@ -202,7 +144,7 @@ async def unsubscribe_by_token(
         default=None, description="Specific type to unsubscribe from, or all if omitted"
     ),
 ):
-    """One-click unsubscribe from notifications via token (Task #86)."""
+    """One-click unsubscribe from notifications via token."""
     try:
         async with get_db_context() as session:
             prefs_repo = NotificationPreferenceRepository(session)

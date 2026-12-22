@@ -18,18 +18,18 @@ import type {
   InvestmentAnalysisResult,
   NeighborhoodQualityInput,
   NeighborhoodQualityResult,
-  // Task #39: Advanced Investment Analytics
+  // Advanced Investment Analytics
   AdvancedInvestmentInput,
   AdvancedInvestmentResult,
   PortfolioAnalysisInput,
   PortfolioAnalysisResult,
-  // Task #42: Rent vs Buy Calculator
+  // Rent vs Buy Calculator
   RentVsBuyInput,
   RentVsBuyResult,
-  // Task #54: Listing Generation
+  // Listing Generation
   ListingGenerationRequest,
   ListingGenerationResult,
-  // Task #51: Commute Time Analysis
+  // Commute Time Analysis
   CommuteTimeRequest,
   CommuteTimeResponse,
   CommuteRankingRequest,
@@ -60,7 +60,7 @@ export async function calculateTCO(input: TCOInput): Promise<TCOResult> {
   return handleResponse<TCOResult>(response);
 }
 
-// Task #52: TCO Comparison API
+// TCO Comparison API
 export async function compareTCO(input: TCOComparisonInput): Promise<TCOComparisonResult> {
   const response = await fetch(`${getApiUrl()}/tools/tco-comparison`, {
     method: 'POST',
@@ -70,7 +70,7 @@ export async function compareTCO(input: TCOComparisonInput): Promise<TCOComparis
   return handleResponse<TCOComparisonResult>(response);
 }
 
-// Task #52: Location Defaults API
+// Location Defaults API
 export async function getTCOLocationDefaults(
   country: string,
   region?: string
@@ -214,7 +214,7 @@ export async function enrichAddressApi(address: string) {
 }
 
 // ============================================================================
-// Task #39: Advanced Investment Analytics
+// Advanced Investment Analytics
 // ============================================================================
 
 /**
@@ -257,7 +257,7 @@ export async function analyzePortfolio(
 }
 
 /**
- * Task #42: Calculate rent vs buy comparison.
+ * Calculate rent vs buy comparison.
  * Compares the financial implications of renting vs buying a property over time,
  * including break-even analysis, opportunity costs, and tax benefits.
  */
@@ -272,7 +272,7 @@ export async function calculateRentVsBuy(input: RentVsBuyInput): Promise<RentVsB
 }
 
 // ============================================================================
-// Task #54: Listing Generation
+// Listing Generation
 // ============================================================================
 
 /**
@@ -297,7 +297,7 @@ export async function generateListing(
   return handleResponse<ListingGenerationResult>(response);
 }
 
-// Task #51: Commute Time Analysis
+// Commute Time Analysis
 
 /**
  * Calculate commute time from a single property to a destination.
