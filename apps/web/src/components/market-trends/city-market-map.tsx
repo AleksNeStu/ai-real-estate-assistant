@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 
 import { resolveMapProvider } from '@/lib/map-provider';
@@ -13,11 +14,14 @@ const CityMarketMapLeaflet = dynamic(() => import('./city-market-map-leaflet'), 
 
 /**
  * The city map. MapLibre GL on OpenFreeMap is the default; the raster
- * Leaflet fallback loads only when `NEXT_PUBLIC_MAP_PROVIDER=leaflet`.
+ * Leaflet map takes over where the browser has no WebGL, and on a deployment
+ * that asks for it (`NEXT_PUBLIC_MAP_PROVIDER=leaflet`).
  */
 export function CityMarketMap(props: CityMarketMapProps) {
-  if (resolveMapProvider() === 'leaflet') return <CityMarketMapLeaflet {...props} />;
-  return <CityMarketMapMaplibre {...props} />;
+  const [fallback, setFallback] = useState(false);
+  const onUnavailable = useCallback(() => setFallback(true), []);
+  if (fallback || resolveMapProvider() === 'leaflet') return <CityMarketMapLeaflet {...props} />;
+  return <CityMarketMapMaplibre {...props} onUnavailable={onUnavailable} />;
 }
 
 export type { CityMarketMapProps, CitySalePoint } from './city-market-map-shared';

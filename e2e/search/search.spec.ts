@@ -256,7 +256,7 @@ test.describe('Search Flows', () => {
       await expect(page.getByTestId('search-map-frame')).toBeVisible({ timeout: 15000 });
 
       // Expand and collapse still work at the phone width.
-      await page.locator('[data-testid="search-map-frame"] [data-testid="map-expand-toggle"]').click();
+      await page.locator('[data-testid="search-map-frame"] [data-testid="search-map-expand"]').click();
       await expect(page.getByTestId('search-map-frame')).toHaveAttribute('data-expanded', 'true');
       await page.keyboard.press('Escape');
       await expect(page.getByTestId('search-map-frame')).toHaveAttribute('data-expanded', 'false');

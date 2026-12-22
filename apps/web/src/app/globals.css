@@ -481,6 +481,83 @@ body:has([data-demo-strip]) {
   color: hsl(var(--foreground));
 }
 
+/* The marks of every map (`lib/map-marker-html.ts`): the price chip, the
+   count disc and the empty ring. The marker is the hit area and the focus
+   target; the mark inside it carries the look. */
+.map-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: none;
+  cursor: pointer;
+}
+.leaflet-marker-icon > .map-marker {
+  width: 100%;
+  height: 100%;
+}
+.map-marker:hover,
+.map-marker:focus-visible,
+.map-marker[data-active] {
+  z-index: 2;
+}
+.map-marker:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.map-chip,
+.map-disc,
+.map-ring {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    transform 150ms var(--ease-reveal),
+    opacity 150ms var(--ease-reveal);
+}
+.map-chip {
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  font: 500 11px/1 var(--font-geist-mono), ui-monospace, monospace;
+  box-shadow: 0 1px 2px hsl(240 10% 3.9% / 0.16), 0 4px 12px hsl(240 10% 3.9% / 0.2);
+}
+.map-disc {
+  padding: 0 8px;
+  border: 2px solid hsl(var(--background));
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font: 600 12px/1 var(--font-geist-mono), ui-monospace, monospace;
+  box-shadow: 0 1px 2px hsl(240 10% 3.9% / 0.3);
+}
+.map-ring {
+  border: 1px dashed hsl(var(--muted-foreground));
+  background: hsl(var(--background));
+}
+.map-marker[data-active] .map-chip,
+.map-chip[data-active] {
+  border-color: hsl(var(--foreground));
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.map-disc[data-active] {
+  box-shadow: 0 0 0 3px hsl(var(--action));
+}
+@media (hover: hover) {
+  .map-marker:hover .map-chip,
+  .map-marker:hover .map-disc {
+    transform: scale(1.06);
+  }
+}
+
 /* Map marker animations */
 .mapbox-marker-cluster {
   transition:

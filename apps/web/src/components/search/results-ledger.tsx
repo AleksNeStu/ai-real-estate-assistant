@@ -28,9 +28,18 @@ export interface ResultsLedgerProps {
   /** The sentence the results answered (kept for the callers; the rows no longer vote on it). */
   query?: string;
   className?: string;
+  /** The listing the map is pointing at; its row carries the selected rule. */
+  highlightedId?: string | null;
+  /** The row under the pointer or the focus, `null` when it leaves. */
+  onHighlight?: (id: string | null) => void;
 }
 
-export function ResultsLedger({ results, className }: ResultsLedgerProps) {
+export function ResultsLedger({
+  results,
+  className,
+  highlightedId = null,
+  onHighlight,
+}: ResultsLedgerProps) {
   const t = useTranslations('property.card');
   const tSearch = useTranslations('search');
   const tLanding = useTranslations('landing.hero');
@@ -106,14 +115,21 @@ export function ResultsLedger({ results, className }: ResultsLedgerProps) {
           : null;
 
         const photo = property.images?.[0];
+        const highlighted = Boolean(property.id) && property.id === highlightedId;
 
         return (
           <article
             key={`${property.id ?? 'unknown'}-${index}`}
             data-testid="property-card"
             aria-label={title}
+            data-active={highlighted ? 'true' : undefined}
+            onMouseEnter={onHighlight ? () => onHighlight(property.id ?? null) : undefined}
+            onMouseLeave={onHighlight ? () => onHighlight(null) : undefined}
+            onFocus={onHighlight ? () => onHighlight(property.id ?? null) : undefined}
+            onBlur={onHighlight ? () => onHighlight(null) : undefined}
             className={[
-              'grid grid-cols-[minmax(0,1fr)] gap-y-2 border-b border-border px-6 py-4',
+              'grid grid-cols-[minmax(0,1fr)] gap-y-2 border-b border-border px-6 py-4 transition-colors',
+              highlighted ? 'bg-muted/60 shadow-rule-left' : '',
               photo ? 'md:grid-cols-[128px_minmax(0,1fr)] md:gap-x-4' : '',
             ].join(' ')}
           >

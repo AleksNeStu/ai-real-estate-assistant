@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { divIcon } from 'leaflet';
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -15,26 +14,14 @@ import {
   tileLayerOptions,
   useRetinaTiles,
 } from '@/components/search/map-gestures';
-import { pinLabel, pricePin } from '@/lib/map-pin';
+import { countPin, pinLabel, pricePin } from '@/lib/map-pin';
 import { cn } from '@/lib/utils';
 import type { MapHandle } from '@/components/search/property-map-utils';
 import {
   cityBounds,
-  cityMarkerHtml,
   CityMapLegend,
   type CityMarketMapProps,
 } from './city-market-map-shared';
-
-/** The opt-in raster fallback (NEXT_PUBLIC_MAP_PROVIDER=leaflet). */
-function cityIcon(count: number, isSelected: boolean) {
-  const size = count >= 50 ? 40 : count >= 10 ? 34 : 28;
-  return divIcon({
-    className: '',
-    html: cityMarkerHtml(count, isSelected),
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-  });
-}
 
 function LeafletCityBridge({
   onReady,
@@ -54,9 +41,14 @@ function LeafletCityBridge({
     });
     return () => onReady(null);
   }, [map, onReady, bounds]);
+  // The map opens on every city, like the default one.
+  useEffect(() => {
+    if (bounds) map.fitBounds(bounds, { padding: [48, 48], animate: false });
+  }, [map, bounds]);
   return null;
 }
 
+/** The city map without WebGL (or with NEXT_PUBLIC_MAP_PROVIDER=leaflet). */
 export default function CityMarketMapLeaflet({
   cities,
   selected,
@@ -75,7 +67,7 @@ export default function CityMarketMapLeaflet({
   const icons = useMemo(
     () =>
       new Map(
-        cities.map((city) => [city.city, cityIcon(city.listingCount, city.city === selected)])
+        cities.map((city) => [city.city, countPin(city.listingCount, city.city === selected)])
       ),
     [cities, selected]
   );
@@ -102,6 +94,7 @@ export default function CityMarketMapLeaflet({
           onZoomIn={() => handle?.zoomIn()}
           onZoomOut={() => handle?.zoomOut()}
           onFitAll={() => handle?.fitAll()}
+          testIdPrefix="city-map"
           expanded={expanded}
           onToggleExpand={() => setExpanded((value) => !value)}
         />

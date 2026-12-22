@@ -21,6 +21,7 @@ export function ResultsPane({ model }: { model: SearchModel }) {
     handleExampleQuery,
     handleSearch,
     hasSearched,
+    highlightedId,
     limit,
     loadMore,
     loading,
@@ -31,6 +32,7 @@ export function ResultsPane({ model }: { model: SearchModel }) {
     requestId,
     results,
     rooms,
+    setHighlightedId,
     setMaxPrice,
     setMinPrice,
     setPropertyType,
@@ -183,7 +185,12 @@ export function ResultsPane({ model }: { model: SearchModel }) {
           />
         ) : null}
         {!loading && hasSearched && !error && !unmatchedLocation && (
-          <ResultsLedger results={results} query={query} />
+          <ResultsLedger
+            results={results}
+            query={query}
+            highlightedId={highlightedId}
+            onHighlight={setHighlightedId}
+          />
         )}
 
         {/* The next page of the ledger. The ranking is the same one -

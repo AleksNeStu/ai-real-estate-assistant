@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useLocale } from 'next-intl';
 import { MapPin, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/states';
+import HeatmapLegend from '@/components/search/heatmap-legend';
+import { heatmapRange } from '@/components/search/heatmap-weight';
 import MapControls from '@/components/search/map-controls';
 import { AreaAnalyticsCard } from '@/components/search/area-analytics-card';
 import { MapShell } from '@/components/map/map-shell';
@@ -38,6 +41,7 @@ export function MapPane({ model }: { model: SearchModel }) {
     handlePolygonClear,
     handlePolygonDraw,
     handlePropertyClick,
+    highlightedId,
     mapFilterOptions,
     mapHandle,
     mapPaneRef,
@@ -48,6 +52,7 @@ export function MapPane({ model }: { model: SearchModel }) {
     results,
     setDrawnPolygon,
     setEnableDrawing,
+    setHighlightedId,
     setMapFilterOptions,
     setMapHandle,
     setUseMapbox,
@@ -60,6 +65,7 @@ export function MapPane({ model }: { model: SearchModel }) {
   const [expanded, setExpanded] = useState(false);
   const [mapFallback, setMapFallback] = useState(false);
   const wide = useWideViewport();
+  const locale = useLocale();
   const provider = resolveMapProvider();
   const mapboxActive = canUseMapbox && (provider === 'mapbox' || useMapbox);
   const leafletActive = provider === 'leaflet' && !mapboxActive;
@@ -118,6 +124,20 @@ export function MapPane({ model }: { model: SearchModel }) {
       </div>
     ) : null;
 
+  // The Mapbox map draws a legend of its own.
+  const heatRange = heatmapRange(shownMapPoints, mapFilterOptions.heatmapMode);
+  const heatLegend =
+    mapFilterOptions.showHeatmap && !mapboxActive && !leafletActive && !mapFallback ? (
+      <HeatmapLegend
+        mode={mapFilterOptions.heatmapMode}
+        minValue={heatRange.min}
+        maxValue={heatRange.max}
+        currency={resultCurrency}
+        locale={locale}
+        className="absolute left-4 top-4 z-[900] w-44"
+      />
+    ) : null;
+
   return (
     <section data-testid="search-map" ref={mapPaneRef} className="relative order-1 flex flex-col p-3 lg:order-3 lg:sticky lg:top-[var(--topbar-h)] lg:h-[calc(100dvh-var(--topbar-h))]">
       {!wide ? (
@@ -139,7 +159,7 @@ export function MapPane({ model }: { model: SearchModel }) {
         onExpandedChange={setExpanded}
         title={query.trim() ? t('map.titleWithQuery', { query: query.trim() }) : t('map.title')}
         ariaLabel={t('map.aria')}
-        hint={shownMapPoints.length ? t('map.ctrlScrollHint') : undefined}
+        hint={shownMapPoints.length && !heatLegend ? t('map.ctrlScrollHint') : undefined}
         testId="search-map-frame"
         className="order-1 h-[50dvh] min-h-72 lg:order-2 lg:h-auto lg:min-h-0 lg:flex-1"
         controls={
@@ -154,11 +174,15 @@ export function MapPane({ model }: { model: SearchModel }) {
               onFitBounds={() => mapHandle?.fitAll()}
               expanded={expanded}
               onToggleExpand={() => setExpanded((value) => !value)}
-              className="z-[1000]"
             />
           ) : null
         }
-        footer={toolbar}
+        footer={
+          <>
+            {toolbar}
+            {heatLegend}
+          </>
+        }
       >
         {shownMapPoints.length ? (
           mapboxActive ? (
@@ -185,6 +209,11 @@ export function MapPane({ model }: { model: SearchModel }) {
               expanded={expanded}
               showClusters={mapFilterOptions.showClusters}
               clusterOptions={mapFilterOptions.clusterOptions}
+              showHeatmap={mapFilterOptions.showHeatmap}
+              heatmapMode={mapFilterOptions.heatmapMode}
+              heatmapIntensity={mapFilterOptions.heatmapIntensity}
+              highlightedId={highlightedId}
+              onHighlight={setHighlightedId}
               onUnavailable={() => setMapFallback(true)}
             />
           )

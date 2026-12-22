@@ -27,9 +27,9 @@ export interface MapShellProps {
   children: ReactNode;
   /** The toolbar, anchored top-right of the map. */
   controls?: ReactNode;
-  /** Legend or secondary toolbar, anchored bottom-left. */
+  /** Legend or secondary toolbar; it anchors itself. */
   footer?: ReactNode;
-  /** One-line scroll hint, shown bottom-centre in normal mode. */
+  /** One-line scroll hint, shown top-left in normal mode, clear of the attribution. */
   hint?: string;
   testId?: string;
 }
@@ -102,7 +102,7 @@ export function MapShell({
         {controls}
         {footer}
         {hint && !expanded ? (
-          <div className="pointer-events-none absolute bottom-3 left-1/2 z-[900] hidden -translate-x-1/2 rounded-md border border-border bg-background/90 px-2.5 py-1 text-annot leading-4 text-muted-foreground shadow-sm backdrop-blur-sm md:block">
+          <div className="pointer-events-none absolute left-4 top-4 z-[900] hidden rounded-md border border-border bg-background/90 px-2.5 py-1 text-annot leading-4 text-muted-foreground shadow-sm backdrop-blur-sm md:block">
             {hint}
           </div>
         ) : null}

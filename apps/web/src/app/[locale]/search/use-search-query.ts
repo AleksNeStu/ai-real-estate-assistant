@@ -107,6 +107,9 @@ export function useSearchQuery() {
   // The first run of the view is not a change: the page did not scroll
   // itself on arrival.
   const firstViewRun = useRef(true);
+  // The listing the visitor points at, in the list or on the map: the row and
+  // its price chip light up together.
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   // The enhanced map is Mapbox GL, and Mapbox asks for an access token. A
   // deployment without one (the public demo, a self-hoster) must not be
@@ -409,6 +412,7 @@ export function useSearchQuery() {
     handlePropertyClick,
     handleSearch,
     hasSearched,
+    highlightedId,
     limit,
     listingsInCity,
     loadMore,
@@ -435,6 +439,7 @@ export function useSearchQuery() {
     setExportFormat,
     setExportIncludeHeader,
     setFiltersOpen,
+    setHighlightedId,
     setMapFilterOptions,
     setMapHandle,
     setMaxPrice,

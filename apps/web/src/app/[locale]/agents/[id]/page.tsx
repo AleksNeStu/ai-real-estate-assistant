@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, use } from 'react';
-import dynamic from 'next/dynamic';
+import { ListingMap } from '@/components/map/listing-map';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -30,15 +30,9 @@ import { cn } from '@/lib/utils';
  * do not change. The listing the reader picks is the one the form is about,
  * so the request never arrives without a subject.
  *
- * The map is the same map the search route draws: it filters its tiles in
- * the dark theme, and it is loaded on demand so it never reaches the first
- * chunk.
+ * The map is the same map the search route draws (`ListingMap`), and it is
+ * loaded on demand so it never reaches the first chunk.
  */
-
-const PropertyMap = dynamic(() => import('@/components/search/property-map'), {
-  ssr: false,
-  loading: () => <div className="h-75 w-full animate-pulse rounded-lg bg-muted" />,
-});
 
 interface AgentProfilePageProps {
   params: Promise<{ locale: string; id: string }>;
@@ -256,7 +250,10 @@ export default function AgentProfilePage({ params }: AgentProfilePageProps) {
 
           {mapPoints.length ? (
             <div className="h-75 overflow-hidden rounded-lg border border-border">
-              <PropertyMap points={mapPoints} className="size-full" />
+              <ListingMap
+                points={mapPoints}
+                title={`${tAgents('profile.listings')} (${listings.length})`}
+              />
             </div>
           ) : null}
 

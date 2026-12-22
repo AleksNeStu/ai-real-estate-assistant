@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { CityMarketMap } from '../city-market-map';
 import { summariseCity } from '../city-market-stats';
@@ -13,17 +13,19 @@ import type { Property, SearchResultItem } from '@/lib/types';
  * drive the shared shell.
  */
 const mockMap = {
-  zoomIn: jest.fn(),
-  zoomOut: jest.fn(),
   fitBounds: jest.fn(),
   on: jest.fn(),
   off: jest.fn(),
   getZoom: jest.fn(() => 6),
-  easeTo: jest.fn(),
 };
-const mockUseMaplibreMap = jest.fn(() => ({ map: mockMap, theme: 'light' }));
+const mockCamera = { zoomIn: jest.fn(), zoomOut: jest.fn(), fitAll: jest.fn() };
+const mockUseMaplibreMap = jest.fn(() => ({ map: mockMap, theme: 'light', ...mockCamera }));
+/** The box the map was last asked to show. */
+const lastBounds = () =>
+  (mockUseMaplibreMap.mock.calls.at(-1) as unknown as [unknown, { bounds: number[][] }])[1].bounds;
 
 jest.mock('@/components/map/use-maplibre', () => ({
+  ...jest.requireActual('@/components/map/use-maplibre'),
   useMaplibreMap: (...args: unknown[]) => mockUseMaplibreMap(...args),
 }));
 
@@ -90,6 +92,7 @@ describe('CityMarketMap', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockMarkers.length = 0;
+    mockMap.getZoom.mockReturnValue(6);
   });
 
   it('draws one marker per city of the catalogue at [lon, lat]', async () => {
@@ -106,12 +109,44 @@ describe('CityMarketMap', () => {
     render(<CityMarketMap cities={[warsaw, lublin]} selected={null} onSelect={onSelect} />);
 
     await waitFor(() => expect(mockMarkers).toHaveLength(2));
-    mockMarkers[1].element.click();
+    act(() => mockMarkers[1].element.click());
 
     expect(onSelect).toHaveBeenCalledWith('Lublin');
   });
 
+  it('opens on every city and travels to the one that is picked', async () => {
+    const { rerender } = render(
+      <CityMarketMap cities={[warsaw, lublin]} selected="Warsaw" onSelect={() => {}} />
+    );
+    // The page's own default selection does not move the map off the country.
+    expect(lastBounds()).toEqual([
+      [21.0122, 51.2465],
+      [22.5684, 52.2297],
+    ]);
+
+    rerender(<CityMarketMap cities={[warsaw, lublin]} selected="Lublin" onSelect={() => {}} />);
+    await waitFor(() => expect(lastBounds()[0][1]).toBeCloseTo(51.1765));
+    expect(lastBounds()[1][0]).toBeCloseTo(22.6784);
+
+    fireEvent.click(screen.getByTestId('city-map-fit'));
+    expect(lastBounds()[0]).toEqual([21.0122, 51.2465]);
+  });
+
+  it('keeps the sale prices off the country view, where they would pile up', async () => {
+    render(
+      <CityMarketMap
+        cities={[warsaw]}
+        selected="Warsaw"
+        onSelect={() => {}}
+        salePoints={[{ id: 's1', lat: 52.24, lon: 21.01, price: 450000, currency: 'PLN' }]}
+      />
+    );
+    await waitFor(() => expect(mockMarkers).toHaveLength(1));
+    expect(mockMarkers[0].element.getAttribute('data-testid')).toBe('city-marker');
+  });
+
   it('draws the filtered sale listings as price pins and opens their page', async () => {
+    mockMap.getZoom.mockReturnValue(12);
     render(
       <CityMarketMap
         cities={[warsaw]}
@@ -123,8 +158,12 @@ describe('CityMarketMap', () => {
       />
     );
 
-    await waitFor(() => expect(mockMarkers).toHaveLength(2));
-    const sale = mockMarkers[1];
+    await waitFor(() =>
+      expect(mockMarkers[0]?.element.getAttribute('data-testid')).toBe('city-sale-pin')
+    );
+    // The picked city's disc steps aside for its own prices.
+    expect(mockMarkers).toHaveLength(1);
+    const sale = mockMarkers[0];
     expect(sale.element.getAttribute('data-testid')).toBe('city-sale-pin');
     expect(sale.lngLat).toEqual([21.01, 52.24]);
     sale.element.click();
@@ -147,9 +186,9 @@ describe('CityMarketMap', () => {
     fireEvent.click(screen.getByTestId('city-map-zoom-in'));
     fireEvent.click(screen.getByTestId('city-map-zoom-out'));
     fireEvent.click(screen.getByTestId('city-map-fit'));
-    expect(mockMap.zoomIn).toHaveBeenCalledTimes(1);
-    expect(mockMap.zoomOut).toHaveBeenCalledTimes(1);
-    expect(mockMap.fitBounds).toHaveBeenCalledTimes(1);
+    expect(mockCamera.zoomIn).toHaveBeenCalledTimes(1);
+    expect(mockCamera.zoomOut).toHaveBeenCalledTimes(1);
+    expect(mockCamera.fitAll).toHaveBeenCalledTimes(1);
 
     expect(frame).toHaveAttribute('data-expanded', 'false');
     fireEvent.click(screen.getByTestId('city-map-expand'));

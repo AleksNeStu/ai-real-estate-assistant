@@ -1,14 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { divIcon, type LatLngBoundsExpression } from 'leaflet';
+import type { LatLngBoundsExpression } from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { MapTileTheme } from '@/components/ui/map-tile-theme';
 import { formatPrice, isRentalListing, priceCurrency } from '@/lib/format';
-import { pinLabel, pricePin } from '@/lib/map-pin';
+import { countPin, pinLabel, pricePin } from '@/lib/map-pin';
 import { cn } from '@/lib/utils';
 
 import {
@@ -19,7 +19,6 @@ import {
 } from './property-map-utils';
 import {
   clusterMapPoints,
-  getClusterColor,
   type ClusteredMapItem,
 } from './property-map-clustering';
 import {
@@ -63,7 +62,7 @@ function FitBounds({
   const map = useMap();
   useEffect(() => {
     if (!bounds) return;
-    map.fitBounds(bounds, { padding: [24, 24], animate: false });
+    map.fitBounds(bounds, { padding: [56, 36], animate: false });
     onFitted();
   }, [bounds, map, onFitted, refitKey]);
   return null;
@@ -84,7 +83,7 @@ function MapReady({
       zoomIn: () => map.zoomIn(),
       zoomOut: () => map.zoomOut(),
       fitAll: () => {
-        if (bounds) map.fitBounds(bounds, { padding: [24, 24] });
+        if (bounds) map.fitBounds(bounds, { padding: [56, 36] });
       },
     });
     return () => onReady(null);
@@ -111,7 +110,7 @@ function ClusterMarker({
 }: {
   cluster: Extract<ClusteredMapItem, { kind: 'cluster' }>;
   zoom: number;
-  icon: ReturnType<typeof divIcon>;
+  icon: ReturnType<typeof countPin>;
   children: ReactNode;
 }) {
   const map = useMap();
@@ -124,7 +123,7 @@ function ClusterMarker({
     }
 
     const maxZoom = Math.min(zoom + 2, 18);
-    map.fitBounds(bounds, { padding: [24, 24], maxZoom });
+    map.fitBounds(bounds, { padding: [56, 36], maxZoom });
   }, [cluster.lat, cluster.lon, cluster.points, map, zoom]);
 
   return (
@@ -184,17 +183,6 @@ export default function PropertyMap({
       return icon;
     },
     [iconCache, locale, t]
-  );
-
-  const getClusterIcon = useCallback(
-    (count: number, color: string) =>
-      divIcon({
-        className: '',
-        html: `<div style="min-width:30px;height:30px;padding:0 8px;background:${color};color:hsl(var(--background));border-radius:9999px;border:2px solid hsl(var(--background));box-shadow:0 1px 2px hsl(var(--foreground) / 0.35);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;line-height:1">${count}</div>`,
-        iconSize: [30, 30],
-        iconAnchor: [15, 15],
-      }),
-    []
   );
 
   return (
@@ -291,7 +279,7 @@ export default function PropertyMap({
                 key={item.id}
                 cluster={item}
                 zoom={zoom}
-                icon={getClusterIcon(item.count, getClusterColor(item.dominantType, item.isMixed))}
+                icon={countPin(item.count)}
               >
                 <Popup>
                   <div className="space-y-2">

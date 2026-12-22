@@ -108,7 +108,7 @@ describe('PropertyMap', () => {
       // The view moves without an animation: a view that moves under a
       // mounted tile layer makes the browser cancel the tiles it has already
       // asked for.
-      { padding: [24, 24], animate: false }
+      { padding: [56, 36], animate: false }
     );
   });
 
@@ -159,8 +159,9 @@ describe('PropertyMap', () => {
 
     expect(divIconMock).toHaveBeenCalled();
     const html = divIconMock.mock.calls.map((call) => (call[0] as { html: string }).html).join(' ');
-    expect(html).toContain('hsl(var(--background))');
-    expect(html).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
+    // The mark is a class of `globals.css`, where the tokens are.
+    expect(html).toContain('class="map-chip"');
+    expect(html).not.toMatch(/#[0-9a-fA-F]{3,6}\b|hsl\(/);
   });
 
   it('states the price on the pin, so the map answers what the listing costs', () => {
@@ -185,8 +186,8 @@ describe('PropertyMap', () => {
 
     // The pin is the price - the same price the popup prints.
     expect(html).toContain('322');
-    // The landing's pin, the same pin: the theme's tokens, not raw colors.
-    expect(html).toContain('hsl(var(--border))');
+    // The same chip every map of the product draws.
+    expect(html).toContain('class="map-chip"');
   });
 
   it('draws a pin without a price when the listing has none', () => {
@@ -247,7 +248,7 @@ describe('PropertyMap', () => {
         [minLat, minLon],
         [maxLat, maxLon],
       ],
-      { padding: [24, 24], maxZoom: 14 }
+      { padding: [56, 36], maxZoom: 14 }
     );
   });
 

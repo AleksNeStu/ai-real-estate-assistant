@@ -1,6 +1,7 @@
 'use client';
 
-import { Maximize2, Minimize2, MapPin, Minus, Plus } from 'lucide-react';
+import { Maximize2, Minimize2, Minus, Plus, Scan } from 'lucide-react';
+import { type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
@@ -14,9 +15,17 @@ export interface MapZoomControlsProps {
   expanded?: boolean;
   onToggleExpand?: () => void;
   className?: string;
+  /** The prefix of the buttons' test handles; one per map. */
+  testIdPrefix?: string;
+  /** More buttons of the same column (the search map's filters). */
+  children?: ReactNode;
 }
 
-/** The zoom, fit and expand buttons of a map without filters. */
+/**
+ * The toolbar of every map: zoom, show everything, fill the window.
+ *
+ * One column, one icon per action, whichever page the map is on.
+ */
 export function MapZoomControls({
   onZoomIn,
   onZoomOut,
@@ -24,6 +33,8 @@ export function MapZoomControls({
   expanded = false,
   onToggleExpand,
   className,
+  testIdPrefix = 'map',
+  children,
 }: MapZoomControlsProps) {
   const t = useTranslations('search.mapControls');
   const tMap = useTranslations('search.map');
@@ -43,7 +54,7 @@ export function MapZoomControls({
           className="rounded-b-none"
           aria-label={t('zoomIn')}
           title={t('zoomIn')}
-          data-testid="city-map-zoom-in"
+          data-testid={`${testIdPrefix}-zoom-in`}
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
         </Button>
@@ -55,7 +66,7 @@ export function MapZoomControls({
           className="rounded-t-none"
           aria-label={t('zoomOut')}
           title={t('zoomOut')}
-          data-testid="city-map-zoom-out"
+          data-testid={`${testIdPrefix}-zoom-out`}
         >
           <Minus className="h-4 w-4" aria-hidden="true" />
         </Button>
@@ -69,9 +80,9 @@ export function MapZoomControls({
         className="bg-background shadow-sm"
         aria-label={t('fitBounds')}
         title={t('fitAll')}
-        data-testid="city-map-fit"
+        data-testid={`${testIdPrefix}-fit`}
       >
-        <MapPin className="h-4 w-4" aria-hidden="true" />
+        <Scan className="h-4 w-4" aria-hidden="true" />
       </Button>
 
       {onToggleExpand ? (
@@ -84,7 +95,7 @@ export function MapZoomControls({
           aria-label={expanded ? tMap('collapse') : tMap('expand')}
           aria-pressed={expanded}
           title={expanded ? tMap('collapse') : tMap('expand')}
-          data-testid="city-map-expand"
+          data-testid={`${testIdPrefix}-expand`}
         >
           {expanded ? (
             <Minimize2 className="h-4 w-4" aria-hidden="true" />
@@ -93,6 +104,7 @@ export function MapZoomControls({
           )}
         </Button>
       ) : null}
+      {children}
     </div>
   );
 }

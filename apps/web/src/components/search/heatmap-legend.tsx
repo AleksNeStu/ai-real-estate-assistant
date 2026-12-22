@@ -64,14 +64,17 @@ export default function HeatmapLegend({
           background: `linear-gradient(to right, ${gradientColors})`,
         }}
       />
-      <div className="flex justify-between mt-1">
-        <span className="text-annot text-muted-foreground">
-          {formatValue(minValue, mode, currency, locale)}
-        </span>
-        <span className="text-annot text-muted-foreground">
-          {formatValue(maxValue, mode, currency, locale)}
-        </span>
-      </div>
+      {/* Density has no unit: the ramp runs from few listings to many. */}
+      {mode === 'density' ? null : (
+        <div className="flex justify-between mt-1">
+          <span className="text-annot text-muted-foreground">
+            {formatValue(minValue, mode, currency, locale)}
+          </span>
+          <span className="text-annot text-muted-foreground">
+            {formatValue(maxValue, mode, currency, locale)}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

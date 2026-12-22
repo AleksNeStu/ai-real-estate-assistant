@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Layers, Thermometer, MapPin, ZoomIn, ZoomOut, Filter, X, Maximize2, Minimize2 } from 'lucide-react';
+import { Layers, Thermometer, Filter, X } from 'lucide-react';
 
+import { MapZoomControls } from '@/components/map/map-zoom-controls';
 import { Button } from '@/components/ui/button';
 import { formatCompactPrice, priceCurrency } from '@/lib/format';
 
@@ -105,70 +106,15 @@ export default function MapControls({
   const bands = priceBands(prices);
 
   return (
-    <div
-      className={`absolute top-4 right-4 z-10 flex flex-col gap-2 ${className}`}
-      role="group"
-      aria-label={t('controls')}
+    <MapZoomControls
+      onZoomIn={onZoomIn}
+      onZoomOut={onZoomOut}
+      onFitAll={onFitBounds}
+      expanded={expanded}
+      onToggleExpand={onToggleExpand}
+      className={className}
+      testIdPrefix="search-map"
     >
-      {/* Basic zoom controls */}
-      <div className="flex flex-col rounded-lg border border-border bg-background shadow-sm">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={onZoomIn}
-          className="rounded-b-none"
-          aria-label={t('zoomIn')}
-          title={t('zoomIn')}
-        >
-          <ZoomIn className="h-4 w-4" aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={onZoomOut}
-          className="rounded-t-none"
-          aria-label={t('zoomOut')}
-          title={t('zoomOut')}
-        >
-          <ZoomOut className="h-4 w-4" aria-hidden="true" />
-        </Button>
-      </div>
-
-      {/* Fit bounds */}
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        onClick={onFitBounds}
-        className="bg-background shadow-sm"
-        aria-label={t('fitBounds')}
-        title={t('fitAll')}
-      >
-        <MapPin className="h-4 w-4" aria-hidden="true" />
-      </Button>
-
-      {onToggleExpand ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          onClick={onToggleExpand}
-          className="bg-background shadow-sm"
-          aria-label={expanded ? tSearch('map.collapse') : tSearch('map.expand')}
-          aria-pressed={expanded}
-          title={expanded ? tSearch('map.collapse') : tSearch('map.expand')}
-          data-testid="map-expand-toggle"
-        >
-          {expanded ? (
-            <Minimize2 className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <Maximize2 className="h-4 w-4" aria-hidden="true" />
-          )}
-        </Button>
-      ) : null}
-
       {/* Advanced filters toggle */}
       <Button
         type="button"
@@ -190,7 +136,7 @@ export default function MapControls({
       {/* Advanced controls panel */}
       {showAdvanced && (
         <div
-          className="rounded-lg border border-border bg-background shadow-sm p-3 w-56 space-y-3"
+          className="absolute right-12 top-0 max-h-[min(28rem,70dvh)] w-60 space-y-3 overflow-y-auto rounded-lg border border-border bg-background p-3 shadow-sm"
           role="dialog"
           aria-label={t('mapFilters')}
         >
@@ -232,7 +178,6 @@ export default function MapControls({
                 <option value="density">{t('density')}</option>
                 <option value="price">{t('price')}</option>
                 <option value="price_per_sqm">{t('pricePerSqm')}</option>
-                <option value="yield">{t('yield')}</option>
               </select>
             </div>
           )}
@@ -340,7 +285,7 @@ export default function MapControls({
           {/* Quick filters */}
           <div className="space-y-2 pt-2 border-t">
             <div className="text-annot font-medium text-muted-foreground">{t('priceFilter')}</div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-1.5">
               {bands.map(([from, to], index) => {
                 const label =
                   index === 0
@@ -422,6 +367,6 @@ export default function MapControls({
           </Button>
         </div>
       )}
-    </div>
+    </MapZoomControls>
   );
 }

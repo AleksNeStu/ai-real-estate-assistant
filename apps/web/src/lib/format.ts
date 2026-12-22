@@ -152,6 +152,16 @@ export function formatMapPinPrice(
   locale = 'pl-PL'
 ): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—';
-  if (value >= 1_000_000) return formatCompactPrice(value, currency, locale) || '—';
-  return formatPrice(value, currency, locale);
+  if (value < 1_000_000) return formatPrice(value, currency, locale);
+  // Two digits after the point: 1 109 467 zł is 1.11M, not "1M".
+  try {
+    return new Intl.NumberFormat(resolveLocale(locale), {
+      style: 'currency',
+      currency,
+      notation: 'compact',
+      maximumFractionDigits: 2,
+    }).format(value);
+  } catch {
+    return formatCompactPrice(value, currency, locale) || '—';
+  }
 }

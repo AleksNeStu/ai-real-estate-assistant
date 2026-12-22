@@ -21,7 +21,8 @@ import {
   getClusterColor,
 } from './property-map-clustering';
 import { warn } from '@/lib/logger';
-import { formatCompactPrice } from '@/lib/format';
+import { formatCompactPrice, priceCurrency } from '@/lib/format';
+import { pinLabel, pricePinHtml } from '@/lib/map-marker-html';
 import HeatmapLegend from './heatmap-legend';
 import GeoDrawControl, { type PolygonCoordinates } from './geo-draw-control';
 import { generatePopupHTML } from './property-map-popup';
@@ -298,7 +299,7 @@ export default function PropertyMapboxMap({
         const p = item.point;
         const el = document.createElement('div');
         el.className = 'cursor-pointer';
-        el.innerHTML = `<div style="width:14px;height:14px;background:hsl(var(--chart-1));border-radius:9999px;border:2px solid hsl(var(--background));box-shadow:0 1px 2px hsl(var(--foreground) / 0.3)"></div>`;
+        el.innerHTML = pricePinHtml(pinLabel(p.price, priceCurrency(p.currency), locale));
         el.addEventListener('click', () => onMarkerClick?.(p));
 
         new mapboxgl.Marker({ element: el })

@@ -90,6 +90,9 @@ export function analyzeClusterTypes(points: PropertyMapPoint[]): ClusterTypeAnal
   return { dominantType, distribution, isMixed };
 }
 
+/** A map with this many listings or fewer draws every one of them. */
+export const MAX_UNCLUSTERED_POINTS = 75;
+
 const TILE_SIZE_PX = 256;
 
 function toRad(value: number): number {
@@ -117,7 +120,7 @@ function latLonToWorldPx(
 
 export function clusterMapPoints(points: PropertyMapPoint[], zoom: number, options: ClusterOptions = {}): ClusteredMapItem[] {
   let cellSizePx = options.cellSizePx ?? 60;
-  const maxPointsWithoutClustering = options.maxPointsWithoutClustering ?? 75;
+  const maxPointsWithoutClustering = options.maxPointsWithoutClustering ?? MAX_UNCLUSTERED_POINTS;
   const maxZoomForClustering = options.maxZoomForClustering ?? 15;
 
   if (points.length <= maxPointsWithoutClustering || zoom >= maxZoomForClustering) {

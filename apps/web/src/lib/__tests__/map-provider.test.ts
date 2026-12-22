@@ -45,8 +45,8 @@ describe('resolveMapProvider', () => {
     expect(resolveMapProvider('mapbox')).toBe('mapbox');
   });
 
-  it('points the light style at OpenFreeMap and the dark style at the local file', () => {
-    expect(OPENFREEMAP_STYLE_LIGHT).toBe('https://tiles.openfreemap.org/styles/positron');
+  it('points both themes at the style files this repository ships', () => {
+    expect(OPENFREEMAP_STYLE_LIGHT).toBe('/map/openfreemap-light.json');
     expect(OPENFREEMAP_STYLE_DARK).toBe('/map/openfreemap-dark.json');
     expect(OPENFREEMAP_ATTRIBUTION).toContain('OpenFreeMap');
     expect(OPENFREEMAP_ATTRIBUTION).toContain('OpenStreetMap');
@@ -97,6 +97,28 @@ describe('the local dark map style', () => {
       expect(contrast(ink, ground)).toBeGreaterThan(4.5);
       expect(ink).toBeGreaterThan(halo);
       expect(halo).toBeLessThan(0.06);
+    }
+  });
+});
+
+describe('the local light map style', () => {
+  const read = (name: string) =>
+    JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'public', 'map', name), 'utf8')
+    ) as { layers: StyleLayer[] };
+  const light = read('openfreemap-light.json');
+  const dark = read('openfreemap-dark.json');
+  const paintOf = (id: string) => light.layers.find((layer) => layer.id === id)?.paint ?? {};
+
+  it('draws the same layers as the dark style, so a theme switch changes the ink and nothing else', () => {
+    expect(light.layers.map((layer) => layer.id)).toEqual(dark.layers.map((layer) => layer.id));
+  });
+
+  it('keeps its labels legible on the ground', () => {
+    const ground = luminance(paintOf('background')['background-color']);
+    expect(ground).toBeGreaterThan(0.8);
+    for (const id of ['highway-name-minor', 'highway-name-major', 'label_other', 'label_city']) {
+      expect(contrast(luminance(paintOf(id)['text-color']), ground)).toBeGreaterThan(4.5);
     }
   });
 });

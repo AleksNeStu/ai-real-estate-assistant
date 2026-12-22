@@ -8,8 +8,8 @@
  */
 export type MapProvider = 'openfreemap' | 'leaflet' | 'mapbox';
 
-/** OpenFreeMap style URLs: a hosted light style and our dark variant. */
-export const OPENFREEMAP_STYLE_LIGHT = 'https://tiles.openfreemap.org/styles/positron';
+/** The two map styles, both ours: OpenFreeMap's layers in the product's zinc. */
+export const OPENFREEMAP_STYLE_LIGHT = '/map/openfreemap-light.json';
 export const OPENFREEMAP_STYLE_DARK = '/map/openfreemap-dark.json';
 
 export const OPENFREEMAP_ATTRIBUTION =
@@ -17,7 +17,9 @@ export const OPENFREEMAP_ATTRIBUTION =
   '<a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> ' +
   'Data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>';
 
-export function resolveMapProvider(raw: string | undefined = process.env.NEXT_PUBLIC_MAP_PROVIDER): MapProvider {
+export function resolveMapProvider(
+  raw: string | undefined = process.env.NEXT_PUBLIC_MAP_PROVIDER
+): MapProvider {
   const value = (raw ?? '').trim().toLowerCase();
   if (value === 'leaflet' || value === 'mapbox') return value;
   return 'openfreemap';

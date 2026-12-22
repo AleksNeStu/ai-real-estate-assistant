@@ -40,6 +40,11 @@ describe('the price pin', () => {
     expect(pinLabel(2100, 'PLN', 'en')).not.toContain('K');
   });
 
+  it('keeps a price above a million recognisable', () => {
+    expect(pinLabel(1109467, 'PLN', 'en')).toContain('1.11M');
+    expect(pinLabel(2000000, 'PLN', 'en')).toContain('2M');
+  });
+
   it('says so when the listing has no price', () => {
     expect(pinLabel(undefined, 'PLN', 'en')).toBe('—');
   });

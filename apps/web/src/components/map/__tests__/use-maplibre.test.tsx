@@ -15,7 +15,7 @@ jest.mock('maplibre-gl', () => ({
   },
 }));
 
-import { useMaplibreMap } from '../use-maplibre';
+import { fitPadding, toLngLatBox, useMaplibreMap } from '../use-maplibre';
 
 function useHarness() {
   const ref = { current: document.createElement('div') };
@@ -50,5 +50,37 @@ describe('useMaplibreMap', () => {
     expect(result.current.unavailable).toBe(true);
     expect(result.current.map).toBeNull();
     expect(mockMapConstructed).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the room a fit leaves', () => {
+  it('is at least half a price chip on both sides, so no price is cut at the edge', () => {
+    // 516px is the search pane on a laptop, 351px the same pane on a phone.
+    for (const width of [351, 516, 1200]) {
+      const padding = fitPadding(width, 600);
+      expect(padding.left).toBeGreaterThanOrEqual(48);
+      expect(padding.right).toBeGreaterThanOrEqual(48);
+    }
+  });
+
+  it('never asks for more room than the map has', () => {
+    const padding = fitPadding(120, 60);
+    expect(padding.left + padding.right).toBeLessThan(120);
+    expect(padding.top + padding.bottom).toBeLessThan(60);
+  });
+});
+
+describe('toLngLatBox', () => {
+  it('turns latitude-first bounds into the longitude-first box MapLibre reads', () => {
+    expect(
+      toLngLatBox([
+        [50, 19],
+        [54, 22],
+      ])
+    ).toEqual([
+      [19, 50],
+      [22, 54],
+    ]);
+    expect(toLngLatBox(null)).toBeNull();
   });
 });
