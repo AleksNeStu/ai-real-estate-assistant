@@ -229,36 +229,77 @@ async def test_the_seeded_agents_carry_their_listings(db_session):
         assert sum(1 for listing in own if listing.is_primary) == 1
 
 
-@pytest.mark.asyncio
-async def test_the_clear_takes_the_oauth_links_with_the_users(db_session):
-    """The links point at the users, so they go with them.
-
-    SQLite does not enforce ON DELETE CASCADE, so a link that outlives its
-    user is a link that points at nothing - and a sign-in that can never
-    finish. The demo's re-seed deletes every user on every startup, so the
-    links have to go with them.
-    """
+async def _cleared(session):
     from unittest.mock import patch
 
     from alembic.demo_data_generator import ComprehensiveDemoDataGenerator
-    from db.models import OAuthAccount, User
 
-    generator = ComprehensiveDemoDataGenerator(db_session)
-    db_session.add(User(id="user-1", email="linker@example.com"))
-    await db_session.flush()
-    db_session.add(
-        OAuthAccount(
-            id="oauth-1",
-            user_id="user-1",
-            provider="google",
-            provider_user_id="google-1",
-            provider_email="linker@example.com",
-        )
-    )
-    await db_session.flush()
-
+    generator = ComprehensiveDemoDataGenerator(session)
     with patch("alembic.demo_data_generator.ChromaPropertyStore"):
         await generator._clear_existing_data()
+    return generator
 
-    assert (await db_session.execute(select(User))).scalars().all() == []
-    assert (await db_session.execute(select(OAuthAccount))).scalars().all() == []
+
+@pytest.mark.asyncio
+async def test_a_restart_keeps_what_real_visitors_left(db_session):
+    """The demo starts again on every deploy; a request for a call must survive it."""
+    from db.models import Lead, OAuthAccount, User, UserActivityEvent
+
+    db_session.add_all(
+        [
+            User(id="demo-user-id", email="demo@example.com"),
+            User(id="generated", email="demo.agent2@realestate.demo"),
+            User(id="user-seed-001", email="alice@example.com"),
+            User(id="real", email="buyer@example.org"),
+        ]
+    )
+    await db_session.flush()
+    db_session.add_all(
+        [
+            OAuthAccount(id="o1", user_id="generated", provider="google", provider_user_id="1"),
+            OAuthAccount(id="o2", user_id="real", provider="google", provider_user_id="2"),
+            Lead(id="l1", visitor_id="visitor-1", user_id="generated", email="lead.1@demo.com"),
+            # An anonymous visitor writes through the shared demo account.
+            Lead(id="l2", visitor_id="v-8c1", user_id="demo-user-id", email="buyer@example.org"),
+            Lead(id="l3", visitor_id="v-9d2"),
+            UserActivityEvent(
+                id="e1",
+                user_id_hash=1,
+                session_id="demo-session-7",
+                event_type="search",
+                event_category="search",
+            ),
+            UserActivityEvent(
+                id="e2",
+                user_id_hash=2,
+                session_id="a-real-session",
+                event_type="search",
+                event_category="search",
+            ),
+        ]
+    )
+    await db_session.commit()
+
+    await _cleared(db_session)
+
+    async def ids(model):
+        return set((await db_session.execute(select(model.id))).scalars().all())
+
+    # The sample account has a public password, so it goes with the generated ones.
+    assert await ids(User) == {"demo-user-id", "real"}
+    assert await ids(OAuthAccount) == {"o2"}
+    assert await ids(Lead) == {"l2", "l3"}
+    assert await ids(UserActivityEvent) == {"e2"}
+
+
+@pytest.mark.asyncio
+async def test_the_second_start_generates_the_same_accounts(db_session):
+    """The shared account outlives the clear, so it is updated and not inserted twice."""
+    from db.models import User
+
+    for _ in range(2):
+        generator = await _cleared(db_session)
+        await generator._generate_users(6)
+
+    emails = (await db_session.execute(select(User.email))).scalars().all()
+    assert len(emails) == len(set(emails)) == 6

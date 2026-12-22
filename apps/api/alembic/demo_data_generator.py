@@ -47,8 +47,6 @@ from db.models import (
     Lead,
     OAuthAccount,
     SavedSearchDB,
-    SearchEvent,
-    SearchResultInteraction,
     User,
     UserActivityEvent,
     UserPreferenceProfile,
@@ -475,6 +473,10 @@ def build_demo_listing(
 # =============================================================================
 
 
+# The account an anonymous visitor of the demo acts as (see `_generate_users`).
+DEMO_BYPASS_USER_ID = "demo-user-id"
+
+
 class ComprehensiveDemoDataGenerator:
     """Generate comprehensive demo data for PropVector AI Demo."""
 
@@ -541,8 +543,16 @@ class ComprehensiveDemoDataGenerator:
         return results
 
     async def _clear_existing_data(self) -> None:
-        """Clear all existing demo data for clean state."""
-        from sqlalchemy import delete
+        """Remove what an earlier start generated, and nothing else.
+
+        The generator runs on every start of the demo. It used to empty these
+        tables, and a request a real visitor had left went with the generated
+        ones. The generated rows are recognisable - by the addresses, the
+        visitor ids and the session ids this file gives them - so only those
+        go. The shared demo account's own saves go too: every visitor writes
+        them under one id, and a fresh demo starts without them.
+        """
+        from sqlalchemy import and_, delete, or_, select
 
         # Clear ChromaDB vector store first
         logger.info("Clearing ChromaDB vector store...")
@@ -553,48 +563,40 @@ class ComprehensiveDemoDataGenerator:
         except Exception as e:
             logger.warning("Failed to clear ChromaDB (non-fatal): %s", sanitize_for_log(e))
 
-        # Clear in reverse order of dependencies to avoid foreign key constraints
-        logger.info("Clearing CMA reports...")
-        await self.session.execute(delete(CMAReportDB))
+        # `user-seed-*` are the sample accounts of alembic/seed.py. Their
+        # password is in the public source, so they must not outlive a start.
+        demo_user = or_(
+            User.id == DEMO_BYPASS_USER_ID,
+            User.id.like("user-seed-%"),
+            User.email.like("demo.%@realestate.demo"),
+        )
+        demo_user_ids = select(User.id).where(demo_user)
+        demo_agent_ids = select(AgentProfile.id).where(AgentProfile.user_id.in_(demo_user_ids))
 
-        logger.info("Clearing preference profiles...")
-        await self.session.execute(delete(UserPreferenceProfile))
+        # A lead is told by its own address, never by its user: a real visitor
+        # writes through the shared demo account.
+        demo_lead = and_(Lead.visitor_id.like("visitor-%"), Lead.email.like("lead.%@demo.com"))
 
-        logger.info("Clearing activity events...")
-        await self.session.execute(delete(UserActivityEvent))
-
-        logger.info("Clearing leads...")
-        await self.session.execute(delete(Lead))
-
-        logger.info("Clearing agent profiles...")
-        # The listings link agents to properties and carry a unique index on
-        # (agent_id, property_id), so they are cleared BEFORE the profiles.
-        await self.session.execute(delete(AgentListing))
-
-        logger.info("Clearing agent profiles...")
-        await self.session.execute(delete(AgentProfile))
-
-        logger.info("Clearing favorites...")
-        await self.session.execute(delete(FavoriteDB))
-
-        logger.info("Clearing saved searches...")
-        await self.session.execute(delete(SavedSearchDB))
-
-        logger.info("Clearing search events and interactions...")
-        await self.session.execute(delete(SearchResultInteraction))
-        await self.session.execute(delete(SearchEvent))
-
-        logger.info("Clearing OAuth account links...")
-        # The links point at the users that are about to go, and SQLite does
-        # not enforce ON DELETE CASCADE, so they would survive them - leaving
-        # a link that points at nothing, and a sign-in that can never finish.
-        await self.session.execute(delete(OAuthAccount))
-
-        logger.info("Clearing users...")
-        await self.session.execute(delete(User))
+        # In reverse order of the dependencies. The listings and the sign-in
+        # links are deleted by hand: SQLite cascades only when it is told to
+        # enforce its foreign keys.
+        for statement in (
+            delete(CMAReportDB).where(CMAReportDB.user_id.in_(demo_user_ids)),
+            delete(UserPreferenceProfile).where(UserPreferenceProfile.user_id.in_(demo_user_ids)),
+            delete(UserActivityEvent).where(UserActivityEvent.session_id.like("demo-session-%")),
+            delete(Lead).where(demo_lead),
+            delete(AgentListing).where(AgentListing.agent_id.in_(demo_agent_ids)),
+            delete(AgentProfile).where(AgentProfile.user_id.in_(demo_user_ids)),
+            delete(FavoriteDB).where(FavoriteDB.user_id.in_(demo_user_ids)),
+            delete(SavedSearchDB).where(SavedSearchDB.user_id.in_(demo_user_ids)),
+            delete(OAuthAccount).where(OAuthAccount.user_id.in_(demo_user_ids)),
+            # The shared account's row stays: rows that are kept point at it.
+            delete(User).where(demo_user, User.id != DEMO_BYPASS_USER_ID),
+        ):
+            await self.session.execute(statement.execution_options(synchronize_session=False))
 
         await self.session.commit()
-        logger.info("All existing demo data cleared successfully")
+        logger.info("Generated demo data cleared")
 
     async def _generate_users(self, count: int = 50) -> int:
         """Generate demo users."""
@@ -618,7 +620,7 @@ class ComprehensiveDemoDataGenerator:
             # points at nothing would make every one of those writes fail.
             is_bypass_user = i == 0
             user = User(
-                id="demo-user-id" if is_bypass_user else str(uuid.uuid4()),
+                id=DEMO_BYPASS_USER_ID if is_bypass_user else str(uuid.uuid4()),
                 email="demo@example.com"
                 if is_bypass_user
                 else f"demo.{role}{i + 1}@realestate.demo",
@@ -632,7 +634,10 @@ class ComprehensiveDemoDataGenerator:
             users.append(user)
             self.user_ids.append(user.id)
 
-        self.session.add_all(users)
+        # The shared account is still there from the last start: it is brought
+        # up to date in place.
+        await self.session.merge(users[0])
+        self.session.add_all(users[1:])
         await self.session.commit()
         return len(users)
 
