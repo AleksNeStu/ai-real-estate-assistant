@@ -931,6 +931,7 @@ Send an inquiry to an agent (contact form).
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | agent_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -981,6 +982,7 @@ Request a property viewing appointment with an agent.
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | agent_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
 
 **Request Body**
 
@@ -1740,6 +1742,27 @@ Reports the enabled authentication providers, whether e-mail is really sent, and
 |---|---|---|
 | 200 | Successful Response | object |
 
+## GET /api/v1/catalogue/cities/{city}/sales
+
+**Summary**: The sale listings of one city
+
+**Tags**: Catalogue
+
+The sale listings of one city in the city's own currency, cheapest first. The city overview's price-range control filters this list so the counts, the median and the map follow the chosen range.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| city | path | string | yes |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | CitySaleListingsResponse |
+| 422 | Validation Error | HTTPValidationError |
+
 ## GET /api/v1/catalogue/stats
 
 **Summary**: What the catalogue holds
@@ -1881,6 +1904,27 @@ Generate a Comparative Market Analysis (CMA) report. This endpoint: 1. Fetches t
 | 200 | Successful Response | CMAReportResponse |
 | 422 | Validation Error | HTTPValidationError |
 
+## GET /api/v1/cma/shared/{token}
+
+**Summary**: Get Shared Cma Report
+
+**Tags**: CMA, CMA
+
+The report behind a link. It needs no account and does not name the owner.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| token | path | string | yes |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | SharedCMAReportResponse |
+| 422 | Validation Error | HTTPValidationError |
+
 ## GET /api/v1/cma/{report_id}
 
 **Summary**: Get Cma Report
@@ -1945,6 +1989,50 @@ Download CMA report as PDF. Generates a professional PDF report with: - Executiv
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | object |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/cma/{report_id}/share
+
+**Summary**: Share Cma Report
+
+**Tags**: CMA, CMA
+
+Give the report a link that opens without an account. A report has one link: asking again returns the same one.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| report_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | CMAShareResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/cma/{report_id}/share
+
+**Summary**: Stop Sharing Cma Report
+
+**Tags**: CMA, CMA
+
+Take the link back. It stops working at once, and the next one is new.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| report_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
 | 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/collections

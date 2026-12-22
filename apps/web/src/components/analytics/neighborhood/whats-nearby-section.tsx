@@ -105,7 +105,7 @@ export function WhatsNearbySection({
 
   const formatDistance = (meters: number): string => {
     if (meters < 1000) {
-      return `${meters}m`;
+      return `${Math.round(meters)}m`;
     }
     return `${(meters / 1000).toFixed(1)}km`;
   };
@@ -128,11 +128,11 @@ export function WhatsNearbySection({
       const pois = nearbyPois[cat.key];
       if (pois) {
         pois.forEach((poi) => {
-          if (poi.distance_meters < minDistance) {
-            minDistance = poi.distance_meters;
+          if (typeof poi.distance_m === 'number' && poi.distance_m < minDistance) {
+            minDistance = poi.distance_m;
             result = {
-              name: poi.name,
-              distance: poi.distance_meters,
+              name: poi.name || poi.category,
+              distance: poi.distance_m,
               category: poi.category,
             };
           }
@@ -154,8 +154,10 @@ export function WhatsNearbySection({
       );
     }
 
-    // Sort by distance
-    const sortedPois = [...pois].sort((a, b) => a.distance_meters - b.distance_meters);
+    // Nearest first. A place whose distance was not measured closes the list.
+    const sortedPois = [...pois].sort(
+      (a, b) => (a.distance_m ?? Infinity) - (b.distance_m ?? Infinity) || 0
+    );
 
     return (
       <div className="space-y-2">
@@ -169,14 +171,16 @@ export function WhatsNearbySection({
                 <MapPin className="h-3 w-3" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-app font-medium truncate">{poi.name}</p>
+                <p className="text-app font-medium truncate">{poi.name || poi.category}</p>
                 <p className="text-annot text-muted-foreground truncate">{poi.category}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0 ml-2">
-              <span className={`text-app font-semibold ${getDistanceColor(poi.distance_meters)}`}>
-                {formatDistance(poi.distance_meters)}
-              </span>
+              {typeof poi.distance_m === 'number' ? (
+                <span className={`text-app font-semibold ${getDistanceColor(poi.distance_m)}`}>
+                  {formatDistance(poi.distance_m)}
+                </span>
+              ) : null}
               {poi.latitude && poi.longitude && (
                 <a
                   href={`https://www.google.com/maps?q=${poi.latitude},${poi.longitude}`}

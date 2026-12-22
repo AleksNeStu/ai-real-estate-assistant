@@ -14,7 +14,9 @@
  * test rather than a surprise at runtime.
  *
  * Usage:
- *     node scripts/generate-types.mjs [--spec PATH] [--out PATH] [--check]
+ *     node scripts/generate-types.mjs [--spec PATH] [--out PATH] [--all] [--check]
+ *
+ * `--all` writes every schema of the contract. The web application uses it.
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -37,7 +39,7 @@ const OPERATIONS = [
 ];
 
 function parseArgs(argv) {
-  const options = { spec: DEFAULT_SPEC, out: DEFAULT_OUT, check: false };
+  const options = { spec: DEFAULT_SPEC, out: DEFAULT_OUT, all: false, check: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--spec') {
@@ -46,6 +48,8 @@ function parseArgs(argv) {
     } else if (arg === '--out') {
       index += 1;
       options.out = resolve(process.cwd(), argv[index] ?? '');
+    } else if (arg === '--all') {
+      options.all = true;
     } else if (arg === '--check') {
       options.check = true;
     } else {
@@ -198,9 +202,9 @@ function reachableSchemas(spec) {
   return found;
 }
 
-function render(spec) {
+function render(spec, all) {
   const schemas = spec.components?.schemas ?? {};
-  const names = [...reachableSchemas(spec)].sort();
+  const names = (all ? Object.keys(schemas) : [...reachableSchemas(spec)]).sort();
 
   let output = '';
   output += '/**\n';
@@ -228,7 +232,7 @@ function render(spec) {
 function main() {
   const options = parseArgs(process.argv.slice(2));
   const spec = JSON.parse(readFileSync(options.spec, 'utf8'));
-  const rendered = render(spec);
+  const rendered = render(spec, options.all);
 
   if (options.check) {
     let current = '';

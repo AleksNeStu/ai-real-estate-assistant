@@ -113,11 +113,10 @@ class CMAReportCreate(BaseModel):
     notes: Optional[str] = Field(None, max_length=2000, description="Additional notes")
 
 
-class CMAReportResponse(BaseModel):
-    """Schema for complete CMA report response."""
+class SharedCMAReportResponse(BaseModel):
+    """A CMA report as anyone with its link sees it. It does not name the owner."""
 
     id: str
-    user_id: str
     status: CMAStatusType
 
     # Subject property
@@ -126,6 +125,7 @@ class CMAReportResponse(BaseModel):
     subject_city: str
     subject_district: Optional[str] = None
     subject_price: Optional[float] = None  # Current asking price
+    subject_currency: Optional[str] = None  # Every amount in the report is in it
     subject_area_sqm: Optional[float] = None
     subject_rooms: Optional[float] = None
     subject_year_built: Optional[int] = None
@@ -151,6 +151,19 @@ class CMAReportResponse(BaseModel):
     expires_at: Optional[datetime] = None
 
     model_config = {"from_attributes": True}
+
+
+class CMAReportResponse(SharedCMAReportResponse):
+    """A CMA report as its owner sees it."""
+
+    user_id: str
+    share_token: Optional[str] = Field(None, description="Set while the report has a link")
+
+
+class CMAShareResponse(BaseModel):
+    """The secret part of a report's link."""
+
+    share_token: str
 
 
 class CMAReportListResponse(BaseModel):

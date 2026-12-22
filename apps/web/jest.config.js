@@ -51,6 +51,9 @@ const config = {
     // The type package holds declarations, not code: there is nothing there
     // to execute and nothing a test could cover.
     '!src/lib/types/**',
+    // The same is true of the types generated from the API's schema.
+    '!src/lib/api/generated/**',
+    '!src/lib/api/contract.ts',
     // Exclude test files from coverage
     '!src/**/__tests__/**',
     '!src/**/*.test.{js,jsx,ts,tsx}',

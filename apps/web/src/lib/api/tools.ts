@@ -224,11 +224,18 @@ export async function enrichAddressApi(address: string) {
 export async function calculateAdvancedInvestment(
   input: AdvancedInvestmentInput
 ): Promise<AdvancedInvestmentResult> {
+  // The form speaks percent; the API takes these two as a share of one.
+  const share = (percent?: number) => (percent === undefined ? undefined : percent / 100);
+  const body = {
+    ...input,
+    land_value_ratio: share(input.land_value_ratio),
+    market_volatility: share(input.market_volatility),
+  };
   const response = await safeFetch(`${getApiUrl()}/tools/advanced-investment-analysis`, {
     method: 'POST',
     headers: buildHeaders(),
     credentials: 'include',
-    body: JSON.stringify(input),
+    body: JSON.stringify(body),
   });
   return handleResponse<AdvancedInvestmentResult>(response);
 }

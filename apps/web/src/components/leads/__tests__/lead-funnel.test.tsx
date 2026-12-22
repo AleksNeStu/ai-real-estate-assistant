@@ -22,10 +22,6 @@ function makeLead(status: LeadStatus, id = `${status}-1`): LeadWithScore {
     updated_at: '2026-11-08T10:00:00Z',
     consent_given: true,
     interaction_count: 3,
-    total_score: 50,
-    search_activity_score: 10,
-    engagement_score: 20,
-    intent_score: 20,
   };
 }
 

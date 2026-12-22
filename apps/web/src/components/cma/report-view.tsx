@@ -1,0 +1,140 @@
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+
+import { Card } from '@/components/ui/card';
+import { MonoAnnotation } from '@/components/ui/mono-annotation';
+import { formatPrice, priceCurrency } from '@/lib/format';
+import type { SharedCMAReport } from '@/lib/types';
+
+import { reportSubject } from './report';
+
+/**
+ * The report, for its owner and for whoever was given its link.
+ *
+ * The design draws it as a card with a rule under its title and four
+ * numbers under that: the indicated value, the range it sits in, the
+ * adjusted price per m² and what the asking price is against it.
+ *
+ * Every number comes from the report the API generated. The asking price
+ * is the one the report carries - the forecast route cannot compare
+ * against an asking price, because the forecast never returns one.
+ */
+export function ReportView({ report, page = false }: { report: SharedCMAReport; page?: boolean }) {
+  // On a page of its own the report is the heading of that page.
+  const [Title, Section] = page ? (['h1', 'h2'] as const) : (['h3', 'h3'] as const);
+  const locale = useLocale();
+  const t = useTranslations('cma.preview');
+  const formatCurrency = (value: number) =>
+    formatPrice(value, priceCurrency(report.subject_currency ?? undefined), locale);
+
+  const askingPrice = report.subject_price;
+  const versusAsking =
+    askingPrice && report.valuation.estimated_value
+      ? (askingPrice / report.valuation.estimated_value - 1) * 100
+      : null;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <Card className="p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <Title className="m-0 text-lede font-semibold text-foreground">
+            {t('reportTitle', { subject: reportSubject(report) ?? t('report') })}
+          </Title>
+          <MonoAnnotation>
+            {t('prepared', { date: new Date(report.created_at).toLocaleDateString(locale) })}
+          </MonoAnnotation>
+        </div>
+
+        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-foreground pt-3 sm:grid-cols-4">
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-annot leading-4 text-muted-foreground">{t('estimatedValue')}</dt>
+            <dd className="font-mono text-h3 font-semibold leading-6 text-foreground">
+              {formatCurrency(report.valuation.estimated_value)}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-annot leading-4 text-muted-foreground">{t('rangeLabel')}</dt>
+            <dd className="font-mono text-body font-semibold leading-6 text-foreground">
+              {formatCurrency(report.valuation.value_range_low)} –{' '}
+              {formatCurrency(report.valuation.value_range_high)}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-annot leading-4 text-muted-foreground">{t('pricePerSqm')}</dt>
+            <dd className="font-mono text-body font-semibold leading-6 text-foreground">
+              {formatCurrency(report.valuation.price_per_sqm)}/m²
+            </dd>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-annot leading-4 text-muted-foreground">{t('askingVsValue')}</dt>
+            <dd className="font-mono text-body font-semibold leading-6 text-foreground">
+              {versusAsking === null
+                ? '—'
+                : `${versusAsking > 0 ? '+' : ''}${versusAsking.toFixed(1)}%`}
+            </dd>
+          </div>
+        </dl>
+
+        <p className="mt-4 text-app leading-5 text-muted-foreground">
+          {t('summary', { count: report.comparables.length })}
+        </p>
+      </Card>
+
+      <section className="flex flex-col">
+        <div className="flex items-baseline justify-between gap-3">
+          <Section className="m-0 text-app font-semibold text-foreground">
+            {t('comparables', { count: report.comparables.length })}
+          </Section>
+          <MonoAnnotation>{t('similarity')}</MonoAnnotation>
+        </div>
+
+        <div className="mt-1 border-t border-foreground">
+          {report.comparables.map((comp, index) => (
+            <div
+              key={comp.property_id}
+              className="grid grid-cols-[28px_minmax(0,1fr)_auto_auto] items-baseline gap-x-4 border-b border-border py-2.5"
+            >
+              <span className="font-mono text-annot text-muted-foreground">#{index + 1}</span>
+              <span className="truncate text-app text-foreground">
+                {[comp.address, comp.district, comp.city].filter(Boolean).join(', ') ||
+                  `${t('property')} ${comp.property_id.slice(0, 8)}`}
+              </span>
+              <span className="font-mono text-annot text-muted-foreground">
+                {comp.similarity_score.toFixed(1)}
+              </span>
+              <span className="text-right font-mono text-app text-foreground">
+                {formatCurrency(comp.adjusted_price)}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {report.market_trend || report.market_avg_price_per_sqm ? (
+        <section className="grid grid-cols-1 gap-4 border-t border-foreground pt-3 sm:grid-cols-3">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-annot leading-4 text-muted-foreground">{t('trend')}</span>
+            <span className="font-mono text-app text-foreground">{report.market_trend ?? '—'}</span>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-annot leading-4 text-muted-foreground">
+              {t('avgPricePerSqm')}
+            </span>
+            <span className="font-mono text-app text-foreground">
+              {report.market_avg_price_per_sqm
+                ? formatCurrency(report.market_avg_price_per_sqm)
+                : '—'}
+            </span>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-annot leading-4 text-muted-foreground">{t('inventoryDays')}</span>
+            <span className="font-mono text-app text-foreground">
+              {report.market_inventory_days ?? '—'}
+            </span>
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+}

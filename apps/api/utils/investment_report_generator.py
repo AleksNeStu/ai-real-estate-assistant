@@ -97,11 +97,7 @@ class InvestmentReportGenerator:
             )
         )
 
-    def generate_pdf(
-        self,
-        result: dict,
-        projection: Optional[CashFlowProjection] = None
-    ) -> bytes:
+    def generate_pdf(self, result: dict, projection: Optional[CashFlowProjection] = None) -> bytes:
         """
         Generate PDF report with investment metrics and projections.
 
@@ -251,7 +247,9 @@ class InvestmentReportGenerator:
         # Disclaimer
         lines.append("---")
         lines.append("")
-        lines.append("*This report is for informational purposes only and does not constitute financial advice.*")
+        lines.append(
+            "*This report is for informational purposes only and does not constitute financial advice.*"
+        )
         lines.append("")
 
         return "\n".join(lines)
@@ -301,9 +299,7 @@ class InvestmentReportGenerator:
 
         # Timestamp
         timestamp = datetime.now().strftime("%B %d, %Y at %I:%M %p")
-        story.append(
-            Paragraph(f"<i>Generated on {timestamp}</i>", self.styles["Normal"])
-        )
+        story.append(Paragraph(f"<i>Generated on {timestamp}</i>", self.styles["Normal"]))
 
         return story
 
@@ -325,17 +321,19 @@ class InvestmentReportGenerator:
         # Build table
         table = Table(table_data, colWidths=[2.5 * inch, 2 * inch])
         table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), COLOR_LIGHT_BG),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, 0), 11),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, COLOR_LIGHT_BG]),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("TOPPADDING", (0, 0), (-1, -1), 8),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), COLOR_LIGHT_BG),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 11),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, COLOR_LIGHT_BG]),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
         )
 
         story.append(table)
@@ -358,8 +356,11 @@ class InvestmentReportGenerator:
             ["Gross Income", f"${monthly_income:,.2f}", f"${monthly_income * 12:,.2f}"],
             ["Operating Expenses", f"${monthly_expenses:,.2f}", f"${monthly_expenses * 12:,.2f}"],
             ["  - Mortgage", f"${monthly_mortgage:,.2f}", f"${monthly_mortgage * 12:,.2f}"],
-            ["  - Other", f"${monthly_expenses - monthly_mortgage:,.2f}",
-             f"${(monthly_expenses - monthly_mortgage) * 12:,.2f}"],
+            [
+                "  - Other",
+                f"${monthly_expenses - monthly_mortgage:,.2f}",
+                f"${(monthly_expenses - monthly_mortgage) * 12:,.2f}",
+            ],
         ]
 
         # Net cash flow with color
@@ -370,17 +371,19 @@ class InvestmentReportGenerator:
 
         table = Table(monthly_data, colWidths=[2 * inch, 1.5 * inch, 1.5 * inch])
         table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), COLOR_HEADER),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTSIZE", (0, 0), (-1, 0), 10),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
-                ("ALIGN", (0, 0), (0, -1), "LEFT"),
-                ("TOPPADDING", (0, 0), (-1, -1), 6),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), COLOR_HEADER),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, 0), 10),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+                    ("ALIGN", (0, 0), (0, -1), "LEFT"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
         )
 
         story.append(table)
@@ -396,7 +399,13 @@ class InvestmentReportGenerator:
         score_breakdown = result.get("score_breakdown", {})
 
         # Overall score with color
-        score_color = COLOR_POSITIVE if investment_score >= 70 else COLOR_NEGATIVE if investment_score < 50 else colors.orange
+        score_color = (
+            COLOR_POSITIVE
+            if investment_score >= 70
+            else COLOR_NEGATIVE
+            if investment_score < 50
+            else colors.orange
+        )
         score_text = f'<font name="Helvetica-Bold" size="24" color="{score_color}">{investment_score:.1f}/100</font>'
 
         score_table_data = [
@@ -413,19 +422,21 @@ class InvestmentReportGenerator:
         else:
             description = "High risk - not recommended"
 
-        score_table_data.append(["", f'<i>{description}</i>'])
+        score_table_data.append(["", f"<i>{description}</i>"])
 
         score_table = Table(score_table_data, colWidths=[2.5 * inch, 2 * inch])
         score_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, -1), COLOR_LIGHT_BG),
-                ("FONTNAME", (0, 0), (0, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (0, 0), 12),
-                ("ALIGN", (0, 0), (0, -1), "LEFT"),
-                ("ALIGN", (1, 0), (1, -1), "CENTER"),
-                ("TOPPADDING", (0, 0), (-1, -1), 12),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), COLOR_LIGHT_BG),
+                    ("FONTNAME", (0, 0), (0, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (0, 0), 12),
+                    ("ALIGN", (0, 0), (0, -1), "LEFT"),
+                    ("ALIGN", (1, 0), (1, -1), "CENTER"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 12),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+                ]
+            )
         )
 
         story.append(score_table)
@@ -451,18 +462,20 @@ class InvestmentReportGenerator:
 
             breakdown_table = Table(breakdown_data, colWidths=[2 * inch, 1 * inch, 1.5 * inch])
             breakdown_table.setStyle(
-                TableStyle([
-                    ("BACKGROUND", (0, 0), (-1, 0), COLOR_SUBHEADER),
-                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                    ("FONTSIZE", (0, 0), (-1, -1), 9),
-                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, COLOR_LIGHT_BG]),
-                    ("ALIGN", (1, 0), (2, -1), "CENTER"),
-                    ("ALIGN", (0, 0), (0, -1), "LEFT"),
-                    ("TOPPADDING", (0, 0), (-1, -1), 6),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                ])
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), COLOR_SUBHEADER),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, COLOR_LIGHT_BG]),
+                        ("ALIGN", (1, 0), (2, -1), "CENTER"),
+                        ("ALIGN", (0, 0), (0, -1), "LEFT"),
+                        ("TOPPADDING", (0, 0), (-1, -1), 6),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ]
+                )
             )
 
             story.append(breakdown_table)
@@ -491,42 +504,72 @@ class InvestmentReportGenerator:
             ["  Gross Rent", f"${monthly_income:,.2f}", "100.00%"],
             ["", "", ""],
             ["Expenses", "", ""],
-            ["  Mortgage Payment", f"${monthly_mortgage:,.2f}",
-             f"{(monthly_mortgage / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A"],
-            ["  Property Tax", f"${property_tax:,.2f}",
-             f"{(property_tax / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A"],
-            ["  Insurance", f"${insurance:,.2f}",
-             f"{(insurance / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A"],
-            ["  HOA Fees", f"${hoa:,.2f}",
-             f"{(hoa / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A"],
-            ["  Maintenance", f"${maintenance:,.2f}",
-             f"{(maintenance / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A"],
-            ["  Vacancy Allowance", f"${vacancy:,.2f}",
-             f"{(vacancy / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A"],
-            ["  Management Fee", f"${management:,.2f}",
-             f"{(management / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A"],
+            [
+                "  Mortgage Payment",
+                f"${monthly_mortgage:,.2f}",
+                f"{(monthly_mortgage / monthly_income * 100):.1f}%"
+                if monthly_income > 0
+                else "N/A",
+            ],
+            [
+                "  Property Tax",
+                f"${property_tax:,.2f}",
+                f"{(property_tax / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A",
+            ],
+            [
+                "  Insurance",
+                f"${insurance:,.2f}",
+                f"{(insurance / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A",
+            ],
+            [
+                "  HOA Fees",
+                f"${hoa:,.2f}",
+                f"{(hoa / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A",
+            ],
+            [
+                "  Maintenance",
+                f"${maintenance:,.2f}",
+                f"{(maintenance / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A",
+            ],
+            [
+                "  Vacancy Allowance",
+                f"${vacancy:,.2f}",
+                f"{(vacancy / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A",
+            ],
+            [
+                "  Management Fee",
+                f"${management:,.2f}",
+                f"{(management / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A",
+            ],
             ["", "", ""],
-            ["Net Cash Flow", f"${monthly_cash_flow:,.2f}",
-             f"{(monthly_cash_flow / monthly_income * 100):.1f}%" if monthly_income > 0 else "N/A"],
+            [
+                "Net Cash Flow",
+                f"${monthly_cash_flow:,.2f}",
+                f"{(monthly_cash_flow / monthly_income * 100):.1f}%"
+                if monthly_income > 0
+                else "N/A",
+            ],
         ]
 
         table = Table(breakdown_data, colWidths=[2 * inch, 1.5 * inch, 1 * inch])
         table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), COLOR_HEADER),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
-                ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
-                ("ALIGN", (0, 0), (0, -1), "LEFT"),
-                ("ALIGN", (2, 0), (2, -1), "CENTER"),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                ("FONTNAME", (0, 1), (0, 1), "Helvetica-Bold"),
-                ("FONTNAME", (0, 4), (0, 4), "Helvetica-Bold"),
-                ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), COLOR_HEADER),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                    ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+                    ("ALIGN", (0, 0), (0, -1), "LEFT"),
+                    ("ALIGN", (2, 0), (2, -1), "CENTER"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("FONTNAME", (0, 1), (0, 1), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 4), (0, 4), "Helvetica-Bold"),
+                    ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+                ]
+            )
         )
 
         story.append(table)
@@ -554,15 +597,17 @@ class InvestmentReportGenerator:
 
         summary_table = Table(summary_data, colWidths=[2.5 * inch, 2 * inch])
         summary_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), COLOR_HEADER),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                ("ALIGN", (1, 0), (1, -1), "RIGHT"),
-                ("TOPPADDING", (0, 0), (-1, -1), 6),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), COLOR_HEADER),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("ALIGN", (1, 0), (1, -1), "RIGHT"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
         )
 
         story.append(summary_table)
@@ -574,29 +619,36 @@ class InvestmentReportGenerator:
         yearly_data = [["Year", "Income", "Expenses", "Cash Flow", "Property Value", "Equity"]]
 
         for year_data in projection.yearly_breakdown[:10]:  # Limit to 10 years for readability
-            yearly_data.append([
-                str(year_data.year),
-                f"${year_data.gross_income:,.0f}",
-                f"${year_data.operating_expenses + year_data.mortgage_payment:,.0f}",
-                f"${year_data.cash_flow:,.0f}",
-                f"${year_data.property_value:,.0f}",
-                f"${year_data.equity:,.0f}",
-            ])
+            yearly_data.append(
+                [
+                    str(year_data.year),
+                    f"${year_data.gross_income:,.0f}",
+                    f"${year_data.operating_expenses + year_data.mortgage_payment:,.0f}",
+                    f"${year_data.cash_flow:,.0f}",
+                    f"${year_data.property_value:,.0f}",
+                    f"${year_data.equity:,.0f}",
+                ]
+            )
 
-        yearly_table = Table(yearly_data, colWidths=[0.5 * inch, 1 * inch, 1 * inch, 0.8 * inch, 1.2 * inch, 1 * inch])
+        yearly_table = Table(
+            yearly_data,
+            colWidths=[0.5 * inch, 1 * inch, 1 * inch, 0.8 * inch, 1.2 * inch, 1 * inch],
+        )
         yearly_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), COLOR_HEADER),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
-                ("ALIGN", (0, 0), (0, -1), "CENTER"),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, COLOR_LIGHT_BG]),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), COLOR_HEADER),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+                    ("ALIGN", (0, 0), (0, -1), "CENTER"),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, COLOR_LIGHT_BG]),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
         )
 
         story.append(yearly_table)
@@ -608,9 +660,9 @@ class InvestmentReportGenerator:
         story = []
 
         disclaimer = (
-            '<i>This report is for informational purposes only and does not '
-            'constitute financial, tax, or legal advice. Please consult with '
-            'qualified professionals before making investment decisions.</i>'
+            "<i>This report is for informational purposes only and does not "
+            "constitute financial, tax, or legal advice. Please consult with "
+            "qualified professionals before making investment decisions.</i>"
         )
 
         story.append(Paragraph(disclaimer, self.styles["Normal"]))

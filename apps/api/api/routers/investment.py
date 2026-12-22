@@ -424,6 +424,8 @@ async def analyze_investment_advanced(request: AdvancedInvestmentInput):
             marginal_tax_rate=request.marginal_tax_rate,
             land_value_ratio=request.land_value_ratio,
             market_volatility=request.market_volatility,
+            closing_costs=request.closing_costs,
+            renovation_costs=request.renovation_costs,
         )
     except ValueError as e:
         raise HTTPException(

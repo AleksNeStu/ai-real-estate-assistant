@@ -330,6 +330,8 @@ class AdvancedInvestmentInput(BaseModel):
     # Base property info
     property_price: float = Field(description="Purchase price", gt=0)
     monthly_rent: float = Field(description="Expected monthly rent", gt=0)
+    closing_costs: float = Field(default=0.0, ge=0, description="Paid once, at the purchase")
+    renovation_costs: float = Field(default=0.0, ge=0, description="Paid once, at the purchase")
 
     # Financing
     down_payment_percent: float = Field(default=20.0, ge=0, le=100)
@@ -353,15 +355,8 @@ class AdvancedInvestmentInput(BaseModel):
     market_volatility: float = Field(default=0.5, ge=0, le=1)
 
 
-class AdvancedInvestmentResult(BaseModel):
-    """Result from advanced investment analysis."""
-
-    # Base metrics (from standard analysis)
-    monthly_cash_flow: float
-    annual_cash_flow: float
-    cap_rate: float
-    cash_on_cash_roi: float
-    total_investment: float
+class AdvancedInvestmentResult(InvestmentAnalysisResult):
+    """The standard analysis, with projections, taxes and risk on top."""
 
     # Projection results
     cash_flow_projection: List[Dict[str, Any]] = Field(default_factory=list)
@@ -412,6 +407,8 @@ class AdvancedInvestmentTool(BaseTool):
         marginal_tax_rate: float = 0.0,
         land_value_ratio: float = 0.2,
         market_volatility: float = 0.5,
+        closing_costs: float = 0.0,
+        renovation_costs: float = 0.0,
     ) -> AdvancedInvestmentResult:
         """Calculate advanced investment metrics with projections."""
         from analytics.financial_metrics import ExpenseParams, MortgageParams
@@ -422,6 +419,8 @@ class AdvancedInvestmentTool(BaseTool):
             property_price=property_price,
             monthly_rent=monthly_rent,
             down_payment_percent=down_payment_percent,
+            closing_costs=closing_costs,
+            renovation_costs=renovation_costs,
             interest_rate=interest_rate,
             loan_years=loan_years,
             property_tax_monthly=property_tax_monthly,
@@ -459,6 +458,7 @@ class AdvancedInvestmentTool(BaseTool):
             appreciation_rate=appreciation_rate,
             rent_growth_rate=rent_growth_rate,
             projection_years=projection_years,
+            upfront_costs=(closing_costs + renovation_costs) or None,
         )
 
         # Tax implications
@@ -527,11 +527,7 @@ class AdvancedInvestmentTool(BaseTool):
         ]
 
         return AdvancedInvestmentResult(
-            monthly_cash_flow=base_result.monthly_cash_flow,
-            annual_cash_flow=base_result.annual_cash_flow,
-            cap_rate=base_result.cap_rate,
-            cash_on_cash_roi=base_result.cash_on_cash_roi,
-            total_investment=base_result.total_investment,
+            **base_result.model_dump(),
             cash_flow_projection=projection_list,
             total_projected_cash_flow=projection.total_cash_flow,
             final_equity=projection.final_equity,

@@ -5,6 +5,7 @@ property selection, adjustment calculations, and PDF report export.
 """
 
 import logging
+import secrets
 from io import BytesIO
 from typing import Any, Optional
 
@@ -16,9 +17,15 @@ from analytics.comparable_selector import ComparableScore, ComparableSelector
 from api.dependencies import get_vector_store
 from api.deps.auth import get_current_active_user
 from core.security_utils import sanitize_for_log
-from data.schemas import Property, PropertyCollection, PropertyType, normalize_property_metadata
+from data.schemas import (
+    AMENITY_FLAGS,
+    Property,
+    PropertyCollection,
+    PropertyType,
+    normalize_property_metadata,
+)
 from db.database import get_db
-from db.models import User
+from db.models import CMAReportDB, User
 from db.repositories import CMAReportRepository
 from db.schemas import (
     CMAAdjustmentModel,
@@ -26,7 +33,9 @@ from db.schemas import (
     CMAReportCreate,
     CMAReportListResponse,
     CMAReportResponse,
+    CMAShareResponse,
     CMAValuationResponse,
+    SharedCMAReportResponse,
 )
 
 logger = logging.getLogger(__name__)
@@ -44,15 +53,10 @@ def _document_to_property(doc: Any) -> Property:
     """Convert a ChromaDB Document to a Property object."""
     metadata = normalize_property_metadata(doc.metadata or {})
 
-    # The vector store writes only the amenities it knows about, so the ones it
-    # omits arrive here as None - and a None in a `bool` field is a validation
-    # error, not a default. Coerce them to False.
-    def _flag(name: str) -> bool:
-        return bool(metadata.get(name))
-
     return Property(
         id=str(metadata.get("id", "")),
         title=metadata.get("title"),
+        address=metadata.get("address"),
         description=doc.page_content,
         property_type=metadata.get("property_type"),
         listing_type=metadata.get("listing_type"),
@@ -69,15 +73,8 @@ def _document_to_property(doc: Any) -> Property:
         year_built=metadata.get("year_built"),
         floor=metadata.get("floor"),
         total_floors=metadata.get("total_floors"),
-        energy_rating=metadata.get("energy_rating"),
-        has_parking=_flag("has_parking"),
-        has_garden=_flag("has_garden"),
-        has_elevator=_flag("has_elevator"),
-        has_balcony=_flag("has_balcony"),
-        is_furnished=_flag("is_furnished"),
-        has_pool=_flag("has_pool"),
-        has_garage=_flag("has_garage"),
-        pets_allowed=_flag("pets_allowed"),
+        energy_rating=metadata.get("energy_rating") or metadata.get("energy_cert"),
+        **{flag: metadata.get(flag) for flag in AMENITY_FLAGS},
     )
 
 
@@ -110,14 +107,7 @@ def _property_to_dict(prop: Property) -> dict[str, Any]:
         "floor": prop.floor,
         "total_floors": prop.total_floors,
         "energy_rating": prop.energy_rating,
-        "has_parking": prop.has_parking,
-        "has_garden": prop.has_garden,
-        "has_elevator": prop.has_elevator,
-        "has_balcony": prop.has_balcony,
-        "is_furnished": prop.is_furnished,
-        "has_pool": prop.has_pool,
-        "has_garage": prop.has_garage,
-        "pets_allowed": prop.pets_allowed,
+        **{flag: getattr(prop, flag) for flag in AMENITY_FLAGS},
     }
 
 
@@ -197,6 +187,55 @@ def _comparable_from_stored(
         data["adjusted_price"] = fallback_price
 
     return CMAComparableResponse(**data)
+
+
+def _report_response(report: CMAReportDB) -> CMAReportResponse:
+    """A stored report as the API sends it."""
+    subject = report.subject_data if isinstance(report.subject_data, dict) else {}
+    market = report.market_context or {}
+    return CMAReportResponse(
+        id=report.id,
+        user_id=report.user_id,
+        share_token=report.share_token,
+        status=report.status,
+        subject_property_id=subject.get("id") or "",
+        subject_address=subject.get("address"),
+        subject_city=subject.get("city") or "",
+        subject_district=subject.get("district"),
+        subject_price=subject.get("price"),
+        subject_currency=subject.get("currency"),
+        subject_area_sqm=subject.get("area_sqm"),
+        subject_rooms=subject.get("rooms"),
+        subject_year_built=subject.get("year_built"),
+        subject_property_type=subject.get("property_type") or "apartment",
+        subject_energy_rating=subject.get("energy_rating"),
+        subject_amenities={
+            flag: subject[flag] for flag in AMENITY_FLAGS if subject.get(flag) is not None
+        },
+        comparables=[
+            _comparable_from_stored(comparable, subject)
+            for comparable in (report.comparables or [])
+            if isinstance(comparable, dict)
+        ],
+        valuation=CMAValuationResponse(**report.valuation),
+        market_trend=market.get("trend"),
+        market_avg_price_per_sqm=market.get("avg_price_per_sqm"),
+        market_inventory_days=market.get("inventory_days"),
+        created_at=report.created_at,
+        updated_at=report.updated_at,
+        expires_at=report.expires_at,
+    )
+
+
+async def _own_report(report_id: str, user: User, session: AsyncSession) -> CMAReportDB:
+    """The caller's report. Anybody else's does not exist for them."""
+    report = await CMAReportRepository(session).get_by_id(report_id, user.id)
+    if not report:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="CMA report not found",
+        )
+    return report
 
 
 def _calculate_valuation(
@@ -491,28 +530,7 @@ async def generate_cma_report(
             status="completed",
         )
 
-        subject_dict = _property_to_dict(subject)
-        return CMAReportResponse(
-            id=report.id,
-            user_id=report.user_id,
-            status=report.status,
-            subject_property_id=subject_dict.get("id", ""),  # type: ignore[call-arg]
-            subject_address=subject_dict.get("address"),  # type: ignore[call-arg]
-            subject_city=subject_dict.get("city", ""),  # type: ignore[call-arg]
-            subject_district=subject_dict.get("district"),  # type: ignore[call-arg]
-            subject_price=subject_dict.get("price"),  # type: ignore[call-arg]
-            subject_area_sqm=subject_dict.get("area_sqm"),  # type: ignore[call-arg]
-            subject_rooms=subject_dict.get("rooms"),  # type: ignore[call-arg]
-            subject_year_built=subject_dict.get("year_built"),  # type: ignore[call-arg]
-            subject_property_type=subject_dict.get("property_type", "apartment"),  # type: ignore[call-arg]
-            subject_energy_rating=subject_dict.get("energy_rating"),  # type: ignore[call-arg]
-            subject_amenities=subject_dict.get("amenities", {}),  # type: ignore[call-arg]
-            comparables=comparable_responses,
-            valuation=valuation,
-            created_at=report.created_at,
-            updated_at=report.updated_at,
-            expires_at=report.expires_at,
-        )
+        return _report_response(report)
 
     except HTTPException:
         raise
@@ -539,50 +557,65 @@ async def get_cma_report(
 
     Only the report owner can access the report.
     """
-    repo = CMAReportRepository(session)
-    report = await repo.get_by_id(report_id, user.id)
+    return _report_response(await _own_report(report_id, user, session))
 
+
+@router.post(
+    "/cma/{report_id}/share",
+    response_model=CMAShareResponse,
+    tags=["CMA"],
+)
+async def share_cma_report(
+    report_id: str,
+    user: User = Depends(get_current_active_user),
+    session: AsyncSession = Depends(get_db),
+) -> CMAShareResponse:
+    """
+    Give the report a link that opens without an account.
+
+    A report has one link: asking again returns the same one.
+    """
+    report = await _own_report(report_id, user, session)
+    if not report.share_token:
+        report.share_token = secrets.token_urlsafe(32)
+        await session.flush()
+    return CMAShareResponse(share_token=report.share_token)
+
+
+@router.delete(
+    "/cma/{report_id}/share",
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=["CMA"],
+)
+async def stop_sharing_cma_report(
+    report_id: str,
+    user: User = Depends(get_current_active_user),
+    session: AsyncSession = Depends(get_db),
+) -> None:
+    """Take the link back. It stops working at once, and the next one is new."""
+    report = await _own_report(report_id, user, session)
+    report.share_token = None
+    await session.flush()
+
+
+@router.get(
+    "/cma/shared/{token}",
+    response_model=SharedCMAReportResponse,
+    tags=["CMA"],
+)
+async def get_shared_cma_report(
+    token: str,
+    session: AsyncSession = Depends(get_db),
+) -> SharedCMAReportResponse:
+    """The report behind a link. It needs no account and does not name the owner."""
+    report = await CMAReportRepository(session).get_shared(token)
     if not report:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="CMA report not found",
+            detail="This link does not open a report",
         )
-
-    subject_data = report.subject_data if isinstance(report.subject_data, dict) else {}
-    return CMAReportResponse(
-        id=report.id,
-        user_id=report.user_id,
-        status=report.status,
-        subject_property_id=subject_data.get("id", ""),  # type: ignore[call-arg]
-        subject_address=subject_data.get("address"),  # type: ignore[call-arg]
-        subject_city=subject_data.get("city", ""),  # type: ignore[call-arg]
-        subject_district=subject_data.get("district"),  # type: ignore[call-arg]
-        subject_price=subject_data.get("price"),  # type: ignore[call-arg]
-        subject_area_sqm=subject_data.get("area_sqm"),  # type: ignore[call-arg]
-        subject_rooms=subject_data.get("rooms"),  # type: ignore[call-arg]
-        subject_year_built=subject_data.get("year_built"),  # type: ignore[call-arg]
-        subject_property_type=subject_data.get("property_type", "apartment"),  # type: ignore[call-arg]
-        subject_energy_rating=subject_data.get("energy_rating"),  # type: ignore[call-arg]
-        subject_amenities=subject_data.get("amenities", {}),  # type: ignore[call-arg]
-        comparables=[
-            _comparable_from_stored(c, subject_data)
-            for c in (report.comparables or [])
-            if isinstance(c, dict)
-        ],
-        valuation=CMAValuationResponse(**report.valuation),
-        market_trend=subject_data.get("market_context", {}).get("trend")
-        if isinstance(subject_data.get("market_context"), dict)
-        else None,  # type: ignore[call-arg]
-        market_avg_price_per_sqm=subject_data.get("market_context", {}).get("avg_price_per_sqm")
-        if isinstance(subject_data.get("market_context"), dict)
-        else None,  # type: ignore[call-arg]
-        market_inventory_days=subject_data.get("market_context", {}).get("inventory_days")
-        if isinstance(subject_data.get("market_context"), dict)
-        else None,  # type: ignore[call-arg]
-        created_at=report.created_at,
-        updated_at=report.updated_at,
-        expires_at=report.expires_at,
-    )
+    shared = _report_response(report).model_dump(exclude={"user_id", "share_token"})
+    return SharedCMAReportResponse(**shared)
 
 
 @router.get(
@@ -604,14 +637,7 @@ async def download_cma_pdf(
     - Adjustments breakdown
     - Final valuation
     """
-    repo = CMAReportRepository(session)
-    report = await repo.get_by_id(report_id, user.id)
-
-    if not report:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="CMA report not found",
-        )
+    report = await _own_report(report_id, user, session)
 
     try:
         # Import PDF generator (to be created)
@@ -686,72 +712,7 @@ async def list_cma_reports(
     )
 
     return CMAReportListResponse(
-        items=[
-            CMAReportResponse(
-                id=r.id,
-                user_id=r.user_id,
-                status=r.status,
-                subject_property_id=r.subject_data.get("id", "")
-                if isinstance(r.subject_data, dict)
-                else "",  # type: ignore[call-arg]
-                subject_address=r.subject_data.get("address")
-                if isinstance(r.subject_data, dict)
-                else None,  # type: ignore[call-arg]
-                subject_city=r.subject_data.get("city", "")
-                if isinstance(r.subject_data, dict)
-                else "",  # type: ignore[call-arg]
-                subject_district=r.subject_data.get("district")
-                if isinstance(r.subject_data, dict)
-                else None,  # type: ignore[call-arg]
-                subject_price=r.subject_data.get("price")
-                if isinstance(r.subject_data, dict)
-                else None,  # type: ignore[call-arg]
-                subject_area_sqm=r.subject_data.get("area_sqm")
-                if isinstance(r.subject_data, dict)
-                else None,  # type: ignore[call-arg]
-                subject_rooms=r.subject_data.get("rooms")
-                if isinstance(r.subject_data, dict)
-                else None,  # type: ignore[call-arg]
-                subject_year_built=r.subject_data.get("year_built")
-                if isinstance(r.subject_data, dict)
-                else None,  # type: ignore[call-arg]
-                subject_property_type=r.subject_data.get("property_type", "apartment")
-                if isinstance(r.subject_data, dict)
-                else "apartment",  # type: ignore[call-arg]
-                subject_energy_rating=r.subject_data.get("energy_rating")
-                if isinstance(r.subject_data, dict)
-                else None,  # type: ignore[call-arg]
-                subject_amenities=r.subject_data.get("amenities", {})
-                if isinstance(r.subject_data, dict)
-                else {},  # type: ignore[call-arg]
-                comparables=[
-                    _comparable_from_stored(
-                        c, r.subject_data if isinstance(r.subject_data, dict) else {}
-                    )
-                    for c in (r.comparables or [])
-                    if isinstance(c, dict)
-                ],
-                valuation=CMAValuationResponse(**r.valuation),
-                market_trend=r.subject_data.get("market_context", {}).get("trend")
-                if isinstance(r.subject_data, dict)
-                and isinstance(r.subject_data.get("market_context"), dict)
-                else None,  # type: ignore[call-arg]
-                market_avg_price_per_sqm=r.subject_data.get("market_context", {}).get(
-                    "avg_price_per_sqm"
-                )
-                if isinstance(r.subject_data, dict)
-                and isinstance(r.subject_data.get("market_context"), dict)
-                else None,  # type: ignore[call-arg]
-                market_inventory_days=r.subject_data.get("market_context", {}).get("inventory_days")
-                if isinstance(r.subject_data, dict)
-                and isinstance(r.subject_data.get("market_context"), dict)
-                else None,  # type: ignore[call-arg]
-                created_at=r.created_at,
-                updated_at=r.updated_at,
-                expires_at=r.expires_at,
-            )
-            for r in reports
-        ],
+        items=[_report_response(report) for report in reports],
         total=total,
         page=page,
         page_size=page_size,

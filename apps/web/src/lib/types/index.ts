@@ -27,6 +27,7 @@ export type {
   CMAValuation,
   CMAReportCreate,
   CMAReport,
+  SharedCMAReport,
   CMAReportListResponse,
   CatalogueCitySale,
   CatalogueCityRent,
@@ -39,6 +40,7 @@ export type {
 export type {
   ChatRequest,
   ChatResponse,
+  ChatToolCall,
   RagUploadResponse,
   RagResetResponse,
   RagQaRequest,

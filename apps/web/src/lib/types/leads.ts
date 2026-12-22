@@ -36,11 +36,6 @@ export interface LeadWithScore extends Lead {
   assigned_agent_name?: string;
   latest_score?: LeadScore;
   interaction_count: number;
-  // Flattened score properties for convenience
-  total_score: number;
-  search_activity_score: number;
-  engagement_score: number;
-  intent_score: number;
 }
 
 export interface LeadScore {
@@ -134,7 +129,6 @@ export interface BulkAssignRequest {
 export interface BulkStatusUpdateRequest {
   lead_ids: string[];
   status: LeadStatus;
-  notes?: string;
 }
 
 export interface BulkOperationResponse {

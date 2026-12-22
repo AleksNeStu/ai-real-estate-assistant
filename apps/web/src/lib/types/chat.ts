@@ -24,13 +24,14 @@ export interface ChatResponse {
   intermediate_steps?: Array<Record<string, unknown>>;
   /** The free-tier provider that answered, when the cascade answered. */
   provider?: string;
-  /** The tool calls the agent made, as data. */
-  tool_calls?: Array<{
-    name: string;
-    args?: string;
-    result?: string;
-    sources?: Array<Record<string, unknown>>;
-  }>;
+}
+
+/** A tool call the agent made. The stream carries it in its `meta` event. */
+export interface ChatToolCall {
+  name: string;
+  args?: string;
+  result?: string;
+  sources?: Array<Record<string, unknown>>;
 }
 
 export interface RagUploadResponse {

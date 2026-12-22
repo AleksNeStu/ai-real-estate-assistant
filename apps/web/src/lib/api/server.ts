@@ -23,6 +23,7 @@ import type {
   MarketIndicators,
   MarketTrends,
   Property,
+  SharedCMAReport,
 } from '../types';
 import type { PlaceCatalogue, PlaceFigures } from './places';
 import type { ValuationResponse } from './tools';
@@ -69,6 +70,25 @@ export async function readServerProperty(propertyId: string): Promise<ServerProp
       : { status: 'unreachable' };
   } catch {
     return { status: 'unreachable' };
+  }
+}
+
+/**
+ * The report behind a share link. Never cached: a link that was taken back
+ * must not open once more from memory.
+ */
+export async function readSharedReport(
+  token: string,
+): Promise<SharedCMAReport | 'missing' | 'unreachable'> {
+  try {
+    const response = await fetch(`${serverApiUrl()}/cma/shared/${encodeURIComponent(token)}`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (response.status === 404) return 'missing';
+    return response.ok ? ((await response.json()) as SharedCMAReport) : 'unreachable';
+  } catch {
+    return 'unreachable';
   }
 }
 

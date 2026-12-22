@@ -272,6 +272,8 @@ export {
   findComparables,
   generateCMAReport,
   getCMAReport,
+  shareCMAReport,
+  stopSharingCMAReport,
   downloadCMAPdf,
   listCMAReports,
   deleteCMAReport,

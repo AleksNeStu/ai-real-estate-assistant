@@ -114,7 +114,6 @@ export interface SignatureRequest {
   provider_envelope_id?: string;
   signers: Signer[];
   status: SignatureRequestStatus;
-  variables?: Record<string, unknown>;
   created_at: string;
   sent_at?: string;
   viewed_at?: string;
@@ -122,7 +121,6 @@ export interface SignatureRequest {
   expires_at?: string;
   cancelled_at?: string;
   reminder_count?: number;
-  error_message?: string;
 }
 
 // Signature Request Create
@@ -173,9 +171,6 @@ export interface DocumentTemplate {
   content: string;
   variables?: Record<string, unknown>;
   is_default: boolean;
-  category?: TemplateCategory;
-  tags?: string[];
-  expiry_date?: string;
   created_at: string;
   updated_at: string;
 }

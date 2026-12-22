@@ -278,6 +278,8 @@ async def calculate_advanced_investment(input_data: AdvancedInvestmentInput):
             marginal_tax_rate=input_data.marginal_tax_rate,
             land_value_ratio=input_data.land_value_ratio,
             market_volatility=input_data.market_volatility,
+            closing_costs=input_data.closing_costs,
+            renovation_costs=input_data.renovation_costs,
         )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e

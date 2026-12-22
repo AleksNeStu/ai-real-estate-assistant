@@ -64,6 +64,30 @@ export async function getCMAReport(reportId: string): Promise<CMAReport> {
 }
 
 /**
+ * Give the report a link that opens without an account. A report has one link.
+ */
+export async function shareCMAReport(reportId: string): Promise<string> {
+  const response = await safeFetch(`${getApiUrl()}/cma/${reportId}/share`, {
+    method: 'POST',
+    headers: buildHeaders(),
+    credentials: 'include',
+  });
+  return (await handleResponse<{ share_token: string }>(response)).share_token;
+}
+
+/**
+ * Take the link back. It stops working at once.
+ */
+export async function stopSharingCMAReport(reportId: string): Promise<void> {
+  const response = await safeFetch(`${getApiUrl()}/cma/${reportId}/share`, {
+    method: 'DELETE',
+    headers: buildHeaders(),
+    credentials: 'include',
+  });
+  if (!response.ok) await handleResponse(response);
+}
+
+/**
  * Download CMA report as PDF
  */
 export async function downloadCMAPdf(reportId: string): Promise<Blob> {

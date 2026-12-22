@@ -95,10 +95,10 @@ export function LeadBoard({ leads, onAdvance, now, className }: LeadBoardProps) 
                       <span
                         className={cn(
                           'font-mono text-annot font-semibold',
-                          lead.total_score >= 80 ? 'text-success' : 'text-foreground'
+                          lead.current_score >= 80 ? 'text-success' : 'text-foreground'
                         )}
                       >
-                        {lead.total_score}
+                        {lead.current_score}
                       </span>
                     </div>
 

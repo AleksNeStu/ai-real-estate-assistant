@@ -112,6 +112,7 @@ class InvestmentAnalyticsCalculator:
         appreciation_rate: float = 3.0,
         rent_growth_rate: float = 2.0,
         projection_years: int = 20,
+        upfront_costs: Optional[float] = None,
     ) -> CashFlowProjection:
         """
         Project cash flows over specified years with annual breakdown.
@@ -123,6 +124,7 @@ class InvestmentAnalyticsCalculator:
             expenses: Operating expense parameters
             appreciation_rate: Annual property appreciation rate (%)
             rent_growth_rate: Annual rent growth rate (%)
+            upfront_costs: Closing and renovation costs, paid at the purchase
             projection_years: Number of years to project
 
         Returns:
@@ -224,7 +226,9 @@ class InvestmentAnalyticsCalculator:
 
         # Calculate IRR (simplified - using cash flows vs initial investment)
         irr = InvestmentAnalyticsCalculator._calculate_irr(
-            initial_investment=down_payment + property_price * 0.02,  # down + closing
+            # Two percent stands in for the closing costs nobody stated.
+            initial_investment=down_payment
+            + (property_price * 0.02 if upfront_costs is None else upfront_costs),
             yearly_cash_flows=[y.cash_flow for y in yearly_breakdown],
             final_value=final_equity,
         )

@@ -33,8 +33,8 @@ export function HighValueRail({
   const tStatus = useTranslations('pages.leads.status');
 
   const ordered = [...leads]
-    .filter((lead) => lead.total_score >= threshold)
-    .sort((a, b) => b.total_score - a.total_score);
+    .filter((lead) => lead.current_score >= threshold)
+    .sort((a, b) => b.current_score - a.current_score);
 
   return (
     <aside className={cn('flex flex-col gap-3', className)}>
@@ -69,7 +69,7 @@ export function HighValueRail({
                   {lead.name?.trim() || lead.email?.trim() || t('anonymous')}
                 </span>
                 <span className="font-mono text-label font-semibold text-foreground">
-                  {lead.total_score}
+                  {lead.current_score}
                 </span>
                 <span className="col-span-1 truncate text-annot leading-4 text-muted-foreground">
                   {parts.length ? parts.join(' · ') : t('noInterest')}

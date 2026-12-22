@@ -2,7 +2,7 @@
  * Chat API: message sending, streaming chat with SSE parsing.
  */
 
-import type { ChatRequest, ChatResponse } from '../types';
+import type { ChatRequest, ChatResponse, ChatToolCall } from '../types';
 
 import { HeartbeatMonitor, StreamBuffer } from '../streaming';
 
@@ -31,7 +31,7 @@ export async function streamChatMessage(
     sourcesTruncated?: boolean;
     sessionId?: string;
     intermediateSteps?: ChatResponse['intermediate_steps'];
-    toolCalls?: ChatResponse['tool_calls'];
+    toolCalls?: ChatToolCall[];
     provider?: string;
   }) => void,
   options?: {
@@ -175,7 +175,7 @@ export async function streamChatMessage(
                 ? (intermediateSteps as ChatResponse['intermediate_steps'])
                 : undefined,
               toolCalls: Array.isArray(toolCalls)
-                ? (toolCalls as ChatResponse['tool_calls'])
+                ? (toolCalls as ChatToolCall[])
                 : undefined,
             });
           }

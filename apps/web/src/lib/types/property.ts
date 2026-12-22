@@ -31,12 +31,13 @@ export interface Property {
   price_delta?: number;
   deposit?: number;
   negotiation_rate?: 'high' | 'middle' | 'low';
-  has_parking: boolean;
-  has_garden: boolean;
-  has_pool: boolean;
-  has_garage: boolean;
-  has_bike_room: boolean;
-  has_elevator?: boolean;
+  // null or absent: the source does not say.
+  has_parking?: boolean | null;
+  has_garden?: boolean | null;
+  has_pool?: boolean | null;
+  has_garage?: boolean | null;
+  has_bike_room?: boolean | null;
+  has_elevator?: boolean | null;
   amenities?: string[];
   images?: string[];
   price_per_sqm?: number;
@@ -155,6 +156,9 @@ export interface CMAAdjustment {
 
 export interface CMAComparable {
   property_id: string;
+  address?: string | null;
+  city?: string;
+  district?: string | null;
   similarity_score: number;
   adjustments: CMAAdjustment[];
   adjusted_price: number;
@@ -177,20 +181,39 @@ export interface CMAReportCreate {
   max_comparables?: number;
 }
 
-export interface CMAReport {
+/** The report behind a link: the subject and the market are flat, the owner is not named. */
+export interface SharedCMAReport {
   id: string;
-  user_id: string;
   status: CMAStatus;
-  subject_property: Record<string, unknown>;
+  subject_property_id?: string;
+  subject_address?: string | null;
+  subject_city?: string | null;
+  subject_district?: string | null;
+  subject_price?: number | null;
+  /** Every amount in the report is in it. */
+  subject_currency?: string | null;
+  subject_area_sqm?: number | null;
+  subject_rooms?: number | null;
+  subject_year_built?: number | null;
+  subject_property_type?: string;
   comparables: CMAComparable[];
   valuation: CMAValuation;
-  market_context?: Record<string, unknown> | null;
+  market_trend?: string | null;
+  market_avg_price_per_sqm?: number | null;
+  market_inventory_days?: number | null;
   created_at: string;
   expires_at: string | null;
 }
 
+/** The report as its owner sees it. */
+export interface CMAReport extends SharedCMAReport {
+  user_id: string;
+  /** Set while the report has a link. */
+  share_token?: string | null;
+}
+
 export interface CMAReportListResponse {
-  reports: CMAReport[];
+  items: CMAReport[];
   total: number;
   page: number;
   page_size: number;

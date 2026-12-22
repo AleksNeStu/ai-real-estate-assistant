@@ -154,6 +154,7 @@ from .insights import (
     CMAReportCreate,
     CMAReportListResponse,
     CMAReportResponse,
+    CMAShareResponse,
     CMAStatusType,
     CMAValuationResponse,
     ComparableSearchRequest,
@@ -161,6 +162,7 @@ from .insights import (
     FeedbackCreate,
     FeedbackResponse,
     RelevanceMetrics,
+    SharedCMAReportResponse,
 )
 from .leads import (
     AgentAssignmentCreate,
@@ -272,8 +274,10 @@ __all__ = [
     "CMAReportCreate",
     "CMAReportListResponse",
     "CMAReportResponse",
+    "CMAShareResponse",
     "CMAStatusType",
     "CMAValuationResponse",
+    "SharedCMAReportResponse",
     "CatalogueStatsResponse",
     "ChainVerificationResponse",
     "CityCount",

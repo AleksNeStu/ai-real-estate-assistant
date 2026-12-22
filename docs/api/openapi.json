@@ -146,6 +146,20 @@
             "minimum": 0.0,
             "title": "Vacancy Rate",
             "type": "number"
+          },
+          "closing_costs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Closing Costs",
+            "description": "Paid once, at the purchase",
+            "default": 0.0
+          },
+          "renovation_costs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Renovation Costs",
+            "description": "Paid once, at the purchase",
+            "default": 0.0
           }
         },
         "required": [
@@ -156,7 +170,7 @@
         "type": "object"
       },
       "AdvancedInvestmentResult": {
-        "description": "Result from advanced investment analysis.",
+        "description": "The standard analysis, with projections, taxes and risk on top.",
         "properties": {
           "annual_cash_flow": {
             "title": "Annual Cash Flow",
@@ -248,14 +262,62 @@
             "default": 0.0,
             "title": "Total Tax Deductions",
             "type": "number"
+          },
+          "gross_yield": {
+            "type": "number",
+            "title": "Gross Yield"
+          },
+          "net_yield": {
+            "type": "number",
+            "title": "Net Yield"
+          },
+          "monthly_income": {
+            "type": "number",
+            "title": "Monthly Income"
+          },
+          "monthly_expenses": {
+            "type": "number",
+            "title": "Monthly Expenses"
+          },
+          "annual_income": {
+            "type": "number",
+            "title": "Annual Income"
+          },
+          "annual_expenses": {
+            "type": "number",
+            "title": "Annual Expenses"
+          },
+          "monthly_mortgage": {
+            "type": "number",
+            "title": "Monthly Mortgage"
+          },
+          "investment_score": {
+            "type": "number",
+            "title": "Investment Score"
+          },
+          "score_breakdown": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Score Breakdown"
           }
         },
         "required": [
           "monthly_cash_flow",
           "annual_cash_flow",
-          "cap_rate",
           "cash_on_cash_roi",
-          "total_investment"
+          "cap_rate",
+          "gross_yield",
+          "net_yield",
+          "total_investment",
+          "monthly_income",
+          "monthly_expenses",
+          "annual_income",
+          "annual_expenses",
+          "monthly_mortgage",
+          "investment_score",
+          "score_breakdown"
         ],
         "title": "AdvancedInvestmentResult",
         "type": "object"
@@ -3086,7 +3148,7 @@
         "type": "object"
       },
       "CMAReportResponse": {
-        "description": "Schema for complete CMA report response.",
+        "description": "A CMA report as its owner sees it.",
         "properties": {
           "comparables": {
             "items": {
@@ -3276,18 +3338,41 @@
           },
           "valuation": {
             "$ref": "#/components/schemas/CMAValuationResponse"
+          },
+          "subject_currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Currency"
+          },
+          "share_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Token",
+            "description": "Set while the report has a link"
           }
         },
         "required": [
           "id",
-          "user_id",
           "status",
           "subject_property_id",
           "subject_city",
           "subject_property_type",
           "valuation",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "user_id"
         ],
         "title": "CMAReportResponse",
         "type": "object"
@@ -13373,7 +13458,6 @@
                 "type": "null"
               }
             ],
-            "default": 1.0,
             "description": "Number of bathrooms",
             "title": "Bathrooms"
           },
@@ -13533,46 +13617,88 @@
             "title": "Floor"
           },
           "has_balcony": {
-            "default": false,
             "description": "Has balcony or terrace",
             "title": "Has Balcony",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "has_bike_room": {
-            "default": false,
             "description": "Has bike storage room",
             "title": "Has Bike Room",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "has_elevator": {
-            "default": false,
             "description": "Building has elevator",
             "title": "Has Elevator",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "has_garage": {
-            "default": false,
             "description": "Has garage",
             "title": "Has Garage",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "has_garden": {
-            "default": false,
             "description": "Has garden or yard",
             "title": "Has Garden",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "has_parking": {
-            "default": false,
             "description": "Has parking space",
             "title": "Has Parking",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "has_pool": {
-            "default": false,
             "description": "Has swimming pool",
             "title": "Has Pool",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "anyOf": [
@@ -13587,10 +13713,16 @@
             "title": "Id"
           },
           "is_furnished": {
-            "default": false,
             "description": "Is furnished",
             "title": "Is Furnished",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "last_updated": {
             "anyOf": [
@@ -13698,10 +13830,16 @@
             "title": "Owner Phone"
           },
           "pets_allowed": {
-            "default": false,
             "description": "Pets are allowed",
             "title": "Pets Allowed",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "points_of_interest": {
             "description": "Nearby points of interest",
@@ -19242,6 +19380,386 @@
         ],
         "title": "LiveProviderModelsResponse",
         "description": "What one provider serves right now, against its catalogue."
+      },
+      "CitySaleListing": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Listing id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Listing title"
+          },
+          "price": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Price",
+            "description": "Sale price"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency",
+            "description": "Currency of the price"
+          },
+          "area_sqm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm",
+            "description": "Area in m\u00b2"
+          },
+          "rooms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rooms",
+            "description": "Room count"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District",
+            "description": "District"
+          },
+          "property_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Type",
+            "description": "Property type"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat",
+            "description": "Latitude"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon",
+            "description": "Longitude"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "price"
+        ],
+        "title": "CitySaleListing",
+        "description": "One sale listing of a city, for the price-range control and its map."
+      },
+      "CitySaleListingsResponse": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City",
+            "description": "The city as the catalogue spells it"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency",
+            "description": "The currency the prices are in"
+          },
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/CitySaleListing"
+            },
+            "type": "array",
+            "title": "Listings",
+            "description": "Sale listings, cheapest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city"
+        ],
+        "title": "CitySaleListingsResponse",
+        "description": "The sale listings of one city."
+      },
+      "CMAShareResponse": {
+        "properties": {
+          "share_token": {
+            "type": "string",
+            "title": "Share Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "share_token"
+        ],
+        "title": "CMAShareResponse",
+        "description": "The secret part of a report's link."
+      },
+      "SharedCMAReportResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "completed",
+              "expired"
+            ],
+            "title": "Status"
+          },
+          "subject_property_id": {
+            "type": "string",
+            "title": "Subject Property Id"
+          },
+          "subject_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Address"
+          },
+          "subject_city": {
+            "type": "string",
+            "title": "Subject City"
+          },
+          "subject_district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject District"
+          },
+          "subject_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Price"
+          },
+          "subject_currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Currency"
+          },
+          "subject_area_sqm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Area Sqm"
+          },
+          "subject_rooms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Rooms"
+          },
+          "subject_year_built": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Year Built"
+          },
+          "subject_property_type": {
+            "type": "string",
+            "title": "Subject Property Type"
+          },
+          "subject_energy_rating": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Energy Rating"
+          },
+          "subject_amenities": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "title": "Subject Amenities"
+          },
+          "comparables": {
+            "items": {
+              "$ref": "#/components/schemas/CMAComparableResponse"
+            },
+            "type": "array",
+            "title": "Comparables"
+          },
+          "valuation": {
+            "$ref": "#/components/schemas/CMAValuationResponse"
+          },
+          "market_trend": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Trend"
+          },
+          "market_avg_price_per_sqm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Avg Price Per Sqm"
+          },
+          "market_inventory_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Inventory Days"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "subject_property_id",
+          "subject_city",
+          "subject_property_type",
+          "valuation",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SharedCMAReportResponse",
+        "description": "A CMA report as anyone with its link sees it. It does not name the owner."
       }
     },
     "securitySchemes": {
@@ -22211,12 +22729,28 @@
         "operationId": "contact_agent_api_v1_agents__agent_id__contact_post",
         "parameters": [
           {
-            "in": "path",
             "name": "agent_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Agent Id",
-              "type": "string"
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -22255,6 +22789,11 @@
         "summary": "Contact agent",
         "tags": [
           "Agents"
+        ],
+        "security": [
+          {
+            "HTTPBearer": []
+          }
         ]
       }
     },
@@ -22352,12 +22891,28 @@
         "operationId": "schedule_viewing_api_v1_agents__agent_id__schedule_viewing_post",
         "parameters": [
           {
-            "in": "path",
             "name": "agent_id",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Agent Id",
-              "type": "string"
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
             }
           }
         ],
@@ -22396,6 +22951,11 @@
         "summary": "Schedule viewing",
         "tags": [
           "Agents"
+        ],
+        "security": [
+          {
+            "HTTPBearer": []
+          }
         ]
       }
     },
@@ -36820,6 +37380,214 @@
                     "$ref": "#/components/schemas/LiveProviderModelsResponse"
                   },
                   "title": "Response List Live Models Api V1 Settings Models Live Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalogue/cities/{city}/sales": {
+      "get": {
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "The sale listings of one city",
+        "description": "The sale listings of one city in the city's own currency, cheapest first. The city overview's price-range control filters this list so the counts, the median and the map follow the chosen range.",
+        "operationId": "catalogue_city_sales_api_v1_catalogue_cities__city__sales_get",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "City"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitySaleListingsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cma/{report_id}/share": {
+      "post": {
+        "tags": [
+          "CMA",
+          "CMA"
+        ],
+        "summary": "Share Cma Report",
+        "description": "Give the report a link that opens without an account.\n\nA report has one link: asking again returns the same one.",
+        "operationId": "share_cma_report_api_v1_cma__report_id__share_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CMAShareResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CMA",
+          "CMA"
+        ],
+        "summary": "Stop Sharing Cma Report",
+        "description": "Take the link back. It stops working at once, and the next one is new.",
+        "operationId": "stop_sharing_cma_report_api_v1_cma__report_id__share_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cma/shared/{token}": {
+      "get": {
+        "tags": [
+          "CMA",
+          "CMA"
+        ],
+        "summary": "Get Shared Cma Report",
+        "description": "The report behind a link. It needs no account and does not name the owner.",
+        "operationId": "get_shared_cma_report_api_v1_cma_shared__token__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedCMAReportResponse"
                 }
               }
             }

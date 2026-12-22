@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "generate:types": "node ../../packages/cli/scripts/generate-types.mjs --all --out src/lib/api/generated/openapi.ts",
     "test": "jest",
     "test:ci": "jest --ci --coverage --maxWorkers=50%",
     "test:watch": "jest --watch",

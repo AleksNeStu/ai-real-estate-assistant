@@ -52,7 +52,7 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
   // The difference against the city average. A neighbourhood with no score
   // measured is neither above nor below the average - it is nowhere near it.
   const overallDiff =
-    result.overall_score === null ? null : result.overall_score - comparison.city_average;
+    result.overall_score === null ? null : result.overall_score - comparison.city_average_score;
 
   const getPercentileColor = (percentile: number): string => {
     if (percentile >= 80) return 'text-success';
@@ -82,7 +82,7 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
     },
     {
       name: t('cityComparison.cityAvg'),
-      score: comparison.city_average,
+      score: comparison.city_average_score,
       fill: 'hsl(var(--muted-foreground))',
     },
   ];
@@ -168,7 +168,7 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
             <div className="flex items-center gap-2 justify-center sm:justify-start">
               <span className="text-app text-muted-foreground">{t('cityComparison.cityAverage')}</span>
               <span className="text-lede font-bold text-muted-foreground">
-                {comparison.city_average.toFixed(1)}
+                {comparison.city_average_score.toFixed(1)}
               </span>
             </div>
           </div>
@@ -183,7 +183,7 @@ export function CityComparisonCard({ result, className = '' }: CityComparisonCar
               role="img"
               aria-label={t('cityComparison.scoreComparisonLabel', {
                 area: result.overall_score.toFixed(1),
-                average: comparison.city_average.toFixed(1),
+                average: comparison.city_average_score.toFixed(1),
               })}
             >
               <ResponsiveContainer width="100%" height="100%">

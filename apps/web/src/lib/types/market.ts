@@ -22,7 +22,7 @@ export interface FactorDetail {
  */
 export interface CityComparison {
   percentile: number; // 0-100
-  city_average: number;
+  city_average_score: number;
   better_than: string[]; // Factor names where this neighborhood is better
   worse_than: string[]; // Factor names where this neighborhood is worse
 }
@@ -31,9 +31,10 @@ export interface CityComparison {
  * A single Point of Interest near the property
  */
 export interface NearbyPOI {
-  name: string;
+  name?: string | null;
   category: string;
-  distance_meters: number;
+  /** Straight-line distance. null when it was not measured. */
+  distance_m?: number | null;
   latitude?: number;
   longitude?: number;
 }

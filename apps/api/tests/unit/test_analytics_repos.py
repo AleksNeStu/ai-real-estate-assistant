@@ -669,21 +669,19 @@ class TestCMAReportRepository:
         result = await repo.get_by_id("nonexistent", "user-1")
         assert result is None
 
-    # -- get_by_id_unscoped --
+    # -- get_shared --
 
-    async def test_get_by_id_unscoped_found(self, repo: CMAReportRepository, session: AsyncMock):
+    async def test_get_shared_found(self, repo: CMAReportRepository, session: AsyncMock):
         report = _make_cma_report()
         session.execute = AsyncMock(return_value=_make_scalar_one_or_none_result(report))
 
-        result = await repo.get_by_id_unscoped("report-1")
+        result = await repo.get_shared("secret")
         assert result is report
 
-    async def test_get_by_id_unscoped_not_found(
-        self, repo: CMAReportRepository, session: AsyncMock
-    ):
+    async def test_get_shared_not_found(self, repo: CMAReportRepository, session: AsyncMock):
         session.execute = AsyncMock(return_value=_make_scalar_one_or_none_result(None))
 
-        result = await repo.get_by_id_unscoped("nonexistent")
+        result = await repo.get_shared("nonexistent")
         assert result is None
 
     # -- get_by_user --

@@ -24,10 +24,6 @@ function makeLead(status: LeadStatus, id: string, overrides: Partial<LeadWithSco
     updated_at: '2026-11-08T10:00:00Z',
     consent_given: true,
     interaction_count: 3,
-    total_score: 50,
-    search_activity_score: 10,
-    engagement_score: 20,
-    intent_score: 20,
     ...overrides,
   };
 }
@@ -70,7 +66,7 @@ describe('LeadBoard', () => {
 
   it('shows the score in mono and marks a high one', () => {
     render(
-      <LeadBoard leads={[makeLead('new', 'a', { total_score: 91 })]} now={NOW} />
+      <LeadBoard leads={[makeLead('new', 'a', { current_score: 91 })]} now={NOW} />
     );
 
     expect(screen.getByText('91')).toBeInTheDocument();

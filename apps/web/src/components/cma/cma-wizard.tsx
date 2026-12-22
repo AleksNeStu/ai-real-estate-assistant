@@ -12,7 +12,7 @@ import { StepComparables, MIN_COMPARABLES } from './step-comparables';
 import { StepAdjustments } from './step-adjustments';
 import { StepPreview } from './step-preview';
 import { StepExport } from './step-export';
-import type { CMAReportResponse } from './report';
+import type { CMAReport } from '@/lib/types';
 import type { Property, CMAComparable } from '@/lib/types';
 import { PAGE_BAND, pageShellClass } from '@/components/ui/page-shell';
 
@@ -23,7 +23,7 @@ interface CMAWizardState {
   subjectPropertyId: string | null;
   subjectProperty: Property | null;
   comparables: CMAComparable[];
-  report: CMAReportResponse | null;
+  report: CMAReport | null;
   isLoading: boolean;
 }
 

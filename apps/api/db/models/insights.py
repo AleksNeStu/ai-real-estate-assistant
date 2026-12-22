@@ -156,6 +156,12 @@ class CMAReportDB(Base):
     # Structure: {"avg_price_per_sqm": float, "median_price": float, "trend": str, "inventory_count": int}
     market_context: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
 
+    # The secret in the link the owner gives away. Empty until they ask for one,
+    # and empty again when they take the link back.
+    share_token: Mapped[Optional[str]] = mapped_column(
+        String(64), nullable=True, unique=True, index=True
+    )
+
     # Timestamps
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False

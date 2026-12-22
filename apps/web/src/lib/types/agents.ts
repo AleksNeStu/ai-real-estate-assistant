@@ -355,9 +355,7 @@ export interface ViewingAppointmentCreate {
 }
 
 export interface ViewingAppointmentUpdate {
-  proposed_datetime?: string;
   confirmed_datetime?: string;
-  duration_minutes?: number;
   status?: AppointmentStatus;
   notes?: string;
   cancellation_reason?: string;

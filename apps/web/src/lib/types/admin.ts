@@ -293,7 +293,6 @@ export interface SyncHistoryItem {
   records_processed: number;
   records_added: number;
   records_updated: number;
-  records_failed: number;
   error_message?: string;
 }
 
@@ -301,8 +300,6 @@ export interface SyncHistoryResponse {
   source_id: string;
   history: SyncHistoryItem[];
   total: number;
-  page: number;
-  page_size: number;
 }
 
 // =============================================================================

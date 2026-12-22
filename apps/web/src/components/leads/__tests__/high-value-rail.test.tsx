@@ -12,7 +12,7 @@ import type { LeadStatus, LeadWithScore } from '@/lib/types';
 
 function makeLead(
   id: string,
-  total_score: number,
+  current_score: number,
   status: LeadStatus = 'new'
 ): LeadWithScore {
   return {
@@ -20,17 +20,13 @@ function makeLead(
     visitor_id: `v-${id}`,
     name: `Lead ${id}`,
     status,
-    current_score: total_score,
+    current_score,
     first_seen_at: '2026-11-01T10:00:00Z',
     last_activity_at: '2026-11-08T10:00:00Z',
     created_at: '2026-11-01T10:00:00Z',
     updated_at: '2026-11-08T10:00:00Z',
     consent_given: true,
     interaction_count: 3,
-    total_score,
-    search_activity_score: 10,
-    engagement_score: 20,
-    intent_score: 20,
   };
 }
 

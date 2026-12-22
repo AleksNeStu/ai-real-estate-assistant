@@ -105,23 +105,23 @@ export interface Property {
   /** Floor number */
   floor?: number | null;
   /** Has balcony or terrace */
-  has_balcony?: boolean;
+  has_balcony?: boolean | null;
   /** Has bike storage room */
-  has_bike_room?: boolean;
+  has_bike_room?: boolean | null;
   /** Building has elevator */
-  has_elevator?: boolean;
+  has_elevator?: boolean | null;
   /** Has garage */
-  has_garage?: boolean;
+  has_garage?: boolean | null;
   /** Has garden or yard */
-  has_garden?: boolean;
+  has_garden?: boolean | null;
   /** Has parking space */
-  has_parking?: boolean;
+  has_parking?: boolean | null;
   /** Has swimming pool */
-  has_pool?: boolean;
+  has_pool?: boolean | null;
   /** Unique property identifier */
   id?: string | null;
   /** Is furnished */
-  is_furnished?: boolean;
+  is_furnished?: boolean | null;
   /** Last update timestamp */
   last_updated?: string | null;
   /** Latitude coordinate */
@@ -141,7 +141,7 @@ export interface Property {
   /** Owner contact phone */
   owner_phone?: string | null;
   /** Pets are allowed */
-  pets_allowed?: boolean;
+  pets_allowed?: boolean | null;
   /** Nearby points of interest */
   points_of_interest?: PointOfInterest[];
   /** Monthly rental price or listing price */

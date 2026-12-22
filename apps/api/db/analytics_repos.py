@@ -407,9 +407,14 @@ class CMAReportRepository:
         )
         return result.scalar_one_or_none()
 
-    async def get_by_id_unscoped(self, report_id: str) -> Optional[CMAReportDB]:
-        """Get CMA report by ID without user scoping (for sharing)."""
-        result = await self.session.execute(select(CMAReportDB).where(CMAReportDB.id == report_id))
+    async def get_shared(self, token: str) -> Optional[CMAReportDB]:
+        """The report behind a share link, for anyone who has the link."""
+        result = await self.session.execute(
+            select(CMAReportDB).where(
+                CMAReportDB.share_token == token,
+                or_(CMAReportDB.expires_at.is_(None), CMAReportDB.expires_at > datetime.now(UTC)),
+            )
+        )
         return result.scalar_one_or_none()
 
     async def get_by_user(

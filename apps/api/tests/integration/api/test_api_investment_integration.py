@@ -86,13 +86,7 @@ def _analysis_result(**overrides):
 
 def _advanced_result(**overrides):
     """Create AdvancedInvestmentResult instance."""
-    return AdvancedInvestmentResult(
-        monthly_cash_flow=overrides.get("monthly_cash_flow", 500.0),
-        annual_cash_flow=overrides.get("annual_cash_flow", 6000.0),
-        cap_rate=overrides.get("cap_rate", 6.5),
-        cash_on_cash_roi=overrides.get("cash_on_cash_roi", 9.0),
-        total_investment=overrides.get("total_investment", 80000.0),
-    )
+    return AdvancedInvestmentResult(**_analysis_result(**overrides).model_dump())
 
 
 class TestInvestmentAnalyze:

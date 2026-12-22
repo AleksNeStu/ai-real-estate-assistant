@@ -76,7 +76,9 @@ export interface AdvancedInvestmentInput extends InvestmentAnalysisInput {
   appreciation_rate?: number;
   rent_growth_rate?: number;
   marginal_tax_rate?: number;
+  /** Percent, 0 to 100. */
   land_value_ratio?: number;
+  /** Percent, 0 to 100. */
   market_volatility?: number;
 }
 
