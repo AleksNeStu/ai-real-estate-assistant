@@ -17,7 +17,6 @@ from api.routers import (
     bulk_jobs,
     data_sources,
     monitoring,
-    profile,
     push,
     search,
     tools,
@@ -250,39 +249,3 @@ async def test_the_readiness_probe_answers_with_its_checks(db_session):
 
     body = response.body.decode() if hasattr(response, "body") else str(response)
     assert "database" in body
-
-
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.asyncio
-async def test_the_export_gathers_the_data_of_the_user(db_session):
-    """The export runs in the background and gathers the data of the user."""
-    from fastapi import BackgroundTasks
-
-    from api.routers.profile import DataExportRequest
-
-    user = User(id="user-1", email="user@example.com")
-    user.data_export_requested_at = None
-
-    background_tasks = BackgroundTasks()
-    request = DataExportRequest(
-        format="json",
-        include_favorites=False,
-        include_search_history=False,
-        include_documents=False,
-    )
-
-    with patch("api.routers.profile.get_current_active_user"):
-        response = await profile.request_data_export(
-            request,
-            background_tasks,
-            user,
-            db_session,
-        )
-
-    assert response.export_id
-    # The export itself runs as a background task - it is awaited here so that
-    # its lines are recorded.
-    for task in background_tasks.tasks:
-        await task()

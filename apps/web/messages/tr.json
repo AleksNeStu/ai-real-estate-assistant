@@ -3420,7 +3420,6 @@
       "run": {
         "badge": "MIT · ücretsiz",
         "title": "Kendiniz çalıştırın",
-        "body": "Kendi sunucunuz, kendi anahtarlarınız, kendi veriniz. Fork'layın, değiştirin, kendi adınızla yayınlayın. Sormanız gerekmez. Yol haritası herkese açık; öneriler okunur ve kullanılır.",
         "ctaFork": "GitHub'da fork'layın",
         "ctaSuggest": "Bir öneri bırakın",
         "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
@@ -3431,9 +3430,7 @@
         "copied": "Kopyalandı"
       },
       "hosted": {
-        "badge": "yakında açılıyor",
         "title": "Barındırılan pakete geçin",
-        "body": "PropVector AI aynı motoru sizin için çalıştırır: yönetilen işletim, birçok ülkede canlı veri akışları, zenginleştirme hattı, AI CRM, bağlantılar, SSO/MFA, beyaz etiket ve bir destek sözleşmesi.",
         "priceFree": "Free",
         "pricePro": "Pro",
         "priceEnterprise": "Enterprise",
@@ -3470,87 +3467,12 @@
       "columnRepo": "Bu depo",
       "columnHosted": "PropVector AI",
       "caption": "Özellik karşılaştırması: bu depo ve PropVector AI",
-      "noteRight": "Paketler herkese açık yol haritasını yansıtır ve lansmandan önce değişebilir.",
-      "rows": [
-        {
-          "cap": "Sohbet tabanlı soru-cevap, arama, haritalar, araç seti",
-          "repo": "Bu depoda",
-          "repoState": "inRepo",
-          "pv": "Dahil"
-        },
-        {
-          "cap": "Örnek verili demo kataloğu (Polonya)",
-          "repo": "Bu depoda",
-          "repoState": "inRepo",
-          "pv": "Dahil"
-        },
-        {
-          "cap": "Kendi veriniz üzerinde vektör araması (ChromaDB)",
-          "repo": "Bu depoda",
-          "repoState": "inRepo",
-          "pv": "Dahil"
-        },
-        {
-          "cap": "Kendi ilanlarınız, herhangi bir ülke (CSV/XLSX içe aktarma, veri kaynakları)",
-          "repo": "Hesap gerekir",
-          "repoState": "account",
-          "pv": "Dahil"
-        },
-        {
-          "cap": "Bulut LLM'leri (19 sağlayıcı) · yerel Ollama hiçbir şey gerektirmez",
-          "repo": "Kendi anahtarınız gerekir",
-          "repoState": "key",
-          "pv": "Yönetilen"
-        },
-        {
-          "cap": "Hesaplar, favoriler, kayıtlı aramalar, fiyat alarmları",
-          "repo": "Hesap gerekir",
-          "repoState": "account",
-          "pv": "Dahil"
-        },
-        {
-          "cap": "Belge kasası, müşteri adayları paneli, kullanım, ajan analitiği",
-          "repo": "Hesap gerekir",
-          "repoState": "account",
-          "pv": "Dahil"
-        },
-        {
-          "cap": "Canlı ilan akışı (önce Polonya; AB, Birleşik Krallık, ABD planlanıyor)",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Yönetilen, birçok ülke"
-        },
-        {
-          "cap": "Zenginleştirme hattı (POI, güvenlik, gürültü, ulaşım, hava kalitesi)",
-          "repo": "Kendi anahtarınız gerekir",
-          "repoState": "key",
-          "pv": "Yönetilen"
-        },
-        {
-          "cap": "AI CRM: damla kampanyalar, hatt otomasyonu",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Pro / Enterprise"
-        },
-        {
-          "cap": "CRM bağlantıları (HubSpot, Pipedrive), SSO, MFA",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Enterprise"
-        },
-        {
-          "cap": "Beyaz etiket ve bir destek sözleşmesi",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Enterprise (custom)"
-        }
-      ]
+      "noteRight": "Paketler herkese açık yol haritasını yansıtır ve lansmandan önce değişebilir."
     },
     "studio": {
       "title": "Arkasında kim var.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "Bu projenin barındırılan sürümü: canlı veri, hesaplar, AI CRM, kurumsal paketler.",
         "url": "propvectorai.com"
       },
       "nestlab": {
@@ -3560,14 +3482,12 @@
       }
     },
     "faq": {
-      "title": "İnsanların gerçekten sorduğu sorular.",
       "ask": "Sizinkini Tartışmalar'da sorun",
       "q1": "Kendi sunucumda çalıştırabilir miyim?",
       "a1": "Evet. Proje tam bunun için var. Tek bir compose dosyası, ya da bu deponun CI'ı yapsın: self-host dağıtım iş akışına bir anahtar ve bir adresi depo sırları olarak verin; her sürüm etiketi makinenizi yeni imajlara taşır.",
       "q2": "Denemek bir şeye mal olur mu?",
       "a2": "Hayır. Demo hesap veya anahtar istemez. Kendi kurulumun için 19 sağlayıcıdan birinin anahtarını getirirsin ya da yerel bir Ollama kullanırsın; bir sağlayıcı başarısız olursa uygulama sıradakine geçer.",
       "q3": "Barındırılan sürümle farkı ne?",
-      "a3": "Motor aynı. Barındırılan paket canlı veri akışlarını, hesapları, kayıtlı aramaları, alarmları ve bir AI CRM'i ekler. PropVector AI'ye bakın.",
       "q4": "Hangi diller?",
       "a4": "Arayüzde dokuz dil: İngilizce, Lehçe, Rusça, Almanca, İspanyolca, İtalyanca, Portekizce, Türkçe ve Ukraynaca. Belgeler öncelikle İngilizcedir.",
       "q5": "Verilerim nereye gidiyor?",
@@ -3665,23 +3585,11 @@
     "routes": {
       "favorites": {
         "title": "Kısa listeleriniz",
-        "what": "Beğendiğiniz emlakları adlandırılmış koleksiyonlarda tutun, her birine bir not ekleyin — bir ziyaret saati, gitmeden önce kontrol edilecek bir şey.",
-        "items": [
-          "Kaydedilmiş ilan koleksiyonları",
-          "Her emlak için bir not",
-          "Bir koleksiyonu eşinizle paylaşın",
-          "Her şey kendi sunucunuzda kalır"
-        ]
+        "what": "Beğendiğiniz emlakları adlandırılmış koleksiyonlarda tutun, her birine bir not ekleyin — bir ziyaret saati, gitmeden önce kontrol edilecek bir şey."
       },
       "saved-searches": {
         "title": "Kayıtlı aramalar ve fiyat uyarıları",
-        "what": "Bir aramayı bir kez kaydedin ve sizin için çalışsın: uygulama yeni eşleşmeleri ve fiyat düşüşlerini izler, bir şey değiştiğinde haber verir.",
-        "items": [
-          "Kaydedilip yeniden çalıştırılabilen her arama",
-          "Yeni eşleşme ve fiyat düşüşü uyarıları",
-          "Seçtiğiniz saatte günlük özet",
-          "Uyarılar bulutta barındırılan pakette"
-        ]
+        "what": "Bir aramayı bir kez kaydedin ve sizin için çalışsın: uygulama yeni eşleşmeleri ve fiyat düşüşlerini izler, bir şey değiştiğinde haber verir."
       },
       "documents": {
         "title": "Belge kasanız",
@@ -3695,17 +3603,10 @@
       },
       "leads": {
         "title": "Müşteri adayı panosu",
-        "what": "Her talep ve her yakalanan iletişim puanlanmış bir müşteri adayına dönüşür, böylece kimi aramaya değer olduğunu aramadan önce görürsünüz.",
-        "items": [
-          "Satır yığını değil, puanlanmış müşteri adayları",
-          "Ziyaretçiden müşteriye giden bir huni",
-          "CRM'iniz için CSV dışa aktarımı",
-          "İletişim bilgileri yabancılara karşı maskeli"
-        ]
+        "what": "Her talep ve her yakalanan iletişim puanlanmış bir müşteri adayına dönüşür, böylece kimi aramaya değer olduğunu aramadan önce görürsünüz."
       },
       "agent-analytics": {
         "title": "Ekip nasıl gidiyor",
-        "what": "Ajan bazlı sayılar, ekip karşılaştırması ve bunlardan çıkan koçluk notları — barındırılan paketin çalıştırdığı aynı yüzeyler.",
         "items": [
           "Müşteri adayları, yanıt süresi, gösterimler, anlaşmalar",
           "Ekip karşılaştırması ve eğilimler",
@@ -3715,17 +3616,10 @@
       },
       "usage": {
         "title": "Kurulumunuzda ne oldu",
-        "what": "Aramalar, görüntülemeler, tıklamalar, araç çağrıları ve indirmeler, son otuz günde toplandı ve CSV olarak dışa aktarılabilir.",
-        "items": [
-          "Tüm etkinlik için tek ekran",
-          "Otuz günlük eğilimler",
-          "CSV dışa aktarımı",
-          "Kendi verinizi dışa aktarın veya silin"
-        ]
+        "what": "Aramalar, görüntülemeler, tıklamalar, araç çağrıları ve indirmeler, son otuz günde toplandı ve CSV olarak dışa aktarılabilir."
       },
       "settings": {
         "title": "Ayarlar",
-        "what": "Kimlik, her görevin kullandığı model, bildirimler, profiliniz ve gizliliğiniz — kurulumun neyi saklamaya izin verildiği dâhil.",
         "items": [
           "Canlı bir katalogdan görev başına bir model",
           "Her modelin milyon token başına maliyeti",

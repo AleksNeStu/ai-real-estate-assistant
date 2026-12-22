@@ -4324,7 +4324,7 @@
       "run": {
         "badge": "MIT · free",
         "title": "Run it yourself",
-        "body": "Your server, your keys, your data. It ships the official notarial transaction prices from the Rejestr Cen Nieruchomości, the valuation with its evidence, the buyer memory, alerts on saved searches, and 19 LLM providers you bring the keys for. Fork it, change it, ship it under your own name; you do not need to ask. The backlog is public; suggestions are read and used.",
+        "body": "Your server, your keys, your data. It ships the official notarial transaction prices from the Rejestr Cen Nieruchomości, the valuation with its evidence, the buyer memory, alerts on saved searches, and 19 LLM providers you bring the keys for. Fork it, change it, ship it under your own name; you do not need to ask. Suggestions are welcome as issues.",
         "ctaFork": "Fork it on GitHub",
         "ctaSuggest": "Suggest something",
         "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
@@ -4335,9 +4335,9 @@
         "copied": "Copied"
       },
       "hosted": {
-        "badge": "launching soon",
+        "badge": "in development",
         "title": "Move to the hosted tier",
-        "body": "PropVector AI runs the same engine for you: managed, live listing feeds across many countries, alerts against them, the AI CRM with bi-directional sync, connectors, SSO/MFA, white-label and SLAs.",
+        "body": "PropVector AI runs the same engine for you: managed, live listing feeds across many countries, alerts against them, the AI CRM with bi-directional sync, connectors, SSO, white-label and SLAs.",
         "priceFree": "Free",
         "pricePro": "Pro",
         "priceEnterprise": "Enterprise",
@@ -4365,7 +4365,7 @@
     },
     "opensource": {
       "title": "Open source, free to run and change.",
-      "body": "Collaboration, not a locked door. The repository stays complete enough to run, read, extend and put in front of your own users, and the backlog is public; suggestions are read and used."
+      "body": "Collaboration, not a locked door. The repository stays complete enough to run, read, extend and put in front of your own users, and suggestions are welcome as issues."
     },
     "compare": {
       "title": "What is in this repository, and what the hosted tier adds.",
@@ -4441,7 +4441,7 @@
           "pv": "Pro / Enterprise"
         },
         {
-          "cap": "CRM connectors (HubSpot, Pipedrive), SSO, MFA",
+          "cap": "CRM connectors (HubSpot, Pipedrive), SSO",
           "repo": "—",
           "repoState": "hosted",
           "pv": "Enterprise"
@@ -4458,7 +4458,7 @@
       "title": "Who is behind it.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "The hosted version of this project: live data, accounts, AI CRM, enterprise tiers.",
+        "body": "The hosted version of this project, in development: live listing feeds, AI CRM, enterprise tiers.",
         "url": "propvectorai.com"
       },
       "nestlab": {
@@ -4478,14 +4478,14 @@
       }
     },
     "faq": {
-      "title": "Questions people actually ask.",
+      "title": "Questions and answers.",
       "ask": "Ask yours in Discussions",
       "q1": "Can I run it on my own server?",
       "a1": "Yes. That is what the project is for. One compose file, or let this repository’s CI do it: give the self-host deploy workflow a key and an address as repository secrets, and every release tag rolls your machine onto the new images.",
       "q2": "Does it cost anything to try?",
       "a2": "No. The demo needs no account and no key. To run your own, you bring a key from any of 19 providers, or use a local Ollama; the app falls back to the next provider when one fails.",
       "q3": "What is the difference to the hosted version?",
-      "a3": "The engine is the same. The hosted tier adds live data feeds, accounts, saved searches, alerts and an AI CRM. See PropVector AI.",
+      "a3": "The engine is the same, and accounts, saved searches and alerts are here for free. The hosted version is in development. It will add live listing feeds, many agencies on one installation, CRM sync and SSO.",
       "q4": "Which languages?",
       "a4": "Nine in the interface: English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish and Ukrainian. The documentation is English-first.",
       "q5": "Where does my data go?",
@@ -4601,7 +4601,7 @@
       "available": "available now",
       "free": "The whole engine on your own machine, with your own model keys: search, chat, valuation, tools, accounts and alerts.",
       "pro": "We run it for you, with live listing feeds, more countries and the AI CRM.",
-      "enterprise": "SSO and MFA, white-label, CRM connectors and an SLA, by agreement."
+      "enterprise": "SSO, white-label, CRM connectors and an SLA, by agreement."
     }
   },
   "shell": {
@@ -4678,7 +4678,6 @@
         "items": [
           "Collections of saved listings",
           "A note on every property",
-          "Share a collection with your partner",
           "Everything stays on your own server"
         ]
       },
@@ -4689,7 +4688,7 @@
           "Any search, saved and re-runnable",
           "Alerts on new matches and price drops",
           "A daily digest at the hour you choose",
-          "Alerts are part of the hosted tier in the cloud"
+          "Quiet hours in your own time zone"
         ]
       },
       "documents": {
@@ -4706,15 +4705,15 @@
         "title": "The leads board",
         "what": "Every inquiry and every captured contact becomes a scored lead, so you can see who is worth calling before you call.",
         "items": [
+          "Messages and viewing requests in one place",
           "Scored leads, not a wall of rows",
           "A funnel from visitor to customer",
-          "Export to CSV for your CRM",
-          "Contact details are masked for strangers"
+          "Export to CSV for your CRM"
         ]
       },
       "agent-analytics": {
         "title": "How the team is doing",
-        "what": "Per-agent numbers, team comparison and the coaching notes that come out of them — the same surfaces the hosted tier runs.",
+        "what": "Per-agent numbers, team comparison and the coaching notes that come out of them.",
         "items": [
           "Leads, response time, viewings, deals",
           "Team comparison and trends",
@@ -4728,13 +4727,12 @@
         "items": [
           "One screen for the whole activity",
           "Thirty-day trends",
-          "CSV export",
-          "Export or delete your own data"
+          "CSV export"
         ]
       },
       "settings": {
         "title": "Settings",
-        "what": "Identity, the model every task uses, notifications, your profile and your privacy — including what the deployment is allowed to keep.",
+        "what": "Identity, the model every task uses, notifications, your profile and your data.",
         "items": [
           "A model per task, from a live catalogue",
           "The cost of every model per million tokens",

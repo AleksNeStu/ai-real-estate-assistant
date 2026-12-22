@@ -575,7 +575,11 @@ class ComprehensiveDemoDataGenerator:
 
         # A lead is told by its own address, never by its user: a real visitor
         # writes through the shared demo account.
-        demo_lead = and_(Lead.visitor_id.like("visitor-%"), Lead.email.like("lead.%@demo.com"))
+        demo_lead = and_(
+            Lead.visitor_id.like("visitor-%"),
+            # Earlier releases put the generated leads on a domain somebody owns.
+            or_(Lead.email.like("lead.%@realestate.demo"), Lead.email.like("lead.%@demo.com")),
+        )
 
         # In reverse order of the dependencies. The listings and the sign-in
         # links are deleted by hand: SQLite cascades only when it is told to
@@ -770,19 +774,12 @@ class ComprehensiveDemoDataGenerator:
                 id=str(uuid.uuid4()),
                 user_id=user_id,
                 agency_name=agency_names[i % len(agency_names)],
-                license_number=f"RL-{RNG.randint(10000, 99999)}",
-                license_state=RNG.choice(["CA", "NY", "TX", "FL", "IL"]),
-                professional_email=f"agent.{i + 1}@{agency_names[i % len(agency_names)].lower().replace(' ', '')}.com",
-                professional_phone=f"+1 {RNG.randint(200, 999)}-{RNG.randint(100, 999)}-{RNG.randint(1000, 9999)}",
-                office_address=f"{RNG.randint(100, 999)} Main St, Suite {RNG.randint(100, 999)}, {RNG.choice(['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix'])}",
+                # No phone, no address of its own and no reviews: an invented one
+                # is somebody's number, somebody's domain and nobody's opinion.
                 specialties=specialty,
                 service_areas=RNG.sample(list(CITIES.keys()), RNG.randint(2, 4)),
                 property_types=RNG.sample(PROPERTY_TYPES, RNG.randint(2, 4)),
                 languages=RNG.sample(["en", "es", "pl", "de", "fr"], RNG.randint(1, 3)),
-                average_rating=round(RNG.uniform(3.5, 5.0), 1),
-                total_reviews=RNG.randint(0, 500),
-                total_sales=RNG.randint(0, 200),
-                total_rentals=RNG.randint(0, 100),
                 is_active=RNG.choice([True, False]),
                 created_at=datetime.now(UTC) - timedelta(days=RNG.randint(30, 365)),
             )
@@ -831,7 +828,7 @@ class ComprehensiveDemoDataGenerator:
                 id=str(uuid.uuid4()),
                 visitor_id=f"visitor-{i + 1}",
                 user_id=RNG.choice(self.user_ids),
-                email=f"lead.{i + 1}@demo.com",
+                email=f"lead.{i + 1}@realestate.demo",
                 phone=f"+48 {RNG.randint(100, 999)} {RNG.randint(100, 999)} {RNG.randint(100, 999)}",
                 name=f"Demo Lead {i + 1}",
                 budget_min=RNG.randint(200000, 400000),

@@ -4324,7 +4324,7 @@
       "run": {
         "badge": "MIT · bezpłatnie",
         "title": "Uruchom sam",
-        "body": "Twój serwer, Twoje klucze, Twoje dane. Wersja z tego repozytorium ma oficjalne ceny transakcji notarialnych z Rejestru Cen Nieruchomości, wycenę wraz z jej dowodami, pamięć kupującego, alerty dla zapisanych wyszukiwań oraz 19 dostawców LLM, do których sam dokładasz klucze. Skopiuj repozytorium, zmień je, wydaj pod własną nazwą; nie musisz o nic pytać. Backlog jest publiczny; propozycje są czytane i wykorzystywane.",
+        "body": "Twój serwer, Twoje klucze, Twoje dane. Wersja z tego repozytorium ma oficjalne ceny transakcji notarialnych z Rejestru Cen Nieruchomości, wycenę wraz z jej dowodami, pamięć kupującego, alerty dla zapisanych wyszukiwań oraz 19 dostawców LLM, do których sam dokładasz klucze. Skopiuj repozytorium, zmień je, wydaj pod własną nazwą; nie musisz o nic pytać. Propozycje zgłoś jako issue.",
         "ctaFork": "Skopiuj na GitHubie",
         "ctaSuggest": "Zaproponuj coś",
         "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
@@ -4335,9 +4335,9 @@
         "copied": "Skopiowano"
       },
       "hosted": {
-        "badge": "już wkrótce",
+        "badge": "w budowie",
         "title": "Przejdź na wersję hostowaną",
-        "body": "PropVector AI prowadzi ten sam silnik za Ciebie: zarządzany, żywe strumienie ofert z wielu krajów, alerty oparte na tych ofertach, AI CRM z synchronizacją dwukierunkową, konektory, SSO/MFA, white-label i SLA.",
+        "body": "PropVector AI prowadzi ten sam silnik za Ciebie: zarządzany, żywe strumienie ofert z wielu krajów, alerty oparte na tych ofertach, AI CRM z synchronizacją dwukierunkową, konektory, SSO, white-label i SLA.",
         "priceFree": "Free",
         "pricePro": "Pro",
         "priceEnterprise": "Enterprise",
@@ -4365,7 +4365,7 @@
     },
     "opensource": {
       "title": "Open source, do uruchomienia i zmiany za darmo.",
-      "body": "Współpraca, nie zamknięte drzwi. Repozytorium zostaje kompletne na tyle, by uruchomić je, przeczytać, rozbudować i postawić przed własnymi użytkownikami, a backlog jest publiczny; propozycje są czytane i wykorzystywane."
+      "body": "Współpraca, nie zamknięte drzwi. Repozytorium zostaje kompletne na tyle, by uruchomić je, przeczytać, rozbudować i postawić przed własnymi użytkownikami, a propozycje można zgłaszać jako issue."
     },
     "compare": {
       "title": "Co jest w tym repozytorium, a co dokłada wersja hostowana.",
@@ -4441,7 +4441,7 @@
           "pv": "Pro / Enterprise"
         },
         {
-          "cap": "Konektory CRM (HubSpot, Pipedrive), SSO, MFA",
+          "cap": "Konektory CRM (HubSpot, Pipedrive), SSO",
           "repo": "—",
           "repoState": "hosted",
           "pv": "Enterprise"
@@ -4458,7 +4458,7 @@
       "title": "Kto za tym stoi.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "Hostowana wersja tego projektu: żywe dane, konta, AI CRM, pakiety enterprise.",
+        "body": "Hostowana wersja tego projektu, w budowie: żywe strumienie ofert, AI CRM, pakiety enterprise.",
         "url": "propvectorai.com"
       },
       "nestlab": {
@@ -4478,14 +4478,14 @@
       }
     },
     "faq": {
-      "title": "Pytania, które naprawdę się pojawiają.",
+      "title": "Pytania i odpowiedzi.",
       "ask": "Zadaj swoje na Discussions",
       "q1": "Czy mogę uruchomić to na własnym serwerze?",
       "a1": "Tak. Po to ten projekt istnieje. Jeden plik compose albo niech zrobi to CI tego repozytorium: podaj workflow wdrożenia self-host klucz i adres jako sekrety repozytorium, a każdy tag wydania przewinie Twoją maszynę na nowe obrazy.",
       "q2": "Czy wypróbowanie coś kosztuje?",
       "a2": "Nie. Demo nie wymaga konta ani klucza. Do własnego wdrożenia podajesz klucz jednego z 19 dostawców albo używasz lokalnego Ollama; aplikacja przechodzi do kolejnego dostawcy, gdy jeden zawiedzie.",
       "q3": "Czym różni się to od wersji hostowanej?",
-      "a3": "Silnik jest ten sam. Wersja hostowana dokłada żywe strumienie danych, konta, zapisane wyszukiwania, alerty i AI CRM. Zobacz PropVector AI.",
+      "a3": "Silnik jest ten sam, a konta, zapisane wyszukiwania i alerty są tu za darmo. Wersja hostowana powstaje. Doda żywe strumienie ofert, wiele biur na jednej instalacji, synchronizację z CRM i SSO.",
       "q4": "Które języki?",
       "a4": "Dziewięć w interfejsie: angielski, polski, rosyjski, niemiecki, hiszpański, włoski, portugalski, turecki i ukraiński. Dokumentacja jest po angielsku.",
       "q5": "Dokąd trafiają moje dane?",
@@ -4601,7 +4601,7 @@
       "available": "dostępne teraz",
       "free": "Cały silnik na własnej maszynie, z własnymi kluczami do modeli: wyszukiwanie, czat, wycena, narzędzia, konta i alerty.",
       "pro": "Prowadzimy to za Ciebie, z ofertami na żywo, większą liczbą krajów i AI CRM.",
-      "enterprise": "SSO i MFA, white-label, integracje CRM i SLA, na podstawie umowy."
+      "enterprise": "SSO, white-label, integracje CRM i SLA, na podstawie umowy."
     }
   },
   "shell": {
@@ -4678,7 +4678,6 @@
         "items": [
           "Kolekcje zapisanych ofert",
           "Notatka przy każdej nieruchomości",
-          "Udostępnij kolekcję partnerowi",
           "Wszystko zostaje na Twoim serwerze"
         ]
       },
@@ -4689,7 +4688,7 @@
           "Każde wyszukiwanie zapisane i możliwe do ponownego uruchomienia",
           "Alerty o nowych trafieniach i spadkach cen",
           "Codzienny raport o wybranej godzinie",
-          "Alerty są częścią planu hostowanego w chmurze"
+          "Cisza nocna w Twojej strefie czasowej"
         ]
       },
       "documents": {
@@ -4706,15 +4705,15 @@
         "title": "Tablica leadów",
         "what": "Każde zapytanie i każdy zebrany kontakt staje się ocenionym leadem, więc widzisz, do kogo warto zadzwonić, zanim zadzwonisz.",
         "items": [
+          "Wiadomości i prośby o prezentację w jednym miejscu",
           "Ocenione leady, nie ściana wierszy",
           "Lejek od odwiedzającego do klienta",
-          "Eksport do CSV dla Twojego CRM",
-          "Dane kontaktowe maskowane dla obcych"
+          "Eksport do CSV dla Twojego CRM"
         ]
       },
       "agent-analytics": {
         "title": "Jak radzi sobie zespół",
-        "what": "Liczby dla każdego agenta, porównanie zespołu i uwagi szkoleniowe, które z nich wynikają — te same widoki, które działa plan hostowany.",
+        "what": "Liczby dla każdego agenta, porównanie zespołu i uwagi szkoleniowe, które z nich wynikają.",
         "items": [
           "Leady, czas odpowiedzi, oględziny, transakcje",
           "Porównanie zespołu i trendy",
@@ -4727,14 +4726,13 @@
         "what": "Wyszukiwania, wyświetlenia, kliknięcia, wywołania narzędzi i pobrania, zebrane z ostatnich trzydziestu dni i eksportowalne jako CSV.",
         "items": [
           "Jeden ekran dla całej aktywności",
-          "Trzydziodniowe trendy",
-          "Eksport CSV",
-          "Wyeksportuj lub usuń własne dane"
+          "Trzydziestodniowe trendy",
+          "Eksport CSV"
         ]
       },
       "settings": {
         "title": "Ustawienia",
-        "what": "Tożsamość, model używany przez każde zadanie, powiadomienia, Twój profil i Twoja prywatność — w tym to, co wdrożenie może przechowywać.",
+        "what": "Tożsamość, model używany przez każde zadanie, powiadomienia, Twój profil i Twoje dane.",
         "items": [
           "Model na zadanie, z żywego katalogu",
           "Koszt każdego modelu za milion tokenów",

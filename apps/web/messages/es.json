@@ -3432,7 +3432,6 @@
       "run": {
         "badge": "MIT · gratis",
         "title": "Ejecútalo tú",
-        "body": "Tu servidor, tus claves, tus datos. Haz un fork, cámbialo, publícalo con tu propio nombre: no tienes que preguntar. El backlog es público; las sugerencias se leen y se usan.",
         "ctaFork": "Haz un fork en GitHub",
         "ctaSuggest": "Sugiere algo",
         "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
@@ -3443,9 +3442,7 @@
         "copied": "Copiado"
       },
       "hosted": {
-        "badge": "próximamente",
         "title": "Pasa al plan alojado",
-        "body": "PropVector AI ejecuta el mismo motor por ti: gestionado, feeds en vivo de muchos países, la canalización de enriquecimiento, el CRM de IA, conectores, SSO/MFA, marca blanca y un contrato de soporte.",
         "priceFree": "Free",
         "pricePro": "Pro",
         "priceEnterprise": "Enterprise",
@@ -3482,87 +3479,12 @@
       "columnRepo": "Este repositorio",
       "columnHosted": "PropVector AI",
       "caption": "Comparativa de funciones: este repositorio frente a PropVector AI",
-      "noteRight": "Los planes reflejan la hoja de ruta pública y pueden cambiar antes del lanzamiento.",
-      "rows": [
-        {
-          "cap": "Preguntas y respuestas conversacionales, búsqueda, mapas, el cinturón de herramientas",
-          "repo": "En este repo",
-          "repoState": "inRepo",
-          "pv": "Incluido"
-        },
-        {
-          "cap": "Catálogo de demo con datos sembrados (Polonia)",
-          "repo": "En este repo",
-          "repoState": "inRepo",
-          "pv": "Incluido"
-        },
-        {
-          "cap": "Búsqueda vectorial (ChromaDB) sobre tus propios datos",
-          "repo": "En este repo",
-          "repoState": "inRepo",
-          "pv": "Incluido"
-        },
-        {
-          "cap": "Tus propios anuncios, en cualquier país (importación CSV/XLSX, fuentes de datos)",
-          "repo": "Requiere una cuenta",
-          "repoState": "account",
-          "pv": "Incluido"
-        },
-        {
-          "cap": "LLM en la nube (19 proveedores) · el Ollama local no necesita ninguna",
-          "repo": "Requiere tu propia clave",
-          "repoState": "key",
-          "pv": "Gestionado"
-        },
-        {
-          "cap": "Cuentas, favoritos, búsquedas guardadas, alertas de precio",
-          "repo": "Requiere una cuenta",
-          "repoState": "account",
-          "pv": "Incluido"
-        },
-        {
-          "cap": "Bóveda de documentos, panel de contactos, uso, analítica de agentes",
-          "repo": "Requiere una cuenta",
-          "repoState": "account",
-          "pv": "Incluido"
-        },
-        {
-          "cap": "Feed de anuncios en vivo (Polonia primero; UE, Reino Unido y EE. UU. previstos)",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Gestionado, muchos países"
-        },
-        {
-          "cap": "Canalización de enriquecimiento (POI, seguridad, ruido, transporte, aire)",
-          "repo": "Requiere tu propia clave",
-          "repoState": "key",
-          "pv": "Gestionado"
-        },
-        {
-          "cap": "CRM de IA: campañas escalonadas, automatización del pipeline",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Pro / Enterprise"
-        },
-        {
-          "cap": "Conectores de CRM (HubSpot, Pipedrive), SSO, MFA",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Enterprise"
-        },
-        {
-          "cap": "Marca blanca y un contrato de soporte",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Enterprise (a medida)"
-        }
-      ]
+      "noteRight": "Los planes reflejan la hoja de ruta pública y pueden cambiar antes del lanzamiento."
     },
     "studio": {
       "title": "Quién está detrás.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "La versión alojada de este proyecto: datos en vivo, cuentas, CRM de IA, planes empresariales.",
         "url": "propvectorai.com"
       },
       "nestlab": {
@@ -3572,14 +3494,12 @@
       }
     },
     "faq": {
-      "title": "Preguntas que se hacen de verdad.",
       "ask": "Pregunta las tuyas en Discussions",
       "q1": "¿Puedo ejecutarlo en mi propio servidor?",
       "a1": "Sí: para eso es el proyecto. Un archivo compose, o deja que lo haga el CI de este repositorio: da al flujo de despliegue self-host una clave y una dirección como secretos del repositorio, y cada etiqueta de lanzamiento actualiza tu máquina a las nuevas imágenes.",
       "q2": "¿Cuesta algo probarlo?",
       "a2": "No. La demo no necesita cuenta ni clave. Para tu propio despliegue aportas una clave de cualquiera de los 19 proveedores o usas un Ollama local; la app pasa al siguiente proveedor cuando uno falla.",
       "q3": "¿Cuál es la diferencia con la versión alojada?",
-      "a3": "El motor es el mismo. El plan alojado añade feeds de datos en vivo, cuentas, búsquedas guardadas, alertas y un CRM de IA: mira PropVector AI.",
       "q4": "¿Qué idiomas?",
       "a4": "Nueve en la interfaz: inglés, polaco, ruso, alemán, español, italiano, portugués, turco y ucraniano. La documentación va primero en inglés.",
       "q5": "¿Adónde van mis datos?",
@@ -3677,23 +3597,11 @@
     "routes": {
       "favorites": {
         "title": "Tus listas de favoritos",
-        "what": "Guarda los inmuebles que te gustan en colecciones con nombre, con una nota en cada uno: una hora de visita, algo que comprobar antes de ir.",
-        "items": [
-          "Colecciones de anuncios guardados",
-          "Una nota en cada inmueble",
-          "Comparte una colección con tu pareja",
-          "Todo permanece en tu propio servidor"
-        ]
+        "what": "Guarda los inmuebles que te gustan en colecciones con nombre, con una nota en cada uno: una hora de visita, algo que comprobar antes de ir."
       },
       "saved-searches": {
         "title": "Búsquedas guardadas y alertas de precio",
-        "what": "Guarda una búsqueda una vez y deja que se ejecute por ti: la aplicación vigila nuevas coincidencias y bajadas de precio, y te avisa cuando algo cambia.",
-        "items": [
-          "Cualquier búsqueda, guardada y repetible",
-          "Alertas de nuevas coincidencias y bajadas de precio",
-          "Un resumen diario a la hora que elijas",
-          "Las alertas son parte del plan alojado en la nube"
-        ]
+        "what": "Guarda una búsqueda una vez y deja que se ejecute por ti: la aplicación vigila nuevas coincidencias y bajadas de precio, y te avisa cuando algo cambia."
       },
       "documents": {
         "title": "Tu bóveda de documentos",
@@ -3707,17 +3615,10 @@
       },
       "leads": {
         "title": "El tablero de leads",
-        "what": "Cada consulta y cada contacto capturado se convierte en un lead puntuado, para que veas a quién merece la pena llamar antes de llamar.",
-        "items": [
-          "Leads puntuados, no un muro de filas",
-          "Un embudo del visitante al cliente",
-          "Exportación a CSV para tu CRM",
-          "Los datos de contacto están enmascarados para los desconocidos"
-        ]
+        "what": "Cada consulta y cada contacto capturado se convierte en un lead puntuado, para que veas a quién merece la pena llamar antes de llamar."
       },
       "agent-analytics": {
         "title": "Cómo va el equipo",
-        "what": "Cifras por agente, comparación de equipo y las notas de coaching que se derivan de ellas: las mismas superficies que ejecuta el plan alojado.",
         "items": [
           "Leads, tiempo de respuesta, visitas, cierres",
           "Comparación de equipo y tendencias",
@@ -3727,17 +3628,10 @@
       },
       "usage": {
         "title": "Qué ha pasado en tu despliegue",
-        "what": "Búsquedas, visitas, clics, llamadas a herramientas y descargas, agregados de los últimos treinta días y exportables como CSV.",
-        "items": [
-          "Una pantalla para toda la actividad",
-          "Tendencias de treinta días",
-          "Exportación CSV",
-          "Exporta o borra tus propios datos"
-        ]
+        "what": "Búsquedas, visitas, clics, llamadas a herramientas y descargas, agregados de los últimos treinta días y exportables como CSV."
       },
       "settings": {
         "title": "Ajustes",
-        "what": "Identidad, el modelo que usa cada tarea, notificaciones, tu perfil y tu privacidad, incluido lo que el despliegue puede conservar.",
         "items": [
           "Un modelo por tarea, de un catálogo actualizado",
           "El coste de cada modelo por millón de tokens",

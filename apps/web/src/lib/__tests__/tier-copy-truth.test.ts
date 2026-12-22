@@ -107,10 +107,10 @@ describe('the tier copy states what each tier ships today', () => {
       expect(hosted).toMatch(/Enterprise/);
       const capabilities = tierRows().map((row) => row.capability).join(' | ');
       expect(capabilities).toMatch(/more countries/i);
-      expect(capabilities).toMatch(/alerts against the live feeds/i);
+      expect(capabilities).toMatch(/many agencies/i);
       expect(capabilities).toMatch(/AI CRM with bi-directional sync/i);
       expect(capabilities).toMatch(/connectors/i);
-      expect(capabilities).toMatch(/SSO, MFA/i);
+      expect(capabilities).toMatch(/SSO/);
       expect(capabilities).toMatch(/white-label/i);
       expect(capabilities).toMatch(/SLAs/i);
     });
@@ -123,7 +123,7 @@ describe('the tier copy states what each tier ships today', () => {
       const faq = README.slice(README.indexOf('**What is the difference to the hosted version?**'));
 
       expect(faq.slice(0, 400)).not.toMatch(/accounts, saved\s+searches, alerts/i);
-      expect(faq.slice(0, 400)).toMatch(/live listing feeds/i);
+      expect(faq.slice(0, 400)).toMatch(/live\s+listing feeds/i);
     });
   });
 
@@ -150,7 +150,7 @@ describe('the tier copy states what each tier ships today', () => {
       expect(body).toMatch(/AI CRM/i);
       expect(body).toMatch(/bi-directional sync/i);
       expect(body).toMatch(/connectors/i);
-      expect(body).toMatch(/SSO\/MFA/);
+      expect(body).toMatch(/SSO/);
       expect(body).toMatch(/white-label/i);
       expect(body).toMatch(/SLAs?/);
       // The enrichment pipeline is in this repository, so it is not the
@@ -166,14 +166,14 @@ describe('the tier copy states what each tier ships today', () => {
       expect(body).toMatch(/AI CRM/i);
       expect(body).toMatch(/synchronizacją dwukierunkową/i);
       expect(body).toMatch(/konektory/i);
-      expect(body).toMatch(/SSO\/MFA/);
+      expect(body).toMatch(/SSO/);
       expect(body).toMatch(/white-label/i);
       expect(body).toMatch(/SLA/);
       expect(body).not.toMatch(/potok wzbogacania/i);
     });
 
     it('says the same thing in both maintained catalogues', () => {
-      const shared = ['AI CRM', 'SSO/MFA', 'white-label'];
+      const shared = ['AI CRM', 'SSO', 'white-label'];
       for (const capability of shared) {
         expect(exits('en').hosted.body).toContain(capability);
         expect(exits('pl').hosted.body).toContain(capability);

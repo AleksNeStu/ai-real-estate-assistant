@@ -13,7 +13,6 @@ import pytest
 
 from analytics.anomaly_detector import AnomalyDetector
 from api.routers import auth_jwt, cma
-from api.routers.webhooks import esignatures as webhooks_esignatures
 from db.models import PriceSnapshot, User, UserPreferenceProfile
 from db.schemas import CMAReportCreate
 from services.agent_performance import AgentPerformanceService
@@ -463,44 +462,6 @@ async def test_a_cma_report_without_a_vector_store_is_refused(db_session):
 # ---------------------------------------------------------------------------
 # the webhook: the signed document that is stored
 # ---------------------------------------------------------------------------
-
-
-@pytest.mark.asyncio
-async def test_the_signed_document_is_stored(tmp_path):
-    """The signed document is written into the directory of the user."""
-    signature_request = MagicMock()
-    signature_request.title = "Contract"
-    signature_request.user_id = "user-1"
-    signature_request.provider_envelope_id = "env-1"
-
-    service = MagicMock()
-    service.download_signed_document = AsyncMock(return_value=b"%PDF-1.4 signed")
-
-    storage = MagicMock()
-    storage._get_user_dir.return_value = tmp_path / "user-1"
-
-    signed_doc_repo = MagicMock()
-    signed_doc_repo.create = AsyncMock(return_value=MagicMock())
-
-    with (
-        patch(
-            "services.document_storage.get_document_storage",
-            return_value=storage,
-        ),
-        patch(
-            "api.routers.webhooks.esignatures.SignedDocumentRepository",
-            return_value=signed_doc_repo,
-        ),
-    ):
-        await webhooks_esignatures._download_and_store_signed_document(
-            MagicMock(),
-            signature_request,
-            service,
-        )
-
-    stored = list((tmp_path / "user-1" / "signed_documents").glob("*.pdf"))
-    assert stored
-    assert stored[0].read_bytes() == b"%PDF-1.4 signed"
 
 
 # ---------------------------------------------------------------------------

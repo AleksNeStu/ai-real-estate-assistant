@@ -3432,7 +3432,6 @@
       "run": {
         "badge": "MIT · kostenlos",
         "title": "Selbst betreiben",
-        "body": "Dein Server, deine Schlüssel, deine Daten. Forke es, ändere es, veröffentliche es unter deinem eigenen Namen. Du musst niemanden fragen. Der Backlog ist öffentlich; Vorschläge werden gelesen und genutzt.",
         "ctaFork": "Auf GitHub forken",
         "ctaSuggest": "Etwas vorschlagen",
         "code1": "git clone https://github.com/AleksNeStu/ai-real-estate-assistant",
@@ -3443,9 +3442,7 @@
         "copied": "Kopiert"
       },
       "hosted": {
-        "badge": "startet bald",
         "title": "Zur gehosteten Stufe wechseln",
-        "body": "PropVector AI betreibt dieselbe Engine für dich: verwaltet, Live-Feeds in vielen Ländern, die Anreicherungs-Pipeline, das KI-CRM, Konnektoren, SSO/MFA, White-Label und einen Supportvertrag.",
         "priceFree": "Free",
         "pricePro": "Pro",
         "priceEnterprise": "Enterprise",
@@ -3482,87 +3479,12 @@
       "columnRepo": "Dieses Repository",
       "columnHosted": "PropVector AI",
       "caption": "Funktionsvergleich: dieses Repository gegen PropVector AI",
-      "noteRight": "Die Stufen entsprechen der öffentlichen Roadmap und können sich vor dem Start ändern.",
-      "rows": [
-        {
-          "cap": "Frage-Antwort-Dialog, Suche, Karten, der Werkzeugkasten",
-          "repo": "In diesem Repo",
-          "repoState": "inRepo",
-          "pv": "Enthalten"
-        },
-        {
-          "cap": "Geseedeter Demo-Katalog (Polen)",
-          "repo": "In diesem Repo",
-          "repoState": "inRepo",
-          "pv": "Enthalten"
-        },
-        {
-          "cap": "Vektorsuche (ChromaDB) über deine eigenen Daten",
-          "repo": "In diesem Repo",
-          "repoState": "inRepo",
-          "pv": "Enthalten"
-        },
-        {
-          "cap": "Eigene Angebote, jedes Land (CSV/XLSX-Import, Datenquellen)",
-          "repo": "Braucht ein Konto",
-          "repoState": "account",
-          "pv": "Enthalten"
-        },
-        {
-          "cap": "Cloud-LLMs (19 Anbieter) · lokales Ollama braucht keinen",
-          "repo": "Braucht deinen eigenen Schlüssel",
-          "repoState": "key",
-          "pv": "Verwaltet"
-        },
-        {
-          "cap": "Konten, Favoriten, gespeicherte Suchen, Preisalarme",
-          "repo": "Braucht ein Konto",
-          "repoState": "account",
-          "pv": "Enthalten"
-        },
-        {
-          "cap": "Dokumentenablage, Lead-Board, Nutzung, Makler-Analysen",
-          "repo": "Braucht ein Konto",
-          "repoState": "account",
-          "pv": "Enthalten"
-        },
-        {
-          "cap": "Live-Angebotsfeed (zuerst Polen; EU, UK, US geplant)",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Verwaltet, viele Länder"
-        },
-        {
-          "cap": "Anreicherungs-Pipeline (POI, Sicherheit, Lärm, Nahverkehr, Luft)",
-          "repo": "Braucht deinen eigenen Schlüssel",
-          "repoState": "key",
-          "pv": "Verwaltet"
-        },
-        {
-          "cap": "KI-CRM: Drip-Kampagnen, Pipeline-Automatisierung",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Pro / Enterprise"
-        },
-        {
-          "cap": "CRM-Konnektoren (HubSpot, Pipedrive), SSO, MFA",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Enterprise"
-        },
-        {
-          "cap": "White-Label und ein Supportvertrag",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Enterprise (individuell)"
-        }
-      ]
+      "noteRight": "Die Stufen entsprechen der öffentlichen Roadmap und können sich vor dem Start ändern."
     },
     "studio": {
       "title": "Wer dahintersteht.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "Die gehostete Version dieses Projekts: Live-Daten, Konten, KI-CRM, Enterprise-Stufen.",
         "url": "propvectorai.com"
       },
       "nestlab": {
@@ -3572,14 +3494,12 @@
       }
     },
     "faq": {
-      "title": "Fragen, die wirklich gestellt werden.",
       "ask": "Frag deine in Discussions",
       "q1": "Kann ich es auf meinem eigenen Server betreiben?",
       "a1": "Ja. Dafür ist das Projekt da. Eine Compose-Datei, oder du lässt die CI dieses Repositorys es tun: Gib dem Self-Host-Deploy-Workflow einen Schlüssel und eine Adresse als Repository-Secrets, und jedes Release-Tag bringt deine Maschine auf die neuen Images.",
       "q2": "Kostet das Ausprobieren etwas?",
       "a2": "Nein. Die Demo braucht weder Konto noch Schlüssel. Für den eigenen Betrieb bringst du einen Schlüssel von einem der 19 Anbieter mit oder nutzt ein lokales Ollama; die App weicht auf den nächsten Anbieter aus, wenn einer ausfällt.",
       "q3": "Was ist der Unterschied zur gehosteten Version?",
-      "a3": "Die Engine ist dieselbe. Die gehostete Stufe ergänzt Live-Daten-Feeds, Konten, gespeicherte Suchen, Alarme und ein KI-CRM. Siehe PropVector AI.",
       "q4": "Welche Sprachen?",
       "a4": "Neun in der Oberfläche: Englisch, Polnisch, Russisch, Deutsch, Spanisch, Italienisch, Portugiesisch, Türkisch und Ukrainisch. Die Dokumentation ist englischsprachig.",
       "q5": "Wohin gehen meine Daten?",
@@ -3677,23 +3597,11 @@
     "routes": {
       "favorites": {
         "title": "Deine Merklisten",
-        "what": "Behalte die Immobilien, die dir gefallen, in benannten Sammlungen — mit einer Notiz zu jeder — einem Besichtigungstermin, einer Sache, die du vorher prüfen solltest.",
-        "items": [
-          "Sammlungen gespeicherter Angebote",
-          "Eine Notiz zu jeder Immobilie",
-          "Teile eine Sammlung mit deinem Partner",
-          "Alles bleibt auf deinem eigenen Server"
-        ]
+        "what": "Behalte die Immobilien, die dir gefallen, in benannten Sammlungen — mit einer Notiz zu jeder — einem Besichtigungstermin, einer Sache, die du vorher prüfen solltest."
       },
       "saved-searches": {
         "title": "Gespeicherte Suchen und Preisalarme",
-        "what": "Speichere eine Suche einmal und lass sie für dich laufen: Die App achtet auf neue Treffer und auf Preisrückgänge und meldet sich, wenn sich etwas ändert.",
-        "items": [
-          "Jede Suche, gespeichert und wieder ausführbar",
-          "Alarme bei neuen Treffern und Preisrückgängen",
-          "Eine tägliche Zusammenfassung zur gewählten Uhrzeit",
-          "Alarme sind Teil des gehosteten Tarifs in der Cloud"
-        ]
+        "what": "Speichere eine Suche einmal und lass sie für dich laufen: Die App achtet auf neue Treffer und auf Preisrückgänge und meldet sich, wenn sich etwas ändert."
       },
       "documents": {
         "title": "Dein Dokumententresor",
@@ -3707,17 +3615,10 @@
       },
       "leads": {
         "title": "Das Lead-Board",
-        "what": "Jede Anfrage und jeder erfasste Kontakt wird zu einem bewerteten Lead, damit du siehst, wen es sich lohnt anzurufen, bevor du anrufst.",
-        "items": [
-          "Bewertete Leads statt einer Wand aus Zeilen",
-          "Ein Trichter vom Besucher zum Kunden",
-          "Export als CSV für dein CRM",
-          "Kontaktdaten sind für Fremde maskiert"
-        ]
+        "what": "Jede Anfrage und jeder erfasste Kontakt wird zu einem bewerteten Lead, damit du siehst, wen es sich lohnt anzurufen, bevor du anrufst."
       },
       "agent-analytics": {
         "title": "Wie das Team abschneidet",
-        "what": "Zahlen je Agent, Teamvergleich und die daraus folgenden Coaching-Notizen — dieselben Oberflächen, die der gehostete Tarif fährt.",
         "items": [
           "Leads, Antwortzeit, Besichtigungen, Abschlüsse",
           "Teamvergleich und Trends",
@@ -3727,17 +3628,10 @@
       },
       "usage": {
         "title": "Was auf deinem Deployment passiert ist",
-        "what": "Suchen, Aufrufe, Klicks, Werkzeugaufrufe und Downloads, über die letzten dreißig Tage aggregiert und als CSV exportierbar.",
-        "items": [
-          "Ein Bildschirm für die gesamte Aktivität",
-          "Trends über dreißig Tage",
-          "CSV-Export",
-          "Exportiere oder lösche deine eigenen Daten"
-        ]
+        "what": "Suchen, Aufrufe, Klicks, Werkzeugaufrufe und Downloads, über die letzten dreißig Tage aggregiert und als CSV exportierbar."
       },
       "settings": {
         "title": "Einstellungen",
-        "what": "Identität, das Modell für jede Aufgabe, Benachrichtigungen, dein Profil und deine Privatsphäre — auch, was das Deployment speichern darf.",
         "items": [
           "Ein Modell pro Aufgabe, aus einem aktuellen Katalog",
           "Die Kosten jedes Modells pro Million Token",
