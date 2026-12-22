@@ -159,6 +159,9 @@ export function formatMapPinPrice(
       style: 'currency',
       currency,
       notation: 'compact',
+      // Said outright: engines disagree on the default ("2M" or "2.00M"), and the
+      // server and the browser have to print the same price.
+      minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     }).format(value);
   } catch {
