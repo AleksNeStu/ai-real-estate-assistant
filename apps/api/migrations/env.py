@@ -37,6 +37,10 @@ target_metadata = Base.metadata
 # ... etc.
 
 
+# The chain of an extension keeps its version in a table of its own.
+VERSION_TABLE = config.attributes.get("version_table", "alembic_version")
+
+
 def get_url() -> str:
     """The database the application uses, unless the caller names another one."""
     return config.attributes.get("url") or get_database_url()
@@ -57,6 +61,7 @@ def run_migrations_offline() -> None:
     context.configure(
         url=url,
         target_metadata=target_metadata,
+        version_table=VERSION_TABLE,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -67,7 +72,9 @@ def run_migrations_offline() -> None:
 
 def do_run_migrations(connection: Connection) -> None:
     """Run migrations with the given connection."""
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(
+        connection=connection, target_metadata=target_metadata, version_table=VERSION_TABLE
+    )
 
     with context.begin_transaction():
         context.run_migrations()

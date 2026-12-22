@@ -44,6 +44,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+import extensions
 from api.auth import get_api_key, get_optional_api_key
 from api.deps.auth import require_admin_access
 from api.health import HealthStatus, get_git_info, get_health_status
@@ -56,47 +57,46 @@ from api.middleware.versioning import add_versioning_middleware
 from api.observability import REQUEST_ID_HEADER, add_observability
 from api.routers import (
     admin,
-    agent_analytics,  # Task #56: Agent Performance Analytics
-    agents,  # Task #45: Agent/Broker Integration
+    agent_analytics,  # Agent Performance Analytics
+    agents,  # Agent/Broker Integration
     analytics_outbound,  # Outbound click capture
-    anomalies,  # Task #53: Market Anomaly Detection
+    anomalies,  # Market Anomaly Detection
     auth,
     auth_jwt,  # JWT authentication endpoints
-    bulk_jobs,  # Task #80: Import/Export Data API
-    buyer_memory,  # Task #82: the buyer's memory can be seen and deleted
-    capabilities,  # Task #34: what this deployment can actually do
+    bulk_jobs,  # Import/Export Data API
+    buyer_memory,  # the buyer's memory can be seen and deleted
+    capabilities,  # what this deployment can actually do
     catalogue,  # What the catalogue holds
     chat,
-    cma,  # Task #85: Comparative Market Analysis
-    collections,  # Task #37: Property collections
-    data_sources,  # Task #79: Data Sources Dashboard
-    documents,  # Task #43: Document Management
-    esignatures,  # Task #57: E-Signature Integration
+    cma,  # Comparative Market Analysis
+    collections,  # Property collections
+    data_sources,  # Data Sources Dashboard
+    documents,  # Document Management
+    esignatures,  # E-Signature Integration
     exports,
-    favorites,  # Task #37: Property favorites
-    feedback,  # Task #118: Search Relevance Rating
-    filter_presets,  # Task #75: Advanced Filter Presets
-    investment,  # Task #83: Investment Report Generator
-    leads,  # Task #55: Lead Scoring System
-    market,  # Task #38: Price History & Trends
-    mcp_admin,  # Task #68: MCP Allowlist Governance
-    mcp_audit,  # Task #69: MCP Audit Logging
+    favorites,  # Property favorites
+    feedback,  # Search Relevance Rating
+    filter_presets,  # Advanced Filter Presets
+    investment,  # Investment Report Generator
+    leads,  # Lead Scoring System
+    market,  # Price History & Trends
+    mcp_admin,  # MCP Allowlist Governance
+    mcp_audit,  # MCP Audit Logging
     meta,  # The repository behind the deployment: the star count
-    metrics,  # Task #62: Production Monitoring
-    model_preferences,  # Task #87: Model Preferences Per-Task
-    monitoring,  # Task #57: Production Monitoring Dashboard
-    places,  # Task #117: what the register holds for a city or a district
-    profile,  # Task #88: User Profile Management
+    metrics,  # Production Monitoring
+    model_preferences,  # Model Preferences Per-Task
+    monitoring,  # Production Monitoring Dashboard
+    places,  # what the register holds for a city or a district
+    profile,  # User Profile Management
     prompt_templates,
     properties,  # One property, by its id - the data of the property page
-    push,  # Task #63: Push Notifications
-    ranking_config,  # Task #76: Ranking Configuration
+    ranking_config,  # Ranking Configuration
     saved_searches,
     search,
     tools,
-    user_activity,  # Task #82: User Activity Analytics
+    user_activity,  # User Activity Analytics
     valuation,  # v5.1: AI Price Forecast + Neighborhood One-Liner
-    webhooks,  # Task #57: E-Signature Webhooks
+    webhooks,  # E-Signature Webhooks
 )
 from api.routers import (
     rag as rag_router,
@@ -126,7 +126,7 @@ logger = logging.getLogger(__name__)
 
 settings = get_settings()
 
-# Initialize Sentry error tracking (Task #56)
+# Initialize Sentry error tracking
 from api.sentry_init import init_sentry
 
 init_sentry()
@@ -208,7 +208,6 @@ OPENAPI_TAGS = [
     {"name": "MCP Audit", "description": "MCP connector audit log management"},
     # System
     {"name": "Monitoring", "description": "Prometheus metrics and health checks"},
-    {"name": "Push Notifications", "description": "Web push notification subscriptions"},
     {"name": "User Activity Analytics", "description": "User behavior and activity tracking"},
 ]
 
@@ -229,19 +228,19 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 add_observability(app, logger)
-add_latency_middleware(app)  # Task #120: p95 latency monitoring
+add_latency_middleware(app)  # p95 latency monitoring
 add_security_headers(app)
-add_versioning_middleware(app)  # Task #97: API version headers
+add_versioning_middleware(app)  # API version headers
 add_request_size_limits(app)
 add_csrf_middleware(app)
 add_error_handlers(app)
 
-# Rate limiting (Task #62)
+# Rate limiting
 from api.middleware.rate_limit import add_rate_limit_middleware
 
 add_rate_limit_middleware(app)
 
-# Audit middleware (Task #95) — conditionally enabled with JWT auth
+# Audit middleware — conditionally enabled with JWT auth
 if settings.auth_jwt_enabled:
     from api.middleware.audit import add_audit_middleware
 
@@ -424,7 +423,7 @@ async def startup_event():
     app.state.email_enabled = email_service is not None
 
     # The transport itself is handed to the request path: the waitlist capture
-    # notifies the operator through it (TaskMaster #108). `email_enabled` is the
+    # notifies the operator through it. `email_enabled` is the
     # gate - the dummy service below would swallow a send and deliver nothing.
     app.state.email_service = email_service
 
@@ -491,7 +490,7 @@ async def startup_event():
     except Exception as e:
         logger.error("Failed to start Uptime Monitor: %s", sanitize_for_log(e))
 
-    # 5. Initialize Response Cache (TASK-017: Production Deployment Optimization)
+    # 5. Initialize Response Cache (Production Deployment Optimization)
     logger.info("Initializing Response Cache...")
     try:
         cache_settings = CacheConfig(
@@ -508,7 +507,7 @@ async def startup_event():
     except Exception as e:
         logger.warning("Failed to initialize Response Cache: %s", sanitize_for_log(e))
 
-    # 6. Initialize Connection Pool Manager (TASK-017)
+    # 6. Initialize Connection Pool Manager
     logger.info("Initializing Connection Pool Manager...")
     try:
         pool_manager = get_connection_pool_manager()
@@ -593,7 +592,7 @@ async def shutdown_event():
             except Exception as e:
                 logger.error("Error closing Redis connection: %s", sanitize_for_log(e))
 
-    # Step 7: Clear response cache (TASK-017)
+    # Step 7: Clear response cache
     response_cache = getattr(app.state, "response_cache", None)
     if response_cache:
         logger.info("Clearing Response Cache...")
@@ -603,7 +602,7 @@ async def shutdown_event():
         except Exception as e:
             logger.error("Error clearing Response Cache: %s", sanitize_for_log(e))
 
-    # Step 8: Close connection pools (TASK-017)
+    # Step 8: Close connection pools
     pool_manager = getattr(app.state, "pool_manager", None)
     if pool_manager:
         logger.info("Closing connection pools...")
@@ -630,44 +629,44 @@ app.add_middleware(
 # Include Routers
 app.include_router(search.router, prefix="/api/v1", dependencies=[Depends(get_optional_api_key)])
 app.include_router(chat.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
-# Task #45: Agent/Broker Integration (public list_agents; moved outside
+# Agent/Broker Integration (public list_agents; moved outside
 # the JWT block so /api/v1/agents is always reachable for the demo and
 # the README landing grid -- see agents/page.tsx getAgents() which hits
 # this endpoint. Other agents.py routes still require a session via
 # get_current_active_user inside the router itself.)
 app.include_router(agents.router, prefix="/api/v1")
-# Task #89: Free tier chat (no API key required, rate-limited)
+# Free tier chat (no API key required, rate-limited)
 app.include_router(chat.free_router, prefix="/api/v1")
 app.include_router(rag_router.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
 app.include_router(settings_router.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
 app.include_router(tools.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
-# Task #117: the place pages read the official register
+# the place pages read the official register
 app.include_router(places.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
 # v5.1: AI valuation endpoints (price forecast + neighborhood summary)
 app.include_router(valuation.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
 app.include_router(prompt_templates.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
 app.include_router(admin.router, prefix="/api/v1", dependencies=[Depends(require_admin_access)])
-# Task #79: Data Sources Dashboard
+# Data Sources Dashboard
 app.include_router(
     data_sources.router, prefix="/api/v1", dependencies=[Depends(require_admin_access)]
 )
-# Task #80: Import/Export Data API
+# Import/Export Data API
 app.include_router(bulk_jobs.router, prefix="/api/v1", dependencies=[Depends(require_admin_access)])
 app.include_router(
     mcp_admin.router, prefix="/api/v1", dependencies=[Depends(require_admin_access)]
-)  # Task #68: MCP Admin (has own auth)
+)  # MCP Admin (has own auth)
 app.include_router(
     mcp_audit.router, prefix="/api/v1", dependencies=[Depends(require_admin_access)]
-)  # Task #69: MCP Audit (has own auth)
+)  # MCP Audit (has own auth)
 app.include_router(exports.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
 app.include_router(auth.router, prefix="/api/v1")
-# Task #34: the frontend reads this to hide features the deployment cannot serve
+# the frontend reads this to hide features the deployment cannot serve
 app.include_router(capabilities.router, prefix="/api/v1")
 # The star button reads the repository's live count from here
 app.include_router(meta.router, prefix="/api/v1")
-# Task #62: Prometheus metrics endpoint (no auth required for monitoring)
+# Prometheus metrics endpoint (no auth required for monitoring)
 app.include_router(metrics.router)
-# Task #57: Production Monitoring Dashboard (health, readiness, metrics, overview)
+# Production Monitoring Dashboard (health, readiness, metrics, overview)
 app.include_router(monitoring.router)
 
 # User-scoped routers. Most of these were previously gated behind
@@ -679,12 +678,12 @@ app.include_router(monitoring.router)
 # user-specific data, so a logged-out visitor sees empty list responses
 # rather than 500/404. Each router keeps its own Depends(...) -- only
 # the conditional registration at startup is removed.
-# Task #37: Favorites and Collections
+# Favorites and Collections
 app.include_router(favorites.router, prefix="/api/v1")
 app.include_router(collections.router, prefix="/api/v1")
 # Saved searches
 app.include_router(saved_searches.router, prefix="/api/v1")
-# Task #75: Filter Presets
+# Filter Presets
 app.include_router(filter_presets.router, prefix="/api/v1")
 # What the catalogue holds - the numbers the landing page shows
 app.include_router(catalogue.router, prefix="/api/v1")
@@ -693,27 +692,26 @@ app.include_router(catalogue.router, prefix="/api/v1")
 app.include_router(properties.router, prefix="/api/v1")
 # Outbound clicks: the browser reports them before it leaves the site
 app.include_router(analytics_outbound.router, prefix="/api/v1")
-# Task #38: Market analytics (price history, trends, indicators)
+# Market analytics (price history, trends, indicators)
 app.include_router(market.router, prefix="/api/v1")
 app.include_router(anomalies.router, prefix="/api/v1")
-# Task #55: Lead Scoring System
+# Lead Scoring System
 app.include_router(leads.router, prefix="/api/v1")
-# Task #56: Agent Performance Analytics
+# Agent Performance Analytics
 app.include_router(agent_analytics.router, prefix="/api/v1")
-# Task #63: Push Notifications
-app.include_router(push.router, prefix="/api/v1")
-# Task #43: Document Management System
+# Push Notifications
+# Document Management System
 app.include_router(documents.router, prefix="/api/v1")
-# Task #57: E-Signature Integration
+# E-Signature Integration
 app.include_router(esignatures.router, prefix="/api/v1")
 app.include_router(webhooks.esignatures.router, prefix="/api/v1")
-# Task #82: User Activity Analytics
+# User Activity Analytics
 app.include_router(user_activity.router, prefix="/api/v1")
-# Task #87: Model Preferences Per-Task
+# Model Preferences Per-Task
 app.include_router(model_preferences.router, prefix="/api/v1")
-# Task #88: User Profile Management
+# User Profile Management
 app.include_router(profile.router, prefix="/api/v1")
-# Task #82: The buyer's memory can be seen and deleted
+# The buyer's memory can be seen and deleted
 app.include_router(buyer_memory.router, prefix="/api/v1")
 
 # JWT Auth Router (conditionally enabled -- only the JWT login/logout
@@ -728,14 +726,17 @@ else:
         raise HTTPException(status_code=401, detail="JWT authentication is not enabled")
 
 
-# Task #76: Ranking Configuration
+# Ranking Configuration
 app.include_router(ranking_config.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
-# Task #83: Investment Report Generator
+# Investment Report Generator
 app.include_router(investment.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
-# Task #85: Comparative Market Analysis (CMA)
+# Comparative Market Analysis (CMA)
 app.include_router(cma.router, prefix="/api/v1")
-# Task #118: Search Relevance Rating
+# Search Relevance Rating
 app.include_router(feedback.router, prefix="/api/v1", dependencies=[Depends(get_api_key)])
+
+# What a distribution adds. The application's own routes come first and win.
+extensions.register(app)
 
 
 @app.get("/health/detailed", tags=["System"])
@@ -827,7 +828,7 @@ async def verify_auth():
 @app.get("/metrics", tags=["System"])
 async def metrics_endpoint():
     """
-    Prometheus-compatible metrics endpoint (TASK-017).
+    Prometheus-compatible metrics endpoint.
 
     Returns application metrics in Prometheus text format.
     """

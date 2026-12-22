@@ -11,6 +11,7 @@
  * lifetime of a build, and the merge walks every leaf of the catalogue.
  */
 
+import { extensions } from '@/extensions';
 import enMessages from '../../messages/en.json';
 import { isValidLocale } from './config';
 import { mergeMessages, type Messages } from './merge';
@@ -38,6 +39,9 @@ export async function catalogueFor(locale: string): Promise<Messages> {
     const localeMessages = (await import(`../../messages/${key}.json`)).default as Messages;
     catalogue = mergeMessages(english, localeMessages);
   }
+
+  // An extension brings namespaces of its own. It cannot replace one of these.
+  catalogue = { ...(await extensions.messages(key)), ...catalogue };
 
   cache.set(key, catalogue);
   return catalogue;

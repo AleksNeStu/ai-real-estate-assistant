@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 
+import { extensions } from '@/extensions';
 import { routing } from '@/i18n/routing';
 import { languageAlternates } from '@/lib/metadata';
 import { fetchServerPlaceCatalogue, serverApiUrl } from '@/lib/api/server';
@@ -27,6 +28,7 @@ const PUBLIC_PATHS = [
   '/showcase',
   '/cma',
   '/metrics',
+  ...extensions.sitemap,
 ];
 
 /**

@@ -1,3 +1,5 @@
+import { extensions } from '../extensions';
+
 /**
  * The routes of the product, classified.
  *
@@ -23,7 +25,7 @@
  * public page that asks for a login.
  */
 
-export const PUBLIC_ROUTES = [
+export const PUBLIC_ROUTES: readonly string[] = [
   '/',
   '/search',
   '/property',
@@ -40,9 +42,10 @@ export const PUBLIC_ROUTES = [
   '/metrics',
   '/privacy',
   '/terms',
-] as const;
+  ...extensions.publicRoutes,
+];
 
-export const ACCOUNT_ROUTES = [
+export const ACCOUNT_ROUTES: readonly string[] = [
   '/favorites',
   '/saved-searches',
   '/documents',
@@ -51,7 +54,8 @@ export const ACCOUNT_ROUTES = [
   '/agent-analytics',
   '/usage',
   '/admin',
-] as const;
+  ...extensions.accountRoutes,
+];
 
 export const AUTH_ROUTES = ['/auth'] as const;
 

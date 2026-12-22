@@ -8,8 +8,8 @@ Three kinds of database arrive here:
 - **versioned** - the pending migrations run.
 
 A deployment that upgrades its database in a step of its own sets
-`MIGRATE_ON_START=false`. The service then changes nothing, and does not start
-on a schema that is behind.
+`MIGRATE_ON_START=false` and runs `python -m db.migrate` first. The service then
+changes nothing, and does not start on a schema that is behind.
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ from sqlalchemy import Column, Connection, inspect, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from db.models import Base
+from extensions import Extension, load, own_tables
 
 logger = logging.getLogger(__name__)
 
@@ -52,34 +53,42 @@ class SchemaIsBehind(RuntimeError):
     """The database needs an upgrade, and this deployment does it elsewhere."""
 
 
-def _config(url: str | None = None) -> Config:
+def _config(url: str | None = None, extension: Extension | None = None) -> Config:
     config = Config(str(API_DIR / "alembic.ini"))
     config.set_main_option("script_location", str(API_DIR / "migrations"))
+    if extension:
+        config.set_main_option("version_locations", str(extension.migrations))
+        config.set_main_option("path_separator", "newline")
+        config.attributes["version_table"] = extension.version_table
     config.attributes["url"] = url
     # The application has its own logging; the migration run keeps it.
     config.attributes["keep_logging"] = True
     return config
 
 
-def head() -> str:
+def head(extension: Extension | None = None) -> str:
     """The latest revision of the migration chain."""
-    return ScriptDirectory.from_config(_config()).get_current_head() or ""
+    return ScriptDirectory.from_config(_config(None, extension)).get_current_head() or ""
 
 
-async def run(action: str, revision: str, url: str) -> None:
+async def run(action: str, revision: str, url: str, extension: Extension | None = None) -> None:
     """Run one migration command.
 
     In a thread, because the migration environment starts an event loop of
     its own. It also opens an engine of its own, which does not enforce
     foreign keys: see `migrations/env.py`.
     """
-    await asyncio.to_thread(getattr(command, action), _config(url), revision)
+    await asyncio.to_thread(getattr(command, action), _config(url, extension), revision)
 
 
-def _describe(connection: Connection) -> tuple[bool, str | None]:
-    """Whether the database has our tables, and the version it is marked with."""
-    has_tables = inspect(connection).has_table("users")
-    return has_tables, MigrationContext.configure(connection).get_current_revision()
+def _version(connection: Connection, table: str = "alembic_version") -> str | None:
+    context = MigrationContext.configure(connection, opts={"version_table": table})
+    return context.get_current_revision()
+
+
+def _create_tables(connection: Connection) -> None:
+    """The application's own tables. An extension brings migrations for its own."""
+    Base.metadata.create_all(connection, tables=own_tables())
 
 
 def _add_missing_columns(connection: Connection) -> list[str]:
@@ -87,7 +96,7 @@ def _add_missing_columns(connection: Connection) -> list[str]:
     inspector = inspect(connection)
     operations = Operations(MigrationContext.configure(connection))
     added = []
-    for table in Base.metadata.sorted_tables:
+    for table in own_tables():
         present = {column["name"] for column in inspector.get_columns(table.name)}
         for column in table.columns:
             if column.name in present:
@@ -145,43 +154,83 @@ async def _one_replica_at_a_time(engine: AsyncEngine) -> AsyncGenerator[None, No
             await connection.execute(text("SELECT pg_advisory_unlock(:id)"), {"id": _LOCK_ID})
 
 
+async def _upgrade_application(engine: AsyncEngine, url: str) -> None:
+    async with engine.connect() as connection:
+        has_tables = await connection.run_sync(lambda sync: inspect(sync).has_table("users"))
+        version = await connection.run_sync(_version)
+
+    if version == head():
+        return
+    _allow_upgrade("The database", version, head())
+
+    if not has_tables:
+        async with engine.begin() as connection:
+            await connection.run_sync(_create_tables)
+        await run("stamp", "head", url)
+        return
+
+    if engine.dialect.name == "sqlite":
+        await asyncio.to_thread(_copy_sqlite, Path(str(engine.url.database)))
+
+    if version is None:
+        async with engine.begin() as connection:
+            await connection.run_sync(_create_tables)
+            added = await connection.run_sync(_add_missing_columns)
+        logger.info("Adopting a database without a version. Columns added: %s", added or "none")
+        await run("stamp", BEFORE_OPTIONAL_LINK, url)
+        await run("upgrade", OPTIONAL_LINK, url)
+        await run("stamp", LAST_UNVERSIONED, url)
+
+    await run("upgrade", "head", url)
+    logger.info("The database schema was upgraded from %s to %s.", version, head())
+
+
+async def _upgrade_extension(engine: AsyncEngine, url: str, extension: Extension) -> None:
+    async with engine.connect() as connection:
+        version = await connection.run_sync(_version, extension.version_table)
+    latest = head(extension)
+    if version == latest:
+        return
+    _allow_upgrade(f"The database of {extension.name}", version, latest)
+    await run("upgrade", "head", url, extension)
+    logger.info("The schema of %s was upgraded from %s to %s.", extension.name, version, latest)
+
+
+def _allow_upgrade(what: str, version: str | None, needed: str) -> None:
+    """Stop here when this deployment upgrades its database in a step of its own."""
+    if os.getenv("MIGRATE_ON_START", "true").strip().lower() in {"0", "false", "no", "off"}:
+        raise SchemaIsBehind(
+            f"{what} is at {version or 'no version'} and this release needs {needed}. "
+            "Run `python -m db.migrate` first, or remove MIGRATE_ON_START=false."
+        )
+
+
 async def upgrade_schema(engine: AsyncEngine, url: str) -> None:
     """Create or upgrade the schema. Safe to call on every start."""
     if engine.dialect.name == "sqlite" and engine.url.database in (None, "", ":memory:"):
         # Nothing outlives the process, so there is no version to keep.
+        load()
         async with engine.begin() as connection:
             await connection.run_sync(Base.metadata.create_all)
         return
 
     async with _one_replica_at_a_time(engine):
-        async with engine.connect() as connection:
-            has_tables, version = await connection.run_sync(_describe)
+        await _upgrade_application(engine, url)
+        for extension in load():
+            if extension.migrations:
+                await _upgrade_extension(engine, url, extension)
 
-        if version == head():
-            return
-        if os.getenv("MIGRATE_ON_START", "true").strip().lower() in {"0", "false", "no", "off"}:
-            raise SchemaIsBehind(
-                f"The database is at {version or 'no version'} and this release needs {head()}. "
-                "Run `alembic upgrade head` first, or remove MIGRATE_ON_START=false."
-            )
 
-        if not has_tables:
-            async with engine.begin() as connection:
-                await connection.run_sync(Base.metadata.create_all)
-            await run("stamp", "head", url)
-            return
+async def _main() -> None:
+    """The upgrade as a step of its own: `python -m db.migrate`."""
+    from db.database import get_database_url, get_engine
 
-        if engine.dialect.name == "sqlite":
-            await asyncio.to_thread(_copy_sqlite, Path(str(engine.url.database)))
+    os.environ["MIGRATE_ON_START"] = "true"
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    engine = get_engine()
+    await upgrade_schema(engine, get_database_url())
+    await engine.dispose()
 
-        if version is None:
-            async with engine.begin() as connection:
-                await connection.run_sync(Base.metadata.create_all)
-                added = await connection.run_sync(_add_missing_columns)
-            logger.info("Adopting a database without a version. Columns added: %s", added or "none")
-            await run("stamp", BEFORE_OPTIONAL_LINK, url)
-            await run("upgrade", OPTIONAL_LINK, url)
-            await run("stamp", LAST_UNVERSIONED, url)
 
-        await run("upgrade", "head", url)
-        logger.info("The database schema was upgraded from %s to %s.", version, head())
+if __name__ == "__main__":
+    asyncio.run(_main())

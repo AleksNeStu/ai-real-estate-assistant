@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { BuildCommit } from '@/components/layout/build-metadata';
 import { chooseTheme, currentTheme } from '@/lib/theme';
+import { MAIN_LINKS, MORE_LINKS } from '@/lib/nav';
 import { APP_SLOTS } from '@/lib/utm';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
@@ -89,6 +90,7 @@ export function TopBar() {
   const pathname = usePathname() || '/';
   const t = useTranslations('shell');
   const tNav = useTranslations('nav');
+  const tAll = useTranslations();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
@@ -99,23 +101,8 @@ export function TopBar() {
 
   const isLanding = pathname === '/';
 
-  const appLinks = [
-    { href: '/search', label: t('nav.search') },
-    { href: '/chat', label: t('nav.assistant') },
-    { href: '/city-overview', label: t('nav.cities') },
-    { href: '/analytics', label: t('nav.analytics') },
-    { href: '/tools', label: t('nav.tools') },
-    { href: '/agents', label: t('nav.agents') },
-    { href: '/knowledge', label: t('nav.knowledge') },
-  ];
-
-  const moreLinks = [
-    { href: '/market-trends', label: t('nav.marketTrends'), route: '/market-trends' },
-    { href: '/cma', label: t('nav.cma'), route: '/cma' },
-    { href: '/valuation', label: t('nav.valuation'), route: '/valuation' },
-    { href: '/showcase', label: t('nav.showcase'), route: '/showcase' },
-    { href: '/metrics', label: t('nav.metrics'), route: '/metrics' },
-  ];
+  const appLinks = MAIN_LINKS.map(({ href, label }) => ({ href, label: tAll(label) }));
+  const moreLinks = MORE_LINKS.map(({ href, label }) => ({ href, label: tAll(label) }));
 
   const landingLinks = [
     { href: '#features', label: t('landing.features') },
@@ -354,7 +341,7 @@ export function TopBar() {
                   className="flex items-center justify-between gap-3 py-2 text-app font-medium text-muted-foreground"
                 >
                   <span>{link.label}</span>
-                  <span className="font-mono text-annot text-muted-foreground">{link.route}</span>
+                  <span className="font-mono text-annot text-muted-foreground">{link.href}</span>
                 </Link>
               ))}
 
@@ -421,7 +408,7 @@ function MoreMenu({
   links,
   label,
 }: {
-  links: { href: string; label: string; route: string }[];
+  links: { href: string; label: string }[];
   label: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -449,7 +436,7 @@ function MoreMenu({
               className="flex items-center justify-between gap-3 rounded-md px-2.5 py-2 text-app text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
             >
               <span>{link.label}</span>
-              <span className="font-mono text-annot text-muted-foreground">{link.route}</span>
+              <span className="font-mono text-annot text-muted-foreground">{link.href}</span>
             </Link>
           ))}
         </div>
