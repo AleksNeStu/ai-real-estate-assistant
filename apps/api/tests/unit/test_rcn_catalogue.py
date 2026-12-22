@@ -10,7 +10,10 @@ price is.
 from datetime import date
 from typing import Any
 
+import pytest
+
 from data.places import find_place
+from data.rcn.pl1992 import to_degrees
 from data.rcn.rcn_catalogue import (
     catalogue_id,
     floor_phrase,
@@ -63,6 +66,31 @@ def test_two_sales_never_share_an_id() -> None:
     assert second == "rcn-a-b"
 
 
+def test_a_listing_stands_where_the_register_puts_the_building() -> None:
+    """The register's metres are the degrees a map asks for."""
+    place = find_place("Kraków")
+    assert place is not None
+    listing = property_from_deed(_deed(x=564149.3125, y=249647.515625), place)
+    assert listing is not None
+    assert (listing.latitude, listing.longitude) == (50.110601, 19.897437)
+
+
+# The expected degrees are pyproj's answer for EPSG:2180 -> EPSG:4326.
+@pytest.mark.parametrize(
+    ("x", "y", "expected"),
+    [
+        (564149.3125, 249647.515625, (50.110601, 19.897437)),
+        (637000.0, 486500.0, (52.227484, 21.006501)),
+        (474500.0, 725500.0, (54.392904, 18.607155)),
+        (None, 249647.5, None),
+        # A position of zero is a typo, not a place in Poland.
+        (0.0, 0.0, None),
+    ],
+)
+def test_the_projection_agrees_with_the_reference(x, y, expected) -> None:
+    assert to_degrees(x, y) == expected
+
+
 def test_a_sale_without_a_price_is_not_a_listing() -> None:
     """There is nothing to show and nothing to compare."""
     place = find_place("Kraków")
@@ -89,8 +117,8 @@ def test_the_listing_carries_the_sale_and_says_what_it_is() -> None:
     assert listing.rooms == 2
     assert listing.floor == 4
 
-    # The register knows no bathrooms and no degrees, so the listing claims
-    # neither.
+    # The register knows no bathrooms, so the listing claims none, and this
+    # deed carries no position.
     assert listing.bathrooms is None
     assert listing.latitude is None
     assert listing.longitude is None

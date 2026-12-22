@@ -4557,7 +4557,7 @@
           "caption": "Zachowaj to, co ci się podoba, i dowiedz się, gdy coś się zmieni - z darmowym kontem."
         }
       },
-      "matchesOnMap": "{count, plural, one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}} · {mapped} na mapie",
+      "matchesOnMap": "{count, plural, one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}} · pierwsze {mapped} na mapie",
       "mapLabel": "Kraków z ceną każdego wyniku o znanym położeniu"
     },
     "beforeAfter": {

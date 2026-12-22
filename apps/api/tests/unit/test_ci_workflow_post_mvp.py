@@ -180,6 +180,13 @@ def test_selfhosted_workflow_is_generic_and_guarded() -> None:
         "an IP address is written in the workflow"
     )
     assert "ssh-keyscan" in text
+    # A server with a closed port is reached through a tunnel. Its token is
+    # read from the environment, never passed as an argument, and the binary
+    # that carries it is checked before it runs.
+    for secret in ("HOSTNAME", "CLIENT_ID", "CLIENT_SECRET"):
+        assert f"secrets.DEPLOY_ACCESS_{secret}" in text
+    assert "--service-token" not in text
+    assert "sha256sum -c -" in text
 
 
 def test_public_tree_names_no_foreign_infrastructure() -> None:

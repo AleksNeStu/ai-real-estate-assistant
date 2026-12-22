@@ -8,12 +8,11 @@ register therefore says what every one of its listings is: a flat that really
 changed hands, at that price, on that day, in the register's own words and
 with the register's own export as its source.
 
-The listing is honest about what the register does not know. The register
-publishes the position of a building in the Polish national projection
-(PL-1992 metres), not in degrees, so the listing carries no coordinates
-rather than a fabricated pair of them. It does not say whether the flat has
-a balcony or a lift either - the register knows no such thing - so the
-listing claims none of them.
+The listing stands where the register puts the building: the register gives
+its position in the national projection, and `pl1992` turns those metres into
+degrees. The listing is honest about what the register does not know. It does
+not say whether the flat has a balcony or a lift - the register knows no such
+thing - so the listing claims none of them.
 """
 
 import hashlib
@@ -21,6 +20,7 @@ import re
 from typing import Optional
 
 from data.places import Place, district_of_street
+from data.rcn.pl1992 import to_degrees
 from data.rcn.rcn_models import RCNTransaction, normalize_text
 from data.schemas import ListingType, Property, PropertyType
 
@@ -189,6 +189,7 @@ def property_from_deed(deed: RCNTransaction, place: Place) -> Optional[Property]
 
     district = district_of_street(place, deed.address.street)
     street = street_title(deed.address.street)
+    position = to_degrees(deed.x, deed.y)
 
     address_parts = []
     if street:
@@ -208,12 +209,8 @@ def property_from_deed(deed: RCNTransaction, place: Place) -> Optional[Property]
         district=district.name if district else None,
         neighborhood=district.name if district else None,
         address=", ".join(address_parts),
-        # The register publishes the position of a building in the Polish
-        # national projection - in metres, not in degrees. The listing
-        # carries no coordinates rather than a pair of numbers that mean
-        # something else.
-        latitude=None,
-        longitude=None,
+        latitude=position[0] if position else None,
+        longitude=position[1] if position else None,
         property_type=PropertyType.APARTMENT,
         listing_type=ListingType.SALE,
         rooms=float(deed.rooms) if deed.rooms else None,

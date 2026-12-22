@@ -38,9 +38,8 @@ const NO_AMENITIES = {
 } as const;
 
 /**
- * The first four answers, in the server's order. They are also every answer
- * with a known position: the rest are register deeds, which name a street and
- * no coordinates, so the map honestly draws four of twenty.
+ * The first four answers, in the server's order. The still map beside the
+ * list draws these four, and the panel says so.
  */
 export const DEMO_RESULTS: SearchResultItem[] = [
   {

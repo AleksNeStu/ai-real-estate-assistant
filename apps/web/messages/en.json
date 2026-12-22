@@ -4557,7 +4557,7 @@
           "caption": "Keep the ones you like and hear when something changes - with a free account."
         }
       },
-      "matchesOnMap": "{count, plural, one {# match} other {# matches}} · {mapped} on the map",
+      "matchesOnMap": "{count, plural, one {# match} other {# matches}} · the first {mapped} on the map",
       "mapLabel": "Kraków with the price of each mapped match"
     },
     "beforeAfter": {

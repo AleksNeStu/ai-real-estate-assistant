@@ -195,7 +195,7 @@ describe('every fact on screen comes from the module that publishes it', () => {
     expect(pins).toEqual(
       DEMO_RESULTS.map(({ property }) => norm(formatPrice(property.price as number, 'PLN', 'en')))
     );
-    expect(panel).toHaveTextContent(`${DEMO_COUNT} matches · ${DEMO_RESULTS.length} on the map`);
+    expect(panel).toHaveTextContent(`${DEMO_COUNT} matches · the first ${DEMO_RESULTS.length} on the map`);
   });
 
   it('step 4: the register median, sample and period are the snapshot of the register', () => {
