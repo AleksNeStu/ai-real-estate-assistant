@@ -1,4 +1,4 @@
-// Task #11 audit (2026-08-28): apps/web/tsconfig.audit.json reproduces a typecheck
+// Checked 2026-08-28: apps/web/tsconfig.audit.json reproduces a typecheck
 // with `skipLibCheck: false`. Result: 21 errors across 4 third-party .d.ts files
 // (react-leaflet internal sub-module, recharts missing @types/lodash, workbox-core
 // missing ExtendableEvent global). ZERO first-party errors. Suppression is kept

@@ -1,5 +1,5 @@
 """
-HTTP-level resilience tests for graceful degradation (Task #69).
+HTTP-level resilience tests for graceful degradation.
 
 Validates actual API endpoint behavior when external dependencies are unavailable:
 - All LLM providers down -> meaningful error (not 500)

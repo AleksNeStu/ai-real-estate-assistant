@@ -55,11 +55,11 @@ async def test_shutdown_stops_scheduler(monkeypatch):
 
 
 class TestTask17Features:
-    """Tests for TASK-017 Production Deployment Optimization features."""
+    """Tests Production Deployment Optimization features."""
 
     @pytest.mark.asyncio
     async def test_startup_initializes_response_cache(self, monkeypatch):
-        """Test that startup initializes ResponseCache (TASK-017)."""
+        """Test that startup initializes ResponseCache."""
         import api.main as main_mod
 
         # Mock dependencies using setattr on module
@@ -77,7 +77,7 @@ class TestTask17Features:
 
     @pytest.mark.asyncio
     async def test_startup_initializes_connection_pool_manager(self, monkeypatch):
-        """Test that startup initializes ConnectionPoolManager (TASK-017)."""
+        """Test that startup initializes ConnectionPoolManager."""
         import api.main as main_mod
 
         # Mock dependencies using setattr on module
@@ -93,7 +93,7 @@ class TestTask17Features:
 
     @pytest.mark.asyncio
     async def test_shutdown_clears_response_cache(self, monkeypatch):
-        """Test that shutdown clears ResponseCache (TASK-017)."""
+        """Test that shutdown clears ResponseCache."""
         import api.main as main_mod
 
         # Mock scheduler
@@ -113,7 +113,7 @@ class TestTask17Features:
 
     @pytest.mark.asyncio
     async def test_shutdown_closes_connection_pools(self, monkeypatch):
-        """Test that shutdown closes connection pools (TASK-017)."""
+        """Test that shutdown closes connection pools."""
         import api.main as main_mod
 
         # Mock scheduler
@@ -133,7 +133,7 @@ class TestTask17Features:
 
 
 class TestMetricsEndpoint:
-    """Tests for the metrics endpoint (TASK-017)."""
+    """Tests for the metrics endpoint."""
 
     @pytest.mark.asyncio
     async def test_metrics_endpoint_returns_prometheus_format(self, monkeypatch):

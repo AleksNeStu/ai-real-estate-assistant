@@ -1,7 +1,7 @@
 /**
  * EventSource with automatic reconnection and exponential backoff.
  *
- * Task #74: Response Streaming Improvements
+ * Response Streaming Improvements
  */
 
 /**

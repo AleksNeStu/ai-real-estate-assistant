@@ -1,5 +1,5 @@
 """
-The extractor that reads a buyer's turn into durable facts (Task #78).
+The extractor that reads a buyer's turn into durable facts.
 
 A buyer memory only pays off if it holds facts the buyer would not repeat
 tomorrow. This module is the strictest filter in the chain: it asks the model
@@ -12,7 +12,7 @@ Two rules define the failure policy:
 * The LLM is injected. The module never resolves a provider, never reads a key
   and never calls ``get_llm``.
 
-Call it like this (the wiring is Task #79's job)::
+Call it like this::
 
     facts = await extract_buyer_facts(
         messages=messages,
@@ -787,8 +787,8 @@ async def extract_buyer_facts(
         messages: The conversation so far - dicts or objects with a role and content.
         answer: The assistant's answer for this turn.
         listings: The listings that were shown in this turn.
-        llm: The chat model to use, injected by the caller (Task #79 resolves it
-            and passes it in). The module never resolves a provider itself.
+        llm: The chat model to use, injected by the caller (the chat route
+            resolves it and passes it in). The module never resolves a provider itself.
             Without an LLM there are no facts.
 
     Returns:

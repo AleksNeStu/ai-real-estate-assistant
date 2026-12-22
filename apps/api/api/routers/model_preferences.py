@@ -1,4 +1,4 @@
-"""Model Preferences API endpoints (Task #87).
+"""Model Preferences API endpoints.
 
 This module provides endpoints for:
 - Per-task model preference management

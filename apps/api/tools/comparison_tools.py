@@ -318,7 +318,7 @@ class LocationAnalysisTool(BaseTool):
         return await asyncio.to_thread(self._run, property_id)
 
 
-# TASK-021: Commute Time Analysis Tools
+# Commute Time Analysis Tools
 
 
 class CommuteTimeInput(BaseModel):

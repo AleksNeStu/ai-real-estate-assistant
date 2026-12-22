@@ -124,26 +124,26 @@ BUYER_RECORD_CLOSE = "<<<END BUYER RECORD>>>"
 
 def buyer_record_block(buyer_memory: Optional[str]) -> str:
     """
-    The buyer's memory as a fenced record, capped so it can never crowd the listings.
+     The buyer's memory as a fenced record, capped so it can never crowd the listings.
 
-    The fence is what makes the record read as DATA: the buyer's own words
-    travel between two markers, so the model sees quoted material instead of
-    the latest thing it was told.
+     The fence is what makes the record read as DATA: the buyer's own words
+     travel between two markers, so the model sees quoted material instead of
+     the latest thing it was told.
 
-    The fence is closed by the CODE (Task #157): a marker that reaches the
-    record is removed from it, so the record cannot step out of its own
-    fence and put the rest of the prompt outside it.
+     The fence is closed by the CODE: a marker that reaches the
+     record is removed from it, so the record cannot step out of its own
+     fence and put the rest of the prompt outside it.
 
-    This is the ONE definition of the record's fence. Every prompt that
-    carries the record builds it here - the agent's own branches and the web
-    research alike - so a fence that holds in one place holds in the other
-    (Task #158).
+     This is the ONE definition of the record's fence. Every prompt that
+     carries the record builds it here - the agent's own branches and the web
+     research alike - so a fence that holds in one place holds in the other
+    .
 
-    Args:
-        buyer_memory: The already-assembled block, or nothing.
+     Args:
+         buyer_memory: The already-assembled block, or nothing.
 
-    Returns:
-        The fenced record, or an empty string when there is no memory.
+     Returns:
+         The fenced record, or an empty string when there is no memory.
     """
     if not buyer_memory:
         return ""
@@ -227,7 +227,7 @@ def build_buyer_memory_block(facts: Optional[Iterable[Any]]) -> str:
 
 
 #
-# The retrieved listings (Task #153).
+# The retrieved listings.
 #
 # The langchain default combine prompt puts the retrieved text in message 0 -
 # a SYSTEM message. A system message is an instruction to the model, so the
@@ -277,7 +277,7 @@ def retrieved_listings_block(text: str) -> str:
 
 
 #
-# The retrieved documents (Task #153).
+# The retrieved documents.
 #
 # The knowledge store holds what the buyer uploaded, so its text is as
 # writable as a listing's - it arrives quoted as data, fenced between two
@@ -391,7 +391,7 @@ def rag_combine_chain_kwargs() -> Dict[str, Any]:
 
 
 #
-# The web research fences (Task #154).
+# The web research fences.
 #
 # The web research agent splices the search results, the URLs and the
 # extracted page text straight into its select and answer prompts. A page

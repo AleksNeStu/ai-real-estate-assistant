@@ -1,5 +1,5 @@
 """
-Unit tests for Sentry initialization and PII filtering (Task #56, #41).
+Unit tests for Sentry initialization and PII filtering.
 """
 
 from pathlib import Path

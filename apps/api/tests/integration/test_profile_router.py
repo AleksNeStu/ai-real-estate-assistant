@@ -1,6 +1,6 @@
 """Integration tests for profile API endpoints.
 
-Task #88: User Profile Management
+User Profile Management
 """
 
 import io

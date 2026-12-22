@@ -1,7 +1,7 @@
 """
 Unit tests for commute time property tools.
 
-TASK-021: Commute Time Analysis
+Commute Time Analysis
 """
 
 from unittest.mock import MagicMock

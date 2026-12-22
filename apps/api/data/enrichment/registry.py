@@ -1,5 +1,5 @@
 """
-Enrichment Registry (Task #78).
+Enrichment Registry.
 
 This module provides a central registry for all property enrichment providers,
 following the AdapterRegistry pattern from apps/api/data/adapters/registry.py.

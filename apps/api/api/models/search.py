@@ -89,7 +89,7 @@ class SearchRequest(BaseModel):
     sort_by: Optional[SortField] = SortField.RELEVANCE
     sort_order: Optional[SortOrder] = SortOrder.DESC
 
-    # Ranking explanation (Task #76)
+    # Ranking explanation
     include_explanation: bool = Field(
         default=False, description="Include ranking explanation in response"
     )
@@ -259,7 +259,7 @@ class RagResetResponse(BaseModel):
     documents_remaining: int
 
 
-# SSE Event Models for TASK-003.1
+# SSE Event Models
 class SSEContentEvent(BaseModel):
     """SSE content chunk event."""
 

@@ -90,12 +90,12 @@ curl -fsS $FRONTEND_URL/api/v1/health
 - **Cold starts.** The first request after idle waits for the container to start;
   set `--min-instances 1` to avoid it (this stops the scale-to-zero saving).
 - **No Redis, no web search, no local LLM** in this variant, like the other
-  hosted-container recipes in [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md).
+  hosted-container recipes in [the deployment variants](VARIANTS.md).
 
 ---
 
 ## See also
 
 - [README.md](README.md) — the deployment index: every host, the ports and the health checks.
-- [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — the variants and the feature matrix.
+- [the deployment variants](VARIANTS.md) — the variants and the feature matrix.
 - [railway.md](railway.md) · [fly.md](fly.md) · [coolify.md](coolify.md) — the other platform recipes.

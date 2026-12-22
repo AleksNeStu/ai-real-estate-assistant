@@ -1,7 +1,7 @@
 /**
  * Tests for StreamBuffer.
  *
- * Task #74: Response Streaming Improvements
+ * Response Streaming Improvements
  */
 
 import { StreamBuffer } from '../StreamBuffer';

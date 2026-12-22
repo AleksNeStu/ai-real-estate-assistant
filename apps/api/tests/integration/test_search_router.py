@@ -6,8 +6,8 @@ Tests cover:
 - Empty results handling
 - Polygon validation
 - Search filters (location, price, rooms, etc.)
-- Response caching (Task #55)
-- Circuit breaker fallback (Task #96)
+- Response caching
+- Circuit breaker fallback
 - Ranking explanations
 - Input validation and error handling
 """

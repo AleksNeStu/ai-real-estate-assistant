@@ -1,4 +1,4 @@
-"""Account lockout management for authentication security (Task #47).
+"""Account lockout management for authentication security.
 
 This module provides account lockout functionality to prevent brute force attacks:
 - Track failed login attempts per user

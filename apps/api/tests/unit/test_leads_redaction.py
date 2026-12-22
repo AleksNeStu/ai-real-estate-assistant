@@ -8,7 +8,7 @@ The router must redact the contact fields for that actor.
 A genuinely authenticated admin must still see the unmasked contact details —
 that view has to stay usable.
 
-Task #30 — make the demo capture leads.
+make the demo capture leads.
 """
 
 from collections.abc import Iterator

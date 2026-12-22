@@ -1,5 +1,5 @@
 """
-Unit tests for Enrichment Registry (Task #78).
+Unit tests for Enrichment Registry.
 """
 
 from data.enrichment.hooks import (

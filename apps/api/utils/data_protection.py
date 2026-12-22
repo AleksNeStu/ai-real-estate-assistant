@@ -1,5 +1,5 @@
 """
-Data Protection Utilities for PII and sensitive data (TASK-018).
+Data Protection Utilities for PII and sensitive data.
 
 This module provides utilities for:
 1. Sensitive data masking (for logs, UI display, etc.)

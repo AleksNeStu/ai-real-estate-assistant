@@ -1,5 +1,5 @@
 """
-Audit Logging Middleware (Task #95).
+Audit Logging Middleware.
 
 Automatically logs mutating requests (POST/PUT/PATCH/DELETE) to the
 database-backed tamper-evident audit log.

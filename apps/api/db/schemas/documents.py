@@ -7,7 +7,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 # =============================================================================
-# Document Management Schemas (Task #43)
+# Document Management Schemas
 # =============================================================================
 
 # Type literals

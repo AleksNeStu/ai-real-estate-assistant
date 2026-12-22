@@ -1,4 +1,4 @@
-"""Filter presets API endpoints (Task #75: Advanced Filter Presets)."""
+"""Filter presets API endpoints (Advanced Filter Presets)."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession

@@ -1,4 +1,4 @@
-"""Chat endpoint p95 performance benchmark tests (Task #51).
+"""Chat endpoint p95 performance benchmark tests.
 
 Measures p95 latency for various chat query patterns:
 - Simple factual queries (greeting, basic questions)

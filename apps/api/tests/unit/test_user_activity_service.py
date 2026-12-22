@@ -1,4 +1,4 @@
-"""Unit tests for UserActivityService (Task #82)."""
+"""Unit tests for UserActivityService."""
 
 import hashlib
 from datetime import UTC, datetime, timedelta

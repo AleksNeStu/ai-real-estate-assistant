@@ -1,4 +1,4 @@
-"""Tests for the DB-backed audit logging system (Task #95)."""
+"""Tests for the DB-backed audit logging system."""
 
 from datetime import UTC, datetime
 

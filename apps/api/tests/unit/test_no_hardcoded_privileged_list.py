@@ -1,5 +1,5 @@
 """
-The privileged list is never in the repository (Task #73).
+The privileged list is never in the repository.
 
 The deployment tells the application which signed-in accounts and which
 addresses may see the build it is running. The list arrives through the

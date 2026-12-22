@@ -1,4 +1,4 @@
-"""Tests for the buyer-memory service (Task #77)."""
+"""Tests for the buyer-memory service."""
 
 from datetime import UTC, datetime, timedelta, timezone
 

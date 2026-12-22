@@ -1,6 +1,6 @@
 """E-signature API endpoints.
 
-Task #57: E-Signature Integration
+E-Signature Integration
 
 Provides endpoints for:
 - Creating and managing signature requests

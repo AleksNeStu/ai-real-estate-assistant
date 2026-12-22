@@ -1,4 +1,4 @@
-"""Tests for the buyer-memory extractor (Task #78)."""
+"""Tests for the buyer-memory extractor."""
 
 import inspect
 from unittest.mock import MagicMock

@@ -1,4 +1,4 @@
-"""Integration tests for Redis response caching (Task #55)."""
+"""Integration tests for Redis response caching."""
 
 import hashlib
 import json

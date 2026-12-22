@@ -276,12 +276,12 @@ class TestToolFactory:
         """Test creating all tools."""
         tools = create_property_tools()
 
-        # TASK-021: Added commute_time_analyzer and commute_ranking
-        # TASK-023: Added listing_description_generator, listing_headline_generator, social_media_content_generator
-        # TASK-039: Added advanced_investment_analyzer
-        # Task #42: Added rent_vs_buy_calculator
-        # Task #114: Added commute_analysis, multi_origin_commute
-        # Task #115: Added negotiation_helper (17 total tools)
+        # Added commute_time_analyzer and commute_ranking
+        # Added listing_description_generator, listing_headline_generator, social_media_content_generator
+        # Added advanced_investment_analyzer
+        # Added rent_vs_buy_calculator
+        # Added commute_analysis, multi_origin_commute
+        # Added negotiation_helper (17 total tools)
         # v5.1: Added price_forecast, neighborhood_summary
         # Added rcn_property_valuation — the official register of notarial prices
         assert len(tools) == 20
@@ -300,8 +300,8 @@ class TestToolFactory:
         tools = create_property_tools()
         tool_names = {tool.name for tool in tools}
 
-        # Task #114: Added commute_analysis, multi_origin_commute
-        # Task #115: Added negotiation_helper (17 total tools)
+        # Added commute_analysis, multi_origin_commute
+        # Added negotiation_helper (17 total tools)
         # v5.1: Added price_forecast, neighborhood_summary
         # Added rcn_property_valuation — the official register of notarial prices
         expected_names = {
@@ -312,16 +312,16 @@ class TestToolFactory:
             "property_comparator",
             "price_analyzer",
             "location_analyzer",
-            "commute_time_analyzer",  # TASK-021
-            "commute_ranking",  # TASK-021
-            "listing_description_generator",  # TASK-023
-            "listing_headline_generator",  # TASK-023
-            "social_media_content_generator",  # TASK-023
-            "advanced_investment_analyzer",  # TASK-039
-            "rent_vs_buy_calculator",  # Task #42
-            "commute_analysis",  # Task #114
-            "multi_origin_commute",  # Task #114
-            "negotiation_helper",  # Task #115
+            "commute_time_analyzer",
+            "commute_ranking",
+            "listing_description_generator",
+            "listing_headline_generator",
+            "social_media_content_generator",
+            "advanced_investment_analyzer",
+            "rent_vs_buy_calculator",
+            "commute_analysis",
+            "multi_origin_commute",
+            "negotiation_helper",
             "price_forecast",  # v5.1
             "neighborhood_summary",  # v5.1
             "rcn_property_valuation",  # the official register of notarial prices

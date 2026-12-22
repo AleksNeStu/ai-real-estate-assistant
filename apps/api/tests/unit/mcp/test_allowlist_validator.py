@@ -1,4 +1,4 @@
-"""Tests for MCP AllowlistValidator (Task #68)."""
+"""Tests for MCP AllowlistValidator."""
 
 import tempfile
 from datetime import datetime

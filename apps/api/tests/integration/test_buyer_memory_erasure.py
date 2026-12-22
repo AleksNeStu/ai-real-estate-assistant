@@ -1,4 +1,4 @@
-"""Integration tests for the buyer's memory erasure (Task #82).
+"""Integration tests for the buyer's memory erasure.
 
 The guarantee under test: a buyer can see what the platform stored about
 them, they can delete it, and stored facts do not live forever. The ownership

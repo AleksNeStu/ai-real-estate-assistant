@@ -1,4 +1,4 @@
-"""The visitor-tracking event carries a locale (Task #99).
+"""The visitor-tracking event carries a locale.
 
 The locale is parsed from the route in the browser, carried through the
 request schema, the router and the service into the stored interaction, and

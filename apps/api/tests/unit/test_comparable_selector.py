@@ -1,6 +1,6 @@
 """Unit tests for comparable_selector module.
 
-Tests the ComparableSelector class and scoring algorithm for Task #85.
+Tests the ComparableSelector class and scoring algorithm.
 """
 
 from datetime import datetime, timedelta

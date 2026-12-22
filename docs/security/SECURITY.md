@@ -115,7 +115,7 @@ strict-whitelist pre-serialiser, so the chromadb metadata type-confusion attack
 that the CVE describes cannot be reached from this app.
 
 The two-layer pre-serialiser, defined in
-[`apps/api/vector_store/chroma_store.py`](../../apps/api/vector_store/chroma_store.py):
+[`apps/api/vector_store/chroma_store/`](../../apps/api/vector_store/chroma_store/):
 
 1. **`_sanitize_val` (line 304) — inner pre-serialiser, called from
    `property_to_document`** (which is the only path that builds a
@@ -147,12 +147,7 @@ Reachability assessment:
   codebase as written.
 
 **Action:** the Dependabot alert will stay open until upstream ships a
-patch. Tracking the mitigation in-tree is by design; the tag gate
-(`v5.1.5.4` / `v5.1.6`) per `Rule 2` requires 0 open critical alerts, so
-the tag remains blocked at the dependency layer until either (a)
-upstream releases a patched chromadb, or (b) this app is rewritten to
-not use chromadb at all. Operator accepts the residual risk in the
-meantime.
+patch. Tracking the mitigation in-tree is by design.
 
 ### Pydantic Validation
 
@@ -293,7 +288,7 @@ try {
 
 ### Circuit Breaker Pattern
 
-**Implementation:** [utils/circuit.py](../../apps/api/utils/circuit.py)
+**Implementation:** [utils/circuit/](../../apps/api/utils/circuit/)
 
 **Purpose:** Prevents cascading failures when LLM providers are down.
 
@@ -497,35 +492,7 @@ npm audit --audit-level=high
 
 ## Reporting Security Issues
 
-### Responsible Disclosure
-
-If you discover a security vulnerability, please **disclose it privately**:
-
-1. **Do not** create public issues
-2. **Do not** disclose details publicly
-3. **Do** send details to: a.v.nesterovich@gmail.com
-4. **Include**:
-   - Description of vulnerability
-   - Steps to reproduce
-   - Potential impact
-   - Suggested fix (optional)
-
-### Response Timeline
-
-- **Acknowledgment**: Within 48 hours
-- **Initial Assessment**: Within 7 days
-- **Fix Deployment**: Based on severity
-  - P0: Within 24 hours
-  - P1: Within 72 hours
-  - P2: Within 2 weeks
-  - P3: Next release
-
-### Recognition
-
-Security researchers who follow responsible disclosure will be:
-- Credited in security advisories (if desired)
-- Eligible for bounty program (if available)
-- Invited to private security discussions
+See the [security policy](../../SECURITY.md).
 
 ---
 
@@ -534,7 +501,7 @@ Security researchers who follow responsible disclosure will be:
 ### 2026-11-06 - v5.1.6 security posture
 - 335 open Dependabot alerts closed to 0; one accepted LOW (`deepmerge`, build-time
   only, no upstream fix) is registered in
-  [`docs/operations/security/accepted-risks.md`](../operations/security/accepted-risks.md)
+  [`docs/security/accepted-risks.md`](accepted-risks.md)
 - Input sanitization reworked to a code-point mapping (issue #377) so digits and
   ordinary text are no longer mangled before reaching the LLM
 - Dependency floors raised in both `apps/api/requirements.txt` and

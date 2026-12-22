@@ -1,6 +1,6 @@
 """Unit tests for profile Pydantic schemas.
 
-Task #88: User Profile Management
+User Profile Management
 """
 
 from datetime import datetime

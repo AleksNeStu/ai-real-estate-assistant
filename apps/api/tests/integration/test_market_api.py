@@ -1,6 +1,6 @@
 """Integration tests for market API endpoints.
 
-Task #38: Price History & Trends
+Price History & Trends
 """
 
 from unittest.mock import patch

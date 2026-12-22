@@ -1,5 +1,5 @@
 # Kubernetes Horizontal Pod Autoscaler for Backend
-# (TASK-017: Production Deployment Optimization - Auto-scaling Configuration)
+# (Production Deployment Optimization - Auto-scaling Configuration)
 
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler

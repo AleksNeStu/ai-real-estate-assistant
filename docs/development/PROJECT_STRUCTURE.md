@@ -19,8 +19,7 @@ ai-real-estate-assistant/
 │       ├── src/components/       # UI components
 │       └── src/lib/              # API client + shared types/utils
 ├── deploy/                       # Docker/Compose files
-├── docs/                         # Documentation (PRD, ADRs, architecture, security)
+├── docs/                         # Documentation
 ├── scripts/                      # Dev/CI/docs/security/validation scripts
-├── k8s/                          # Kubernetes manifests (optional)
-└── .taskmaster/                  # Taskmaster PRD/tasks (project tracking)
+└── k8s/                          # Kubernetes manifests (optional)
 ```

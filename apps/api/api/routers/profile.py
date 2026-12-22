@@ -1,4 +1,4 @@
-"""Profile management router (Task #88: User Profile Management)."""
+"""Profile management router (User Profile Management)."""
 
 import logging
 import os

@@ -1,4 +1,4 @@
-"""Integration tests for the buyer-memory service (Task #77).
+"""Integration tests for the buyer-memory service.
 
 These exercise the service through the real database session and the real
 dependency wiring - the path the routers take - rather than through the

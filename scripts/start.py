@@ -210,7 +210,7 @@ def _build_backend_env(
         # The local loop runs on the free tier, and it says so in the process
         # environment: the embedder is the local one (Windows disables
         # fastembed by default, and the fallback is a paid embeddings
-        # endpoint - Rule 6 forbids a paid provider in the development loop),
+        # endpoint, and the development loop uses no paid provider),
         # and the catalogue is the seeded store. The backend runs with the
         # repository root as its working directory, so the default
         # "./chroma_db" resolves to an empty store at the root; the seeded one
@@ -225,8 +225,8 @@ def _build_backend_env(
                 env.setdefault("CHROMA_DIR", str(candidate))
                 break
         # The free-tier cascade of the local loop leaves the Google provider
-        # out: a Google key in the local .env is a paid key, and Rule 6 keeps a
-        # paid provider out of the development loop. The repository default
+        # out: a Google key in the local .env is a paid key, and the
+        # development loop uses no paid provider. The repository default
         # still carries it for a self-hoster with a Gemini key of their own.
         # A cascade exported in the shell before the launch wins over this.
         env.setdefault("FREE_TIER_PROVIDER_CASCADE", "minimax,groq,ollama,openrouter")

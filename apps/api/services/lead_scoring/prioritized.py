@@ -1,5 +1,5 @@
 """
-Prioritized lead scoring (Task #113).
+Prioritized lead scoring.
 
 Scores a lead by three components - budget fit, urgency and engagement -
 and combines them into one composite number an agent can sort by.

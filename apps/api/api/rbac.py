@@ -1,5 +1,5 @@
 """
-Role-Based Access Control (RBAC) Middleware (TASK-018).
+Role-Based Access Control (RBAC) Middleware.
 
 This module provides role-based authorization for API endpoints:
 - Define roles and permissions

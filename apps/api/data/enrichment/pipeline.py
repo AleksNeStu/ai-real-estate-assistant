@@ -1,5 +1,5 @@
 """
-Enrichment Pipeline (Task #78).
+Enrichment Pipeline.
 
 This module orchestrates multiple enrichment providers for property data,
 handling execution order, parallel processing, and result aggregation.

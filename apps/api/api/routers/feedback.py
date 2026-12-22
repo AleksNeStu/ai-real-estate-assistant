@@ -1,4 +1,4 @@
-"""Feedback and relevance rating endpoints (Task #118)."""
+"""Feedback and relevance rating endpoints."""
 
 import logging
 from datetime import UTC, datetime

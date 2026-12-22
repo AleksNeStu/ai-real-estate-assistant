@@ -51,9 +51,7 @@ interface TourStep extends TourStepConfig {
  *  - Dismissed state persisted in localStorage under `onboarding-tour-dismissed-v1`.
  *  - Server-render safe (guards `typeof window`).
  *  - Respects the user's `prefers-reduced-motion` via framer-motion defaults.
- *  - Strings come from next-intl `tour.*` namespace; Polish translations
- *    shipped in commit [TBD]. Other locales fall back to English until
- *    F-20260925-5 follow-up fills in `messages/{en,ru,de,es,it,pt,tr,uk}.json`.
+ *  - Strings come from the next-intl `tour` namespace.
  */
 export function OnboardingTour() {
   const t = useTranslations('tour');

@@ -1,4 +1,4 @@
-"""Circuit breaker pattern for external service calls (Task #96).
+"""Circuit breaker pattern for external service calls.
 
 Prevents cascading failures when external services (LLM providers, ChromaDB,
 database) are unavailable. Implements the standard circuit breaker pattern with

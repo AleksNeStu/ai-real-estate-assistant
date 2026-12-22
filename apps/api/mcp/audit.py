@@ -1,5 +1,5 @@
 """
-MCP Audit Logging System for connector calls (Task #69).
+MCP Audit Logging System for connector calls.
 
 This module provides audit logging specifically for MCP connector operations:
 - Connector lifecycle events (connect, execute, disconnect)

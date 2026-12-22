@@ -469,7 +469,7 @@ Actions → Community Metrics → Run workflow
 
 - [Testing Guide](../testing/TESTING_GUIDE.md)
 - [Deployment Guide](../deployment/DEPLOYMENT.md)
-- [Contributing Guide](../development/CONTRIBUTING.md)
+- [Contributing Guide](../../CONTRIBUTING.md)
 - [Architecture](../architecture/ARCHITECTURE.md)
 
 ---

@@ -1,6 +1,6 @@
 """Webhook handlers for e-signature provider callbacks.
 
-Task #57: E-Signature Integration
+E-Signature Integration
 
 Handles webhook callbacks from HelloSign (Dropbox Sign) to update signature request status.
 """

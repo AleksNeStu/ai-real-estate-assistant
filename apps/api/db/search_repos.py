@@ -309,7 +309,7 @@ class FavoriteRepository:
 
 
 class FilterPresetRepository:
-    """Repository for FilterPresetDB model operations (Task #75)."""
+    """Repository for FilterPresetDB model operations."""
 
     def __init__(self, session: AsyncSession):
         self.session = session

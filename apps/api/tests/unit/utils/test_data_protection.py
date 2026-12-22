@@ -1,4 +1,4 @@
-"""Tests for data protection utilities (TASK-018)."""
+"""Tests for data protection utilities."""
 
 import pytest
 

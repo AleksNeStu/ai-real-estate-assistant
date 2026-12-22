@@ -3,7 +3,7 @@ MCP connector abstract base class.
 
 This module defines the abstract interface that all MCP connectors
 must implement, ensuring consistent behavior across different services.
-Enhanced with audit logging for connector calls (Task #69).
+Enhanced with audit logging for connector calls.
 """
 
 import logging

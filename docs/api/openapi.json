@@ -11464,54 +11464,8 @@
         "title": "NeighborhoodSummaryResponse",
         "type": "object"
       },
-      "NotificationPreviewRequest": {
-        "description": "Request to send a test notification.",
-        "properties": {
-          "channel": {
-            "default": "email",
-            "title": "Channel",
-            "type": "string"
-          },
-          "notification_type": {
-            "default": "price_alert",
-            "title": "Notification Type",
-            "type": "string"
-          }
-        },
-        "title": "NotificationPreviewRequest",
-        "type": "object"
-      },
-      "NotificationPreviewResponse": {
-        "description": "Response after sending a test notification.",
-        "properties": {
-          "channel": {
-            "title": "Channel",
-            "type": "string"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "notification_type": {
-            "title": "Notification Type",
-            "type": "string"
-          },
-          "success": {
-            "title": "Success",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "success",
-          "message",
-          "channel",
-          "notification_type"
-        ],
-        "title": "NotificationPreviewResponse",
-        "type": "object"
-      },
       "NotificationSettings": {
-        "description": "User notification settings (Task #86).",
+        "description": "What the alerts about saved searches do for one person.",
         "properties": {
           "alert_frequency": {
             "default": "daily",
@@ -11528,26 +11482,6 @@
             "title": "Email Enabled",
             "type": "boolean"
           },
-          "expert_mode": {
-            "default": false,
-            "title": "Expert Mode",
-            "type": "boolean"
-          },
-          "in_app_enabled": {
-            "default": true,
-            "title": "In App Enabled",
-            "type": "boolean"
-          },
-          "market_updates_enabled": {
-            "default": false,
-            "title": "Market Updates Enabled",
-            "type": "boolean"
-          },
-          "marketing_emails": {
-            "default": false,
-            "title": "Marketing Emails",
-            "type": "boolean"
-          },
           "new_listings_enabled": {
             "default": true,
             "title": "New Listings Enabled",
@@ -11562,11 +11496,6 @@
             "default": 5.0,
             "title": "Price Drop Threshold",
             "type": "number"
-          },
-          "push_enabled": {
-            "default": false,
-            "title": "Push Enabled",
-            "type": "boolean"
           },
           "quiet_hours_end": {
             "anyOf": [
@@ -11595,17 +11524,6 @@
             "title": "Saved Search Enabled",
             "type": "boolean"
           },
-          "unsubscribe_token": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unsubscribe Token"
-          },
           "unsubscribed_at": {
             "anyOf": [
               {
@@ -11618,20 +11536,6 @@
             ],
             "title": "Unsubscribed At"
           },
-          "unsubscribed_types": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unsubscribed Types"
-          },
           "weekly_digest_day": {
             "default": "monday",
             "title": "Weekly Digest Day",
@@ -11642,12 +11546,17 @@
         "type": "object"
       },
       "NotificationSettingsUpdate": {
-        "description": "Update payload for notification settings (partial updates allowed).",
+        "description": "A change of the alerts. What is left out stays as it is.",
         "properties": {
           "alert_frequency": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "enum": [
+                  "instant",
+                  "daily",
+                  "weekly"
+                ]
               },
               {
                 "type": "null"
@@ -11677,50 +11586,6 @@
             ],
             "title": "Email Enabled"
           },
-          "expert_mode": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expert Mode"
-          },
-          "in_app_enabled": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "In App Enabled"
-          },
-          "market_updates_enabled": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Market Updates Enabled"
-          },
-          "marketing_emails": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Marketing Emails"
-          },
           "new_listings_enabled": {
             "anyOf": [
               {
@@ -11746,24 +11611,15 @@
           "price_drop_threshold": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
               },
               {
                 "type": "null"
               }
             ],
             "title": "Price Drop Threshold"
-          },
-          "push_enabled": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Push Enabled"
           },
           "quiet_hours_end": {
             "anyOf": [
@@ -13907,106 +13763,6 @@
         ],
         "title": "PropertyType",
         "type": "string"
-      },
-      "PushSubscriptionCreate": {
-        "description": "Schema for creating a push subscription.",
-        "properties": {
-          "endpoint": {
-            "description": "Push subscription endpoint URL",
-            "maxLength": 500,
-            "title": "Endpoint",
-            "type": "string"
-          },
-          "keys": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "VAPID keys with p256dh and auth",
-            "title": "Keys",
-            "type": "object"
-          }
-        },
-        "required": [
-          "endpoint",
-          "keys"
-        ],
-        "title": "PushSubscriptionCreate",
-        "type": "object"
-      },
-      "PushSubscriptionListResponse": {
-        "description": "Schema for list of push subscriptions.",
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/PushSubscriptionResponse"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "total": {
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "items",
-          "total"
-        ],
-        "title": "PushSubscriptionListResponse",
-        "type": "object"
-      },
-      "PushSubscriptionResponse": {
-        "description": "Schema for push subscription response.",
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "device_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Device Name"
-          },
-          "endpoint": {
-            "title": "Endpoint",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "is_active": {
-            "title": "Is Active",
-            "type": "boolean"
-          },
-          "last_used_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Used At"
-          }
-        },
-        "required": [
-          "id",
-          "endpoint",
-          "is_active",
-          "created_at"
-        ],
-        "title": "PushSubscriptionResponse",
-        "type": "object"
       },
       "RagQaRequest": {
         "properties": {
@@ -17915,25 +17671,6 @@
         "title": "ValuationResponse",
         "type": "object"
       },
-      "VapidPublicKeyResponse": {
-        "description": "Schema for VAPID public key response.",
-        "properties": {
-          "enabled": {
-            "title": "Enabled",
-            "type": "boolean"
-          },
-          "public_key": {
-            "title": "Public Key",
-            "type": "string"
-          }
-        },
-        "required": [
-          "public_key",
-          "enabled"
-        ],
-        "title": "VapidPublicKeyResponse",
-        "type": "object"
-      },
       "VerifyCodeBody": {
         "properties": {
           "code": {
@@ -19633,6 +19370,35 @@
         ],
         "title": "AccountDeletion",
         "description": "The address of the account, typed by the person who deletes it."
+      },
+      "NotificationTestResponse": {
+        "properties": {
+          "sent": {
+            "type": "boolean",
+            "title": "Sent"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_mail_server",
+                  "refused"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sent"
+        ],
+        "title": "NotificationTestResponse",
+        "description": "Whether a test letter left the deployment."
       }
     },
     "securitySchemes": {
@@ -19656,7 +19422,7 @@
   "paths": {
     "/api/v1/admin/dashboard": {
       "get": {
-        "description": "Aggregated admin dashboard endpoint (Task #67).\n\nCombines health, cache, latency, vector store, and system stats\ninto a single JSON response for frontend admin panel consumption.",
+        "description": "Aggregated admin dashboard endpoint.\n\nCombines health, cache, latency, vector store, and system stats\ninto a single JSON response for frontend admin panel consumption.",
         "operationId": "admin_dashboard_api_v1_admin_dashboard_get",
         "responses": {
           "200": {
@@ -20589,7 +20355,7 @@
     },
     "/api/v1/admin/metrics/latency": {
       "get": {
-        "description": "Return p95 latency metrics for search and chat endpoints (Task #120).\n\nSLA targets:\n  - search: p95 < 2000 ms\n  - chat:   p95 < 8000 ms",
+        "description": "Return p95 latency metrics for search and chat endpoints.\n\nSLA targets:\n  - search: p95 < 2000 ms\n  - chat:   p95 < 8000 ms",
         "operationId": "admin_latency_metrics_api_v1_admin_metrics_latency_get",
         "responses": {
           "200": {
@@ -31620,290 +31386,6 @@
         ]
       }
     },
-    "/api/v1/push/subscribe": {
-      "post": {
-        "description": "Register a push subscription for the current user.\n\nArgs:\n    body: Push subscription data from the browser\n    user: Current authenticated user\n    db: Database session\n    device_name: Optional friendly name for the device\n\nReturns:\n    Created subscription details\n\nRaises:\n    HTTPException 409: If endpoint already registered to another user",
-        "operationId": "subscribe_to_push_api_v1_push_subscribe_post",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "device_name",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "maxLength": 100,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Device Name"
-            }
-          },
-          {
-            "in": "cookie",
-            "name": "access_token",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Access Token"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PushSubscriptionCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PushSubscriptionResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Subscribe To Push",
-        "tags": [
-          "Push Notifications"
-        ]
-      }
-    },
-    "/api/v1/push/subscriptions": {
-      "get": {
-        "description": "List all push subscriptions for the current user.\n\nArgs:\n    user: Current authenticated user\n    db: Database session\n    include_inactive: Whether to include inactive subscriptions\n\nReturns:\n    List of subscriptions",
-        "operationId": "list_push_subscriptions_api_v1_push_subscriptions_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "include_inactive",
-            "required": false,
-            "schema": {
-              "default": false,
-              "title": "Include Inactive",
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "cookie",
-            "name": "access_token",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Access Token"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PushSubscriptionListResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "List Push Subscriptions",
-        "tags": [
-          "Push Notifications"
-        ]
-      }
-    },
-    "/api/v1/push/subscriptions/{subscription_id}": {
-      "delete": {
-        "description": "Delete a specific push subscription by ID.\n\nArgs:\n    subscription_id: ID of the subscription to delete\n    user: Current authenticated user\n    db: Database session\n\nRaises:\n    HTTPException 404: If subscription not found or not owned by user",
-        "operationId": "delete_push_subscription_api_v1_push_subscriptions__subscription_id__delete",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "subscription_id",
-            "required": true,
-            "schema": {
-              "title": "Subscription Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "cookie",
-            "name": "access_token",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Access Token"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Delete Push Subscription",
-        "tags": [
-          "Push Notifications"
-        ]
-      }
-    },
-    "/api/v1/push/unsubscribe": {
-      "delete": {
-        "description": "Remove a push subscription.\n\nArgs:\n    endpoint: The push subscription endpoint URL to unsubscribe\n    user: Current authenticated user\n    db: Database session",
-        "operationId": "unsubscribe_from_push_api_v1_push_unsubscribe_delete",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "endpoint",
-            "required": true,
-            "schema": {
-              "maxLength": 500,
-              "title": "Endpoint",
-              "type": "string"
-            }
-          },
-          {
-            "in": "cookie",
-            "name": "access_token",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Access Token"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Unsubscribe From Push",
-        "tags": [
-          "Push Notifications"
-        ]
-      }
-    },
-    "/api/v1/push/vapid-public-key": {
-      "get": {
-        "description": "Get VAPID public key for browser push subscription.\n\nThis endpoint is public (no auth required) as the key is needed\nbefore the user can subscribe to push notifications.\n\nReturns:\n    VAPID public key (base64url encoded) and enabled status",
-        "operationId": "get_vapid_public_key_api_v1_push_vapid_public_key_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VapidPublicKeyResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Get Vapid Public Key",
-        "tags": [
-          "Push Notifications"
-        ]
-      }
-    },
     "/api/v1/rag/qa": {
       "post": {
         "description": "Answer a question from the documents of the caller, with citations.\nIf LLM is unavailable, returns concatenated context as answer.\nSupports SSE streaming when stream=true.",
@@ -33318,7 +32800,7 @@
     },
     "/api/v1/settings/notifications": {
       "get": {
-        "description": "Get notification settings for the current user (Task #86).",
+        "description": "Get notification settings for the current user.",
         "operationId": "get_notification_settings_api_v1_settings_notifications_get",
         "parameters": [
           {
@@ -33374,7 +32856,7 @@
         ]
       },
       "put": {
-        "description": "Update notification settings for the current user (Task #86).",
+        "description": "Update notification settings for the current user.",
         "operationId": "update_notification_settings_api_v1_settings_notifications_put",
         "parameters": [
           {
@@ -33440,77 +32922,9 @@
         ]
       }
     },
-    "/api/v1/settings/notifications/preview": {
-      "post": {
-        "description": "Send a test notification to verify settings (Task #86).",
-        "operationId": "send_notification_preview_api_v1_settings_notifications_preview_post",
-        "parameters": [
-          {
-            "name": "access_token",
-            "in": "cookie",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Access Token"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NotificationPreviewRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationPreviewResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "APIKeyHeader": []
-          },
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Send Notification Preview",
-        "tags": [
-          "Settings"
-        ]
-      }
-    },
     "/api/v1/settings/notifications/unsubscribe/{token}": {
       "post": {
-        "description": "One-click unsubscribe from notifications via token (Task #86).",
+        "description": "One-click unsubscribe from notifications via token.",
         "operationId": "unsubscribe_by_token_api_v1_settings_notifications_unsubscribe__token__post",
         "parameters": [
           {
@@ -36323,7 +35737,7 @@
     },
     "/metrics": {
       "get": {
-        "description": "Prometheus-compatible metrics endpoint (TASK-017).\n\nReturns application metrics in Prometheus text format.",
+        "description": "Prometheus-compatible metrics endpoint.\n\nReturns application metrics in Prometheus text format.",
         "operationId": "metrics_endpoint_metrics_get",
         "responses": {
           "200": {
@@ -37509,156 +36923,210 @@
           }
         }
       }
+    },
+    "/api/v1/settings/notifications/test": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Send Test Letter",
+        "description": "Send the caller a letter of the kind an alert is.",
+        "operationId": "send_test_letter_api_v1_settings_notifications_test_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          },
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationTestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "tags": [
     {
-      "description": "Semantic property search with filters, ranking, and pagination",
-      "name": "Search"
+      "name": "Search",
+      "description": "Semantic property search with filters, ranking, and pagination"
     },
     {
-      "description": "Conversational AI assistant for property queries",
-      "name": "Chat"
+      "name": "Chat",
+      "description": "Conversational AI assistant for property queries"
     },
     {
-      "description": "Document upload and Q&A with citations",
-      "name": "RAG"
+      "name": "RAG",
+      "description": "Document upload and Q&A with citations"
     },
     {
-      "description": "Mortgage, TCO, investment, commute, valuation, and other calculators",
-      "name": "Tools"
+      "name": "Tools",
+      "description": "Mortgage, TCO, investment, commute, valuation, and other calculators"
     },
     {
-      "description": "v5.1: AI price forecast with multi-year projection and neighborhood one-liner",
-      "name": "Valuation"
+      "name": "Valuation",
+      "description": "v5.1: AI price forecast with multi-year projection and neighborhood one-liner"
     },
     {
-      "description": "Property favorites and watchlist",
-      "name": "Favorites"
+      "name": "Favorites",
+      "description": "Property favorites and watchlist"
     },
     {
-      "description": "Organize favorites into named collections",
-      "name": "Collections"
+      "name": "Collections",
+      "description": "Organize favorites into named collections"
     },
     {
-      "description": "Save search queries with alert settings",
-      "name": "Saved Searches"
+      "name": "Saved Searches",
+      "description": "Save search queries with alert settings"
     },
     {
-      "description": "Saved filter configurations",
-      "name": "Filter Presets"
+      "name": "Filter Presets",
+      "description": "Saved filter configurations"
     },
     {
-      "description": "Price history, trends, indicators, and area insights",
-      "name": "Market Analytics"
+      "name": "Market Analytics",
+      "description": "Price history, trends, indicators, and area insights"
     },
     {
-      "description": "Comparative Market Analysis reports",
-      "name": "CMA"
+      "name": "CMA",
+      "description": "Comparative Market Analysis reports"
     },
     {
-      "description": "Market anomaly detection and management",
-      "name": "Anomalies"
+      "name": "Anomalies",
+      "description": "Market anomaly detection and management"
     },
     {
-      "description": "Property lead scoring system",
-      "name": "Lead Scoring"
+      "name": "Lead Scoring",
+      "description": "Property lead scoring system"
     },
     {
-      "description": "Investment property analysis and report generation",
-      "name": "Investment"
+      "name": "Investment",
+      "description": "Investment property analysis and report generation"
     },
     {
-      "description": "Real estate agent and broker management",
-      "name": "Agents"
+      "name": "Agents",
+      "description": "Real estate agent and broker management"
     },
     {
-      "description": "Agent performance metrics and coaching",
-      "name": "Agent Analytics"
+      "name": "Agent Analytics",
+      "description": "Agent performance metrics and coaching"
     },
     {
-      "description": "Document upload, download, and management",
-      "name": "Documents"
+      "name": "Documents",
+      "description": "Document upload, download, and management"
     },
     {
-      "description": "Electronic signature request workflow",
-      "name": "E-Signatures"
+      "name": "E-Signatures",
+      "description": "Electronic signature request workflow"
     },
     {
-      "description": "Incoming webhook endpoints",
-      "name": "Webhooks"
+      "name": "Webhooks",
+      "description": "Incoming webhook endpoints"
     },
     {
-      "description": "External data source configuration and sync",
-      "name": "Data Sources"
+      "name": "Data Sources",
+      "description": "External data source configuration and sync"
     },
     {
-      "description": "Bulk import and export job management",
-      "name": "Bulk Jobs"
+      "name": "Bulk Jobs",
+      "description": "Bulk import and export job management"
     },
     {
-      "description": "Export properties to CSV, Excel, JSON",
-      "name": "Export"
+      "name": "Export",
+      "description": "Export properties to CSV, Excel, JSON"
     },
     {
-      "description": "Data ingestion, reindexing, and system administration",
-      "name": "Admin"
+      "name": "Admin",
+      "description": "Data ingestion, reindexing, and system administration"
     },
     {
-      "description": "Audit log querying",
-      "name": "Audit"
+      "name": "Audit",
+      "description": "Audit log querying"
     },
     {
-      "description": "Application settings",
-      "name": "Settings"
+      "name": "Settings",
+      "description": "Application settings"
     },
     {
-      "description": "User profile management",
-      "name": "Profile"
+      "name": "Profile",
+      "description": "User profile management"
     },
     {
-      "description": "Search relevance ratings and feedback metrics",
-      "name": "Feedback"
+      "name": "Feedback",
+      "description": "Search relevance ratings and feedback metrics"
     },
     {
-      "description": "API key authentication",
-      "name": "Auth"
+      "name": "Auth",
+      "description": "API key authentication"
     },
     {
-      "description": "JWT-based user authentication (register, login, refresh)",
-      "name": "JWT Auth"
+      "name": "JWT Auth",
+      "description": "JWT-based user authentication (register, login, refresh)"
     },
     {
-      "description": "Per-task LLM model preferences",
-      "name": "Model Preferences"
+      "name": "Model Preferences",
+      "description": "Per-task LLM model preferences"
     },
     {
-      "description": "Property ranking algorithm configuration",
-      "name": "Ranking Configuration"
+      "name": "Ranking Configuration",
+      "description": "Property ranking algorithm configuration"
     },
     {
-      "description": "System prompt templates and rendering",
-      "name": "Prompt Templates"
+      "name": "Prompt Templates",
+      "description": "System prompt templates and rendering"
     },
     {
-      "description": "MCP connector allowlist governance",
-      "name": "MCP Admin"
+      "name": "MCP Admin",
+      "description": "MCP connector allowlist governance"
     },
     {
-      "description": "MCP connector audit log management",
-      "name": "MCP Audit"
+      "name": "MCP Audit",
+      "description": "MCP connector audit log management"
     },
     {
-      "description": "Prometheus metrics and health checks",
-      "name": "Monitoring"
+      "name": "Monitoring",
+      "description": "Prometheus metrics and health checks"
     },
     {
-      "description": "Web push notification subscriptions",
-      "name": "Push Notifications"
-    },
-    {
-      "description": "User behavior and activity tracking",
-      "name": "User Activity Analytics"
+      "name": "User Activity Analytics",
+      "description": "User behavior and activity tracking"
     }
   ]
 }

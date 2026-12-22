@@ -1,5 +1,5 @@
 /**
- * Accessibility tests for interactive UI components (Task #61).
+ * Accessibility tests for interactive UI components.
  *
  * Uses jest-axe to verify WCAG 2.1 AA compliance for all shared UI primitives.
  */

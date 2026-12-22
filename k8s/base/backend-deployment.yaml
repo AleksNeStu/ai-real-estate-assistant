@@ -1,5 +1,5 @@
 # Base Kubernetes Deployment for PropVector AI Demo Backend
-# (TASK-017: Production Deployment Optimization)
+# (Production Deployment Optimization)
 
 apiVersion: v1
 kind: ConfigMap
@@ -176,8 +176,7 @@ spec:
         # for that shape. Closing the writable-root-filesystem advisory
         # therefore needs the APPLICATION's relative write paths to become
         # absolute paths under a writable volume - an application change,
-        # not a manifest change. That change is TaskMaster #207, with every
-        # write path listed; until it lands, this advisory is an accepted
+        # not a manifest change. Until then this advisory is an accepted
         # exception with the measurement above as its reason.
         securityContext:
           allowPrivilegeEscalation: false

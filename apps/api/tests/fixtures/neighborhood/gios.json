@@ -3,7 +3,7 @@
     "provider": "GIOŚ — Główny Inspektorat Ochrony Środowiska (Chief Inspectorate of Environmental Protection)",
     "url_shape": "GET {base}/station/findAll?page=N&size=100 · /station/sensors/{id} · /data/getData/{id} · /aqindex/getIndex/{id}",
     "recorded_at": "2026-11-23",
-    "recorded_for": "TaskMaster #114 - the official register is the default source of the air quality adapter",
+    "recorded_for": "the official register is the default source of the air quality adapter",
     "note": "The official answers, recorded live. The station list is recorded page by page; the page that carries the Kraków stations is kept, and the other pages are recorded as the empty answer the client reads after them. The measurements are the one-hour means the service publishes, in µg/m³."
   },
   "responses": {

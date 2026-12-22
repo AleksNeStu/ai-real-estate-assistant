@@ -1,5 +1,5 @@
 """
-Model Preference Service (Task #87).
+Model Preference Service.
 
 This service provides:
 - CRUD operations for task-specific model preferences

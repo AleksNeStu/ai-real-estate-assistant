@@ -122,7 +122,7 @@ class LlmProviderFields(BaseModel):
         description="Provider fallback order (e.g., openai,anthropic,google)",
     )
 
-    # Google Routes API for commute time analysis (TASK-021)
+    # Google Routes API for commute time analysis
     google_routes_api_key: Optional[str] = Field(
         default_factory=lambda: os.getenv("GOOGLE_ROUTES_API_KEY"),
         description="API key for Google Routes API (commute time calculations)",

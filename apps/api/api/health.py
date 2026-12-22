@@ -399,7 +399,7 @@ async def get_health_status(include_dependencies: bool = True) -> HealthCheckRes
             health_result: DependencyHealth = result  # type: ignore[assignment]
             dependencies[health_result.name] = health_result
 
-    # Include circuit breaker states (Task #96)
+    # Include circuit breaker states
     breaker_states = get_all_breaker_states()
     circuit_breakers: dict[str, DependencyHealth] = {}
     for name, state in breaker_states.items():

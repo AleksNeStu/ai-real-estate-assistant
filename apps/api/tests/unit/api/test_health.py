@@ -19,8 +19,8 @@ from api.health import (
     require_healthy,
 )
 
-# The two health tests below were marked `xfail(strict=False)` for years
-# (F-20260903-01 / F-20260903-02), which meant they could never fail the
+# The two health tests below were marked `xfail(strict=False)` for years,
+# which meant they could never fail the
 # build — and therefore documented nothing. They are now ordinary, enforcing
 # tests on every platform: the dependency checks are patched on the module
 # object, and the slow check's sleep outlasts both timers, so the outcome
@@ -227,8 +227,6 @@ async def test_get_health_status_unhealthy_when_vector_store_unhealthy(monkeypat
     installed there, while on a machine without it the same test passed for the
     wrong reason (the check reported "not initialized"). Replacing the check
     itself makes the outcome identical on every platform.
-
-    See F-20260903-01 in the findings ledger and TaskMaster #20.
     """
     settings = SimpleNamespace(version="9.9.9", database_url=None)
 
@@ -370,8 +368,7 @@ async def test_get_health_status_marks_slow_dependency_degraded(monkeypatch):
     """A slow dependency check must not block the response and must be DEGRADED.
 
     The dependency checks are patched on the module OBJECT, not through a dotted
-    import path — see the note on the test above. See F-20260903-02 in the
-    findings ledger and TaskMaster #20.
+    import path — see the note on the test above.
     """
     settings = SimpleNamespace(version="1.0.0")
 

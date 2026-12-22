@@ -5,8 +5,8 @@ This service implements the lead scoring algorithm with:
 - Search activity scoring
 - Engagement scoring
 - Intent scoring
-- Budget fit analysis (Task #113)
-- Urgency scoring from timeline signals (Task #113)
+- Budget fit analysis
+- Urgency scoring from timeline signals
 - Composite scoring with explainability
 
 The package is split along the seams of the concern:

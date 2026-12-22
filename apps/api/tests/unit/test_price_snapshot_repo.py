@@ -1,6 +1,6 @@
 """Unit tests for PriceSnapshotRepository.
 
-Task #38: Price History & Trends
+Price History & Trends
 """
 
 from datetime import UTC, datetime, timedelta

@@ -1,5 +1,5 @@
 """
-Tests for Prometheus metrics endpoint enhancements (Task #57).
+Tests for Prometheus metrics endpoint enhancements.
 """
 
 from unittest.mock import MagicMock

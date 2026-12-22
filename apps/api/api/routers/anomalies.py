@@ -112,14 +112,14 @@ async def stream_anomalies(
         consecutive_errors = 0
         max_consecutive_errors = 3
 
-        # Send initial connection message with retry directive (Task #74)
+        # Send initial connection message with retry directive
         initial_backoff = calculate_backoff(0)
         yield format_sse_retry(initial_backoff)
         yield f"data: {json.dumps({'type': 'connected'})}\n\n"
 
         while True:
             try:
-                # Send heartbeat if needed (Task #74)
+                # Send heartbeat if needed
                 current_time = time.time()
                 if current_time - last_heartbeat >= heartbeat_config.interval_seconds:
                     yield format_sse_heartbeat()
@@ -149,7 +149,7 @@ async def stream_anomalies(
                 consecutive_errors += 1
                 logger.error("Error in anomaly stream: %s", sanitize_for_log(e))
 
-                # Calculate backoff with exponential increase (Task #74)
+                # Calculate backoff with exponential increase
                 backoff_ms = calculate_backoff(consecutive_errors)
                 yield format_sse_retry(backoff_ms)
                 error_payload = json.dumps({"type": "error", "message": str(e)})
@@ -170,7 +170,7 @@ async def stream_anomalies(
                 # Wait with exponential backoff
                 await asyncio.sleep(backoff_ms / 1000.0)
 
-    # Return streaming response with enhanced headers (Task #74)
+    # Return streaming response with enhanced headers
     return StreamingResponse(
         event_generator(),
         media_type="text/event-stream",

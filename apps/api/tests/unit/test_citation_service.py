@@ -1,6 +1,6 @@
 """Tests for CitationService - Enhanced citation processing.
 
-Task #65: Citation Quality Enhancement
+Citation Quality Enhancement
 """
 
 import pytest

@@ -268,7 +268,7 @@ async def refresh_token(
     return TokenResponse(access_token=new_access_token, ...)
 ```
 
-## Account Lockout (Task #47)
+## Account Lockout
 
 The system implements account lockout after failed login attempts:
 
@@ -552,7 +552,7 @@ async def refresh_token(
     return TokenResponse(access_token=new_access_token, ...)
 ```
 
-## Account Lockout (Task #47)
+## Account Lockout
 
 The system implements account lockout after failed login attempts:
 

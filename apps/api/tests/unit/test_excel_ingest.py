@@ -1,5 +1,5 @@
 """
-Tests for Excel file upload and ingestion endpoints (Task #48).
+Tests for Excel file upload and ingestion endpoints.
 
 Covers:
 - Direct file upload endpoint

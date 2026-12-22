@@ -1,4 +1,4 @@
-"""The public API contract gate (Task #97 wrote the check, Task #100 made it a gate).
+"""The public API contract gate.
 
 The script exports the OpenAPI schema of the application and compares it with
 the committed baseline - `docs/api-v1-baseline.json` - and tells the caller

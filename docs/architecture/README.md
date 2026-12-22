@@ -125,7 +125,7 @@ providers are imported lazily, so a deployment only loads what it uses.
 
 ## Quick Links
 
-- [Developer Setup Guide](../development/QUICKSTART.md)
+- [Developer Setup Guide](../guides/local-development.md)
 - [API Documentation](../api/README.md)
-- [Testing Guide](../testing/README.md)
+- [Testing Guide](../testing/TESTING_GUIDE.md)
 - [Deployment Guide](../deployment/DEPLOYMENT.md)

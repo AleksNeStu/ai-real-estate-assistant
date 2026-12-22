@@ -1,5 +1,5 @@
 """
-Agent/Broker system repository classes (Task #45).
+Agent/Broker system repository classes.
 
 Provides repositories for AgentProfile, AgentListing,
 AgentInquiry, and ViewingAppointment models.

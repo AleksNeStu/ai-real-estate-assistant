@@ -1,5 +1,5 @@
 """
-Tests for rate limiting middleware (Task #62).
+Tests for rate limiting middleware.
 """
 
 import pytest

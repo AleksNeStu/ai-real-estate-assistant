@@ -22,7 +22,7 @@ from db.database import Base
 from .auth import User
 
 # =============================================================================
-# Data Source Management Models (Task #79)
+# Data Source Management Models
 # =============================================================================
 
 
@@ -146,7 +146,7 @@ class DataSourceSyncHistory(Base):
 
 
 # =============================================================================
-# Bulk Import/Export Job Models (Task #80)
+# Bulk Import/Export Job Models
 # =============================================================================
 
 

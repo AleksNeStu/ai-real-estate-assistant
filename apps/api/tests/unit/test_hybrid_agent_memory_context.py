@@ -1,5 +1,5 @@
 """
-The assistant reads the buyer's memory back (Task #80).
+The assistant reads the buyer's memory back.
 
 The invariant under test: a buyer with no facts gets EXACTLY the prompt they
 got before the memory existed - not nearly, not a prompt with an empty header.
@@ -405,7 +405,7 @@ class TestTheMemoryIsDataNotATemplate:
 
 
 class TestTheRecordIsNeverAnInstruction:
-    """The buyer's record is data, so it never rides the system role (Task #151)."""
+    """The buyer's record is data, so it never rides the system role."""
 
     def test_the_record_reaches_the_prompt_in_a_human_message(self, chain_agent, memory_block):
         analysis = QueryAnalysis(
@@ -546,7 +546,7 @@ WEB_PAGE = "Flat on Orla, Krakow: 65 m2, 3 rooms, 850000 PLN.\n"
 
 
 class TestTheWebBranchCarriesTheRecord:
-    """The web branch used to drop the buyer's record (Task #158).
+    """The web branch used to drop the buyer's record.
 
     `_process_with_web_search` took no buyer_memory, so the record the router
     passed down never reached the research - a buyer who had told the

@@ -315,8 +315,6 @@ Both workflows run the same tests, just with different parallelization strategie
 ## Getting Help
 
 ### Documentation
-- [Test Optimization Guide](./TEST_OPTIMIZATION.md) - Technical details
-- [Parallel Testing Summary](./PARALLEL_TESTING_SUMMARY.md) - Implementation details
 - [Scripts README](../../scripts/README.md) - Script documentation
 
 ### Common Issues

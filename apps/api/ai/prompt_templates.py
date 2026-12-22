@@ -222,7 +222,7 @@ _TEMPLATES: tuple[PromptTemplate, ...] = (
             ),
         ),
     ),
-    # TASK-023: AI Listing Generator Templates
+    # AI Listing Generator Templates
     PromptTemplate(
         id="listing_description_v2_llm",
         title="Full property description generator",

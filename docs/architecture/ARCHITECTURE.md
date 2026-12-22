@@ -107,7 +107,7 @@ The digest system bridges raw property data and user notifications.
 
 ## Quality Gates
 - Static analysis: ruff (lint) in CI; mypy is configured in `apps/api/pyproject.toml` but
-  is not run by the pipeline; a custom RuleEngine lives in `rules/`.
+  is not run by the pipeline.
 - RuleEngine scope: ignores translation/templates; enforces max line length and no secrets.
 - Coverage targets: unit ≥85%, integration ≥70% — the thresholds the pipeline
   reports on its coverage artifacts.

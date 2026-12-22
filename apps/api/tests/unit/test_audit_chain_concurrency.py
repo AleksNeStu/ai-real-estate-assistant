@@ -1,4 +1,4 @@
-"""The audit chain under concurrent writes (TaskMaster #104).
+"""The audit chain under concurrent writes.
 
 Measured on the live demo: 678 entries shared their tip with another
 entry, so the log was a forest instead of a line. Two writers read the

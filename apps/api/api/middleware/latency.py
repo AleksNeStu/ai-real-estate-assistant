@@ -1,5 +1,5 @@
 """
-P95 latency monitoring middleware for search and chat endpoints (Task #120).
+P95 latency monitoring middleware for search and chat endpoints.
 
 Tracks request durations per endpoint-group in a sliding window and computes
 real-time p95 values.  SLA targets:

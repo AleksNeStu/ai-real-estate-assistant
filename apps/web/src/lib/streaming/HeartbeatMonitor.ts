@@ -1,7 +1,7 @@
 /**
  * Heartbeat monitor for detecting stalled SSE connections.
  *
- * Task #74: Response Streaming Improvements
+ * Response Streaming Improvements
  */
 
 /**

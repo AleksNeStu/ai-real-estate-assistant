@@ -1,7 +1,7 @@
 """
 Tests for the model a tool speaks with.
 
-Task #37: five tools built their own LLM instead of using the one the
+five tools built their own LLM instead of using the one the
 application resolved, so on the demo - which has no provider key - every
 one of them died with "Zhipu AI API key required" while the rest of the
 application ran on the mock model.

@@ -1,5 +1,5 @@
 """
-Enrichment Cache (Task #78).
+Enrichment Cache.
 
 This module provides TTL-based caching for enrichment results,
 following the ResponseCache pattern from apps/api/utils/response_cache.py.

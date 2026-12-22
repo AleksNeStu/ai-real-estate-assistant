@@ -1,7 +1,7 @@
 /**
  * Tests for ReconnectingEventSource.
  *
- * Task #74: Response Streaming Improvements
+ * Response Streaming Improvements
  */
 
 import { ReconnectingEventSource, createReconnectingEventSource } from '../ReconnectingEventSource';

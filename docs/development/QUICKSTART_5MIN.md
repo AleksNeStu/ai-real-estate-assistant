@@ -129,11 +129,11 @@ All checks passed. Open http://localhost:3082 to start chatting.
 
 ### Going Further
 
-- [Developer setup (local without Docker)](QUICKSTART.md)
+- [Developer setup (local without Docker)](../guides/local-development.md)
 - [Full Docker options (Ollama, GPU, web search)](../guides/local-development.md)
-- [Troubleshooting](TROUBLESHOOTING.md)
+- [Troubleshooting](../guides/troubleshooting.md)
 - [Architecture overview](../architecture/ARCHITECTURE.md)
-- [Contributing guide](CONTRIBUTING.md)
+- [Contributing guide](../../CONTRIBUTING.md)
 
 ### Stop & Clean Up
 

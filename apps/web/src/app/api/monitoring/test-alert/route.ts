@@ -1,5 +1,5 @@
 /**
- * Proxy for /monitoring/test-alert endpoint (Task #57)
+ * Proxy for /monitoring/test-alert endpoint
  * Test alert endpoint for monitoring notifications.
  */
 

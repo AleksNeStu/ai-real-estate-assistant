@@ -211,7 +211,7 @@ async def rag_qa(
     # Get request_id from middleware for correlation
     request_id = getattr(req.state, "request_id", None) or str(uuid.uuid4())
 
-    # Check response cache for non-streaming requests (Task #55)
+    # Check response cache for non-streaming requests
     cache = getattr(req.app.state, "response_cache", None)
     if cache and not rag_request.stream:
         body_hash = hashlib.sha256(
@@ -395,7 +395,7 @@ async def rag_qa(
             content = getattr(msg, "content", str(msg))
             base_response["answer"] = content
             base_response["llm_used"] = True
-            # Cache non-streaming RAG response (Task #55)
+            # Cache non-streaming RAG response
             if cache:
                 await cache.set(req, data=base_response, status_code=200, body_hash=body_hash)
             return base_response
@@ -417,7 +417,7 @@ async def rag_qa(
     snippet = context[:500]
     base_response["answer"] = snippet
     base_response["llm_used"] = False
-    # Cache non-streaming fallback response (Task #55)
+    # Cache non-streaming fallback response
     if cache:
         await cache.set(req, data=base_response, status_code=200, body_hash=body_hash)
     return base_response

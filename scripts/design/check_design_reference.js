@@ -1,5 +1,5 @@
 /**
- * The check of the design reference (Task #67).
+ * The check of the design reference.
  *
  * The reference is the prototype the application is ported from. Three
  * things have to hold for it to be worth comparing with the application:
@@ -31,7 +31,7 @@ const GLOBALS_CSS = path.join(ROOT, "apps", "web", "src", "app", "globals.css");
 const README = path.join(ROOT, "README.md");
 const DESIGN_ASSETS = path.join(ROOT, "assets", "design");
 
-// The pages that carry the story - the scope of Task #67.
+// The pages that carry the story - the scope.
 const SCOPE = [
   "Landing",
   "Search",

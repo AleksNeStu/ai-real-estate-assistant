@@ -6,7 +6,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 # =============================================================================
-# Lead Scoring System Schemas (Task #55)
+# Lead Scoring System Schemas
 # =============================================================================
 
 LeadStatusType = Literal["new", "contacted", "qualified", "converted", "lost"]
@@ -435,7 +435,7 @@ class RecalculateScoresResponse(BaseModel):
 
 
 # =============================================================================
-# Task #113: Prioritized Lead Scoring Schemas
+# Prioritized Lead Scoring Schemas
 # =============================================================================
 
 

@@ -1,5 +1,5 @@
 """
-Verification tests for Excel Data Loader integration (Task #53).
+Verification tests for Excel Data Loader integration.
 
 Validates that DataLoaderExcel, source tagging, delete_by_source, and
 PropertyCollection metadata tracking all work correctly.

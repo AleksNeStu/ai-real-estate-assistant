@@ -18,7 +18,7 @@
  * The page carries the compiled CSS of the product's own `globals.css`, so a
  * token that changes in the code changes in the artifact on the next build.
  *
- * Zero arguments (Rule 249). Run it from anywhere:
+ * Zero arguments. Run it from anywhere:
  *
  *     node scripts/design/build_design_system.js
  *

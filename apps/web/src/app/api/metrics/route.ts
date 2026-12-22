@@ -1,5 +1,5 @@
 /**
- * Proxy for /metrics endpoint (Task #57)
+ * Proxy for /metrics endpoint
  * Prometheus metrics endpoint (text/plain).
  */
 

@@ -27,7 +27,7 @@ class AccessAuthFields(BaseModel):
         default_factory=lambda: int(os.getenv("API_RATE_LIMIT_RPM", "600"))
     )
 
-    # Filter preset limits (Task #75)
+    # Filter preset limits
     max_filter_presets_per_user: int = Field(
         default=20,
         description="Maximum number of filter presets per user",
@@ -78,7 +78,7 @@ class AccessAuthFields(BaseModel):
         description="Refresh token expiration time in days",
     )
 
-    # Account Lockout (Task #47: Auth Security Hardening)
+    # Account Lockout (Auth Security Hardening)
     auth_lockout_max_attempts: int = Field(
         default_factory=lambda: int(os.getenv("AUTH_LOCKOUT_MAX_ATTEMPTS", "5")),
         description="Maximum failed login attempts before account lockout",

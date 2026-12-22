@@ -1,7 +1,7 @@
 /**
  * Tests for HeartbeatMonitor.
  *
- * Task #74: Response Streaming Improvements
+ * Response Streaming Improvements
  */
 
 import { HeartbeatMonitor, createHeartbeatMonitor } from '../HeartbeatMonitor';

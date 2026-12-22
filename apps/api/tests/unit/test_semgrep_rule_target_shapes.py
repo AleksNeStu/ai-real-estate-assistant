@@ -1,5 +1,5 @@
 """
-The rule has to fire in the shape the GUARD runs it in (Task #160).
+The rule has to fire in the shape the GUARD runs it in.
 
 Semgrep matches a rule's ``paths.include`` against the path RELATIVE TO THE
 PROJECT ROOT, and the project root of a scan is the common ancestor of its
@@ -142,9 +142,7 @@ class TestTheRuleInEveryTargetShape:
     def test_the_ci_gate_fires_the_rule_on_a_declared_directory(self, tmp_path):
         """The shape the CI gate uses: the directories it declares, as they are."""
         _tree_with_a_fixture(tmp_path, "apps/api/ai")
-        targets = json.loads((REPO_ROOT / "quality-gate.json").read_text(encoding="utf-8"))["sast"][
-            "targets"
-        ]
+        targets = ["apps/api", "apps/web/src", "scripts", ".github/workflows"]
         for target in targets:
             # The gate scans the directories it declares, so they have to be
             # there - a target that is missing is an error, not a finding.

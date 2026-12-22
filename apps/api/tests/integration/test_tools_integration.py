@@ -88,31 +88,31 @@ def mock_vector_store():
 
 def test_create_property_tools(mock_vector_store):
     tools = create_property_tools(mock_vector_store)
-    # Task #114: Added CommuteTool, MultiOriginCommuteTool
-    # Task #115: Added NegotiationTool
+    # Added CommuteTool, MultiOriginCommuteTool
+    # Added NegotiationTool
     # v5.1: Added PriceForecastTool and NeighborhoodSummaryTool
     assert len(tools) == 20
     assert isinstance(tools[0], MortgageCalculatorTool)
     assert isinstance(tools[1], TCOCalculatorTool)
     assert isinstance(tools[2], InvestmentCalculatorTool)
-    assert isinstance(tools[3], AdvancedInvestmentTool)  # Task #39
-    assert isinstance(tools[4], RentVsBuyCalculatorTool)  # Task #42
+    assert isinstance(tools[3], AdvancedInvestmentTool)
+    assert isinstance(tools[4], RentVsBuyCalculatorTool)
     assert isinstance(tools[5], NeighborhoodQualityIndexTool)
     assert isinstance(tools[6], PropertyComparisonTool)
     assert isinstance(tools[7], PriceAnalysisTool)
     assert isinstance(tools[8], LocationAnalysisTool)
-    # TASK-021: Commute tools
+    # Commute tools
     assert isinstance(tools[9], CommuteTimeAnalysisTool)
     assert isinstance(tools[10], CommuteRankingTool)
-    # Task #114: OSRM-based commute tools
+    # OSRM-based commute tools
     from tools.commute_tool import CommuteTool, MultiOriginCommuteTool
     from tools.negotiation_tool import NegotiationTool
 
     assert isinstance(tools[11], CommuteTool)
     assert isinstance(tools[12], MultiOriginCommuteTool)
-    # Task #115: Negotiation helper
+    # Negotiation helper
     assert isinstance(tools[13], NegotiationTool)
-    # TASK-023: AI Listing Generator tools
+    # AI Listing Generator tools
     assert isinstance(tools[14], PropertyDescriptionGeneratorTool)
     assert isinstance(tools[15], HeadlineGeneratorTool)
     assert isinstance(tools[16], SocialMediaContentGeneratorTool)

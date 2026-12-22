@@ -1,5 +1,5 @@
 """
-MCP Context Management for request correlation (Task #69).
+MCP Context Management for request correlation.
 
 This module provides context management for propagating request IDs
 across MCP connector calls using contextvars. This enables:

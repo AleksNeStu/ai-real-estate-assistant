@@ -85,7 +85,7 @@ measured, are published on the site:
 | `19` LLM providers | 17 answer over the internet with a key, 2 run on your own machine (Ollama and any OpenAI-compatible runtime) |
 | `8` deployment targets | A self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes — 2 of them deployed by the CI on its own |
 | `9` languages | English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish, Ukrainian |
-| `7` deployment recipes · `5` compose files · `6` workflows | the documents, the stacks and the pipeline that ship it |
+| `7` deployment recipes · `5` compose files · `5` workflows | the documents, the stacks and the pipeline that ship it |
 
 ## What it does
 
@@ -517,6 +517,6 @@ with the `[Commercial]` prefix and it reaches the same team.
 
 Made with Python, FastAPI and Next.js.
 
-Copyright © 2025-2026 [Alex Nesterovich](https://github.com/AleksNeStu)
+Copyright © 2025-2026 [NestLab Tech](https://nestlab.tech)
 
 </div>

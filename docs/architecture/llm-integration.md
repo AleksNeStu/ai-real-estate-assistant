@@ -207,18 +207,16 @@ below is the order the failures arrive in.
 | 3 | ``apps/api/config/settings/fields_llm_providers.py`` and ``apps/api/config/settings/models.py`` | the ``<slug>_api_key`` field, and the ``update_api_key()`` branch that rotates it in a running process | ``test_the_env_example_names_are_read_by_the_settings`` |
 | 4 | ``apps/api/utils/free_tier.py`` | ``PROVIDER_REGIONS[slug]`` (region + display name) and, for a provider that answers free, ``_PROVIDERS_BY_NAME[slug]`` with its ``_try_create_<slug>_free`` builder | the cascade skips a provider it cannot build, without saying why |
 | 5 | ``apps/api/api/health.py`` | ``check_llm_provider()`` appends the slug when its key is configured | the health endpoint reports fewer providers than the product answers from |
-| 6 | ``apps/api/utils/api_key_validator.py`` | a ``validate_<slug>`` branch and its entry in the ``validators`` map of ``validate_key()`` | the validator answers "unsupported provider" for a provider the product offers |
-| 7 | ``apps/api/.env.example`` | the key variable. The name is not always the slug in upper case: Grok is XAI, Qwen is DashScope, Zai is ZhipuAI, MiniMax answers to two names, and Ollama runs locally and needs no key at all | ``test_the_env_example_documents_every_provider`` |
-| 8 | ``apps/web/src/lib/__tests__/public-surfaces-truth.test.ts`` | the display name in ``PROVIDER_NAMES``, and in ``PROVIDER_NAMES_BY_LOCALE`` for a locale that translates it | the catalogue names the provider in English only |
-| 9 | the tracked documents that state the count: ``README.md``, ``docs/architecture/README.md``, ``docs/architecture/llm-integration.md``, ``docs/architecture/large-saas-overview.md``, ``docs/community/GROWTH_EXPERIMENTS.md``, ``docs/marketing/directory-submissions.md``, ``docs/marketing/materials.md``, ``docs/marketing/product-hunt.md``, ``docs/marketing/reddit-posts.md``, ``docs/marketing/show-hn.md``, ``docs/marketing/youtube-script.md`` | each one states the new count | the drift guard fails on every surface that still states the old number |
-| 10 | ``docs/architecture/llm-integration.md`` | the provider table, the sample output and this list | the doc names a provider the registry does not hold |
-| 11 | outside this repository: nest-solo's ``docs/architecture/credential-index.json`` | the row that names the credential - the name, the tier, the store, never the value | nobody can find where the credential lives |
+| 6 | ``apps/api/.env.example`` | the key variable. The name is not always the slug in upper case: Grok is XAI, Qwen is DashScope, Zai is ZhipuAI, MiniMax answers to two names, and Ollama runs locally and needs no key at all | ``test_the_env_example_documents_every_provider`` |
+| 7 | ``apps/web/src/lib/__tests__/public-surfaces-truth.test.ts`` | the display name in ``PROVIDER_NAMES``, and in ``PROVIDER_NAMES_BY_LOCALE`` for a locale that translates it | the catalogue names the provider in English only |
+| 8 | the tracked documents that state the count: ``README.md``, ``docs/architecture/README.md``, ``docs/architecture/llm-integration.md``, ``docs/architecture/large-saas-overview.md`` | each one states the new count | the drift guard fails on every surface that still states the old number |
+| 9 | ``docs/architecture/llm-integration.md`` | the provider table, the sample output and this list | the doc names a provider the registry does not hold |
 
 **What needs no edit.** ``apps/api/tests/unit/models/test_provider_catalogue.py``
 derives its expectations from the factory, so a provider added to the registry
 needs no change there: the module on disk, the class, the documented variable
 and the settings that read it are all compared against the registry itself.
-The count the public copy states belongs to the drift guard in step 8 and 9.
+The count the public copy states belongs to the drift guard in steps 7 and 8.
 
 ### The review matrix
 
@@ -233,12 +231,11 @@ the row red and names the file to change.
 | 1 | The visitor's picker groups by region | ``apps/api/utils/free_tier.py`` (``PROVIDER_REGIONS``) | yes | ``test_every_provider_has_a_region`` |
 | 2 | The free-tier cascade builds a client | ``apps/api/utils/free_tier.py`` (``_PROVIDERS_BY_NAME``) | yes | ``test_every_provider_can_answer_through_the_cascade`` |
 | 3 | The readiness check counts the configured providers | ``apps/api/api/health.py`` | yes | ``test_the_readiness_check_counts_every_provider`` |
-| 4 | Bring-your-own-key can be verified | ``apps/api/utils/api_key_validator.py`` | yes | ``test_every_provider_can_be_key_validated`` |
-| 5 | A model is budgeted with the provider's own context window | ``apps/api/ai/context_manager.py`` | yes | ``test_every_provider_has_a_context_window`` |
-| 6 | A model of every provider can be picked | ``apps/api/services/model_preference_service.py`` | yes | ``test_every_provider_is_in_the_model_catalogue`` |
-| 7 | The provider package exports every class | ``apps/api/models/providers/__init__.py`` | yes | ``test_every_provider_is_exported_from_the_package`` |
-| 8 | The public copy names every provider and states the count | ``apps/web/src/lib/__tests__/public-surfaces-truth.test.ts`` | yes | *the FAQ, the message catalogues, llms.txt, the twelve counted documents, the canonical list and the BYOK table* |
-| 9 | The key variable is documented and read by the settings | ``apps/api/.env.example`` · ``config/settings/fields_llm_providers.py`` | yes | ``test_the_env_example_documents_every_provider`` · ``test_the_env_example_names_are_read_by_the_settings`` |
+| 4 | A model is budgeted with the provider's own context window | ``apps/api/ai/context_manager.py`` | yes | ``test_every_provider_has_a_context_window`` |
+| 5 | A model of every provider can be picked | ``apps/api/services/model_preference_service.py`` | yes | ``test_every_provider_is_in_the_model_catalogue`` |
+| 6 | The provider package exports every class | ``apps/api/models/providers/__init__.py`` | yes | ``test_every_provider_is_exported_from_the_package`` |
+| 7 | The public copy names every provider and states the count | ``apps/web/src/lib/__tests__/public-surfaces-truth.test.ts`` | yes | *the FAQ, the message catalogues, llms.txt, the counted documents, the canonical list and the BYOK table* |
+| 8 | The key variable is documented and read by the settings | ``apps/api/.env.example`` · ``config/settings/fields_llm_providers.py`` | yes | ``test_the_env_example_documents_every_provider`` · ``test_the_env_example_names_are_read_by_the_settings`` |
 
 **What the matrix says about a surface that is not a list.** The readiness
 check does not count the local providers by their key - it finds them by

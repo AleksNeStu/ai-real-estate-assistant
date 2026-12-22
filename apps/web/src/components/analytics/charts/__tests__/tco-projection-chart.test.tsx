@@ -1,5 +1,5 @@
 /**
- * Tests for the TCO projection chart (Task #96).
+ * Tests for the TCO projection chart.
  *
  * The chart prints the milestone years under the line: the cumulative cost, the
  * equity built and the property value, each in the short money shape the chart

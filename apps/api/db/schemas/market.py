@@ -5,7 +5,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-# Price Snapshot Schemas (Task #38: Price History & Trends)
+# Price Snapshot Schemas (Price History & Trends)
 TrendDirectionType = Literal["increasing", "decreasing", "stable", "insufficient_data"]
 MarketTrendType = Literal["rising", "falling", "stable", "insufficient_data"]
 MarketListingType = Literal["sale", "rent"]

@@ -7,7 +7,7 @@ import messages from '../../messages/en.json';
 import { Button } from '@/components/ui/button';
 
 /**
- * Next.js App Router error boundary (Task #68).
+ * Next.js App Router error boundary.
  * Catches runtime errors in any page and shows a fallback UI.
  *
  * This boundary sits above the `[locale]` segment, so it renders outside the

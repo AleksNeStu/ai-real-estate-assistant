@@ -1,4 +1,4 @@
-"""Unit tests for notification preferences functionality (Task #86)."""
+"""Unit tests for notification preferences functionality."""
 
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock

@@ -1,4 +1,4 @@
-"""User Activity Analytics API endpoints (Task #82).
+"""User Activity Analytics API endpoints.
 
 This module provides endpoints for:
 - Aggregated activity metrics

@@ -1,5 +1,5 @@
 """
-Audit Log Service (Task #95).
+Audit Log Service.
 
 Provides tamper-evident database-backed audit logging with SHA-256 hash chains.
 """

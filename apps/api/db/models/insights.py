@@ -21,12 +21,12 @@ from db.database import Base
 from .auth import User
 
 # =============================================================================
-# User Activity Analytics Models (Task #82)
+# User Activity Analytics Models
 # =============================================================================
 
 
 class UserActivityEvent(Base):
-    """User activity events for analytics (Task #82).
+    """User activity events for analytics.
 
     Tracks feature usage, tool invocations, and custom events
     that are not covered by SearchEvent.
@@ -63,7 +63,7 @@ class UserActivityEvent(Base):
 
 
 # =============================================================================
-# Model Preferences Per Task (Task #87)
+# Model Preferences Per Task
 # =============================================================================
 
 # Task type enumeration for model preferences
@@ -71,7 +71,7 @@ TASK_TYPES = ("chat", "search", "tools", "analysis", "embedding")
 
 
 class TaskModelPreference(Base):
-    """Model preference per task type (Task #87).
+    """Model preference per task type.
 
     Allows users to configure different LLM models for different
     task types (chat, search, tools, analysis).
@@ -189,7 +189,7 @@ class CMAReportDB(Base):
 
 
 # =============================================================================
-# Audit Logging System (Task #95)
+# Audit Logging System
 # =============================================================================
 
 
@@ -260,7 +260,7 @@ class AuditLogEntry(Base):
 
 
 class SearchFeedback(Base):
-    """User relevance rating for search results (Task #118)."""
+    """User relevance rating for search results."""
 
     __tablename__ = "search_feedback"
 

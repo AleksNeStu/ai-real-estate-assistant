@@ -1,4 +1,4 @@
-"""Tests for profile router endpoints (Task #88: User Profile Management)."""
+"""Tests for profile router endpoints (User Profile Management)."""
 
 import contextlib
 import os

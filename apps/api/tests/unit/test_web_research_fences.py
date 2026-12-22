@@ -1,4 +1,4 @@
-"""The scraped page never rides the prompt as an order (Task #154).
+"""The scraped page never rides the prompt as an order.
 
 The web research agent splices the search results, the URLs and the
 extracted page text straight into its select and answer prompts. A page
@@ -357,7 +357,7 @@ class TestEveryPayloadStaysOutOfTheOrders:
 
 
 class TestTheBuyersRecordReachesTheWeb:
-    """The web branch used to drop the buyer's record (Task #158).
+    """The web branch used to drop the buyer's record.
 
     A buyer who had told the assistant their budget and the areas they ruled
     out was answered by the web branch as if they had told it nothing. The

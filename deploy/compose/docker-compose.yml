@@ -77,16 +77,16 @@ services:
       - vector_persist_enabled=${vector_persist_enabled:-false}
       - CHROMA_FORCE_FASTEMBED=${CHROMA_FORCE_FASTEMBED}
       - FORCE_FASTEMBED=${FORCE_FASTEMBED}
-      # Response Cache Configuration (TASK-017)
+      # Response Cache Configuration
       - CACHE_ENABLED=${CACHE_ENABLED:-true}
       - CACHE_TTL_SECONDS=${CACHE_TTL_SECONDS:-300}
       - CACHE_REDIS_URL=${CACHE_REDIS_URL:-redis://redis:6379}
       - CACHE_PREFIX=${CACHE_PREFIX:-api_cache}
       - CACHE_MAX_MEMORY_MB=${CACHE_MAX_MEMORY_MB:-100}
-      # Metrics Configuration (TASK-017)
+      # Metrics Configuration
       - METRICS_ENABLED=${METRICS_ENABLED:-true}
       - METRICS_PATH=${METRICS_PATH:-/metrics}
-      # Connection Pool Configuration (TASK-017)
+      # Connection Pool Configuration
       - DB_POOL_SIZE=${DB_POOL_SIZE:-10}
       - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-20}
       - DB_POOL_TIMEOUT_SECONDS=${DB_POOL_TIMEOUT_SECONDS:-30}

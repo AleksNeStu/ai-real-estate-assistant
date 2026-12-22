@@ -70,7 +70,7 @@ curl -fsS https://myname-aire-web.fly.dev/api/v1/health
 - **Vectors are in memory** (`VECTOR_PERSIST_ENABLED=false`) and the SQLite file is
   on the machine's ephemeral disk, so state is lost on redeploy and on auto-stop
   restarts. This matches the "constrained single host" recipe in
-  [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md).
+  [the deployment variants](VARIANTS.md).
 - **Why no volume yet.** A Fly volume is mounted root-owned (see the
   [Fly community thread](https://community.fly.io/t/no-permission-to-create-directory-in-mounted-volume/3111)),
   while the backend image runs as the non-root `appuser` and would not be able to
@@ -89,5 +89,5 @@ curl -fsS https://myname-aire-web.fly.dev/api/v1/health
 ## See also
 
 - [README.md](README.md) — the deployment index: every host, the ports and the health checks.
-- [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — the variants and the feature matrix.
+- [the deployment variants](VARIANTS.md) — the variants and the feature matrix.
 - [railway.md](railway.md) · [cloud-run.md](cloud-run.md) · [coolify.md](coolify.md) — the other platform recipes.

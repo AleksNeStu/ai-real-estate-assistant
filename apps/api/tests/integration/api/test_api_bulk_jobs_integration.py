@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 # the stub is installed cannot satisfy it - and the failure lands on whichever
 # line happens to import a `utils` submodule first. Importing the package for
 # real here makes the order explicit instead of accidental.
-import utils  # noqa: F401  quality-gate-allow: must load before the exporters stub below
+import utils  # noqa: F401  must load before the exporters stub below
 
 # Stub heavy dependencies before importing the router.
 # bulk_jobs imports api.dependencies which triggers agents→langchain→protobuf chain.
@@ -57,7 +57,7 @@ if "utils.exporters" not in sys.modules:
     sys.modules["utils.exporters"] = _exporters
 
 from api.routers import bulk_jobs  # noqa: E402
-from db.database import (  # noqa: E402  quality-gate-allow: must follow the stub install
+from db.database import (  # noqa: E402  must follow the stub install
     Base,
     create_engine,
     get_db,

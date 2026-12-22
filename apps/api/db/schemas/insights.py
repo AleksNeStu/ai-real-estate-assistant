@@ -6,7 +6,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
 # =============================================================================
-# CMA (Comparative Market Analysis) Schemas (Task #85)
+# CMA (Comparative Market Analysis) Schemas
 # =============================================================================
 
 # Type literals
@@ -196,7 +196,7 @@ class ComparableSearchResponse(BaseModel):
 
 
 # =============================================================================
-# Audit Log Schemas (Task #95)
+# Audit Log Schemas
 # =============================================================================
 
 
@@ -247,7 +247,7 @@ class ChainVerificationResponse(BaseModel):
 
 
 # ============================================================================
-# Task #118: Search Feedback & Relevance Rating
+# Search Feedback & Relevance Rating
 # ============================================================================
 
 

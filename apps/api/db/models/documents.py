@@ -21,7 +21,7 @@ from db.database import Base
 from .auth import User
 
 # =============================================================================
-# Document Management System Models (Task #43)
+# Document Management System Models
 # =============================================================================
 
 

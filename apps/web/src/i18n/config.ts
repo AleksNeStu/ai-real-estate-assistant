@@ -10,7 +10,7 @@ export type Locale = (typeof locales)[number];
  * the default the site opens in — the language every provider, every partner
  * and every AI reader understands — while Polish stays the home market: the
  * demo catalogue and the currency still come from it. Russian was brought back
- * to the maintained set on 2026-11-24 (Task #63): it now carries every key, so
+ * to the maintained set on 2026-11-24: it now carries every key, so
  * a new key lands in these three catalogues only.
  *
  * The other six keep the wording they were given. They still ship: their

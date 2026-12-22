@@ -169,13 +169,6 @@ describe('the public surfaces do not contradict the deployment', () => {
       'docs/architecture/README.md',
       'docs/architecture/llm-integration.md',
       'docs/architecture/large-saas-overview.md',
-      'docs/community/GROWTH_EXPERIMENTS.md',
-      'docs/marketing/directory-submissions.md',
-      'docs/marketing/materials.md',
-      'docs/marketing/product-hunt.md',
-      'docs/marketing/reddit-posts.md',
-      'docs/marketing/show-hn.md',
-      'docs/marketing/youtube-script.md',
     ];
 
     /** A dated row is a historical record, not a claim about today. */
@@ -348,7 +341,7 @@ describe('the public surfaces do not contradict the deployment', () => {
     });
 
     it('the developer guide carries the same list', () => {
-      const guide = readFileSync(join(REPO_ROOT, 'docs/community/DEVELOPER_GUIDE.md'), 'utf-8');
+      const guide = readFileSync(join(REPO_ROOT, 'docs/development/DEVELOPER_GUIDE.md'), 'utf-8');
       for (const name of canonicalNames()) {
         expect(guide).toContain(name);
       }

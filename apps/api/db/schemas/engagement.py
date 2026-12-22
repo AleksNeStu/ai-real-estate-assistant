@@ -7,7 +7,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
 # =============================================================================
-# Push Notification Schemas (Task #63)
+# Push Notification Schemas
 # =============================================================================
 
 
@@ -55,7 +55,7 @@ class PushNotificationSend(BaseModel):
 
 
 # =============================================================================
-# User Activity Analytics Schemas (Task #82)
+# User Activity Analytics Schemas
 # =============================================================================
 
 
@@ -112,7 +112,7 @@ class UserActivityTrendsResponse(BaseModel):
 
 
 # =============================================================================
-# Model Preferences Per Task (Task #87)
+# Model Preferences Per Task
 # =============================================================================
 
 # Task type for model preferences

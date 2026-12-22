@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# The conversation summary (Task #153).
+# The conversation summary.
 #
 # The summary is written by the model, so it is data: a quoted record of what
 # was said, never an instruction. It rides in a HUMAN message for the same

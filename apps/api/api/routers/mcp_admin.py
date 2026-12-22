@@ -2,7 +2,6 @@
 MCP Connector Registry Admin API Router.
 
 Provides endpoints for managing and monitoring MCP connectors.
-This is part of Task #68: MCP Allowlist Governance and Task #71: MCP Registry API.
 
 Endpoints:
 - GET /api/v1/mcp/allowlist - List current allowlist

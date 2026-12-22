@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 class ContextStreamingFields(BaseModel):
     # =============================================================================
-    # Context Window Management (Task #73)
+    # Context Window Management
     # =============================================================================
     context_max_utilization_percent: int = Field(
         default_factory=lambda: int(os.getenv("CONTEXT_MAX_UTILIZATION_PERCENT", "75")),
@@ -45,7 +45,7 @@ class ContextStreamingFields(BaseModel):
     )
 
     # =============================================================================
-    # Streaming Settings (Task #74: Response Streaming Improvements)
+    # Streaming Settings (Response Streaming Improvements)
     # =============================================================================
     stream_heartbeat_interval_seconds: int = Field(
         default_factory=lambda: int(os.getenv("STREAM_HEARTBEAT_INTERVAL_SECONDS", "15")),

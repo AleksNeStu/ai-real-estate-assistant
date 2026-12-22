@@ -371,7 +371,7 @@ docker compose logs backend
 
 ## Next Steps
 
-- Compare against other deployment options: [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) (Local Docker vs VPS vs the constrained single host)
+- Compare against other deployment options: [the deployment variants](../deployment/VARIANTS.md) (Local Docker vs VPS vs the constrained single host)
 - Configure [CI/CD Pipeline](ci-cd.md)
 - Review [Monitoring](#monitoring)
 - Read [Troubleshooting Guide](troubleshooting.md)

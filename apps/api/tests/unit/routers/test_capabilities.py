@@ -1,7 +1,7 @@
 """
 Tests for the deployment capabilities endpoint.
 
-Task #34: the frontend must not offer what the deployment cannot serve, so
+the frontend must not offer what the deployment cannot serve, so
 the backend has to publish the answer.
 """
 

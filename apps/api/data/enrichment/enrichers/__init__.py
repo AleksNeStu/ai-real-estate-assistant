@@ -1,5 +1,5 @@
 """
-Built-in enrichment providers (Task #78).
+Built-in enrichment providers.
 
 This package contains ready-to-use enrichment hooks that integrate with
 existing data adapters in the application.

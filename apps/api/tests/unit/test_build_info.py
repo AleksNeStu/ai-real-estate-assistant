@@ -1,5 +1,5 @@
 """
-The privileged list and the build metadata (Task #73).
+The privileged list and the build metadata.
 
 The list arrives through the environment and nowhere else, and the metadata
 arrives the same way. These tests hold both to that.

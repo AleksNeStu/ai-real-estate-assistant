@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-13T11:57:35+00:00",
+  "measured_at": "2026-12-22T20:47:55+00:00",
   "source": "scripts/metrics/collect_metrics.py",
   "product": {
     "providers": 19,
@@ -10,12 +10,12 @@
     "ci_deploy_targets": 2,
     "deployment_recipes": 7,
     "compose_files": 5,
-    "workflows": 6,
+    "workflows": 5,
     "languages": 9
   },
   "community": {
-    "stars": 332,
-    "forks": 119,
+    "stars": 335,
+    "forks": 117,
     "watchers": 6,
     "open_issues": 1
   }

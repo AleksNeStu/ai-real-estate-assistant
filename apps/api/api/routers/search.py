@@ -205,7 +205,7 @@ async def search_properties(
         json.dumps(request_body.model_dump(), sort_keys=True, default=str).encode()
     ).hexdigest()[:16]
 
-    # Check response cache (Task #55)
+    # Check response cache
     cache = getattr(http_request.app.state, "response_cache", None)
     if cache and user is None:
         cached = await cache.get(http_request, body_hash=body_hash)
@@ -222,7 +222,7 @@ async def search_properties(
             detail="Search is temporarily unavailable. The property database is offline. Please try again in a moment.",
         )
 
-    # Use circuit breaker for vector store calls (Task #96)
+    # Use circuit breaker for vector store calls
     breaker = get_breaker("vector_store")
 
     # Sanitize search query to prevent injection attacks
@@ -375,7 +375,7 @@ async def search_properties(
 
         response = SearchResponse(results=items, count=len(items), parsed=parsed_model)
 
-        # Store in cache (Task #55). A signed-in buyer's results are not
+        # Store in cache. A signed-in buyer's results are not
         # cached: they depend on a memory that changes.
         if cache and user is None:
             await cache.set(

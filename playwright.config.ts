@@ -92,7 +92,7 @@ export default defineConfig({
     // Mobile - the width the product was never tested at. The iPhone 13
     // profile carries the touch emulation and the device pixel ratio; the
     // viewport is 390x844 because that is the size the acceptance test
-    // names (Task #91).
+    // names.
     {
       name: 'mobile-chromium',
       use: {

@@ -1,4 +1,4 @@
-"""Automated sensitive data detection in log output (Task #98).
+"""Automated sensitive data detection in log output.
 
 Validates that no log messages contain sensitive patterns
 (password, api_key, secret, token, authorization, cookie).

@@ -2,14 +2,10 @@
 
 This directory contains utility scripts for development, testing, and CI/CD operations.
 All scripts live under a category subfolder; the root holds only this README, `__init__.py`
-and the shared launcher `start.py` (per the meta-repo Rule 94: no loose scripts at `scripts/`
-or `docs/` root).
+and the shared launcher `start.py`.
 
 `start.py` is the one deliberate exception: it is the shared entry point that every wrapper
-under `scripts/local/`, `scripts/dev/`, `scripts/docker/` and `scripts/setup/` delegates to,
-and the one the docs point at (`docs/development/SCRIPTS.md`,
-`docs/development/CONTRIBUTING.md`). It is not a category script, so it stays where the
-wrappers, the backend tests and the documentation already expect it.
+under `scripts/local/`, `scripts/dev/`, `scripts/docker/` and `scripts/setup/` delegates to.
 
 ## 📁 Directory Structure
 
@@ -30,7 +26,7 @@ scripts/
 ├── sprav/            # Pre-release validation (run_validation, defect_tracker, etc.)
 ├── testing/          # Test execution scripts (ps1 + sh pairs)
 ├── utils/            # Cross-cutting utilities (kill-port, service_discovery, screenshots)
-├── validation/       # System and TaskMaster validation
+├── validation/       # System validation
 └── workflows/        # GitHub Actions workflow helpers (full_ci)
 ```
 
@@ -293,7 +289,7 @@ python scripts/setup/bootstrap.py --dev      # also install dev deps + pre-commi
 ## 📦 Other Directories
 
 - **`deployment/`** — Deployment automation (Vercel `vercel.ps1` / `vercel.sh`)
-- **`validation/`** — System and TaskMaster validation
+- **`validation/`** — System validation
 - **`workflows/`** — Local CI orchestration (`workflows/full_ci.py`)
 - **`internal/`** — Internal tooling data (git-filter-repo replacement text)
 - **`shared/`** — Shared utilities (Python resolver)
@@ -397,9 +393,6 @@ Or run `python scripts/setup/bootstrap.py --dev`.
 ## 📚 Related Documentation
 
 - [Testing Guide](../docs/testing/TESTING_GUIDE.md) - Complete testing guide
-- [Quick Reference](../docs/testing/QUICK_REFERENCE.md) - One-page cheat sheet
-- [Test Optimization](../docs/testing/TEST_OPTIMIZATION.md) - Technical details
-- [AGENTS.md](../AGENTS.md) - AI agent instructions
 
 ---
 

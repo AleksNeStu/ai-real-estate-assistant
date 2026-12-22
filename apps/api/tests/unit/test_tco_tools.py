@@ -36,7 +36,7 @@ class TestTCOInput:
         inp = TCOInput(property_price=300000)
         assert inp.property_price == 300000
         assert inp.down_payment_percent == 20.0
-        # The rate is not a constant any more (Task #112): no rate means the
+        # The rate is not a constant any more: no rate means the
         # NBP reference rate, read at request time.
         assert inp.interest_rate is None
         assert inp.loan_years == 30

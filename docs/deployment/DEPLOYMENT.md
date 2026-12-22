@@ -307,7 +307,7 @@ curl -X POST https://your-frontend.example.com/api/v1/verify-auth \
 
 ## Related
 
-- [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — comparison of Local Docker, VPS, and the constrained single host (feature matrix)
+- [the deployment variants](VARIANTS.md) — comparison of Local Docker, VPS, and the constrained single host (feature matrix)
 - [Docker Deployment Guide](../guides/deployment.md)
 - [CI/CD Pipeline](../guides/ci-cd.md)
 - [Troubleshooting](../guides/troubleshooting.md)

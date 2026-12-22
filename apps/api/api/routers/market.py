@@ -1,6 +1,6 @@
 """Market analytics API endpoints.
 
-Task #38: Price History & Trends
+Price History & Trends
 """
 
 import logging

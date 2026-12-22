@@ -22,7 +22,7 @@ from db.database import Base
 from .auth import User
 
 # =============================================================================
-# Lead Scoring System Models (Task #55)
+# Lead Scoring System Models
 # =============================================================================
 
 
@@ -275,12 +275,12 @@ class AgentAssignment(Base):
 
 
 # =============================================================================
-# Buyer Memory Models (Task #76)
+# Buyer Memory Models
 # =============================================================================
 
 
 class BuyerMemoryFact(Base):
-    """One durable fact the assistant learned about a buyer (Task #76).
+    """One durable fact the assistant learned about a buyer.
 
     The facts a buyer states and never repeats: the budget, the areas they ruled
     out, what they liked about a specific listing. Without them the assistant

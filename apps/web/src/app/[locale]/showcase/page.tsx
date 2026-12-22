@@ -36,8 +36,7 @@ export async function generateMetadata({
  *    once the repo has > 0 forks and operator authorizes the public listing.
  *    Filter out low-quality forks (no commits, archived, etc.).
  *  - Companies: opt-in testimonials from operators who deployed this stack
- *    in production. Requires explicit permission per Rule 281 (no internal
- *    infra disclosure).
+ *    in production. Requires their explicit permission.
  *  - Quotes: GitHub issue / PR comments from users, or tweet quotes (with
  *    permission) — never fabricated.
  */

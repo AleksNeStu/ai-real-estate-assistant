@@ -19,7 +19,7 @@
  *   - a primitive that the page does not preview;
  *   - the Do/Don't table of the README against the one in `DESIGN.md`.
  *
- * Zero arguments (Rule 249). Exit code 0 means no drift, 1 means drift.
+ * Zero arguments. Exit code 0 means no drift, 1 means drift.
  *
  *     node scripts/design/check_design_system.js
  */

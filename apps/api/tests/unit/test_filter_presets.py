@@ -1,4 +1,4 @@
-"""Unit tests for Filter Presets feature (Task #75)."""
+"""Unit tests for Filter Presets feature."""
 
 from datetime import UTC, datetime
 

@@ -13,7 +13,6 @@ Adjustment categories:
 6. Floor - Ground floor penalty, top floor premium
 7. Market conditions - Time-based price adjustments
 
-Based on HedonicValuationModel coefficients from analytics/valuation_model.py
 """
 
 import logging

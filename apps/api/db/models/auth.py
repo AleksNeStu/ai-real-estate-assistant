@@ -62,11 +62,11 @@ class User(Base):
         DateTime(timezone=True), nullable=True
     )
 
-    # Account lockout fields (Task #47: Auth Security Hardening)
+    # Account lockout fields (Auth Security Hardening)
     failed_login_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     locked_until: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    # Profile fields (Task #88: User Profile Management)
+    # Profile fields (User Profile Management)
     phone: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     avatar_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     timezone: Mapped[str] = mapped_column(String(50), default="UTC", nullable=False)

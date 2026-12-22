@@ -1,5 +1,5 @@
 /**
- * Structured JSON logger for frontend (Task #98).
+ * Structured JSON logger for frontend.
  *
  * Provides consistent structured logging matching backend format.
  * Required fields: timestamp, level, service, message

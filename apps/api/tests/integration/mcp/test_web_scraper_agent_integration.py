@@ -3,7 +3,7 @@ Integration tests for WebScraperConnector with HybridAgent.
 
 Tests the web scraper connector integration with the agent system.
 
-Task #72: MCP Web Scraper Connector
+MCP Web Scraper Connector
 """
 
 from unittest.mock import AsyncMock, MagicMock

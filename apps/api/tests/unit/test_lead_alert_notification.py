@@ -3,7 +3,7 @@
 The waitlist form and the footer's form both post to
 ``POST /api/v1/leads/visitor``. The row that lands there used to be the end of
 the story: nothing told the operator a signup had arrived, so a launch had to
-be followed by a human reading the board (TaskMaster #108).
+be followed by a human reading the board.
 
 These tests hold the producer to its contract:
 

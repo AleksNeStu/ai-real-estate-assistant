@@ -13,7 +13,7 @@ class NeighborhoodQualityInput(BaseModel):
     longitude: Optional[float] = Field(None, ge=-180, le=180, description="Longitude coordinate")
     city: Optional[str] = Field(None, description="City name for data enrichment")
     neighborhood: Optional[str] = Field(None, description="Neighborhood name")
-    # New optional parameters (Task #40)
+    # New optional parameters
     custom_weights: Optional[Dict[str, float]] = Field(
         None, description="Custom weights for scoring factors (must sum to 1.0)"
     )
@@ -41,7 +41,7 @@ class NeighborhoodQualityResult(BaseModel):
     amenities_score: Optional[float] = None
     walkability_score: Optional[float] = None
     green_space_score: Optional[float] = None
-    # New factors (Task #40)
+    # New factors
     air_quality_score: Optional[float] = None
     noise_level_score: Optional[float] = None
     public_transport_score: Optional[float] = None

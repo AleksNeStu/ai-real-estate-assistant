@@ -1,5 +1,5 @@
 """
-Enrichment Status Tracking (Task #78).
+Enrichment Status Tracking.
 
 This module provides status tracking and fallback handling for enrichment
 operations.

@@ -89,7 +89,7 @@ class CRMContactResponse(BaseModel):
     id: str
 
 
-# Investment Analysis Models for TASK-019
+# Investment Analysis Models
 class InvestmentAnalysisRequest(BaseModel):
     """Request model for investment property analysis."""
 

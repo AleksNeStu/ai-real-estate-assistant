@@ -1,4 +1,4 @@
-"""Concurrent load tests with baseline benchmarks (Task #65).
+"""Concurrent load tests with baseline benchmarks.
 
 Builds a self-contained FastAPI test app that mirrors the real endpoint
 structure (health, search, chat) with lightweight mock handlers. Tests
@@ -484,7 +484,7 @@ class TestLoadBaselineReport:
 
         # Print markdown-style report
         print(f"\n{'=' * 70}")
-        print("## Load Test Baselines (Task #65)")
+        print("## Load Test Baselines")
         print(f"{'=' * 70}")
         print(
             f"| {'Endpoint':8s} | {'Conc':>5s} | {'p50':>8s} | {'p95':>8s} | "

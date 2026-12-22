@@ -1,4 +1,4 @@
-"""The buyer's record reaches the model with its fence intact (Task #157).
+"""The buyer's record reaches the model with its fence intact.
 
 The unit test proves the screen drops a fact that carries a fence marker.
 This one proves it where it matters: at the model. The record the model

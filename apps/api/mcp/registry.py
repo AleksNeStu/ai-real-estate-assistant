@@ -3,7 +3,7 @@ MCP connector registry for managing connector discovery and instantiation.
 
 This module provides a central registry for all MCP connectors,
 allowing dynamic registration, lookup, and lifecycle management.
-Enhanced with AllowlistValidator for governance (Task #68).
+Enhanced with AllowlistValidator for governance.
 """
 
 import asyncio

@@ -12,13 +12,13 @@ interface UseAnomalyStreamResult {
   error: string | null;
   clearAnomalies: () => void;
   removeAnomaly: (anomalyId: string) => void;
-  /** Current reconnection attempt count (Task #74) */
+  /** Current reconnection attempt count */
   reconnectAttempts: number;
 }
 
 /**
  * Hook to subscribe to real-time anomaly notifications via Server-Sent Events.
- * Uses exponential backoff for reconnection (Task #74).
+ * Uses exponential backoff for reconnection.
  *
  * @param enabled - Whether to enable the subscription (default: true)
  * @param maxAnomalies - Maximum number of anomalies to keep in state (default: 50)
@@ -73,7 +73,7 @@ export function useAnomalyStream(
 
     const url = `${getApiUrl()}/anomalies/stream`;
 
-    // Use ReconnectingEventSource with exponential backoff (Task #74)
+    // Use ReconnectingEventSource with exponential backoff
     const eventSource = new ReconnectingEventSource(url, {
       maxRetries: 10,
       initialDelay: 1000,
@@ -119,7 +119,7 @@ export function useAnomalyStream(
       setError('Connection lost. Reconnecting...');
     };
 
-    // Listen for reconnecting events from ReconnectingEventSource (Task #74)
+    // Listen for reconnecting events from ReconnectingEventSource
     eventSource.addEventListener('reconnecting', ((event: Event) => {
       const customEvent = event as CustomEvent<{ attempt: number }>;
       setReconnectAttempts(customEvent.detail?.attempt || 0);

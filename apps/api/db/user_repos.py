@@ -425,7 +425,7 @@ class MagicLinkTokenRepository:
 
 
 class PushSubscriptionRepository:
-    """Repository for push notification subscriptions (Task #63)."""
+    """Repository for push notification subscriptions."""
 
     def __init__(self, session: AsyncSession):
         self.session = session
@@ -516,7 +516,7 @@ class PushSubscriptionRepository:
 
 
 class NotificationPreferenceRepository:
-    """Repository for NotificationPreferenceDB model operations (Task #86)."""
+    """Repository for NotificationPreferenceDB model operations."""
 
     def __init__(self, session: AsyncSession):
         self.session = session

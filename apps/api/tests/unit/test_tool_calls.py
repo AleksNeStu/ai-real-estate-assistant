@@ -1,4 +1,4 @@
-"""The tool calls of an answer travel as data (Task #71).
+"""The tool calls of an answer travel as data.
 
 The chat's cards used to be drawn by a parser on the client that read the
 agent's stringified steps. The backend now sends the calls as data inside

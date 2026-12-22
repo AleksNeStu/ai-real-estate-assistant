@@ -1,4 +1,4 @@
-"""The buyer's memory can be seen and deleted (Task #82).
+"""The buyer's memory can be seen and deleted.
 
 Two guarantees a data subject is owed: they can see what the platform stored
 about them, and they can delete it. Both live here, behind the JWT.

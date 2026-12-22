@@ -1,5 +1,5 @@
 """
-Tests for p95 latency monitoring middleware (Task #120).
+Tests for p95 latency monitoring middleware.
 """
 
 import time

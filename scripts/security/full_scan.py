@@ -1,5 +1,5 @@
 """
-Enhanced Security Scanning Script (TASK-018).
+Enhanced Security Scanning Script.
 
 This script performs comprehensive security checks:
 1. Dependency vulnerability scanning (via pip-audit)

@@ -1,6 +1,6 @@
 import { formatSignedMoney } from '@/lib/format';
 /**
- * Tests for the TCO comparison component (Task #96).
+ * Tests for the TCO comparison component.
  *
  * The component owns two things the API client does not: it turns the two
  * scenario forms into one `compareTCO` call, and it prints the answer - the

@@ -154,14 +154,7 @@ A release is cut from `dev`, and only after the CI on that commit is green.
 4. Push and open a PR against `dev`
 5. Ensure CI passes (linting, tests, security scans)
 
-### PR Review SLA
-
-| PR Source | Initial Review | Follow-up Review |
-|-----------|---------------|-----------------|
-| Community contributors | Within 48 hours | Within 24 hours |
-| Maintainers | Within 24 hours | Within 12 hours |
-
-We aim to provide actionable feedback on every community PR within 48 hours. If you haven't received a review after 48 hours, please comment on the PR to bump it.
+A maintainer answers every pull request. If yours is quiet for a week, comment on it.
 
 ### PR Checklist
 
@@ -173,7 +166,6 @@ When submitting a PR, ensure you have addressed all items in the pull request te
 - [ ] All existing tests pass
 - [ ] Documentation updated (if applicable)
 - [ ] License headers added to new files (SPDX: `SPDX-License-Identifier: MIT`)
-- [ ] CE compliance verified (no Pro/Enterprise features in CE code paths)
 - [ ] No secrets or credentials in the diff
 
 ## Good First Issues
@@ -181,27 +173,12 @@ When submitting a PR, ensure you have addressed all items in the pull request te
 Looking for a place to start? Check these community-friendly issues:
 
 - **[Community: Add Telegram Connector for Saved Searches](https://github.com/AleksNeStu/ai-real-estate-assistant/issues/418)** - Build a Telegram bot connector following the MCP pattern
-- **[Community: Add Email Notification MCP Connector](https://github.com/AleksNeStu/ai-real-estate-assistant/issues/NEW)** - Implement email notifications via SMTP/sendgrid
-- **[Community: Add iCal Export for Saved Searches](https://github.com/AleksNeStu/ai-real-estate-assistant/issues/NEW)** - Calendar export for property viewing schedules
-- **[Community: Add CSV Export for Property Results](https://github.com/AleksNeStu/ai-real-estate-assistant/issues/NEW)** - Export search results as spreadsheet
-- **[Community: Add Property Comparison Tool](https://github.com/AleksNeStu/ai-real-estate-assistant/issues/NEW)** - Side-by-side property comparison UI
 
 Filter by [`good first issue`](https://github.com/AleksNeStu/ai-real-estate-assistant/labels/good%20first%20issue) label for more opportunities.
 
-### Community Metrics Goals
-
-We track community health metrics to measure project growth. See [docs/community/METRICS.md](docs/community/METRICS.md) for the full tracking framework.
-
-| Goal | Target | Why |
-|------|--------|-----|
-| GitHub Stars | >= 100 | Visibility and adoption |
-| External PRs Merged | >= 1 | Active community participation |
-| Open Good First Issues | >= 5 | Always have onboarding opportunities |
-| External Contributors | >= 3 | Diverse contributor base |
-
 ## Architecture Overview
 
-For a detailed architecture reference, see [Developer Guide](docs/community/DEVELOPER_GUIDE.md).
+For a detailed architecture reference, see [Developer Guide](docs/development/DEVELOPER_GUIDE.md).
 
 ```
 apps/

@@ -15,7 +15,7 @@ def _in_utc(moment: datetime) -> datetime:
 UtcDatetime = Annotated[datetime, AfterValidator(_in_utc)]
 
 # =============================================================================
-# Agent Performance Analytics Schemas (Task #56)
+# Agent Performance Analytics Schemas
 # =============================================================================
 
 # Type literals
@@ -299,7 +299,7 @@ class AgentGoalUpdate(BaseModel):
 
 
 # =============================================================================
-# Agent/Broker System Schemas (Task #45)
+# Agent/Broker System Schemas
 # =============================================================================
 
 # Type literals

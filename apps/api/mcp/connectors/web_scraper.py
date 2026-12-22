@@ -5,7 +5,7 @@ This module provides a configurable web scraping connector that demonstrates
 the MCP connector implementation pattern. It supports CSS selector-based
 content extraction with rate limiting and retry logic.
 
-Task #72: MCP Web Scraper Connector
+MCP Web Scraper Connector
 """
 
 import asyncio

@@ -1,6 +1,6 @@
 """The place pages: the catalogue, the figures and the register behind them.
 
-Task #117: /valuation/{city} and /valuation/{city}/{district} carry the
+/valuation/{city} and /valuation/{city}/{district} carry the
 numbers the official register holds for that place.
 """
 

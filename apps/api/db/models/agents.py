@@ -23,7 +23,7 @@ from .auth import User
 from .leads import Lead
 
 # =============================================================================
-# Agent Performance Analytics Models (Task #56)
+# Agent Performance Analytics Models
 # =============================================================================
 
 
@@ -216,7 +216,7 @@ class AgentGoal(Base):
 
 
 # =============================================================================
-# Agent/Broker System Models (Task #45)
+# Agent/Broker System Models
 # =============================================================================
 
 

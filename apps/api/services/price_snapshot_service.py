@@ -3,7 +3,7 @@
 This module provides functionality to capture price snapshots for properties
 stored in ChromaDB, persisting them to SQLite for historical tracking.
 
-Task #38: Price History & Trends
+Price History & Trends
 """
 
 import logging

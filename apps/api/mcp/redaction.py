@@ -1,5 +1,5 @@
 """
-MCP Redaction Rules for audit logging (Task #69).
+MCP Redaction Rules for audit logging.
 
 This module provides MCP-specific data redaction for audit logs:
 1. PII detection and masking
@@ -178,9 +178,7 @@ def _redact_list(
 ) -> dict[str, Any]:
     """Redact a list, tuple, or set."""
     items = list(data)[:max_items]
-    result = [
-        redact_for_audit(item, max_depth - 1, max_items, max_string_length) for item in items
-    ]
+    result = [redact_for_audit(item, max_depth - 1, max_items, max_string_length) for item in items]
 
     response: dict[str, Any] = {
         "_type": type(data).__name__,

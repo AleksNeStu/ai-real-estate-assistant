@@ -1,7 +1,7 @@
 """
 Tests for tool input validation and sensitive data redaction.
 
-Part of TASK-003.2: Tool registry and execution safety.
+Part.2: Tool registry and execution safety.
 """
 
 import pytest

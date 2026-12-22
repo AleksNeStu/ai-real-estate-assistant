@@ -242,7 +242,7 @@ class NeighborhoodQualityResponse(BaseModel):
     green_space_score: Optional[float] = Field(
         None, ge=0, le=100, description="Green space score (0-100)"
     )
-    # New factors (Task #40)
+    # New factors
     air_quality_score: Optional[float] = Field(
         None, ge=0, le=100, description="Air quality score (0-100)"
     )

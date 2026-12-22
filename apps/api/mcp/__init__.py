@@ -74,7 +74,7 @@ __all__ = [
     "MCPConnectorRegistry",
     "register_mcp_connector",
     "get_mcp_connector",
-    # Allowlist (Task #68)
+    # Allowlist
     "AllowlistValidator",
     "AllowlistConfig",
     "AllowlistEntry",
@@ -92,7 +92,7 @@ __all__ = [
     "MCPConnectionPoolExhaustedError",
     # Stubs
     "EchoStubConnector",
-    # Rate Limiter (Task #68)
+    # Rate Limiter
     "MCPConnectorRateLimiter",
     "RateLimitConfig",
     "get_connector_rate_limiter",

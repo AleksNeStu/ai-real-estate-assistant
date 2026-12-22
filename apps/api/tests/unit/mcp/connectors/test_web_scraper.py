@@ -4,7 +4,7 @@ Unit tests for WebScraperConnector.
 Tests the web scraper connector without making network calls.
 Uses httpx mock transport for HTTP request simulation.
 
-Task #72: MCP Web Scraper Connector
+MCP Web Scraper Connector
 """
 
 from unittest.mock import AsyncMock, MagicMock

@@ -1,7 +1,7 @@
 """
 Integration tests for commute time analysis.
 
-TASK-021: Commute Time Analysis
+Commute Time Analysis
 """
 
 from unittest.mock import MagicMock

@@ -1,5 +1,5 @@
 """
-Unit tests for Enrichment Cache (Task #78).
+Unit tests for Enrichment Cache.
 """
 
 import time

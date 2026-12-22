@@ -1,7 +1,7 @@
 """
 Tests for Market Trends API endpoints.
 
-Task #84: Market Trends Dashboard
+Market Trends Dashboard
 """
 
 from collections.abc import AsyncGenerator

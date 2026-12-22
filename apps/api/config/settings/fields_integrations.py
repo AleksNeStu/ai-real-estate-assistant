@@ -10,7 +10,7 @@ from ._helpers import _parse_csv_list
 
 class IntegrationFields(BaseModel):
     # =============================================================================
-    # E-Signature Integration (Task #57)
+    # E-Signature Integration
     # =============================================================================
     hellosign_api_key: Optional[str] = Field(
         default_factory=lambda: os.getenv("HELLOSIGN_API_KEY"),
@@ -47,7 +47,7 @@ class IntegrationFields(BaseModel):
     )
 
     # =============================================================================
-    # MCP Connector Settings (Task #64)
+    # MCP Connector Settings
     # =============================================================================
     mcp_edition: str = Field(
         default_factory=lambda: os.getenv("MCP_EDITION", "community"),
@@ -81,7 +81,7 @@ class IntegrationFields(BaseModel):
 
     # =============================================================================
     # =============================================================================
-    # Property Enrichment Settings (Task #78)
+    # Property Enrichment Settings
     # =============================================================================
     enrichment_enabled: bool = Field(
         default_factory=lambda: (

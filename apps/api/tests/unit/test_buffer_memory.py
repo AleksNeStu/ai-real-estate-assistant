@@ -1,7 +1,7 @@
 """
 Tests for the project's own conversation buffer.
 
-Task #40: the LangChain class was deprecated and scheduled for removal in
+the LangChain class was deprecated and scheduled for removal in
 2.0, and the memory sits on the conversation path. The replacement has to
 behave exactly like the class it replaces.
 """

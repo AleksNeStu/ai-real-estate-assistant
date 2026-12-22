@@ -1,4 +1,4 @@
-"""Tests for the buyer-memory table (Task #76)."""
+"""Tests for the buyer-memory table."""
 
 from collections.abc import AsyncGenerator
 

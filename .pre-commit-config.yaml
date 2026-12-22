@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    # Re-pinned from v6.0.0 (F-20260925-9): upstream restructured and removed
+    # Pinned below v6.0.0: upstream restructured and removed
     # `.pre-commit-hooks.yaml` manifest; v5.0.0 is the last rev with it.
     rev: v5.0.0
     hooks:
@@ -20,7 +20,7 @@ repos:
         # the acceptance, a route at two widths in two themes. A shot of a
         # map carries photographic detail and is larger than a shot of a
         # ledger; they are evidence, not build residue.
-        exclude: ^docs/api/openapi\.json$|^assets/clips/|^apps/web/public/clips/|^assets/design/|^docs/reviews/design-acceptance-
+        exclude: ^docs/api/openapi\.json$|^assets/clips/|^apps/web/public/clips/|^assets/design/
       - id: check-illegal-windows-names
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -51,7 +51,7 @@ repos:
         #
         # The quality gate's baselines carry SHA-256 fingerprint prefixes of
         # finding locations, which the hex-entropy plugin reads as secrets.
-        exclude: ^apps/web/messages/.*\.json$|^\.quality-gate/
+        exclude: ^apps/web/messages/.*\.json$
 
   # Semgrep - SAST (Static Application Security Testing)
   # NOTE: Runs only on pre-push to avoid slowing down frequent commits.

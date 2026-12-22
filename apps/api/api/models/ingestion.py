@@ -69,7 +69,7 @@ class ReindexResponse(BaseModel):
     count: int
 
 
-# Portal/API Integration Models for TASK-006
+# Portal/API Integration Models
 class PortalFiltersRequest(BaseModel):
     """Request model for portal data fetching with filters."""
 

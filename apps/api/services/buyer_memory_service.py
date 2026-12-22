@@ -1,7 +1,7 @@
 """
 Service for the buyer's durable memory.
 
-This service owns every read and write of the buyer's memory (Task #77). The
+This service owns every read and write of the buyer's memory. The
 extractor, the write path and the read path all come through here - nothing else
 touches the table.
 

@@ -23,7 +23,7 @@ from db.database import Base
 from .auth import User
 
 # =============================================================================
-# Search Result Ranking System Models (Task #76)
+# Search Result Ranking System Models
 # =============================================================================
 
 

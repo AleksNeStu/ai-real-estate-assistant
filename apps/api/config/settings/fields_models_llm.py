@@ -22,7 +22,7 @@ class ModelLlmFields(BaseModel):
     default_max_tokens: int = 4096
     default_k_results: int = 5
 
-    # Free Tier LLM Configuration (Task #89)
+    # Free Tier LLM Configuration
     free_tier_enabled: bool = Field(
         default_factory=lambda: (
             os.getenv("FREE_TIER_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}

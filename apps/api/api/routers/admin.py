@@ -44,7 +44,7 @@ router = APIRouter(tags=["Admin"])
 
 
 async def _invalidate_response_cache(request: Request) -> None:
-    """Clear response cache after data mutations (Task #55).
+    """Clear response cache after data mutations.
 
     Best-effort by design: the mutation has already happened, so a cache that
     cannot be cleared must not turn a successful upload into a 500. A cache
@@ -598,7 +598,7 @@ async def admin_metrics(request: Request):
 @router.get("/admin/metrics/latency", response_model=dict)
 async def admin_latency_metrics(request: Request):
     """
-    Return p95 latency metrics for search and chat endpoints (Task #120).
+    Return p95 latency metrics for search and chat endpoints.
 
     SLA targets:
       - search: p95 < 2000 ms
@@ -616,7 +616,7 @@ async def admin_latency_metrics(request: Request):
 @router.get("/admin/dashboard", response_model=dict)
 async def admin_dashboard(request: Request):
     """
-    Aggregated admin dashboard endpoint (Task #67).
+    Aggregated admin dashboard endpoint.
 
     Combines health, cache, latency, vector store, and system stats
     into a single JSON response for frontend admin panel consumption.
@@ -717,7 +717,7 @@ async def admin_notifications_stats(request: Request):
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
-# Portal/API Integration Endpoints for TASK-006
+# Portal/API Integration Endpoints
 @router.get("/admin/portals", response_model=PortalAdaptersResponse)
 async def list_portals():
     """
@@ -893,7 +893,7 @@ def _get_available_portal_names() -> list[str]:
 
 
 # =============================================================================
-# Audit Log Endpoints (Task #95)
+# Audit Log Endpoints
 # =============================================================================
 
 

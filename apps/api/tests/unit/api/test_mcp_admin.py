@@ -1,5 +1,5 @@
 """
-Unit tests for MCP Connector Registry Admin API endpoints (Task #71).
+Unit tests for MCP Connector Registry Admin API endpoints.
 
 Tests cover:
 - GET /mcp/connectors - List all connectors

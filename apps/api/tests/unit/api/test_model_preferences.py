@@ -1,4 +1,4 @@
-"""API tests for model preferences endpoints (Task #87)."""
+"""API tests for model preferences endpoints."""
 
 from datetime import UTC, datetime
 from unittest.mock import patch

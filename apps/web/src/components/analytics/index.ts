@@ -13,7 +13,7 @@ export { PortfolioAnalyzer } from './portfolio-analyzer';
 // Chart components
 export { CashFlowChart, ScenarioChart, RiskGauge, DiversificationChart } from './charts';
 
-// Neighborhood Quality components (Task #40)
+// Neighborhood Quality components
 export {
   NeighborhoodDetails,
   NeighborhoodDetailsLoading,

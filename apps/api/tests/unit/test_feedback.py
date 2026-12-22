@@ -1,4 +1,4 @@
-"""Tests for feedback and relevance rating endpoints (Task #118)."""
+"""Tests for feedback and relevance rating endpoints."""
 
 import os
 

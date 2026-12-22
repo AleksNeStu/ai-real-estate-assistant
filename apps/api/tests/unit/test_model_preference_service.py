@@ -1,4 +1,4 @@
-"""Unit tests for ModelPreferenceService (Task #87)."""
+"""Unit tests for ModelPreferenceService."""
 
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock

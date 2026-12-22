@@ -13,7 +13,7 @@ from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field
 
 
-# Task #42: Rent vs Buy Calculator Models
+# Rent vs Buy Calculator Models
 class RentVsBuyInput(BaseModel):
     """Input for Rent vs Buy calculator."""
 

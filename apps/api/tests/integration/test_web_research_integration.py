@@ -1,4 +1,4 @@
-"""The deployed web research path fences the page (Task #154).
+"""The deployed web research path fences the page.
 
 The unit test pins the fence of the web research agent. This test drives the
 path the way the deployment drives it: the hybrid agent classifies the

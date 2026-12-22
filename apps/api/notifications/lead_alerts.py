@@ -1,10 +1,8 @@
 """The operator's notification for a new lead capture.
 
 The landing's waitlist and the footer's form both post to
-``POST /api/v1/leads/visitor`` and the row lands in the lead board. Until
-TaskMaster #108 the row was the END of the story: nothing told the operator
-that a capture had arrived, so a launch had to be followed by a human reading
-the board.
+``POST /api/v1/leads/visitor`` and the row lands in the lead board. The
+row alone tells nobody that somebody arrived.
 
 This module is the producer. It renders the high-value-lead template that
 already exists and sends ONE message to the operator's address. The address

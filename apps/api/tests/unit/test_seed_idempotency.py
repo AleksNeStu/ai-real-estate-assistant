@@ -1,4 +1,4 @@
-"""The start-up seed has to be idempotent (Task #38).
+"""The start-up seed has to be idempotent.
 
 The seed runs on every start of the demo. Before the fix, the notification
 preferences were looked up by the primary key of the row - which is a fresh

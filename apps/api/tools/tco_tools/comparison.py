@@ -80,7 +80,7 @@ class TCOComparisonResult(BaseModel):
     priority_score_b: float = Field(description="Weighted priority score for B (0-100)")
 
 
-# Task #52: TCO Comparison Tool
+# TCO Comparison Tool
 class TCOComparisonTool(BaseTool):
     """Tool for comparing Total Cost of Ownership between two property scenarios."""
 

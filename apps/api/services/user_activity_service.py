@@ -1,5 +1,5 @@
 """
-User Activity Analytics Service (Task #82).
+User Activity Analytics Service.
 
 This service provides:
 - Aggregated user activity metrics

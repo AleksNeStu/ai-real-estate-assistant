@@ -36,7 +36,7 @@ RESET := \033[0m
 .PHONY: migrate-check migrate-up migrate-down smoke-test test-resilience quickstart
 .PHONY: api-diff api-diff-baseline
 .PHONY: seed
-.PHONY: rule5-guard
+.PHONY: public-tree
 
 # Default target
 .DEFAULT_GOAL := help
@@ -104,12 +104,9 @@ check-deps:
 security-pre-push:
 	$(PYTHON) $(SCRIPTS_DIR)/security/local_scan.py --scan-only=semgrep --quick
 
-## rule5-guard: Verify CLAUDE.md Rule 5 protected paths are not tracked.
-## Catches regression where someone runs `git add -f .mcp.json` (or any other
-## force-add of a gitignored path) into the public, frozen repo.
-## Exit 1 = drift; remediation is `git rm --cached <path>`.
-rule5-guard:
-	$(PYTHON) $(SCRIPTS_DIR)/rule5_guard/gitignored_tracked_check.py
+## public-tree: No local-only file and no internal reference is tracked
+public-tree:
+	$(PYTHON) $(SCRIPTS_DIR)/security/public_tree.py
 
 ## ============================================================================
 ## TESTING
@@ -127,7 +124,7 @@ test-dev:
 	cd apps/api && $(PYTHON) -m pytest tests/unit tests/integration -x --ff
 
 ## ============================================================================
-## PERFORMANCE (Task #93)
+## PERFORMANCE
 ## ============================================================================
 ## The p95 and the load suites are NOT in the pull-request path, and that is a
 ## decision, not an omission: a percentile measured on a shared runner is a
@@ -167,15 +164,15 @@ perf-budget:
 perf-preflight:
 	@$(PYTHON) -c "import urllib.request; urllib.request.urlopen('$(PERF_BASE_URL)/health', timeout=5)" 2>/dev/null || (echo "no backend at $(PERF_BASE_URL) - start one and set PERF_BASE_URL" && exit 1)
 
-## benchmark-search: Run search p95 benchmark tests (Task #50)
+## benchmark-search: Run search p95 benchmark tests
 benchmark-search: perf-preflight
 	cd apps/api && PERF_BASE_URL=$(PERF_BASE_URL) $(PYTHON) -m pytest tests/performance/test_search_p95.py -v -m benchmark
 
-## benchmark-chat: Run chat p95 benchmark tests (Task #51)
+## benchmark-chat: Run chat p95 benchmark tests
 benchmark-chat: perf-preflight
 	cd apps/api && PERF_BASE_URL=$(PERF_BASE_URL) $(PYTHON) -m pytest tests/performance/test_chat_p95.py -v -m benchmark
 
-## load-test: Run concurrent load tests with baseline benchmarks (Task #65)
+## load-test: Run concurrent load tests with baseline benchmarks
 load-test:
 	cd apps/api && $(PYTHON) -m pytest tests/performance/test_load_concurrent.py -v -m load
 
@@ -190,7 +187,7 @@ e2e:
 	cd apps/api && E2E_BASE_URL=$(E2E_BASE_URL) $(PYTHON) -m pytest tests/e2e_backend -v
 
 ## ============================================================================
-## THE REAL-PROVIDER PROOF (Task #97)
+## THE REAL-PROVIDER PROOF
 ## ============================================================================
 ## The demo's headline claim is that it answers with a real model. The mock
 ## answers too - with four canned sentences - so a green suite on the mock
@@ -306,7 +303,7 @@ e2e-real-provider:
 		$(PYTHON) -m pytest tests/e2e_backend/test_real_provider.py -v --tb=short ) || status=$$?; \
 	exit $$status
 
-## migrate-check: Validate Alembic migrations are consistent (Task #63)
+## migrate-check: Validate Alembic migrations are consistent
 migrate-check:
 	cd apps/api && $(PYTHON) -m alembic check
 
@@ -424,7 +421,7 @@ docker-internet:
 docs:
 	@test -f docs/api/openapi.json && echo "OpenAPI spec: docs/api/openapi.json (committed)" || (echo "ERROR: docs/api/openapi.json missing" && exit 1)
 
-## api-diff: Check OpenAPI schema for breaking changes vs baseline (Task #70)
+## api-diff: Check OpenAPI schema for breaking changes vs baseline
 api-diff:
 	$(PYTHON) scripts/api/openapi_diff.py --baseline docs/api-v1-baseline.json
 
@@ -447,15 +444,15 @@ ci-quick:
 
 ## sprav: Run full SPRAV validation
 sprav:
-	$(PYTHON) $(SCRIPTS_DIR)/sprav/run_validation.py --output docs/releases/sprav-report.md
+	$(PYTHON) $(SCRIPTS_DIR)/sprav/run_validation.py --output artifacts/sprav-report.md
 
 ## sprav-quick: Run quick SPRAV validation (skip slow checks)
 sprav-quick:
-	$(PYTHON) $(SCRIPTS_DIR)/sprav/run_validation.py --quick --output docs/releases/sprav-report.md
+	$(PYTHON) $(SCRIPTS_DIR)/sprav/run_validation.py --quick --output artifacts/sprav-report.md
 
 ## sprav-json: Run SPRAV validation and output JSON
 sprav-json:
-	$(PYTHON) $(SCRIPTS_DIR)/sprav/run_validation.py --json --output docs/releases/sprav-results.json
+	$(PYTHON) $(SCRIPTS_DIR)/sprav/run_validation.py --json --output artifacts/sprav-results.json
 
 ## ============================================================================
 ## MAINTENANCE
@@ -475,15 +472,15 @@ clean-all: clean
 	rm -rf node_modules
 	rm -rf .venv venv .venv_ci
 
-## smoke-test: Build + bring up compose stack and verify health (Task #69)
+## smoke-test: Build + bring up compose stack and verify health
 smoke-test:
 	$(PYTHON) scripts/docker/compose_smoke.py
 
-## test-resilience: Run graceful degradation and resilience tests (Task #69)
+## test-resilience: Run graceful degradation and resilience tests
 test-resilience:
 	cd apps/api && $(PYTHON) -m pytest tests/resilience/ -v
 
-## quickstart: Start app with pre-built GHCR images (no build needed, Task #67)
+## quickstart: Start app with pre-built GHCR images (no build needed)
 quickstart:
 	@test -f deploy/compose/.env || cp deploy/compose/.env.example deploy/compose/.env
 	@echo "Starting PropVector AI Demo with pre-built images..."

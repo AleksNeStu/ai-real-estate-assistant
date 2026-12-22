@@ -1,5 +1,5 @@
 """
-Unit tests for Property Enrichment Hook interface (Task #78).
+Unit tests for Property Enrichment Hook interface.
 """
 
 import pytest

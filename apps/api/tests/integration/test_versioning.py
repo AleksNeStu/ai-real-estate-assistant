@@ -1,4 +1,4 @@
-"""Backward compatibility tests for API versioning contract (Task #97).
+"""Backward compatibility tests for API versioning contract.
 
 Validates:
 - X-API-Version header on all /api/ responses

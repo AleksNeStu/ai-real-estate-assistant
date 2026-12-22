@@ -1,4 +1,4 @@
-"""Tests for cache-related settings (TASK-017: Production Deployment Optimization)."""
+"""Tests for cache-related settings (Production Deployment Optimization)."""
 
 import os
 from unittest.mock import patch
@@ -61,7 +61,7 @@ class TestCacheSettings:
 
 
 class TestMetricsSettings:
-    """Tests for Metrics configuration settings (TASK-017)."""
+    """Tests for Metrics configuration settings."""
 
     @patch.dict(os.environ, {}, clear=True)
     def test_default_metrics_settings(self, monkeypatch):

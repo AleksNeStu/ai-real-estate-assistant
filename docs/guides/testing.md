@@ -180,7 +180,6 @@ The CI pipeline enforces coverage gates:
    - Enforces 90% coverage on critical modules:
      - `api/*.py`
      - `api/routers/*.py`
-     - `rules/*.py`
      - `models/provider_factory.py`
      - `models/user_model_preferences.py`
      - `config/*.py`
@@ -293,7 +292,7 @@ python -m pytest tests/unit --cov=. --cov-report=xml --cov-report=term -n auto
 
 # Coverage gates
 python scripts/ci/coverage_gate.py diff --coverage-xml coverage.xml --min-coverage 90 --exclude tests/* --exclude scripts/* --exclude workflows/*
-python scripts/ci/coverage_gate.py critical --coverage-xml coverage.xml --min-coverage 90 --include api/*.py --include api/routers/*.py --include rules/*.py --include models/provider_factory.py --include models/user_model_preferences.py --include config/*.py
+python scripts/ci/coverage_gate.py critical --coverage-xml coverage.xml --min-coverage 90 --include api/*.py --include api/routers/*.py --include models/provider_factory.py --include models/user_model_preferences.py --include config/*.py
 
 # Integration tests
 python -m pytest tests/integration --cov=. --cov-report=xml --cov-report=term

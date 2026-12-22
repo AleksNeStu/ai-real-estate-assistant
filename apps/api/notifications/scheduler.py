@@ -48,16 +48,16 @@ class NotificationScheduler:
         self._stop_event = threading.Event()
         self._thread: Optional[threading.Thread] = None
 
-        # Price snapshot tracking (Task #38: Price History & Trends)
+        # Price snapshot tracking (Price History & Trends)
         self._price_snapshot_interval_seconds: int = 3600  # 1 hour default
         self._last_price_snapshot: Optional[datetime] = None
 
-        # Anomaly detection tracking (Task #53: Market Anomaly Detection)
+        # Anomaly detection tracking (Market Anomaly Detection)
         self._anomaly_service: Optional[AnomalyService] = None
         self._anomaly_check_interval_seconds: float = 3600.0  # 1 hour default
         self._last_anomaly_check: Optional[datetime] = None
 
-        # Buyer memory retention (Task #82: the buyer's memory expires)
+        # Buyer memory retention (the buyer's memory expires)
         self._buyer_memory_purge_interval_seconds: int = 3600  # 1 hour default
         self._last_buyer_memory_purge: Optional[datetime] = None
 
@@ -105,15 +105,15 @@ class NotificationScheduler:
             stats["search_alert_letters"] = alert_stats.get("letters", 0)
             stats["search_alerts_failed"] = alert_stats.get("failed", 0)
 
-            # 2. Price Snapshot Capture (hourly) - Task #38
+            # 2. Price Snapshot Capture (hourly)
             snapshot_stats = self._run_price_snapshot_capture(check_time)
             stats["price_snapshots"] = snapshot_stats.get("captured", 0)
 
-            # 3. Anomaly Detection (hourly) - Task #53
+            # 3. Anomaly Detection (hourly)
             anomaly_stats = self._run_anomaly_detection(check_time)
             stats["anomaly_alerts"] = anomaly_stats.get("alerts_sent", 0)
 
-            # 4. Buyer memory retention (hourly) - Task #82
+            # 4. Buyer memory retention (hourly)
             purge_stats = self._run_buyer_memory_purge(check_time)
             stats["buyer_memory_purged"] = purge_stats.get("purged", 0)
 
@@ -154,7 +154,7 @@ class NotificationScheduler:
     # -------------------------------------------------------------------------
 
     # -------------------------------------------------------------------------
-    # Price Snapshot Capture (Task #38: Price History & Trends)
+    # Price Snapshot Capture (Price History & Trends)
     # -------------------------------------------------------------------------
 
     def _run_price_snapshot_capture(self, now: datetime) -> Dict[str, Any]:
@@ -215,7 +215,7 @@ class NotificationScheduler:
             return {"captured": 0, "error": str(e)}
 
     # -------------------------------------------------------------------------
-    # Anomaly Detection (Task #53: Market Anomaly Detection)
+    # Anomaly Detection (Market Anomaly Detection)
     # -------------------------------------------------------------------------
 
     def _run_anomaly_detection(self, now: datetime) -> Dict[str, Any]:
@@ -299,7 +299,7 @@ class NotificationScheduler:
             return {"alerts_sent": 0, "error": str(e)}
 
     # -------------------------------------------------------------------------
-    # Buyer Memory Retention (Task #82: the buyer's memory expires)
+    # Buyer Memory Retention (the buyer's memory expires)
     # -------------------------------------------------------------------------
 
     def _run_buyer_memory_purge(self, now: datetime) -> Dict[str, Any]:

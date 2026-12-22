@@ -1,5 +1,5 @@
 """
-Unit tests for Enrichment Pipeline (Task #78).
+Unit tests for Enrichment Pipeline.
 """
 
 import pytest

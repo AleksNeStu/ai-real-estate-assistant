@@ -267,8 +267,8 @@ class TestInvestmentToolFactory:
         tool_names = {tool.name for tool in tools}
 
         assert "investment_analyzer" in tool_names
-        # Task #114: Added commute_analysis, multi_origin_commute
-        # Task #115: Added negotiation_helper (17 total tools)
+        # Added commute_analysis, multi_origin_commute
+        # Added negotiation_helper (17 total tools)
         # v5.1: Added price_forecast, neighborhood_summary
         # Added rcn_property_valuation — the official register of notarial prices
         assert len(tools) == 20
@@ -278,8 +278,8 @@ class TestInvestmentToolFactory:
         tools = create_property_tools()
         tool_names = {tool.name for tool in tools}
 
-        # Task #114: Added commute_analysis, multi_origin_commute
-        # Task #115: Added negotiation_helper (17 total tools)
+        # Added commute_analysis, multi_origin_commute
+        # Added negotiation_helper (17 total tools)
         # v5.1: Added price_forecast, neighborhood_summary
         # Added rcn_property_valuation — the official register of notarial prices
         expected_names = {
@@ -292,14 +292,14 @@ class TestInvestmentToolFactory:
             "location_analyzer",
             "commute_time_analyzer",
             "commute_ranking",
-            "listing_description_generator",  # TASK-023
-            "listing_headline_generator",  # TASK-023
-            "social_media_content_generator",  # TASK-023
-            "advanced_investment_analyzer",  # TASK-039
-            "rent_vs_buy_calculator",  # Task #42
-            "commute_analysis",  # Task #114
-            "multi_origin_commute",  # Task #114
-            "negotiation_helper",  # Task #115
+            "listing_description_generator",
+            "listing_headline_generator",
+            "social_media_content_generator",
+            "advanced_investment_analyzer",
+            "rent_vs_buy_calculator",
+            "commute_analysis",
+            "multi_origin_commute",
+            "negotiation_helper",
             "price_forecast",  # v5.1
             "neighborhood_summary",  # v5.1
             "rcn_property_valuation",  # the official register of notarial prices

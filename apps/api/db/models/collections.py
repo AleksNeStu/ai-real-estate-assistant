@@ -159,7 +159,7 @@ class FavoriteDB(Base):
 
 
 class FilterPresetDB(Base):
-    """Database model for user filter presets (Task #75: Advanced Filter Presets).
+    """Database model for user filter presets (Advanced Filter Presets).
 
     Stores saveable filter combinations for quick access to common search patterns.
     Unlike SavedSearchDB, presets are lightweight and focused on quick UI access

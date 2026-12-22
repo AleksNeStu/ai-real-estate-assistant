@@ -1,7 +1,7 @@
 """
 Buyer-memory repository.
 
-Provides repository access to the BuyerMemoryFact model (Task #76): the durable
+Provides repository access to the BuyerMemoryFact model: the durable
 facts the assistant learned about a signed-in buyer. Every read and write of the
 table goes through here, so the expiry rule and the ownership rule live in one
 place.

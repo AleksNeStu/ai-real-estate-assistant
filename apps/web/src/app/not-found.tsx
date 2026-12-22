@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 
 /**
- * Custom 404 page (Task #68).
+ * Custom 404 page.
  *
  * The copy comes from the catalogue, so the page reads in the language of the
  * site even when it is rendered outside a `[locale]` segment.

@@ -1,4 +1,4 @@
-"""The public API contract is checked (Task #100).
+"""The public API contract is checked.
 
 A change to the public API is a change to a promise. The check compares the
 schema the application serves with the baseline that was released, and it

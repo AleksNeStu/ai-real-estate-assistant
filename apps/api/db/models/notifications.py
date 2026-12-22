@@ -20,7 +20,7 @@ from db.database import Base
 from .auth import User
 
 # =============================================================================
-# Push Notification System Models (Task #63)
+# Push Notification System Models
 # =============================================================================
 
 
@@ -72,7 +72,7 @@ class PushSubscription(Base):
 
 
 # =============================================================================
-# Notification Preferences System Models (Task #86)
+# Notification Preferences System Models
 # =============================================================================
 
 

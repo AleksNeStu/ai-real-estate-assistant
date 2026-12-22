@@ -6,7 +6,7 @@ This module provides production-ready connection pooling for:
 - Redis connections (shared with observability module)
 - Thread pool for concurrent operations
 
-(TASK-017: Production Deployment Optimization)
+(Production Deployment Optimization)
 """
 
 from __future__ import annotations

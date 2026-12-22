@@ -93,7 +93,7 @@ class TCOResult(BaseModel):
     )
 
 
-# Task #52: Enhanced TCO Models
+# Enhanced TCO Models
 class TCOProjection(BaseModel):
     """Year-by-year TCO projection for multi-year analysis."""
 

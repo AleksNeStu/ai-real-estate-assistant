@@ -3,7 +3,7 @@
 > The canonical name of every entity this product reasons about. The same thing
 > is called the same thing in the code, the database, the interface and the
 > e-mail. A change that introduces a second name for an existing value is a
-> defect (Rule 349).
+> defect.
 >
 > Paths are relative to the repository root. Every row was read out of the tree
 > — a row that names a file that does not exist is a defect in this document.

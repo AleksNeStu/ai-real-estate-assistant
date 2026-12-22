@@ -5,7 +5,7 @@
  * the default the site opens in — the language every provider, every partner
  * and every AI reader understands — while Polish stays the home market: the
  * demo catalogue and the currency still come from it. Russian joined them on
- * 2026-11-24 (Task #63). A new key lands in these three catalogues only.
+ * 2026-11-24. A new key lands in these three catalogues only.
  *
  * The other six keep the wording they were given. They still ship: their
  * URLs, their hreflang entries and the language switcher stay, and the merge

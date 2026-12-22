@@ -12,7 +12,7 @@ interface ChatErrorFallbackProps {
 }
 
 /**
- * Chat-specific error fallback component (Task #68).
+ * Chat-specific error fallback component.
  * Shows a friendly error message with retry option for chat failures.
  */
 export function ChatErrorFallback({ error, onRetry }: ChatErrorFallbackProps) {

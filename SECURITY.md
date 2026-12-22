@@ -1,8 +1,5 @@
 # Security Policy — PropVector AI Demo
 
-**Last Updated:** 2026-12-08
-**Version:** 5.11.0
-
 ## Reporting Security Issues
 
 ### Responsible Disclosure
@@ -11,7 +8,7 @@ If you discover a security vulnerability, please **disclose it privately**:
 
 1. **Do not** create public GitHub issues for security vulnerabilities
 2. **Do not** disclose vulnerability details publicly before a fix is available
-3. **Do** send details to: **a.v.nesterovich@gmail.com** with subject `[SECURITY] PropVector AI Demo`
+3. **Do** use [private vulnerability reporting](https://github.com/AleksNeStu/ai-real-estate-assistant/security/advisories/new) on GitHub
 4. **Include**:
    - Description of the vulnerability
    - Steps to reproduce
@@ -48,21 +45,16 @@ Thanks to the researchers who reported issues privately and let us name them:
 
 ## Supported Versions
 
-| Version | Supported |
-|---------|-----------|
-| 5.7.x | Yes |
-| 5.6.x | Yes |
-| 5.5.x and earlier | No |
+The latest release gets fixes. Update to it first.
 
 ## Security Features
 
 For detailed information about the platform's security architecture, see [docs/security/SECURITY.md](docs/security/SECURITY.md).
-The register of consciously accepted dependency risks lives in [docs/operations/security/accepted-risks.md](docs/operations/security/accepted-risks.md).
+The register of consciously accepted dependency risks lives in [docs/security/accepted-risks.md](docs/security/accepted-risks.md).
 
 Key security measures include:
 
-- API key authentication (required for all endpoints)
-- JWT authentication for user-scoped features
+- An account, or an API key, for everything that is not a public page
 - Input sanitization on all user-facing endpoints
 - Rate limiting (per-client, Redis-backed in production)
 - Security headers (CSP, HSTS, X-Frame-Options)

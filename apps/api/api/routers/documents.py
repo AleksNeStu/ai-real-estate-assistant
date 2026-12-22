@@ -1,6 +1,6 @@
 """Document management API endpoints.
 
-Task #43: Document Management System
+Document Management System
 """
 
 import json

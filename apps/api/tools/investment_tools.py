@@ -323,7 +323,7 @@ Annual Cash Flow:      ${result.annual_cash_flow:,.2f}
         return await asyncio.to_thread(self._run, **kwargs)
 
 
-# Task #39: Advanced Investment Analytics
+# Advanced Investment Analytics
 class AdvancedInvestmentInput(BaseModel):
     """Input for advanced investment analysis with projections."""
 

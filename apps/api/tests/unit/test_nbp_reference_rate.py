@@ -1,4 +1,4 @@
-"""The mortgage rate comes from NBP, not from a constant (Task #112).
+"""The mortgage rate comes from NBP, not from a constant.
 
 The tools that price a mortgage and the total cost of ownership read the NBP
 reference rate at request time. These tests pin three things: how the bank's

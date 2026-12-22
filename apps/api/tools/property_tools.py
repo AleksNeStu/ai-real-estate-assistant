@@ -22,7 +22,7 @@ from langchain_core.tools import BaseTool
 # The prices people actually paid, from the official price register.
 from agents.services.valuation import read_register_context_sync
 
-# Re-export OSRM commute tools (Task #114)
+# Re-export OSRM commute tools
 from tools.commute_tool import (  # noqa: F401
     CommuteAnalysisInput,
     CommuteTool,
@@ -57,7 +57,7 @@ from tools.investment_tools import (  # noqa: F401
     InvestmentCalculatorTool,
 )
 
-# Import AI listing generator tools (TASK-023)
+# Import AI listing generator tools
 from tools.listing_generator_tools import (
     HeadlineGeneratorTool,
     PropertyDescriptionGeneratorTool,
@@ -71,7 +71,7 @@ from tools.mortgage_tools import (  # noqa: F401
     MortgageResult,
 )
 
-# Re-export negotiation tools (Task #115)
+# Re-export negotiation tools
 from tools.negotiation_tool import (  # noqa: F401
     NegotiationInput,
     NegotiationTool,
@@ -143,21 +143,21 @@ def create_property_tools(
         MortgageCalculatorTool(),
         TCOCalculatorTool(),
         InvestmentCalculatorTool(),
-        AdvancedInvestmentTool(),  # Task #39: Advanced analytics
-        RentVsBuyCalculatorTool(),  # Task #42: Rent vs Buy Calculator
+        AdvancedInvestmentTool(),  # Advanced analytics
+        RentVsBuyCalculatorTool(),  # Rent vs Buy Calculator
         NeighborhoodQualityIndexTool(),
         PropertyComparisonTool(vector_store=vector_store),
         PriceAnalysisTool(vector_store=vector_store),
         LocationAnalysisTool(vector_store=vector_store),
-        # TASK-021: Commute Time Analysis
+        # Commute Time Analysis
         CommuteTimeAnalysisTool(vector_store=vector_store),
         CommuteRankingTool(vector_store=vector_store),
-        # Task #114: OSRM-based commute analysis (free, no API key)
+        # OSRM-based commute analysis (free, no API key)
         CommuteTool(),
         MultiOriginCommuteTool(),
-        # Task #115: Negotiation helper with price band analysis
+        # Negotiation helper with price band analysis
         NegotiationTool(vector_store=vector_store),
-        # TASK-023: AI Listing Generator
+        # AI Listing Generator
         PropertyDescriptionGeneratorTool(llm=llm),
         HeadlineGeneratorTool(llm=llm),
         SocialMediaContentGeneratorTool(llm=llm),

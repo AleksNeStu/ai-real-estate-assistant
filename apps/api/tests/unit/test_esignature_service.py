@@ -1,6 +1,6 @@
 """Unit tests for e-signature service.
 
-Task #57: E-Signature Integration
+E-Signature Integration
 """
 
 import hashlib

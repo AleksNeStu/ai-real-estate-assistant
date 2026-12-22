@@ -1,6 +1,6 @@
 import { formatSignedMoney } from '@/lib/format';
 /**
- * Tests for the TCO breakdown chart (Task #96).
+ * Tests for the TCO breakdown chart.
  *
  * The chart prints the category split twice: once as the accessible label of
  * the pie (`role="img"`, the categories that are not zero) and once as the

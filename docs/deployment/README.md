@@ -93,16 +93,15 @@ click. The code that carries every provider is on `dev` until then.
 | Document | What it covers |
 |---|---|
 | [DEPLOYMENT.md](DEPLOYMENT.md) | The main guide: prerequisites, the compose stack, the self-hosted deployment, the CI deploy, verification, troubleshooting. |
-| [deploy.md](deploy.md) | The short version — the target matrix, the build, and what the CI actually does. |
 | [railway.md](railway.md) | Railway, in two paths: Nixpacks from the repository, or the two GHCR services. |
 | [fly.md](fly.md) | Fly.io: two apps, the `fly.toml` files, and the design choices behind them. |
 | [cloud-run.md](cloud-run.md) | Google Cloud Run: two serverless services and the `gcloud` commands. |
 | [coolify.md](coolify.md) | A self-hosted PaaS panel: one compose file, the panel steps, the domain. |
 | [PRODUCTION_OPTIMIZATION.md](PRODUCTION_OPTIMIZATION.md) | Caching, metrics, connection pooling, rate limiting, scaling, the monitoring stack. |
 | [../guides/deployment.md](../guides/deployment.md) | The Docker + Caddy walkthrough for a VPS, with the reverse proxy in front. |
-| [../../DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) | The variants — Local Docker, self-hosted VPS, constrained single host — with the feature matrix. |
-| [../../QUICKSTART.md](../../QUICKSTART.md) | The three ways to run the app locally. |
-| [../../LOCAL_DEMO.md](../../LOCAL_DEMO.md) | The scripted local demo (auto-seeded data). |
+| [the deployment variants](VARIANTS.md) | The variants — Local Docker, self-hosted VPS, constrained single host — with the feature matrix. |
+| [QUICKSTART_5MIN.md](../development/QUICKSTART_5MIN.md) | A local run in five minutes. |
+| [scripts/demo](../../scripts/demo/README.md) | The scripted local demo (seeded data). |
 
 ### The files the recipes are built from
 
@@ -251,8 +250,7 @@ backend: the application writes relative to its working directory
 `./assets`, `data/*.db`, `.analytics`, `.alerts`), so a read-only root breaks
 it — measured, `OSError: [Errno 30] Read-only file system: '.preferences'`.
 Closing it needs the application's write paths to become absolute paths under a
-writable volume — an application change, not a manifest change. That is
-**TaskMaster #207**, with every write path listed; until it lands, the
+writable volume — an application change, not a manifest change. Until then the
 advisory stands with this measurement as its reason.
 
 **The startup probe is what makes the cold start survivable.** The image's cold
@@ -348,6 +346,5 @@ deployment names (`DEPLOY_HEALTH_URL`) until it answers `200`.
 
 ## See also
 
-- [../../DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — the variants and the feature matrix.
+- [the deployment variants](VARIANTS.md) — the variants and the feature matrix.
 - [DEPLOYMENT.md](DEPLOYMENT.md) — the main deployment guide.
-- [deploy.md](deploy.md) — the short version.

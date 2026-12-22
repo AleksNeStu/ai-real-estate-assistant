@@ -71,8 +71,7 @@ Cross-Origin Resource Sharing (CORS) is controlled via environment:
 ### Notifications (Email)
 
 - Notification settings are managed via `GET/PUT /api/v1/settings/notifications`.
-- If SMTP is configured, the backend scheduler sends digests and (optional) instant alerts.
-- If backend code uses `get_text("<literal>")` for localized strings, tests enforce that the key exists in `i18n/translations/`.
+- If SMTP is configured, the backend sends letters about saved searches: as it happens, daily or weekly.
 
 ### Settings: Model Catalog Runtime Status
 
@@ -212,7 +211,6 @@ Invoke-RestMethod `
 - The RuleEngine is exercised by the pytest suites; run the same check locally with `python -m pytest -q tests\integration\test_rule_engine_clean.py`.
 - CI runs OpenAPI and API Reference drift checks to keep `docs/api/openapi.json` and endpoint docs in sync.
 - CI also runs a Docker Compose smoke test (build + health checks). It waits for `/health` and the frontend `/`, and also checks `/api/v1/verify-auth` when `API_ACCESS_KEY` is set. Local equivalent: `python scripts\docker\compose_smoke.py --ci`.
-- Some internal/legacy modules may require optional Python packages (for example `ai/agent.py` requires `langchain-experimental`); the API does not require these optional deps.
 - Coverage: the pipeline reports the line-rate of each suite on its coverage artifact and
   compares it with the threshold (unit 85, integration 70) as an annotation — the job is not
   failed by it. `scripts/ci/coverage_gate.py` runs the stricter diff and critical coverage
@@ -265,7 +263,7 @@ Example response:
 
 **Tags**: Admin
 
-Aggregated admin dashboard endpoint (Task #67). Combines health, cache, latency, vector store, and system stats into a single JSON response for frontend admin panel consumption.
+Aggregated admin dashboard endpoint. Combines health, cache, latency, vector store, and system stats into a single JSON response for frontend admin panel consumption.
 
 **Parameters**
 
@@ -554,7 +552,7 @@ Return comprehensive API metrics for monitoring dashboard.
 
 **Tags**: Admin
 
-Return p95 latency metrics for search and chat endpoints (Task #120). SLA targets: - search: p95 < 2000 ms - chat: p95 < 8000 ms
+Return p95 latency metrics for search and chat endpoints. SLA targets: - search: p95 < 2000 ms - chat: p95 < 8000 ms
 
 **Parameters**
 
@@ -4640,113 +4638,6 @@ The other listings in the same city and of the same type - the comparables the p
 | 200 | Successful Response | object |
 | 422 | Validation Error | HTTPValidationError |
 
-## POST /api/v1/push/subscribe
-
-**Summary**: Subscribe To Push
-
-**Tags**: Push Notifications
-
-Register a push subscription for the current user. Args: body: Push subscription data from the browser user: Current authenticated user db: Database session device_name: Optional friendly name for the device Returns: Created subscription details Raises: HTTPException 409: If endpoint already registered to another user
-
-**Parameters**
-
-| Name | In | Type | Required | Description |
-|---|---|---|---|---|
-| device_name | query | string \| null | no |  |
-| access_token | cookie | string \| null | no |  |
-
-**Request Body**
-
-- Required: yes
-- application/json: PushSubscriptionCreate
-
-**Responses**
-
-| Status | Description | Body (application/json) |
-|---|---|---|
-| 201 | Successful Response | PushSubscriptionResponse |
-| 422 | Validation Error | HTTPValidationError |
-
-## GET /api/v1/push/subscriptions
-
-**Summary**: List Push Subscriptions
-
-**Tags**: Push Notifications
-
-List all push subscriptions for the current user. Args: user: Current authenticated user db: Database session include_inactive: Whether to include inactive subscriptions Returns: List of subscriptions
-
-**Parameters**
-
-| Name | In | Type | Required | Description |
-|---|---|---|---|---|
-| include_inactive | query | boolean | no |  |
-| access_token | cookie | string \| null | no |  |
-
-**Responses**
-
-| Status | Description | Body (application/json) |
-|---|---|---|
-| 200 | Successful Response | PushSubscriptionListResponse |
-| 422 | Validation Error | HTTPValidationError |
-
-## DELETE /api/v1/push/subscriptions/{subscription_id}
-
-**Summary**: Delete Push Subscription
-
-**Tags**: Push Notifications
-
-Delete a specific push subscription by ID. Args: subscription_id: ID of the subscription to delete user: Current authenticated user db: Database session Raises: HTTPException 404: If subscription not found or not owned by user
-
-**Parameters**
-
-| Name | In | Type | Required | Description |
-|---|---|---|---|---|
-| subscription_id | path | string | yes |  |
-| access_token | cookie | string \| null | no |  |
-
-**Responses**
-
-| Status | Description | Body (application/json) |
-|---|---|---|
-| 204 | Successful Response |  |
-| 422 | Validation Error | HTTPValidationError |
-
-## DELETE /api/v1/push/unsubscribe
-
-**Summary**: Unsubscribe From Push
-
-**Tags**: Push Notifications
-
-Remove a push subscription. Args: endpoint: The push subscription endpoint URL to unsubscribe user: Current authenticated user db: Database session
-
-**Parameters**
-
-| Name | In | Type | Required | Description |
-|---|---|---|---|---|
-| endpoint | query | string | yes |  |
-| access_token | cookie | string \| null | no |  |
-
-**Responses**
-
-| Status | Description | Body (application/json) |
-|---|---|---|
-| 204 | Successful Response |  |
-| 422 | Validation Error | HTTPValidationError |
-
-## GET /api/v1/push/vapid-public-key
-
-**Summary**: Get Vapid Public Key
-
-**Tags**: Push Notifications
-
-Get VAPID public key for browser push subscription. This endpoint is public (no auth required) as the key is needed before the user can subscribe to push notifications. Returns: VAPID public key (base64url encoded) and enabled status
-
-**Responses**
-
-| Status | Description | Body (application/json) |
-|---|---|---|
-| 200 | Successful Response | VapidPublicKeyResponse |
-
 ## POST /api/v1/rag/qa
 
 **Summary**: Rag Qa
@@ -5292,7 +5183,7 @@ The models each provider serves right now. The catalogue names the models a depl
 
 **Tags**: Settings
 
-Get notification settings for the current user (Task #86).
+Get notification settings for the current user.
 
 **Parameters**
 
@@ -5313,7 +5204,7 @@ Get notification settings for the current user (Task #86).
 
 **Tags**: Settings
 
-Update notification settings for the current user (Task #86).
+Update notification settings for the current user.
 
 **Parameters**
 
@@ -5333,13 +5224,13 @@ Update notification settings for the current user (Task #86).
 | 200 | Successful Response | NotificationSettings |
 | 422 | Validation Error | HTTPValidationError |
 
-## POST /api/v1/settings/notifications/preview
+## POST /api/v1/settings/notifications/test
 
-**Summary**: Send Notification Preview
+**Summary**: Send Test Letter
 
 **Tags**: Settings
 
-Send a test notification to verify settings (Task #86).
+Send the caller a letter of the kind an alert is.
 
 **Parameters**
 
@@ -5347,16 +5238,11 @@ Send a test notification to verify settings (Task #86).
 |---|---|---|---|---|
 | access_token | cookie | string \| null | no |  |
 
-**Request Body**
-
-- Required: yes
-- application/json: NotificationPreviewRequest
-
 **Responses**
 
 | Status | Description | Body (application/json) |
 |---|---|---|
-| 200 | Successful Response | NotificationPreviewResponse |
+| 200 | Successful Response | NotificationTestResponse |
 | 422 | Validation Error | HTTPValidationError |
 
 ## POST /api/v1/settings/notifications/unsubscribe/{token}
@@ -5365,7 +5251,7 @@ Send a test notification to verify settings (Task #86).
 
 **Tags**: Settings
 
-One-click unsubscribe from notifications via token (Task #86).
+One-click unsubscribe from notifications via token.
 
 **Parameters**
 
@@ -6374,7 +6260,7 @@ K8s readiness probe - checks if app can serve traffic. Returns 200 if all critic
 
 **Tags**: System
 
-Prometheus-compatible metrics endpoint (TASK-017). Returns application metrics in Prometheus text format.
+Prometheus-compatible metrics endpoint. Returns application metrics in Prometheus text format.
 
 **Responses**
 

@@ -142,7 +142,7 @@ def _create_llm_with_resolved_model_id_for_key(
                 raise RuntimeError(f"No models available for provider '{provider_name}'")
             resolved_model_id = models[0].id
 
-    # Add Sentry breadcrumb for LLM creation (Task #56)
+    # Add Sentry breadcrumb for LLM creation
     try:
         from api.sentry_init import add_llm_breadcrumb
 
@@ -271,7 +271,7 @@ async def _create_llm_with_api_key(
                     raise RuntimeError(f"No models available for provider '{provider_name}'")
                 resolved_model_id = models[0].id
 
-        # Add Sentry breadcrumb for LLM creation (Task #56)
+        # Add Sentry breadcrumb for LLM creation
         try:
             from api.sentry_init import add_llm_breadcrumb
 
@@ -504,7 +504,7 @@ def clear_vector_store_cache() -> None:
 
 
 # =============================================================================
-# Task-Specific Model Preferences (Task #87)
+# Task-Specific Model Preferences
 # =============================================================================
 
 
@@ -800,7 +800,7 @@ def get_data_enrichment_service() -> Optional[DataEnrichmentService]:
 
 
 # =============================================================================
-# Property Enrichment Dependencies (Task #78)
+# Property Enrichment Dependencies
 # =============================================================================
 
 _enrichment_pipeline: Optional[EnrichmentPipeline] = None

@@ -4,7 +4,7 @@
 install it on your own VPS, point it at this repository (or at a compose file),
 and it builds, routes a domain and issues HTTPS certificates for you. It runs
 Docker Compose stacks, so the full feature set of the
-[VPS variant](../../DEPLOYMENT_VARIANTS.md) is available. Other panels that
+[VPS variant](VARIANTS.md) is available. Other panels that
 deploy a Docker Compose stack work the same way - the compose file below is the
 part that matters, not the panel.
 
@@ -37,7 +37,7 @@ truth and the panel docs win over this page. Corrections are welcome.
 ## Prerequisites
 
 - A VPS with Docker and a running self-hosted panel (>= 2 GB RAM recommended;
-  see the sizing table in [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md#vps--dedicated-server--full-functionality)).
+  see the sizing table in [the deployment variants](VARIANTS.md#vps--dedicated-server--full-functionality)).
   Coolify needs Docker Compose 2.25 or later on the server.
 - A domain whose DNS points at the server.
 - `API_ACCESS_KEY`: generate one with `openssl rand -hex 32`.
@@ -90,7 +90,7 @@ Then open the domain: the UI loads, and demo mode answers without any provider k
 - The default database is SQLite inside the backend container's filesystem. For
   durable relational data, use the `postgres` profile from
   [`docker-compose.yml`](../../deploy/compose/docker-compose.yml) as described in
-  [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md).
+  [the deployment variants](VARIANTS.md).
 
 ## Troubleshooting
 
@@ -104,5 +104,5 @@ Then open the domain: the UI loads, and demo mode answers without any provider k
 ## See also
 
 - [README.md](README.md) — the deployment index: every host, the ports and the health checks.
-- [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — the variants and the feature matrix.
+- [the deployment variants](VARIANTS.md) — the variants and the feature matrix.
 - [railway.md](railway.md) · [fly.md](fly.md) · [cloud-run.md](cloud-run.md) — the other platform recipes.

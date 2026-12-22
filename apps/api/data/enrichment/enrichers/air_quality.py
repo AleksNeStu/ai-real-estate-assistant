@@ -1,5 +1,5 @@
 """
-Air Quality Enricher (Task #78).
+Air Quality Enricher.
 
 This module provides an enrichment hook for air quality data,
 integrating with the existing AirQualityAdapter.

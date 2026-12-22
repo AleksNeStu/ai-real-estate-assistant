@@ -1,7 +1,7 @@
 """
 Tests for the listing validation that used to delete whole listings.
 
-Task #42: a listing priced below 50 and a title shorter than five
+a listing priced below 50 and a title shorter than five
 characters were rejected by the schema, the search router caught the error
 and skipped the row, and the listing vanished from the results with only a
 log line to show for it. A shared room at 45 EUR is a listing, not an

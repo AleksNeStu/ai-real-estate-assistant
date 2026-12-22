@@ -1,7 +1,7 @@
 """
 Citation Service for enhanced citation processing.
 
-Task #65: Citation Quality Enhancement
+Citation Quality Enhancement
 Provides extraction, scoring, deduplication, and formatting for citations.
 """
 

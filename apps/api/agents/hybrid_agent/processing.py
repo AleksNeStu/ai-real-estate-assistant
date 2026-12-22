@@ -115,7 +115,7 @@ class HybridProcessingMixin(HybridAgentBase):
         The record is the buyer's own words - the budget, the ruled-out
         areas, the liked listings. The web branch used to drop it, so a buyer
         who had told the assistant what they wanted was answered as if they
-        had told it nothing (Task #158). The record reaches the research as
+        had told it nothing. The record reaches the research as
         DATA: it is fenced by the same builder the other branches use, and a
         page that carries the record's markers cannot forge them - the page
         text is stripped of every marker before it is quoted.

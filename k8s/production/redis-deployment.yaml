@@ -1,5 +1,5 @@
 # Redis Deployment for Production
-# (TASK-017: Production Deployment Optimization)
+# (Production Deployment Optimization)
 
 ---
 apiVersion: apps/v1

@@ -1,5 +1,5 @@
 /**
- * End-to-end chat flow test (Task #125).
+ * End-to-end chat flow test.
  * Covers the full interaction: send message → receive streaming response → sources expander visible.
  */
 

@@ -81,17 +81,14 @@ jobs:
 
           exit $EXIT_CODE
 
-  rule5-protected-paths:
+  public-tree:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Verify canonical gitignored paths are not tracked (CLAUDE.md Rule 5)
-        run: |
-          set -e
-          echo "Running Rule 5 guard: .mcp.json, .env, .env.local, .env.ports must be untracked."
-          python scripts/rule5_guard/gitignored_tracked_check.py --verbose
+      - name: Nothing local and no internal reference is tracked
+        run: python scripts/security/public_tree.py
 
   backend-lint:
     runs-on: ubuntu-latest
@@ -1222,7 +1219,7 @@ jobs:
   pipeline-health:
     runs-on: ubuntu-latest
     if: always()
-    needs: [gitleaks, secret-validation, rule5-protected-paths, backend-lint, gate-tests, backend-tests,
+    needs: [gitleaks, secret-validation, public-tree, backend-lint, gate-tests, backend-tests,
             api-contract, cli-tests, backend-e2e, backend-resilience,
             frontend-build, security-sast, frontend-tests,
             security-deps, codeql-python, codeql-javascript, container-scan,

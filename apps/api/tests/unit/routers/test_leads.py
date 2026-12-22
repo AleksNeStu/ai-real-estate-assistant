@@ -1,7 +1,7 @@
 """
 Tests for Lead Scoring and Tracking API endpoints.
 
-Task #58: Comprehensive Test Suite Update
+Comprehensive Test Suite Update
 """
 
 from collections.abc import AsyncGenerator

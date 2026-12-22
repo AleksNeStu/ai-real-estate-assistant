@@ -1,4 +1,4 @@
-"""Integration tests for the buyer's memory in the search results (Task #84).
+"""Integration tests for the buyer's memory in the search results.
 
 The personalization service held the rule but nothing called it: the memory
 reached the answers and nothing else. These tests go through the real search

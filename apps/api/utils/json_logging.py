@@ -5,12 +5,12 @@ import sys
 import time
 from typing import Any
 
-# Service name for structured log identification (Task #98).
+# Service name for structured log identification.
 _SERVICE_NAME = os.getenv("SERVICE_NAME", "ai-real-estate-api")
 
 
 class JsonFormatter(logging.Formatter):
-    """Structured JSON log formatter with required fields (Task #98).
+    """Structured JSON log formatter with required fields.
 
     Required fields: timestamp, level, service, message
     Optional fields (via extra): request_id, event, client_id, method, path,

@@ -1,4 +1,4 @@
-"""API tests for user activity endpoints (Task #82)."""
+"""API tests for user activity endpoints."""
 
 from datetime import UTC, datetime, timedelta
 

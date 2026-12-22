@@ -347,15 +347,6 @@ def main(argv: list[str] | None = None) -> int:
             return "skipped", "--skip-security"
         return "passed", "included in Backend CI parity"
 
-    def taskmaster_validate():
-        log_file = logs_dir / "taskmaster_validate.log"
-        rc = _run(
-            [sys.executable, "scripts/validation/validate_taskmaster.py"],
-            cwd=root,
-            log_file=log_file,
-        )
-        return ("passed" if rc == 0 else "failed", f"log={log_file.as_posix()}")
-
     def system_validate():
         if ns.mode != "local":
             return "skipped", f"mode={ns.mode}"
@@ -595,7 +586,6 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         all_ok = True
-        all_ok &= _run_step(results, "Task Master validation", taskmaster_validate)
         all_ok &= _run_step(results, "System validation", system_validate)
         all_ok &= _run_step(results, "Remote smoke", remote_smoke)
         all_ok &= _run_step(results, "Backend CI parity", backend_ci)

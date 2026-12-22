@@ -97,7 +97,7 @@ async def calculate_tco(input_data: TCOInput):
         ) from e
 
 
-# Task #52: TCO Comparison Endpoint
+# TCO Comparison Endpoint
 @router.post("/tools/tco-comparison", response_model=TCOComparisonResult, tags=["Tools"])
 async def compare_tco(input_data: TCOComparisonInput):
     """
@@ -135,7 +135,7 @@ async def compare_tco(input_data: TCOComparisonInput):
         ) from e
 
 
-# Task #52: Location Defaults Endpoint
+# Location Defaults Endpoint
 class LocationDefaultsResponse(BaseModel):
     """Response model for location defaults."""
 
@@ -248,7 +248,7 @@ async def calculate_investment_analysis(input_data: InvestmentAnalysisInput):
         ) from e
 
 
-# Task #39: Advanced Investment Analytics
+# Advanced Investment Analytics
 @router.post(
     "/tools/advanced-investment-analysis",
     response_model=AdvancedInvestmentResult,
@@ -292,7 +292,7 @@ async def calculate_advanced_investment(input_data: AdvancedInvestmentInput):
         ) from e
 
 
-# Task #39: Portfolio Analysis
+# Portfolio Analysis
 @router.post(
     "/tools/portfolio-analysis",
     response_model=PortfolioAnalysisResult,
@@ -319,7 +319,7 @@ async def analyze_portfolio(input_data: PortfolioAnalysisInput):
         ) from e
 
 
-# Task #42: Rent vs Buy Calculator
+# Rent vs Buy Calculator
 @router.post(
     "/tools/rent-vs-buy",
     response_model=RentVsBuyResult,

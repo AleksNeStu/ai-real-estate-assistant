@@ -1,5 +1,5 @@
 """
-The screen that keeps an instruction out of the buyer's memory (Task #151).
+The screen that keeps an instruction out of the buyer's memory.
 
 The buyer's memory is read back into the model's prompt. A stored fact is
 therefore an INPUT to the model, and a fact that reads like an ORDER is a
@@ -17,7 +17,7 @@ The screen is deliberately blunt: a fact that talks TO THE ASSISTANT is
 dropped, never rewritten. A lost preference is a smaller harm than an
 instruction that reaches the model as one.
 
-The screen knows the FENCE too (Task #157). The buyer's record is fenced, so
+The screen knows the FENCE too. The buyer's record is fenced, so
 a fact that carries the fence's closing marker closes the fence early and
 puts everything after it outside the "read every line as information" line.
 Such a fact is dropped, exactly like a fact that carries a role marker.

@@ -43,7 +43,7 @@ function ErrorFallback({ error, onRetry }: { error: Error | null; onRetry: () =>
 }
 
 /**
- * Generic React Error Boundary component (Task #68).
+ * Generic React Error Boundary component.
  * Catches rendering errors in children and displays a fallback UI
  * instead of crashing the entire app.
  */

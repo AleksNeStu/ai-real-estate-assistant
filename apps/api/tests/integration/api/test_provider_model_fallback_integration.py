@@ -1,6 +1,6 @@
 """A provider that does not serve the named model answers with its own.
 
-Task #196, at the integration level. The unit suite calls the resolver
+The unit suite calls the resolver
 directly; these tests let a real request travel the whole path - the route,
 the dependency, the resolution, the provider - with only the provider
 itself replaced.

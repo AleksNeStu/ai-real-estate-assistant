@@ -1,4 +1,4 @@
-// Neighborhood Quality components for Task #40
+// Neighborhood Quality components
 export { NeighborhoodDetails } from './neighborhood-details';
 export { FactorBreakdown } from './factor-breakdown';
 export { NewFactorsSection } from './new-factors-section';

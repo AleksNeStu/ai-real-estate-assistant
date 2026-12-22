@@ -9,7 +9,7 @@ from ._helpers import _parse_csv_list
 
 
 class CacheObservabilityFields(BaseModel):
-    # Response Caching (TASK-017: Production Deployment Optimization)
+    # Response Caching (Production Deployment Optimization)
     cache_enabled: bool = Field(
         default_factory=lambda: (
             os.getenv("CACHE_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
@@ -32,7 +32,7 @@ class CacheObservabilityFields(BaseModel):
         )
     )
 
-    # Performance Monitoring (TASK-017: Production Deployment Optimization)
+    # Performance Monitoring (Production Deployment Optimization)
     metrics_enabled: bool = Field(
         default_factory=lambda: (
             os.getenv("METRICS_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
@@ -45,7 +45,7 @@ class CacheObservabilityFields(BaseModel):
         )
     )
 
-    # Database Connection Pooling (TASK-017: Production Deployment Optimization)
+    # Database Connection Pooling (Production Deployment Optimization)
     db_pool_size: int = Field(default_factory=lambda: int(os.getenv("DB_POOL_SIZE", "10")))
     db_max_overflow: int = Field(default_factory=lambda: int(os.getenv("DB_MAX_OVERFLOW", "20")))
     db_pool_timeout_seconds: int = Field(
@@ -55,7 +55,7 @@ class CacheObservabilityFields(BaseModel):
         default_factory=lambda: int(os.getenv("DB_POOL_RECYCLE_SECONDS", "3600"))
     )
 
-    # Sentry Error Tracking & APM (Task #56)
+    # Sentry Error Tracking & APM
     sentry_dsn: Optional[str] = Field(default_factory=lambda: os.getenv("SENTRY_DSN"))
     sentry_traces_sample_rate: float = Field(
         default_factory=lambda: float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0.2"))

@@ -1,4 +1,4 @@
-"""Unit tests for account lockout service (Task #47)."""
+"""Unit tests for account lockout service."""
 
 from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock, patch

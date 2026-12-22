@@ -163,7 +163,7 @@ class FavoriteCheckResponse(BaseModel):
 
 
 # =============================================================================
-# Filter Preset Schemas (Task #75: Advanced Filter Presets)
+# Filter Preset Schemas (Advanced Filter Presets)
 # =============================================================================
 
 

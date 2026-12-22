@@ -1,4 +1,4 @@
-"""Integration tests for the chat path's buyer memory (Task #79).
+"""Integration tests for the chat path's buyer memory.
 
 The chat path READS the buyer's memory (the answer uses what the buyer has
 already told us) and WRITES it (the turn teaches the memory). These tests run

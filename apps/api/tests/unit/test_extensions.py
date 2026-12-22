@@ -48,7 +48,7 @@ def upgrade():
 @pytest.fixture
 def plus(tmp_path) -> Path:
     """A distribution with one table, one route and one migration."""
-    folder = tmp_path / "plus"
+    folder: Path = tmp_path / "plus"
     (folder / "migrations").mkdir(parents=True)
     (folder / "__init__.py").write_text(PACKAGE, encoding="utf-8")
     _migration(folder, 1, None, 'op.create_table("plus_invoices", sa.Column("id", sa.String(36)))')

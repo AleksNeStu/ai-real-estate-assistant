@@ -1,4 +1,4 @@
-"""Tests for response cache module (TASK-017: Production Deployment Optimization)."""
+"""Tests for response cache module (Production Deployment Optimization)."""
 
 import time
 from unittest.mock import MagicMock
@@ -433,7 +433,7 @@ class TestCachedResponseDecorator:
 
 
 class TestCacheHitMissCounters:
-    """Tests for cache hit/miss counters (Task #55)."""
+    """Tests for cache hit/miss counters."""
 
     @pytest.fixture
     def mock_request(self):

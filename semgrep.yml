@@ -73,14 +73,14 @@ rules:
     severity: WARNING
     languages: [python]
 
-  # LangChain: untrusted data must not ride the system role (Task #151)
+  # LangChain: untrusted data must not ride the system role
   #
   # A system message is an INSTRUCTION to the model. Data the model did not
   # author - the buyer's memory, a listing title, a tool's output - belongs in
   # a human message, labelled as data. The rule names the class, so the next
   # place that reaches for the system role is caught before it ships.
   #
-  # The rule reads the WHOLE backend (Task #158). It used to read only
+  # The rule reads the WHOLE backend. It used to read only
   # apps/api/agents/**, so it could not see the places that build a prompt
   # outside that directory - ai/context_manager.py and api/routers/** - and
   # those are exactly where a system role sneaks back in.

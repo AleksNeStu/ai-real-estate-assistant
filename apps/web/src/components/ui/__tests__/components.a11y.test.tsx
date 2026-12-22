@@ -1,5 +1,5 @@
 /**
- * Component-level a11y tests for key UI primitives (Task #61).
+ * Component-level a11y tests for key UI primitives.
  *
  * Tests actual rendered components against WCAG 2.1 AA rules using jest-axe.
  */

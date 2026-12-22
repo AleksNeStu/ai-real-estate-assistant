@@ -247,7 +247,7 @@ async def get_metrics(request: Request) -> Response:
     except Exception as e:
         logger.debug("Could not get health metrics: %s", e)
 
-    # Latency metrics from p95 tracker (Task #57)
+    # Latency metrics from p95 tracker
     latency_tracker = getattr(request.app.state, "latency_tracker", None)
     if latency_tracker:
         latency_stats = latency_tracker.get_stats()
@@ -290,7 +290,7 @@ async def get_metrics(request: Request) -> Response:
                 )
             )
 
-    # Vector store size (Task #57)
+    # Vector store size
     vector_store = getattr(request.app.state, "vector_store", None)
     if vector_store and hasattr(vector_store, "get_stats"):
         try:

@@ -1,4 +1,4 @@
-"""The demo catalogue has to look like a catalogue of homes (Task #35).
+"""The demo catalogue has to look like a catalogue of homes.
 
 The catalogue used to be 250 rows of numbers that were drawn independently
 of each other: a 192 m2 loft with one bathroom on the ninth floor of an

@@ -47,7 +47,7 @@ class NeighborhoodQualityIndexTool(FactorsMixin, PlaceMixin, HelpersMixin, BaseT
     )
     args_schema: type[NeighborhoodQualityInput] = NeighborhoodQualityInput
 
-    # Score weights (rebalanced for 8 factors - Task #40)
+    # Score weights (rebalanced for 8 factors)
     WEIGHT_SAFETY: ClassVar[float] = 0.15
     WEIGHT_SCHOOLS: ClassVar[float] = 0.15
     WEIGHT_AMENITIES: ClassVar[float] = 0.15

@@ -1,4 +1,4 @@
-"""The attribution rows carry a visitor id (Task #109).
+"""The attribution rows carry a visitor id.
 
 An arrival that arrives without an id is rejected by the API, and an
 outbound click that arrives without one is filed under the literal

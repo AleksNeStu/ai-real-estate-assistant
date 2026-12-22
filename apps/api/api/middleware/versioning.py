@@ -1,4 +1,4 @@
-"""API versioning middleware (Task #97).
+"""API versioning middleware.
 
 Adds API version information to all responses via headers:
 - X-API-Version: Current API version (e.g. "1.0.0")

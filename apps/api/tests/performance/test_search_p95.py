@@ -1,4 +1,4 @@
-"""Search endpoint p95 performance benchmark tests (Task #50).
+"""Search endpoint p95 performance benchmark tests.
 
 Measures p95 latency for various search query patterns:
 - Simple text searches

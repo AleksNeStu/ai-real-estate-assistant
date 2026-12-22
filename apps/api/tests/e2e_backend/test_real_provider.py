@@ -1,8 +1,7 @@
 """
 The proof that the demo's answer comes from a real model, not the local mock.
 
-Task #97 says the headline claim of the public demo - "the demo answers with a
-real model" - is not proven by any test. The e2e suite mocks the provider at
+The demo claims to answer with a real model. The e2e suite mocks the provider at
 the browser boundary, and the one suite that talks to a running backend still
 selects the local `MockLLM`, so a green pipeline says nothing about the
 provider.
@@ -19,9 +18,8 @@ The two gates the live proof needs:
 
 ``E2E_BASE_URL``
     the backend to talk to. Empty means the suite runs in-process with the LLM
-    mocked, so there is no provider to prove - the module skips (TaskMaster
-    #97's third acceptance criterion: the pull-request suite stays green with
-    no key present).
+    mocked, so there is no provider to prove - the module skips, so
+    the pull-request suite stays green with no key present.
 
 ``E2E_REQUIRE_REAL_PROVIDER``
     the promise that this backend answers with a real model. It is what makes

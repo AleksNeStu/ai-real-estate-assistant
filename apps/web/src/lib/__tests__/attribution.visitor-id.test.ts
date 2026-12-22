@@ -1,6 +1,6 @@
 /**
  * Tests for attribution.ts — the visitor id the arrival and the outbound
- * click carry (Task #109).
+ * click carry.
  *
  * An arrival without an id is rejected by the API, and an outbound click
  * without one is filed under the literal "anonymous" - so neither row can

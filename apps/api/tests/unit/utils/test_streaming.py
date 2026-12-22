@@ -1,7 +1,7 @@
 """
 Unit tests for streaming utilities.
 
-Task #74: Response Streaming Improvements
+Response Streaming Improvements
 """
 
 import time

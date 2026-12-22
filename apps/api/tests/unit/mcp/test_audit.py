@@ -1,5 +1,5 @@
 """
-Unit tests for MCP Audit Logging (Task #69).
+Unit tests for MCP Audit Logging.
 
 Tests for:
 - MCPAuditLogger core functionality

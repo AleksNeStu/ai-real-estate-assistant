@@ -1,4 +1,4 @@
-"""Loader for the recorded neighbourhood provider responses (TaskMaster #92).
+"""Loader for the recorded neighbourhood provider responses.
 
 The JSON files next to this module hold the providers' own answers, recorded
 live on 2026-11-19:

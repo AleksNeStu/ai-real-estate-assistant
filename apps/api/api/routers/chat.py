@@ -232,7 +232,7 @@ def _build_agent_and_process(
 
 
 # ---------------------------------------------------------------------------
-# The buyer's memory (Task #79)
+# The buyer's memory
 #
 # The chat path both READS the memory (the answer uses what the buyer has
 # already told us) and WRITES it (the turn teaches the memory). An anonymous
@@ -483,7 +483,7 @@ async def chat_endpoint(
                 )
 
             async def event_generator():
-                # Initialize streaming configuration (Task #74)
+                # Initialize streaming configuration
                 heartbeat_config = HeartbeatConfig(
                     interval_seconds=settings.stream_heartbeat_interval_seconds,
                     timeout_seconds=settings.stream_timeout_seconds,
@@ -588,7 +588,7 @@ async def chat_endpoint(
                                 if call is not None:
                                     tool_calls.append(call)
                                     continue
-                                # Check if heartbeat needed (Task #74)
+                                # Check if heartbeat needed
                                 if should_send_heartbeat(last_heartbeat, heartbeat_config):
                                     yield format_sse_heartbeat()
                                     last_heartbeat = time.time()
@@ -664,7 +664,7 @@ async def chat_endpoint(
                             llm,
                         )
 
-                        # Mark stream as completed and send metrics (Task #74)
+                        # Mark stream as completed and send metrics
                         stream_metrics.complete()
 
                         # The provider that answered, when the cascade did.
@@ -675,7 +675,7 @@ async def chat_endpoint(
                         yield "event: meta\n"
                         yield f"data: {json.dumps(sources_payload)}\n\n"
 
-                        # Send metrics event if enabled (Task #74)
+                        # Send metrics event if enabled
                         if settings.stream_metrics_enabled:
                             yield format_sse_event("metrics", json.dumps(stream_metrics.to_dict()))
 
@@ -704,7 +704,7 @@ async def chat_endpoint(
                     # Always ensure stream terminates
                     pass
 
-            # Return streaming response with heartbeat headers (Task #74)
+            # Return streaming response with heartbeat headers
             return StreamingResponse(
                 event_generator(),
                 media_type="text/event-stream",

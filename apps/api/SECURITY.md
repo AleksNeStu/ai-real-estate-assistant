@@ -1,4 +1,4 @@
-# Security Audit — Production Gate (Task #60)
+# Security Audit — Production Gate
 
 ## Audit Date: 2026-05-09
 
@@ -102,7 +102,7 @@ No action required — none affect production runtime.
 
 ## Recommendations
 
-1. **Enable SENTRY_DSN** in production for real-time error tracking (Task #56)
+1. **Enable SENTRY_DSN** in production for real-time error tracking
 2. **Rotate API keys** periodically via environment variables
 3. **Enable HTTPS** enforcement in production proxy
 4. **Add CSP headers** for frontend XSS protection

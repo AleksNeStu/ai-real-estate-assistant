@@ -164,12 +164,12 @@ class HybridPropertyAgent(
         travel between two markers, so the model sees quoted material instead
         of the latest thing it was told.
 
-        The fence is closed by the CODE (Task #157): a marker that reaches the
+        The fence is closed by the CODE: a marker that reaches the
         record is removed from it, so the record cannot step out of its own
         fence and put the rest of the prompt outside it.
 
         The fence itself is built in ONE place - agents.intent_prompts -
-        because the web research quotes the same record (Task #158), and a
+        because the web research quotes the same record, and a
         fence that holds in one prompt has to hold in the other.
 
         Args:

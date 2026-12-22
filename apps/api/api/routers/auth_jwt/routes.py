@@ -182,7 +182,7 @@ async def login(
             detail="Invalid email or password",
         )
 
-    # Check if account is locked (Task #47: Account Lockout)
+    # Check if account is locked (Account Lockout)
     is_locked, locked_for_seconds = await lockout_service.check_lockout(user)
     if is_locked:
         # Log lockout event
@@ -210,7 +210,7 @@ async def login(
     # Verify password
     password_valid = user.hashed_password and verify_password(body.password, user.hashed_password)
     if not password_valid:
-        # Record failed attempt (Task #47: Account Lockout)
+        # Record failed attempt (Account Lockout)
         is_now_locked, _ = await lockout_service.record_failed_attempt(user)
 
         # Log failed login attempt
@@ -242,7 +242,7 @@ async def login(
             detail="Account is deactivated",
         )
 
-    # Clear failed attempts on successful login (Task #47: Account Lockout)
+    # Clear failed attempts on successful login (Account Lockout)
     await lockout_service.clear_failed_attempts(user)
 
     # Log successful login

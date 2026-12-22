@@ -1,4 +1,4 @@
-"""Tests for admin dashboard API endpoint (Task #67).
+"""Tests for admin dashboard API endpoint.
 
 Tests the endpoint contract: response structure and field presence.
 Uses a mock FastAPI app since langchain is incompatible with Python 3.14.

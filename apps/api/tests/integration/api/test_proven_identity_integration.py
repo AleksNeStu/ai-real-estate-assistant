@@ -1,6 +1,6 @@
 """The identity that reaches a preference is the one the request proved.
 
-Task #156, at the integration level. The unit suite replaces the resolver
+The unit suite replaces the resolver
 with a stub, so it never runs the code that decides who the caller is. These
 tests let the real resolver run: only ``get_optional_user`` - the step that
 turns a token into a user row - is replaced, and everything above it is the

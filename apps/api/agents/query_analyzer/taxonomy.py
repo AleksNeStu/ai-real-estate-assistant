@@ -1,7 +1,7 @@
 """
 The vocabulary of the query classifier.
 
-The intent taxonomy, the alias table that keeps the pre-Task-66 intents
+The intent taxonomy, the alias table that keeps the earlier intents
 working and the result model the analyzer fills in live here, so the words
 the classifier speaks are in one place.
 """
@@ -21,7 +21,7 @@ class QueryIntent(str, Enum):
     """
     Types of query intents.
 
-    New taxonomy (Task #66):
+    New taxonomy:
     - PROPERTY_SEARCH: Finding/showing properties (merged simple_retrieval + filtered_search)
     - MARKET_ANALYSIS: Price trends, statistics, averages
     - COMPARISON: Comparing properties or areas

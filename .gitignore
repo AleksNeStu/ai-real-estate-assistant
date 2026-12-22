@@ -60,12 +60,12 @@ deploy/compose/uploads/
 deploy/compose/state/
 
 # Local research and private materials (do not commit)
+docs/internal/
 docs/research/
 docs/ADRs/
 docs/adr/
 docs/plans/
 docs/process/
-docs/releases/
 docs/specs/
 docs/templates/
 tmp/
@@ -88,6 +88,7 @@ downloads/
 eggs/
 .eggs/
 lib/
+!apps/web/lib/
 lib64/
 parts/
 sdist/
@@ -289,6 +290,7 @@ docs/community/private-evidence/
 # Node modules (monorepo)
 node_modules/
 package-lock.json
+!/package-lock.json
 !apps/web/package-lock.json
 !packages/cli/package-lock.json
 yarn.lock
@@ -382,18 +384,13 @@ tmp
 data/audit/
 apps/api/data/audit/
 
-# Taskmaster review script (contains private backlog parsing logic)
-scripts/validation/taskmaster_review.py
-
 # Internal dev scripts (not for public repo)
 scripts/internal/
-scripts/ci/
 
 # Secret detection baseline (tracked so pre-commit can use it)
 # .secrets.baseline is intentionally NOT ignored — it must be in the repo.
 
 # Release validation reports (internal)
-docs/releases/
 
 # Design system docs (internal, not for public repo)
 DESIGN.md

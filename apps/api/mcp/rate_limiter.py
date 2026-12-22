@@ -2,7 +2,6 @@
 MCP Connector Rate Limiter.
 
 Provides per-connector rate limiting for MCP connectors.
-This is part of Task #71: MCP Registry API.
 
 Features:
 - Per-connector configurable rate limits

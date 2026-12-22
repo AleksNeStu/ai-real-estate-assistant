@@ -1,7 +1,7 @@
 """
 Tests for Document Storage Service.
 
-Task #58: Comprehensive Test Suite Update
+Comprehensive Test Suite Update
 """
 
 import sys

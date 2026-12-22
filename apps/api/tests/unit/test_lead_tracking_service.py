@@ -1,7 +1,7 @@
 """
 Tests for Lead Tracking Service.
 
-Task #58: Comprehensive Test Suite Update
+Comprehensive Test Suite Update
 """
 
 from datetime import datetime, timezone

@@ -1,1 +1,1 @@
-"""Recorded provider responses for the neighbourhood adapters (TaskMaster #92)."""
+"""Recorded provider responses for the neighbourhood adapters."""

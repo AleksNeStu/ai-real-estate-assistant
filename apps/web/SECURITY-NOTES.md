@@ -120,4 +120,3 @@ Current overrides in `package.json`:
 ---
 
 _Last Updated: 2026-03-25_
-_Related Task: Task #89_

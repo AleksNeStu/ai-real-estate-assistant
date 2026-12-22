@@ -1,6 +1,6 @@
 """The identity that reaches a preference is the one the request proved.
 
-Task #156. A browser may put any address in ``X-User-Email`` - the web app
+A browser may put any address in ``X-User-Email`` - the web app
 reads it from ``localStorage`` - so the header is an assertion, not an
 identity. These tests are the guard for the rule:
 

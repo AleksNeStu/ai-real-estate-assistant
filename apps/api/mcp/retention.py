@@ -1,5 +1,5 @@
 """
-MCP Audit Log Retention Policy (Task #69).
+MCP Audit Log Retention Policy.
 
 This module provides configurable log retention for MCP audit logs:
 1. Automatic cleanup of old log files

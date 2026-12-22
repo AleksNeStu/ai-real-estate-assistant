@@ -468,7 +468,7 @@ class TestDeleteDataSource:
 class TestSyncDataSource:
     """Tests for triggering data source sync.
 
-    Task #92: the skip is gone. The sync of a ``file_upload`` source never
+    the skip is gone. The sync of a ``file_upload`` source never
     fetches anything (the background task reads the record count from the
     source's config), and the vector store - the only part that would reach
     for the embedding model - is stubbed out, so the test is hermetic.

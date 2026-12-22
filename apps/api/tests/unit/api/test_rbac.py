@@ -1,4 +1,4 @@
-"""Tests for the RBAC system (TASK-018)."""
+"""Tests for the RBAC system."""
 
 from unittest.mock import MagicMock, patch
 

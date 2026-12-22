@@ -1,8 +1,7 @@
 """
-Unit tests for enhanced neighborhood data adapters (Task #40, Task #92).
+Unit tests for enhanced neighborhood data adapters.
 
-Task #92 replaced the network-dependent skips with tests against recorded
-provider responses: the fixtures under ``tests/fixtures/neighborhood/`` hold
+The tests run against recorded provider responses: the fixtures under ``tests/fixtures/neighborhood/`` hold
 what the OpenStreetMap Overpass API answered on 2026-11-19 and what the WAQI
 adapter itself answers when it holds no token. No test in this file reaches
 the network.
@@ -330,7 +329,7 @@ class TestSafetyAdapter:
 
 
 # =============================================================================
-# The recorded provider answers, field by field (Task #92)
+# The recorded provider answers, field by field
 # =============================================================================
 
 
@@ -616,7 +615,7 @@ class TestTheQueriesTheAdaptersBuild:
 
 
 # =============================================================================
-# The answers that are not a normal one (Task #92)
+# The answers that are not a normal one
 # =============================================================================
 
 

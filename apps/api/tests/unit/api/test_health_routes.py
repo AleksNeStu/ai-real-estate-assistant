@@ -6,7 +6,7 @@ to shadow it was moved to `/health/detailed`.
 
 These tests pin both halves of that contract so a future re-registration of a
 second `/health` handler cannot silently make the rich payload unreachable
-again (see F-20260903 route collision in the monitoring router).
+again.
 """
 
 import pytest

@@ -95,7 +95,6 @@ This document captures practical details for working on the FastAPI backend and 
   - `UPTIME_MONITOR_COOLDOWN_SECONDS` (default `1800`)
 
 ## Optional Dependencies
-- `langchain-experimental` is required only for the legacy dataframe agent (`ai/agent.py` -> `RealEstateGPT`). The API does not depend on it.
 
 ## Testing
 - Full CI parity commands (Windows): see `docs/testing/TESTING_GUIDE.md`.
@@ -130,7 +129,6 @@ This document captures practical details for working on the FastAPI backend and 
   ```
 
 ## Quality Gates
-- Static rules: RuleEngine checks line length, secrets, and loop concatenations.
 - Config: rules/config.py defines IGNORE_PATTERNS and MAX_LINE_LENGTH.
 - i18n safety: backend tests validate any `get_text("<literal>")` usage references an existing translation key.
 - Run RuleEngine (CI-equivalent):

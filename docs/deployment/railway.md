@@ -143,5 +143,5 @@ curl -fsS https://<your-frontend-domain>/api/v1/health
 ## See also
 
 - [README.md](README.md) — the deployment index: every host, the ports and the health checks.
-- [DEPLOYMENT_VARIANTS.md](../../DEPLOYMENT_VARIANTS.md) — the variants and the feature matrix.
+- [the deployment variants](VARIANTS.md) — the variants and the feature matrix.
 - [fly.md](fly.md) · [cloud-run.md](cloud-run.md) · [coolify.md](coolify.md) — the other platform recipes.

@@ -1,9 +1,9 @@
-"""Integration tests for the buyer-memory extractor (Task #78).
+"""Integration tests for the buyer-memory extractor.
 
 The unit tests cover the extractor's parsing rules against a mock model. These
 go one step further: they run the extractor against a stub model, write what it
 produced through the real service, and read it back from the real database.
-That is the path the chat write path (Task #79) will take.
+That is the path the chat write path will take.
 """
 
 import pytest

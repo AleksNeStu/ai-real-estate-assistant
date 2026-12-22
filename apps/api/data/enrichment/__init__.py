@@ -1,5 +1,5 @@
 """
-Property Enrichment System (Task #78).
+Property Enrichment System.
 
 This module provides a standardized interface for optional property data
 enrichment from external sources. The enrichment system allows augmenting

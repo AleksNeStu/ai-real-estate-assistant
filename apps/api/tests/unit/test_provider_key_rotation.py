@@ -1,4 +1,4 @@
-"""A rotated provider key is picked up without a restart (Task #155).
+"""A rotated provider key is picked up without a restart.
 
 The provider-instance cache and the chat-model cache key on the FINGERPRINT
 of the key the provider carries, not only on the provider name. A key

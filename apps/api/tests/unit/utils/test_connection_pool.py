@@ -1,4 +1,4 @@
-"""Tests for connection pool module (TASK-017: Production Deployment Optimization)."""
+"""Tests for connection pool module (Production Deployment Optimization)."""
 
 from unittest.mock import patch
 

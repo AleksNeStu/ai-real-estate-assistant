@@ -1,4 +1,4 @@
-"""Integration tests for graceful degradation (Task #96).
+"""Integration tests for graceful degradation.
 
 Tests circuit breaker pattern and degradation behavior when external services
 (LLM providers, ChromaDB, database) are unavailable.

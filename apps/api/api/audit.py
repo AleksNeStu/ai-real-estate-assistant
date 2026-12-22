@@ -1,5 +1,5 @@
 """
-Centralized Audit Logging System for security events (TASK-018).
+Centralized Audit Logging System for security events.
 
 This module provides comprehensive audit logging for all security-relevant events:
 - Authentication successes and failures
@@ -51,7 +51,7 @@ class AuditEventType(str, Enum):
     AUTH_INVALID_KEY = "auth.invalid_key"
     AUTH_PRODUCTION_MISCONFIG = "auth.production_misconfig"
 
-    # JWT Auth events (Task #47: Auth Security Hardening)
+    # JWT Auth events (Auth Security Hardening)
     AUTH_REGISTER = "auth.register"
     AUTH_LOGIN_SUCCESS = "auth.login.success"
     AUTH_LOGIN_FAILURE = "auth.login.failure"

@@ -36,7 +36,7 @@ export const LLMS_TXT_BASE = `# PropVector AI Demo
 
 - **19 LLM providers** — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, Together AI, Fireworks AI, HuggingFace, MiniMax, NVIDIA NIM, local Ollama and a generic local runtime (OpenAI-compatible). 17 of them answer over the internet with a key; 2 run on your own machine.
 - **8 deployment targets** — a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. 2 of them are deployed by the CI on its own, with no console to open.
-- **7 deployment recipes**, **5 compose files**, **6 workflows**, **9 languages** of the interface.
+- **7 deployment recipes**, **5 compose files**, **5 workflows**, **9 languages** of the interface.
 - **The live numbers** — the page that publishes them, each with the day it was measured: ${SITE_URL.origin}/en/metrics
 
 ## Capabilities
@@ -153,9 +153,9 @@ A: Not yet. PropVector AI (https://propvectorai.com), the hosted version with li
 
 - **API Reference:** https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/api/API_REFERENCE.md
 - **Architecture Overview:** https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/architecture/large-saas-overview.md
-- **Operations runbook:** https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/operations/security/accepted-risks.md
+- **Accepted dependency risks:** https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/security/accepted-risks.md
 - **Security Policy:** https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/security/SECURITY.md
-- **Contributing Guide:** https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/development/CONTRIBUTING.md
+- **Contributing Guide:** https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/CONTRIBUTING.md
 - **Changelog:** https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/CHANGELOG.md
 
 ## Run it on your own server
@@ -164,7 +164,6 @@ A: Not yet. PropVector AI (https://propvectorai.com), the hosted version with li
 - **Deployment guide:** https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/deployment/DEPLOYMENT.md
 - **Automated deployment:** https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/.github/workflows/deploy-selfhosted.yml — a workflow that connects over SSH, pulls the pinned images, restarts the stack and checks the health endpoint on every release tag. The host, the user, the port, the path and the key are repository secrets; nothing about a particular machine is in the repository.
 - **Published images:** \`ghcr.io/aleksnestu/ai-real-estate-assistant/{backend,frontend}\` — one tag per release, \`linux/amd64\` and \`linux/arm64\`.
-- **Managed hosting:** https://render.com/deploy?repo=https://github.com/AleksNeStu/ai-real-estate-assistant — the same stack, built and served by a platform, in one click.
 
 ## Who builds this
 

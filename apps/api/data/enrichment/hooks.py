@@ -1,11 +1,11 @@
 """
-Property Enrichment Hook Interface (Task #78).
+Property Enrichment Hook Interface.
 
 This module defines the abstract interface that all property enrichment
 providers must implement, ensuring consistent behavior across different
 enrichment sources.
 
-The interface follows the MCPConnector pattern from Task #64 with lifecycle
+The interface follows the MCPConnector pattern with lifecycle
 methods (connect, health_check) and extends the existing DataEnrichmentService
 protocol.
 """
@@ -218,7 +218,7 @@ class PropertyEnrichmentHook(ABC, Generic[T]):
     Abstract base class for property data enrichment.
 
     All enrichment providers must inherit from this class and implement the
-    required methods. This follows the MCPConnector pattern from Task #64
+    required methods. This follows the MCPConnector pattern
     with lifecycle methods and standardized results.
 
     Generic type T represents the enrichment value type.

@@ -1,4 +1,4 @@
-"""Tests for the audit logging system (TASK-018)."""
+"""Tests for the audit logging system."""
 
 import tempfile
 from pathlib import Path

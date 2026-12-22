@@ -1,5 +1,5 @@
 """
-MCP Audit Log Query API (Task #69).
+MCP Audit Log Query API.
 
 Admin endpoints for querying MCP connector audit logs:
 - List audit entries with filters

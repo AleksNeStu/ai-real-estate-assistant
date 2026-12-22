@@ -58,7 +58,7 @@ async def track_interaction(
 
 
 async def _notify_operator_of_new_lead(lead: Any, request: Request) -> None:
-    """Tell the operator that a capture arrived (TaskMaster #108).
+    """Tell the operator that a capture arrived.
 
     Best-effort on purpose. The row is already written, and a mail failure
     must not turn a successful capture into an error - the waitlist form would
@@ -113,7 +113,7 @@ async def get_or_create_visitor(
     )
 
     # A capture that nobody is told about is a capture that did not happen
-    # (TaskMaster #108). The operator hears about it once, here.
+    # . The operator hears about it once, here.
     if is_new and lead.email:
         await _notify_operator_of_new_lead(lead, request)
 

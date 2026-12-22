@@ -19,7 +19,7 @@ COPY apps/api/requirements.lock.txt .
 RUN uv pip install --system -r requirements.lock.txt && \
     uv cache clean
 COPY apps/api .
-# Create non-root user for security (Task #64)
+# Create non-root user for security
 #
 # The ids are PINNED, not allocated. `useradd -r` takes the first free
 # SYSTEM id of the base image, so the number is a property of
