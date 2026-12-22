@@ -16,7 +16,6 @@ import { generateMetadata, default as PropertyPage } from '../page';
  */
 
 jest.mock('@/lib/api/server', () => ({
-  fetchServerProperty: jest.fn(),
   readServerProperty: jest.fn(),
   fetchServerRelated: jest.fn(),
 }));
@@ -86,7 +85,10 @@ const listing: Property = {
 describe('the metadata of a listing', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (serverApi.fetchServerProperty as jest.Mock).mockResolvedValue(listing);
+    (serverApi.readServerProperty as jest.Mock).mockResolvedValue({
+      status: 'found',
+      property: listing,
+    });
   });
 
   it('names the listing and where it is', async () => {
@@ -115,13 +117,23 @@ describe('the metadata of a listing', () => {
   });
 
   it('keeps a listing the catalogue does not hold out of the index', async () => {
-    (serverApi.fetchServerProperty as jest.Mock).mockResolvedValue(null);
+    (serverApi.readServerProperty as jest.Mock).mockResolvedValue({ status: 'missing' });
 
     const metadata = await generateMetadata({
       params: Promise.resolve({ locale: 'en', id: 'missing' }),
     });
 
     expect(metadata.robots).toMatchObject({ index: false, follow: true });
+  });
+
+  it('does not take a listing out of the index because the catalogue was down', async () => {
+    (serverApi.readServerProperty as jest.Mock).mockResolvedValue({ status: 'unreachable' });
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale: 'en', id: 'listing-1' }),
+    });
+
+    expect(metadata.robots).toBeUndefined();
   });
 });
 

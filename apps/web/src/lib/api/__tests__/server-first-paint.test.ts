@@ -4,7 +4,7 @@ import {
   fetchServerCatalogueStats,
   fetchServerMarket,
   fetchServerOfficialPrices,
-  fetchServerProperty,
+  fetchServerPlaceFigures,
   fetchServerRelated,
   readServerProperty,
 } from '../server';
@@ -69,11 +69,10 @@ describe('the server reads of a page', () => {
   it('hands over the listing it found, and nothing for an empty id or a broken body', async () => {
     global.fetch = jest.fn(async () => json({ id: 'p1' })) as unknown as typeof fetch;
     expect(await readServerProperty('p1')).toEqual({ status: 'found', property: { id: 'p1' } });
-    expect(await fetchServerProperty('p1')).toEqual({ id: 'p1' });
     expect(await readServerProperty('')).toEqual({ status: 'missing' });
 
     global.fetch = jest.fn(async () => json(null)) as unknown as typeof fetch;
-    expect(await fetchServerProperty('p1')).toBeNull();
+    expect(await readServerProperty('p1')).toEqual({ status: 'unreachable' });
   });
 
   it('a first paint without data is null, so the browser asks again', async () => {
@@ -126,5 +125,21 @@ describe('the server reads of a page', () => {
       throw new Error('down');
     }) as unknown as typeof fetch;
     expect(await fetchServerRelated('p1')).toEqual([]);
+  });
+
+  it('a place the register does not cover is null, a register that is down is an error', async () => {
+    global.fetch = jest.fn(async () => json({}, 404)) as unknown as typeof fetch;
+    expect(await fetchServerPlaceFigures('nowhere')).toBeNull();
+    global.fetch = jest.fn(async () => json({}, 503)) as unknown as typeof fetch;
+    await expect(fetchServerPlaceFigures('krakow')).rejects.toThrow('503');
+  });
+
+  it('one city that did not answer does not empty the price table', async () => {
+    global.fetch = jest.fn(async (url: string) => {
+      if (url.endsWith('/places')) return json({ places: [{ slug: 'up' }, { slug: 'down' }] });
+      if (url.endsWith('/down')) return json({}, 503);
+      return json({ slug: 'up', median_price_per_sqm: 10, sample_size: 100 });
+    }) as unknown as typeof fetch;
+    expect((await fetchServerOfficialPrices())?.map((place) => place.slug)).toEqual(['up']);
   });
 });

@@ -72,12 +72,6 @@ export async function readServerProperty(propertyId: string): Promise<ServerProp
   }
 }
 
-/** One listing, or `null` when there is none to show for whatever reason. */
-export async function fetchServerProperty(propertyId: string): Promise<Property | null> {
-  const result = await readServerProperty(propertyId);
-  return result.status === 'found' ? result.property : null;
-}
-
 /**
  * A public read of the API for a page's first paint.
  *
@@ -266,7 +260,11 @@ export async function fetchServerPlaceCatalogue(): Promise<PlaceCatalogue | null
  *
  * Returns `null` when the register holds nothing for that place: the
  * endpoint answers 404 for a place it does not cover, and that is a page
- * without figures, not an error.
+ * that does not exist.
+ *
+ * A register that did not answer throws instead. The page is then a 500,
+ * which a search engine reads as "come back later"; as a 404 one outage would
+ * tell it to drop every price page of the site.
  */
 export async function fetchServerPlaceFigures(
   citySlug: string,
@@ -276,19 +274,16 @@ export async function fetchServerPlaceFigures(
   const path = districtSlug
     ? `/places/${encodeURIComponent(citySlug)}/${encodeURIComponent(districtSlug)}`
     : `/places/${encodeURIComponent(citySlug)}`;
-  try {
-    const response = await fetch(`${serverApiUrl()}${path}`, {
-      headers: { Accept: 'application/json' },
-      // The register moves, but a page that is asked for again a minute
-      // later does not need a different answer.
-      next: { revalidate: 3600 },
-    });
-    if (!response.ok) return null;
-    const data = (await response.json()) as PlaceFigures;
-    return data && typeof data === 'object' ? data : null;
-  } catch {
-    return null;
-  }
+  const response = await fetch(`${serverApiUrl()}${path}`, {
+    headers: { Accept: 'application/json' },
+    // The register moves, but a page that is asked for again a minute
+    // later does not need a different answer.
+    next: { revalidate: 3600 },
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`The register answered ${response.status}`);
+  const data = (await response.json()) as PlaceFigures;
+  return data && typeof data === 'object' ? data : null;
 }
 
 /**
@@ -314,7 +309,7 @@ export async function fetchServerOfficialPrices(budgetMs = 2500): Promise<PlaceF
   const read = async (): Promise<PlaceFigures[] | null> => {
     const catalogue = await fetchServerPlaceCatalogue();
     const places = (catalogue?.places ?? []).slice(0, MAX_PRICED_PLACES);
-    const figures = await Promise.all(places.map((place) => fetchServerPlaceFigures(place.slug)));
+    const figures = await Promise.all(places.map((place) => fetchServerPlaceFigures(place.slug).catch(() => null)));
     const priced = figures
       .filter(
         (entry): entry is PlaceFigures =>

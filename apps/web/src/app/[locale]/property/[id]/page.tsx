@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import { fetchServerProperty, fetchServerRelated, readServerProperty } from '@/lib/api/server';
+import { fetchServerRelated, readServerProperty } from '@/lib/api/server';
 import { languageAlternates } from '@/lib/metadata';
 import { buildPropertyStructuredData, type Crumb, inlineJsonLd } from '@/lib/structured-data';
 import { absoluteUrl } from '@/lib/site';
@@ -75,14 +75,17 @@ export async function generateMetadata({
   params: Promise<{ locale: string; id: string }>;
 }): Promise<Metadata> {
   const { locale, id } = await params;
-  const property = await fetchServerProperty(id);
+  const result = await readServerProperty(id);
+  const property = result.status === 'found' ? result.property : null;
   const url = absoluteUrl(`/${locale}/property/${id}`);
 
   if (!property) {
-    // A listing that is not there is not a page anybody should index.
+    // A listing that is not there is not a page anybody should index. One the
+    // catalogue could not be asked about keeps its place in the index.
+    const missing = result.status === 'missing';
     return {
-      title: 'Property not found',
-      robots: { index: false, follow: true },
+      title: missing ? 'Property not found' : 'Property',
+      ...(missing ? { robots: { index: false, follow: true } } : {}),
       alternates: { canonical: url, languages: languageAlternates(`/property/${id}`) },
     };
   }
