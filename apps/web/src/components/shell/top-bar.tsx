@@ -196,7 +196,7 @@ export function TopBar() {
       <div
         ref={barRef}
         data-bar-row=""
-        className="mx-auto flex h-full max-w-page items-center gap-7 px-6"
+        className="mx-auto flex h-full max-w-page items-center gap-3 px-6 sm:gap-7"
       >
         <Link
           ref={brandRef}
