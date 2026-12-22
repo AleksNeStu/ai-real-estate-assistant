@@ -28,7 +28,8 @@ ENDPOINT = "https://api.indexnow.org/indexnow"
 PUBLIC_DIR = Path(__file__).resolve().parents[2] / "apps" / "web" / "public"
 FRESH_DAYS = 14
 MAX_URLS = 10_000
-TIMEOUT = 20
+# The first sitemap after a roll is measured from a cold register.
+TIMEOUT = 90
 ENTRY = re.compile(r"<url>(.*?)</url>", re.DOTALL)
 
 
