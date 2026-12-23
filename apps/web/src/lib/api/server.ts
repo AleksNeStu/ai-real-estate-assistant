@@ -24,6 +24,7 @@ import type {
   MarketTrends,
   Property,
   SharedCMAReport,
+  SharedShortlist,
 } from '../types';
 import type { PlaceCatalogue, PlaceFigures } from './places';
 import type { ValuationResponse } from './tools';
@@ -74,23 +75,29 @@ export async function readServerProperty(propertyId: string): Promise<ServerProp
 }
 
 /**
- * The report behind a share link. Never cached: a link that was taken back
+ * What stands behind a share link. Never cached: a link that was taken back
  * must not open once more from memory.
  */
-export async function readSharedReport(
+async function readShared<T>(
+  what: 'cma' | 'shortlists',
   token: string,
-): Promise<SharedCMAReport | 'missing' | 'unreachable'> {
+): Promise<T | 'missing' | 'unreachable'> {
   try {
-    const response = await fetch(`${serverApiUrl()}/cma/shared/${encodeURIComponent(token)}`, {
+    const response = await fetch(`${serverApiUrl()}/${what}/shared/${encodeURIComponent(token)}`, {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });
     if (response.status === 404) return 'missing';
-    return response.ok ? ((await response.json()) as SharedCMAReport) : 'unreachable';
+    return response.ok ? ((await response.json()) as T) : 'unreachable';
   } catch {
     return 'unreachable';
   }
 }
+
+export const readSharedReport = (token: string) => readShared<SharedCMAReport>('cma', token);
+
+export const readSharedShortlist = (token: string) =>
+  readShared<SharedShortlist>('shortlists', token);
 
 /**
  * A public read of the API for a page's first paint.

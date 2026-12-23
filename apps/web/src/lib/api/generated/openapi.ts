@@ -289,6 +289,63 @@ export interface AgentProfileUpdate {
   specialties?: string[] | null;
 }
 
+export interface AgentPropertyListResponse {
+  items: AgentPropertyResponse[];
+  total: number;
+}
+
+/** A property as its agent sees it. */
+export interface AgentPropertyResponse {
+  title?: string | null;
+  description?: string | null;
+  city?: string | null;
+  district?: string | null;
+  property_type?: PropertyType | null;
+  listing_type?: ListingType | null;
+  price?: number | null;
+  currency?: "PLN" | "EUR" | "USD" | "GBP" | "CZK" | "UAH" | null;
+  area_sqm?: number | null;
+  rooms?: number | null;
+  floor?: number | null;
+  total_floors?: number | null;
+  year_built?: number | null;
+  has_parking?: boolean | null;
+  has_garden?: boolean | null;
+  has_garage?: boolean | null;
+  is_furnished?: boolean | null;
+  has_balcony?: boolean | null;
+  has_elevator?: boolean | null;
+  id: string;
+  reference?: string | null;
+  address?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** A correction. It changes the facts it names and leaves the others alone. */
+export interface AgentPropertyUpdate {
+  title?: string | null;
+  description?: string | null;
+  city?: string | null;
+  district?: string | null;
+  property_type?: PropertyType | null;
+  listing_type?: ListingType | null;
+  price?: number | null;
+  currency?: "PLN" | "EUR" | "USD" | "GBP" | "CZK" | "UAH" | null;
+  area_sqm?: number | null;
+  rooms?: number | null;
+  floor?: number | null;
+  total_floors?: number | null;
+  year_built?: number | null;
+  has_parking?: boolean | null;
+  has_garden?: boolean | null;
+  has_garage?: boolean | null;
+  is_furnished?: boolean | null;
+  has_balcony?: boolean | null;
+  has_elevator?: boolean | null;
+  address?: string | null;
+}
+
 /** Schema for agents needing support list. */
 export interface AgentsNeedingSupportResponse {
   agents: AgentNeedingSupport[];
@@ -388,6 +445,15 @@ export interface AvatarUploadResponse {
 export interface Body_get_excel_sheets_upload_api_v1_admin_excel_sheets_upload_post {
   /** Excel file to inspect */
   file: string;
+}
+
+export interface Body_import_own_properties_api_v1_me_properties_import_post {
+  /** CSV or XLSX, at most 500 rows and 5 MB */
+  file: string;
+  /** What the rows are when they do not say it */
+  listing_type: "sale" | "rent";
+  /** The currency of a price without one */
+  currency?: "PLN" | "EUR" | "USD" | "GBP" | "CZK" | "UAH";
 }
 
 export interface Body_ingest_file_upload_api_v1_admin_ingest_upload_post {
@@ -3001,6 +3067,10 @@ export interface RankingWeightsResponse {
   weight_recency: number;
 }
 
+export interface Reaction {
+  liked: boolean;
+}
+
 /** Schema for triggering score recalculation. */
 export interface RecalculateScoresRequest {
   /** Force recalculation even if recently calculated */
@@ -3245,6 +3315,94 @@ export interface SharedCMAReportResponse {
   created_at: string;
   updated_at: string;
   expires_at?: string | null;
+}
+
+/** One property, for whoever was given the link. The street, the agent's own number and the id of the property are left out: the reader is a client who has not signed anything yet. */
+export interface SharedShortlistItem {
+  title?: string | null;
+  description?: string | null;
+  city?: string | null;
+  district?: string | null;
+  property_type?: PropertyType | null;
+  listing_type?: ListingType | null;
+  price?: number | null;
+  currency?: "PLN" | "EUR" | "USD" | "GBP" | "CZK" | "UAH" | null;
+  area_sqm?: number | null;
+  rooms?: number | null;
+  floor?: number | null;
+  total_floors?: number | null;
+  year_built?: number | null;
+  has_parking?: boolean | null;
+  has_garden?: boolean | null;
+  has_garage?: boolean | null;
+  is_furnished?: boolean | null;
+  has_balcony?: boolean | null;
+  has_elevator?: boolean | null;
+  /** The line of this shortlist, not the property */
+  id: string;
+  liked: boolean;
+}
+
+export interface SharedShortlistResponse {
+  items: SharedShortlistItem[];
+}
+
+/** What a sheet brought, and everything it did not. */
+export interface SheetImportResponse {
+  imported: number;
+  already_there: number;
+  errors: SheetRowError[];
+  ignored_columns: string[];
+}
+
+/** A row that did not come in. `row` is the number the sheet shows. */
+export interface SheetRowError {
+  row: number;
+  field: string;
+  reason: string;
+}
+
+export interface ShortlistCreate {
+  /** Who it is for. The client never sees it. */
+  name: string;
+  property_ids: string[];
+}
+
+/** One property of a shortlist, for the agent. */
+export interface ShortlistItemResponse {
+  id: string;
+  liked: boolean;
+  reacted_at?: string | null;
+  property: AgentPropertyResponse;
+}
+
+export interface ShortlistListResponse {
+  items: ShortlistSummary[];
+  total: number;
+}
+
+export interface ShortlistResponse {
+  id: string;
+  name: string;
+  /** Set while the shortlist has a link */
+  share_token?: string | null;
+  items: ShortlistItemResponse[];
+  created_at: string;
+}
+
+/** The secret part of a shortlist's link. */
+export interface ShortlistShareResponse {
+  share_token: string;
+}
+
+/** A line of the agent's list. */
+export interface ShortlistSummary {
+  id: string;
+  name: string;
+  shared: boolean;
+  property_count: number;
+  liked_count: number;
+  created_at: string;
 }
 
 /** Schema for creating a signature request. */
@@ -3678,6 +3836,8 @@ export interface UserCreate {
   password: string;
   /** Whether the visitor agreed to the processing of their data at sign-up */
   consent_given?: boolean;
+  /** An agent gets a workspace. No other role can be asked for. */
+  role?: "user" | "agent";
 }
 
 /** Schema for user login. */

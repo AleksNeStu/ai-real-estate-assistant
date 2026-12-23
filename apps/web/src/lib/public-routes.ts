@@ -34,6 +34,8 @@ export const PUBLIC_ROUTES: readonly string[] = [
   '/analytics',
   '/market-trends',
   '/cma',
+  // What an agent sent to a client. The secret in the address is the permission.
+  '/shortlist',
   '/tools',
   '/chat',
   '/agents',
@@ -51,6 +53,7 @@ export const ACCOUNT_ROUTES: readonly string[] = [
   '/documents',
   '/settings',
   '/leads',
+  '/workspace',
   '/agent-analytics',
   '/usage',
   '/admin',

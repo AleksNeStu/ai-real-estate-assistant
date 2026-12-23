@@ -293,3 +293,19 @@ export type {
   DocumentTemplateListResponse,
   SignedDocument,
 } from './documents';
+
+export type {
+  AgentProperty,
+  AgentPropertyListResponse,
+  AgentPropertyUpdate,
+  PropertyFacts,
+  SharedShortlist,
+  SharedShortlistItem,
+  SheetImportResponse,
+  SheetRowError,
+  Shortlist,
+  ShortlistCreate,
+  ShortlistItem,
+  ShortlistListResponse,
+  ShortlistSummary,
+} from './workspace';

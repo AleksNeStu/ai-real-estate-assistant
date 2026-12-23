@@ -88,6 +88,8 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
+  // A link somebody was sent. When it is taken back it has to stop working here too.
+  if (/\/(shortlist|cma\/shared)\//.test(url.pathname)) return;
 
   // Route: Static assets → Cache First
   if (isStaticAsset(url.pathname)) {

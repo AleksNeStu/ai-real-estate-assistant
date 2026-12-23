@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { Button } from '@/components/ui/button';
-import { LogOut, User, Settings, ChevronDown } from 'lucide-react';
+import { Briefcase, ChevronDown, LogOut, Settings, User } from 'lucide-react';
 
 /**
  * User menu component that shows user info and logout option.
@@ -188,6 +188,16 @@ export function UserMenu() {
           <div className="p-1" role="group">
             <Link
               ref={setMenuItemRef(0)}
+              href={`/${locale}/workspace`}
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-ring"
+              role="menuitem"
+            >
+              <Briefcase className="h-4 w-4" aria-hidden="true" />
+              {t('workspace')}
+            </Link>
+            <Link
+              ref={setMenuItemRef(1)}
               href={`/${locale}/settings`}
               onClick={() => setIsOpen(false)}
               className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-ring"
@@ -197,7 +207,7 @@ export function UserMenu() {
               {t('profile')}
             </Link>
             <Link
-              ref={setMenuItemRef(1)}
+              ref={setMenuItemRef(2)}
               href={`/${locale}/settings`}
               onClick={() => setIsOpen(false)}
               className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-ring"
@@ -209,7 +219,7 @@ export function UserMenu() {
           </div>
           <div className="p-1 border-t" role="group">
             <button
-              ref={setMenuItemRef(2)}
+              ref={setMenuItemRef(3)}
               type="button"
               onClick={handleLogout}
               className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors text-destructive focus-visible:outline-2 focus-visible:outline-ring"

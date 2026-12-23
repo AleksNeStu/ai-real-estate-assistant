@@ -111,7 +111,8 @@
       "haveAccount": "I have an account",
       "consentLabel": "I agree to the terms of use and the privacy policy, and consent to the processing of my data.",
       "consentRequired": "Please accept the terms to create an account.",
-      "submit": "Create account"
+      "submit": "Create account",
+      "agentLabel": "I am an estate agent. Give me a workspace for my listings and clients."
     },
     "forgotPassword": {
       "title": "Reset your password",
@@ -207,7 +208,8 @@
       "submit": "Send the link",
       "sent": "If the address can sign in, a link is on its way. It works once and expires in 15 minutes.",
       "failed": "The link could not be sent. Try again in a minute."
-    }
+    },
+    "workspace": "Workspace"
   },
   "property": {
     "card": {
@@ -4634,7 +4636,7 @@
     },
     "routes": {
       "favorites": {
-        "title": "Your shortlists",
+        "title": "Your favorites",
         "what": "Keep the properties you like in named collections, with a note on each one — a viewing time, a thing to check before you go.",
         "items": [
           "Collections of saved listings",
@@ -4709,6 +4711,16 @@
           "The connectors, with their health",
           "Data sources and their sync state",
           "Health, readiness and latency"
+        ]
+      },
+      "workspace": {
+        "title": "The agent's workspace",
+        "what": "Bring your own listings, send a client the ones that fit, and see which of them they like.",
+        "items": [
+          "Your listings from a spreadsheet",
+          "A shortlist the client opens without an account",
+          "The client's answer in one place",
+          "A link you can take back"
         ]
       }
     },
@@ -4836,5 +4848,130 @@
       "active": "Your {provider} key answers",
       "forget": "Remove key"
     }
+  },
+  "workspace": {
+    "title": "Workspace",
+    "description": "Your own listings, and the shortlists you send to clients.",
+    "become": {
+      "title": "Work with your own listings",
+      "description": "Your account can have an agent's workspace: bring your listings from a spreadsheet, send a client a shortlist, and see what they like. Nothing is published.",
+      "action": "Start as an agent"
+    },
+    "listings": {
+      "title": "My listings",
+      "empty": "No listings yet",
+      "emptyHint": "Only you see the listings you bring here. They do not appear in the public search.",
+      "steps": [
+        "Import your listings from a spreadsheet",
+        "Pick the ones that fit a client",
+        "Send the link and see what they like"
+      ],
+      "search": "Title, place or number",
+      "nothingFound": "Nothing matches these words.",
+      "more": "Show more ({count} left)"
+    },
+    "fields": {
+      "reference": "Number",
+      "title": "Title",
+      "description": "Description",
+      "city": "City",
+      "district": "District",
+      "address": "Address",
+      "property_type": "Property type",
+      "listing_type": "Offer",
+      "price": "Price",
+      "currency": "Currency",
+      "area_sqm": "Area, m²",
+      "rooms": "Rooms",
+      "floor": "Floor",
+      "total_floors": "Floors in the building",
+      "year_built": "Year built",
+      "notStated": "Not stated",
+      "kinds": {
+        "sale": "For sale",
+        "rent": "For rent",
+        "room": "Room",
+        "sublease": "Sublease"
+      }
+    },
+    "import": {
+      "open": "Import a spreadsheet",
+      "title": "Import your listings",
+      "file": "File",
+      "hint": "CSV or XLSX, up to 500 rows. The first row names the columns: city, price, area, rooms, floor, address, title, number.",
+      "kind": "The offers are",
+      "kindHint": "Used only for the rows that do not say it themselves.",
+      "submit": "Import",
+      "importing": "Importing...",
+      "imported": "{count, plural, =0 {No new listings} one {# listing added} other {# listings added}}",
+      "alreadyThere": "{count, plural, one {# was here before and stays as it is} other {# were here before and stay as they are}}",
+      "notImported": "{count, plural, one {# row was not added} other {# rows were not added}}",
+      "rowError": "Row {row}: {field} — {reason}",
+      "leftOut": "Columns left out: {columns}",
+      "done": "Done",
+      "another": "Import another file",
+      "reasons": {
+        "missing": "missing",
+        "unreadable": "cannot be read",
+        "out_of_range": "outside the possible range",
+        "too_long": "too long"
+      },
+      "refused": {
+        "format": "Choose a CSV or an XLSX file.",
+        "too_large": "The file is larger than 5 MB.",
+        "too_many_rows": "The spreadsheet has more than 500 rows. Split it into several files.",
+        "empty": "There are no listings under the first row.",
+        "no_city_column": "No column with the city was found. Name it \"City\" in the first row.",
+        "unreadable": "The file cannot be read. Save it again as CSV (UTF-8) or XLSX.",
+        "account_full": "An account holds up to 2,000 listings, and this file does not fit."
+      }
+    },
+    "edit": {
+      "title": "Edit the listing",
+      "addressHint": "The client does not see the address in a shortlist."
+    },
+    "shortlists": {
+      "title": "Shortlists",
+      "chosen": "{count, plural, one {# listing chosen} other {# listings chosen}}",
+      "create": "Create a shortlist",
+      "name": "Who is it for?",
+      "nameHint": "Only you see this name.",
+      "size": "{count, plural, one {# listing} other {# listings}}",
+      "liked": "{count} liked",
+      "linkOn": "link is on",
+      "linkOff": "no link"
+    },
+    "shortlist": {
+      "back": "Back to the workspace",
+      "description": "Send the link to the client. What they like appears here.",
+      "copyLink": "Copy the link",
+      "copied": "Copied",
+      "takeBack": "Take the link back",
+      "liked": "The client likes it",
+      "likedOn": "The client likes it, {date}",
+      "noAnswer": "No answer yet"
+    }
+  },
+  "shortlist": {
+    "title": "Listings picked for you",
+    "description": "Mark the ones you like. The agent who sent you this link will see it.",
+    "like": "I like it",
+    "told": "Your agent sees this.",
+    "rooms": "{count, plural, one {# room} other {# rooms}}",
+    "floor": "floor {floor}",
+    "groundFloor": "ground floor",
+    "builtIn": "built in {year}",
+    "amenities": {
+      "has_balcony": "balcony",
+      "has_garden": "garden",
+      "has_elevator": "elevator",
+      "has_parking": "parking",
+      "has_garage": "garage",
+      "is_furnished": "furnished"
+    },
+    "missing": "This link does not open a shortlist.",
+    "missingHint": "It was turned off. Ask the agent who sent it for a new one.",
+    "unreachable": "The shortlist cannot be opened right now.",
+    "unreachableHint": "Please try again in a minute."
   }
 }

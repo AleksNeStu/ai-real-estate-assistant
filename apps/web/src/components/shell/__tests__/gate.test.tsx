@@ -71,9 +71,9 @@ describe('the gate on the account routes', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Your shortlists')).toBeInTheDocument();
+      expect(screen.getByText('Your favorites')).toBeInTheDocument();
     });
-    expect(screen.getByRole('heading', { level: 1, name: 'Your shortlists' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Your favorites' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Create an account' })).toBeInTheDocument();
     // The paywall moment: what the visitor already has, the plan and its
@@ -113,7 +113,7 @@ describe('the gate on the account routes', () => {
     await waitFor(() => {
       expect(screen.getByText('the favourites page')).toBeInTheDocument();
     });
-    expect(screen.queryByText('Your shortlists')).not.toBeInTheDocument();
+    expect(screen.queryByText('Your favorites')).not.toBeInTheDocument();
   });
 
   it('does not mount the page while the answers are in flight for an anonymous visitor', () => {
@@ -161,7 +161,7 @@ describe('the gate on the account routes', () => {
     await waitFor(() => {
       expect(screen.getByText('the favourites page')).toBeInTheDocument();
     });
-    expect(screen.queryByText('Your shortlists')).not.toBeInTheDocument();
+    expect(screen.queryByText('Your favorites')).not.toBeInTheDocument();
   });
 
   it('says so when the deployment has no accounts at all, without mounting the page', async () => {

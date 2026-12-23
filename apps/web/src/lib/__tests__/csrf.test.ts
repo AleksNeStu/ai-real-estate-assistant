@@ -1,4 +1,5 @@
 import { buildHeaders, getCsrfToken } from '@/lib/api/client';
+import { logout } from '@/lib/auth';
 
 /**
  * The CSRF double-submit, browser side.
@@ -35,6 +36,16 @@ describe('the CSRF token in the browser', () => {
     document.cookie = 'csrf_token=token-value; path=/';
     const headers = buildHeaders();
     expect(headers['X-CSRF-Token']).toBe('token-value');
+  });
+
+  it('signs out with the token: a session is ended in its own name', async () => {
+    document.cookie = 'csrf_token=token-value; path=/';
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+
+    await logout();
+
+    const [, request] = jest.mocked(global.fetch).mock.calls[0];
+    expect(request?.headers).toMatchObject({ 'X-CSRF-Token': 'token-value' });
   });
 
   it('sends no header when there is no token', () => {

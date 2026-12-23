@@ -279,3 +279,17 @@ export {
   listCMAReports,
   deleteCMAReport,
 } from './cma';
+
+// The workspace of an agent: own properties, and the shortlists they send
+export {
+  becomeAgent,
+  createShortlist,
+  getShortlist,
+  importOwnProperties,
+  listOwnProperties,
+  listShortlists,
+  reactToSharedProperty,
+  shareShortlist,
+  stopSharingShortlist,
+  updateOwnProperty,
+} from './workspace';

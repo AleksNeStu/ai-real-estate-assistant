@@ -192,6 +192,7 @@ describe('the routes of the product', () => {
       '/analytics',
       '/market-trends',
       '/cma',
+      '/shortlist',
       '/tools',
       '/chat',
       '/agents',
@@ -208,6 +209,8 @@ describe('the routes of the product', () => {
   it('sends the pages under a public route to the same place', () => {
     expect(classifyRoute('/property/42')).toBe('public');
     expect(classifyRoute('/city-overview/krakow')).toBe('public');
+    expect(classifyRoute('/shortlist/secret')).toBe('public');
+    expect(classifyRoute('/workspace/shortlists/42')).toBe('account');
     expect(classifyRoute('/settings/buyer-memory')).toBe('account');
     expect(classifyRoute('/admin/data-sources')).toBe('account');
   });
@@ -253,6 +256,7 @@ describe('the routes of the product', () => {
       '/analytics',
       '/market-trends',
       '/cma',
+      '/shortlist',
       '/tools',
       '/chat',
       '/agents',
@@ -268,6 +272,7 @@ describe('the routes of the product', () => {
       '/documents',
       '/settings',
       '/leads',
+      '/workspace',
       '/agent-analytics',
       '/usage',
       '/admin',

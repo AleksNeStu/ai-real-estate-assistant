@@ -245,7 +245,8 @@
       "haveAccount": "Mam już konto",
       "submit": "Utwórz konto",
       "consentLabel": "Akceptuję regulamin i politykę prywatności oraz wyrażam zgodę na przetwarzanie moich danych.",
-      "consentRequired": "Aby założyć konto, zaakceptuj regulamin."
+      "consentRequired": "Aby założyć konto, zaakceptuj regulamin.",
+      "agentLabel": "Jestem pośrednikiem nieruchomości. Chcę mieć miejsce na swoje oferty i klientów."
     },
     "forgotPassword": {
       "title": "Zresetuj hasło",
@@ -343,7 +344,8 @@
       "submit": "Wyślij link",
       "sent": "Jeśli ten adres może się zalogować, link jest w drodze. Działa raz i wygasa po 15 minutach.",
       "failed": "Nie udało się wysłać linku. Spróbuj za minutę."
-    }
+    },
+    "workspace": "Miejsce pracy"
   },
   "cma": {
     "steps": {
@@ -4634,7 +4636,7 @@
     },
     "routes": {
       "favorites": {
-        "title": "Twoje listy zapisanych ofert",
+        "title": "Twoje ulubione",
         "what": "Trzymaj lubiane nieruchomości w nazwanych kolekcjach, z notatką przy każdej — termin oględzin, rzecz do sprawdzenia przed wyjściem.",
         "items": [
           "Kolekcje zapisanych ofert",
@@ -4709,6 +4711,16 @@
           "Konektory wraz ze swoim stanem",
           "źródła danych i ich stan synchronizacji",
           "Stan, gotowość i opóŻnienia"
+        ]
+      },
+      "workspace": {
+        "title": "Miejsce pracy pośrednika",
+        "what": "Dodaj własne oferty, wyślij klientowi te, które pasują, i zobacz, które mu się podobają.",
+        "items": [
+          "Twoje oferty z arkusza",
+          "Lista, którą klient otwiera bez konta",
+          "Odpowiedź klienta w jednym miejscu",
+          "Link, który można wyłączyć"
         ]
       }
     },
@@ -4836,5 +4848,130 @@
       "active": "Odpowiada Twój klucz {provider}",
       "forget": "Usuń klucz"
     }
+  },
+  "workspace": {
+    "title": "Miejsce pracy",
+    "description": "Twoje oferty i listy, które wysyłasz klientom.",
+    "become": {
+      "title": "Pracuj na własnych ofertach",
+      "description": "Twoje konto może mieć miejsce pracy pośrednika: dodaj oferty z arkusza, wyślij klientowi listę i zobacz, co mu się podoba. Nic nie jest publikowane.",
+      "action": "Zacznij jako pośrednik"
+    },
+    "listings": {
+      "title": "Moje oferty",
+      "empty": "Nie ma jeszcze ofert",
+      "emptyHint": "Dodane tu oferty widzisz tylko Ty. Nie pojawiają się w publicznej wyszukiwarce.",
+      "steps": [
+        "Zaimportuj oferty z arkusza",
+        "Wybierz te, które pasują do klienta",
+        "Wyślij link i zobacz, co się podoba"
+      ],
+      "search": "Tytuł, miejsce lub numer",
+      "nothingFound": "Nic nie pasuje do tych słów.",
+      "more": "Pokaż więcej (jeszcze {count})"
+    },
+    "fields": {
+      "reference": "Numer",
+      "title": "Tytuł",
+      "description": "Opis",
+      "city": "Miasto",
+      "district": "Dzielnica",
+      "address": "Adres",
+      "property_type": "Rodzaj nieruchomości",
+      "listing_type": "Oferta",
+      "price": "Cena",
+      "currency": "Waluta",
+      "area_sqm": "Powierzchnia, m²",
+      "rooms": "Pokoje",
+      "floor": "Piętro",
+      "total_floors": "Liczba pięter",
+      "year_built": "Rok budowy",
+      "notStated": "Nie podano",
+      "kinds": {
+        "sale": "Sprzedaż",
+        "rent": "Wynajem",
+        "room": "Pokój",
+        "sublease": "Podnajem"
+      }
+    },
+    "import": {
+      "open": "Importuj arkusz",
+      "title": "Import ofert",
+      "file": "Plik",
+      "hint": "CSV lub XLSX, do 500 wierszy. Pierwszy wiersz nazywa kolumny: miasto, cena, powierzchnia, pokoje, piętro, adres, tytuł, numer.",
+      "kind": "Rodzaj ofert",
+      "kindHint": "Dotyczy tylko wierszy, w których tego nie podano.",
+      "submit": "Importuj",
+      "importing": "Importowanie...",
+      "imported": "{count, plural, =0 {Brak nowych ofert} one {Dodano # ofertę} few {Dodano # oferty} many {Dodano # ofert} other {Dodano # oferty}}",
+      "alreadyThere": "{count, plural, one {# oferta już tu była i zostaje bez zmian} few {# oferty już tu były i zostają bez zmian} many {# ofert już tu było i zostaje bez zmian} other {# oferty już tu było i zostaje bez zmian}}",
+      "notImported": "{count, plural, one {Nie dodano # wiersza} few {Nie dodano # wierszy} many {Nie dodano # wierszy} other {Nie dodano # wiersza}}",
+      "rowError": "Wiersz {row}: {field} — {reason}",
+      "leftOut": "Pominięte kolumny: {columns}",
+      "done": "Gotowe",
+      "another": "Importuj kolejny plik",
+      "reasons": {
+        "missing": "brak wartości",
+        "unreadable": "nie da się odczytać",
+        "out_of_range": "poza możliwym zakresem",
+        "too_long": "za długi tekst"
+      },
+      "refused": {
+        "format": "Wybierz plik CSV lub XLSX.",
+        "too_large": "Plik ma ponad 5 MB.",
+        "too_many_rows": "Arkusz ma ponad 500 wierszy. Podziel go na kilka plików.",
+        "empty": "Pod pierwszym wierszem nie ma ofert.",
+        "no_city_column": "Nie znaleziono kolumny z miastem. Nazwij ją „Miasto” w pierwszym wierszu.",
+        "unreadable": "Nie da się odczytać pliku. Zapisz go ponownie jako CSV (UTF-8) lub XLSX.",
+        "account_full": "Konto mieści do 2000 ofert, a ten plik już się nie zmieści."
+      }
+    },
+    "edit": {
+      "title": "Edytuj ofertę",
+      "addressHint": "Klient nie widzi adresu na liście."
+    },
+    "shortlists": {
+      "title": "Listy dla klientów",
+      "chosen": "{count, plural, one {Wybrano # ofertę} few {Wybrano # oferty} many {Wybrano # ofert} other {Wybrano # oferty}}",
+      "create": "Utwórz listę",
+      "name": "Dla kogo jest ta lista?",
+      "nameHint": "Tę nazwę widzisz tylko Ty.",
+      "size": "{count, plural, one {# oferta} few {# oferty} many {# ofert} other {# oferty}}",
+      "liked": "podoba się: {count}",
+      "linkOn": "link działa",
+      "linkOff": "bez linku"
+    },
+    "shortlist": {
+      "back": "Wróć do miejsca pracy",
+      "description": "Wyślij link klientowi. Tu zobaczysz, co mu się podoba.",
+      "copyLink": "Kopiuj link",
+      "copied": "Skopiowano",
+      "takeBack": "Wyłącz link",
+      "liked": "Podoba się klientowi",
+      "likedOn": "Podoba się klientowi, {date}",
+      "noAnswer": "Jeszcze bez odpowiedzi"
+    }
+  },
+  "shortlist": {
+    "title": "Oferty wybrane dla Ciebie",
+    "description": "Zaznacz te, które Ci się podobają. Zobaczy to pośrednik, który wysłał Ci ten link.",
+    "like": "Podoba mi się",
+    "told": "Twój pośrednik to widzi.",
+    "rooms": "{count, plural, one {# pokój} few {# pokoje} many {# pokoi} other {# pokoju}}",
+    "floor": "piętro {floor}",
+    "groundFloor": "parter",
+    "builtIn": "rok budowy {year}",
+    "amenities": {
+      "has_balcony": "balkon",
+      "has_garden": "ogród",
+      "has_elevator": "winda",
+      "has_parking": "miejsce parkingowe",
+      "has_garage": "garaż",
+      "is_furnished": "umeblowane"
+    },
+    "missing": "Ten link nie otwiera listy.",
+    "missingHint": "Został wyłączony. Poproś pośrednika, który go wysłał, o nowy.",
+    "unreachable": "Nie można teraz otworzyć listy.",
+    "unreachableHint": "Spróbuj ponownie za minutę."
   }
 }

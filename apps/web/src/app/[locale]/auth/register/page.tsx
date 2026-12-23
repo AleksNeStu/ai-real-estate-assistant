@@ -36,6 +36,7 @@ export default function RegisterPage() {
     const email = (data.get('email') || '').toString().trim();
     const password = (data.get('password') || '').toString();
     const consentGiven = data.get('consent') === 'on';
+    const isAgent = data.get('agent') === 'on';
 
     // The consent is what the backend writes `gdpr_consent_at` from, so a
     // form without it would create an account with no record of it. The box
@@ -47,12 +48,12 @@ export default function RegisterPage() {
     }
 
     try {
-      await register(email, password, fullName, consentGiven);
+      await register(email, password, fullName, consentGiven, isAgent ? 'agent' : 'user');
       // Refresh user context
       await refreshUser();
 
-      // Redirect to home page
-      router.push('/');
+      // An agent goes to their desk, everybody else to the home page
+      router.push(isAgent ? `/${locale}/workspace` : '/');
     } catch (err) {
       const message = err instanceof Error ? err.message : t('errors.registerFailed');
       setError(message);
@@ -107,6 +108,18 @@ export default function RegisterPage() {
             minLength={8}
           />
         </AuthField>
+        <div className="flex items-start gap-2.5">
+          <input
+            id="agent"
+            name="agent"
+            type="checkbox"
+            disabled={isLoading}
+            className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--action))]"
+          />
+          <Label htmlFor="agent" className="text-label leading-5 text-foreground">
+            {t('register.agentLabel')}
+          </Label>
+        </div>
         <div className="flex items-start gap-2.5">
           <input
             id="consent"

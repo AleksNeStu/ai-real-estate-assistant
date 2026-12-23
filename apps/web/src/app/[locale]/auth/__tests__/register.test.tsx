@@ -57,7 +57,7 @@ describe('RegisterPage', () => {
 
     // The consent box is required in the markup, so the browser refuses the
     // submission on its own - the account is never created.
-    const consentInput = screen.getByRole('checkbox');
+    const consentInput = screen.getByRole('checkbox', { name: /I agree/ });
     expect(consentInput).toBeRequired();
 
     fireEvent.change(screen.getByLabelText('Email'), {
@@ -80,7 +80,7 @@ describe('RegisterPage', () => {
     const nameInput = screen.getByLabelText('Full Name');
     const emailInput = screen.getByLabelText('Email');
     const passwordInput = screen.getByLabelText('Password');
-    const consentInput = screen.getByRole('checkbox');
+    const consentInput = screen.getByRole('checkbox', { name: /I agree/ });
     const submitButton = screen.getByRole('button', { name: /create account/i });
 
     fireEvent.change(nameInput, { target: { value: 'John Doe' } });
@@ -105,5 +105,24 @@ describe('RegisterPage', () => {
     await waitFor(() => {
       expect(mockPush).toHaveBeenCalledWith('/');
     });
+    expect(register).toHaveBeenCalledWith(
+      'test@example.com',
+      'password123',
+      'John Doe',
+      true,
+      'user'
+    );
+  });
+
+  it('takes an agent to their desk', async () => {
+    render(<RegisterPage />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'anna@example.com' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password123' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /I am an estate agent/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /I agree/ }));
+    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/en/workspace'));
+    expect(register).toHaveBeenCalledWith('anna@example.com', 'password123', '', true, 'agent');
   });
 });

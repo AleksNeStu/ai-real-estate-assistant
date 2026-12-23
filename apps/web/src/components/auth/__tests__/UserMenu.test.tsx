@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import { UserMenu } from '@/components/auth/UserMenu';
 import { useAuth } from '@/contexts/AuthContext';
@@ -66,5 +66,34 @@ describe('UserMenu for an anonymous visitor', () => {
     render(<UserMenu />);
 
     expect(screen.getByRole('link', { name: 'Sign In' })).toBeInTheDocument();
+  });
+});
+
+describe('UserMenu for an account', () => {
+  it('leads to the workspace, and the arrows walk every line', () => {
+    mockCapabilities.mockReturnValue(capabilities(true));
+    mockAuth.mockReturnValue({
+      user: { email: 'anna@example.com', role: 'user' },
+      isLoading: false,
+      isAuthenticated: true,
+      isDemoMode: false,
+      logout: jest.fn(),
+    } as unknown as ReturnType<typeof useAuth>);
+    render(<UserMenu />);
+    fireEvent.click(screen.getByRole('button', { name: /User menu/ }));
+
+    const items = screen.getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Workspace',
+      'Profile',
+      'Settings',
+      'Sign Out',
+    ]);
+    expect(items[0]).toHaveAttribute('href', '/en/workspace');
+    for (const item of items) {
+      expect(item).toHaveFocus();
+      fireEvent.keyDown(item, { key: 'ArrowDown' });
+    }
+    expect(items[0]).toHaveFocus();
   });
 });

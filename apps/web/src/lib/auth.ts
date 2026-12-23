@@ -7,6 +7,7 @@
  */
 
 import { ApiError } from './api';
+import { getCsrfToken } from './api/client';
 
 // Auth types matching backend schemas
 
@@ -38,7 +39,11 @@ export interface RegisterRequest {
   email: string;
   password: string;
   full_name?: string;
+  role?: SignUpRole;
 }
+
+/** The two roles a person can ask for. */
+export type SignUpRole = 'user' | 'agent';
 
 export interface PasswordResetRequest {
   email: string;
@@ -66,11 +71,14 @@ function getAuthApiUrl(): string {
 }
 
 /**
- * Build headers for auth requests.
+ * Build headers for auth requests. Signing out and renewing a live session are
+ * done in the name of the account, so they carry its token like any other change.
  */
 function buildAuthHeaders(): Record<string, string> {
+  const csrfToken = getCsrfToken();
   return {
     'Content-Type': 'application/json',
+    ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
   };
 }
 
@@ -136,13 +144,15 @@ export async function login(email: string, password: string): Promise<AuthRespon
  * @param consentGiven - The visitor ticked the consent box. The backend
  *   writes `gdpr_consent_at` from it, so it has to travel with the request:
  *   without it the account is created with no record of the consent.
+ * @param role - An agent gets a workspace of their own
  * @returns AuthResponse with user info and tokens
  */
 export async function register(
   email: string,
   password: string,
   fullName?: string,
-  consentGiven = false
+  consentGiven = false,
+  role: SignUpRole = 'user'
 ): Promise<AuthResponse> {
   const response = await fetch(`${getAuthApiUrl()}/auth/register`, {
     method: 'POST',
@@ -152,6 +162,7 @@ export async function register(
       password,
       full_name: fullName,
       consent_given: consentGiven,
+      role,
     }),
     credentials: 'include',
   });

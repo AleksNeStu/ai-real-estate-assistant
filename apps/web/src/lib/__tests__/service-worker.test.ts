@@ -52,6 +52,17 @@ describe('the shipped service worker', () => {
     expect(WORKER).not.toContain('api-v1');
   });
 
+  it('keeps no page behind a shared link', () => {
+    // A kept copy would go on showing a list its agent took back.
+    const guard = handler('fetch').match(/if \(\/(.+)\/\.test\(url\.pathname\)\) return;/);
+    const secret = new RegExp(guard?.[1] ?? '^$');
+
+    expect('/en/shortlist/secret').toMatch(secret);
+    expect('/pl/cma/shared/secret').toMatch(secret);
+    expect('/en/workspace/shortlists/42').not.toMatch(secret);
+    expect('/en/cma').not.toMatch(secret);
+  });
+
   it('serves the last page it saw when the connection is gone', () => {
     const navigation = handler('fetch');
 
