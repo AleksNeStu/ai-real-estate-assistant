@@ -14,6 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shortlist. The client opens the link without an account and marks what they
   like; the agent sees it, and can turn the link off. The listings stay private:
   neither the search nor the assistant shows them.
+- **An agency with owners, agents and viewers.** Whoever runs the installation opens
+  it (`ADMIN_EMAILS`), and an owner lets each person in with a link that works once,
+  with or without mail. Colleagues see each other's listings; leads, shortlists and
+  documents stay with their agent. A viewer changes nothing.
+- **Every page of an agent is in the menu of the account**: listings, leads,
+  documents, analytics, the agency, favorites and saved searches. An agent who signs
+  in goes to their workspace.
+- An agent can export their own leads. What a visitor typed is text in the file,
+  never a formula.
 - **Where you are signed in**, in the settings: every open session with its
   device, address and last activity, and a button that ends one or all others.
 - `KILL_SWITCH_AI=true` stops every call to a model. Search and the calculators
@@ -22,6 +31,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   at `http://localhost:8025` and sends none.
 
 ### Fixed
+- **A lead that moved to another agent leaves the one who had it.** Its name, address
+  and telephone stayed in the list of the former agent.
+- **A sign-in ends on this site.** The page to go back to was taken from the link as
+  it was, so a link to the sign-in could lead to another site. The sign-up now goes
+  back to the page the visitor came for, too.
+- Opening the settings stopped the whole server for up to ten seconds while it looked
+  for local model runtimes.
+- Where every visitor of a demo shares one account, that account no longer reads the
+  names and addresses of the agents.
+- The model selects of the settings fit a phone.
 - **Signing up works in production.** With `ENVIRONMENT=production` every request
   of a visitor without a session was refused: sign-up, sign-in, the public search
   and the forms.

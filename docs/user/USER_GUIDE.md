@@ -57,7 +57,8 @@ To ensure your digest contains relevant properties:
 ## The Workspace of an Agent
 
 Tick "I am an estate agent" when you sign up, or open **Workspace** in the account
-menu and choose "Start as an agent".
+menu and choose "Start as an agent". The menu under your name then has every page of
+it: your listings, leads, documents, analytics and the agency.
 
 1. **Import a spreadsheet.** CSV or XLSX, up to 500 rows and 5 MB. The first row
    names the columns in English, Polish or Russian; only the city is required. A
@@ -73,7 +74,29 @@ menu and choose "Start as an agent".
 5. What they like appears in the shortlist. "Take the link back" turns the link
    off at once; the next one is new.
 
-Only you see the listings you bring here. They are not in the public search.
+The listings you bring here are not in the public search. You see them, and so do
+your colleagues when you are in an agency.
+
+### An Agency
+
+In an agency, colleagues see each other's listings. Leads, shortlists and documents
+stay with the agent they belong to.
+
+| | Owner | Agent | Viewer |
+|---|---|---|---|
+| Reads the listings of colleagues | yes | yes | yes |
+| Works with their own listings, shortlists and leads | yes | yes | reads only |
+| Makes links, changes roles, takes people out, closes the agency | yes | no | no |
+| Reads the figures of the whole team | yes | no | no |
+
+An installation has one agency, and whoever runs the installation opens it: put your
+address into `ADMIN_EMAILS`, sign in, start as an agent and open **Agency** in the
+menu. Nobody becomes a colleague by signing up. An owner makes a link for each person
+and sends it themselves, so no mail server is needed. A link works once, for seven
+days, and can be taken back.
+
+Anybody can leave at any time and keeps everything that is theirs. The last owner
+makes somebody else an owner first, or closes the agency; nobody loses a listing.
 
 ## Data Sources
 

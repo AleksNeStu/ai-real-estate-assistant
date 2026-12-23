@@ -24,7 +24,9 @@
 | **User** | A person with an account: JWT bearer, favourites, saved searches, buyer memory. | A visitor. |
 | **Lead** | A scored contact — a captured waitlist signup or a tracked interaction — with its scoring breakdown and its funnel column. | An **agent**. |
 | **Agent** | A user with the role `agent`: they say so at sign-up, or later with "Start as an agent". They get a **workspace**. Saying so opens nothing of anybody else. | An **agent profile** — the entry in the public directory, with its listings, inquiries and deals. An agent has none until one is made, and only a *verified* one counts in the figures of the office. |
-| **Agent property** | A property an agent brought from a sheet. It is theirs alone: it is not in the catalogue, the search or the assistant. The interface calls it a *listing*. | An **agent listing** — a line of a public profile that points at a property of the catalogue. |
+| **Agency** | The agents of an installation who see each other's agent properties, and nothing else of each other. There is one, opened by whoever runs the installation. A person joins with a link (an **invitation**) that works once. The interface calls it *Agency*, *Biuro*, *Агентство*. | `AgentProfile.agency_name` — what an agent wrote about themselves in the public directory. It proves nothing. |
+| **Member** | A person of the agency, with a role in it: **owner** (lets people in, changes roles, reads the figures), **agent** (works with their own), **viewer** (reads, and changes nothing in a workspace). | The role of the **user** (`user`, `agent`, `admin`), which says whether they have a workspace at all. |
+| **Agent property** | A property an agent brought from a sheet. It is not in the catalogue, the search or the assistant; their colleagues in the **agency** can read it. The interface calls it a *listing*. | An **agent listing** — a line of a public profile that points at a property of the catalogue. |
 | **Shortlist** | The agent properties an agent picked for one client, behind one link. The client opens the link without an account and says what they **like**; the agent takes the link back when they want. | A **collection** — a user's own folder of favourites, which nobody else opens. |
 | **Deal** | A transaction an agent closed, with its **commission**. | A deed. A deal is commercial; a deed is a register entry. |
 | **SavedSearch** | A stored search that keeps running — it watches for new matches and for price drops. | A **FilterPreset** (a stored set of filters, run once). |
@@ -48,6 +50,7 @@
 | Lead interaction | `LeadInteraction` · `lead_interactions` | — | `POST /api/v1/leads/track` |
 | Lead score | `LeadScore` · `lead_scores` | `lead-format.ts` | `/api/v1/leads` |
 | Agent | `AgentProfile` · `agent_profiles` | `agent-card.tsx` | `/api/v1/agents` |
+| Agency · member · invitation | `Agency` · `agencies`, `AgencyMember` · `agency_members`, `AgencyInvitation` · `agency_invitations` | `agency-view.tsx`, `join-view.tsx` | `/api/v1/agency` |
 | Agent property | `AgentProperty` · `agent_properties` | `workspace-view.tsx` | `/api/v1/me/properties` |
 | Shortlist · its lines | `Shortlist` · `shortlists`, `ShortlistItem` · `shortlist_items` | `shortlist-view.tsx`, `shared-shortlist.tsx` | `/api/v1/shortlists` |
 | Agent listing | `AgentListing` · `agent_listings` | `agent-listings-ledger.tsx` | `/api/v1/agents` |
