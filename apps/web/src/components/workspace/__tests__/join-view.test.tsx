@@ -21,7 +21,7 @@ const refusal = (status: number, code: string) =>
   new ApiError('refused', status, undefined, undefined, { code } as never);
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  jest.resetAllMocks();
   jest.mocked(seeInvitation).mockResolvedValue({ agency_name: 'Dom i Klucz', role: 'agent' });
 });
 

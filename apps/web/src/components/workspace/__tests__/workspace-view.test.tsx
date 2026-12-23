@@ -59,7 +59,7 @@ const flat: AgentProperty = {
 const house: AgentProperty = { id: 'p2', city: 'Łódź', listing_type: 'rent', price: 4_000 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  jest.resetAllMocks();
   signedIn('agent');
   jest.mocked(getAgency).mockResolvedValue({ my_role: null } as never);
   jest.mocked(listOwnProperties).mockResolvedValue({ items: [flat, house], total: 2 });

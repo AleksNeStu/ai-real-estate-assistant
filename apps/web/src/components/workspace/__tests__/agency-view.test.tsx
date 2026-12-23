@@ -62,7 +62,7 @@ const refusal = (code: string) =>
   new ApiError('refused', 409, undefined, undefined, { code } as never);
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  jest.resetAllMocks();
   jest.mocked(useAuth).mockReturnValue({ user: { role: 'agent' } } as never);
   jest.mocked(getAgency).mockResolvedValue(seenBy('owner'));
   jest.mocked(listColleagueProperties).mockResolvedValue({

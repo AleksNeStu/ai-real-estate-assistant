@@ -35,7 +35,7 @@ const shortlist: Shortlist = {
 const writeText = jest.fn();
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  jest.resetAllMocks();
   Object.assign(navigator, { clipboard: { writeText } });
   jest.mocked(getAgency).mockResolvedValue({ my_role: 'agent' } as never);
   jest.mocked(getShortlist).mockResolvedValue(shortlist);
