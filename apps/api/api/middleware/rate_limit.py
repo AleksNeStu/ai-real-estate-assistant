@@ -109,15 +109,18 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if path in ("/health", "/api/v1/health", "/metrics", "/docs", "/openapi.json", "/redoc"):
             return await call_next(request)  # type: ignore[no-any-return]
 
-        # Determine limit for this path
+        # The sign-in routes have a limit of their own, and a count of their own:
+        # one count for everything refused the sign-up of a visitor who had
+        # looked at a few pages in the last minute.
         limit = self._get_limit_for_path(path)
+        route = next((prefix for prefix in AUTH_PATHS if path.startswith(prefix)), "")
 
         # The caller's address as the edge knows it: cf-connecting-ip, else
         # the right-most X-Forwarded-For hop, else the socket. The left-most
         # hop is the browser's own claim and would let it pick its bucket.
         client_ip = request_client_ip(request)
 
-        allowed, retry_after = await self.limiter.is_allowed(client_ip, limit)
+        allowed, retry_after = await self.limiter.is_allowed(f"{client_ip}{route}", limit)
 
         if not allowed:
             headers = {

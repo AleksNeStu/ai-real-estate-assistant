@@ -124,6 +124,28 @@ class TestTheBucketKey:
     """The browser cannot pick its own bucket."""
 
     @pytest.mark.asyncio
+    async def test_a_visitor_who_looked_around_can_still_sign_up(self, monkeypatch):
+        """Ten sign-ups a minute are ten sign-ups, not ten requests of any kind."""
+        from config.settings import get_settings
+
+        monkeypatch.setattr(get_settings(), "api_rate_limit_enabled", True, raising=False)
+        app = FastAPI()
+        app.add_middleware(RateLimitMiddleware, limiter=SlidingWindowRateLimiter(default_rpm=600))
+
+        @app.get("/api/v1/properties")
+        @app.post("/api/v1/auth/register")
+        async def anything():
+            return {"ok": True}
+
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            for _ in range(30):
+                assert (await client.get("/api/v1/properties")).status_code == 200
+            codes = [(await client.post("/api/v1/auth/register")).status_code for _ in range(11)]
+
+        assert codes == [200] * 10 + [429]
+
+    @pytest.mark.asyncio
     async def test_rotating_the_left_most_forwarded_hop_does_not_escape(self, monkeypatch):
         from config.settings import get_settings
 
