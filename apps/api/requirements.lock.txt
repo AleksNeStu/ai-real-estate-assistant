@@ -227,7 +227,7 @@ httpx==0.28.1
     #   openai
 httpx-sse==0.4.3
     # via langchain-community
-httpx2==2.16.0
+httpx2==2.18.1
     # via
     #   anthropic
     #   google-genai
