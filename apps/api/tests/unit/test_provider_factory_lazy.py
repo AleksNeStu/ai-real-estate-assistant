@@ -22,6 +22,22 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _the_factory_everyone_else_uses():
+    """Put the module back that the other tests hold.
+
+    A second copy left behind is the one the application imports from then on,
+    while a later test in the same process patches the first: its stub never
+    answers, and the request goes to the real provider.
+    """
+    import models
+    import models.provider_factory as original
+
+    yield
+    sys.modules["models.provider_factory"] = original
+    models.provider_factory = original
+
+
 def _reload_factory_with_env(monkeypatch: pytest.MonkeyPatch, render: bool):
     """Reload the factory module with a controlled RENDER env var.
 
