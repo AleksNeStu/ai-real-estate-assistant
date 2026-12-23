@@ -194,6 +194,24 @@ it('lists the shortlists with what the clients said', async () => {
   expect(line).toHaveAttribute('href', '/en/workspace/shortlists/s1');
 });
 
+it('says that the shortlists could not be read, and reads them again', async () => {
+  jest.mocked(listShortlists).mockRejectedValueOnce(new ApiError('x', 500));
+  render(<WorkspaceView />);
+  const section = await screen.findByRole('region', { name: 'Shortlists' });
+  expect(within(section).getByRole('alert')).toBeInTheDocument();
+
+  jest.mocked(listShortlists).mockResolvedValue({
+    items: [
+      { id: 's1', name: 'Ewa', shared: false, property_count: 1, liked_count: 0, created_at: '' },
+    ],
+    total: 1,
+  });
+  fireEvent.click(within(section).getByRole('button', { name: 'Retry' }));
+
+  expect(await screen.findByRole('link', { name: /Ewa/ })).toHaveTextContent('no link');
+  expect(within(section).queryByRole('alert')).not.toBeInTheDocument();
+});
+
 it('offers to try again when the server is silent', async () => {
   jest.mocked(listOwnProperties).mockRejectedValueOnce(new ApiError('x', 0));
   render(<WorkspaceView />);

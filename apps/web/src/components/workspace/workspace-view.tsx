@@ -303,21 +303,33 @@ function NameDialog({ propertyIds, onClose }: { propertyIds: string[]; onClose: 
 function Shortlists() {
   const t = useTranslations('workspace.shortlists');
   const locale = useLocale();
+  const tCommon = useTranslations('common');
+  const failure = useFailure();
   const [items, setItems] = useState<ShortlistSummary[]>([]);
+  const [failed, setFailed] = useState<string | null>(null);
 
-  useEffect(() => {
-    // The page above already says when the server cannot be reached.
-    listShortlists().then(
-      (answer) => setItems(answer.items),
-      () => undefined
-    );
+  const load = useCallback(async () => {
+    try {
+      setItems((await listShortlists()).items);
+      setFailed(null);
+    } catch (error) {
+      setFailed(failure(error));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!items.length) return null;
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (!items.length && !failed) return null;
   return (
     <section className="mt-12 flex flex-col gap-4" aria-label={t('title')}>
       <SectionHeader title={t('title')} />
-      <ul className="m-0 list-none border-t border-foreground p-0">
+      {failed ? (
+        <ErrorState title={failed} onRetry={() => void load()} retryLabel={tCommon('retry')} />
+      ) : null}
+      <ul className={items.length ? 'm-0 list-none border-t border-foreground p-0' : 'hidden'}>
         {items.map((shortlist) => (
           <li key={shortlist.id} className="border-b border-border">
             <Link
