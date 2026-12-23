@@ -467,6 +467,30 @@ class TestListModelCatalog:
                 assert data[0]["available_models"] == ["llama3"]
 
     @pytest.mark.asyncio
+    async def test_a_runtime_that_goes_silent_is_named_and_the_others_stay(self):
+        mock_provider = MagicMock()
+        mock_provider.name = "ollama"
+        mock_provider.display_name = "Ollama"
+        mock_provider.is_local = True
+        mock_provider.requires_api_key = False
+        mock_provider.validate_connection.return_value = (True, None)
+        mock_provider.list_available_models.side_effect = LiveModelUnavailable("timed out")
+        mock_provider.list_models.return_value = []
+
+        with patch("api.routers.settings.ModelProviderFactory") as mock_factory:
+            mock_factory.list_providers.return_value = ["ollama"]
+            mock_factory.get_provider.return_value = mock_provider
+
+            transport = ASGITransport(app=_test_app)
+            async with AsyncClient(transport=transport, base_url="http://test") as c:
+                resp = await c.get("/settings/models")
+                assert resp.status_code == 200
+        [silent] = resp.json()
+        assert silent["runtime_available"] is False
+        assert silent["available_models"] == []
+        assert "timed out" in silent["runtime_error"]
+
+    @pytest.mark.asyncio
     async def test_list_catalog_no_pricing(self):
         mock_provider = MagicMock()
         mock_provider.name = "test"

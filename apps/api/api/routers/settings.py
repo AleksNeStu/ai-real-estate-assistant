@@ -212,11 +212,14 @@ async def list_model_catalog():
 
             if provider.is_local:
                 runtime_available, runtime_error = provider.validate_connection()
+                available_models = []
                 if runtime_available and hasattr(provider, "list_available_models"):
-                    maybe_models = provider.list_available_models()
-                    available_models = list(maybe_models) if maybe_models else []
-                else:
-                    available_models = []
+                    try:
+                        available_models = list(provider.list_available_models() or [])
+                    except LiveModelUnavailable as exc:
+                        # It answered a moment ago and does not any more. That is
+                        # the state of one runtime, not of the whole list.
+                        runtime_available, runtime_error = False, str(exc)
 
             providers.append(
                 ModelProviderCatalog(
