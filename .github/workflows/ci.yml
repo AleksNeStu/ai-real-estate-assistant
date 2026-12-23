@@ -965,6 +965,8 @@ jobs:
           # Whoever runs the installation opens its agency. The stack above has
           # no administrator: its admin API is opened with the key alone.
           STACK_OWNER_EMAIL: owner@example.com
+          # The sales of e2e/infrastructure/deeds.sql are loaded below.
+          STACK_HAS_DEEDS: 'true'
           STACK_FRONTEND_URL: http://localhost:3082
           PLAYWRIGHT_BASE_URL: http://localhost:3082
           PLAYWRIGHT_START_WEB: 'false'

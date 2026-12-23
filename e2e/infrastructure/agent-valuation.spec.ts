@@ -7,7 +7,7 @@
  *
  * Run with:
  *   psql ... < e2e/infrastructure/deeds.sql
- *   E2E_STACK=true STACK_FRONTEND_URL=... PLAYWRIGHT_BASE_URL=... \
+ *   E2E_STACK=true STACK_HAS_DEEDS=true STACK_FRONTEND_URL=... PLAYWRIGHT_BASE_URL=... \
  *   npx playwright test agent-valuation --project=desktop-chromium
  */
 
@@ -18,7 +18,10 @@ import { signUpAsAgent } from './sign-up';
 
 const FRONTEND_URL = process.env.STACK_FRONTEND_URL || 'http://localhost:3082';
 
-test.skip(process.env.E2E_STACK !== 'true', 'needs the Docker Compose stack (E2E_STACK=true)');
+test.skip(
+  process.env.E2E_STACK !== 'true' || process.env.STACK_HAS_DEEDS !== 'true',
+  'needs the Docker Compose stack (E2E_STACK=true) with deeds.sql in it (STACK_HAS_DEEDS=true)'
+);
 
 const RUN = Date.now();
 const digits = (text: string | null) => Number((text ?? '').replace(/\D/g, ''));
