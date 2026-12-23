@@ -307,6 +307,22 @@ export type {
   InvitedRole,
 } from './agency';
 export type {
+  Client,
+  ClientAnswer,
+  ClientContact,
+  ClientCreate,
+  ClientEnquiry,
+  ClientListResponse,
+  ClientNote,
+  ClientStatus,
+  ClientSummary,
+  ClientViewing,
+  NextStep,
+  Today,
+  TodayItem,
+  TodayReason,
+} from './clients';
+export type {
   AgentProperty,
   AgentPropertyCreate,
   AgentPropertyListResponse,

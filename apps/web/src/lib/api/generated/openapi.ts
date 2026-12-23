@@ -1061,6 +1061,96 @@ export interface CleanupResponse {
   files_removed: number;
 }
 
+/** The messages were answered. An answer that leaves nothing planned is refused. */
+export interface ClientAnswer {
+  status?: "open" | "won" | "lost";
+  next_step?: string | null;
+  next_on?: string | null;
+  /** What was written. It is kept on the card */
+  text?: string | null;
+}
+
+export interface ClientCreate {
+  email?: string | null;
+  phone?: string | null;
+  status?: "open" | "won" | "lost";
+  next_step?: string | null;
+  next_on?: string | null;
+  name: string;
+  note?: string | null;
+}
+
+/** A message the client sent through the page of the agent. */
+export interface ClientEnquiry {
+  id: string;
+  /** As the sender wrote it */
+  name: string;
+  message: string;
+  property_id?: string | null;
+  status: string;
+  created_at: string;
+}
+
+export interface ClientListResponse {
+  items: ClientSummary[];
+  total: number;
+}
+
+export interface ClientNoteCreate {
+  text: string;
+}
+
+export interface ClientNoteResponse {
+  id: string;
+  kind: "note" | "answer";
+  text: string;
+  created_at: string;
+}
+
+/** The card. */
+export interface ClientResponse {
+  id: string;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  status: "open" | "won" | "lost";
+  /** Null while nobody has decided it */
+  next_step?: string | null;
+  next_on?: string | null;
+  created_at: string;
+  notes: ClientNoteResponse[];
+  enquiries: ClientEnquiry[];
+  viewings: ClientViewing[];
+}
+
+export interface ClientSummary {
+  id: string;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  status: "open" | "won" | "lost";
+  /** Null while nobody has decided it */
+  next_step?: string | null;
+  next_on?: string | null;
+  created_at: string;
+}
+
+/** A correction of who it is. What happens next has a request of its own. */
+export interface ClientUpdate {
+  email?: string | null;
+  phone?: string | null;
+  name?: string | null;
+}
+
+export interface ClientViewing {
+  id: string;
+  property_id: string;
+  status: string;
+  proposed_datetime: string;
+  confirmed_datetime?: string | null;
+  notes?: string | null;
+}
+
 /** Schema for a coaching insight. */
 export interface CoachingInsightResponse {
   actionable_recommendation: string;
@@ -2592,6 +2682,13 @@ export interface NeighborhoodSummaryResponse {
   summary: string;
 }
 
+/** What happens next and on which day, or how it ended. One of them, always. */
+export interface NextStep {
+  status?: "open" | "won" | "lost";
+  next_step?: string | null;
+  next_on?: string | null;
+}
+
 /** What the alerts about saved searches do for one person. */
 export interface NotificationSettings {
   alert_frequency?: string;
@@ -3979,6 +4076,28 @@ export interface TeamComparisonResponse {
   team_avg_time_to_close_days: number;
   time_to_close_vs_avg_percent: number;
   total_agents: number;
+}
+
+export interface TodayItem {
+  client: ClientSummary;
+  reasons: TodayReason[];
+}
+
+/** Why a client is on the list. The one thing it names is filled in. */
+export interface TodayReason {
+  kind: "enquiry" | "viewing_request" | "viewing" | "step";
+  enquiry?: ClientEnquiry | null;
+  viewing?: ClientViewing | null;
+  /** Of a step: how long ago it was due */
+  days_late?: number;
+}
+
+export interface TodayResponse {
+  day: string;
+  items: TodayItem[];
+  open_clients: number;
+  /** The first day after this one with a step */
+  next_on?: string | null;
 }
 
 /** Schema for token response. */

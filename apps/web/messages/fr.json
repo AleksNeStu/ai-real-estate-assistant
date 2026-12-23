@@ -2542,21 +2542,6 @@
           "note": "Les campagnes de relance et l’automatisation du pipeline ajoutées à ce tableau font partie de",
           "noteLink": "PropVector AI."
         }
-      },
-      "inbox": {
-        "title": "En attente de votre réponse",
-        "empty": "Personne n’attend de réponse.",
-        "message": "Message",
-        "viewing": "Visite",
-        "listing": "Annonce",
-        "reply": "Répondre",
-        "answered": "Marquer comme répondu",
-        "confirm": "Confirmer",
-        "decline": "Refuser",
-        "visitorIsTold": "Le visiteur reçoit votre réponse par e-mail.",
-        "visitorIsNotTold": "Cette installation ne peut pas envoyer d’e-mail. Écrivez vous-même au visiteur.",
-        "loadFailed": "Impossible de charger vos messages.",
-        "answerFailed": "Votre réponse n’a pas été enregistrée. Veuillez réessayer."
       }
     },
     "knowledge": {

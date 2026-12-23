@@ -93,6 +93,8 @@ describe('UserMenu for an account', () => {
     screen.getAllByRole('menuitem').map((item) => [item.textContent, item.getAttribute('href')]);
 
   const AGENT = [
+    ['Today', '/en/workspace/today'],
+    ['Clients', '/en/workspace/clients'],
     ['My listings', '/en/workspace'],
     ['Leads', '/en/leads'],
     ['Documents', '/en/documents'],

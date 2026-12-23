@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { AccountGate } from '@/components/shell/gate';
-import { AgentInbox } from '@/components/leads/agent-inbox';
 import { HighValueRail } from '@/components/leads/high-value-rail';
 import { LeadBoard } from '@/components/leads/lead-board';
 import { LeadFunnel, LeadFunnelNote, buildFunnelStages } from '@/components/leads/lead-funnel';
@@ -206,8 +205,6 @@ export default function LeadsPage() {
             {refused}
           </p>
         ) : null}
-
-        <AgentInbox looksOn={looksOn} />
 
         {statistics ? (
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

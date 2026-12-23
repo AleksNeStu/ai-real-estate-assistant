@@ -2544,21 +2544,6 @@
           "note": "Drip campaigns and pipeline automation on top of this board are part of",
           "noteLink": "PropVector AI."
         }
-      },
-      "inbox": {
-        "title": "Waiting for your answer",
-        "empty": "Nobody is waiting for an answer.",
-        "message": "Message",
-        "viewing": "Viewing",
-        "listing": "Listing",
-        "reply": "Reply",
-        "answered": "Mark as answered",
-        "confirm": "Confirm",
-        "decline": "Decline",
-        "visitorIsTold": "The visitor gets your answer by e-mail.",
-        "visitorIsNotTold": "This installation cannot send e-mail. Write to the visitor yourself.",
-        "loadFailed": "Your messages could not be loaded.",
-        "answerFailed": "Your answer was not saved. Please try again."
       }
     },
     "knowledge": {
@@ -4607,7 +4592,9 @@
       "agentAnalytics": "Agent analytics",
       "usage": "Usage",
       "settings": "Settings",
-      "admin": "Admin"
+      "admin": "Admin",
+      "today": "Today",
+      "clients": "Clients"
     },
     "landing": {
       "features": "What it does",
@@ -5162,6 +5149,103 @@
         "no_room_here": "this installation has no room for more photos",
         "other": "could not be sent"
       }
+    },
+    "today": {
+      "title": "Today",
+      "count": "{count, plural, one {# client needs you} other {# clients need you}}",
+      "empty": "Nothing waits for you today",
+      "emptyUntil": "The next step is planned for {day}.",
+      "emptyHint": "Add a client and say what happens next. They will be here on that day.",
+      "answer": "Answer",
+      "plan": "Done, plan the next step",
+      "reasons": {
+        "enquiry": "Waits for an answer since {when}",
+        "viewing_request": "Asks for a viewing: {when}",
+        "viewing": "Viewing: {when}",
+        "step": "Planned for today",
+        "late": "{days, plural, one {Planned for yesterday} other {# days late}}",
+        "undecided": "Nothing is decided yet. Say what happens next."
+      }
+    },
+    "clients": {
+      "title": "Clients",
+      "description": "Only you see them. Nobody who is open is left without a next step.",
+      "add": "Add a client",
+      "editTitle": "Correct the client",
+      "empty": "No clients yet",
+      "emptyHint": "Whoever writes to you from your public page appears here by themselves. Everybody else you add.",
+      "search": "Name, e-mail or phone",
+      "find": "Find",
+      "everybody": "Everybody",
+      "found": "{count, plural, one {# client} other {# clients}}",
+      "more": "Show {count} more",
+      "fields": {
+        "name": "Name",
+        "email": "E-mail",
+        "phone": "Phone",
+        "note": "Note",
+        "status": "Status",
+        "next_step": "Next step",
+        "next_on": "On"
+      },
+      "stepExample": "Call about the loan",
+      "status": {
+        "open": "Open",
+        "won": "Closed: it worked out",
+        "lost": "Closed: it did not"
+      },
+      "statusChoice": {
+        "open": "We go on",
+        "won": "It worked out",
+        "lost": "It did not work out"
+      },
+      "planTitle": "What happens next: {name}",
+      "undecided": "Nothing is decided yet",
+      "next": "Next step",
+      "plan": "Change",
+      "reopen": "Go on with them",
+      "viewings": "Viewings",
+      "messages": "Messages",
+      "answer": "Answer",
+      "listing": "Listing",
+      "viewingStatus": {
+        "requested": "Waits for your answer",
+        "confirmed": "Confirmed",
+        "cancelled": "Cancelled",
+        "completed": "Took place"
+      },
+      "confirm": "Confirm",
+      "decline": "Decline",
+      "visitorIsTold": "The visitor gets your answer by e-mail.",
+      "visitorIsNotTold": "This installation cannot send e-mail. Write to the visitor yourself.",
+      "notes": "Notes",
+      "addNote": "Add the note",
+      "answerSent": "Your answer",
+      "delete": "Delete the client",
+      "deleteTitle": "Delete {name}?",
+      "deleteHint": "The card, the notes, and every message and viewing they asked for are deleted. This cannot be undone.",
+      "nobodyFound": "Nobody was found"
+    },
+    "answer": {
+      "title": "Answer {name}",
+      "text": "Your answer",
+      "textHint": "A draft made of what is on this page. Change it as you like: nothing is sent from here.",
+      "openMail": "Open in my mail",
+      "copy": "Copy the text",
+      "copied": "Copied",
+      "save": "Answered, save the next step"
+    },
+    "draft": {
+      "subject": "Your message",
+      "greeting": "Hello {name},",
+      "thanks": "thank you for your message.",
+      "thanksFor": "thank you for your message about “{listing}”.",
+      "facts": "In short: {facts}.",
+      "perMonth": "{price} a month",
+      "rooms": "{count, plural, one {# room} other {# rooms}}",
+      "question": "When would it suit you to talk?",
+      "regards": "Best regards",
+      "signed": "Best regards\n{agent}"
     }
   },
   "shortlist": {

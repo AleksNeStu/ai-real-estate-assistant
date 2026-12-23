@@ -24,11 +24,6 @@ jest.mock('@/contexts/AuthContext', () => ({
 const mockAgency = { looksOn: false };
 jest.mock('@/hooks/useAgency', () => ({ useAgency: () => mockAgency }));
 
-// The inbox has tests of its own.
-jest.mock('@/components/leads/agent-inbox', () => ({
-  AgentInbox: () => <div data-testid="agent-inbox" />,
-}));
-
 // Mock the API module
 jest.mock('@/lib/api', () => ({
   getLeads: jest.fn(),
@@ -115,12 +110,6 @@ describe('LeadsPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1, name: 'Leads' })).toBeInTheDocument();
     });
-  });
-
-  it('opens with the requests that wait for an answer', async () => {
-    render(<LeadsPage />);
-
-    expect(await screen.findByTestId('agent-inbox')).toBeInTheDocument();
   });
 
   it('opens with the funnel, counted from the leads', async () => {

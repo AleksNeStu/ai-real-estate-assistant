@@ -2544,21 +2544,6 @@
           "note": "Kampanie mailingowe i automatyzacja lejka na tym boardzie to część",
           "noteLink": "PropVector AI."
         }
-      },
-      "inbox": {
-        "title": "Czekają na odpowiedź",
-        "empty": "Nikt nie czeka na odpowiedź.",
-        "message": "Wiadomość",
-        "viewing": "Prezentacja",
-        "listing": "Ogłoszenie",
-        "reply": "Odpowiedz",
-        "answered": "Oznacz jako załatwione",
-        "confirm": "Potwierdź",
-        "decline": "Odrzuć",
-        "visitorIsTold": "Odwiedzający otrzyma odpowiedź e-mailem.",
-        "visitorIsNotTold": "Ta instalacja nie wysyła e-maili. Napisz do odwiedzającego samodzielnie.",
-        "loadFailed": "Nie udało się wczytać wiadomości.",
-        "answerFailed": "Odpowiedź nie została zapisana. Spróbuj ponownie."
       }
     },
     "knowledge": {
@@ -4601,7 +4586,9 @@
       "agentAnalytics": "Analityka agentów",
       "usage": "Zużycie",
       "settings": "Ustawienia",
-      "admin": "Administracja"
+      "admin": "Administracja",
+      "today": "Dzisiaj",
+      "clients": "Klienci"
     },
     "landing": {
       "features": "Co potrafi",
@@ -5162,6 +5149,103 @@
         "no_room_here": "na tym serwerze nie ma miejsca na więcej zdjęć",
         "other": "nie udało się wysłać"
       }
+    },
+    "today": {
+      "title": "Dzisiaj",
+      "count": "{count, plural, one {# klient czeka na Ciebie} few {# klientów czeka na Ciebie} many {# klientów czeka na Ciebie} other {# klienta czeka na Ciebie}}",
+      "empty": "Dzisiaj nic na Ciebie nie czeka",
+      "emptyUntil": "Następny krok: {day}.",
+      "emptyHint": "Dodaj klienta i zapisz, co dalej. Tego dnia pojawi się tutaj.",
+      "answer": "Odpowiedz",
+      "plan": "Zrobione, zaplanuj następny krok",
+      "reasons": {
+        "enquiry": "Czeka na odpowiedź od: {when}",
+        "viewing_request": "Prosi o prezentację: {when}",
+        "viewing": "Prezentacja: {when}",
+        "step": "Zaplanowane na dzisiaj",
+        "late": "{days, plural, one {Zaplanowane na wczoraj} few {# dni po terminie} many {# dni po terminie} other {# dnia po terminie}}",
+        "undecided": "Nic jeszcze nie ustalono. Zapisz, co dalej."
+      }
+    },
+    "clients": {
+      "title": "Klienci",
+      "description": "Widzisz ich tylko Ty. Nikt otwarty nie zostaje bez następnego kroku.",
+      "add": "Dodaj klienta",
+      "editTitle": "Popraw dane klienta",
+      "empty": "Nie masz jeszcze klientów",
+      "emptyHint": "Kto napisze do Ciebie z Twojej publicznej strony, pojawi się tu sam. Pozostałych dodajesz ręcznie.",
+      "search": "Imię, e-mail lub telefon",
+      "find": "Szukaj",
+      "everybody": "Wszyscy",
+      "found": "{count, plural, one {# klient} few {# klientów} many {# klientów} other {# klienta}}",
+      "more": "Pokaż jeszcze {count}",
+      "fields": {
+        "name": "Imię i nazwisko",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "note": "Notatka",
+        "status": "Status",
+        "next_step": "Następny krok",
+        "next_on": "Dzień"
+      },
+      "stepExample": "Zadzwonić w sprawie kredytu",
+      "status": {
+        "open": "Otwarty",
+        "won": "Zakończone: udało się",
+        "lost": "Zakończone: nie udało się"
+      },
+      "statusChoice": {
+        "open": "Działamy dalej",
+        "won": "Udało się",
+        "lost": "Nie udało się"
+      },
+      "planTitle": "Co dalej: {name}",
+      "undecided": "Nic jeszcze nie ustalono",
+      "next": "Następny krok",
+      "plan": "Zmień",
+      "reopen": "Wróć do klienta",
+      "viewings": "Prezentacje",
+      "messages": "Wiadomości",
+      "answer": "Odpowiedz",
+      "listing": "Oferta",
+      "viewingStatus": {
+        "requested": "Czeka na Twoją odpowiedź",
+        "confirmed": "Potwierdzona",
+        "cancelled": "Odwołana",
+        "completed": "Odbyła się"
+      },
+      "confirm": "Potwierdź",
+      "decline": "Odmów",
+      "visitorIsTold": "Klient dostanie Twoją odpowiedź e-mailem.",
+      "visitorIsNotTold": "Ta instalacja nie wysyła e-maili. Napisz do klienta samodzielnie.",
+      "notes": "Notatki",
+      "addNote": "Dodaj notatkę",
+      "answerSent": "Twoja odpowiedź",
+      "delete": "Usuń klienta",
+      "deleteTitle": "Usunąć: {name}?",
+      "deleteHint": "Usunięte zostaną karta, notatki oraz wszystkie wiadomości i prośby o prezentację. Tego nie da się cofnąć.",
+      "nobodyFound": "Nikogo nie znaleziono"
+    },
+    "answer": {
+      "title": "Odpowiedź: {name}",
+      "text": "Twoja odpowiedź",
+      "textHint": "Szkic z tego, co jest na tej stronie. Zmień go, jak chcesz: stąd nic nie jest wysyłane.",
+      "openMail": "Otwórz w mojej poczcie",
+      "copy": "Kopiuj tekst",
+      "copied": "Skopiowano",
+      "save": "Odpowiedź wysłana, zapisz następny krok"
+    },
+    "draft": {
+      "subject": "Twoja wiadomość",
+      "greeting": "Dzień dobry, {name}!",
+      "thanks": "Dziękuję za wiadomość.",
+      "thanksFor": "Dziękuję za wiadomość w sprawie oferty „{listing}”.",
+      "facts": "W skrócie: {facts}.",
+      "perMonth": "{price} miesięcznie",
+      "rooms": "{count, plural, one {# pokój} few {# pokoje} many {# pokoi} other {# pokoju}}",
+      "question": "Kiedy możemy porozmawiać?",
+      "regards": "Pozdrawiam",
+      "signed": "Pozdrawiam\n{agent}"
     }
   },
   "shortlist": {

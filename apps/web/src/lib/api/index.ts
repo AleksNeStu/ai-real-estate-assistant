@@ -295,6 +295,20 @@ export {
   takeInvitationBack,
 } from './agency';
 
+// The clients of an agent, and what waits for them today
+export {
+  addClientNote,
+  answerClient,
+  createClient,
+  deleteClient,
+  deleteClientNote,
+  getClient,
+  getToday,
+  listClients,
+  planNextStep,
+  updateClient,
+} from './clients';
+
 // The workspace of an agent: own properties, and the shortlists they send
 export {
   addPhoto,

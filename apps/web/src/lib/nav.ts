@@ -26,6 +26,8 @@ export const MORE_LINKS: NavLink[] = [
 
 /** What an agent works with, in the menu of the account. */
 export const WORKSPACE_LINKS: NavLink[] = [
+  { href: '/workspace/today', label: 'shell.account.today' },
+  { href: '/workspace/clients', label: 'shell.account.clients' },
   { href: '/workspace', label: 'workspace.listings.title' },
   { href: '/leads', label: 'shell.account.leads' },
   { href: '/documents', label: 'shell.account.documents' },
