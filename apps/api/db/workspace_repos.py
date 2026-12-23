@@ -110,14 +110,14 @@ class AgentPropertyRepository:
         mine = select(func.count(AgentProperty.id)).where(AgentProperty.user_id == self.user_id)
         return int(await self.session.scalar(mine) or 0)
 
-    async def known(self, keys: Sequence[str]) -> set[str]:
-        """Which of these rows came in before."""
+    async def known(self, keys: Sequence[str]) -> dict[str, AgentProperty]:
+        """The rows that came in before, by what they go by."""
         found = await self.session.scalars(
-            select(AgentProperty.source_key).where(
+            select(AgentProperty).where(
                 AgentProperty.user_id == self.user_id, AgentProperty.source_key.in_(keys)
             )
         )
-        return {key for key in found if key}
+        return {row.source_key: row for row in found if row.source_key}
 
     async def add(self, rows: Sequence[tuple[str, dict[str, Any]]]) -> list[AgentProperty]:
         """The first row of the sheet is the newest, so the list reads like the sheet."""

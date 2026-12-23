@@ -64,6 +64,7 @@ MATRIX = [
     # Their own listings
     ("GET /me/properties", None, (200, 200, 200, 200)),
     ("POST /me/properties/import", "sheet", (200, 200, 403, 200)),
+    ("POST /me/properties/import/preview", "sheet", (200, 200, 403, 200)),
     (
         "POST /me/properties",
         {"city": "Kraków", "property_type": "house", "listing_type": "sale"},

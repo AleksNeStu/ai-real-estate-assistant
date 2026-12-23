@@ -172,7 +172,7 @@ def test_a_day_is_read_from_a_workbook():
     book = Workbook()
     book.active.append(["miasto", "potwierdzono"])
     book.active.append(["Kraków", datetime(2026, 12, 21, 9, 30)])
-    book.active.append(["Kraków", date(2026, 12, 21)])
+    book.active.append(["Łódź", date(2026, 12, 21)])
     file = io.BytesIO()
     book.save(file)
 
@@ -274,6 +274,99 @@ def test_the_same_row_is_the_same_property_and_a_number_outweighs_the_words():
     assert numbered[0].source_key == numbered[1].source_key
 
 
+# --- Columns nobody knows by name ---------------------------------------------------
+
+FOREIGN = "Ort;Kosten;qm;;Kosten 2\nKraków;500000;50;x;600\nŁódź;1 zł;40;;700\n"
+
+
+def test_a_column_is_told_what_it_holds():
+    sheet = read_sheet(
+        "a.csv", FOREIGN.encode(), "sale", "PLN", mapping={0: "city", 1: "price", 2: "area_sqm"}
+    )
+
+    assert [(c.index, c.header, c.field) for c in sheet.columns] == [
+        (0, "Ort", "city"),
+        (1, "Kosten", "price"),
+        (2, "qm", "area_sqm"),
+        (3, "D", None),
+        (4, "Kosten 2", None),
+    ]
+    assert sheet.columns[0].samples == ["Kraków", "Łódź"]
+    assert [row.facts["price"] for row in sheet.rows] == [500_000, 1]
+    assert sheet.ignored_columns == ["D", "Kosten 2"], "a column without a name goes by its letter"
+
+
+def test_what_the_agent_says_of_a_column_outweighs_the_guess():
+    text = "miasto;cena;cena ofertowa;tytuł\nKraków;1;2;x\n".encode()
+    guessed = read_sheet("a.csv", text, "sale")
+    assert guessed.rows[0].facts["price"] == 1
+    assert guessed.ignored_columns == ["cena ofertowa"], "the first one is the guess"
+
+    told = read_sheet("a.csv", text, "sale", mapping={2: "price", 3: None})
+
+    assert told.rows[0].facts["price"] == 2
+    assert "title" not in told.rows[0].facts
+    assert told.ignored_columns == ["cena", "tytuł"]
+
+
+@pytest.mark.parametrize("mapping", [{0: "city", 1: "city"}, {0: "colour"}, {500: "price"}])
+def test_a_mapping_that_makes_no_sense_is_refused(mapping):
+    with pytest.raises(SheetError) as refused:
+        read_sheet("a.csv", FOREIGN.encode(), "sale", mapping=mapping)
+
+    assert refused.value.reason == "mapping"
+
+
+def test_a_preview_shows_the_columns_of_a_sheet_without_a_city():
+    sheet = read_sheet("a.csv", FOREIGN.encode(), "sale", preview=True)
+
+    assert [column.header for column in sheet.columns] == ["Ort", "Kosten", "qm", "D", "Kosten 2"]
+    assert sheet.columns[1].samples == ["500000", "1 zł"]
+    assert (sheet.rows, sheet.errors) == ([], []), "no row is blamed for a column nobody chose"
+
+
+def test_a_sample_reads_like_the_cell():
+    book = Workbook()
+    book.active.append(["miasto", "pokoje", "dzień", "opis"])
+    for _ in range(5):
+        book.active.append(["Kraków", 3.0, datetime(2026, 4, 2), "x" * 200])
+    file = io.BytesIO()
+    book.save(file)
+
+    columns = read_sheet("a.xlsx", file.getvalue(), "sale", preview=True).columns
+
+    assert [column.samples for column in columns] == [["Kraków"], ["3"], ["2026-04-02"], ["x" * 80]]
+
+
+def test_a_row_that_repeats_another_is_named_and_the_first_one_stays():
+    text = "numer;miasto;cena\nA-1;Kraków;1\na-1;Kraków;2\n;Łódź;3\n;Łódź;3\n"
+
+    sheet = read_sheet("a.csv", text.encode(), "sale")
+
+    assert [row.facts["price"] for row in sheet.rows] == [1, 3]
+    assert [(e.row, e.field, e.reason) for e in sheet.errors] == [
+        (3, "reference", "repeated"),
+        (5, "reference", "repeated"),
+    ]
+
+
+def test_what_the_agent_answers_for_the_sheet_is_told_from_what_the_sheet_says():
+    text = "miasto;rodzaj;cena\nKraków;dom;1\nŁódź;;2 EUR\nLublin;zamek;\n"
+
+    rows = read_sheet("a.csv", text.encode(), "rent", "PLN", property_type="studio").rows
+
+    assert [row.facts["property_type"] for row in rows] == ["house", "studio", "other"]
+    assert [sorted(row.assumed) for row in rows] == [
+        ["currency", "listing_type"],
+        ["listing_type", "property_type"],
+        ["listing_type", "property_type"],
+    ]
+    other = read_sheet("a.csv", text.encode(), "sale", "EUR", property_type="loft").rows
+    assert [row.source_key for row in other] == [row.source_key for row in rows]
+    unanswered = read_sheet("a.csv", text.encode(), "sale").rows
+    assert unanswered[1].facts["property_type"] == "other", "nobody said it is a flat"
+
+
 @pytest.mark.parametrize(
     "name, data, reason",
     [
@@ -285,10 +378,10 @@ def test_the_same_row_is_the_same_property_and_a_number_outweighs_the_words():
         ("a.csv", b"\x00\x01\x02\x00", "unreadable"),
         ("a.csv", b"miasto\n\x81\x83\n", "unreadable"),
         ("a.csv", b'miasto\n"' + b"x" * 200_000 + b'"\n', "unreadable"),
-        ("a.csv", b"miasto\n" + b"\n" * 6000 + b"Lublin\n", "too_many_rows"),
+        ("a.csv", b"miasto\n" + b"\n" * agent_sheet.MAX_ROWS * 10 + b"Lublin\n", "too_many_rows"),
         ("a.csv", b"x" * (agent_sheet.MAX_BYTES + 1), "too_large"),
     ],
-    # The bytes themselves would be the name of the test, all five million of them.
+    # The bytes themselves would be the name of the test, all twenty million of them.
     ids=lambda value: value if isinstance(value, str) else f"{len(value)} bytes",
 )
 def test_a_file_that_is_no_sheet_of_listings_is_refused_with_a_reason(name, data, reason):

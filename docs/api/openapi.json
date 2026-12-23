@@ -19615,7 +19615,7 @@
               {
                 "type": "number",
                 "maximum": 1000000.0,
-                "exclusiveMinimum": 0.0
+                "minimum": 1.0
               },
               {
                 "type": "null"
@@ -19959,7 +19959,7 @@
               {
                 "type": "number",
                 "maximum": 1000000.0,
-                "exclusiveMinimum": 0.0
+                "minimum": 1.0
               },
               {
                 "type": "null"
@@ -20188,7 +20188,7 @@
             "type": "string",
             "contentMediaType": "application/octet-stream",
             "title": "File",
-            "description": "CSV or XLSX, at most 500 rows and 5 MB"
+            "description": "CSV or XLSX, at most 2000 rows and 20 MB"
           },
           "listing_type": {
             "type": "string",
@@ -20212,6 +20212,36 @@
             "title": "Currency",
             "description": "The currency of a price without one",
             "default": "PLN"
+          },
+          "update": {
+            "type": "boolean",
+            "title": "Update",
+            "description": "Also change the listings that are here to what the sheet says now",
+            "default": false
+          },
+          "property_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PropertyType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What they are otherwise. Nothing said: `other`"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping",
+            "description": "JSON: the number of a column, from 0, to the fact it holds, or to null. A column that is not named here is read by its header"
           }
         },
         "type": "object",
@@ -20341,7 +20371,7 @@
               {
                 "type": "number",
                 "maximum": 1000000.0,
-                "exclusiveMinimum": 0.0
+                "minimum": 1.0
               },
               {
                 "type": "null"
@@ -20592,11 +20622,17 @@
             "type": "array",
             "title": "Unclear",
             "description": "Cells that could not be read. Their rows came in without them"
+          },
+          "updated": {
+            "type": "integer",
+            "title": "Updated",
+            "description": "Were here before and say what the sheet says now"
           }
         },
         "type": "object",
         "required": [
           "imported",
+          "updated",
           "already_there",
           "errors",
           "unclear",
@@ -21226,7 +21262,7 @@
               {
                 "type": "number",
                 "maximum": 1000000.0,
-                "exclusiveMinimum": 0.0
+                "minimum": 1.0
               },
               {
                 "type": "null"
@@ -21559,7 +21595,7 @@
               {
                 "type": "number",
                 "maximum": 1000000.0,
-                "exclusiveMinimum": 0.0
+                "minimum": 1.0
               },
               {
                 "type": "null"
@@ -21786,6 +21822,163 @@
         ],
         "title": "AgentPropertyCreate",
         "description": "A property written by hand. What is not said about it stays unsaid."
+      },
+      "Body_preview_own_properties_api_v1_me_properties_import_preview_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "CSV or XLSX, at most 2000 rows and 20 MB"
+          },
+          "listing_type": {
+            "type": "string",
+            "enum": [
+              "sale",
+              "rent"
+            ],
+            "title": "Listing Type",
+            "description": "What the rows are when they do not say it"
+          },
+          "property_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PropertyType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What they are otherwise. Nothing said: `other`"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PLN",
+              "EUR",
+              "USD",
+              "GBP",
+              "CZK",
+              "UAH"
+            ],
+            "title": "Currency",
+            "description": "The currency of a price without one",
+            "default": "PLN"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping",
+            "description": "JSON: the number of a column, from 0, to the fact it holds, or to null. A column that is not named here is read by its header"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "listing_type"
+        ],
+        "title": "Body_preview_own_properties_api_v1_me_properties_import_preview_post"
+      },
+      "SheetColumnResponse": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "header": {
+            "type": "string",
+            "title": "Header",
+            "description": "Its letter when the sheet does not name it"
+          },
+          "samples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Samples"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field",
+            "description": "Nothing: the column is left out"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "header",
+          "samples"
+        ],
+        "title": "SheetColumnResponse",
+        "description": "A column of the sheet, and the fact it is read as."
+      },
+      "SheetPreviewResponse": {
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/SheetColumnResponse"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "new": {
+            "type": "integer",
+            "title": "New"
+          },
+          "known": {
+            "type": "integer",
+            "title": "Known"
+          },
+          "changed": {
+            "type": "integer",
+            "title": "Changed",
+            "description": "How many of the known ones the sheet says else about"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/SheetRowError"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "unclear": {
+            "items": {
+              "$ref": "#/components/schemas/SheetRowError"
+            },
+            "type": "array",
+            "title": "Unclear"
+          }
+        },
+        "type": "object",
+        "required": [
+          "columns",
+          "rows",
+          "new",
+          "known",
+          "changed",
+          "errors",
+          "unclear"
+        ],
+        "title": "SheetPreviewResponse",
+        "description": "What an import of the sheet would do. While no column is the city, no row is read."
       }
     },
     "securitySchemes": {
@@ -39992,7 +40185,7 @@
           "Agent workspace"
         ],
         "summary": "Import my properties from a sheet",
-        "description": "Add the rows that can be read, and name every one that cannot.\n\nA row that came in before is left as it is now, corrections included.",
+        "description": "Add the rows that can be read, and name every one that cannot.\n\nA row that came in before is left as it is now, corrections included, unless\nthe agent asks for the update. An empty cell takes nothing back.",
         "operationId": "import_own_properties_api_v1_me_properties_import_post",
         "security": [
           {
@@ -41425,6 +41618,71 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AgencyInvitationPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/properties/import/preview": {
+      "post": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "See what a sheet would bring",
+        "description": "The columns with the facts they are read as, and every row that would not come in.\n\nNothing is written. The import is sent the file again, with the same answers.",
+        "operationId": "preview_own_properties_api_v1_me_properties_import_preview_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_own_properties_api_v1_me_properties_import_preview_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetPreviewResponse"
                 }
               }
             }

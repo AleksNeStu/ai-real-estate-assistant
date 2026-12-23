@@ -51,7 +51,7 @@ function Desk() {
   const load = useCallback(async (search: string, after: AgentProperty[] = []) => {
     try {
       const page = await listOwnProperties(search, after.length);
-      setListed({ items: [...after, ...page.items], total: page.total });
+      setListed({ ...page, items: [...after, ...page.items] });
       setFailed(null);
     } catch (error) {
       setFailed(error);

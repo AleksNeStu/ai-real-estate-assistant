@@ -561,12 +561,18 @@ export interface Body_get_excel_sheets_upload_api_v1_admin_excel_sheets_upload_p
 }
 
 export interface Body_import_own_properties_api_v1_me_properties_import_post {
-  /** CSV or XLSX, at most 500 rows and 5 MB */
+  /** CSV or XLSX, at most 2000 rows and 20 MB */
   file: string;
   /** What the rows are when they do not say it */
   listing_type: "sale" | "rent";
   /** The currency of a price without one */
   currency?: "PLN" | "EUR" | "USD" | "GBP" | "CZK" | "UAH";
+  /** Also change the listings that are here to what the sheet says now */
+  update?: boolean;
+  /** What they are otherwise. Nothing said: `other` */
+  property_type?: PropertyType | null;
+  /** JSON: the number of a column, from 0, to the fact it holds, or to null. A column that is not named here is read by its header */
+  mapping?: string | null;
 }
 
 export interface Body_ingest_file_upload_api_v1_admin_ingest_upload_post {
@@ -578,6 +584,19 @@ export interface Body_ingest_file_upload_api_v1_admin_ingest_upload_post {
   sheet_name?: string | null;
   /** Source identifier */
   source_name?: string | null;
+}
+
+export interface Body_preview_own_properties_api_v1_me_properties_import_preview_post {
+  /** CSV or XLSX, at most 2000 rows and 20 MB */
+  file: string;
+  /** What the rows are when they do not say it */
+  listing_type: "sale" | "rent";
+  /** What they are otherwise. Nothing said: `other` */
+  property_type?: PropertyType | null;
+  /** The currency of a price without one */
+  currency?: "PLN" | "EUR" | "USD" | "GBP" | "CZK" | "UAH";
+  /** JSON: the number of a column, from 0, to the fact it holds, or to null. A column that is not named here is read by its header */
+  mapping?: string | null;
 }
 
 export interface Body_set_demo_mode_api_v1_settings_demo_post {
@@ -3508,6 +3527,16 @@ export interface SharedShortlistResponse {
   items: SharedShortlistItem[];
 }
 
+/** A column of the sheet, and the fact it is read as. */
+export interface SheetColumnResponse {
+  index: number;
+  /** Its letter when the sheet does not name it */
+  header: string;
+  samples: string[];
+  /** Nothing: the column is left out */
+  field?: string | null;
+}
+
 /** What a sheet brought, and everything it did not. */
 export interface SheetImportResponse {
   imported: number;
@@ -3515,6 +3544,20 @@ export interface SheetImportResponse {
   errors: SheetRowError[];
   ignored_columns: string[];
   /** Cells that could not be read. Their rows came in without them */
+  unclear: SheetRowError[];
+  /** Were here before and say what the sheet says now */
+  updated: number;
+}
+
+/** What an import of the sheet would do. While no column is the city, no row is read. */
+export interface SheetPreviewResponse {
+  columns: SheetColumnResponse[];
+  rows: number;
+  new: number;
+  known: number;
+  /** How many of the known ones the sheet says else about */
+  changed: number;
+  errors: SheetRowError[];
   unclear: SheetRowError[];
 }
 

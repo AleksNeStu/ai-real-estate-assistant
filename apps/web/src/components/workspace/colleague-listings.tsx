@@ -27,7 +27,7 @@ export function ColleagueListings() {
     setQuery(search);
     try {
       const page = await listColleagueProperties(search, after.length);
-      setListed({ items: [...after, ...page.items], total: page.total });
+      setListed({ ...page, items: [...after, ...page.items] });
       setFailed(null);
     } catch (error) {
       setFailed(error);

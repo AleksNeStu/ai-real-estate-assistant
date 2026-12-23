@@ -4243,7 +4243,7 @@ Remove every stored fact of the authenticated buyer, and only theirs.
 
 **Tags**: Agent workspace
 
-Add the rows that can be read, and name every one that cannot. A row that came in before is left as it is now, corrections included.
+Add the rows that can be read, and name every one that cannot. A row that came in before is left as it is now, corrections included, unless the agent asks for the update. An empty cell takes nothing back.
 
 **Parameters**
 
@@ -4261,6 +4261,32 @@ Add the rows that can be read, and name every one that cannot. A row that came i
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | SheetImportResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/me/properties/import/preview
+
+**Summary**: See what a sheet would bring
+
+**Tags**: Agent workspace
+
+The columns with the facts they are read as, and every row that would not come in. Nothing is written. The import is sent the file again, with the same answers.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- multipart/form-data: Body_preview_own_properties_api_v1_me_properties_import_preview_post
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | SheetPreviewResponse |
 | 422 | Validation Error | HTTPValidationError |
 
 ## PATCH /api/v1/me/properties/{property_id}

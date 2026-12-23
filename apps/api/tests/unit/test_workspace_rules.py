@@ -37,8 +37,15 @@ def _sheet(*rows: str) -> UploadFile:
 
 
 async def _bring(session, agent: User, *rows: str) -> Any:
+    sent = await own_properties.sent_sheet(
+        file=_sheet(*rows),
+        listing_type="sale",
+        property_type=None,
+        currency="PLN",
+        mapping=None,
+    )
     return await own_properties.import_own_properties(
-        file=_sheet(*rows), listing_type="sale", currency="PLN", agent=agent, session=session
+        sent, update=False, agent=agent, session=session
     )
 
 
@@ -115,7 +122,7 @@ async def test_the_same_sheet_sent_twice_at_once_is_brought_once(db_session, ann
     await _bring(db_session, anna, "A;Kraków;;1")
 
     async def saw_nothing_yet(self, keys):
-        return set()
+        return {}
 
     monkeypatch.setattr(AgentPropertyRepository, "known", saw_nothing_yet)
     with pytest.raises(HTTPException) as refused:

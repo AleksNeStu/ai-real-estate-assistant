@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from core.text import clean
-from data.agent_sheet import FIRST_DAY, last_day
+from data.agent_sheet import FIRST_DAY, LIMITS, LONGEST, last_day
 from data.schemas import ListingType, PropertyType
 from data.shown_place import LocationPrecision
 
@@ -16,33 +16,40 @@ CurrencyType = Literal["PLN", "EUR", "USD", "GBP", "CZK", "UAH"]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
+def _number(name: str, description: Optional[str] = None) -> Any:
+    """Within what a sheet may say as well: what goes out in one comes back."""
+    low, high = LIMITS[name]
+    return Field(None, ge=low, le=high, description=description)
+
+
+def _text(name: str, description: Optional[str] = None) -> Any:
+    return Field(None, max_length=LONGEST[name], description=description)
+
+
 class PropertyFacts(BaseModel):
     """What can be said about a property. A fact nobody stated is null, not false."""
 
-    title: Optional[str] = Field(None, max_length=300)
-    description: Optional[str] = Field(None, max_length=5000)
-    city: Optional[str] = Field(None, max_length=120)
-    district: Optional[str] = Field(None, max_length=120)
+    title: Optional[str] = _text("title")
+    description: Optional[str] = _text("description")
+    city: Optional[str] = _text("city")
+    district: Optional[str] = _text("district")
     property_type: Optional[PropertyType] = None
     listing_type: Optional[ListingType] = None
-    price: Optional[float] = Field(None, ge=0, le=10_000_000_000)
+    price: Optional[float] = _number("price")
     currency: Optional[CurrencyType] = None
-    area_sqm: Optional[float] = Field(None, gt=0, le=1_000_000)
-    rooms: Optional[float] = Field(None, ge=0, le=50)
-    floor: Optional[float] = Field(None, ge=-5, le=200)
-    total_floors: Optional[float] = Field(None, ge=0, le=200)
-    year_built: Optional[int] = Field(None, ge=1000, le=2100)
+    area_sqm: Optional[float] = _number("area_sqm")
+    rooms: Optional[float] = _number("rooms")
+    floor: Optional[float] = _number("floor")
+    total_floors: Optional[float] = _number("total_floors")
+    year_built: Optional[int] = _number("year_built")
     has_parking: Optional[bool] = None
     has_garden: Optional[bool] = None
     has_garage: Optional[bool] = None
     is_furnished: Optional[bool] = None
     has_balcony: Optional[bool] = None
     has_elevator: Optional[bool] = None
-    monthly_costs: Optional[float] = Field(
-        None,
-        ge=0,
-        le=1_000_000,
-        description="What whoever lives there pays every month on top of the price or the rent",
+    monthly_costs: Optional[float] = _number(
+        "monthly_costs", "What whoever lives there pays every month on top of the price or the rent"
     )
     energy_rating: Optional[EnergyClass] = None
     confirmed_on: Optional[date] = Field(
@@ -55,8 +62,8 @@ class AgentPropertyUpdate(PropertyFacts):
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    reference: Optional[str] = Field(None, max_length=100, description="The agent's own number")
-    address: Optional[str] = Field(None, max_length=300)
+    reference: Optional[str] = _text("reference", "The agent's own number")
+    address: Optional[str] = _text("address")
     location_precision: Optional[LocationPrecision] = Field(
         None, description="How much of the address a client is told. Nothing said: the district"
     )
@@ -88,7 +95,7 @@ class AgentPropertyUpdate(PropertyFacts):
 class AgentPropertyCreate(AgentPropertyUpdate):
     """A property written by hand. What is not said about it stays unsaid."""
 
-    city: str = Field(..., max_length=120)
+    city: str = Field(..., max_length=LONGEST["city"])
     property_type: PropertyType
     listing_type: ListingType
 
@@ -153,12 +160,34 @@ class SheetImportResponse(BaseModel):
     """What a sheet brought, and everything it did not."""
 
     imported: int
+    updated: int = Field(..., description="Were here before and say what the sheet says now")
     already_there: int
     errors: list[SheetRowError]
     unclear: list[SheetRowError] = Field(
         ..., description="Cells that could not be read. Their rows came in without them"
     )
     ignored_columns: list[str]
+
+
+class SheetColumnResponse(BaseModel):
+    """A column of the sheet, and the fact it is read as."""
+
+    index: int
+    header: str = Field(..., description="Its letter when the sheet does not name it")
+    samples: list[str]
+    field: Optional[str] = Field(None, description="Nothing: the column is left out")
+
+
+class SheetPreviewResponse(BaseModel):
+    """What an import of the sheet would do. While no column is the city, no row is read."""
+
+    columns: list[SheetColumnResponse]
+    rows: int
+    new: int
+    known: int
+    changed: int = Field(..., description="How many of the known ones the sheet says else about")
+    errors: list[SheetRowError]
+    unclear: list[SheetRowError]
 
 
 class ShortlistCreate(BaseModel):

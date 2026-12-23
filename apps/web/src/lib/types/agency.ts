@@ -51,4 +51,5 @@ export interface ColleagueProperty extends AgentProperty {
 export interface ColleaguePropertyListResponse {
   items: ColleagueProperty[];
   total: number;
+  cities: string[];
 }

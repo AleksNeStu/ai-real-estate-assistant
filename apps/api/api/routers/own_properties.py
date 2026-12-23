@@ -6,15 +6,27 @@ search nor the assistant answers with them.
 
 import asyncio
 import secrets
-from typing import Annotated, Literal, Optional
+from dataclasses import asdict, dataclass
+from typing import Annotated, Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from pydantic import TypeAdapter, ValidationError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.deps.auth import get_current_agent, refuse_a_viewer
 from api.middleware.rate_limit import per_ip_route_limit
-from data.agent_sheet import MAX_BYTES, RowError, SheetError, read_sheet, source_key
+from data.agent_sheet import (
+    MAX_BYTES,
+    MAX_ROWS,
+    RowError,
+    Sheet,
+    SheetError,
+    SheetRow,
+    read_sheet,
+    source_key,
+)
+from data.schemas import PropertyType
 from db.database import get_db
 from db.models import AgentProperty, User
 from db.schemas.workspace import (
@@ -25,7 +37,9 @@ from db.schemas.workspace import (
     AgentPropertyUpdate,
     CurrencyType,
     ListingQuery,
+    SheetColumnResponse,
     SheetImportResponse,
+    SheetPreviewResponse,
     SheetRowError,
 )
 from db.workspace_repos import AgentPropertyRepository, read_facts, write_facts
@@ -39,6 +53,7 @@ _REFUSALS = {
     "empty": "The sheet has no listings",
     "no_city_column": "The sheet has no column with the city",
     "unreadable": "The file cannot be read",
+    "mapping": "The columns are not told in a way that can be read",
     "account_full": "The account has no room for so many listings",
     "reference_taken": "Another of your listings has this number",
 }
@@ -105,6 +120,102 @@ async def create_own_property(
     return property_response(row)
 
 
+_MAPPING = TypeAdapter(dict[int, Optional[str]])
+
+
+@dataclass(frozen=True)
+class SentSheet:
+    """A file with listings, and what the agent answers for it."""
+
+    name: str
+    data: bytes
+    listing_type: str
+    property_type: Optional[str]
+    currency: str
+    mapping: Optional[str]
+
+    async def read(self, *, preview: bool = False) -> Sheet:
+        try:
+            mapping = _MAPPING.validate_json(self.mapping) if self.mapping else None
+        except ValidationError as exc:
+            raise _refusal("mapping") from exc
+        try:
+            return await asyncio.to_thread(
+                read_sheet,
+                self.name,
+                self.data,
+                self.listing_type,
+                self.currency,
+                property_type=self.property_type,
+                mapping=mapping,
+                preview=preview,
+            )
+        except SheetError as exc:
+            raise _refusal(exc.reason) from exc
+
+
+async def sent_sheet(
+    file: UploadFile = File(
+        ..., description=f"CSV or XLSX, at most {MAX_ROWS} rows and {MAX_BYTES // 1024**2} MB"
+    ),
+    listing_type: Literal["sale", "rent"] = Form(
+        ..., description="What the rows are when they do not say it"
+    ),
+    property_type: Optional[PropertyType] = Form(
+        None, description="What they are otherwise. Nothing said: `other`"
+    ),
+    currency: CurrencyType = Form("PLN", description="The currency of a price without one"),
+    mapping: Optional[str] = Form(
+        None,
+        max_length=10_000,
+        description="JSON: the number of a column, from 0, to the fact it holds, or to null."
+        " A column that is not named here is read by its header",
+    ),
+) -> SentSheet:
+    data = await file.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise _refusal("too_large", status.HTTP_413_CONTENT_TOO_LARGE)
+    kind = property_type.value if property_type else None
+    return SentSheet(file.filename or "", data, listing_type, kind, currency, mapping)
+
+
+def _news(row: AgentProperty, sheet_row: SheetRow) -> dict[str, Any]:
+    """What the sheet says else about a property that is here. Silence says nothing."""
+    now = read_facts(row)
+    return {name: value for name, value in sheet_row.stated.items() if now.get(name) != value}
+
+
+@router.post(
+    "/import/preview",
+    response_model=SheetPreviewResponse,
+    summary="See what a sheet would bring",
+    dependencies=[Depends(refuse_a_viewer), Depends(per_ip_route_limit(30, "sheet-preview"))],
+)
+async def preview_own_properties(
+    sent: SentSheet = Depends(sent_sheet),
+    agent: User = Depends(get_current_agent),
+    session: AsyncSession = Depends(get_db),
+) -> SheetPreviewResponse:
+    """The columns with the facts they are read as, and every row that would not come in.
+
+    Nothing is written. The import is sent the file again, with the same answers.
+    """
+    sheet = await sent.read(preview=True)
+    known = await AgentPropertyRepository(session, agent.id).known(
+        [row.source_key for row in sheet.rows]
+    )
+    changed = [r for r in sheet.rows if r.source_key in known and _news(known[r.source_key], r)]
+    return SheetPreviewResponse(
+        columns=[SheetColumnResponse(**asdict(column)) for column in sheet.columns],
+        rows=len(sheet.rows),
+        new=len(sheet.rows) - len(known),
+        known=len(known),
+        changed=len(changed),
+        errors=_named(sheet.errors),
+        unclear=_named(sheet.unclear),
+    )
+
+
 @router.post(
     "/import",
     response_model=SheetImportResponse,
@@ -112,34 +223,30 @@ async def create_own_property(
     dependencies=[Depends(refuse_a_viewer), Depends(per_ip_route_limit(10, "sheet-import"))],
 )
 async def import_own_properties(
-    file: UploadFile = File(..., description="CSV or XLSX, at most 500 rows and 5 MB"),
-    listing_type: Literal["sale", "rent"] = Form(
-        ..., description="What the rows are when they do not say it"
+    sent: SentSheet = Depends(sent_sheet),
+    update: bool = Form(
+        False, description="Also change the listings that are here to what the sheet says now"
     ),
-    currency: CurrencyType = Form("PLN", description="The currency of a price without one"),
     agent: User = Depends(get_current_agent),
     session: AsyncSession = Depends(get_db),
 ) -> SheetImportResponse:
     """Add the rows that can be read, and name every one that cannot.
 
-    A row that came in before is left as it is now, corrections included.
+    A row that came in before is left as it is now, corrections included, unless
+    the agent asks for the update. An empty cell takes nothing back.
     """
-    data = await file.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
-        raise _refusal("too_large", status.HTTP_413_CONTENT_TOO_LARGE)
-    try:
-        sheet = await asyncio.to_thread(
-            read_sheet, file.filename or "", data, listing_type, currency
-        )
-    except SheetError as exc:
-        raise _refusal(exc.reason) from exc
-
+    sheet = await sent.read()
     repo = AgentPropertyRepository(session, agent.id)
-    rows = {row.source_key: row.facts for row in sheet.rows}
-    known = await repo.known(list(rows))
-    new = [(key, facts) for key, facts in rows.items() if key not in known]
+    known = await repo.known([row.source_key for row in sheet.rows])
+    new = [(row.source_key, row.facts) for row in sheet.rows if row.source_key not in known]
     if new and await repo.count() + len(new) > MAX_PROPERTIES:
         raise _refusal("account_full")
+    updated = 0
+    for row in sheet.rows if update else []:
+        before = known.get(row.source_key)
+        if before is not None and (news := _news(before, row)):
+            write_facts(before, news)
+            updated += 1
     try:
         await repo.add(new)
         await session.commit()
@@ -148,7 +255,8 @@ async def import_own_properties(
         raise HTTPException(status.HTTP_409_CONFLICT, "This sheet is being imported") from exc
     return SheetImportResponse(
         imported=len(new),
-        already_there=len(sheet.rows) - len(new),
+        updated=updated,
+        already_there=len(known) - updated,
         errors=_named(sheet.errors),
         unclear=_named(sheet.unclear),
         ignored_columns=sheet.ignored_columns,

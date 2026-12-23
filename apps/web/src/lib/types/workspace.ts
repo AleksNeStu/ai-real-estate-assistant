@@ -61,6 +61,8 @@ export type AgentPropertyCreate = AgentPropertyUpdate & {
 export interface AgentPropertyListResponse {
   items: AgentProperty[];
   total: number;
+  /** Every city there is, whatever was searched for. */
+  cities: string[];
 }
 
 export interface SheetRowError {
@@ -72,11 +74,33 @@ export interface SheetRowError {
 
 export interface SheetImportResponse {
   imported: number;
+  /** Were here before, and say what the sheet says now. */
+  updated: number;
   already_there: number;
   errors: SheetRowError[];
   /** Cells nobody could read. Their rows came in without them. */
   unclear: SheetRowError[];
   ignored_columns: string[];
+}
+
+/** A column of a sheet, and the fact it is read as. Without one it is left out. */
+export interface SheetColumn {
+  index: number;
+  header: string;
+  samples: string[];
+  field?: string | null;
+}
+
+/** What an import of the sheet would do. While no column is the city, no row is read. */
+export interface SheetPreview {
+  columns: SheetColumn[];
+  rows: number;
+  new: number;
+  known: number;
+  /** How many of the known ones the sheet says something else about. */
+  changed: number;
+  errors: SheetRowError[];
+  unclear: SheetRowError[];
 }
 
 export interface ShortlistCreate {

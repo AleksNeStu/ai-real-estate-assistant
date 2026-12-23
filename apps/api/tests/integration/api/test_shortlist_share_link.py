@@ -1,5 +1,6 @@
 """An agent brings their listings, picks some for a client, and sees what the client liked."""
 
+import json
 from typing import Optional
 
 import pytest
@@ -210,6 +211,79 @@ async def test_the_facts_a_buyer_asks_about_are_kept(client, flats):
     assert {name: changed.json()[name] for name in facts} == facts
     [listed] = (await client.get("/me/properties", params={"q": "A-1"})).json()["items"]
     assert {name: listed[name] for name in facts} == facts
+
+
+# --- A sheet with columns of its own --------------------------------------------
+
+FOREIGN = "Ort;Kosten;Zimmer\nKraków;500000;3\n;1;1\n"
+MAPPING = {"0": "city", "1": "price", "2": "rooms"}
+
+
+async def _preview(client, sheet: str = SHEET, **form):
+    return await client.post(
+        "/me/properties/import/preview",
+        files={"file": ("oferty.csv", sheet.encode())},
+        data={"listing_type": "sale", "currency": "PLN", **form},
+    )
+
+
+async def test_a_sheet_is_looked_at_before_anything_is_written(client):
+    asked = (await _preview(client, FOREIGN)).json()
+    assert [(c["header"], c["field"], c["samples"]) for c in asked["columns"]] == [
+        ("Ort", None, ["Kraków"]),
+        ("Kosten", None, ["500000", "1"]),
+        ("Zimmer", None, ["3", "1"]),
+    ]
+    assert (asked["rows"], asked["new"], asked["errors"]) == (0, 0, [])
+
+    told = (await _preview(client, FOREIGN, mapping=json.dumps(MAPPING))).json()
+    assert [column["field"] for column in told["columns"]] == ["city", "price", "rooms"]
+    assert (told["rows"], told["new"], told["known"], told["changed"]) == (1, 1, 0, 0)
+    assert told["errors"] == [{"row": 3, "field": "city", "reason": "missing"}]
+    assert (await client.get("/me/properties")).json()["total"] == 0
+
+
+async def test_a_sheet_with_foreign_names_comes_in_after_the_mapping(client):
+    refused = await _import(client, FOREIGN)
+    assert refused.json()["detail"]["code"] == "no_city_column"
+
+    answer = await _import(client, FOREIGN, mapping=json.dumps(MAPPING), property_type="house")
+
+    assert answer.json()["imported"] == 1
+    [flat] = (await client.get("/me/properties", params={"city": "krakow", "min_rooms": 3})).json()[
+        "items"
+    ]
+    assert (flat["price"], flat["currency"], flat["property_type"]) == (500_000, "PLN", "house")
+
+
+@pytest.mark.parametrize("mapping", ["{", "[]", '{"x": "city"}', '{"0": "colour"}', '{"0": 5}'])
+async def test_a_mapping_that_is_none_is_refused(client, mapping):
+    for ask in (_preview, _import):
+        response = await ask(client, FOREIGN, mapping=mapping)
+        assert (response.status_code, response.json()["detail"]["code"]) == (422, "mapping")
+
+
+async def test_a_newer_sheet_changes_what_it_says_when_the_agent_wants_it(client, flats):
+    """Without the wish a correction made here would be lost to an old sheet."""
+    await client.patch(
+        f"/me/properties/{flats['A-1']['id']}",
+        json={"title": "Po remoncie", "property_type": "loft"},
+    )
+    newer = "Nr oferty;Tytuł;Miasto;Cena\nA-1;;Kraków;530000\nA-2;Dom z ogrodem;Kraków;1250000\n"
+
+    seen = (await _preview(client, newer)).json()
+    assert (seen["new"], seen["known"], seen["changed"]) == (0, 2, 1)
+    kept = (await _import(client, newer)).json()
+    assert (kept["imported"], kept["updated"], kept["already_there"]) == (0, 0, 2)
+    changed = (await _import(client, newer, update="true")).json()
+    assert (changed["imported"], changed["updated"], changed["already_there"]) == (0, 1, 1)
+
+    [flat] = (await client.get("/me/properties", params={"q": "A-1"})).json()["items"]
+    assert flat["price"] == 530_000
+    assert flat["title"] == "Po remoncie", "an empty cell takes nothing back"
+    assert flat["property_type"] == "loft", "and neither does an answer of the form"
+    again = (await _import(client, newer, update="true")).json()
+    assert (again["updated"], again["already_there"]) == (0, 2)
 
 
 # --- Written by hand ------------------------------------------------------------

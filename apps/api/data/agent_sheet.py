@@ -16,18 +16,21 @@ import re
 import zipfile
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
+from itertools import islice
 from pathlib import Path
-from typing import Any, Callable, Iterable, Iterator, Optional
+from typing import Any, Callable, Iterable, Iterator, Mapping, Optional
 
 from openpyxl import load_workbook
+from openpyxl.utils import get_column_letter
 
 from core.text import clean, fold
 from data.csv_loader import _read_answer
 
 FORMATS = (".csv", ".xlsx")
-MAX_BYTES = 5 * 1024 * 1024
+MAX_BYTES = 20 * 1024 * 1024
 MAX_UNPACKED_BYTES = 50 * 1024 * 1024
-MAX_ROWS = 500
+# As many as an account holds: what goes out in one file comes back in one.
+MAX_ROWS = 2000
 _MAX_COLUMNS = 100
 
 # A header in English, Polish or Russian, without its accents, units and signs.
@@ -94,7 +97,25 @@ _CURRENCIES = {
 }
 _GROUND_FLOOR = {"parter", "ground", "ground floor", "цоколь"}
 _UNITS = {"m2", "m²", "sqm", "mkw", "кв", "м", "м2", "м²"}
-_LONGEST = {"reference": 100, "title": 300, "description": 5000, "address": 300}
+LONGEST = {
+    "reference": 100,
+    "title": 300,
+    "description": 5000,
+    "address": 300,
+    "city": 120,
+    "district": 120,
+}
+LIMITS: dict[str, tuple[float, float]] = {
+    "price": (0, 10_000_000_000),
+    "monthly_costs": (0, 1_000_000),
+    "area_sqm": (1, 1_000_000),
+    "rooms": (0, 50),
+    "floor": (-5, 200),
+    "total_floors": (0, 200),
+    "year_built": (1000, 2100),
+}
+_SAMPLES = 3
+_SHOWN = 80
 
 
 class SheetError(ValueError):
@@ -119,6 +140,22 @@ class SheetRow:
     row: int
     source_key: str
     facts: dict[str, Any]
+    # The facts the sheet does not state itself: the agent answered for all of it.
+    assumed: frozenset[str]
+
+    @property
+    def stated(self) -> dict[str, Any]:
+        return {name: value for name, value in self.facts.items() if name not in self.assumed}
+
+
+@dataclass
+class SheetColumn:
+    """A column as the sheet shows it, and the fact it holds, if anybody knows."""
+
+    index: int
+    header: str
+    samples: list[str] = field(default_factory=list)
+    field: Optional[str] = None
 
 
 @dataclass
@@ -127,7 +164,11 @@ class Sheet:
     errors: list[RowError] = field(default_factory=list)
     # Cells that say something nobody can place. The row came in without them.
     unclear: list[RowError] = field(default_factory=list)
-    ignored_columns: list[str] = field(default_factory=list)
+    columns: list[SheetColumn] = field(default_factory=list)
+
+    @property
+    def ignored_columns(self) -> list[str]:
+        return [column.header for column in self.columns if column.field is None]
 
 
 class _Unreadable(ValueError):
@@ -195,9 +236,11 @@ def _number(cell: Any, *, thousands: bool = False) -> float:
     return float(digits)
 
 
-def _within(low: float, high: float, **options: Any) -> Callable[[Any], float]:
+def _within(name: str, *, thousands: bool = False) -> Callable[[Any], float]:
+    low, high = LIMITS[name]
+
     def read(cell: Any) -> float:
-        value = _number(cell, **options)
+        value = _number(cell, thousands=thousands)
         if not low <= value <= high:
             raise _Unreadable("out_of_range")
         return value
@@ -262,12 +305,16 @@ def _day(cell: Any) -> str:
     return day.isoformat()
 
 
+def _written(cell: Any) -> str:
+    """The text of a cell. A workbook keeps the number 17 as 17.0."""
+    whole = isinstance(cell, float) and cell.is_integer()
+    return clean(str(int(cell) if whole else cell))
+
+
 def _text(name: str) -> Callable[[Any], str]:
     def read(cell: Any) -> str:
-        # A workbook keeps the number 17 as 17.0.
-        whole = isinstance(cell, float) and cell.is_integer()
-        text = clean(str(int(cell) if whole else cell))
-        if len(text) > _LONGEST.get(name, 120):
+        text = _written(cell)
+        if len(text) > LONGEST[name]:
             raise _Unreadable("too_long")
         return text
 
@@ -284,20 +331,14 @@ def _yes_or_no(cell: Any) -> bool:
     return answer
 
 
-_YEAR_LIMIT = datetime.now(UTC).year + 10
 _READ: dict[str, Callable[[Any], Any]] = {
-    **{name: _text(name) for name in ("reference", "title", "description", "city")},
-    **{name: _text(name) for name in ("district", "address")},
+    **{name: _text(name) for name in LONGEST},
+    **{name: _within(name) for name in LIMITS},
+    **{name: _within(name, thousands=True) for name in ("price", "monthly_costs")},
+    "year_built": lambda cell: int(_within("year_built")(cell)),
     "property_type": _kind,
     "listing_type": _word_of(_LISTING_TYPE_OF),
     "currency": _word_of(_CURRENCY_OF),
-    "price": _within(0, 10_000_000_000, thousands=True),
-    "area_sqm": _within(5, 1_000_000),
-    "rooms": _within(0, 50),
-    "floor": _within(-5, 200),
-    "total_floors": _within(0, 200),
-    "year_built": lambda cell: int(_within(1000, _YEAR_LIMIT)(cell)),
-    "monthly_costs": _within(0, 1_000_000, thousands=True),
     "energy_rating": _energy_class,
     "location_precision": _precision,
     "confirmed_on": _day,
@@ -386,13 +427,53 @@ def _workbook_rows(data: bytes) -> Iterator[Iterable[Any]]:
         raise SheetError("unreadable") from exc
 
 
+def _columns(header: Mapping[int, Any], told: Mapping[int, Optional[str]]) -> list[SheetColumn]:
+    """What each column holds: what the agent told, and a guess for the others."""
+    fields = [name for name in told.values() if name]
+    known = set(fields) <= _HEADERS.keys() and all(0 <= index < _MAX_COLUMNS for index in told)
+    if not known or len(set(fields)) != len(fields):
+        raise SheetError("mapping")
+    taken = set(fields)
+    columns = []
+    for index in sorted({*header, *told}):
+        cell = header.get(index)
+        name = told.get(index)
+        if index not in told:
+            guess, _ = _header(cell)
+            # Two columns for one fact: the first is the guess.
+            name = guess if guess not in taken else None
+            taken.add(name or "")
+        shown = str(cell).strip()[:_SHOWN] if cell is not None else get_column_letter(index + 1)
+        columns.append(SheetColumn(index, shown, field=name))
+    return columns
+
+
+def _sample(column: SheetColumn, cell: Any) -> None:
+    shown = cell.date().isoformat() if isinstance(cell, datetime) else _written(cell)
+    if len(column.samples) < _SAMPLES and shown[:_SHOWN] not in column.samples:
+        column.samples.append(shown[:_SHOWN])
+
+
+def _filled(row: Iterable[Any]) -> dict[int, Any]:
+    cells = enumerate(islice(row, _MAX_COLUMNS))
+    return {index: cell for index, cell in cells if cell is not None and str(cell).strip()}
+
+
 def read_sheet(
-    filename: str, data: bytes, listing_type: str, currency: Optional[str] = None
+    filename: str,
+    data: bytes,
+    listing_type: str,
+    currency: Optional[str] = None,
+    *,
+    property_type: Optional[str] = None,
+    mapping: Optional[Mapping[int, Optional[str]]] = None,
+    preview: bool = False,
 ) -> Sheet:
     """Read the listings of a sheet.
 
-    `listing_type` and `currency` are the agent's own answer for the rows that do
-    not say it themselves.
+    `listing_type`, `property_type` and `currency` are the agent's own answer for
+    the rows that do not say it themselves, `mapping` for the columns nobody knows
+    by their names. A preview of a sheet without a city shows its columns only.
     """
     suffix = Path(filename).suffix.lower()
     if suffix not in FORMATS:
@@ -401,45 +482,61 @@ def read_sheet(
         raise SheetError("too_large")
 
     sheet = Sheet()
-    columns: dict[int, str] = {}
+    answers = {"listing_type": listing_type, "property_type": property_type or "other"}
+    header: Optional[dict[int, Any]] = None
+    columns: dict[int, SheetColumn] = {}
     header_currency: Optional[str] = None
-    header_seen = False
+    has_city = False
+    keys: set[str] = set()
     read = 0
     rows = _csv_rows(data) if suffix == ".csv" else _workbook_rows(data)
     for number, row in enumerate(rows, start=1):
         if number > MAX_ROWS * 10:
             raise SheetError("too_many_rows")
-        cells = {i: c for i, c in enumerate(row) if c is not None and str(c).strip()}
+        cells = _filled(row)
         if not cells:
             continue
-        if not header_seen:
-            header_seen = True
-            for index, cell in cells.items():
-                name, named_currency = _header(cell)
-                if name is None or name in columns.values():
-                    sheet.ignored_columns.append(str(cell).strip()[:80])
-                    continue
-                columns[index] = name
-                if name == "price":
-                    header_currency = named_currency
-            if "city" not in columns.values():
+        if header is None:
+            header = cells
+            columns = {column.index: column for column in _columns(header, mapping or {})}
+            holds = {column.field: column.index for column in columns.values()}
+            has_city = "city" in holds
+            if not has_city and not preview:
                 raise SheetError("no_city_column")
+            _, header_currency = _header(header.get(holds.get("price", -1), ""))
             continue
 
         read += 1
         if read > MAX_ROWS:
             raise SheetError("too_many_rows")
+        for index, cell in cells.items():
+            if index not in columns:
+                columns[index] = SheetColumn(index, get_column_letter(index + 1))
+            _sample(columns[index], cell)
+        if not has_city:
+            continue
+        named = {columns[index].field: cell for index, cell in cells.items()}
         try:
-            facts, unclear = _facts({columns[i]: cell for i, cell in cells.items() if i in columns})
+            facts, unclear = _facts({name: cell for name, cell in named.items() if name})
         except SheetCell as exc:
             sheet.errors.append(RowError(number, exc.name, exc.reason))
             continue
+        if "price" in facts and header_currency:
+            facts.setdefault("currency", header_currency)
+        key = source_key(facts)
+        if key in keys:
+            sheet.errors.append(RowError(number, "reference", "repeated"))
+            continue
+        keys.add(key)
         sheet.unclear.extend(RowError(number, name, reason) for name, reason in unclear)
-        facts.setdefault("listing_type", listing_type)
-        if "price" in facts and "currency" not in facts and (header_currency or currency):
-            facts["currency"] = header_currency or currency
-        sheet.rows.append(SheetRow(number, source_key(facts), facts))
+        if "price" in facts and currency:
+            answers["currency"] = currency
+        else:
+            answers.pop("currency", None)
+        assumed = (answers.keys() - facts.keys()) | {name for name, _ in unclear}
+        sheet.rows.append(SheetRow(number, key, {**answers, **facts}, frozenset(assumed)))
 
     if not read:
         raise SheetError("empty")
+    sheet.columns = [columns[index] for index in sorted(columns)]
     return sheet
