@@ -946,6 +946,33 @@ jobs:
           E2E_CORS_ORIGIN: http://localhost:3082
         run: python -m pytest tests/e2e_backend -v --tb=short
 
+      # The stack above keeps its accounts in SQLite. A deployment with more
+      # than one agent keeps them in Postgres, where a connection belongs to
+      # the loop that opened it and a type is a type - so the path an agent
+      # walks is walked once more there. The backend brings the empty database
+      # up to date itself when it starts.
+      - name: The path of an agent, on Postgres
+        env:
+          CI: 'true'
+          E2E_STACK: 'true'
+          API_ACCESS_KEY: ci-test-key
+          POSTGRES_PASSWORD: ci-throwaway # pragma: allowlist secret - a database that lives for one job
+          DATABASE_URL: postgresql+asyncpg://sprav_dev:ci-throwaway@postgres:5432/realestate # pragma: allowlist secret - the same database
+          DEMO_DATA_MODE: 'false'
+          LLM_TEST_DOUBLE: 'true'
+          CORS_ALLOW_ORIGINS: http://localhost:3082
+          FORCE_HTTPS: 'false'
+          STACK_FRONTEND_URL: http://localhost:3082
+          PLAYWRIGHT_BASE_URL: http://localhost:3082
+          PLAYWRIGHT_START_WEB: 'false'
+        run: |
+          compose="docker compose -f deploy/compose/docker-compose.yml"
+          $compose --profile postgres up -d --wait --wait-timeout 120 postgres
+          $compose up -d --no-deps --no-build --force-recreate --wait --wait-timeout 240 backend
+          npx playwright test agent-shortlist --project=desktop-chromium
+          $compose exec -T postgres psql -U sprav_dev -d realestate -Atc \
+            'select count(*) from shortlist_items' | grep -vx 0
+
       - name: Tear the stack down
         if: always()
         env:
