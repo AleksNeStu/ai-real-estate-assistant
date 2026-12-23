@@ -153,7 +153,7 @@ class TrendsMixin(AgentPerformanceBase):
             performers.append(
                 {
                     "agent_id": stats["agent_id"],
-                    "agent_name": agent_row.full_name if agent_row else "Unknown",
+                    "agent_name": (agent_row and agent_row.full_name) or "Unknown",
                     "agent_email": agent_row.email if agent_row else None,
                     "metric_value": stats[metric]
                     if metric != "conversion"
@@ -221,6 +221,9 @@ class TrendsMixin(AgentPerformanceBase):
 
                 # Calculate days without deal
                 if last_deal_at:
+                    # SQLite gives a moment back without its zone.
+                    if last_deal_at.tzinfo is None:
+                        last_deal_at = last_deal_at.replace(tzinfo=UTC)
                     days_without = (period_end - last_deal_at).days
                 else:
                     days_without = 999  # Never closed a deal

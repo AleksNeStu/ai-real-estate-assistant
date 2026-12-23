@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.deps.auth import ensure_lead_access, get_current_active_user
+from api.routers.leads.privacy import _is_demo_actor
 from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.lead_repos import LeadRepository
@@ -277,7 +278,7 @@ async def get_top_performers(
     session: AsyncSession = Depends(get_db),
 ) -> TopPerformersResponse:
     """Get top performing agents (admin only)."""
-    if user.role not in ("admin", "superuser"):
+    if user.role not in ("admin", "superuser") or _is_demo_actor(user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can view top performers",
@@ -309,7 +310,7 @@ async def get_agents_needing_support(
     session: AsyncSession = Depends(get_db),
 ) -> AgentsNeedingSupportResponse:
     """Identify agents who may need coaching support (admin only)."""
-    if user.role not in ("admin", "superuser"):
+    if user.role not in ("admin", "superuser") or _is_demo_actor(user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can view agents needing support",
