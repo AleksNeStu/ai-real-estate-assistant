@@ -12,6 +12,7 @@ from fastapi import (
 from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.cookies import https_only
 from db.models import User
 
 logger = logging.getLogger("api.routers.auth_jwt")
@@ -29,7 +30,7 @@ def _oauth_cookie(response: Response, key: str, value: str) -> None:
         value=value,
         max_age=OAUTH_COOKIE_MAX_AGE,
         httponly=True,
-        secure=str(getattr(settings, "environment", "")).lower() == "production",
+        secure=https_only(settings),
         samesite="lax",
     )
 

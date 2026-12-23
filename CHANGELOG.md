@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **Signing out ends the session on the server.** The browser did not send the
   token to the sign-out route, so the session stayed open until it expired.
+- Session cookies carry `Secure` on every site whose `FRONTEND_URL` is HTTPS, not
+  only when `ENVIRONMENT` is "production".
+- The introduction starts on the search page only. On a phone it covered half of
+  every other page.
 - **Account mails are sent over SMTP.** Password resets, sign-in links and
   address confirmations needed a package that was not installed. `SMTP_USE_TLS`
   is honoured, a relay without a user name works, and the Compose stack passes

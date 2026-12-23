@@ -34,6 +34,7 @@ from .oauth import (
     _clear_oauth_cookies,
     _find_or_create_oauth_user,
     _frontend_url,
+    _oauth_cookie,
     _oauth_failure,
     _OAuthFlowError,
     _start_oauth,
@@ -285,30 +286,9 @@ async def apple_oauth_start(
     code_challenge = AppleOAuthProvider.generate_pkce_challenge(code_verifier)
 
     # Store state and verifier in cookies for callback
-    response.set_cookie(
-        key="oauth_state",
-        value=state,
-        max_age=600,
-        httponly=True,
-        secure=settings.environment.lower() == "production",
-        samesite="lax",
-    )
-    response.set_cookie(
-        key="oauth_code_verifier",
-        value=code_verifier,
-        max_age=600,
-        httponly=True,
-        secure=settings.environment.lower() == "production",
-        samesite="lax",
-    )
-    response.set_cookie(
-        key="oauth_provider",
-        value="apple",
-        max_age=600,
-        httponly=True,
-        secure=settings.environment.lower() == "production",
-        samesite="lax",
-    )
+    _oauth_cookie(response, "oauth_state", state)
+    _oauth_cookie(response, "oauth_code_verifier", code_verifier)
+    _oauth_cookie(response, "oauth_provider", "apple")
 
     auth_url = provider.get_authorization_url(
         state=state,

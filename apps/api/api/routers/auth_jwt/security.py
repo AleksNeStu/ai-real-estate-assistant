@@ -12,6 +12,7 @@ from fastapi import (
     status,
 )
 
+from core.cookies import https_only
 from core.jwt import generate_csrf_token
 
 logger = logging.getLogger("api.routers.auth_jwt")
@@ -104,7 +105,7 @@ def _set_auth_cookies(
         max_age=access_max_age,
         path="/",
         httponly=True,
-        secure=settings.environment.lower() == "production",
+        secure=https_only(settings),
         samesite="strict",
     )
 
@@ -117,7 +118,7 @@ def _set_auth_cookies(
         max_age=refresh_max_age,
         path=_REFRESH_PATH,
         httponly=True,
-        secure=settings.environment.lower() == "production",
+        secure=https_only(settings),
         samesite="strict",
     )
 
@@ -137,7 +138,7 @@ def _set_auth_cookies(
         max_age=access_max_age,
         path="/",
         httponly=False,  # Must be readable by JavaScript
-        secure=settings.environment.lower() == "production",
+        secure=https_only(settings),
         samesite="strict",
     )
 

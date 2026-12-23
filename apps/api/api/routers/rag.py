@@ -15,6 +15,7 @@ from agents.intent_prompts import retrieved_documents_block
 from api.dependencies import get_knowledge_store, get_rag_qa_llm_details, parse_rag_qa_request
 from api.models import RagQaRequest, RagQaResponse, RagResetResponse
 from config.settings import get_settings
+from core.cookies import https_only
 from core.security_utils import sanitize_for_log
 from services.citation_service import CitationService
 from services.knowledge import (
@@ -105,7 +106,7 @@ async def upload_documents(
             visitor,
             max_age=int(VISITOR_KEEPS.total_seconds()),
             httponly=True,
-            secure=settings.environment.lower() == "production",
+            secure=https_only(settings),
             samesite="strict",
         )
     await forget_old_visitors(store.session)
