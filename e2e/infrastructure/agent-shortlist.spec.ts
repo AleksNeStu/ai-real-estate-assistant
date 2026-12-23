@@ -13,15 +13,13 @@
  *   npx playwright test agent-shortlist --project=desktop-chromium
  */
 
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
+import { looksRight } from './looks-right';
 
 const FRONTEND_URL = process.env.STACK_FRONTEND_URL || 'http://localhost:3082';
 
 test.skip(process.env.E2E_STACK !== 'true', 'needs the Docker Compose stack (E2E_STACK=true)');
-
-const PHONES = [320, 390];
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 const RUN = Date.now();
 const FLAT = `Jasne mieszkanie z bardzo długim tytułem przy samych Plantach ${RUN}`;
@@ -35,29 +33,6 @@ const SHEET = [
   `A-3;Kawalerka ${RUN};Łódź;;289000;28;1;;;`,
   ';;;;1;;;;;',
 ].join('\n');
-
-/** The page fits both phones, every control on it can be reached, and axe agrees. */
-async function looksRight(page: Page, screen: string): Promise<void> {
-  const before = page.viewportSize();
-  for (const width of PHONES) {
-    await page.setViewportSize({ width, height: 844 });
-    // The body hides what sticks out, so a wide page is not enough of a sign:
-    // the controls themselves are asked where they are.
-    const outside = await page.evaluate(() => {
-      const scope = document.querySelector('dialog[open]') ?? document.querySelector('#main-content');
-      return [...(scope?.querySelectorAll('a, button, input, select, textarea, h1, h2, li') ?? [])]
-        .map((element) => ({ element, box: element.getBoundingClientRect() }))
-        .filter(({ box }) => box.width > 1 && (box.left < -0.5 || box.right > innerWidth + 0.5))
-        .map(({ element, box }) => `${element.tagName} ${element.textContent?.slice(0, 40)} ${box.right}`);
-    });
-    expect(outside, `${screen} at ${width}px`).toEqual([]);
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(wide, `${screen} scrolls sideways at ${width}px`).toBeLessThanOrEqual(0);
-  }
-  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-  expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`), screen).toEqual([]);
-  if (before) await page.setViewportSize(before);
-}
 
 test('an agent sends a shortlist and sees what the client liked', async ({ page, browser, request }) => {
   test.setTimeout(180_000);

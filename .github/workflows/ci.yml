@@ -962,6 +962,9 @@ jobs:
           LLM_TEST_DOUBLE: 'true'
           CORS_ALLOW_ORIGINS: http://localhost:3082
           FORCE_HTTPS: 'false'
+          # Whoever runs the installation opens its agency. The stack above has
+          # no administrator: its admin API is opened with the key alone.
+          ADMIN_EMAILS: owner@example.com
           STACK_FRONTEND_URL: http://localhost:3082
           PLAYWRIGHT_BASE_URL: http://localhost:3082
           PLAYWRIGHT_START_WEB: 'false'
@@ -969,7 +972,7 @@ jobs:
           compose="docker compose -f deploy/compose/docker-compose.yml"
           $compose --profile postgres up -d --wait --wait-timeout 120 postgres
           $compose up -d --no-deps --no-build --force-recreate --wait --wait-timeout 240 backend
-          npx playwright test agent-shortlist --project=desktop-chromium
+          npx playwright test agent-shortlist agent-workspace --project=desktop-chromium
           $compose exec -T postgres psql -U sprav_dev -d realestate -Atc \
             'select count(*) from shortlist_items' | grep -vx 0
 
