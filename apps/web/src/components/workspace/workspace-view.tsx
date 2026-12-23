@@ -15,6 +15,7 @@ import { pageShellClass } from '@/components/ui/page-shell';
 import { EmptyState, LoadingState } from '@/components/ui/states';
 import { useAuth } from '@/contexts/AuthContext';
 import { becomeAgent, createShortlist, listOwnProperties, listShortlists } from '@/lib/api';
+import { isAgent } from '@/lib/roles';
 import type { AgentProperty, AgentPropertyListResponse, ShortlistSummary } from '@/lib/types';
 
 import { EditDialog } from './edit-dialog';
@@ -22,12 +23,10 @@ import { FailureNote, LoadFailure } from './failure';
 import { ImportDialog } from './import-dialog';
 import { useListingWords } from './listing-line';
 
-const AGENT_ROLES = ['agent', 'admin', 'superuser'];
-
 /** Where an agent works: their own properties, and the shortlists made of them. */
 export function WorkspaceView() {
   const { user } = useAuth();
-  if (user && !AGENT_ROLES.includes(user.role)) return <BecomeAgent />;
+  if (user && !isAgent(user)) return <BecomeAgent />;
   return <Desk />;
 }
 

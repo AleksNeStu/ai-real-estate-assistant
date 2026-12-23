@@ -16,6 +16,11 @@ jest.mock('@/components/shell/gate', () => ({
   AccountGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+const mockRole = { current: 'admin' };
+jest.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { email: 'anna@example.com', role: mockRole.current } }),
+}));
+
 // The inbox has tests of its own.
 jest.mock('@/components/leads/agent-inbox', () => ({
   AgentInbox: () => <div data-testid="agent-inbox" />,
@@ -94,6 +99,7 @@ const mockLeadResponse: LeadListResponse = {
 describe('LeadsPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockRole.current = 'admin';
     (api.getLeads as jest.Mock).mockResolvedValue(mockLeadResponse);
     (api.getHighValueLeads as jest.Mock).mockResolvedValue([mockLeads[2]]);
     (api.getScoringStatistics as jest.Mock).mockResolvedValue(mockStatistics);
@@ -238,6 +244,16 @@ describe('LeadsPage', () => {
     await waitFor(() => {
       expect(api.recalculateScores).toHaveBeenCalled();
     });
+  });
+
+  it('offers an agent nothing the API refuses to an agent', async () => {
+    mockRole.current = 'agent';
+    render(<LeadsPage />);
+
+    expect(await screen.findByText('John Doe')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /export/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /recalculate/i })).not.toBeInTheDocument();
+    expect(api.getScoringStatistics).not.toHaveBeenCalled();
   });
 
   it('keeps the board when the statistics are not available to this account', async () => {

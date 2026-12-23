@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import { ErrorState } from '@/components/ui/states';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   exportLeads,
   getHighValueLeads,
@@ -21,6 +22,7 @@ import {
   recalculateScores,
   updateLeadStatus,
 } from '@/lib/api';
+import { isOperator } from '@/lib/roles';
 import type { LeadStatus, LeadWithScore, ScoringStatistics } from '@/lib/types';
 import { pageShellClass } from '@/components/ui/page-shell';
 
@@ -43,6 +45,10 @@ export default function LeadsPage() {
   const t = useTranslations('pages.leads');
   const tBoard = useTranslations('pages.leads.board');
   const tCommon = useTranslations('common');
+  const { user } = useAuth();
+  // The whole list, its scores and the file of it belong to whoever runs the
+  // deployment. An agent has the leads that were given to them.
+  const operator = isOperator(user);
 
   const [leads, setLeads] = useState<LeadWithScore[]>([]);
   const [total, setTotal] = useState(0);
@@ -82,18 +88,19 @@ export default function LeadsPage() {
       setTotal(firstPage.total);
       setHighValueLeads(highValueResponse);
 
-      // The scoring statistics are an administrator's view of the model.
-      // An agent does not get them, and the board does not need them - so
-      // they are fetched on their own and their absence is not an error.
-      getScoringStatistics()
-        .then(setStatistics)
-        .catch(() => setStatistics(null));
+      // The board does not need the statistics, so they are fetched on their
+      // own and their absence is not an error.
+      if (operator) {
+        getScoringStatistics()
+          .then(setStatistics)
+          .catch(() => setStatistics(null));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : t('errors.load'));
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [t, operator]);
 
   useEffect(() => {
     loadLeads();
@@ -165,26 +172,23 @@ export default function LeadsPage() {
           title={tBoard('title')}
           description={tBoard('description')}
           actions={
-            <div className="flex items-center gap-3">
-              {exported ? <MonoAnnotation>{exported}</MonoAnnotation> : null}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleRecalculateScores}
-                disabled={recalculating}
-              >
-                {recalculating ? tBoard('recalculating') : tBoard('recalculate')}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleExport}
-              >
-                {tBoard('export')}
-              </Button>
-            </div>
+            operator ? (
+              <div className="flex items-center gap-3">
+                {exported ? <MonoAnnotation>{exported}</MonoAnnotation> : null}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRecalculateScores}
+                  disabled={recalculating}
+                >
+                  {recalculating ? tBoard('recalculating') : tBoard('recalculate')}
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={handleExport}>
+                  {tBoard('export')}
+                </Button>
+              </div>
+            ) : undefined
           }
         />
 
