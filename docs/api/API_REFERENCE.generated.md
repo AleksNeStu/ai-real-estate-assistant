@@ -1546,6 +1546,69 @@ Reset password using token from email.
 | 200 | Successful Response | SessionInfo |
 | 422 | Validation Error | HTTPValidationError |
 
+## GET /api/v1/auth/sessions
+
+**Summary**: List where I am signed in
+
+**Tags**: JWT Auth
+
+Every open session of the account, the latest first.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+| refresh_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | OpenSessions |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/auth/sessions
+
+**Summary**: End every session but this one
+
+**Tags**: JWT Auth
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+| refresh_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/auth/sessions/{session_id}
+
+**Summary**: End one session
+
+**Tags**: JWT Auth
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| session_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+| refresh_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
 ## POST /api/v1/auth/verify-code
 
 **Summary**: Verify Code

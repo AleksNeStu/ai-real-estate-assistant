@@ -1348,6 +1348,18 @@
       "deleteForGood": "Supprimer définitivement",
       "deleteFailed": "Le compte n’a pas été supprimé. Veuillez réessayer."
     },
+    "sessions": {
+      "title": "Sessions ouvertes",
+      "hint": "Une session fermée perd l’accès en {minutes} minutes au plus.",
+      "lastActive": "Dernière activité : {when}",
+      "thisOne": "Cet appareil",
+      "end": "Fermer",
+      "endNamed": "Fermer la session sur {device}",
+      "endOthers": "Fermer toutes les autres",
+      "unknownDevice": "Appareil inconnu",
+      "loadFailed": "La liste n’a pas pu être chargée.",
+      "endFailed": "La session n’a pas été fermée. Veuillez réessayer."
+    },
     "profile": {
       "loadFailed": "Échec du chargement du profil. Veuillez réessayer.",
       "loadingProfile": "Chargement du profil...",

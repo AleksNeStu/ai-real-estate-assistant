@@ -2233,6 +2233,18 @@
       "deleteForGood": "Usuń na zawsze",
       "deleteFailed": "Konto nie zostało usunięte. Spróbuj ponownie."
     },
+    "sessions": {
+      "title": "Otwarte sesje",
+      "hint": "Zakończona sesja traci dostęp w ciągu {minutes} min.",
+      "lastActive": "Ostatnia aktywność: {when}",
+      "thisOne": "To urządzenie",
+      "end": "Zakończ",
+      "endNamed": "Zakończ sesję na urządzeniu {device}",
+      "endOthers": "Zakończ wszystkie inne",
+      "unknownDevice": "Nieznane urządzenie",
+      "loadFailed": "Nie udało się wczytać listy.",
+      "endFailed": "Sesja nie została zakończona. Spróbuj ponownie."
+    },
     "taskModel": {
       "saved": "Zapisano preferencję modelu.",
       "title": "Preferencje modeli zadań",

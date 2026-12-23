@@ -75,6 +75,12 @@ def auth_rate_limit(max_requests: int, window_seconds: int = 60):
     return Depends(_check)
 
 
+# Signing out and the list of sessions need the cookie as well. With the narrow
+# path the browser kept it to itself, and a sign-out left the session open.
+_REFRESH_PATH = "/api/v1/auth"
+_NARROW_REFRESH_PATH = "/api/v1/auth/refresh"
+
+
 def _set_auth_cookies(
     response: Response,
     access_token: str,
@@ -102,13 +108,14 @@ def _set_auth_cookies(
         samesite="strict",
     )
 
-    # Refresh token cookie (long-lived, restricted path)
+    # Refresh token cookie (long-lived, sent to the sign-in routes only)
+    response.delete_cookie(key="refresh_token", path=_NARROW_REFRESH_PATH)
     refresh_max_age = get_refresh_token_expire_days() * 24 * 60 * 60
     response.set_cookie(
         key="refresh_token",
         value=refresh_token,
         max_age=refresh_max_age,
-        path="/api/v1/auth/refresh",
+        path=_REFRESH_PATH,
         httponly=True,
         secure=settings.environment.lower() == "production",
         samesite="strict",
@@ -138,7 +145,8 @@ def _set_auth_cookies(
 def _clear_auth_cookies(response: Response) -> None:
     """Clear authentication cookies."""
     response.delete_cookie(key="access_token", path="/")
-    response.delete_cookie(key="refresh_token", path="/api/v1/auth/refresh")
+    response.delete_cookie(key="refresh_token", path=_REFRESH_PATH)
+    response.delete_cookie(key="refresh_token", path=_NARROW_REFRESH_PATH)
     response.delete_cookie(key="csrf_token", path="/")
 
 

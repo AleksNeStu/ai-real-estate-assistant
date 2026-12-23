@@ -15,6 +15,7 @@ import { ModelCatalogue, LocalRuntimeNote } from '@/components/settings/model-ca
 import { LiveModelsPanel } from '@/components/settings/live-models';
 import { NotificationSettings } from '@/components/settings/notification-settings';
 import { ProfileSettings } from '@/components/settings/profile-settings';
+import { OpenSessions } from '@/components/settings/open-sessions';
 import { YourData } from '@/components/settings/your-data';
 import { BuyerMemorySettings } from '@/components/settings/buyer-memory-settings';
 import { useAuth } from '@/contexts/AuthContext';
@@ -141,6 +142,7 @@ export default function SettingsPage() {
         return (
           <div className="flex flex-col gap-8">
             <YourData userEmail={userEmail} />
+            <OpenSessions userEmail={userEmail} />
             <BuyerMemorySettings />
           </div>
         );

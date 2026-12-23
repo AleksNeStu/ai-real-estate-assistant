@@ -154,16 +154,28 @@ class RefreshTokenRepository:
         token.revoked_at = datetime.now(UTC)
         await self.session.flush()
 
-    async def revoke_all_for_user(self, user_id: str) -> None:
-        """Revoke all refresh tokens for a user."""
-        await self.session.execute(
-            update(RefreshToken)
+    async def list_open(self, user_id: str) -> list[RefreshToken]:
+        """The sessions that can still be continued, the latest first."""
+        result = await self.session.execute(
+            select(RefreshToken)
             .where(
                 RefreshToken.user_id == user_id,
                 RefreshToken.revoked_at.is_(None),
+                RefreshToken.expires_at > datetime.now(UTC),
             )
-            .values(revoked_at=datetime.now(UTC))
+            .order_by(RefreshToken.created_at.desc())
         )
+        return list(result.scalars().all())
+
+    async def revoke_all_for_user(self, user_id: str, keep: Optional[str] = None) -> None:
+        """Revoke the refresh tokens of a user, all or all but one."""
+        query = update(RefreshToken).where(
+            RefreshToken.user_id == user_id,
+            RefreshToken.revoked_at.is_(None),
+        )
+        if keep:
+            query = query.where(RefreshToken.id != keep)
+        await self.session.execute(query.values(revoked_at=datetime.now(UTC)))
 
     async def cleanup_expired(self, user_id: Optional[str] = None) -> int:
         """Remove expired tokens."""

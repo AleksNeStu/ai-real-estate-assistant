@@ -244,7 +244,7 @@ class TestClearAuthCookies:
     def test_clears_all_cookies(self):
         response = MagicMock()
         _clear_auth_cookies(response)
-        assert response.delete_cookie.call_count == 3
+        assert response.delete_cookie.call_count == 4
         calls = response.delete_cookie.call_args_list
         deleted_keys = set()
         for call in calls:

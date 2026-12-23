@@ -2409,6 +2409,20 @@ export interface OSRMCommuteResponse {
   mode: string;
 }
 
+/** One browser or app the account is signed in with. */
+export interface OpenSession {
+  id: string;
+  user_agent?: string | null;
+  ip_address?: string | null;
+  last_active_at: string;
+  current: boolean;
+}
+
+export interface OpenSessions {
+  sessions: OpenSession[];
+  ends_within_minutes: number;
+}
+
 /** A click that leaves the site. */
 export interface OutboundClickRequest {
   /** Where the click went */

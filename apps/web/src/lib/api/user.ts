@@ -16,6 +16,7 @@ import type {
   PromptTemplateInfo,
   PromptTemplateApplyResponse,
 } from '../types';
+import type { OpenSessions } from './generated/openapi';
 import { ownModelHeaders } from '../model-key';
 
 import {
@@ -266,3 +267,31 @@ export async function deleteAccount(email: string): Promise<void> {
   });
   if (!response.ok) await handleResponse(response);
 }
+
+// ============================================================
+// Open sessions
+// ============================================================
+
+/**
+ * Where the account is signed in.
+ */
+export async function getOpenSessions(): Promise<OpenSessions> {
+  const response = await safeFetch(`${getApiUrl()}/auth/sessions`, {
+    method: 'GET',
+    headers: buildHeaders(),
+    credentials: 'include',
+  });
+  return handleResponse<OpenSessions>(response);
+}
+
+async function endSessions(path: string): Promise<void> {
+  const response = await safeFetch(`${getApiUrl()}/auth/sessions${path}`, {
+    method: 'DELETE',
+    headers: buildHeaders(),
+    credentials: 'include',
+  });
+  if (!response.ok) await handleResponse(response);
+}
+
+export const endSession = (id: string) => endSessions(`/${encodeURIComponent(id)}`);
+export const endOtherSessions = () => endSessions('');

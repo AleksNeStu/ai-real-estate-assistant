@@ -1348,6 +1348,18 @@
       "deleteForGood": "Delete for good",
       "deleteFailed": "The account was not deleted. Please try again."
     },
+    "sessions": {
+      "title": "Where you are signed in",
+      "hint": "A session you end loses access within {minutes} minutes.",
+      "lastActive": "Last active {when}",
+      "thisOne": "This device",
+      "end": "End",
+      "endNamed": "End the session on {device}",
+      "endOthers": "End all others",
+      "unknownDevice": "Unknown device",
+      "loadFailed": "The list could not be loaded.",
+      "endFailed": "The session was not ended. Please try again."
+    },
     "profile": {
       "loadFailed": "Failed to load profile. Please try again.",
       "loadingProfile": "Loading profile...",

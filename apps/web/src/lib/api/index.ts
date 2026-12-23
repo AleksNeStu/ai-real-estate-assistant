@@ -254,7 +254,11 @@ export {
   deleteAvatar,
   downloadMyData,
   deleteAccount,
+  getOpenSessions,
+  endSession,
+  endOtherSessions,
 } from './user';
+export type { OpenSessions } from './generated/openapi';
 
 // Buyer Memory: what the platform remembers about the signed-in buyer, and the erasure of it
 export { getBuyerMemory, deleteBuyerMemory } from './buyer-memory';

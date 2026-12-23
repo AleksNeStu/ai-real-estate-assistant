@@ -74,6 +74,7 @@ from .security import (
     _set_auth_cookies,
     auth_rate_limit,
 )
+from .sessions import end_other_sessions, end_session, list_sessions
 
 logger = logging.getLogger(__name__)
 
@@ -109,6 +110,8 @@ __all__ = [
     "apple_oauth_start",
     "auth_rate_limit",
     "create_access_token",
+    "end_other_sessions",
+    "end_session",
     "forgot_password",
     "generate_refresh_token",
     "get_access_token_expire_minutes",
@@ -119,6 +122,7 @@ __all__ = [
     "get_settings",
     "google_oauth_start",
     "hash_password",
+    "list_sessions",
     "logger",
     "login",
     "logout",
