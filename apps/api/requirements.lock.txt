@@ -425,7 +425,7 @@ overrides==7.7.0
     # via chromadb
 packageurl-python==0.17.6
     # via cyclonedx-python-lib
-packaging==26.3
+packaging==26.4
     # via
     #   build
     #   huggingface-hub
