@@ -14,6 +14,7 @@ from api.routers import (
     agency,
     agent_analytics,
     agents,
+    clients,
     documents,
     favorites,
     leads,
@@ -28,6 +29,8 @@ from db.models import (
     AgentProfile,
     AgentProperty,
     AgentPropertyPhoto,
+    Client,
+    ClientNote,
     DocumentDB,
     FavoriteDB,
     Lead,
@@ -49,6 +52,7 @@ ROUTERS = (
     shortlists,
     leads,
     agents,
+    clients,
     agent_analytics,
     documents,
     favorites,
@@ -71,6 +75,8 @@ DEAL = {
     "deal_type": "sale",
     "deal_value": 500_000,
 }
+
+STEP = {"next_step": "Call", "next_on": (datetime.now(UTC) + timedelta(days=1)).date().isoformat()}
 
 # The request, and what an owner, an agent, a viewer and somebody alone get.
 # `{me}` is whoever asks, `{colleague}` another agent of the agency.
@@ -109,6 +115,24 @@ MATRIX = [
     ("POST /shortlists/list-{me}/share", None, (200, 200, 403, 200)),
     ("DELETE /shortlists/list-{me}/share", None, (204, 204, 403, 204)),
     ("GET /shortlists/list-{colleague}", None, (404, 404, 404, 404)),
+    # The clients: of nobody but their agent
+    ("GET /me/today?day=2026-12-23", None, (200, 200, 200, 200)),
+    ("GET /me/clients", None, (200, 200, 200, 200)),
+    ("POST /me/clients", {"name": "Ewa", **STEP}, (201, 201, 403, 201)),
+    ("GET /me/clients/client-{me}", None, (200, 200, 200, 200)),
+    ("PATCH /me/clients/client-{me}", {"name": "Ola"}, (200, 200, 403, 200)),
+    ("PUT /me/clients/client-{me}/next-step", STEP, (200, 200, 403, 200)),
+    ("POST /me/clients/client-{me}/answered", STEP, (200, 200, 403, 200)),
+    ("POST /me/clients/client-{me}/notes", {"text": "Two rooms"}, (201, 201, 403, 201)),
+    ("DELETE /me/clients/client-{me}/notes/note-{me}", None, (204, 204, 403, 204)),
+    ("DELETE /me/clients/client-{me}", None, (204, 204, 403, 204)),
+    ("GET /me/clients/client-{colleague}", None, (404, 404, 404, 404)),
+    ("PATCH /me/clients/client-{colleague}", {"name": "Ola"}, (404, 404, 403, 404)),
+    ("PUT /me/clients/client-{colleague}/next-step", STEP, (404, 404, 403, 404)),
+    ("POST /me/clients/client-{colleague}/answered", STEP, (404, 404, 403, 404)),
+    ("POST /me/clients/client-{colleague}/notes", {"text": "Hi"}, (404, 404, 403, 404)),
+    ("DELETE /me/clients/client-{colleague}/notes/note-{colleague}", None, (404, 404, 403, 404)),
+    ("DELETE /me/clients/client-{colleague}", None, (404, 404, 403, 404)),
     # The people who asked
     ("GET /leads", None, (200, 200, 200, 200)),
     ("GET /leads/export", None, (200, 200, 200, 200)),
@@ -165,6 +189,7 @@ async def _belongings(session, name: str) -> None:
             Shortlist(id=f"list-{name}", user_id=name, name="Ewa"),
             Lead(id=f"lead-{name}", visitor_id=f"visitor-{name}", name="Ewa"),
             AgentProfile(id=f"profile-{name}", user_id=name),
+            Client(id=f"client-{name}", user_id=name, name="Ewa", next_on=now.date()),
             FavoriteDB(id=f"favorite-{name}", user_id=name, property_id="flat-1"),
             SavedSearchDB(id=f"search-{name}", user_id=name, name="Kraków", filters={}),
             DocumentDB(
@@ -181,6 +206,7 @@ async def _belongings(session, name: str) -> None:
     await session.flush()
     session.add_all(
         [
+            ClientNote(id=f"note-{name}", user_id=name, client_id=f"client-{name}", text="Hi"),
             AgentAssignment(lead_id=f"lead-{name}", agent_id=name, is_primary=True),
             AgentPropertyPhoto(
                 id=f"photo-{name}",

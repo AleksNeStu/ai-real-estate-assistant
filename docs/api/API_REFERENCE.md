@@ -4452,6 +4452,222 @@ Remove every stored fact of the authenticated buyer, and only theirs.
 | 200 | Successful Response | BuyerMemoryDeleteResponse |
 | 422 | Validation Error | HTTPValidationError |
 
+## GET /api/v1/me/clients
+
+**Summary**: Search my clients
+
+**Tags**: Agent workspace
+
+The next step first. The ones that ended come last.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| q | query | string | no | A name, an address or a number |
+| status | query | string \| null | no |  |
+| limit | query | integer | no |  |
+| offset | query | integer | no |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ClientListResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/me/clients
+
+**Summary**: Add a client
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: ClientCreate
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 201 | Successful Response | ClientResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/me/clients/{client_id}
+
+**Summary**: Get a client
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| client_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ClientResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## PATCH /api/v1/me/clients/{client_id}
+
+**Summary**: Correct a client
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| client_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: ClientUpdate
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ClientResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/me/clients/{client_id}
+
+**Summary**: Delete a client
+
+**Tags**: Agent workspace
+
+The card, the notes, and every message and viewing they asked for.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| client_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/me/clients/{client_id}/answered
+
+**Summary**: The messages of a client are answered
+
+**Tags**: Agent workspace
+
+Take the messages off the list and say what happens next, in one request. The agent sends the letter from their own mail. Nothing is sent from here.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| client_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: ClientAnswer
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ClientResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## PUT /api/v1/me/clients/{client_id}/next-step
+
+**Summary**: Say what happens next
+
+**Tags**: Agent workspace
+
+What and on which day, or how it ended. Open without a day is refused.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| client_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: NextStep
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ClientResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/me/clients/{client_id}/notes
+
+**Summary**: Write a note
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| client_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: ClientNoteCreate
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 201 | Successful Response | ClientNoteResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/me/clients/{client_id}/notes/{note_id}
+
+**Summary**: Delete a note
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| client_id | path | string | yes |  |
+| note_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
 ## GET /api/v1/me/properties
 
 **Summary**: Search my properties
@@ -4728,6 +4944,29 @@ The picture, for its agent and their colleagues.
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/me/today
+
+**Summary**: What waits for me today
+
+**Tags**: Agent workspace
+
+Everybody who waits for an answer, is seen today, or has a step that is due. Each of them once, with every reason. Who waits comes first, the longest first.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| day | query | string | yes | The day it is where the agent is |
+| utc_offset | query | integer | no | Minutes the clock of the agent is ahead of UTC |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | TodayResponse |
 | 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/meta/repo

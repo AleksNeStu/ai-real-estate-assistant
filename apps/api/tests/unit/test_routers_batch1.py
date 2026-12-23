@@ -33,6 +33,7 @@ def _make_mock_user(
     user.email = email
     user.full_name = full_name
     user.is_active = is_active
+    user.role = "user"
     return user
 
 

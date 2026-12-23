@@ -381,6 +381,7 @@ class AgentInquiryRepository:
         visitor_id: Optional[str] = None,
         phone: Optional[str] = None,
         property_id: Optional[str] = None,
+        client_id: Optional[str] = None,
     ) -> AgentInquiry:
         """Create a new inquiry."""
         from uuid import uuid4
@@ -388,6 +389,7 @@ class AgentInquiryRepository:
         inquiry = AgentInquiry(
             id=str(uuid4()),
             agent_id=agent_id,
+            client_id=client_id,
             user_id=user_id,
             visitor_id=visitor_id,
             name=name,
@@ -479,6 +481,7 @@ class ViewingAppointmentRepository:
         client_phone: Optional[str] = None,
         duration_minutes: int = 60,
         notes: Optional[str] = None,
+        client_id: Optional[str] = None,
     ) -> ViewingAppointment:
         """Create a new viewing appointment request."""
         from uuid import uuid4
@@ -486,6 +489,7 @@ class ViewingAppointmentRepository:
         appointment = ViewingAppointment(
             id=str(uuid4()),
             agent_id=agent_id,
+            client_id=client_id,
             user_id=user_id,
             visitor_id=visitor_id,
             client_name=client_name,

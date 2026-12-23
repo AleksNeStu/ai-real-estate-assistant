@@ -47,6 +47,13 @@ def _columns(path: Path, table: str) -> dict[str, bool]:
     return {row[1]: bool(row[3]) for row in _query(path, f"PRAGMA table_info({table})")}
 
 
+def _insert(path: Path, table: str, **values: str) -> None:
+    """A row as an earlier release wrote it. What it has to say beside these is a zero."""
+    row = {name: 0 for name, needed in _columns(path, table).items() if needed} | values
+    marks = ", ".join(repr(value) for value in row.values())
+    _query(path, f"INSERT INTO {table} ({', '.join(row)}) VALUES ({marks})")
+
+
 def _version(path: Path) -> str:
     return str(_query(path, "SELECT version_num FROM alembic_version")[0][0])
 
@@ -146,6 +153,39 @@ async def test_listings_that_were_here_before_are_found_without_accents(deployme
 
     [(words,)] = _query(deployment, "SELECT search_text FROM agent_properties")
     assert words.split() == ["zwykle", "lodz"]
+
+
+async def test_whoever_waited_before_the_upgrade_has_a_card_after_it(deployment):
+    url = str(database.get_database_url())
+    await migrate.run("upgrade", "d4a8e2f6b9c3", url)
+    now, later = "2026-12-20 10:00:00.000000", "2099-01-01 10:00:00.000000"
+    _insert(deployment, "users", id="u1", email="a@example.com", role="user")
+    _insert(deployment, "agent_profiles", id="p1", user_id="u1")
+    for name, email, state in (
+        ("Żaneta", "Z@example.com", "new"),
+        ("Żaneta", "z@example.com", "closed"),
+        ("Jan", "jan@example.com", "responded"),
+    ):
+        sent = {"id": state, "agent_id": "p1", "name": name, "email": email, "phone": "600 100"}
+        _insert(deployment, "agent_inquiries", **sent, status=state, created_at=now)
+    for name, moment in (("Ola", later), ("Ewa", now)):
+        seen = {"id": name, "agent_id": "p1", "client_name": name, "client_email": f"{name}@x.eu"}
+        days = {"proposed_datetime": moment, "confirmed_datetime": moment}
+        _insert(deployment, "viewing_appointments", **seen, **days, status="confirmed")
+
+    await migrate.run("upgrade", "head", url)
+
+    cards = "SELECT name, status, next_on IS NOT NULL, search_text FROM clients ORDER BY name"
+    assert _query(deployment, cards) == [
+        ("Ola", "open", 1, "ola\nola@x.eu\n"),
+        ("Żaneta", "open", 1, "zaneta\nz@example.com\n600100"),
+    ]
+    linked = "SELECT id FROM agent_inquiries WHERE client_id IS NOT NULL ORDER BY id"
+    assert _query(deployment, linked) == [("closed",), ("new",)]
+    assert _query(deployment, "SELECT role FROM users") == [("agent",)]
+
+    await migrate.run("downgrade", "d4a8e2f6b9c3", url)
+    assert _query(deployment, "SELECT count(*) FROM agent_inquiries") == [(3,)]
 
 
 async def test_a_deployment_that_upgrades_elsewhere_does_not_start_on_an_old_schema(

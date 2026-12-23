@@ -99,7 +99,7 @@ async def test_the_agent_gets_the_message_and_can_simply_reply(db_session, clien
     assert "Is the flat still free?" in mail["body"]
     assert "+48 600 000 000" in mail["body"]
     assert "/en/property/flat%201" in mail["body"]
-    assert "/en/leads" in mail["body"]
+    assert "/en/workspace/today" in mail["body"]
 
 
 async def test_what_a_visitor_types_is_text_not_markup(db_session, client, mailbox):
@@ -121,7 +121,7 @@ async def test_a_viewing_request_reaches_the_agent_with_its_time(db_session, cli
     assert mail["to_email"] == "anna@agency.test"
     assert WHEN.strftime("%Y-%m-%d %H:%M (UTC)") in mail["body"]
     assert "prezentac" in mail["subject"].lower()
-    assert "/pl/leads" in mail["body"]
+    assert "/pl/workspace/today" in mail["body"]
 
 
 async def test_the_time_is_told_in_the_agents_own_time_zone(db_session, client, mailbox):

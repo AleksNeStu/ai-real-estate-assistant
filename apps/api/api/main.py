@@ -69,6 +69,7 @@ from api.routers import (
     capabilities,  # what this deployment can actually do
     catalogue,  # What the catalogue holds
     chat,
+    clients,
     cma,  # Comparative Market Analysis
     collections,  # Property collections
     data_sources,  # Data Sources Dashboard
@@ -720,6 +721,7 @@ app.include_router(own_properties.router, prefix="/api/v1")
 app.include_router(listing_photos.router, prefix="/api/v1")
 app.include_router(shortlists.router, prefix="/api/v1")
 app.include_router(agency.router, prefix="/api/v1")
+app.include_router(clients.router, prefix="/api/v1")
 # The buyer's memory can be seen and deleted
 app.include_router(buyer_memory.router, prefix="/api/v1")
 

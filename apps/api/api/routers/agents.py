@@ -6,8 +6,14 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.deps.auth import get_current_active_user, get_current_user_optional, refuse_a_viewer
+from api.deps.auth import (
+    get_current_active_user,
+    get_current_user_optional,
+    refuse_a_viewer,
+    start_as_agent,
+)
 from api.middleware.rate_limit import per_ip_route_limit
+from db.client_repos import ClientRepository
 from db.database import get_db
 from db.models import User
 from db.repositories import (
@@ -256,7 +262,8 @@ async def create_profile(
             detail="Agent profile already exists. Use PATCH to update.",
         )
 
-    # Create profile
+    # Whoever has the public page of an agent gets the workspace where its messages are.
+    start_as_agent(user)
     profile = await agent_repo.create(
         user_id=user.id,
         **body.model_dump(),
@@ -690,7 +697,8 @@ async def contact_agent(
             detail="Agent not found",
         )
 
-    # Create inquiry
+    clients = ClientRepository(session, profile.user_id)
+    client = await clients.who_wrote(body.name, body.email, body.phone)
     inquiry = await inquiry_repo.create(
         agent_id=agent_id,
         name=body.name,
@@ -700,6 +708,7 @@ async def contact_agent(
         inquiry_type=body.inquiry_type,
         message=body.message,
         user_id=user.id if user else None,
+        client_id=client.id,
     )
     announce_inquiry(request.app.state, profile, inquiry)
 
@@ -755,7 +764,8 @@ async def schedule_viewing(
             detail="Proposed datetime must be in the future",
         )
 
-    # Create appointment
+    clients = ClientRepository(session, profile.user_id)
+    client = await clients.who_wrote(body.client_name, body.client_email, body.client_phone)
     appointment = await appointment_repo.create(
         agent_id=agent_id,
         property_id=body.property_id,
@@ -766,6 +776,7 @@ async def schedule_viewing(
         client_phone=body.client_phone,
         notes=body.notes,
         user_id=user.id if user else None,
+        client_id=client.id,
     )
     announce_viewing(request.app.state, profile, appointment)
 

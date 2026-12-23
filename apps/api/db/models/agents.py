@@ -372,6 +372,11 @@ class AgentInquiry(Base):
         index=True,
     )
 
+    # The card this belongs to. It goes with the card.
+    client_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("clients.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+
     # Inquirer info (can be anonymous or registered)
     user_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
@@ -430,6 +435,11 @@ class ViewingAppointment(Base):
         ForeignKey("agent_profiles.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
+    )
+
+    # The card this belongs to. It goes with the card.
+    client_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("clients.id", ondelete="CASCADE"), nullable=True, index=True
     )
 
     # Client info

@@ -25,6 +25,10 @@ from .auth import (
     User,
 )
 from .auth import _is_expired as _is_expired
+from .clients import (
+    Client,
+    ClientNote,
+)
 from .collections import (
     CollectionDB,
     FavoriteDB,
@@ -99,6 +103,8 @@ __all__ = [
     "BulkJob",
     "BuyerMemoryFact",
     "CMAReportDB",
+    "Client",
+    "ClientNote",
     "CollectionDB",
     "Commission",
     "DataSourceDB",

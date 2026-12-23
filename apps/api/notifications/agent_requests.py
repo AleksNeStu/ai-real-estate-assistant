@@ -163,7 +163,7 @@ def _tell_agent(
         return
 
     name = _one_line(name)
-    inbox = f"{_site()}/{language}/leads"
+    inbox = f"{_site()}/{language}/workspace/today"
     body = (
         f"<p><strong>{escape(name)}</strong> &lt;{escape(email)}&gt;</p>"
         + _facts([*facts, (text["listing"], _listing(property_id, language))])
