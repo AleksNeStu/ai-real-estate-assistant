@@ -232,7 +232,7 @@ async def check_llm_provider() -> DependencyHealth:
 
     # Check the generic local runtime - LM Studio, llama.cpp, vLLM, LocalAI
     # and the rest. It carries no key either: the probe is what finds it.
-    if _local_runtime_available():
+    if await asyncio.to_thread(_local_runtime_available):
         providers.append("local")
 
     latency_ms = (asyncio.get_event_loop().time() - start) * 1000

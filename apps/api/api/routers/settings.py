@@ -24,6 +24,7 @@ from config.settings import get_settings
 from db.database import get_db_context
 from db.repositories import NotificationPreferenceRepository, UserRepository
 from models.provider_factory import ModelProviderFactory
+from models.providers.base import ModelProvider
 from models.providers.live import LiveModelUnavailable
 from services.provider_status_service import (
     configured_providers,
@@ -176,64 +177,67 @@ async def unsubscribe_by_token(
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
+def _catalogue_of(provider: ModelProvider) -> ModelProviderCatalog:
+    """The models of one provider. A local one is asked over the network, and waits."""
+    models: list[ModelCatalogItem] = []
+    runtime_available: bool | None = None
+    available_models: list[str] | None = None
+    runtime_error: str | None = None
+
+    for model_info in provider.list_models():
+        pricing = None
+        if model_info.pricing:
+            pricing = ModelPricing(
+                input_price_per_1m=model_info.pricing.input_price_per_1m,
+                output_price_per_1m=model_info.pricing.output_price_per_1m,
+                currency=model_info.pricing.currency,
+            )
+
+        models.append(
+            ModelCatalogItem(
+                id=model_info.id,
+                display_name=model_info.display_name,
+                provider_name=model_info.provider_name,
+                context_window=model_info.context_window,
+                pricing=pricing,
+                capabilities=[c.value for c in model_info.capabilities],
+                description=model_info.description,
+                recommended_for=model_info.recommended_for,
+            )
+        )
+
+    if provider.is_local:
+        runtime_available, runtime_error = provider.validate_connection()
+        available_models = []
+        if runtime_available and hasattr(provider, "list_available_models"):
+            try:
+                available_models = list(provider.list_available_models() or [])
+            except LiveModelUnavailable as exc:
+                # It answered a moment ago and does not any more. That is
+                # the state of one runtime, not of the whole list.
+                runtime_available, runtime_error = False, str(exc)
+
+    return ModelProviderCatalog(
+        name=provider.name,
+        display_name=provider.display_name,
+        is_local=provider.is_local,
+        requires_api_key=provider.requires_api_key,
+        models=models,
+        runtime_available=runtime_available,
+        available_models=available_models,
+        runtime_error=runtime_error,
+    )
+
+
 @router.get("/settings/models", response_model=list[ModelProviderCatalog])
 async def list_model_catalog():
     """List available model providers and their models."""
     try:
-        providers: list[ModelProviderCatalog] = []
-        for provider_name in ModelProviderFactory.list_providers():
-            provider = ModelProviderFactory.get_provider(provider_name)
-            models: list[ModelCatalogItem] = []
-            runtime_available: bool | None = None
-            available_models: list[str] | None = None
-            runtime_error: str | None = None
-
-            for model_info in provider.list_models():
-                pricing = None
-                if model_info.pricing:
-                    pricing = ModelPricing(
-                        input_price_per_1m=model_info.pricing.input_price_per_1m,
-                        output_price_per_1m=model_info.pricing.output_price_per_1m,
-                        currency=model_info.pricing.currency,
-                    )
-
-                models.append(
-                    ModelCatalogItem(
-                        id=model_info.id,
-                        display_name=model_info.display_name,
-                        provider_name=model_info.provider_name,
-                        context_window=model_info.context_window,
-                        pricing=pricing,
-                        capabilities=[c.value for c in model_info.capabilities],
-                        description=model_info.description,
-                        recommended_for=model_info.recommended_for,
-                    )
-                )
-
-            if provider.is_local:
-                runtime_available, runtime_error = provider.validate_connection()
-                available_models = []
-                if runtime_available and hasattr(provider, "list_available_models"):
-                    try:
-                        available_models = list(provider.list_available_models() or [])
-                    except LiveModelUnavailable as exc:
-                        # It answered a moment ago and does not any more. That is
-                        # the state of one runtime, not of the whole list.
-                        runtime_available, runtime_error = False, str(exc)
-
-            providers.append(
-                ModelProviderCatalog(
-                    name=provider.name,
-                    display_name=provider.display_name,
-                    is_local=provider.is_local,
-                    requires_api_key=provider.requires_api_key,
-                    models=models,
-                    runtime_available=runtime_available,
-                    available_models=available_models,
-                    runtime_error=runtime_error,
-                )
-            )
-        return providers
+        providers = map(ModelProviderFactory.get_provider, ModelProviderFactory.list_providers())
+        # Beside the loop and all at once: a runtime that is slow to say no would
+        # keep every other request of the server waiting.
+        asked = (asyncio.to_thread(_catalogue_of, provider) for provider in providers)
+        return list(await asyncio.gather(*asked))
     except Exception as e:
         logger.error(f"Error listing model catalog: {sanitize_for_logging(e)}")
         raise HTTPException(status_code=500, detail=str(e)) from e
@@ -308,11 +312,11 @@ async def test_runtime(provider: str = Query(...)):
             raise HTTPException(status_code=400, detail=f"Unknown provider: {provider}")
 
         p = ModelProviderFactory.get_provider(provider)
-        runtime_available, runtime_error = p.validate_connection()
+        runtime_available, runtime_error = await asyncio.to_thread(p.validate_connection)
         available_models: list[str] = []
         if runtime_available:
             try:
-                maybe_models = p.list_available_models()
+                maybe_models = await asyncio.to_thread(p.list_available_models)
                 available_models = list(maybe_models) if maybe_models else []
             except LiveModelUnavailable as exc:
                 runtime_available = False
