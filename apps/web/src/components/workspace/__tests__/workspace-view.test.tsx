@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 
 import { useAuth } from '@/contexts/AuthContext';
 import {
+  addPhoto,
   ApiError,
   becomeAgent,
   createOwnProperty,
@@ -15,6 +16,7 @@ import {
   updateOwnProperty,
 } from '@/lib/api';
 import { checkA11y } from '@/lib/axe-helper';
+import { openArchive } from '@/lib/listings-archive';
 import type { AgentProperty, SheetPreview } from '@/lib/types';
 
 import { WorkspaceView } from '../workspace-view';
@@ -32,6 +34,7 @@ jest.mock('next/navigation', () => ({
 jest.mock('@/contexts/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/lib/api', () => ({
   ...jest.requireActual('@/lib/api'),
+  addPhoto: jest.fn(),
   becomeAgent: jest.fn(),
   createOwnProperty: jest.fn(),
   createShortlist: jest.fn(),
@@ -43,6 +46,8 @@ jest.mock('@/lib/api', () => ({
   previewSheet: jest.fn(),
   updateOwnProperty: jest.fn(),
 }));
+
+jest.mock('@/lib/listings-archive', () => ({ openArchive: jest.fn() }));
 
 const refreshUser = jest.fn();
 const signedIn = (role: string) =>
@@ -138,6 +143,7 @@ it('shows what a sheet would bring, and brings it when told to', async () => {
     errors: [{ row: 5, field: 'city', reason: 'missing' }],
     unclear: [{ row: 3, field: 'has_balcony', reason: 'unreadable' }],
     ignored_columns: ['Kosten'],
+    records: {},
   });
   const { container } = render(<WorkspaceView />);
 
@@ -225,6 +231,7 @@ it('changes the listings that are here only when it is asked to', async () => {
     errors: [],
     unclear: [],
     ignored_columns: [],
+    records: {},
   });
   render(<WorkspaceView />);
   await chooseSheet();
@@ -290,6 +297,68 @@ it('says why nothing was brought', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Import' }));
 
   expect(await screen.findByRole('alert')).toHaveTextContent('An account holds up to 2,000');
+});
+
+it('brings an archive back, the photos after their listings', async () => {
+  const sheet = new File(['x'], 'listings.xlsx');
+  const photo = (name: string, kind: 'photo' | 'plan') => ({
+    kind,
+    read: async () => new File(['x'], name),
+  });
+  jest.mocked(openArchive).mockResolvedValue({
+    sheet,
+    photos: new Map([
+      ['old-1', [photo('01.jpg', 'photo'), photo('02-plan.jpg', 'plan')]],
+      ['old-2', [photo('here.jpg', 'photo')]],
+    ]),
+  });
+  jest.mocked(importOwnProperties).mockResolvedValue({
+    imported: 1,
+    updated: 0,
+    already_there: 1,
+    errors: [],
+    unclear: [],
+    ignored_columns: [],
+    records: { 'old-1': 'new-1' },
+  });
+  jest
+    .mocked(addPhoto)
+    .mockResolvedValueOnce({} as never)
+    .mockRejectedValueOnce(new Error('x'));
+  render(<WorkspaceView />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Import a spreadsheet' }));
+  const zip = new File(['PK'], 'listings-2026-12-23.ZIP');
+  fireEvent.change(screen.getByLabelText('File'), { target: { files: [zip] } });
+
+  expect(await screen.findByTestId('import-preview')).toHaveTextContent('3 photos in the archive');
+  expect(jest.mocked(previewSheet).mock.lastCall?.[0]).toBe(sheet);
+  fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+
+  const result = await screen.findByTestId('import-result');
+  expect(result).toHaveTextContent('1 photo came back');
+  expect(result).toHaveTextContent('1 photo could not be brought back');
+  expect(jest.mocked(addPhoto).mock.calls.map(([id, sent, kind]) => [id, sent.name, kind])).toEqual(
+    [
+      ['new-1', '01.jpg', 'photo'],
+      ['new-1', '02-plan.jpg', 'plan'],
+    ]
+  );
+});
+
+it('says when an archive or a sheet cannot be taken', async () => {
+  jest.mocked(openArchive).mockRejectedValue(new Error('damaged'));
+  render(<WorkspaceView />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Import a spreadsheet' }));
+  const choose = (chosen: File) =>
+    fireEvent.change(screen.getByLabelText('File'), { target: { files: [chosen] } });
+
+  choose(new File([''], 'a.zip'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('The file cannot be read');
+  const large = new File([''], 'a.csv');
+  Object.defineProperty(large, 'size', { value: 21 * 1024 * 1024 });
+  choose(large);
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('larger than 20 MB'));
+  expect(previewSheet).not.toHaveBeenCalled();
 });
 
 it('takes the listings out in a file the browser fetches', async () => {

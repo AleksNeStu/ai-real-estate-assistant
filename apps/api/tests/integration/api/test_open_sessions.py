@@ -57,7 +57,7 @@ async def _sessions(browser: AsyncClient) -> list[dict]:
 
 
 def _cookie(answer, name: str) -> str:
-    lines = answer.headers.get_list("set-cookie")
+    lines: list[str] = answer.headers.get_list("set-cookie")
     return next(line for line in lines if line.startswith(f"{name}=") and "Max-Age=0" not in line)
 
 

@@ -39,6 +39,7 @@ from data.agent_sheet import (
     RowError,
     Sheet,
     SheetError,
+    SheetRow,
     number_key,
     read_sheet,
 )
@@ -201,7 +202,7 @@ async def sent_sheet(
 class _Plan:
     """What the rows of a sheet are to the listings that are here."""
 
-    new: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
+    new: list[SheetRow] = field(default_factory=list)
     known: int = 0
     # The known ones the sheet says something else about, and what it says.
     news: list[tuple[AgentProperty, dict[str, Any]]] = field(default_factory=list)
@@ -224,7 +225,7 @@ async def _plan(sheet: Sheet, repo: AgentPropertyRepository) -> _Plan:
                 plan.errors.append(RowError(row.row, "reference", "repeated"))
                 continue
             taken.add(row.source_key)
-            plan.new.append((row.source_key, row.facts))
+            plan.new.append(row)
             continue
         met.add(before.id)
         plan.known += 1
@@ -297,7 +298,7 @@ async def import_own_properties(
     for before, news in changed:
         write_facts(before, news)
     try:
-        await repo.add(plan.new)
+        added = await repo.add([(row.source_key, row.facts) for row in plan.new])
         await session.commit()
     except IntegrityError as exc:
         # The same sheet, sent twice at once: the other request brought the rows.
@@ -309,6 +310,9 @@ async def import_own_properties(
         errors=_named(plan.errors),
         unclear=_named(sheet.unclear),
         ignored_columns=sheet.ignored_columns,
+        records={
+            row.record: here.id for row, here in zip(plan.new, added, strict=True) if row.record
+        },
     )
 
 
@@ -347,7 +351,8 @@ async def _archive(
         archive.writestr("listings.xlsx", sheet)
         for row in rows:
             number = re.sub(r"[^a-z0-9]+", "-", fold(row.reference or "")).strip("-")
-            folder = "-".join(filter(None, (number[:40], row.id[:8])))
+            # The id is the record key of the sheet: the import finds the way back by it.
+            folder = "-".join(filter(None, (number[:40], row.id)))
             for position, photo in enumerate(row.photos, start=1):
                 picture = await photos.picture(photo.id, "large")
                 plan = "-plan" if photo.kind == "plan" else ""

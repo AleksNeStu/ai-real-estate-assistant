@@ -92,10 +92,10 @@ it: your listings, leads, documents, analytics and the agency.
 6. What they like appears in the shortlist. "Take the link back" turns the link
    off at once; the next one is new. A listing you delete leaves its shortlists.
 7. **Export** takes everything out: a workbook, a table (CSV), or an archive with the
-   workbook and all photos. A workbook or a table can be imported again without a
-   loss, here or into another account. You can change your numbers in the file: the
-   column *Record key* says which listing a row is. Photos do not come back with an
-   import.
+   workbook and all photos. Each of them can be imported again without a loss, here
+   or into another account. The archive brings the photos of the listings that are
+   new; keep the page open until they are all back. You can change your numbers in the
+   file: the column *Record key* says which listing a row is.
 
 The listings you bring here are not in the public search. You see them, and so do
 your colleagues when you are in an agency.

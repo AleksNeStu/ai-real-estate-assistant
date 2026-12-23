@@ -301,7 +301,7 @@ async def _export(client, form: str) -> bytes:
     response = await client.get("/me/properties/export", params={"format": form})
     assert response.status_code == 200, response.text
     assert f".{form}" in response.headers["content-disposition"]
-    return response.content
+    return bytes(response.content)
 
 
 async def _bring_back(client, form: str, file: bytes, **answers) -> dict:
@@ -371,6 +371,19 @@ async def test_the_file_of_another_account_comes_in_once(client):
     answers = [await _bring_back(client, "xlsx", file) for _ in range(2)]
 
     assert [a["imported"] for a in answers] == [1, 0]
+
+
+async def test_the_answer_says_which_listing_each_row_became(client, flats):
+    """The photos of an archive go to the new listings, and only to those."""
+    file = await _export(client, "xlsx")
+    await client.delete(f"/me/properties/{flats['A-1']['id']}")
+
+    answer = await _bring_back(client, "xlsx", file)
+
+    [back] = (await client.get("/me/properties", params={"q": "A-1"})).json()["items"]
+    assert answer["records"] == {flats["A-1"]["id"]: back["id"]}
+    plain = await _import(client, "numer;miasto\nX-1;Kraków\n")
+    assert plain.json()["records"] == {}, "a sheet of somebody else names no listing of ours"
 
 
 async def test_an_account_without_listings_gives_a_file_with_the_columns(client):

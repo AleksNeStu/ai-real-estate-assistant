@@ -32,7 +32,9 @@ def upgrade() -> None:
     # A database without a version was given the current columns when it was adopted.
     if COLUMN not in {column["name"] for column in sa.inspect(database).get_columns(TABLE)}:
         op.add_column(TABLE, sa.Column(COLUMN, sa.Text(), nullable=True))
-    words = [sa.column(name) for name in ("title", "address", "city", "district", "reference")]
+    words: list[sa.ColumnClause[str]] = [
+        sa.column(name) for name in ("title", "address", "city", "district", "reference")
+    ]
     table = sa.table(TABLE, sa.column("id"), sa.column(COLUMN), *words)
     for row in database.execute(sa.select(table.c.id, *words)).all():
         text = "\n".join(_fold(value or "") for value in row[1:])

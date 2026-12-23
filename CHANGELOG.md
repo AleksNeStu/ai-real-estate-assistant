@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   kept in the database; `WORKSPACE_PHOTOS_MAX_MB` (500) limits each agent, and
   `WORKSPACE_PHOTOS_TOTAL_MAX_MB` (5000) all of them together.
 - **Everything goes out again**: a workbook, a table, or an archive with all photos.
-  The import reads the file back without a loss.
+  The import reads each of them back without a loss, the archive with its photos.
 - **Filters** over own listings and those of colleagues: offer, type, city, price,
   area, rooms, energy class, photos. Words are found in any spelling, with accents or
   without.

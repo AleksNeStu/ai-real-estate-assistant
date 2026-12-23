@@ -123,6 +123,8 @@ export interface SheetImportResponse {
   /** Cells nobody could read. Their rows came in without them. */
   unclear: SheetRowError[];
   ignored_columns: string[];
+  /** The record keys of the file, each with the listing that was added for it. */
+  records: Record<string, string>;
 }
 
 /** A column of a sheet, and the fact it is read as. Without one it is left out. */

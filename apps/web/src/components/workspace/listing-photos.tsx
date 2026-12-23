@@ -22,6 +22,9 @@ const REASONS = new Set([
   'no_room_here',
 ]);
 
+/** A request larger than the server takes is cut off without a word of why. */
+const LARGEST = 20 * 1024 * 1024;
+
 /**
  * The photos of a listing. Each change is saved as it is made, and a photo that
  * could not be taken in does not stop the ones after it.
@@ -53,6 +56,9 @@ export function ListingPhotos({
     for (const [index, file] of files.entries()) {
       setSending({ number: index + 1, all: files.length });
       try {
+        if (file.size > LARGEST) {
+          throw new ApiError('', 413, undefined, undefined, { code: 'photo_too_large' });
+        }
         now = [...now, await addPhoto(listing.id, file, kind)];
         keep(now);
       } catch (error) {

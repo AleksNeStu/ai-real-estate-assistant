@@ -69,12 +69,14 @@ async function drawn(scope: Locator, count: number): Promise<void> {
   }
 }
 
-/** The listings as the API tells them, without what a new row gets anew. */
-async function everything(page: Page): Promise<Record<string, unknown>[]> {
+/** The listings as the API tells them, without what a new row gets anew. The photos
+ * are told apart by what they are and how large: a table has none of them. */
+async function everything(page: Page, withPhotos = false): Promise<Record<string, unknown>[]> {
   const { items } = await (await page.request.get(LISTINGS)).json();
   return items.map((item: Record<string, unknown>) => {
-    const { id: _id, created_at: _created, updated_at: _updated, photos: _photos, ...facts } = item;
-    return facts;
+    const { id: _id, created_at: _created, updated_at: _updated, photos, ...facts } = item;
+    const seen = (photos as Record<string, unknown>[]).map(({ id: _photo, ...photo }) => photo);
+    return withPhotos ? { ...facts, photos: seen } : facts;
   });
 }
 
@@ -220,6 +222,7 @@ test('listings come in, are found, and go out without a loss', async ({ page, br
   });
 
   const before = await everything(page);
+  const withPhotos = await everything(page, true);
   expect(before).toHaveLength(4);
   const files: Record<string, Buffer> = {};
 
@@ -247,7 +250,7 @@ test('listings come in, are found, and go out without a loss', async ({ page, br
     await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   });
 
-  for (const form of ['xlsx', 'csv']) {
+  for (const form of ['xlsx', 'csv', 'zip']) {
     await test.step(`deletes everything and brings it back from the ${form}`, async () => {
       for (let left = 4; left > 0; left -= 1) {
         await listings.first().getByRole('button', { name: /^Edit/ }).click();
@@ -260,10 +263,14 @@ test('listings come in, are found, and go out without a loss', async ({ page, br
 
       await chooseSheet(page, `listings.${form}`, files[form]);
       await page.getByRole('button', { name: 'Import', exact: true }).click();
-      await expect(page.getByTestId('import-result')).toContainText('4 listings added');
+      const result = page.getByTestId('import-result');
+      await expect(result).toContainText('4 listings added');
+      if (form === 'zip') await expect(result).toContainText('3 photos came back');
       await page.getByRole('button', { name: 'Done' }).click();
       await expect(listings).toHaveCount(4);
-      expect(await everything(page)).toEqual(before);
+      if (form !== 'zip') return expect(await everything(page)).toEqual(before);
+      expect(await everything(page, true)).toEqual(withPhotos);
+      await drawn(listings.filter({ hasText: HAND }), 1);
     });
   }
 

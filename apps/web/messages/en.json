@@ -4930,7 +4930,7 @@
       "open": "Import a spreadsheet",
       "title": "Import your listings",
       "file": "File",
-      "hint": "CSV or XLSX, up to 2,000 rows. The first row names the columns. You see what will come in before anything is added.",
+      "hint": "CSV or XLSX, up to 2,000 rows, or the ZIP of an export. The first row names the columns. You see what will come in before anything is added.",
       "kind": "The offers are",
       "kindHint": "Used only for the rows that do not say it themselves.",
       "submit": "Import",
@@ -4975,7 +4975,11 @@
       "updated": "{count, plural, one {# listing changed} other {# listings changed}}",
       "willNot": "{count, plural, one {# row will not come in} other {# rows will not come in}}",
       "unclear": "{count, plural, one {# cell could not be read, its listing goes without it} other {# cells could not be read, their listings go without them}}",
-      "showAll": "Show all ({count})"
+      "showAll": "Show all ({count})",
+      "inArchive": "{count, plural, one {# photo in the archive.} other {# photos in the archive.}} New listings get theirs back.",
+      "sending": "Bringing back photo {number} of {all}. Keep this page open.",
+      "photos": "{count, plural, one {# photo came back} other {# photos came back}}",
+      "photosLost": "{count, plural, one {# photo could not be brought back} other {# photos could not be brought back}}"
     },
     "edit": {
       "title": "Edit the listing",
@@ -5134,7 +5138,7 @@
       "xlsx": "Spreadsheet (XLSX)",
       "csv": "Table (CSV)",
       "zip": "Spreadsheet and all photos (ZIP)",
-      "zipHint": "The archive has a folder of photos for each listing. An import of its spreadsheet brings the listings back, not the photos."
+      "zipHint": "Only the archive has the photos, a folder for each listing. An import of it brings the listings back with their photos."
     },
     "photos": {
       "title": "Photos and floor plan",

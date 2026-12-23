@@ -188,6 +188,11 @@ class SheetImportResponse(BaseModel):
         ..., description="Cells that could not be read. Their rows came in without them"
     )
     ignored_columns: list[str]
+    records: dict[str, str] = Field(
+        ...,
+        description="The record keys of the file, each with the id of the listing that was added"
+        " for it. The photos of an archive are sent there",
+    )
 
 
 class SheetColumnResponse(BaseModel):

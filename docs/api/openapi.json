@@ -20644,6 +20644,14 @@
             "type": "integer",
             "title": "Updated",
             "description": "Were here before and say what the sheet says now"
+          },
+          "records": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Records",
+            "description": "The record keys of the file, each with the id of the listing that was added for it. The photos of an archive are sent there"
           }
         },
         "type": "object",
@@ -20653,7 +20661,8 @@
           "already_there",
           "errors",
           "unclear",
-          "ignored_columns"
+          "ignored_columns",
+          "records"
         ],
         "title": "SheetImportResponse",
         "description": "What a sheet brought, and everything it did not."

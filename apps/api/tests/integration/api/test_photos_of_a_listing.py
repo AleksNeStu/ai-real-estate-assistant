@@ -286,12 +286,12 @@ async def test_everything_goes_out_in_one_archive(site):
         assert sorted(archive.namelist()) == sorted(
             [
                 "listings.xlsx",
-                f"photos/a-1-{first[:8]}/01.jpg",
-                f"photos/a-1-{first[:8]}/02-plan.jpg",
-                f"photos/{second[:8]}/01.jpg",
+                f"photos/a-1-{first}/01.jpg",
+                f"photos/a-1-{first}/02-plan.jpg",
+                f"photos/{second}/01.jpg",
             ]
         )
-        inside = Image.open(io.BytesIO(archive.read(f"photos/a-1-{first[:8]}/01.jpg")))
+        inside = Image.open(io.BytesIO(archive.read(f"photos/a-1-{first}/01.jpg")))
         sheet = archive.read("listings.xlsx")
     assert inside.width == 800
     back = await site.as_(

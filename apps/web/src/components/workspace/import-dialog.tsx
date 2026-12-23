@@ -7,11 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { ApiError, importOwnProperties, previewSheet } from '@/lib/api';
+import { openArchive, type ListingsArchive } from '@/lib/listings-archive';
 import type { SheetAnswers, SheetImportResponse, SheetPreview, SheetRowError } from '@/lib/types';
 
 import { FailureNote } from './failure';
 import { Choice, CURRENCIES, Field, PROPERTY_TYPES } from './fields';
 import { ImportColumns } from './import-columns';
+import { restorePhotos } from './restore-photos';
 
 /** Why a whole file was refused, as the API names it. */
 const REFUSALS = new Set([
@@ -27,6 +29,8 @@ const REFUSALS = new Set([
 
 /** Several columns are named in a row. The sheet is read again after the last one. */
 const PAUSE = 300;
+
+const LARGEST = 20 * 1024 * 1024;
 
 const NO_ANSWER: SheetAnswers = { listing_type: 'sale', property_type: '', currency: 'PLN' };
 
@@ -48,6 +52,10 @@ export function ImportDialog({
   const tFields = useTranslations('workspace.fields');
   const tCommon = useTranslations('common');
   const [file, setFile] = useState<File | null>(null);
+  // The sheet above came out of it. Its photos follow the listings.
+  const [archive, setArchive] = useState<ListingsArchive | null>(null);
+  const [photos, setPhotos] = useState<{ added: number; lost: number } | null>(null);
+  const [sending, setSending] = useState<{ number: number; all: number } | null>(null);
   const [answers, setAnswers] = useState(NO_ANSWER);
   const [preview, setPreview] = useState<SheetPreview | null>(null);
   const [update, setUpdate] = useState(false);
@@ -83,6 +91,9 @@ export function ImportDialog({
   const start = () => {
     asked.current += 1;
     setFile(null);
+    setArchive(null);
+    setPhotos(null);
+    setSending(null);
     setAnswers(NO_ANSWER);
     setPreview(null);
     setUpdate(false);
@@ -96,14 +107,29 @@ export function ImportDialog({
     onClose();
   };
 
-  const choose = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const choose = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const chosen = event.target.files?.[0] ?? null;
+    const question = ++asked.current;
     // The columns are those of the file before.
     const told = { ...answers, mapping: undefined };
-    setFile(chosen);
+    setFile(null);
+    setArchive(null);
     setAnswers(told);
     setPreview(null);
-    if (chosen) void look(chosen, told);
+    setFailed(null);
+    setBusy(null);
+    if (!chosen) return;
+    let sheet = chosen;
+    if (/\.zip$/i.test(chosen.name)) {
+      const opened = await openArchive(chosen).catch(() => null);
+      if (question !== asked.current) return;
+      if (!opened) return setFailed(t('refused.unreadable'));
+      setArchive(opened);
+      sheet = opened.sheet;
+    }
+    if (sheet.size > LARGEST) return setFailed(t('refused.too_large'));
+    setFile(sheet);
+    void look(sheet, told);
   };
 
   const answer = (change: Partial<SheetAnswers>) => {
@@ -119,11 +145,21 @@ export function ImportDialog({
     setFailed(null);
     try {
       const brought = await importOwnProperties(file, answers, update);
+      if (archive) {
+        const run = asked.current;
+        const goOn = () => run === asked.current;
+        const restored = await restorePhotos(archive, brought.records, setSending, goOn);
+        // Closed meanwhile: the listings are in, and the page shows them.
+        if (!goOn()) return onImported();
+        setPhotos(restored);
+        setSending(null);
+      }
       setResult(brought);
       if (brought.imported || brought.updated) onImported();
     } catch (error) {
       explain(error);
     } finally {
+      setSending(null);
       setBusy(null);
     }
   };
@@ -134,6 +170,7 @@ export function ImportDialog({
     mapping ? { ...column, field: mapping[column.index] } : column
   );
   const hasCity = columns?.some((column) => column.field === 'city');
+  const inArchive = archive ? [...archive.photos.values()].flat().length : 0;
   const something = preview && (preview.new > 0 || (update && preview.changed > 0));
 
   return (
@@ -152,6 +189,12 @@ export function ImportDialog({
             </p>
             {result.updated ? (
               <p className="m-0 text-foreground">{t('updated', { count: result.updated })}</p>
+            ) : null}
+            {photos?.added ? (
+              <p className="m-0 text-foreground">{t('photos', { count: photos.added })}</p>
+            ) : null}
+            {photos?.lost ? (
+              <p className="m-0 text-destructive">{t('photosLost', { count: photos.lost })}</p>
             ) : null}
             {result.already_there ? (
               <p className="m-0 text-muted-foreground">
@@ -179,10 +222,10 @@ export function ImportDialog({
             <Input
               id="sheet"
               type="file"
-              accept=".csv,.xlsx"
+              accept=".csv,.xlsx,.zip"
               disabled={busy === 'importing'}
               aria-describedby="sheet-hint"
-              onChange={choose}
+              onChange={(event) => void choose(event)}
             />
           </Field>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -227,6 +270,11 @@ export function ImportDialog({
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
+                  {inArchive && preview.new ? (
+                    <p className="m-0 text-app text-foreground">
+                      {t('inArchive', { count: inArchive })}
+                    </p>
+                  ) : null}
                   {preview.changed ? (
                     <label className="flex items-start gap-3 text-app text-foreground">
                       <input
@@ -258,7 +306,7 @@ export function ImportDialog({
             </div>
           ) : null}
           <p className="m-0 text-app text-muted-foreground empty:hidden" role="status">
-            {busy === 'reading' ? t('reading') : null}
+            {busy === 'reading' ? t('reading') : sending ? t('sending', sending) : null}
           </p>
           <FailureNote error={failed} />
           <Button type="submit" disabled={busy !== null || !something} className="self-start">

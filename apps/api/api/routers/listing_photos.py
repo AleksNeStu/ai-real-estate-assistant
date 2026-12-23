@@ -71,7 +71,7 @@ async def own_property_id(
     response_model=PhotoResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Add a photo",
-    dependencies=[Depends(refuse_a_viewer), Depends(per_ip_route_limit(60, "photo-upload"))],
+    dependencies=[Depends(refuse_a_viewer), Depends(per_ip_route_limit(300, "photo-upload"))],
 )
 async def add_photo(
     file: UploadFile = File(..., description="JPEG, PNG or WebP, at most 20 MB"),
@@ -84,14 +84,15 @@ async def add_photo(
     data = await file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise _refusal("photo_too_large", status.HTTP_413_CONTENT_TOO_LARGE)
-    photos = PhotoRepository(session)
-    before = await photos.of(property_id)
-    if len(before) >= MAX_PHOTOS:
-        raise _refusal("too_many_photos")
     try:
         photo = await take_in(data)
     except PhotoError as exc:
         raise _refusal(exc.reason) from exc
+    # Asked right before it is written: reading a photo takes a while, and others come.
+    photos = PhotoRepository(session)
+    before = await photos.of(property_id)
+    if len(before) >= MAX_PHOTOS:
+        raise _refusal("too_many_photos")
     size = len(photo.large) + len(photo.small)
     if await photos.bytes_of(agent.id) + size > photo_room():
         raise _refusal("no_room")

@@ -4930,7 +4930,7 @@
       "open": "Importuj arkusz",
       "title": "Import ofert",
       "file": "Plik",
-      "hint": "CSV lub XLSX, do 2000 wierszy. Pierwszy wiersz nazywa kolumny. Zanim cokolwiek dodamy, zobaczysz, co wejdzie.",
+      "hint": "CSV lub XLSX, do 2000 wierszy, albo ZIP z eksportu. Pierwszy wiersz nazywa kolumny. Zanim cokolwiek dodamy, zobaczysz, co wejdzie.",
       "kind": "Rodzaj ofert",
       "kindHint": "Dotyczy tylko wierszy, w których tego nie podano.",
       "submit": "Importuj",
@@ -4975,7 +4975,11 @@
       "updated": "{count, plural, one {Zmieniono # ofertę} few {Zmieniono # oferty} many {Zmieniono # ofert} other {Zmieniono # oferty}}",
       "willNot": "{count, plural, one {# wiersz nie wejdzie} few {# wiersze nie wejdą} many {# wierszy nie wejdzie} other {# wiersza nie wejdzie}}",
       "unclear": "{count, plural, one {Nie da się odczytać # komórki, oferta wejdzie bez niej} few {Nie da się odczytać # komórek, oferty wejdą bez nich} many {Nie da się odczytać # komórek, oferty wejdą bez nich} other {Nie da się odczytać # komórki, oferty wejdą bez nich}}",
-      "showAll": "Pokaż wszystkie ({count})"
+      "showAll": "Pokaż wszystkie ({count})",
+      "inArchive": "{count, plural, one {# zdjęcie w archiwum.} few {# zdjęcia w archiwum.} many {# zdjęć w archiwum.} other {# zdjęcia w archiwum.}} Nowe oferty dostaną swoje z powrotem.",
+      "sending": "Przywracanie zdjęcia {number} z {all}. Nie zamykaj tej strony.",
+      "photos": "{count, plural, one {Przywrócono # zdjęcie} few {Przywrócono # zdjęcia} many {Przywrócono # zdjęć} other {Przywrócono # zdjęcia}}",
+      "photosLost": "{count, plural, one {Nie udało się przywrócić # zdjęcia} other {Nie udało się przywrócić # zdjęć}}"
     },
     "edit": {
       "title": "Edytuj ofertę",
@@ -5134,7 +5138,7 @@
       "xlsx": "Arkusz (XLSX)",
       "csv": "Tabela (CSV)",
       "zip": "Arkusz i wszystkie zdjęcia (ZIP)",
-      "zipHint": "Archiwum ma folder zdjęć dla każdej oferty. Import arkusza z archiwum przywraca oferty, ale nie zdjęcia."
+      "zipHint": "Zdjęcia są tylko w archiwum, w osobnym folderze dla każdej oferty. Import archiwum przywraca oferty razem ze zdjęciami."
     },
     "photos": {
       "title": "Zdjęcia i rzut",

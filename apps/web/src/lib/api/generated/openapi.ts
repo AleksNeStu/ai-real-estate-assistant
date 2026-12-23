@@ -3583,6 +3583,8 @@ export interface SheetImportResponse {
   unclear: SheetRowError[];
   /** Were here before and say what the sheet says now */
   updated: number;
+  /** The record keys of the file, each with the id of the listing that was added for it. The photos of an archive are sent there */
+  records: Record<string, string>;
 }
 
 /** What an import of the sheet would do. While no column is the city, no row is read. */
