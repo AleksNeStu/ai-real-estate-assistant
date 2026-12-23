@@ -5,9 +5,15 @@ Provides a unified interface for sending emails with pluggable providers:
 - SmtpEmailProvider: Sends via SMTP server (production)
 """
 
+import asyncio
 import logging
+import smtplib
+import ssl
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from email.utils import formatdate, make_msgid, parseaddr
 from typing import Optional
 
 logger = logging.getLogger(__name__)
@@ -87,8 +93,8 @@ class SmtpEmailProvider(EmailProvider):
         self,
         host: str,
         port: int,
-        username: str,
-        password: str,
+        username: Optional[str],
+        password: Optional[str],
         from_address: str,
         use_tls: bool = True,
     ):
@@ -103,17 +109,31 @@ class SmtpEmailProvider(EmailProvider):
     def name(self) -> str:
         return "smtp"
 
+    def _deliver(self, msg: MIMEMultipart) -> None:
+        """One conversation with the server. Port 465 is encrypted from the first byte."""
+        trusted = ssl.create_default_context()
+        if self.port == 465:
+            connection: smtplib.SMTP = smtplib.SMTP_SSL(
+                self.host, self.port, timeout=30, context=trusted
+            )
+        else:
+            connection = smtplib.SMTP(self.host, self.port, timeout=30)
+        with connection as server:
+            if self.use_tls and self.port != 465:
+                server.starttls(context=trusted)
+            if self.username and self.password:
+                server.login(self.username, self.password)
+            server.send_message(msg)
+
     async def send(self, message: EmailMessage) -> bool:
         """Send email via SMTP."""
-        from email.mime.multipart import MIMEMultipart
-        from email.mime.text import MIMEText
-
-        import aiosmtplib
-
         msg = MIMEMultipart("alternative")
         msg["Subject"] = message.subject
         msg["From"] = message.from_address or self.from_address
         msg["To"] = message.to
+        # A mail without these two is spam to most receivers.
+        msg["Date"] = formatdate(localtime=False)
+        msg["Message-ID"] = make_msgid(domain=parseaddr(msg["From"])[1].partition("@")[2] or None)
 
         # Add plain text body
         msg.attach(MIMEText(message.body, "plain"))
@@ -123,14 +143,7 @@ class SmtpEmailProvider(EmailProvider):
             msg.attach(MIMEText(message.html_body, "html"))
 
         try:
-            await aiosmtplib.send(
-                msg,
-                hostname=self.host,
-                port=self.port,
-                username=self.username,
-                password=self.password,
-                start_tls=self.use_tls,
-            )
+            await asyncio.to_thread(self._deliver, msg)
             logger.info(
                 "email_sent",
                 extra={
@@ -285,21 +298,22 @@ def create_email_service(
     Args:
         provider: Provider type ("console" or "smtp")
         from_address: Default from address
-        smtp_*: SMTP configuration (required if provider is "smtp")
+        smtp_*: SMTP configuration (the host is required if provider is "smtp")
 
     Returns:
         Configured EmailService instance
     """
     if provider == "smtp":
-        if not smtp_host or not smtp_username or not smtp_password:
+        # A relay on the own network, or the mail catcher, asks for no name.
+        if not smtp_host or bool(smtp_username) != bool(smtp_password):
             logger.warning("SMTP configuration incomplete, falling back to console provider")
             email_provider: EmailProvider = ConsoleEmailProvider()
         else:
             email_provider = SmtpEmailProvider(
                 host=smtp_host,
                 port=smtp_port,
-                username=smtp_username,
-                password=smtp_password,
+                username=smtp_username or None,
+                password=smtp_password or None,
                 from_address=from_address,
                 use_tls=smtp_use_tls,
             )
@@ -327,26 +341,6 @@ def get_email_service() -> EmailService:
             smtp_port=getattr(settings, "smtp_port", 587),
             smtp_username=getattr(settings, "smtp_username", None),
             smtp_password=getattr(settings, "smtp_password", None),
+            smtp_use_tls=getattr(settings, "smtp_use_tls", True),
         )
-    return _email_service
-
-
-def init_email_service(
-    provider: str,
-    from_address: str,
-    smtp_host: Optional[str] = None,
-    smtp_port: int = 587,
-    smtp_username: Optional[str] = None,
-    smtp_password: Optional[str] = None,
-) -> EmailService:
-    """Initialize the global email service."""
-    global _email_service
-    _email_service = create_email_service(
-        provider=provider,
-        from_address=from_address,
-        smtp_host=smtp_host,
-        smtp_port=smtp_port,
-        smtp_username=smtp_username,
-        smtp_password=smtp_password,
-    )
     return _email_service
