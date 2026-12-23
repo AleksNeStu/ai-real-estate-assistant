@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.17.0] - 2026-12-23
+
+**Before you upgrade:** the first start changes the schema of the database, so back it
+up. Photos of agents' listings are kept in that database: where anybody can sign up, set
+`WORKSPACE_PHOTOS_TOTAL_MAX_MB` to what the disk has room for. Whoever has the public page
+of an agent gets the role of one.
+
 ### Added
 - **A workspace for estate agents.** Sign up as an agent, or start as one later
   from the account menu. Bring your own listings from a CSV or XLSX sheet, or write
@@ -97,6 +104,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Several processes that start on a new SQLite file no longer create its tables
   at the same time.
 - `WEB_CONCURRENCY` in the self-hosted Compose file was misspelled.
+- An answer to a request for a viewing is saved before the page is told, so the list
+  that is read next no longer shows it as waiting.
+- A renewed session repeats the CSRF mark of a browser only when it can be one of ours.
 
 ## [5.16.0] - 2026-12-23
 
