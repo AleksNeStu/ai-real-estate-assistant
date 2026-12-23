@@ -132,7 +132,7 @@ email-validator==2.4.0
 sentry-sdk[fastapi]==2.75.0
 
 # Authentication
-sqlalchemy==2.1.8
+sqlalchemy==2.1.10
 aiosqlite==0.22.1
 asyncpg==0.32.0  # Async PostgreSQL driver for production deployments
 alembic==1.20.1  # Database migrations
@@ -179,7 +179,7 @@ greenlet==3.5.6  # Required by sqlalchemy[asyncio]>=2.1; must be pinned explicit
 bcrypt==4.3.0          # passlib backend - also a transitive of passlib[bcrypt]
 defusedxml==0.7.1     # XXE protection for XML ingestion (pyproject, safe by default)
 beautifulsoup4==4.15.0  # HTML parsing for the web research agent
-lxml==6.1.3           # Fast HTML/XML parser behind the scraping tools
+lxml==6.2.1           # Fast HTML/XML parser behind the scraping tools
 redis==8.0.1          # Response cache
 starlette==1.10.0     # ASGI layer under FastAPI
 langchain-classic==1.0.8  # Legacy chat models (langchain_classic imports)

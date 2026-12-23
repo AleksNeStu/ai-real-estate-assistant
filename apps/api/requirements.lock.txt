@@ -208,7 +208,7 @@ hf-xet==1.8.0 ; platform_machine == 'AMD64' or platform_machine == 'aarch64' or 
     # via huggingface-hub
 httpcore==1.0.9
     # via httpx
-httpcore2==2.16.0 ; sys_platform != 'emscripten'
+httpcore2==2.18.1 ; sys_platform != 'emscripten'
     # via httpx2
 httplib2==0.32.1
     # via
@@ -227,7 +227,7 @@ httpx==0.28.1
     #   openai
 httpx-sse==0.4.3
     # via langchain-community
-httpx2==2.16.0
+httpx2==2.18.1
     # via
     #   anthropic
     #   google-genai
@@ -330,7 +330,7 @@ license-expression==30.4.4
     # via cyclonedx-python-lib
 loguru==0.7.3
     # via fastembed
-lxml==6.1.3
+lxml==6.2.1
     # via
     #   -r requirements.txt
     #   python-docx
@@ -425,7 +425,7 @@ overrides==7.7.0
     # via chromadb
 packageurl-python==0.17.6
     # via cyclonedx-python-lib
-packaging==26.3
+packaging==26.4
     # via
     #   build
     #   huggingface-hub
@@ -631,7 +631,7 @@ soupsieve==4.1.1
     # via
     #   -r requirements.txt
     #   beautifulsoup4
-sqlalchemy==2.1.8
+sqlalchemy==2.1.10
     # via
     #   -r requirements.txt
     #   alembic
