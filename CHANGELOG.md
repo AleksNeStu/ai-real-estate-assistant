@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   them by hand, and send a client a shortlist. The client opens the link without an
   account and marks what they like; the agent sees it, and can turn the link off. The
   listings stay private: neither the public search nor the assistant shows them.
+- **Clients, and a list for today.** A message or a request for a viewing from the
+  public page of an agent opens a card by itself. *Today* shows everybody who waits for
+  an answer, is seen today or has a step that is due, with the reason. An open client
+  always has a next step and a day for it: an answer without one is not saved. The
+  answer starts as a draft made of what is on the page, and leaves from the agent's own
+  mail. Nobody else in the agency reads a client. It replaces the inbox on *Leads*.
 - **A sheet is shown before it comes in**: what each column is read as, how many
   listings are new, and each row that would stay out. A column nobody knows by its
   name is told what it holds.

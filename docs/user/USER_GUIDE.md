@@ -100,9 +100,26 @@ it: your listings, leads, documents, analytics and the agency.
 The listings you bring here are not in the public search. You see them, and so do
 your colleagues when you are in an agency.
 
+### Clients and Today
+
+*Today* in the account menu is the list to start the day with: who waits for an
+answer, who asks for a viewing, whose viewing is today, and whose next step is due. Each
+client is there once, with every reason. Who waits comes first.
+
+- Whoever writes to you or asks for a viewing from your public page gets a card by
+  themselves. You add everybody else under *Clients*.
+- An open client always has a next step and a day for it. When you answer, you say what
+  comes next, or that it is over.
+- The answer starts as a draft made of the message and the listing. No model writes it.
+  Change it, open it in your own mail or copy it. The application sends nothing; what you
+  wrote stays on the card.
+- A client is found by a name, an address or a number, with accents or without.
+- Only you read your clients, also in an agency. Deleting one deletes the notes and
+  everything they sent.
+
 ### An Agency
 
-In an agency, colleagues see each other's listings. Leads, shortlists and documents
+In an agency, colleagues see each other's listings. Clients, leads, shortlists and documents
 stay with the agent they belong to.
 
 | | Owner | Agent | Viewer |

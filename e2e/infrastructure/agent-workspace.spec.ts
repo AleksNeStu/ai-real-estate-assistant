@@ -33,6 +33,8 @@ const FLAT = `Mieszkanie na Kazimierzu ${RUN}`;
 
 /** Every line of an agent's menu: its words, its page, and the title of the page. */
 const MENU: [string, RegExp, RegExp][] = [
+  ['Today', /\/en\/workspace\/today$/, /^Today$/],
+  ['Clients', /\/en\/workspace\/clients$/, /^Clients$/],
   ['My listings', /\/en\/workspace$/, /^Workspace$/],
   ['Leads', /\/en\/leads$/, /^Leads$/],
   ['Documents', /\/en\/documents$/, /Documents/],
@@ -45,10 +47,9 @@ const MENU: [string, RegExp, RegExp][] = [
 
 /**
  * What the API answers an agent who has just signed up, and the page expects: no
- * public profile, so no inbox, and no team to read the figures of.
+ * team to read the figures of.
  */
 const EXPECTED = [
-  /^404 .*\/agents\/(inquiries|appointments)/,
   /^403 .*\/agent-analytics\/(top-performers|needs-support)/,
 ];
 
