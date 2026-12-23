@@ -132,7 +132,7 @@ email-validator==2.4.0
 sentry-sdk[fastapi]==2.75.0
 
 # Authentication
-sqlalchemy==2.1.8
+sqlalchemy==2.1.10
 aiosqlite==0.22.1
 asyncpg==0.32.0  # Async PostgreSQL driver for production deployments
 alembic==1.20.1  # Database migrations
