@@ -329,6 +329,20 @@ export type {
   TodayReason,
 } from './clients';
 export type {
+  AgentBrand,
+  AgentBrandUpdate,
+  Deed,
+  DeedMarket,
+  DeedValuation,
+  DeedValuationListResponse,
+  DeedValuationSummary,
+  ReportLanguage,
+  SharedValuation,
+  ValuationAccuracy,
+  ValuationFigures,
+  ValuedFlat,
+} from './deed-valuations';
+export type {
   AgentProperty,
   AgentPropertyCreate,
   AgentPropertyListResponse,

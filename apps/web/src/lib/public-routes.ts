@@ -36,6 +36,7 @@ export const PUBLIC_ROUTES: readonly string[] = [
   '/cma',
   // What an agent sent to a client. The secret in the address is the permission.
   '/shortlist',
+  '/valuation-report',
   '/tools',
   '/chat',
   '/agents',

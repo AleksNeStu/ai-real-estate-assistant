@@ -13,6 +13,26 @@ export interface AccountDeletion {
   email: string;
 }
 
+/** How far such estimates were from the prices that were paid. */
+export interface Accuracy {
+  /** Sales that were valued as if they had not happened yet */
+  tested: number;
+  /** The part of them that had enough deeds */
+  answered: number;
+  /** Half of the estimates were closer than this */
+  median_error: number;
+  within_10: number;
+  within_20: number;
+  /** How often the price was inside the range */
+  in_range: number;
+}
+
+export interface AccuracyResponse {
+  measured_on: string;
+  everywhere: Accuracy;
+  counties: CountyAccuracy[];
+}
+
 export interface AdminVersionInfo {
   app_title: string;
   environment: string;
@@ -611,6 +631,11 @@ export interface Body_set_demo_mode_api_v1_settings_demo_post {
   demo_mode: boolean;
 }
 
+export interface Body_set_logo_api_v1_me_brand_logo_put {
+  /** JPEG, PNG or WebP, at most 5 MB */
+  file: string;
+}
+
 export interface Body_upload_avatar_api_v1_profile_avatar_post {
   file: string;
 }
@@ -632,6 +657,21 @@ export interface Body_upload_document_api_v1_documents_post {
 
 export interface Body_upload_documents_api_v1_rag_upload_post {
   files: string[];
+}
+
+export interface BrandResponse {
+  company?: string | null;
+  person?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  has_logo?: boolean;
+}
+
+export interface BrandUpdate {
+  company?: string | null;
+  person?: string | null;
+  phone?: string | null;
+  email?: string | null;
 }
 
 /** Schema for bulk assigning leads to an agent. */
@@ -1401,6 +1441,21 @@ export interface ComparedProperty {
   year_built?: number | null;
 }
 
+export interface CountyAccuracy {
+  /** Sales that were valued as if they had not happened yet */
+  tested: number;
+  /** The part of them that had enough deeds */
+  answered: number;
+  /** Half of the estimates were closer than this */
+  median_error: number;
+  within_10: number;
+  within_20: number;
+  /** How often the price was inside the range */
+  in_range: number;
+  /** The first four digits of the TERYT code */
+  county: string;
+}
+
 /** Schema for creating a lead and immediately scoring it. */
 export interface CreateAndScoreLeadRequest {
   agent_id?: string | null;
@@ -1570,6 +1625,81 @@ export interface DealUpdate {
   notes?: string | null;
   offer_accepted_at?: string | null;
   status?: "offer_submitted" | "offer_accepted" | "contract_signed" | "closed" | "fell_through" | null;
+}
+
+export interface DeedResponse {
+  id: string;
+  address: string;
+  sold_on: string;
+  area_sqm: number;
+  price: number;
+  price_per_sqm: number;
+  market?: "secondary" | "primary" | null;
+  rooms?: number | null;
+  floor?: number | null;
+  /** Metres in a straight line, when known */
+  distance?: number | null;
+  /** The number of the deed in the register */
+  reference?: string;
+  /** The estimate stands on it */
+  used: boolean;
+  /** Why the agent left it out */
+  left_out?: string | null;
+}
+
+export interface DeedValuationCreate {
+  city: string;
+  street?: string;
+  number?: string;
+  area_sqm: number;
+  /** `primary` is what developers sold */
+  market?: "secondary" | "primary" | "any";
+}
+
+export interface DeedValuationListResponse {
+  items: DeedValuationSummary[];
+  total: number;
+}
+
+export interface DeedValuationResponse {
+  city: string;
+  street: string;
+  number: string;
+  area_sqm: number;
+  market: "secondary" | "primary" | "any";
+  valued_on: string;
+  located: boolean;
+  estimate?: number | null;
+  low?: number | null;
+  high?: number | null;
+  /** The middle one of the used deeds */
+  price_per_sqm?: number | null;
+  used_count: number;
+  /** With fewer deeds there is no estimate */
+  enough: number;
+  first_day?: string | null;
+  last_day?: string | null;
+  farthest?: number | null;
+  deeds: DeedResponse[];
+  /** Of the county of the flat */
+  accuracy?: Accuracy | null;
+  id: string;
+  share_token?: string | null;
+  created_at: string;
+}
+
+export interface DeedValuationSummary {
+  id: string;
+  city: string;
+  street: string;
+  number: string;
+  area_sqm: number;
+  market: "secondary" | "primary" | "any";
+  valued_on: string;
+  /** Null: there are not enough deeds */
+  estimate?: number | null;
+  shared: boolean;
+  created_at: string;
 }
 
 /** Schema for paginated list of documents. */
@@ -2272,6 +2402,11 @@ export interface LeadWithScoreResponse {
   user_id?: string | null;
   visitor_id: string;
   priority_score?: PrioritizedScoreResponse | null;
+}
+
+/** A deed is never left out in silence: the reason goes into the report. */
+export interface LeftOut {
+  reason: string;
 }
 
 export interface LegalCheckRequest {
@@ -3725,6 +3860,32 @@ export interface SharedShortlistItem {
 
 export interface SharedShortlistResponse {
   items: SharedShortlistItem[];
+}
+
+/** For whoever has the link: the same deeds and reasons, and who made it. */
+export interface SharedValuationResponse {
+  city: string;
+  street: string;
+  number: string;
+  area_sqm: number;
+  market: "secondary" | "primary" | "any";
+  valued_on: string;
+  located: boolean;
+  estimate?: number | null;
+  low?: number | null;
+  high?: number | null;
+  /** The middle one of the used deeds */
+  price_per_sqm?: number | null;
+  used_count: number;
+  /** With fewer deeds there is no estimate */
+  enough: number;
+  first_day?: string | null;
+  last_day?: string | null;
+  farthest?: number | null;
+  deeds: DeedResponse[];
+  /** Of the county of the flat */
+  accuracy?: Accuracy | null;
+  brand: BrandResponse;
 }
 
 /** A column of the sheet, and the fact it is read as. */

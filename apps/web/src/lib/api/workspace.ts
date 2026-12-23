@@ -61,12 +61,18 @@ export const updateOwnProperty = (id: string, change: AgentPropertyUpdate) =>
 /** It leaves the shortlists it was in as well. */
 export const deleteOwnProperty = (id: string) => send<void>(own(id), 'DELETE');
 
-async function sendFile<T>(path: string, file: File, answers: Record<string, string>): Promise<T> {
+/** One file in the name of the account, with what is said about it. */
+export async function sendFile<T>(
+  path: string,
+  file: File,
+  answers: Record<string, string>,
+  method = 'POST'
+): Promise<T> {
   const form = new FormData();
   form.append('file', file, file.name);
   for (const [name, value] of Object.entries(answers)) if (value) form.append(name, value);
   const response = await safeFetch(`${getApiUrl()}${path}`, {
-    method: 'POST',
+    method,
     headers: buildMultipartHeaders(),
     credentials: 'include',
     body: form,

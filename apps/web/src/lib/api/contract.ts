@@ -244,4 +244,13 @@ export type Contract = [
   Agrees<NotSent<Read.Today, Api.TodayResponse>>,
   Agrees<NotSent<Read.TodayItem, Api.TodayItem>>,
   Agrees<NotSent<Read.TodayReason, Api.TodayReason>>,
+  Agrees<NotSent<Read.AgentBrand, Api.BrandResponse>>,
+  Agrees<NotSent<Read.AgentBrandUpdate, Api.BrandUpdate>>,
+  Agrees<NotSent<Read.Deed, Api.DeedResponse>>,
+  Agrees<NotSent<Read.DeedValuation, Api.DeedValuationResponse>>,
+  Agrees<NotSent<Read.DeedValuationListResponse, Api.DeedValuationListResponse>>,
+  Agrees<NotSent<Read.DeedValuationSummary, Api.DeedValuationSummary>>,
+  Agrees<NotSent<Read.SharedValuation, Api.SharedValuationResponse>>,
+  Agrees<NotSent<Read.ValuationAccuracy, Api.Accuracy>>,
+  Agrees<NotSent<Read.ValuedFlat, Api.DeedValuationCreate>>,
 ];

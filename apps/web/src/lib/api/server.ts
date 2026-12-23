@@ -25,6 +25,7 @@ import type {
   Property,
   SharedCMAReport,
   SharedShortlist,
+  SharedValuation,
 } from '../types';
 import type { PlaceCatalogue, PlaceFigures } from './places';
 import type { ValuationResponse } from './tools';
@@ -79,7 +80,7 @@ export async function readServerProperty(propertyId: string): Promise<ServerProp
  * must not open once more from memory.
  */
 async function readShared<T>(
-  what: 'cma' | 'shortlists',
+  what: 'cma' | 'shortlists' | 'valuations',
   token: string,
 ): Promise<T | 'missing' | 'unreachable'> {
   try {
@@ -98,6 +99,9 @@ export const readSharedReport = (token: string) => readShared<SharedCMAReport>('
 
 export const readSharedShortlist = (token: string) =>
   readShared<SharedShortlist>('shortlists', token);
+
+export const readSharedValuation = (token: string) =>
+  readShared<SharedValuation>('valuations', token);
 
 /**
  * A public read of the API for a page's first paint.

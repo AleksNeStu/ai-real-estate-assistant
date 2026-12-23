@@ -29,6 +29,7 @@ export const WORKSPACE_LINKS: NavLink[] = [
   { href: '/workspace/today', label: 'shell.account.today' },
   { href: '/workspace/clients', label: 'shell.account.clients' },
   { href: '/workspace', label: 'workspace.listings.title' },
+  { href: '/workspace/valuations', label: 'shell.account.valuations' },
   { href: '/leads', label: 'shell.account.leads' },
   { href: '/documents', label: 'shell.account.documents' },
   { href: '/agent-analytics', label: 'shell.account.agentAnalytics' },

@@ -4594,7 +4594,8 @@
       "settings": "Settings",
       "admin": "Admin",
       "today": "Today",
-      "clients": "Clients"
+      "clients": "Clients",
+      "valuations": "Valuations"
     },
     "landing": {
       "features": "What it does",
@@ -5290,6 +5291,56 @@
       "currency": "Price in another currency",
       "sent": "Sent already",
       "liked": "The client likes it"
+    },
+    "valuations": {
+      "title": "Valuations",
+      "description": "What a flat is worth, from sales anybody can check in the register.",
+      "new": "Value a flat",
+      "street": "Street",
+      "number": "Number",
+      "market": "Compare with",
+      "markets": {
+        "secondary": "Resale",
+        "primary": "Sales by developers",
+        "any": "Both"
+      },
+      "streetHint": "With the street the nearest sales are taken. Without it, or when the register does not know it, the whole city is compared.",
+      "count": "Value the flat",
+      "counting": "Reading the register…",
+      "made": "Made before",
+      "empty": "No valuations yet.",
+      "more": "Show {count} more",
+      "noNumber": "Not enough data",
+      "linkOn": "link is on",
+      "copyLink": "Copy the link",
+      "copied": "Copied",
+      "takeBack": "Take the link back",
+      "paper": {
+        "pl": "PDF in Polish",
+        "en": "PDF in English"
+      },
+      "leaveOut": "Leave out",
+      "takeBackIn": "Take back in",
+      "reason": "Why is it not comparable?",
+      "reasonHint": "The reader of the report sees this next to the sale.",
+      "reasonExample": "A sale within the family",
+      "delete": "Delete the valuation",
+      "deleteTitle": "Delete this valuation?",
+      "deleteHint": "Its link stops working at once.",
+      "keep": "Keep it",
+      "brand": {
+        "open": "Letterhead",
+        "title": "Letterhead",
+        "hint": "It stands at the head of every report, also of those you sent already.",
+        "company": "Company",
+        "person": "Name",
+        "phone": "Phone",
+        "email": "E-mail",
+        "logo": "Logo",
+        "logoHint": "JPEG, PNG or WebP, up to 5 MB.",
+        "hasLogo": "A logo is set. Choose a file to replace it.",
+        "removeLogo": "Remove the logo"
+      }
     }
   },
   "shortlist": {
@@ -5322,5 +5373,37 @@
     "confirmed": "Confirmed on {date}",
     "empty": "There are no listings in this list any more.",
     "emptyHint": "Ask the agent who sent it what is new."
+  },
+  "valuationReport": {
+    "title": "Valuation from registered sales",
+    "flat": "{area} m² flat, valued on {day}",
+    "estimate": "Estimate",
+    "range": "Range",
+    "perSqm": "Per square metre",
+    "tooFew": "Not enough data",
+    "tooFewText": "The register has {count} comparable sales. With fewer than {enough} there is no estimate: it would be a guess.",
+    "how": "How it was computed",
+    "howText": "The estimate is the middle price per square metre of the {count} registered sales below, times {area} m². They are the ones most like this flat: up to 5 km away, up to 30% larger or smaller, sold in the two years before. The range runs from the tenth to the ninetieth percentile of the same sales. No model takes part.",
+    "markets": {
+      "secondary": "Resale market only.",
+      "primary": "Sales by developers only.",
+      "any": "Resale and developer sales together."
+    },
+    "notLocated": "The street was not found in the register, so the whole city was compared and no distances are given.",
+    "accuracy": "We valued {tested} real sales of this county as if they had not happened yet. Half of the estimates were within {error} of the price that was paid. In {inside} of 100 sales the price was inside the range.",
+    "deeds": "{count, plural, one {The sale it stands on} other {The # sales it stands on}}",
+    "leftOut": "Left out by the agent",
+    "spare": "{count, plural, one {# more sale takes the place of one you leave out} other {# more sales take the place of those you leave out}}",
+    "because": "Left out: {reason}",
+    "rooms": "{count, plural, one {# room} other {# rooms}}",
+    "distance": "{metres} m away",
+    "each": "{price} per m²",
+    "source": "Source: Rejestr Cen Nieruchomości, the public register of prices from notarial deeds. Distances are in a straight line.",
+    "notice": "This is information about the market and not an appraisal by a certified valuer (operat szacunkowy). It does not see the condition of the flat.",
+    "download": "Download the PDF",
+    "missing": "This link does not open a valuation.",
+    "missingHint": "It was turned off. Ask the agent who sent it for a new one.",
+    "unreachable": "The valuation cannot be opened right now.",
+    "unreachableHint": "Please try again in a minute."
   }
 }

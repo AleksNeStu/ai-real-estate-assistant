@@ -311,6 +311,24 @@ export {
   updateClient,
 } from './clients';
 
+// Valuations from registered deeds, and the letterhead they go out under
+export {
+  createValuation,
+  deleteValuation,
+  getBrand,
+  getValuation,
+  leaveDeedOut,
+  listValuations,
+  removeBrandLogo,
+  setBrandLogo,
+  shareValuation,
+  sharedValuationPaper,
+  stopSharingValuation,
+  takeDeedBackIn,
+  updateBrand,
+  valuationPaper,
+} from './deed-valuations';
+
 // The workspace of an agent: own properties, and the shortlists they send
 export {
   addPhoto,

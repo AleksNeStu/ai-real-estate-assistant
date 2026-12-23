@@ -14,9 +14,13 @@ export function dayAhead(count: number, now = new Date()): string {
 }
 
 /** A day in the words of the reader. It is the same day wherever they are. */
-export const dayInWords = (day: string, locale: string): string =>
+export const dayInWords = (
+  day: string,
+  locale: string,
+  dateStyle: 'full' | 'long' = 'full'
+): string =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString(resolveLocale(locale), {
-    dateStyle: 'full',
+    dateStyle,
     timeZone: 'UTC',
   });
 

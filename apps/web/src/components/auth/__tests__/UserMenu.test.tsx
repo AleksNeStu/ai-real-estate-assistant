@@ -96,6 +96,7 @@ describe('UserMenu for an account', () => {
     ['Today', '/en/workspace/today'],
     ['Clients', '/en/workspace/clients'],
     ['My listings', '/en/workspace'],
+    ['Valuations', '/en/workspace/valuations'],
     ['Leads', '/en/leads'],
     ['Documents', '/en/documents'],
     ['Agent analytics', '/en/agent-analytics'],

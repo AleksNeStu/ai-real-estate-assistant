@@ -4588,7 +4588,8 @@
       "settings": "Ustawienia",
       "admin": "Administracja",
       "today": "Dzisiaj",
-      "clients": "Klienci"
+      "clients": "Klienci",
+      "valuations": "Wyceny"
     },
     "landing": {
       "features": "Co potrafi",
@@ -5290,6 +5291,56 @@
       "currency": "Cena w innej walucie",
       "sent": "Już wysłano",
       "liked": "Klientowi się podoba"
+    },
+    "valuations": {
+      "title": "Wyceny",
+      "description": "Ile warte jest mieszkanie, na podstawie transakcji, które każdy może sprawdzić w rejestrze.",
+      "new": "Wyceń mieszkanie",
+      "street": "Ulica",
+      "number": "Numer",
+      "market": "Porównaj z",
+      "markets": {
+        "secondary": "Rynek wtórny",
+        "primary": "Sprzedaż od deweloperów",
+        "any": "Jedno i drugie"
+      },
+      "streetHint": "Z ulicą bierzemy najbliższe transakcje. Bez niej, albo gdy rejestr jej nie zna, porównujemy całe miasto.",
+      "count": "Wyceń mieszkanie",
+      "counting": "Czytamy rejestr…",
+      "made": "Wcześniejsze wyceny",
+      "empty": "Nie masz jeszcze wycen.",
+      "more": "Pokaż jeszcze {count}",
+      "noNumber": "Za mało danych",
+      "linkOn": "link działa",
+      "copyLink": "Kopiuj link",
+      "copied": "Skopiowano",
+      "takeBack": "Wyłącz link",
+      "paper": {
+        "pl": "PDF po polsku",
+        "en": "PDF po angielsku"
+      },
+      "leaveOut": "Pomiń",
+      "takeBackIn": "Przywróć",
+      "reason": "Dlaczego nie jest porównywalna?",
+      "reasonHint": "Czytelnik raportu zobaczy to obok transakcji.",
+      "reasonExample": "Sprzedaż w rodzinie",
+      "delete": "Usuń wycenę",
+      "deleteTitle": "Usunąć tę wycenę?",
+      "deleteHint": "Jej link od razu przestanie działać.",
+      "keep": "Zostaw",
+      "brand": {
+        "open": "Nagłówek raportu",
+        "title": "Nagłówek raportu",
+        "hint": "Widać go na górze każdego raportu, także tych już wysłanych.",
+        "company": "Firma",
+        "person": "Imię i nazwisko",
+        "phone": "Telefon",
+        "email": "E-mail",
+        "logo": "Logo",
+        "logoHint": "JPEG, PNG lub WebP, do 5 MB.",
+        "hasLogo": "Logo jest ustawione. Wybierz plik, aby je zmienić.",
+        "removeLogo": "Usuń logo"
+      }
     }
   },
   "shortlist": {
@@ -5322,5 +5373,37 @@
     "confirmed": "Potwierdzona {date}",
     "empty": "Na tej liście nie ma już ofert.",
     "emptyHint": "Zapytaj pośrednika, który ją wysłał, co nowego."
+  },
+  "valuationReport": {
+    "title": "Wycena na podstawie zarejestrowanych transakcji",
+    "flat": "Mieszkanie {area} m², stan na {day}",
+    "estimate": "Szacunkowa wartość",
+    "range": "Przedział",
+    "perSqm": "Za metr kwadratowy",
+    "tooFew": "Za mało danych",
+    "tooFewText": "Liczba porównywalnych transakcji w rejestrze: {count}. Poniżej {enough} nie podajemy wartości: byłaby zgadywaniem.",
+    "how": "Jak to policzono",
+    "howText": "Wartość to środkowa cena za metr z transakcji wymienionych niżej (jest ich {count}), pomnożona przez {area} m². To transakcje najbardziej podobne do tego mieszkania: do 5 km, do 30% większe lub mniejsze, z ostatnich dwóch lat. Przedział obejmuje te same transakcje od dziesiątego do dziewięćdziesiątego percentyla. Żaden model nie bierze w tym udziału.",
+    "markets": {
+      "secondary": "Tylko rynek wtórny.",
+      "primary": "Tylko sprzedaż od deweloperów.",
+      "any": "Rynek wtórny i pierwotny razem."
+    },
+    "notLocated": "Nie znaleziono tej ulicy w rejestrze, więc porównano całe miasto, bez podawania odległości.",
+    "accuracy": "Wyceniliśmy {tested} prawdziwych transakcji z tego powiatu tak, jakby jeszcze się nie odbyły. Połowa wycen różniła się od zapłaconej ceny o nie więcej niż {error}. W {inside} na 100 transakcji cena mieściła się w przedziale.",
+    "deeds": "{count, plural, one {Transakcja, na której się opiera} few {# transakcje, na których się opiera} many {# transakcji, na których się opiera} other {# transakcji, na których się opiera}}",
+    "leftOut": "Pominięte przez agenta",
+    "spare": "{count, plural, one {Jeszcze # transakcja zastąpi pominiętą} few {Jeszcze # transakcje zastąpią pominięte} many {Jeszcze # transakcji zastąpi pominięte} other {Jeszcze # transakcji zastąpi pominięte}}",
+    "because": "Pominięto: {reason}",
+    "rooms": "{count, plural, one {# pokój} few {# pokoje} many {# pokoi} other {# pokoju}}",
+    "distance": "{metres} m stąd",
+    "each": "{price} za m²",
+    "source": "Źródło: Rejestr Cen Nieruchomości, publiczny rejestr cen z aktów notarialnych. Odległości w linii prostej.",
+    "notice": "To informacja o rynku, a nie operat szacunkowy rzeczoznawcy majątkowego. Nie uwzględnia stanu mieszkania.",
+    "download": "Pobierz PDF",
+    "missing": "Ten link nie otwiera wyceny.",
+    "missingHint": "Został wyłączony. Poproś agenta o nowy.",
+    "unreachable": "Nie można teraz otworzyć wyceny.",
+    "unreachableHint": "Spróbuj ponownie za minutę."
   }
 }
