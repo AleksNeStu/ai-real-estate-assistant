@@ -31,7 +31,7 @@ async def test_the_funnel_counts_the_leads_assigned_to_one_agent(
     lead = Lead(visitor_id="visitor-funnel-1", status="new", current_score=90)
     db_session.add(lead)
     await db_session.flush()
-    db_session.add(AgentAssignment(lead_id=lead.id, agent_id=agent))
+    db_session.add(AgentAssignment(lead_id=lead.id, agent_id=agent, is_primary=True))
     await db_session.flush()
 
     funnel = await PrioritizedLeadScoringService(db_session).get_agent_funnel(agent)

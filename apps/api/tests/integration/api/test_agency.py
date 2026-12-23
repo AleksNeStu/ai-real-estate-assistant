@@ -43,7 +43,8 @@ async def _seen(site, person: str) -> dict:
 
 
 async def _member(site, name: str) -> str:
-    return next(m["id"] for m in (await _seen(site, "olga"))["members"] if m["name"] == name)
+    members = (await _seen(site, "olga"))["members"]
+    return str(next(m["id"] for m in members if m["name"] == name))
 
 
 def _code(response) -> tuple[int, str]:
