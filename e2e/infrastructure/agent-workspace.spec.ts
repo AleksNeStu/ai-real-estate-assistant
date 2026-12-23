@@ -6,10 +6,10 @@
  * address. Whoever runs the installation opens the agency and sends a link; the
  * agent joins, a colleague sees their listing, and a viewer changes nothing.
  *
- * The stack and this test get the same `ADMIN_EMAILS`, with one address in it.
+ * The stack is started with the address of STACK_OWNER_EMAIL as its administrator.
  *
  * Run with:
- *   E2E_STACK=true ADMIN_EMAILS=... STACK_FRONTEND_URL=... PLAYWRIGHT_BASE_URL=... \
+ *   E2E_STACK=true STACK_OWNER_EMAIL=... STACK_FRONTEND_URL=... PLAYWRIGHT_BASE_URL=... \
  *   npx playwright test agent-workspace --project=desktop-chromium
  */
 
@@ -20,11 +20,11 @@ import { looksRight } from './looks-right';
 const FRONTEND_URL = process.env.STACK_FRONTEND_URL || 'http://localhost:3082';
 const API = `${FRONTEND_URL}/api/v1`;
 
-const OWNER = process.env.ADMIN_EMAILS ?? '';
+const OWNER = process.env.STACK_OWNER_EMAIL ?? '';
 
 test.skip(
   process.env.E2E_STACK !== 'true' || !OWNER,
-  'needs the Docker Compose stack (E2E_STACK=true) with one administrator (ADMIN_EMAILS)'
+  'needs the Docker Compose stack (E2E_STACK=true) and its administrator (STACK_OWNER_EMAIL)'
 );
 
 const RUN = Date.now();

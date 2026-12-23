@@ -964,12 +964,13 @@ jobs:
           FORCE_HTTPS: 'false'
           # Whoever runs the installation opens its agency. The stack above has
           # no administrator: its admin API is opened with the key alone.
-          ADMIN_EMAILS: owner@example.com
+          STACK_OWNER_EMAIL: owner@example.com
           STACK_FRONTEND_URL: http://localhost:3082
           PLAYWRIGHT_BASE_URL: http://localhost:3082
           PLAYWRIGHT_START_WEB: 'false'
         run: |
           compose="docker compose -f deploy/compose/docker-compose.yml"
+          export ADMIN_EMAILS="$STACK_OWNER_EMAIL"
           $compose --profile postgres up -d --wait --wait-timeout 120 postgres
           $compose up -d --no-deps --no-build --force-recreate --wait --wait-timeout 240 backend
           npx playwright test agent-shortlist agent-workspace --project=desktop-chromium

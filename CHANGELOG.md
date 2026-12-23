@@ -15,8 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   like; the agent sees it, and can turn the link off. The listings stay private:
   neither the search nor the assistant shows them.
 - **An agency with owners, agents and viewers.** Whoever runs the installation opens
-  it (`ADMIN_EMAILS`), and an owner lets each person in with a link that works once,
-  with or without mail. Colleagues see each other's listings; leads, shortlists and
+  it, and an owner lets each person in with a link that works once, with or without
+  mail (see the user guide). Colleagues see each other's listings; leads, shortlists and
   documents stay with their agent. A viewer changes nothing.
 - **Every page of an agent is in the menu of the account**: listings, leads,
   documents, analytics, the agency, favorites and saved searches. An agent who signs
