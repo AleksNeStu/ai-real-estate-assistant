@@ -167,7 +167,7 @@ async def test_who_may_not_touch_the_agency(db_session, people, olga):
 
 async def test_a_link_is_seen_taken_back_and_counted(db_session, olga, monkeypatch):
     token = await _link(db_session, olga, "viewer")
-    seen = await agency.see_invitation(token, user=olga, session=db_session)
+    seen = await agency.see_invitation(AgencyJoin(token=token), user=olga, session=db_session)
     assert (seen.agency_name, seen.role) == ("Dom", "viewer")
 
     monkeypatch.setattr(agency, "MAX_INVITATIONS", 1)
@@ -175,7 +175,7 @@ async def test_a_link_is_seen_taken_back_and_counted(db_session, olga, monkeypat
 
     [waiting] = (await agency.get_agency(agent=olga, session=db_session)).invitations
     await agency.take_invitation_back(waiting.id, agent=olga, session=db_session)
-    gone = agency.see_invitation(token, user=olga, session=db_session)
+    gone = agency.see_invitation(AgencyJoin(token=token), user=olga, session=db_session)
     assert await _refused(gone) == "no_invitation"
 
 

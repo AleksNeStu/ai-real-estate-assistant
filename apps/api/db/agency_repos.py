@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.security_utils import hash_fingerprint
 from db.models import Agency, AgencyInvitation, AgencyMember, AgentProperty, User
-from db.workspace_repos import newest_page, with_words
+from db.workspace_repos import NEWEST_FIRST, has_words
 
 OWNER, AGENT, VIEWER = "owner", "agent", "viewer"
 
@@ -49,11 +49,12 @@ class AgencyRepository:
         )
 
     async def membership(self, user_id: str) -> Optional[AgencyMember]:
-        return await self.session.scalar(
+        found: Optional[AgencyMember] = await self.session.scalar(
             select(AgencyMember)
             .where(AgencyMember.user_id == user_id)
             .execution_options(populate_existing=True)
         )
+        return found
 
     async def add(self, agency_id: str, user_id: str, role: str) -> AgencyMember:
         member = AgencyMember(agency_id=agency_id, user_id=user_id, role=role)
@@ -72,11 +73,12 @@ class AgencyRepository:
 
     async def member(self, agency_id: str, member_id: str) -> Optional[AgencyMember]:
         """One of this agency's people. Anybody else is not there."""
-        return await self.session.scalar(
+        found: Optional[AgencyMember] = await self.session.scalar(
             select(AgencyMember)
             .where(AgencyMember.id == member_id, AgencyMember.agency_id == agency_id)
             .execution_options(populate_existing=True)
         )
+        return found
 
     async def remove(self, member: AgencyMember) -> None:
         await self.session.execute(delete(AgencyMember).where(AgencyMember.id == member.id))
@@ -116,7 +118,7 @@ class AgencyRepository:
 
     async def invitation(self, token: str) -> Optional[AgencyInvitation]:
         """The invitation behind a link, while whoever made it is still an owner."""
-        return await self.session.scalar(
+        found: Optional[AgencyInvitation] = await self.session.scalar(
             select(AgencyInvitation)
             .join(AgencyMember, AgencyMember.id == AgencyInvitation.invited_by)
             .where(
@@ -125,6 +127,7 @@ class AgencyRepository:
                 _open_now(),
             )
         )
+        return found
 
     async def take_back(self, agency_id: str, invitation_id: str) -> bool:
         """Whether there was one to take. The one who deletes it is the one who has it."""
@@ -139,14 +142,18 @@ class AgencyRepository:
         self, me: AgencyMember, words: Optional[str], limit: int, offset: int
     ) -> tuple[list[tuple[AgentProperty, Optional[str]]], int]:
         """What the others have, each with the name of its agent."""
-        theirs = with_words(
+        theirs = (
             select(AgentProperty, User.full_name)
             .join(User, User.id == AgentProperty.user_id)
             .join(AgencyMember, AgencyMember.user_id == AgentProperty.user_id)
-            .where(AgencyMember.agency_id == me.agency_id, AgencyMember.id != me.id),
-            words,
+            .where(
+                AgencyMember.agency_id == me.agency_id, AgencyMember.id != me.id, has_words(words)
+            )
         )
-        rows, total = await newest_page(self.session, theirs, limit, offset)
+        total = await self.session.scalar(select(func.count()).select_from(theirs.subquery())) or 0
+        rows = await self.session.execute(
+            theirs.order_by(*NEWEST_FIRST).limit(limit).offset(offset)
+        )
         return [(row[0], row[1]) for row in rows], total
 
 

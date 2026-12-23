@@ -124,15 +124,15 @@ async def test_a_link_shows_what_it_opens_and_works_once(site, db_session):
     stored = await db_session.scalar(select(AgencyInvitation.token_hash))
     assert token not in stored
 
-    shown = await site.as_("carl", "GET", f"/agency/join/{token}")
+    shown = await site.as_("carl", "POST", "/agency/join/preview", json={"token": token})
     assert shown.json() == {"agency_name": "Dom i Klucz", "role": "viewer"}
 
     joined = await site.as_("carl", "POST", "/agency/join", json={"token": token})
     assert (joined.status_code, joined.json()["my_role"]) == (200, "viewer")
     assert site.people["carl"].role == "agent"
 
-    for request in (("GET", f"/agency/join/{token}"), ("POST", "/agency/join")):
-        again = await site.as_("anna", *request, json={"token": token})
+    for path in ("/agency/join/preview", "/agency/join"):
+        again = await site.as_("anna", "POST", path, json={"token": token})
         assert _code(again) == (404, "no_invitation")
 
 
@@ -167,7 +167,8 @@ async def test_a_link_can_be_taken_back(site):
     response = await site.as_("olga", "DELETE", f"/agency/invitations/{waiting['id']}")
 
     assert response.status_code == 204
-    assert (await site.as_("anna", "GET", f"/agency/join/{token}")).status_code == 404
+    seen = await site.as_("anna", "POST", "/agency/join/preview", json={"token": token})
+    assert seen.status_code == 404
     gone = await site.as_("olga", "DELETE", f"/agency/invitations/{waiting['id']}")
     assert _code(gone) == (404, "no_invitation")
 
@@ -294,3 +295,8 @@ async def test_an_agent_who_deleted_their_account_is_no_member(site, db_session)
     await db_session.flush()
 
     assert [m["name"] for m in (await _seen(site, "olga"))["members"]] == ["Olga"]
+
+
+async def test_no_address_carries_the_secret_of_a_link():
+    """An address is written down: by the server, by a proxy, in the record of actions."""
+    assert not [route.path for route in agency.router.routes if "token" in route.path]

@@ -274,15 +274,20 @@ async def _invitation(token: str, agencies: AgencyRepository) -> AgencyInvitatio
     return invitation
 
 
-@router.get(
-    "/join/{token}", response_model=AgencyInvitationPreview, summary="See what a link opens"
+@router.post(
+    "/join/preview", response_model=AgencyInvitationPreview, summary="See what a link opens"
 )
 async def see_invitation(
-    token: str,
+    body: AgencyJoin,
     user: User = Depends(get_current_active_user),
     session: AsyncSession = Depends(get_db),
 ) -> AgencyInvitationPreview:
-    invitation = await _invitation(token, AgencyRepository(session))
+    """What accepting the link would do. It changes nothing.
+
+    The secret is in the body, here and below: an address is written down by the
+    server, by a proxy and in the record of actions.
+    """
+    invitation = await _invitation(body.token, AgencyRepository(session))
     return AgencyInvitationPreview(agency_name=invitation.agency.name, role=invitation.role)
 
 
@@ -292,10 +297,7 @@ async def join_agency(
     user: User = Depends(get_current_active_user),
     session: AsyncSession = Depends(get_db),
 ) -> AgencyResponse:
-    """Join the agency. The link is used up, and an account without a workspace gets one.
-
-    The secret is in the body: a path is written down in the record of actions.
-    """
+    """Join the agency. The link is used up, and an account without a workspace gets one."""
     agencies = AgencyRepository(session)
     if await agencies.membership(user.id):
         raise _refusal("already_member")

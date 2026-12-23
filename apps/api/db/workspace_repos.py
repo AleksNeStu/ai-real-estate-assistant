@@ -3,7 +3,7 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any, Optional, Sequence
 
-from sqlalchemy import Row, Select, func, or_, select
+from sqlalchemy import ColumnElement, func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -31,24 +31,15 @@ def read_facts(row: AgentProperty) -> dict[str, Any]:
     return {**row.details, **{name: getattr(row, name) for name in _COLUMNS}, "id": row.id}
 
 
-def with_words[*T](query: Select[*T], words: Optional[str]) -> Select[*T]:
-    """Only the properties whose title, place or number has these words."""
+NEWEST_FIRST = (AgentProperty.created_at.desc(), AgentProperty.id)
+
+
+def has_words(words: Optional[str]) -> ColumnElement[bool]:
+    """The title, the place or the number has these words. No words, no condition."""
     if not words:
-        return query
+        return true()
     fields = ("title", "address", "city", "district", "reference")
-    return query.where(
-        or_(*(getattr(AgentProperty, name).icontains(words, autoescape=True) for name in fields))
-    )
-
-
-async def newest_page[*T](
-    session: AsyncSession, query: Select[*T], limit: int, offset: int
-) -> tuple[Sequence[Row[*T]], int]:
-    """The newest properties first, and how many there are in all."""
-    counted = query.with_only_columns(AgentProperty.id).subquery()
-    total = await session.scalar(select(func.count()).select_from(counted)) or 0
-    newest = query.order_by(AgentProperty.created_at.desc(), AgentProperty.id)
-    return (await session.execute(newest.limit(limit).offset(offset))).all(), total
+    return or_(*(getattr(AgentProperty, name).icontains(words, autoescape=True) for name in fields))
 
 
 class AgentPropertyRepository:
@@ -88,9 +79,10 @@ class AgentPropertyRepository:
         self, words: Optional[str], limit: int, offset: int
     ) -> tuple[list[AgentProperty], int]:
         """The newest first, and how many there are in all."""
-        mine = with_words(select(AgentProperty).where(AgentProperty.user_id == self.user_id), words)
-        rows, total = await newest_page(self.session, mine, limit, offset)
-        return [row[0] for row in rows], total
+        mine = select(AgentProperty).where(AgentProperty.user_id == self.user_id, has_words(words))
+        total = await self.session.scalar(select(func.count()).select_from(mine.subquery())) or 0
+        rows = await self.session.scalars(mine.order_by(*NEWEST_FIRST).limit(limit).offset(offset))
+        return list(rows), total
 
     async def by_ids(self, ids: Sequence[str]) -> list[AgentProperty]:
         """In the order they were asked for. One that is not this agent's is missing."""

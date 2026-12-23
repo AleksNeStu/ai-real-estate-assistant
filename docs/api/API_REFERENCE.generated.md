@@ -552,7 +552,7 @@ The owner sends the link themselves, so it works where no mail is set up.
 
 **Tags**: Agent workspace
 
-Join the agency. The link is used up, and an account without a workspace gets one. The secret is in the body: a path is written down in the record of actions.
+Join the agency. The link is used up, and an account without a workspace gets one.
 
 **Parameters**
 
@@ -572,18 +572,24 @@ Join the agency. The link is used up, and an account without a workspace gets on
 | 200 | Successful Response | AgencyResponse |
 | 422 | Validation Error | HTTPValidationError |
 
-## GET /api/v1/agency/join/{token}
+## POST /api/v1/agency/join/preview
 
 **Summary**: See what a link opens
 
 **Tags**: Agent workspace
 
+What accepting the link would do. It changes nothing. The secret is in the body, here and below: an address is written down by the server, by a proxy and in the record of actions.
+
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| token | path | string | yes |  |
 | access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: AgencyJoin
 
 **Responses**
 

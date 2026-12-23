@@ -32,8 +32,8 @@ it.each<[string, () => Promise<unknown>, string, string, unknown]>([
   ['reads the agency', () => getAgency(), 'GET', '/agency', undefined],
   ['opens it', () => openAgency('Dom'), 'POST', '/agency', { name: 'Dom' }],
   ['makes a link', () => inviteToAgency('viewer'), 'POST', '/agency/invitations', { role: 'viewer' }],
-  ['looks at a link', () => seeInvitation('a/b'), 'GET', '/agency/join/a%2Fb', undefined],
-  // The secret goes in the body: an address is written down in the record of actions.
+  // The secret goes in the body: an address is written down on its way.
+  ['looks at a link', () => seeInvitation('secret'), 'POST', '/agency/join/preview', { token: 'secret' }],
   ['accepts a link', () => joinAgency('secret'), 'POST', '/agency/join', { token: 'secret' }],
   [
     'changes a role',

@@ -37,9 +37,9 @@ export const inviteToAgency = (role: InvitedRole) =>
 export const takeInvitationBack = (id: string) =>
   send<void>(`/agency/invitations/${encodeURIComponent(id)}`, 'DELETE');
 
-/** What a link opens, before it is accepted. */
+/** What a link opens, before it is accepted. The secret stays out of the address. */
 export const seeInvitation = (token: string) =>
-  send<AgencyInvitationPreview>(`/agency/join/${encodeURIComponent(token)}`);
+  send<AgencyInvitationPreview>('/agency/join/preview', 'POST', { token });
 
 export const joinAgency = (token: string) => send<Agency>('/agency/join', 'POST', { token });
 
