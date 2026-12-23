@@ -48,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Nobody is signed out after fifteen minutes any more.** The token of a session was
   never renewed, so a form filled in slowly could not be saved and a reload showed a
   visitor. A session now lasts as long as `JWT_REFRESH_TOKEN_EXPIRE_DAYS` says (7).
+- A request or a file over the limit is refused with 413 and the limit. It was answered
+  with an error of the server.
 - **A lead that moved to another agent leaves the one who had it.** Its name, address
   and telephone stayed in the list of the former agent.
 - **A sign-in ends on this site.** The page to go back to was taken from the link as

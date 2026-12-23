@@ -14,7 +14,8 @@ Configurable via environment variables:
 import logging
 from typing import Callable
 
-from fastapi import HTTPException, Request, Response, status
+from fastapi import Request, Response, status
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from config.settings import get_settings
@@ -64,8 +65,6 @@ class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
         Returns:
             Response or 413 error if size limit exceeded
 
-        Raises:
-            HTTPException: If request size exceeds limits
         """
         # Determine appropriate size limit based on content type
         content_type = request.headers.get("content-type", "")
@@ -81,24 +80,21 @@ class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
             max_size = self.max_body_size_bytes
 
         # Check content-length header first (fast path)
-        content_length = request.headers.get("content-length")
-        if content_length:
-            try:
-                content_length_int = int(content_length)
-                if content_length_int > max_size:
-                    logger.warning(
-                        "Request size limit exceeded: content_length=%d, max_size=%d, path=%s",
-                        content_length_int,
-                        max_size,
-                        path,
-                    )
-                    raise HTTPException(
-                        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                        detail=f"Request too large. Maximum size is {max_size // (1024 * 1024)}MB.",
-                    )
-            except ValueError:
-                # Invalid content-length header, proceed with body check
-                pass
+        declared = request.headers.get("content-length", "")
+        if declared.isdigit() and int(declared) > max_size:
+            logger.warning(
+                "Request size limit exceeded: content_length=%d, max_size=%d, path=%s",
+                int(declared),
+                max_size,
+                path,
+            )
+            # Returned and not raised: nothing above a middleware turns an exception
+            # into an answer, so the caller got a 500.
+            message = f"Request too large. Maximum size is {max_size // (1024 * 1024)}MB."
+            return JSONResponse(
+                {"detail": {"code": "request_too_large", "message": message}},
+                status.HTTP_413_CONTENT_TOO_LARGE,
+            )
 
         # For requests without content-length or for multipart, let Starlette handle it
         # Starlette will raise a 413 if body exceeds internal limits
