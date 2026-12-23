@@ -40,7 +40,7 @@ class AgentPropertyRepository:
 
     async def count(self) -> int:
         mine = select(func.count(AgentProperty.id)).where(AgentProperty.user_id == self.user_id)
-        return await self.session.scalar(mine) or 0
+        return int(await self.session.scalar(mine) or 0)
 
     async def known(self, keys: Sequence[str]) -> set[str]:
         """Which of these rows came in before."""
@@ -120,30 +120,33 @@ class ShortlistRepository:
         return shortlist
 
     async def own(self, shortlist_id: str, user_id: str) -> Optional[Shortlist]:
-        return await self.session.scalar(
+        found = await self.session.execute(
             select(Shortlist)
             .where(Shortlist.id == shortlist_id, Shortlist.user_id == user_id)
             .options(_WITH_ITEMS)
             .execution_options(populate_existing=True)
         )
+        return found.scalar_one_or_none()
 
     async def shared(self, token: str) -> Optional[Shortlist]:
         """The shortlist behind a link, for anyone who has the link."""
-        return await self.session.scalar(
+        found = await self.session.execute(
             select(Shortlist)
             .where(Shortlist.share_token == token)
             .options(_WITH_ITEMS)
             .execution_options(populate_existing=True)
         )
+        return found.scalar_one_or_none()
 
     async def shared_item(self, token: str, item_id: str) -> Optional[ShortlistItem]:
         """A line of the shortlist behind the link. Another list's line is not there."""
-        return await self.session.scalar(
+        found = await self.session.execute(
             select(ShortlistItem)
             .join(Shortlist, Shortlist.id == ShortlistItem.shortlist_id)
             .where(Shortlist.share_token == token, ShortlistItem.id == item_id)
             .options(selectinload(ShortlistItem.property))
         )
+        return found.scalar_one_or_none()
 
     async def summaries(
         self, user_id: str, limit: int, offset: int

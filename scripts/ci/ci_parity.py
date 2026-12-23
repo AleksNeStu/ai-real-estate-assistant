@@ -157,6 +157,10 @@ def build_pip_audit_cmd(python_exe: str) -> list[str]:
         "PYSEC-2026-4405",
         "--ignore-vuln",
         "PYSEC-2026-4406",
+        # Pillow's ImageMath. Nothing here or in what is installed calls it;
+        # no fixed release exists. See docs/security/accepted-risks.md.
+        "--ignore-vuln",
+        "CVE-2026-137940",
     ]
 
 
