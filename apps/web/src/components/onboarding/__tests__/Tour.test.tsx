@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 
+import { REPLAY_TOUR_EVENT } from '../replay-tour';
 import { OnboardingTour } from '../Tour';
 import { setConsent } from '@/lib/consent';
 
@@ -49,13 +50,30 @@ describe('OnboardingTour and the cookie banner', () => {
     expect(screen.getByRole('button', { name: /skip/i })).toBeInTheDocument();
   });
 
-  it('never shows on the landing', () => {
-    mockPathname = '/';
+  it.each(['/', '/settings', '/leads'])('does not start by itself on %s', (path) => {
+    mockPathname = path;
     setConsent(true);
     render(<OnboardingTour />);
     act(() => {
       jest.advanceTimersByTime(5000);
     });
     expect(screen.queryByRole('button', { name: /skip/i })).not.toBeInTheDocument();
+  });
+
+  it('goes away with the search page, and the footer link brings it back anywhere', () => {
+    setConsent(true);
+    const { rerender } = render(<OnboardingTour />);
+    act(() => {
+      jest.advanceTimersByTime(1600);
+    });
+
+    mockPathname = '/settings';
+    rerender(<OnboardingTour />);
+    expect(screen.queryByRole('button', { name: /skip/i })).not.toBeInTheDocument();
+
+    act(() => {
+      window.dispatchEvent(new Event(REPLAY_TOUR_EVENT));
+    });
+    expect(screen.getByRole('button', { name: /skip/i })).toBeInTheDocument();
   });
 });

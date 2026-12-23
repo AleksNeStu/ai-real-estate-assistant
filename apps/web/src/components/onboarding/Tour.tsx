@@ -44,7 +44,7 @@ interface TourStep extends TourStepConfig {
  * Onboarding tour shown to first-time visitors.
  *
  * Behavior:
- *  - Never shown on the landing (the marketing route); only inside the app.
+ *  - Starts by itself on the search page only; the footer link starts it anywhere.
  *  - Hidden until 1.5 s after mount (lets the page render first).
  *  - 3 steps with a visible counter, Next / Skip / Done actions.
  *  - A dismissed tour comes back from the footer link (REPLAY_TOUR_EVENT).
@@ -62,14 +62,16 @@ export function OnboardingTour() {
   }));
   const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
-  // The landing is the page that asks the visitor one question: the search
-  // box. A tour that walks through the app belongs inside the app, so on the
-  // marketing route it never starts (and never takes the bottom of the
-  // screen from the cookie notice).
-  const onLanding = (usePathname() || '/') === '/';
+  // It starts by itself where its first step is. On a settings page or a report
+  // it explained the search and covered half of a phone.
+  const startsHere = usePathname() === '/search';
 
   useEffect(() => {
-    if (typeof window === 'undefined' || onLanding) return;
+    if (typeof window === 'undefined') return;
+    if (!startsHere) {
+      setShow(false);
+      return;
+    }
     try {
       const dismissed = window.localStorage.getItem(STORAGE_KEY);
       if (dismissed) return;
@@ -94,7 +96,7 @@ export function OnboardingTour() {
       stop();
       window.clearTimeout(timer);
     };
-  }, [onLanding]);
+  }, [startsHere]);
 
   // The way back: a dismissed tour is not a lost tour. The footer link sends
   // the replay event, and the tour starts again from its first step.
@@ -135,7 +137,7 @@ export function OnboardingTour() {
     }
   }, [step, dismiss]);
 
-  if (!show || onLanding) return null;
+  if (!show) return null;
 
   const current = steps[step];
   const Icon = current.icon;
