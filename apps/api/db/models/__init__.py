@@ -35,6 +35,10 @@ from .collections import (
     FilterPresetDB,
     SavedSearchDB,
 )
+from .deed_valuations import (
+    AgentBrand,
+    DeedValuation,
+)
 from .documents import (
     DocumentDB,
     DocumentTemplateDB,
@@ -93,6 +97,7 @@ __all__ = [
     "AgencyInvitation",
     "AgencyMember",
     "AgentAssignment",
+    "AgentBrand",
     "AgentGoal",
     "AgentInquiry",
     "AgentListing",
@@ -110,6 +115,7 @@ __all__ = [
     "DataSourceDB",
     "DataSourceSyncHistory",
     "Deal",
+    "DeedValuation",
     "DocumentDB",
     "DocumentTemplateDB",
     "KnowledgeChunk",

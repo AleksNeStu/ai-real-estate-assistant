@@ -1,0 +1,635 @@
+{
+ "measured_on": "2026-12-23",
+ "tested": 11387,
+ "answered": 0.945,
+ "median_error": 0.15,
+ "within_10": 0.36,
+ "within_20": 0.616,
+ "in_range": 0.727,
+ "counties": {
+  "0201": {
+   "tested": 151,
+   "answered": 0.728,
+   "median_error": 0.165,
+   "within_10": 0.3,
+   "within_20": 0.582,
+   "in_range": 0.7
+  },
+  "0206": {
+   "tested": 111,
+   "answered": 0.297,
+   "median_error": 0.366,
+   "within_10": 0.091,
+   "within_20": 0.333,
+   "in_range": 0.818
+  },
+  "0207": {
+   "tested": 120,
+   "answered": 0.783,
+   "median_error": 0.242,
+   "within_10": 0.277,
+   "within_20": 0.415,
+   "in_range": 0.755
+  },
+  "0208": {
+   "tested": 200,
+   "answered": 0.97,
+   "median_error": 0.234,
+   "within_10": 0.186,
+   "within_20": 0.418,
+   "in_range": 0.758
+  },
+  "0209": {
+   "tested": 86,
+   "answered": 0.86,
+   "median_error": 0.207,
+   "within_10": 0.216,
+   "within_20": 0.459,
+   "in_range": 0.716
+  },
+  "0210": {
+   "tested": 132,
+   "answered": 0.97,
+   "median_error": 0.217,
+   "within_10": 0.203,
+   "within_20": 0.469,
+   "in_range": 0.695
+  },
+  "0211": {
+   "tested": 173,
+   "answered": 0.983,
+   "median_error": 0.168,
+   "within_10": 0.312,
+   "within_20": 0.571,
+   "in_range": 0.747
+  },
+  "0212": {
+   "tested": 84,
+   "answered": 0.857,
+   "median_error": 0.226,
+   "within_10": 0.292,
+   "within_20": 0.458,
+   "in_range": 0.833
+  },
+  "0213": {
+   "tested": 57,
+   "answered": 0.842,
+   "median_error": 0.256,
+   "within_10": 0.292,
+   "within_20": 0.396,
+   "in_range": 0.604
+  },
+  "0214": {
+   "tested": 192,
+   "answered": 0.953,
+   "median_error": 0.184,
+   "within_10": 0.306,
+   "within_20": 0.53,
+   "in_range": 0.732
+  },
+  "0215": {
+   "tested": 168,
+   "answered": 0.976,
+   "median_error": 0.112,
+   "within_10": 0.451,
+   "within_20": 0.732,
+   "in_range": 0.683
+  },
+  "0216": {
+   "tested": 131,
+   "answered": 0.954,
+   "median_error": 0.174,
+   "within_10": 0.28,
+   "within_20": 0.56,
+   "in_range": 0.72
+  },
+  "0219": {
+   "tested": 200,
+   "answered": 0.95,
+   "median_error": 0.215,
+   "within_10": 0.242,
+   "within_20": 0.468,
+   "in_range": 0.684
+  },
+  "0220": {
+   "tested": 122,
+   "answered": 0.869,
+   "median_error": 0.137,
+   "within_10": 0.387,
+   "within_20": 0.651,
+   "in_range": 0.792
+  },
+  "0221": {
+   "tested": 200,
+   "answered": 0.965,
+   "median_error": 0.228,
+   "within_10": 0.244,
+   "within_20": 0.44,
+   "in_range": 0.798
+  },
+  "0222": {
+   "tested": 144,
+   "answered": 0.889,
+   "median_error": 0.163,
+   "within_10": 0.328,
+   "within_20": 0.625,
+   "in_range": 0.719
+  },
+  "0223": {
+   "tested": 88,
+   "answered": 0.989,
+   "median_error": 0.101,
+   "within_10": 0.494,
+   "within_20": 0.747,
+   "in_range": 0.713
+  },
+  "0224": {
+   "tested": 140,
+   "answered": 0.893,
+   "median_error": 0.308,
+   "within_10": 0.176,
+   "within_20": 0.376,
+   "in_range": 0.728
+  },
+  "0225": {
+   "tested": 200,
+   "answered": 0.995,
+   "median_error": 0.176,
+   "within_10": 0.322,
+   "within_20": 0.563,
+   "in_range": 0.739
+  },
+  "0226": {
+   "tested": 74,
+   "answered": 0.892,
+   "median_error": 0.142,
+   "within_10": 0.318,
+   "within_20": 0.636,
+   "in_range": 0.773
+  },
+  "0261": {
+   "tested": 197,
+   "answered": 0.904,
+   "median_error": 0.225,
+   "within_10": 0.253,
+   "within_20": 0.466,
+   "in_range": 0.725
+  },
+  "0262": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.173,
+   "within_10": 0.29,
+   "within_20": 0.58,
+   "in_range": 0.71
+  },
+  "0264": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.102,
+   "within_10": 0.49,
+   "within_20": 0.735,
+   "in_range": 0.71
+  },
+  "0265": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.2,
+   "within_10": 0.265,
+   "within_20": 0.5,
+   "in_range": 0.685
+  },
+  "1206": {
+   "tested": 190,
+   "answered": 0.905,
+   "median_error": 0.114,
+   "within_10": 0.453,
+   "within_20": 0.744,
+   "in_range": 0.645
+  },
+  "1212": {
+   "tested": 104,
+   "answered": 0.971,
+   "median_error": 0.165,
+   "within_10": 0.287,
+   "within_20": 0.554,
+   "in_range": 0.604
+  },
+  "1213": {
+   "tested": 173,
+   "answered": 0.988,
+   "median_error": 0.14,
+   "within_10": 0.327,
+   "within_20": 0.678,
+   "in_range": 0.749
+  },
+  "1217": {
+   "tested": 83,
+   "answered": 1.0,
+   "median_error": 0.19,
+   "within_10": 0.313,
+   "within_20": 0.518,
+   "in_range": 0.699
+  },
+  "1218": {
+   "tested": 90,
+   "answered": 0.911,
+   "median_error": 0.182,
+   "within_10": 0.28,
+   "within_20": 0.524,
+   "in_range": 0.683
+  },
+  "1219": {
+   "tested": 64,
+   "answered": 0.969,
+   "median_error": 0.089,
+   "within_10": 0.532,
+   "within_20": 0.855,
+   "in_range": 0.71
+  },
+  "1261": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.096,
+   "within_10": 0.515,
+   "within_20": 0.8,
+   "in_range": 0.8
+  },
+  "1263": {
+   "tested": 60,
+   "answered": 1.0,
+   "median_error": 0.172,
+   "within_10": 0.3,
+   "within_20": 0.55,
+   "in_range": 0.783
+  },
+  "1412": {
+   "tested": 200,
+   "answered": 0.98,
+   "median_error": 0.102,
+   "within_10": 0.5,
+   "within_20": 0.73,
+   "in_range": 0.796
+  },
+  "1418": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.092,
+   "within_10": 0.545,
+   "within_20": 0.8,
+   "in_range": 0.735
+  },
+  "1421": {
+   "tested": 200,
+   "answered": 0.995,
+   "median_error": 0.085,
+   "within_10": 0.558,
+   "within_20": 0.749,
+   "in_range": 0.719
+  },
+  "1434": {
+   "tested": 200,
+   "answered": 0.995,
+   "median_error": 0.095,
+   "within_10": 0.528,
+   "within_20": 0.809,
+   "in_range": 0.729
+  },
+  "1438": {
+   "tested": 167,
+   "answered": 0.994,
+   "median_error": 0.168,
+   "within_10": 0.277,
+   "within_20": 0.56,
+   "in_range": 0.747
+  },
+  "1462": {
+   "tested": 200,
+   "answered": 0.995,
+   "median_error": 0.126,
+   "within_10": 0.392,
+   "within_20": 0.673,
+   "in_range": 0.739
+  },
+  "1465": {
+   "tested": 200,
+   "answered": 0.995,
+   "median_error": 0.084,
+   "within_10": 0.568,
+   "within_20": 0.799,
+   "in_range": 0.784
+  },
+  "2201": {
+   "tested": 105,
+   "answered": 0.848,
+   "median_error": 0.179,
+   "within_10": 0.404,
+   "within_20": 0.551,
+   "in_range": 0.73
+  },
+  "2205": {
+   "tested": 132,
+   "answered": 0.955,
+   "median_error": 0.125,
+   "within_10": 0.405,
+   "within_20": 0.754,
+   "in_range": 0.667
+  },
+  "2206": {
+   "tested": 63,
+   "answered": 0.825,
+   "median_error": 0.146,
+   "within_10": 0.385,
+   "within_20": 0.673,
+   "in_range": 0.75
+  },
+  "2208": {
+   "tested": 200,
+   "answered": 0.985,
+   "median_error": 0.153,
+   "within_10": 0.355,
+   "within_20": 0.609,
+   "in_range": 0.716
+  },
+  "2209": {
+   "tested": 200,
+   "answered": 0.93,
+   "median_error": 0.167,
+   "within_10": 0.274,
+   "within_20": 0.591,
+   "in_range": 0.715
+  },
+  "2210": {
+   "tested": 92,
+   "answered": 0.902,
+   "median_error": 0.15,
+   "within_10": 0.361,
+   "within_20": 0.651,
+   "in_range": 0.675
+  },
+  "2211": {
+   "tested": 200,
+   "answered": 0.92,
+   "median_error": 0.136,
+   "within_10": 0.408,
+   "within_20": 0.647,
+   "in_range": 0.696
+  },
+  "2212": {
+   "tested": 161,
+   "answered": 0.832,
+   "median_error": 0.154,
+   "within_10": 0.321,
+   "within_20": 0.612,
+   "in_range": 0.754
+  },
+  "2214": {
+   "tested": 200,
+   "answered": 0.985,
+   "median_error": 0.131,
+   "within_10": 0.381,
+   "within_20": 0.721,
+   "in_range": 0.766
+  },
+  "2215": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.086,
+   "within_10": 0.565,
+   "within_20": 0.765,
+   "in_range": 0.725
+  },
+  "2262": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.107,
+   "within_10": 0.46,
+   "within_20": 0.775,
+   "in_range": 0.79
+  },
+  "2263": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.165,
+   "within_10": 0.34,
+   "within_20": 0.615,
+   "in_range": 0.675
+  },
+  "2806": {
+   "tested": 200,
+   "answered": 0.945,
+   "median_error": 0.188,
+   "within_10": 0.254,
+   "within_20": 0.508,
+   "in_range": 0.714
+  },
+  "2861": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.158,
+   "within_10": 0.32,
+   "within_20": 0.595,
+   "in_range": 0.75
+  },
+  "2862": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.116,
+   "within_10": 0.44,
+   "within_20": 0.705,
+   "in_range": 0.725
+  },
+  "3001": {
+   "tested": 56,
+   "answered": 0.911,
+   "median_error": 0.145,
+   "within_10": 0.412,
+   "within_20": 0.588,
+   "in_range": 0.745
+  },
+  "3002": {
+   "tested": 112,
+   "answered": 0.902,
+   "median_error": 0.204,
+   "within_10": 0.277,
+   "within_20": 0.485,
+   "in_range": 0.762
+  },
+  "3003": {
+   "tested": 199,
+   "answered": 0.965,
+   "median_error": 0.185,
+   "within_10": 0.307,
+   "within_20": 0.536,
+   "in_range": 0.667
+  },
+  "3004": {
+   "tested": 51,
+   "answered": 0.824,
+   "median_error": 0.142,
+   "within_10": 0.381,
+   "within_20": 0.69,
+   "in_range": 0.738
+  },
+  "3009": {
+   "tested": 51,
+   "answered": 0.824,
+   "median_error": 0.181,
+   "within_10": 0.19,
+   "within_20": 0.571,
+   "in_range": 0.81
+  },
+  "3010": {
+   "tested": 70,
+   "answered": 1.0,
+   "median_error": 0.153,
+   "within_10": 0.314,
+   "within_20": 0.614,
+   "in_range": 0.729
+  },
+  "3011": {
+   "tested": 79,
+   "answered": 0.873,
+   "median_error": 0.208,
+   "within_10": 0.203,
+   "within_20": 0.464,
+   "in_range": 0.768
+  },
+  "3012": {
+   "tested": 75,
+   "answered": 0.947,
+   "median_error": 0.202,
+   "within_10": 0.268,
+   "within_20": 0.493,
+   "in_range": 0.789
+  },
+  "3013": {
+   "tested": 54,
+   "answered": 0.648,
+   "median_error": 0.232,
+   "within_10": 0.314,
+   "within_20": 0.486,
+   "in_range": 0.629
+  },
+  "3015": {
+   "tested": 68,
+   "answered": 0.897,
+   "median_error": 0.212,
+   "within_10": 0.213,
+   "within_20": 0.475,
+   "in_range": 0.705
+  },
+  "3016": {
+   "tested": 105,
+   "answered": 0.99,
+   "median_error": 0.149,
+   "within_10": 0.317,
+   "within_20": 0.635,
+   "in_range": 0.712
+  },
+  "3017": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.177,
+   "within_10": 0.3,
+   "within_20": 0.52,
+   "in_range": 0.735
+  },
+  "3019": {
+   "tested": 200,
+   "answered": 0.95,
+   "median_error": 0.142,
+   "within_10": 0.374,
+   "within_20": 0.616,
+   "in_range": 0.811
+  },
+  "3021": {
+   "tested": 200,
+   "answered": 0.995,
+   "median_error": 0.093,
+   "within_10": 0.533,
+   "within_20": 0.764,
+   "in_range": 0.633
+  },
+  "3023": {
+   "tested": 50,
+   "answered": 0.7,
+   "median_error": 0.14,
+   "within_10": 0.429,
+   "within_20": 0.686,
+   "in_range": 0.771
+  },
+  "3024": {
+   "tested": 123,
+   "answered": 0.846,
+   "median_error": 0.169,
+   "within_10": 0.26,
+   "within_20": 0.558,
+   "in_range": 0.74
+  },
+  "3027": {
+   "tested": 69,
+   "answered": 0.986,
+   "median_error": 0.136,
+   "within_10": 0.382,
+   "within_20": 0.691,
+   "in_range": 0.75
+  },
+  "3028": {
+   "tested": 75,
+   "answered": 0.88,
+   "median_error": 0.148,
+   "within_10": 0.303,
+   "within_20": 0.591,
+   "in_range": 0.667
+  },
+  "3030": {
+   "tested": 199,
+   "answered": 0.96,
+   "median_error": 0.123,
+   "within_10": 0.445,
+   "within_20": 0.654,
+   "in_range": 0.733
+  },
+  "3031": {
+   "tested": 140,
+   "answered": 0.864,
+   "median_error": 0.223,
+   "within_10": 0.19,
+   "within_20": 0.446,
+   "in_range": 0.694
+  },
+  "3061": {
+   "tested": 200,
+   "answered": 1.0,
+   "median_error": 0.182,
+   "within_10": 0.26,
+   "within_20": 0.525,
+   "in_range": 0.76
+  },
+  "3062": {
+   "tested": 200,
+   "answered": 0.99,
+   "median_error": 0.162,
+   "within_10": 0.323,
+   "within_20": 0.621,
+   "in_range": 0.697
+  },
+  "3063": {
+   "tested": 157,
+   "answered": 1.0,
+   "median_error": 0.165,
+   "within_10": 0.389,
+   "within_20": 0.535,
+   "in_range": 0.675
+  },
+  "3064": {
+   "tested": 200,
+   "answered": 0.995,
+   "median_error": 0.113,
+   "within_10": 0.472,
+   "within_20": 0.754,
+   "in_range": 0.739
+  }
+ }
+}

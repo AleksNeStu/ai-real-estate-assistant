@@ -9,7 +9,7 @@ way out, so the valuation service never has to know that a database exists.
 from datetime import date
 from typing import Optional, Sequence
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from data.rcn.rcn_models import RCNAddress, RCNTransaction
@@ -122,6 +122,48 @@ async def transactions_for_streets(
     query = query.order_by(PropertyTransaction.transaction_date.desc()).limit(limit)
     result = await session.execute(query)
     return [to_transaction(row) for row in result.scalars().all()]
+
+
+async def streets_of(session: AsyncSession, city_norm: str) -> list[str]:
+    """Every street of a city the register has a sale on, by its comparable name."""
+    street = PropertyTransaction.street_norm
+    query = select(street).where(PropertyTransaction.city_norm == city_norm, street != "")
+    return list(await session.scalars(query.distinct()))
+
+
+async def comparable_sales(
+    session: AsyncSession,
+    city_norm: str,
+    since: date,
+    until: date,
+    areas: tuple[float, float],
+    markets: Sequence[str],
+    around: Optional[tuple[float, float, float]] = None,
+) -> list[RCNTransaction]:
+    """The sales of a city that can be compared at all: the size, the days, the market.
+
+    `around` is a point and how far from it, in metres. A sale the register puts
+    nowhere is kept: its street may still say that it is near. A big city has more
+    than a page can wait for, so only the newest twenty thousand are read.
+    """
+    sale = PropertyTransaction
+    query = select(sale).where(
+        sale.city_norm == city_norm,
+        sale.transaction_date >= since,
+        sale.transaction_date < until,
+        sale.area_sqm.between(*areas),
+        sale.price_brutto > 0,
+    )
+    if markets:
+        query = query.where(sale.market_type.in_(markets))
+    if around is not None:
+        x, y, reach = around
+        near = and_(
+            sale.x_2180.between(x - reach, x + reach), sale.y_2180.between(y - reach, y + reach)
+        )
+        query = query.where(or_(sale.x_2180.is_(None), near))
+    result = await session.execute(query.order_by(sale.transaction_date.desc()).limit(20_000))
+    return [to_transaction(row) for row in result.scalars()]
 
 
 async def count_transactions(

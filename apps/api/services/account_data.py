@@ -49,6 +49,11 @@ def _tables_of_an_account() -> Iterator[tuple[Table, list[Column[Any]]]]:
             yield table, owners
 
 
+def _told(table: Any) -> list[Column[Any]]:
+    """The columns that can be read. A picture is a file and not a line of a copy."""
+    return [column for column in table.columns if not isinstance(column.type, LargeBinary)]
+
+
 def _readable(row: Any) -> dict[str, Any]:
     return {name: value for name, value in row.items() if not _SECRET.search(name)}
 
@@ -60,15 +65,14 @@ async def export_account(session: AsyncSession, user: User) -> dict[str, Any]:
     data: dict[str, Any] = {"account": _readable(account)}
     for table, owners in _tables_of_an_account():
         mine = or_(*(owner == user.id for owner in owners))
-        rows = (await session.execute(select(table).where(mine))).mappings().all()
+        rows = (await session.execute(select(*_told(table)).where(mine))).mappings().all()
         if rows:
             data[table.name] = [_readable(row) for row in rows]
     # A photo belongs to a listing and names no account. The pictures themselves are
     # in the archive of the listings.
     photos = AgentPropertyPhoto.__table__
-    told = [column for column in photos.columns if not isinstance(column.type, LargeBinary)]
     listed = select(AgentProperty.id).where(AgentProperty.user_id == user.id)
-    pictures = select(*told).where(photos.c.property_id.in_(listed))
+    pictures = select(*_told(photos)).where(photos.c.property_id.in_(listed))
     rows = (await session.execute(pictures)).mappings().all()
     if rows:
         data[AgentPropertyPhoto.__tablename__] = [_readable(row) for row in rows]

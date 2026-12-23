@@ -31,3 +31,4 @@ librt==0.16.0
 coverage==7.17.3
 pluggy==1.7.0
 iniconfig==2.3.1
+pypdf==7.4.0            # Reads the reports back in tests

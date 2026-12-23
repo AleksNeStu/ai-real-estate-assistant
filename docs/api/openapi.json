@@ -23207,6 +23207,860 @@
           "why"
         ],
         "title": "MatchMiss"
+      },
+      "Accuracy": {
+        "properties": {
+          "tested": {
+            "type": "integer",
+            "title": "Tested",
+            "description": "Sales that were valued as if they had not happened yet"
+          },
+          "answered": {
+            "type": "number",
+            "title": "Answered",
+            "description": "The part of them that had enough deeds"
+          },
+          "median_error": {
+            "type": "number",
+            "title": "Median Error",
+            "description": "Half of the estimates were closer than this"
+          },
+          "within_10": {
+            "type": "number",
+            "title": "Within 10"
+          },
+          "within_20": {
+            "type": "number",
+            "title": "Within 20"
+          },
+          "in_range": {
+            "type": "number",
+            "title": "In Range",
+            "description": "How often the price was inside the range"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tested",
+          "answered",
+          "median_error",
+          "within_10",
+          "within_20",
+          "in_range"
+        ],
+        "title": "Accuracy",
+        "description": "How far such estimates were from the prices that were paid."
+      },
+      "AccuracyResponse": {
+        "properties": {
+          "measured_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Measured On"
+          },
+          "everywhere": {
+            "$ref": "#/components/schemas/Accuracy"
+          },
+          "counties": {
+            "items": {
+              "$ref": "#/components/schemas/CountyAccuracy"
+            },
+            "type": "array",
+            "title": "Counties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measured_on",
+          "everywhere",
+          "counties"
+        ],
+        "title": "AccuracyResponse"
+      },
+      "Body_set_logo_api_v1_me_brand_logo_put": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "JPEG, PNG or WebP, at most 5 MB"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_set_logo_api_v1_me_brand_logo_put"
+      },
+      "BrandResponse": {
+        "properties": {
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "has_logo": {
+            "type": "boolean",
+            "title": "Has Logo",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "BrandResponse"
+      },
+      "BrandUpdate": {
+        "properties": {
+          "company": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BrandUpdate"
+      },
+      "CountyAccuracy": {
+        "properties": {
+          "tested": {
+            "type": "integer",
+            "title": "Tested",
+            "description": "Sales that were valued as if they had not happened yet"
+          },
+          "answered": {
+            "type": "number",
+            "title": "Answered",
+            "description": "The part of them that had enough deeds"
+          },
+          "median_error": {
+            "type": "number",
+            "title": "Median Error",
+            "description": "Half of the estimates were closer than this"
+          },
+          "within_10": {
+            "type": "number",
+            "title": "Within 10"
+          },
+          "within_20": {
+            "type": "number",
+            "title": "Within 20"
+          },
+          "in_range": {
+            "type": "number",
+            "title": "In Range",
+            "description": "How often the price was inside the range"
+          },
+          "county": {
+            "type": "string",
+            "title": "County",
+            "description": "The first four digits of the TERYT code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tested",
+          "answered",
+          "median_error",
+          "within_10",
+          "within_20",
+          "in_range",
+          "county"
+        ],
+        "title": "CountyAccuracy"
+      },
+      "DeedResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "sold_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Sold On"
+          },
+          "area_sqm": {
+            "type": "number",
+            "title": "Area Sqm"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price"
+          },
+          "price_per_sqm": {
+            "type": "number",
+            "title": "Price Per Sqm"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "secondary",
+                  "primary"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market"
+          },
+          "rooms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rooms"
+          },
+          "floor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor"
+          },
+          "distance": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance",
+            "description": "Metres in a straight line, when known"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference",
+            "description": "The number of the deed in the register",
+            "default": ""
+          },
+          "used": {
+            "type": "boolean",
+            "title": "Used",
+            "description": "The estimate stands on it"
+          },
+          "left_out": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left Out",
+            "description": "Why the agent left it out"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "address",
+          "sold_on",
+          "area_sqm",
+          "price",
+          "price_per_sqm",
+          "used"
+        ],
+        "title": "DeedResponse"
+      },
+      "DeedValuationCreate": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "City"
+          },
+          "street": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Street",
+            "default": ""
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 16,
+            "title": "Number",
+            "default": ""
+          },
+          "area_sqm": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 10.0,
+            "title": "Area Sqm"
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "secondary",
+              "primary",
+              "any"
+            ],
+            "title": "Market",
+            "description": "`primary` is what developers sold",
+            "default": "secondary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "city",
+          "area_sqm"
+        ],
+        "title": "DeedValuationCreate"
+      },
+      "DeedValuationListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeedValuationSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "DeedValuationListResponse"
+      },
+      "DeedValuationResponse": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "street": {
+            "type": "string",
+            "title": "Street"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "area_sqm": {
+            "type": "number",
+            "title": "Area Sqm"
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "secondary",
+              "primary",
+              "any"
+            ],
+            "title": "Market"
+          },
+          "valued_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Valued On"
+          },
+          "located": {
+            "type": "boolean",
+            "title": "Located"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "price_per_sqm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per Sqm",
+            "description": "The middle one of the used deeds"
+          },
+          "used_count": {
+            "type": "integer",
+            "title": "Used Count"
+          },
+          "enough": {
+            "type": "integer",
+            "title": "Enough",
+            "description": "With fewer deeds there is no estimate"
+          },
+          "first_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Day"
+          },
+          "last_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Day"
+          },
+          "farthest": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farthest"
+          },
+          "deeds": {
+            "items": {
+              "$ref": "#/components/schemas/DeedResponse"
+            },
+            "type": "array",
+            "title": "Deeds"
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accuracy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of the county of the flat"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "share_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Token"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "street",
+          "number",
+          "area_sqm",
+          "market",
+          "valued_on",
+          "located",
+          "used_count",
+          "enough",
+          "deeds",
+          "id",
+          "created_at"
+        ],
+        "title": "DeedValuationResponse"
+      },
+      "DeedValuationSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "street": {
+            "type": "string",
+            "title": "Street"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "area_sqm": {
+            "type": "number",
+            "title": "Area Sqm"
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "secondary",
+              "primary",
+              "any"
+            ],
+            "title": "Market"
+          },
+          "valued_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Valued On"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate",
+            "description": "Null: there are not enough deeds"
+          },
+          "shared": {
+            "type": "boolean",
+            "title": "Shared"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "city",
+          "street",
+          "number",
+          "area_sqm",
+          "market",
+          "valued_on",
+          "shared",
+          "created_at"
+        ],
+        "title": "DeedValuationSummary"
+      },
+      "LeftOut": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "LeftOut",
+        "description": "A deed is never left out in silence: the reason goes into the report."
+      },
+      "SharedValuationResponse": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "street": {
+            "type": "string",
+            "title": "Street"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "area_sqm": {
+            "type": "number",
+            "title": "Area Sqm"
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "secondary",
+              "primary",
+              "any"
+            ],
+            "title": "Market"
+          },
+          "valued_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Valued On"
+          },
+          "located": {
+            "type": "boolean",
+            "title": "Located"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "price_per_sqm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per Sqm",
+            "description": "The middle one of the used deeds"
+          },
+          "used_count": {
+            "type": "integer",
+            "title": "Used Count"
+          },
+          "enough": {
+            "type": "integer",
+            "title": "Enough",
+            "description": "With fewer deeds there is no estimate"
+          },
+          "first_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Day"
+          },
+          "last_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Day"
+          },
+          "farthest": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farthest"
+          },
+          "deeds": {
+            "items": {
+              "$ref": "#/components/schemas/DeedResponse"
+            },
+            "type": "array",
+            "title": "Deeds"
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accuracy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of the county of the flat"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/BrandResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "street",
+          "number",
+          "area_sqm",
+          "market",
+          "valued_on",
+          "located",
+          "used_count",
+          "enough",
+          "deeds",
+          "brand"
+        ],
+        "title": "SharedValuationResponse",
+        "description": "For whoever has the link: the same deeds and reasons, and who made it."
       }
     },
     "securitySchemes": {
@@ -44314,6 +45168,966 @@
                   "$ref": "#/components/schemas/ClientMatchesResponse"
                 }
               }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/valuations/accuracy": {
+      "get": {
+        "tags": [
+          "Agent workspace",
+          "Valuation"
+        ],
+        "summary": "Valuation Accuracy",
+        "description": "How far the estimates were from the prices that were paid, county by county.",
+        "operationId": "valuation_accuracy_api_v1_valuations_accuracy_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccuracyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/valuations": {
+      "post": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Value a flat from registered sales",
+        "description": "Take the deeds most like the flat as they are today, and keep them with the report.",
+        "operationId": "create_valuation_api_v1_me_valuations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeedValuationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeedValuationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "List my valuations",
+        "operationId": "list_valuations_api_v1_me_valuations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeedValuationListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/valuations/{valuation_id}": {
+      "get": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Get a valuation",
+        "operationId": "get_valuation_api_v1_me_valuations__valuation_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "valuation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Valuation Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeedValuationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Delete a valuation",
+        "description": "Its link stops working at once.",
+        "operationId": "delete_valuation_api_v1_me_valuations__valuation_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "valuation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Valuation Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/valuations/{valuation_id}/left-out/{deed_id}": {
+      "put": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Leave a deed out, and say why",
+        "description": "The next most alike takes its place. The reason stands in the report.",
+        "operationId": "leave_out_api_v1_me_valuations__valuation_id__left_out__deed_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "valuation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Valuation Id"
+            }
+          },
+          {
+            "name": "deed_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Deed Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeftOut"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeedValuationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Take a deed back in",
+        "operationId": "take_back_in_api_v1_me_valuations__valuation_id__left_out__deed_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "valuation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Valuation Id"
+            }
+          },
+          {
+            "name": "deed_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Deed Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeedValuationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/valuations/{valuation_id}/share": {
+      "post": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Give the report a link",
+        "description": "A report has one link: asking again returns the same one.",
+        "operationId": "share_valuation_api_v1_me_valuations__valuation_id__share_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "valuation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Valuation Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeedValuationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Take the link back",
+        "operationId": "stop_sharing_valuation_api_v1_me_valuations__valuation_id__share_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "valuation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Valuation Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeedValuationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/brand": {
+      "get": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "My letterhead",
+        "operationId": "get_brand_api_v1_me_brand_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Change my letterhead",
+        "operationId": "update_brand_api_v1_me_brand_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/brand/logo": {
+      "put": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Set my logo",
+        "description": "The logo is kept as a small JPEG on white, with nothing else that was in the file.",
+        "operationId": "set_logo_api_v1_me_brand_logo_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_set_logo_api_v1_me_brand_logo_put"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Take my logo away",
+        "operationId": "remove_logo_api_v1_me_brand_logo_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/valuations/{valuation_id}/pdf": {
+      "get": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "The report as a PDF",
+        "operationId": "download_valuation_api_v1_me_valuations__valuation_id__pdf_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "valuation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Valuation Id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pl",
+                "en"
+              ],
+              "type": "string",
+              "default": "pl",
+              "title": "Language"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/valuations/shared/{token}": {
+      "get": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Get Shared Valuation",
+        "description": "The report behind a link: every deed, every reason, and who made it.",
+        "operationId": "get_shared_valuation_api_v1_valuations_shared__token__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedValuationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/valuations/shared/{token}/pdf": {
+      "get": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Download Shared Valuation",
+        "operationId": "download_shared_valuation_api_v1_valuations_shared__token__pdf_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pl",
+                "en"
+              ],
+              "type": "string",
+              "default": "pl",
+              "title": "Language"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {}
             }
           },
           "422": {

@@ -16,6 +16,7 @@ from api.routers import (
     agent_analytics,
     agents,
     clients,
+    deed_valuations,
     documents,
     favorites,
     leads,
@@ -32,6 +33,7 @@ from db.models import (
     AgentPropertyPhoto,
     Client,
     ClientNote,
+    DeedValuation,
     DocumentDB,
     FavoriteDB,
     Lead,
@@ -54,6 +56,7 @@ ROUTERS = (
     leads,
     agents,
     clients,
+    deed_valuations,
     agent_analytics,
     documents,
     favorites,
@@ -77,6 +80,14 @@ DEAL = {
     "deal_value": 500_000,
 }
 
+DEED = {
+    "id": "d1",
+    "address": "Długa, 1, Kraków",
+    "sold_on": "2026-01-01",
+    "area_sqm": 50,
+    "price": 500_000,
+    "price_per_sqm": 10_000,
+}
 STEP = {"next_step": "Call", "next_on": (datetime.now(UTC) + timedelta(days=1)).date().isoformat()}
 
 # The request, and what an owner, an agent, a viewer and somebody alone get.
@@ -148,6 +159,23 @@ MATRIX: list[tuple[str, Any, tuple[int, ...]]] = [
     ("POST /me/clients/client-{colleague}/notes", {"text": "Hi"}, (404, 404, 403, 404)),
     ("DELETE /me/clients/client-{colleague}/notes/note-{colleague}", None, (404, 404, 403, 404)),
     ("DELETE /me/clients/client-{colleague}", None, (404, 404, 403, 404)),
+    # Valuations, and the letterhead they go out under
+    ("GET /me/valuations", None, (200, 200, 200, 200)),
+    ("POST /me/valuations", {"city": "Kraków", "area_sqm": 50}, (201, 201, 403, 201)),
+    ("GET /me/valuations/worth-{me}", None, (200, 200, 200, 200)),
+    ("GET /me/valuations/worth-{me}/pdf", None, (200, 200, 200, 200)),
+    ("PUT /me/valuations/worth-{me}/left-out/d1", {"reason": "A share"}, (200, 200, 403, 200)),
+    ("DELETE /me/valuations/worth-{me}/left-out/d1", None, (200, 200, 403, 200)),
+    ("POST /me/valuations/worth-{me}/share", None, (200, 200, 403, 200)),
+    ("DELETE /me/valuations/worth-{me}/share", None, (200, 200, 403, 200)),
+    ("DELETE /me/valuations/worth-{me}", None, (204, 204, 403, 204)),
+    ("GET /me/valuations/worth-{colleague}", None, (404, 404, 404, 404)),
+    ("GET /me/valuations/worth-{colleague}/pdf", None, (404, 404, 404, 404)),
+    ("DELETE /me/valuations/worth-{colleague}", None, (404, 404, 403, 404)),
+    ("GET /me/brand", None, (200, 200, 200, 200)),
+    ("PUT /me/brand", {"company": "Dom"}, (200, 200, 403, 200)),
+    ("PUT /me/brand/logo", "photo", (200, 200, 403, 200)),
+    ("DELETE /me/brand/logo", None, (200, 200, 403, 200)),
     # The people who asked
     ("GET /leads", None, (200, 200, 200, 200)),
     ("GET /leads/export", None, (200, 200, 200, 200)),
@@ -204,6 +232,14 @@ async def _belongings(session, name: str) -> None:
             Shortlist(id=f"list-{name}", user_id=name, name="Ewa"),
             Lead(id=f"lead-{name}", visitor_id=f"visitor-{name}", name="Ewa"),
             AgentProfile(id=f"profile-{name}", user_id=name),
+            DeedValuation(
+                id=f"worth-{name}",
+                user_id=name,
+                city="Kraków",
+                area_sqm=50,
+                valued_on=now.date(),
+                deeds=[DEED],
+            ),
             Client(id=f"client-{name}", user_id=name, name="Ewa", next_on=now.date()),
             FavoriteDB(id=f"favorite-{name}", user_id=name, property_id="flat-1"),
             SavedSearchDB(id=f"search-{name}", user_id=name, name="Kraków", filters={}),

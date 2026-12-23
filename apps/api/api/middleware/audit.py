@@ -31,6 +31,7 @@ _EXCLUDED_PREFIXES = (
     "/metrics",
     # The address is the key to the list. The answer itself is kept on the list.
     "/api/v1/shortlists/shared/",
+    "/api/v1/valuations/shared/",
 )
 
 

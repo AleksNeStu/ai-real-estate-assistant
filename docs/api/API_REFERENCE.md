@@ -4410,6 +4410,94 @@ Health check for MCP connector system. Returns: - Overall status (healthy/degrad
 | 200 | Successful Response | MCPHealthResponse |
 | 422 | Validation Error | HTTPValidationError |
 
+## GET /api/v1/me/brand
+
+**Summary**: My letterhead
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | BrandResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## PUT /api/v1/me/brand
+
+**Summary**: Change my letterhead
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: BrandUpdate
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | BrandResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## PUT /api/v1/me/brand/logo
+
+**Summary**: Set my logo
+
+**Tags**: Agent workspace
+
+The logo is kept as a small JPEG on white, with nothing else that was in the file.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- multipart/form-data: Body_set_logo_api_v1_me_brand_logo_put
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | BrandResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/me/brand/logo
+
+**Summary**: Take my logo away
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | BrandResponse |
+| 422 | Validation Error | HTTPValidationError |
+
 ## GET /api/v1/me/buyer-memory
 
 **Summary**: List the buyer's stored facts
@@ -5014,6 +5102,207 @@ Everybody who waits for an answer, is seen today, or has a step that is due. Eac
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | TodayResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/me/valuations
+
+**Summary**: List my valuations
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| limit | query | integer | no |  |
+| offset | query | integer | no |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | DeedValuationListResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/me/valuations
+
+**Summary**: Value a flat from registered sales
+
+**Tags**: Agent workspace
+
+Take the deeds most like the flat as they are today, and keep them with the report.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: DeedValuationCreate
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 201 | Successful Response | DeedValuationResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/me/valuations/{valuation_id}
+
+**Summary**: Get a valuation
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| valuation_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | DeedValuationResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/me/valuations/{valuation_id}
+
+**Summary**: Delete a valuation
+
+**Tags**: Agent workspace
+
+Its link stops working at once.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| valuation_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
+## PUT /api/v1/me/valuations/{valuation_id}/left-out/{deed_id}
+
+**Summary**: Leave a deed out, and say why
+
+**Tags**: Agent workspace
+
+The next most alike takes its place. The reason stands in the report.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| valuation_id | path | string | yes |  |
+| deed_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: LeftOut
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | DeedValuationResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/me/valuations/{valuation_id}/left-out/{deed_id}
+
+**Summary**: Take a deed back in
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| valuation_id | path | string | yes |  |
+| deed_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | DeedValuationResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/me/valuations/{valuation_id}/pdf
+
+**Summary**: The report as a PDF
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| valuation_id | path | string | yes |  |
+| language | query | string | no |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/me/valuations/{valuation_id}/share
+
+**Summary**: Give the report a link
+
+**Tags**: Agent workspace
+
+A report has one link: asking again returns the same one.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| valuation_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | DeedValuationResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/me/valuations/{valuation_id}/share
+
+**Summary**: Take the link back
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| valuation_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | DeedValuationResponse |
 | 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/meta/repo
@@ -7259,6 +7548,61 @@ Get activity trends over time with configurable intervals.
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | UserActivityTrendsResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/valuations/accuracy
+
+**Summary**: Valuation Accuracy
+
+**Tags**: Agent workspace, Valuation
+
+How far the estimates were from the prices that were paid, county by county.
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | AccuracyResponse |
+
+## GET /api/v1/valuations/shared/{token}
+
+**Summary**: Get Shared Valuation
+
+**Tags**: Agent workspace
+
+The report behind a link: every deed, every reason, and who made it.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| token | path | string | yes |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | SharedValuationResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/valuations/shared/{token}/pdf
+
+**Summary**: Download Shared Valuation
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| token | path | string | yes |  |
+| language | query | string | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response |  |
 | 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/verify-auth

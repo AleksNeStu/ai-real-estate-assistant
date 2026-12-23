@@ -73,6 +73,7 @@ from api.routers import (
     cma,  # Comparative Market Analysis
     collections,  # Property collections
     data_sources,  # Data Sources Dashboard
+    deed_valuations,
     documents,  # Document Management
     esignatures,  # E-Signature Integration
     exports,
@@ -722,6 +723,7 @@ app.include_router(listing_photos.router, prefix="/api/v1")
 app.include_router(shortlists.router, prefix="/api/v1")
 app.include_router(agency.router, prefix="/api/v1")
 app.include_router(clients.router, prefix="/api/v1")
+app.include_router(deed_valuations.router, prefix="/api/v1")
 # The buyer's memory can be seen and deleted
 app.include_router(buyer_memory.router, prefix="/api/v1")
 
