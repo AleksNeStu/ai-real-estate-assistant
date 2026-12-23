@@ -7,11 +7,12 @@ import { register } from '@/lib/auth';
 
 // Shared mock push reference so the module-level next/navigation mock uses it
 const mockPush = jest.fn();
+const mockAddress = { search: '' };
 
 // Override next/navigation mock for this test file
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush, replace: jest.fn(), prefetch: jest.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(mockAddress.search),
   usePathname: () => '/',
   useParams: () => ({}),
 }));
@@ -35,6 +36,7 @@ describe('RegisterPage', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.clearAllMocks();
+    mockAddress.search = '';
   });
 
   afterEach(() => {
@@ -111,6 +113,30 @@ describe('RegisterPage', () => {
       'John Doe',
       true,
       'user'
+    );
+  });
+
+  it.each([
+    ['?redirect=/en/favorites', '/en/favorites'],
+    ['?redirect=https://evil.example', '/'],
+  ])('goes back to the page the visitor came for: %s', async (search, target) => {
+    mockAddress.search = search;
+    render(<RegisterPage />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'anna@example.com' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password123' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /I agree/ }));
+    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith(target));
+  });
+
+  it('keeps the page for somebody who has an account', () => {
+    mockAddress.search = '?redirect=/en/favorites';
+    render(<RegisterPage />);
+
+    expect(screen.getByTestId('auth-login-link')).toHaveAttribute(
+      'href',
+      '/en/auth/login?redirect=%2Fen%2Ffavorites'
     );
   });
 

@@ -13,6 +13,7 @@ import { OAuthButtons } from '@/components/auth/OAuthButtons';
 import { MagicLinkForm } from '@/components/auth/MagicLinkForm';
 import { login } from '@/lib/auth';
 import { useIsDemo } from '@/lib/deployment';
+import { returnPath, withReturn } from '@/lib/return-path';
 import { useAuth } from '@/hooks/useAuth';
 
 function LoginForm({
@@ -116,8 +117,7 @@ function LoginCard() {
       await refreshUser();
 
       // Redirect to the page user was trying to access, or home
-      const redirectTo = searchParams.get('redirect') || `/${locale}`;
-      router.push(redirectTo);
+      router.push(returnPath(searchParams.get('redirect')) ?? `/${locale}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : tErrors('loginFailed');
       setError(message);
@@ -142,7 +142,7 @@ function LoginCard() {
       <MagicLinkForm />
       <AuthLinks>
         <Link
-          href={`/${locale}/auth/register`}
+          href={withReturn(`/${locale}/auth/register`, searchParams.get('redirect'))}
           data-testid="auth-register-link"
           className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
         >

@@ -4,11 +4,12 @@ import { login } from '@/lib/auth';
 
 // Shared mock push reference so the module-level next/navigation mock uses it
 const mockPush = jest.fn();
+const mockAddress = { search: '' };
 
 // Mock useRouter and useSearchParams
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush, replace: jest.fn(), prefetch: jest.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(mockAddress.search),
 }));
 
 // The global next-intl mock returns the raw translation key. The page renders
@@ -59,6 +60,7 @@ jest.mock('@/components/auth/OAuthButtons', () => ({
 describe('LoginPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockAddress.search = '';
     window.localStorage.clear();
   });
 
@@ -94,6 +96,30 @@ describe('LoginPage', () => {
       expect(login).toHaveBeenCalledWith('test@example.com', 'password123');
       expect(mockPush).toHaveBeenCalledWith('/en');
     });
+  });
+
+  it.each([
+    ['?redirect=/en/workspace', '/en/workspace'],
+    ['?redirect=https://evil.example/en', '/en'],
+    ['?redirect=//evil.example', '/en'],
+  ])('goes back to a page of this site only: %s', async (search, target) => {
+    mockAddress.search = search;
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'anna@example.com' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password123' } });
+    fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith(target));
+  });
+
+  it('keeps the page for somebody who has no account yet', () => {
+    mockAddress.search = '?redirect=/en/workspace';
+    render(<LoginPage />);
+
+    expect(screen.getByTestId('auth-register-link')).toHaveAttribute(
+      'href',
+      '/en/auth/register?redirect=%2Fen%2Fworkspace'
+    );
   });
 
   it('shows an error message when login fails', async () => {

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Loader2, AlertCircle } from 'lucide-react';
 
@@ -13,10 +13,12 @@ import { AuthCard, AuthField, AuthHeading, AuthLinks, AuthNote } from '@/compone
 import { OAuthButtons } from '@/components/auth/OAuthButtons';
 import { MagicLinkForm } from '@/components/auth/MagicLinkForm';
 import { register } from '@/lib/auth';
+import { returnPath, withReturn } from '@/lib/return-path';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const cameFor = useSearchParams().get('redirect');
   const locale = useLocale();
   const t = useTranslations('auth');
   // The example name and the example address are shared labels of the
@@ -52,8 +54,9 @@ export default function RegisterPage() {
       // Refresh user context
       await refreshUser();
 
-      // An agent goes to their desk, everybody else to the home page
-      router.push(isAgent ? `/${locale}/workspace` : '/');
+      // Back to the page they came for. Without one, an agent goes to their
+      // desk and everybody else to the home page.
+      router.push(returnPath(cameFor) ?? (isAgent ? `/${locale}/workspace` : '/'));
     } catch (err) {
       const message = err instanceof Error ? err.message : t('errors.registerFailed');
       setError(message);
@@ -141,7 +144,7 @@ export default function RegisterPage() {
       <MagicLinkForm />
       <AuthLinks>
         <Link
-          href={`/${locale}/auth/login`}
+          href={withReturn(`/${locale}/auth/login`, cameFor)}
           data-testid="auth-login-link"
           className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
         >
