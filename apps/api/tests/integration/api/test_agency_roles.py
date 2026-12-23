@@ -4,9 +4,11 @@
 is in none. Each row is one request, and the answer each of them gets.
 """
 
+import io
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from PIL import Image
 
 from api.routers import (
     agency,
@@ -15,6 +17,7 @@ from api.routers import (
     documents,
     favorites,
     leads,
+    listing_photos,
     own_properties,
     saved_searches,
     shortlists,
@@ -24,6 +27,7 @@ from db.models import (
     AgentInquiry,
     AgentProfile,
     AgentProperty,
+    AgentPropertyPhoto,
     DocumentDB,
     FavoriteDB,
     Lead,
@@ -41,6 +45,7 @@ ROLES = ("owner", "agent", "viewer", "alone")
 ROUTERS = (
     agency,
     own_properties,
+    listing_photos,
     shortlists,
     leads,
     agents,
@@ -50,7 +55,16 @@ ROUTERS = (
     saved_searches,
 )
 
+PIXEL = io.BytesIO()
+Image.new("RGB", (1, 1)).save(PIXEL, "PNG")
 SHEET = "Miasto;Cena\nKraków;100000\n"
+FILES = {
+    "sheet": {
+        "files": {"file": ("oferty.csv", SHEET.encode())},
+        "data": {"listing_type": "sale", "currency": "PLN"},
+    },
+    "photo": {"files": {"file": ("a.png", PIXEL.getvalue())}},
+}
 DEAL = {
     "lead_id": "lead-{me}",
     "property_id": "flat-1",
@@ -73,10 +87,17 @@ MATRIX = [
     ("PATCH /me/properties/flat-{me}", {"price": 1}, (200, 200, 403, 200)),
     ("DELETE /me/properties/flat-{me}", None, (204, 204, 403, 204)),
     ("GET /me/properties/export?format=csv", None, (200, 200, 200, 200)),
+    ("GET /me/properties/flat-{me}/photos/photo-{me}", None, (200, 200, 200, 200)),
+    ("POST /me/properties/flat-{me}/photos", "photo", (201, 201, 403, 201)),
+    ("PUT /me/properties/flat-{me}/photos", {"ids": ["photo-{me}"]}, (200, 200, 403, 200)),
+    ("DELETE /me/properties/flat-{me}/photos/photo-{me}", None, (204, 204, 403, 204)),
     # The listings of the agency
     ("GET /agency/properties", None, (200, 200, 200, 404)),
     ("PATCH /me/properties/flat-{colleague}", {"price": 1}, (404, 404, 403, 404)),
     ("DELETE /me/properties/flat-{colleague}", None, (404, 404, 403, 404)),
+    ("GET /me/properties/flat-{colleague}/photos/photo-{colleague}", None, (200, 200, 200, 404)),
+    ("POST /me/properties/flat-{colleague}/photos", "photo", (404, 404, 403, 404)),
+    ("DELETE /me/properties/flat-{colleague}/photos/photo-{colleague}", None, (404, 404, 403, 404)),
     # What an agent sends to a client
     ("GET /shortlists", None, (200, 200, 200, 200)),
     ("GET /shortlists/list-{me}", None, (200, 200, 200, 200)),
@@ -120,6 +141,16 @@ MATRIX = [
     ("POST /agency/invitations", {"role": "viewer"}, (201, 403, 403, 404)),
     ("PATCH /agency/members/member-{colleague}", {"role": "agent"}, (200, 403, 403, 404)),
     ("DELETE /agency/members/member-{colleague}", None, (204, 403, 403, 404)),
+    (
+        "POST /agency/members/member-{colleague}/hand-over",
+        {"to": "member-agent"},
+        (200, 403, 403, 404),
+    ),
+    (
+        "POST /agency/members/member-{me}/hand-over",
+        {"to": "member-{colleague}"},
+        (200, 403, 403, 404),
+    ),
     ("DELETE /agency/members/member-{me}", None, (409, 204, 204, 404)),
     ("DELETE /agency", None, (204, 403, 403, 404)),
 ]
@@ -151,6 +182,15 @@ async def _belongings(session, name: str) -> None:
     session.add_all(
         [
             AgentAssignment(lead_id=f"lead-{name}", agent_id=name, is_primary=True),
+            AgentPropertyPhoto(
+                id=f"photo-{name}",
+                property_id=f"flat-{name}",
+                width=1,
+                height=1,
+                size=2,
+                large=b"x",
+                small=b"x",
+            ),
             AgentInquiry(
                 id=f"inquiry-{name}",
                 agent_id=f"profile-{name}",
@@ -211,16 +251,7 @@ def _filled(value, names: dict[str, str]):
 async def test_the_role_matrix(office, request_line, body, answers, role):
     names = {"me": role, "colleague": "zoe"}
     method, path = _filled(request_line, names).split(" ", 1)
-    sent = (
-        {
-            "files": {"file": ("oferty.csv", SHEET.encode())},
-            "data": {"listing_type": "sale", "currency": "PLN"},
-        }
-        if body == "sheet"
-        else {"json": _filled(body, names)}
-        if body
-        else {}
-    )
+    sent = FILES[body] if isinstance(body, str) else {"json": _filled(body, names)} if body else {}
 
     response = await office.as_(role, method, path, **sent)
 

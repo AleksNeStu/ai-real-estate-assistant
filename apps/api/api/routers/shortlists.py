@@ -17,7 +17,9 @@ from api.routers.own_properties import property_response
 from data.shown_place import shown_place
 from db.database import get_db
 from db.models import Shortlist, ShortlistItem, User
+from db.photo_repos import PhotoRepository
 from db.schemas.workspace import (
+    PhotoSize,
     Reaction,
     SharedShortlistItem,
     SharedShortlistResponse,
@@ -175,6 +177,24 @@ async def get_shared_shortlist(
         raise _missing("This link does not open a shortlist")
     response.headers["Cache-Control"] = "no-store"
     return SharedShortlistResponse(items=[_public(item) for item in shortlist.items])
+
+
+@router.get(
+    "/shared/{token}/photos/{photo_id}",
+    response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}}}},
+)
+async def get_shared_photo(
+    token: str,
+    photo_id: str,
+    size: PhotoSize = Query("small"),
+    session: AsyncSession = Depends(get_db),
+) -> Response:
+    """A photo of a property of this shortlist, while the link works."""
+    picture = await PhotoRepository(session).behind_a_link(token, photo_id, size)
+    if picture is None:
+        raise _missing("This link does not open a shortlist")
+    return Response(picture, media_type="image/jpeg")
 
 
 @router.put(

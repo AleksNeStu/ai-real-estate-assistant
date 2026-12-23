@@ -34,6 +34,17 @@ class AgencyMemberUpdate(BaseModel):
     role: AgencyRole
 
 
+class HandOver(BaseModel):
+    to: str = Field(..., description="The membership of whoever receives the listings")
+
+
+class HandOverResponse(BaseModel):
+    moved: int
+    stayed: int = Field(
+        ..., description="The other one has a listing with this number, or brought the same row"
+    )
+
+
 class AgencyInvitationCreate(BaseModel):
     role: InvitedRole = Field(..., description="An owner is made of a member, not of a link")
 

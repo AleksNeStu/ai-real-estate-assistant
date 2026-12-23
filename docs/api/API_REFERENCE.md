@@ -887,6 +887,33 @@ What accepting the link would do. It changes nothing. The secret is in the body,
 | 204 | Successful Response |  |
 | 422 | Validation Error | HTTPValidationError |
 
+## POST /api/v1/agency/members/{member_id}/hand-over
+
+**Summary**: Give somebody's listings to a colleague
+
+**Tags**: Agent workspace
+
+For somebody who leaves. Nobody corrects the listing of another, not even an owner.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| member_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: HandOver
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | HandOverResponse |
+| 422 | Validation Error | HTTPValidationError |
+
 ## GET /api/v1/agency/properties
 
 **Summary**: Search my colleagues' properties
@@ -909,6 +936,7 @@ What accepting the link would do. It changes nothing. The secret is in the body,
 | min_rooms | query | number \| null | no |  |
 | max_rooms | query | number \| null | no |  |
 | energy_rating | query | string \| null | no |  |
+| has_photos | query | boolean \| null | no |  |
 | limit | query | integer | no |  |
 | offset | query | integer | no |  |
 | access_token | cookie | string \| null | no |  |
@@ -4446,6 +4474,7 @@ Remove every stored fact of the authenticated buyer, and only theirs.
 | min_rooms | query | number \| null | no |  |
 | max_rooms | query | number \| null | no |  |
 | energy_rating | query | string \| null | no |  |
+| has_photos | query | boolean \| null | no |  |
 | limit | query | integer | no |  |
 | offset | query | integer | no |  |
 | access_token | cookie | string \| null | no |  |
@@ -4493,7 +4522,7 @@ Every listing with every fact. The import reads the file back without a loss.
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| format | query | string | no |  |
+| format | query | string | no | `zip` is the workbook with the photos |
 | access_token | cookie | string \| null | no |  |
 
 **Responses**
@@ -4592,6 +4621,105 @@ It leaves the shortlists it was in as well, and every search at once.
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
+| property_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/me/properties/{property_id}/photos
+
+**Summary**: Add a photo
+
+**Tags**: Agent workspace
+
+Add it after the others. What the camera wrote into it, the place included, is dropped.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| property_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- multipart/form-data: Body_add_photo_api_v1_me_properties__property_id__photos_post
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 201 | Successful Response | PhotoResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## PUT /api/v1/me/properties/{property_id}/photos
+
+**Summary**: Put the photos in order
+
+**Tags**: Agent workspace
+
+The first one is the cover.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| property_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: PhotoOrder
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | array[PhotoResponse] |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/me/properties/{property_id}/photos/{photo_id}
+
+**Summary**: See a photo
+
+**Tags**: Agent workspace
+
+The picture, for its agent and their colleagues.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| property_id | path | string | yes |  |
+| photo_id | path | string | yes |  |
+| size | query | string | no |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/me/properties/{property_id}/photos/{photo_id}
+
+**Summary**: Delete a photo
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| photo_id | path | string | yes |  |
 | property_id | path | string | yes |  |
 | access_token | cookie | string \| null | no |  |
 
@@ -5883,6 +6011,29 @@ Say whether the client likes the property. Saying it twice changes nothing.
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | SharedShortlistItem |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/shortlists/shared/{token}/photos/{photo_id}
+
+**Summary**: Get Shared Photo
+
+**Tags**: Agent workspace
+
+A photo of a property of this shortlist, while the link works.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| token | path | string | yes |  |
+| photo_id | path | string | yes |  |
+| size | query | string | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response |  |
 | 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/shortlists/{shortlist_id}

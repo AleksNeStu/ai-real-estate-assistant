@@ -35,7 +35,8 @@ def write_facts(row: AgentProperty, facts: dict[str, Any]) -> None:
 
 def read_facts(row: AgentProperty) -> dict[str, Any]:
     """Every fact of the property, wherever it is kept."""
-    return {**row.details, **{name: getattr(row, name) for name in _COLUMNS}, "id": row.id}
+    columns = {name: getattr(row, name) for name in _COLUMNS}
+    return {**row.details, **columns, "id": row.id, "photos": row.photos}
 
 
 _NEWEST_FIRST = (AgentProperty.created_at.desc(), AgentProperty.id)
@@ -64,6 +65,9 @@ def matching(query: ListingQuery, cities: Sequence[str]) -> ColumnElement[bool]:
     ):
         if wanted:
             conditions.append(stated == wanted)
+    if query.has_photos is not None:
+        has_some = AgentProperty.photos.any()
+        conditions.append(has_some if query.has_photos else ~has_some)
     if query.city:
         spelled = [city for city in cities if fold(city) == fold(query.city)]
         conditions.append(AgentProperty.city.in_(spelled))
@@ -130,6 +134,7 @@ class AgentPropertyRepository:
             row = AgentProperty(
                 user_id=self.user_id,
                 source_key=key,
+                photos=[],
                 created_at=now - timedelta(microseconds=position),
             )
             write_facts(row, facts)

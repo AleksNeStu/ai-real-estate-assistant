@@ -4,7 +4,18 @@ from datetime import UTC, datetime
 from typing import Any, Optional
 from uuid import uuid4
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Index, Integer, String, Text, event
+from sqlalchemy import (
+    JSON,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    event,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.text import fold
@@ -66,6 +77,15 @@ class AgentProperty(Base):
     created_at: Mapped[datetime] = _now()
     updated_at: Mapped[datetime] = _now(onupdate=lambda: datetime.now(UTC))
 
+    # What there is to see, without the pictures themselves. The first is the cover.
+    photos: Mapped[list["AgentPropertyPhoto"]] = relationship(
+        "AgentPropertyPhoto",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="AgentPropertyPhoto.position, AgentPropertyPhoto.created_at",
+        lazy="selectin",
+    )
+
     __table_args__ = (Index("uq_agent_properties_source", "user_id", "source_key", unique=True),)
 
 
@@ -76,6 +96,35 @@ SEARCHED = ("title", "address", "city", "district", "reference")
 @event.listens_for(AgentProperty, "before_update")
 def _keep_the_words(_mapper: Any, _connection: Any, row: AgentProperty) -> None:
     row.search_text = "\n".join(fold(getattr(row, name) or "") for name in SEARCHED)
+
+
+def _picture() -> Mapped[bytes]:
+    """Read by the one route that serves it. In a list it would be a hundred megabytes."""
+    return mapped_column(LargeBinary, nullable=False, deferred=True, deferred_raiseload=True)
+
+
+class AgentPropertyPhoto(Base):
+    """A photo or a floor plan of an agent's property.
+
+    It is kept with the property and not in a folder: one backup has both, and what
+    deletes the one deletes the other. It names no account, because it goes where
+    the property goes.
+    """
+
+    __tablename__ = "agent_property_photos"
+
+    id: Mapped[str] = _id()
+    property_id: Mapped[str] = _belongs_to("agent_properties.id")
+    kind: Mapped[str] = mapped_column(String(10), default="photo", nullable=False)
+    position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # Of the large picture, so a page can leave room for it.
+    width: Mapped[int] = mapped_column(Integer, nullable=False)
+    height: Mapped[int] = mapped_column(Integer, nullable=False)
+    # The bytes of both.
+    size: Mapped[int] = mapped_column(Integer, nullable=False)
+    large: Mapped[bytes] = _picture()
+    small: Mapped[bytes] = _picture()
+    created_at: Mapped[datetime] = _now()
 
 
 class Shortlist(Base):

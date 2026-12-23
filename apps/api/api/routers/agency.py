@@ -19,9 +19,11 @@ from api.deps.auth import (
     may_open_an_agency,
     start_as_agent,
 )
-from db.agency_repos import OWNER, AgencyRepository
+from api.routers.listing_photos import photo_room
+from db.agency_repos import OWNER, VIEWER, AgencyRepository
 from db.database import get_db
 from db.models import AgencyInvitation, AgencyMember, User
+from db.photo_repos import PhotoRepository
 from db.schemas.agency import (
     AgencyCreate,
     AgencyInvitationCreate,
@@ -35,9 +37,11 @@ from db.schemas.agency import (
     AgencySummary,
     ColleaguePropertyListResponse,
     ColleaguePropertyResponse,
+    HandOver,
+    HandOverResponse,
 )
-from db.schemas.workspace import ListingQuery
-from db.workspace_repos import read_facts
+from db.schemas.workspace import MAX_PROPERTIES, ListingQuery
+from db.workspace_repos import AgentPropertyRepository, read_facts
 
 router = APIRouter(prefix="/agency", tags=["Agent workspace"])
 
@@ -52,6 +56,9 @@ _REFUSALS: dict[str, tuple[int, str]] = {
     "exists": (409, "This installation has its agency"),
     "already_member": (409, "You are in the agency already"),
     "last_owner": (409, "The agency needs an owner. Make somebody else one first"),
+    "same_member": (409, "They have these listings already"),
+    "viewer_receives_nothing": (409, "A viewer changes nothing. Make them an agent first"),
+    "no_room": (409, "Their account has no room for so many listings or photos"),
     "too_many": (409, "Too many links are waiting. Take some back first"),
 }
 
@@ -203,6 +210,42 @@ async def change_role(
     member.role = body.role
     await session.commit()
     return _person(member, me)
+
+
+@router.post(
+    "/members/{member_id}/hand-over",
+    response_model=HandOverResponse,
+    summary="Give somebody's listings to a colleague",
+)
+async def hand_listings_over(
+    member_id: str,
+    body: HandOver,
+    agent: User = Depends(get_current_agent),
+    session: AsyncSession = Depends(get_db),
+) -> HandOverResponse:
+    """For somebody who leaves. Nobody corrects the listing of another, not even an owner."""
+    agencies = AgencyRepository(session)
+    me, giver = await _somebody(member_id, agent, agencies)
+    if me.role != OWNER:
+        raise _refusal("owner_only")
+    receiver = await agencies.member(me.agency_id, body.to)
+    if receiver is None:
+        raise _refusal("no_member")
+    if receiver.id == giver.id:
+        raise _refusal("same_member")
+    if receiver.role == VIEWER:
+        raise _refusal("viewer_receives_nothing")
+    moving, stayed = await agencies.to_hand_over(giver.user_id, receiver.user_id)
+    listings = await AgentPropertyRepository(session, receiver.user_id).count() + len(moving)
+    photos = await PhotoRepository(session).bytes_of(receiver.user_id)
+    photos += sum(photo.size for row in moving for photo in row.photos)
+    if moving and (listings > MAX_PROPERTIES or photos > photo_room()):
+        raise _refusal("no_room")
+    # The photos go along. A shortlist that was sent keeps showing what it showed.
+    for row in moving:
+        row.user_id = receiver.user_id
+    await session.commit()
+    return HandOverResponse(moved=len(moving), stayed=stayed)
 
 
 @router.delete(

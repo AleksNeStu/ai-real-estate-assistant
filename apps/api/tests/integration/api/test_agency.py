@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import func, select, update
 
-from api.routers import agency, own_properties
+from api.routers import agency, own_properties, shortlists
 from db.models import Agency, AgencyInvitation, AgencyMember, AgentProperty, User
 
 from .office import open_site
@@ -15,7 +15,8 @@ pytestmark = pytest.mark.asyncio
 
 @pytest.fixture
 async def site(db_session):
-    async with open_site(db_session, [agency.router, own_properties.router]) as site:
+    routers = [agency.router, own_properties.router, shortlists.router]
+    async with open_site(db_session, routers) as site:
         yield site
 
 
@@ -291,6 +292,69 @@ async def test_colleagues_see_whose_listing_it_is(site, db_session):
     assert in_lodz["items"] == [], "nobody said how many rooms it has"
     in_lodz = (await site.as_("olga", "GET", "/agency/properties?city=lodz")).json()
     assert [row["agent_name"] for row in in_lodz["items"]] == ["Ben"]
+
+
+async def _hand_over(site, giver: str, receiver: str, person: str = "olga"):
+    path = f"/agency/members/{await _member(site, giver)}/hand-over"
+    return await site.as_(person, "POST", path, json={"to": await _member(site, receiver)})
+
+
+async def _numbers(site, person: str) -> list[str]:
+    items = (await site.as_(person, "GET", "/me/properties")).json()["items"]
+    return sorted(item["reference"] for item in items)
+
+
+async def test_the_listings_of_somebody_who_leaves_go_to_a_colleague(site, db_session):
+    """All of them, except a number the other one has already: two listings would share it."""
+    await _open(site)
+    for person in ("anna", "ben"):
+        await _join(site, person)
+    listing = {"city": "Kraków", "property_type": "house", "listing_type": "sale"}
+    for person, number in (("anna", "A-1"), ("anna", "A-2"), ("anna", "S-1"), ("ben", "s-1")):
+        made = await site.as_(
+            person, "POST", "/me/properties", json={**listing, "reference": number}
+        )
+        assert made.status_code == 201
+    [flat] = (await site.as_("anna", "GET", "/me/properties?q=A-1")).json()["items"]
+    made = await site.as_(
+        "anna", "POST", "/shortlists", json={"name": "Ewa", "property_ids": [flat["id"]]}
+    )
+
+    answer = await _hand_over(site, "Anna", "Ben")
+
+    assert (answer.status_code, answer.json()) == (200, {"moved": 2, "stayed": 1})
+    assert await _numbers(site, "ben") == ["A-1", "A-2", "s-1"]
+    assert await _numbers(site, "anna") == ["S-1"]
+    path = f"/me/properties/{flat['id']}"
+    assert (await site.as_("ben", "PATCH", path, json={"price": 1})).status_code == 200
+    assert (await site.as_("anna", "PATCH", path, json={"price": 2})).status_code == 404
+    sent = (await site.as_("anna", "GET", f"/shortlists/{made.json()['id']}")).json()
+    assert [item["property"]["reference"] for item in sent["items"]] == ["A-1"]
+    again = await _hand_over(site, "Anna", "Ben")
+    assert again.json() == {"moved": 0, "stayed": 1}
+
+
+async def test_who_gives_and_who_receives(site, monkeypatch):
+    await _open(site)
+    await _join(site, "anna")
+    await _join(site, "ben", "viewer")
+
+    assert (await _hand_over(site, "Ben", "Anna")).status_code == 200, "a viewer can give"
+    for giver, receiver, code in (
+        ("Anna", "Ben", "viewer_receives_nothing"),
+        ("Anna", "Anna", "same_member"),
+    ):
+        refused = await _hand_over(site, giver, receiver)
+        assert (refused.status_code, refused.json()["detail"]["code"]) == (409, code)
+    path = f"/agency/members/{await _member(site, 'Anna')}/hand-over"
+    refused = await site.as_("olga", "POST", path, json={"to": "nobody"})
+    assert (refused.status_code, refused.json()["detail"]["code"]) == (404, "no_member")
+
+    listing = {"city": "Kraków", "property_type": "house", "listing_type": "sale"}
+    await site.as_("anna", "POST", "/me/properties", json=listing)
+    monkeypatch.setattr(agency, "MAX_PROPERTIES", 0)
+    assert (await _hand_over(site, "Anna", "Olga")).json()["detail"]["code"] == "no_room"
+    assert len((await site.as_("anna", "GET", "/me/properties")).json()["items"]) == 1
 
 
 async def test_an_agent_who_deleted_their_account_is_no_member(site, db_session):

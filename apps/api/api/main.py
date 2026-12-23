@@ -80,6 +80,7 @@ from api.routers import (
     filter_presets,  # Advanced Filter Presets
     investment,  # Investment Report Generator
     leads,  # Lead Scoring System
+    listing_photos,
     market,  # Price History & Trends
     mcp_admin,  # MCP Allowlist Governance
     mcp_audit,  # MCP Audit Logging
@@ -716,6 +717,7 @@ app.include_router(model_preferences.router, prefix="/api/v1")
 app.include_router(profile.router, prefix="/api/v1")
 # An agent's own properties, and the shortlists a client opens from a link
 app.include_router(own_properties.router, prefix="/api/v1")
+app.include_router(listing_photos.router, prefix="/api/v1")
 app.include_router(shortlists.router, prefix="/api/v1")
 app.include_router(agency.router, prefix="/api/v1")
 # The buyer's memory can be seen and deleted

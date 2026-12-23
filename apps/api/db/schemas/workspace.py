@@ -100,10 +100,30 @@ class AgentPropertyCreate(AgentPropertyUpdate):
     listing_type: ListingType
 
 
+PhotoKind = Literal["photo", "plan"]
+PhotoSize = Literal["small", "large"]
+
+
+class PhotoResponse(BaseModel):
+    """A photo or a floor plan. The picture has an address of its own."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    kind: PhotoKind
+    width: int = Field(..., description="Of the large picture")
+    height: int
+
+
+class PhotoOrder(BaseModel):
+    ids: list[str] = Field(..., max_length=100, description="Every photo there is, once")
+
+
 class AgentPropertyResponse(PropertyFacts):
     """A property as its agent sees it."""
 
     id: str
+    photos: list[PhotoResponse] = Field(..., description="The first is the cover")
     reference: Optional[str] = None
     address: Optional[str] = None
     location_precision: Optional[LocationPrecision] = None
@@ -138,6 +158,7 @@ class ListingQuery(BaseModel):
     min_rooms: Optional[float] = Field(None, ge=0)
     max_rooms: Optional[float] = Field(None, ge=0)
     energy_rating: Optional[EnergyClass] = None
+    has_photos: Optional[bool] = None
     limit: int = Field(50, ge=1, le=100)
     offset: int = Field(0, ge=0, le=MAX_PROPERTIES)
 
@@ -245,6 +266,7 @@ class SharedShortlistItem(PropertyFacts):
     id: str = Field(..., description="The line of this shortlist, not the property")
     liked: bool
     address: Optional[str] = Field(None, description="As much of it as the agent lets be told")
+    photos: list[PhotoResponse]
 
 
 class SharedShortlistResponse(BaseModel):

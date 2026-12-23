@@ -146,6 +146,25 @@ class AgencyRepository:
         )
         return await find_listings(self.session, AgentProperty.user_id.in_(colleagues), query)
 
+    async def to_hand_over(
+        self, giver_id: str, receiver_id: str
+    ) -> tuple[list[AgentProperty], int]:
+        """The listings that can go from one to the other, and how many have to stay.
+
+        One stays when the other one goes by the same number already.
+        """
+        there = set(
+            await self.session.scalars(
+                select(AgentProperty.source_key).where(AgentProperty.user_id == receiver_id)
+            )
+        )
+        rows = await self.session.scalars(
+            select(AgentProperty).where(AgentProperty.user_id == giver_id)
+        )
+        theirs = list(rows)
+        moving = [row for row in theirs if row.source_key is None or row.source_key not in there]
+        return moving, len(theirs) - len(moving)
+
 
 async def close_what_nobody_owns(session: AsyncSession, leaving: str) -> None:
     """Close the agency whose only owner is about to be deleted."""

@@ -11,13 +11,15 @@ import re
 from pathlib import Path
 from typing import Any, Iterator
 
-from sqlalchemy import Column, Table, delete, func, or_, select, union_all, update
+from sqlalchemy import Column, LargeBinary, Table, delete, func, or_, select, union_all, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.security_utils import sanitize_for_log
 from db.agency_repos import close_what_nobody_owns
 from db.database import Base
 from db.models import (
+    AgentProperty,
+    AgentPropertyPhoto,
     AuditLogEntry,
     DocumentDB,
     Lead,
@@ -61,6 +63,15 @@ async def export_account(session: AsyncSession, user: User) -> dict[str, Any]:
         rows = (await session.execute(select(table).where(mine))).mappings().all()
         if rows:
             data[table.name] = [_readable(row) for row in rows]
+    # A photo belongs to a listing and names no account. The pictures themselves are
+    # in the archive of the listings.
+    photos = AgentPropertyPhoto.__table__
+    told = [column for column in photos.columns if not isinstance(column.type, LargeBinary)]
+    listed = select(AgentProperty.id).where(AgentProperty.user_id == user.id)
+    pictures = select(*told).where(photos.c.property_id.in_(listed))
+    rows = (await session.execute(pictures)).mappings().all()
+    if rows:
+        data[AgentPropertyPhoto.__tablename__] = [_readable(row) for row in rows]
     actions = select(AuditLogEntry.__table__).where(AuditLogEntry.actor_id == user.id)
     rows = (await session.execute(actions)).mappings().all()
     if rows:

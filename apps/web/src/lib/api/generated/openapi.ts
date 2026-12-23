@@ -424,6 +424,8 @@ export interface AgentPropertyResponse {
   /** The day the agent last checked that all of this is still true */
   confirmed_on?: string | null;
   location_precision?: "exact" | "street" | "district" | "city" | null;
+  /** The first is the cover */
+  photos: PhotoResponse[];
 }
 
 /** A correction. It changes the facts it names and leaves the others alone. */
@@ -553,6 +555,12 @@ export interface AvailableLocationsResponse {
 export interface AvatarUploadResponse {
   avatar_url: string;
   message?: string;
+}
+
+export interface Body_add_photo_api_v1_me_properties__property_id__photos_post {
+  /** JPEG, PNG or WebP, at most 20 MB */
+  file: string;
+  kind?: "photo" | "plan";
 }
 
 export interface Body_get_excel_sheets_upload_api_v1_admin_excel_sheets_upload_post {
@@ -1106,6 +1114,8 @@ export interface ColleaguePropertyResponse {
   /** The day the agent last checked that all of this is still true */
   confirmed_on?: string | null;
   location_precision?: "exact" | "street" | "district" | "city" | null;
+  /** The first is the cover */
+  photos: PhotoResponse[];
 }
 
 /** Schema for creating a collection. */
@@ -1782,6 +1792,17 @@ export interface GoalProgressResponse {
 
 export interface HTTPValidationError {
   detail?: ValidationError[];
+}
+
+export interface HandOver {
+  /** The membership of whoever receives the listings */
+  to: string;
+}
+
+export interface HandOverResponse {
+  moved: number;
+  /** The other one has a listing with this number, or brought the same row */
+  stayed: number;
 }
 
 /** Health check response model. */
@@ -2696,6 +2717,20 @@ export interface PerformanceTrendsResponse {
   trends: PerformanceTrendPoint[];
 }
 
+export interface PhotoOrder {
+  /** Every photo there is, once */
+  ids: string[];
+}
+
+/** A photo or a floor plan. The picture has an address of its own. */
+export interface PhotoResponse {
+  id: string;
+  kind: "photo" | "plan";
+  /** Of the large picture */
+  width: number;
+  height: number;
+}
+
 /** Every place the site knows. */
 export interface PlaceCatalogueResponse {
   places?: PlaceSummaryResponse[];
@@ -3521,6 +3556,7 @@ export interface SharedShortlistItem {
   confirmed_on?: string | null;
   /** As much of it as the agent lets be told */
   address?: string | null;
+  photos: PhotoResponse[];
 }
 
 export interface SharedShortlistResponse {

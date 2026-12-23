@@ -19841,11 +19841,20 @@
               }
             ],
             "title": "Location Precision"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoResponse"
+            },
+            "type": "array",
+            "title": "Photos",
+            "description": "The first is the cover"
           }
         },
         "type": "object",
         "required": [
           "id",
+          "photos",
           "created_at",
           "updated_at"
         ],
@@ -20565,12 +20574,20 @@
             ],
             "title": "Address",
             "description": "As much of it as the agent lets be told"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoResponse"
+            },
+            "type": "array",
+            "title": "Photos"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "liked"
+          "liked",
+          "photos"
         ],
         "title": "SharedShortlistItem",
         "description": "One property, for whoever was given the link.\n\nThe agent's own number and the id of the property are left out, and so is the\naddress, unless the agent says how much of it may be told: the reader is a\nclient who has not signed anything yet."
@@ -21499,11 +21516,20 @@
               }
             ],
             "title": "Location Precision"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoResponse"
+            },
+            "type": "array",
+            "title": "Photos",
+            "description": "The first is the cover"
           }
         },
         "type": "object",
         "required": [
           "id",
+          "photos",
           "created_at",
           "updated_at"
         ],
@@ -21979,6 +22005,115 @@
         ],
         "title": "SheetPreviewResponse",
         "description": "What an import of the sheet would do. While no column is the city, no row is read."
+      },
+      "Body_add_photo_api_v1_me_properties__property_id__photos_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "JPEG, PNG or WebP, at most 20 MB"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "plan"
+            ],
+            "title": "Kind",
+            "default": "photo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_add_photo_api_v1_me_properties__property_id__photos_post"
+      },
+      "PhotoOrder": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Ids",
+            "description": "Every photo there is, once"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "PhotoOrder"
+      },
+      "PhotoResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "plan"
+            ],
+            "title": "Kind"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width",
+            "description": "Of the large picture"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "width",
+          "height"
+        ],
+        "title": "PhotoResponse",
+        "description": "A photo or a floor plan. The picture has an address of its own."
+      },
+      "HandOver": {
+        "properties": {
+          "to": {
+            "type": "string",
+            "title": "To",
+            "description": "The membership of whoever receives the listings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to"
+        ],
+        "title": "HandOver"
+      },
+      "HandOverResponse": {
+        "properties": {
+          "moved": {
+            "type": "integer",
+            "title": "Moved"
+          },
+          "stayed": {
+            "type": "integer",
+            "title": "Stayed",
+            "description": "The other one has a listing with this number, or brought the same row"
+          }
+        },
+        "type": "object",
+        "required": [
+          "moved",
+          "stayed"
+        ],
+        "title": "HandOverResponse"
       }
     },
     "securitySchemes": {
@@ -40053,6 +40188,22 @@
             }
           },
           {
+            "name": "has_photos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Has Photos"
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -41193,6 +41344,22 @@
             }
           },
           {
+            "name": "has_photos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Has Photos"
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -41721,12 +41888,15 @@
             "schema": {
               "enum": [
                 "xlsx",
-                "csv"
+                "csv",
+                "zip"
               ],
               "type": "string",
               "default": "xlsx",
-              "title": "Format"
-            }
+              "title": "Format",
+              "description": "`zip` is the workbook with the photos"
+            },
+            "description": "`zip` is the workbook with the photos"
           },
           {
             "name": "access_token",
@@ -41750,7 +41920,440 @@
             "description": "Successful Response",
             "content": {
               "text/csv; charset=utf-8": {},
-              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "application/zip": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/properties/{property_id}/photos": {
+      "post": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Add a photo",
+        "description": "Add it after the others. What the camera wrote into it, the place included, is dropped.",
+        "operationId": "add_photo_api_v1_me_properties__property_id__photos_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_photo_api_v1_me_properties__property_id__photos_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Put the photos in order",
+        "description": "The first one is the cover.",
+        "operationId": "arrange_photos_api_v1_me_properties__property_id__photos_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PhotoResponse"
+                  },
+                  "title": "Response Arrange Photos Api V1 Me Properties  Property Id  Photos Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/properties/{property_id}/photos/{photo_id}": {
+      "delete": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Delete a photo",
+        "operationId": "delete_photo_api_v1_me_properties__property_id__photos__photo_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "photo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Photo Id"
+            }
+          },
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "See a photo",
+        "description": "The picture, for its agent and their colleagues.",
+        "operationId": "get_photo_api_v1_me_properties__property_id__photos__photo_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "photo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Photo Id"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "small",
+                "large"
+              ],
+              "type": "string",
+              "default": "small",
+              "title": "Size"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shortlists/shared/{token}/photos/{photo_id}": {
+      "get": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Get Shared Photo",
+        "description": "A photo of a property of this shortlist, while the link works.",
+        "operationId": "get_shared_photo_api_v1_shortlists_shared__token__photos__photo_id__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          },
+          {
+            "name": "photo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Photo Id"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "small",
+                "large"
+              ],
+              "type": "string",
+              "default": "small",
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agency/members/{member_id}/hand-over": {
+      "post": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Give somebody's listings to a colleague",
+        "description": "For somebody who leaves. Nobody corrects the listing of another, not even an owner.",
+        "operationId": "hand_listings_over_api_v1_agency_members__member_id__hand_over_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Member Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandOver"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandOverResponse"
+                }
+              }
             }
           },
           "422": {

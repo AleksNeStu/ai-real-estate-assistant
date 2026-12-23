@@ -5,7 +5,11 @@ search nor the assistant answers with them.
 """
 
 import asyncio
+import io
+import re
 import secrets
+import zipfile
+from collections.abc import AsyncIterator
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal, Optional
@@ -21,12 +25,14 @@ from fastapi import (
     UploadFile,
     status,
 )
+from fastapi.responses import StreamingResponse
 from pydantic import TypeAdapter, ValidationError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.deps.auth import get_current_agent, refuse_a_viewer
 from api.middleware.rate_limit import per_ip_route_limit
+from core.text import fold
 from data.agent_sheet import (
     MAX_BYTES,
     MAX_ROWS,
@@ -40,6 +46,7 @@ from data.agent_sheet_export import write_sheet
 from data.schemas import PropertyType
 from db.database import get_db
 from db.models import AgentProperty, User
+from db.photo_repos import PhotoRepository
 from db.schemas.workspace import (
     MAX_PROPERTIES,
     AgentPropertyCreate,
@@ -306,9 +313,48 @@ async def import_own_properties(
 
 
 _KINDS = {
+    "zip": "application/zip",
     "csv": "text/csv; charset=utf-8",
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 }
+
+
+class _Outbox(io.RawIOBase):
+    """Where an archive is written to while it is being sent."""
+
+    def __init__(self) -> None:
+        self.waiting: list[bytes] = []
+
+    def writable(self) -> bool:
+        return True
+
+    def write(self, data: Any) -> int:
+        self.waiting.append(bytes(data))
+        return len(data)
+
+    def take(self) -> bytes:
+        ready, self.waiting = b"".join(self.waiting), []
+        return ready
+
+
+async def _archive(
+    sheet: bytes, rows: list[AgentProperty], photos: PhotoRepository
+) -> AsyncIterator[bytes]:
+    """The workbook and the photos, one in the memory at a time."""
+    outbox = _Outbox()
+    # A JPEG does not get smaller.
+    with zipfile.ZipFile(outbox, "w", zipfile.ZIP_STORED) as archive:
+        archive.writestr("listings.xlsx", sheet)
+        for row in rows:
+            number = re.sub(r"[^a-z0-9]+", "-", fold(row.reference or "")).strip("-")
+            folder = "-".join(filter(None, (number[:40], row.id[:8])))
+            for position, photo in enumerate(row.photos, start=1):
+                picture = await photos.picture(photo.id, "large")
+                plan = "-plan" if photo.kind == "plan" else ""
+                if picture:
+                    archive.writestr(f"photos/{folder}/{position:02}{plan}.jpg", picture)
+                yield outbox.take()
+    yield outbox.take()
 
 
 @router.get(
@@ -319,14 +365,24 @@ _KINDS = {
     dependencies=[Depends(per_ip_route_limit(10, "sheet-export"))],
 )
 async def export_own_properties(
-    form: Literal["xlsx", "csv"] = Query("xlsx", alias="format"),
+    form: Literal["xlsx", "csv", "zip"] = Query(
+        "xlsx", alias="format", description="`zip` is the workbook with the photos"
+    ),
     agent: User = Depends(get_current_agent),
     session: AsyncSession = Depends(get_db),
 ) -> Response:
     """Every listing with every fact. The import reads the file back without a loss."""
     rows = await AgentPropertyRepository(session, agent.id).everything()
-    file = await asyncio.to_thread(write_sheet, [read_facts(row) for row in rows], form)
+    sheet = "csv" if form == "csv" else "xlsx"
+    file = await asyncio.to_thread(write_sheet, [read_facts(row) for row in rows], sheet)
     name = f"listings-{datetime.now(UTC).date().isoformat()}.{form}"
+    if form == "zip":
+        archive = _archive(file, rows, PhotoRepository(session))
+        return StreamingResponse(
+            archive,
+            media_type=_KINDS[form],
+            headers={"Content-Disposition": f'attachment; filename="{name}"'},
+        )
     return Response(
         file,
         media_type=_KINDS[form],

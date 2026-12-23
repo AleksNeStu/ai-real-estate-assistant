@@ -52,6 +52,7 @@ PUBLIC = {
     "energy_rating",
     "confirmed_on",
     "address",
+    "photos",
 }
 
 

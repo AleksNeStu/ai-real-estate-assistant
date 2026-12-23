@@ -77,6 +77,7 @@ from .sources import (
 )
 from .workspace import (
     AgentProperty,
+    AgentPropertyPhoto,
     Shortlist,
     ShortlistItem,
 )
@@ -93,6 +94,7 @@ __all__ = [
     "AgentListing",
     "AgentProfile",
     "AgentProperty",
+    "AgentPropertyPhoto",
     "AuditLogEntry",
     "BulkJob",
     "BuyerMemoryFact",

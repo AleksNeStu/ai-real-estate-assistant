@@ -67,6 +67,11 @@ class RuntimeLimitFields(BaseModel):
         default_factory=lambda: int(os.getenv("RAG_MAX_TOTAL_BYTES", str(25 * 1024 * 1024)))
     )
 
+    # The photos of one agent's listings, together
+    workspace_photos_max_mb: int = Field(
+        default_factory=lambda: int(os.getenv("WORKSPACE_PHOTOS_MAX_MB", "500"))
+    )
+
     # Request Size Limits
     request_max_body_size_mb: int = Field(
         default_factory=lambda: int(os.getenv("REQUEST_MAX_BODY_SIZE_MB", "10"))
