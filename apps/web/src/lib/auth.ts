@@ -7,7 +7,7 @@
  */
 
 import { ApiError } from './api';
-import { getCsrfToken } from './api/client';
+import { getCsrfToken, noteRenewal, safeFetch } from './api/client';
 
 // Auth types matching backend schemas
 
@@ -117,6 +117,13 @@ async function handleAuthResponse<T>(response: Response): Promise<T> {
   return response.json();
 }
 
+/** The answer to a sign-in. The token in the cookie is new, and is renewed from here on. */
+async function signedIn(response: Response): Promise<AuthResponse> {
+  const answer = await handleAuthResponse<AuthResponse>(response);
+  noteRenewal();
+  return answer;
+}
+
 /**
  * Login with email and password.
  *
@@ -132,7 +139,7 @@ export async function login(email: string, password: string): Promise<AuthRespon
     credentials: 'include',
   });
 
-  return handleAuthResponse<AuthResponse>(response);
+  return signedIn(response);
 }
 
 /**
@@ -167,7 +174,7 @@ export async function register(
     credentials: 'include',
   });
 
-  return handleAuthResponse<AuthResponse>(response);
+  return signedIn(response);
 }
 
 /**
@@ -186,31 +193,13 @@ export async function logout(): Promise<MessageResponse> {
 }
 
 /**
- * Refresh the access token using the refresh token cookie.
- *
- * This is typically called automatically when a 401 error is received.
- * The refresh token must be stored in an httpOnly cookie.
- *
- * @returns AuthResponse with new tokens
- */
-export async function refreshToken(): Promise<AuthResponse> {
-  const response = await fetch(`${getAuthApiUrl()}/auth/refresh`, {
-    method: 'POST',
-    headers: buildAuthHeaders(),
-    credentials: 'include',
-  });
-
-  return handleAuthResponse<AuthResponse>(response);
-}
-
-/**
  * Get the currently authenticated user's profile.
  * Fails silently (no console error) for expected 401/404 responses.
  *
  * @returns User object
  */
 export async function getCurrentUser(): Promise<User> {
-  const response = await fetch(`${getAuthApiUrl()}/auth/me`, {
+  const response = await safeFetch(`${getAuthApiUrl()}/auth/me`, {
     method: 'GET',
     headers: buildAuthHeaders(),
     credentials: 'include',

@@ -394,8 +394,12 @@ async def refresh_token(
         ip_address=ip_address,
     )
 
-    # Set cookies
-    _set_auth_cookies(response, new_access_token, new_refresh_token)
+    # The next request of the browser follows at once.
+    await session.commit()
+
+    # The mark stays the same: a request that is on its way carries the old one.
+    mark = request.cookies.get("csrf_token")
+    _set_auth_cookies(response, new_access_token, new_refresh_token, mark)
 
     return TokenResponse(
         access_token=new_access_token,

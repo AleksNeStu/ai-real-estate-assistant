@@ -132,10 +132,13 @@ def _set_auth_cookies(
     # set ENVIRONMENT=production was therefore a deployment whose login, its
     # search and its chat all answered 403. The token is readable by
     # JavaScript on purpose: the browser sends it back in the header.
+    #
+    # It is also how a page knows that there is a session to renew, so it lives
+    # as long as the refresh token and not as the access token.
     response.set_cookie(
         key="csrf_token",
         value=csrf_token or generate_csrf_token(),
-        max_age=access_max_age,
+        max_age=refresh_max_age,
         path="/",
         httponly=False,  # Must be readable by JavaScript
         secure=https_only(settings),

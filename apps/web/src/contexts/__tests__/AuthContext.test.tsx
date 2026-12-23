@@ -20,6 +20,7 @@ import { render, screen, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, beforeEach, afterEach } from '@jest/globals';
 
 import { getCapabilities } from '@/lib/api';
+import { noteRenewal } from '@/lib/api/client';
 import { AuthProvider, useAuth } from '../AuthContext';
 
 // The deployment's answer about itself.
@@ -116,6 +117,7 @@ describe('AuthContext', () => {
     jest.clearAllMocks();
     mockFetch.mockReset();
     setSessionMarker(null);
+    noteRenewal();
     (getCapabilities as jest.Mock).mockResolvedValue(deployment());
   });
 
@@ -159,6 +161,72 @@ describe('AuthContext', () => {
       await waitFor(() => {
         expect(screen.getByTestId('authenticated').textContent).toBe('false');
       });
+    });
+  });
+
+  describe('A session that lives longer than its token', () => {
+    const show = () =>
+      render(
+        <AuthProvider>
+          <TestComponent />
+        </AuthProvider>
+      );
+    const account = { id: '1', email: 'test@example.com' };
+    const renewals = () =>
+      mockFetch.mock.calls.filter(([url]) => String(url).endsWith('/auth/refresh')).length;
+
+    beforeEach(() => {
+      localStorage.clear();
+      setSessionMarker('a-session');
+    });
+    afterEach(() => jest.useRealTimers());
+
+    it('knows who is signed in after the token ran out', async () => {
+      mockFetch
+        .mockResolvedValueOnce(createMockResponse({ detail: 'expired' }, 401))
+        .mockResolvedValueOnce(createMockResponse({}))
+        .mockResolvedValueOnce(createMockResponse(account));
+      show();
+
+      await waitFor(() =>
+        expect(screen.getByTestId('user').textContent).toBe('test@example.com')
+      );
+      expect(renewals()).toBe(1);
+    });
+
+    it('renews the token before it runs out, and not while nobody looks', async () => {
+      jest.useFakeTimers();
+      noteRenewal();
+      mockFetch.mockResolvedValue(createMockResponse(account));
+      show();
+      await act(async () => jest.advanceTimersByTimeAsync(5 * 60_000));
+      expect(renewals()).toBe(0);
+
+      const look = jest.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+      await act(async () => jest.advanceTimersByTimeAsync(20 * 60_000));
+      expect(renewals()).toBe(0);
+
+      look.mockRestore();
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      expect(renewals()).toBe(1);
+      await act(async () => jest.advanceTimersByTimeAsync(11 * 60_000));
+      expect(renewals()).toBe(2);
+    });
+
+    it('shows a visitor when the session was ended on another device', async () => {
+      mockFetch.mockImplementation(async (url: string) =>
+        url.endsWith('/auth/refresh')
+          ? createMockResponse({}, 401)
+          : createMockResponse(account)
+      );
+      show();
+
+      await waitFor(() => expect(renewals()).toBe(1));
+      await waitFor(() =>
+        expect(screen.getByTestId('authenticated').textContent).toBe('false')
+      );
     });
   });
 

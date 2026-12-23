@@ -167,11 +167,82 @@ export function buildMultipartHeaders(extra?: Record<string, string>): Record<st
   return { ...buildAuthHeaders(), ...(extra || {}) };
 }
 
+const RENEWED_AT = 'session-renewed-at';
+/** The token lives for fifteen minutes. It is renewed while it still works. */
+const RENEW_AFTER = 10 * 60_000;
+/** A refusal this soon after a renewal is about something else. */
+const FRESH_FOR = 60_000;
+
+function sinceRenewal(): number {
+  try {
+    return Date.now() - Number(localStorage.getItem(RENEWED_AT));
+  } catch {
+    return Infinity;
+  }
+}
+
+/** The session has a new token: after a sign-in, and after each renewal. All tabs read it. */
+export function noteRenewal(): void {
+  try {
+    localStorage.setItem(RENEWED_AT, String(Date.now()));
+  } catch {
+    // A browser that stores nothing renews more often than it has to.
+  }
+}
+
+export const isRenewalDue = (): boolean => sinceRenewal() >= RENEW_AFTER;
+
+export type Renewal = 'renewed' | 'ended' | 'unreachable';
+
+let renewal: Promise<Renewal> | null = null;
+
+async function renew(asked: number): Promise<Renewal> {
+  // A refresh token works once. The tab that was first has it, and shares the new one.
+  if (sinceRenewal() < Date.now() - asked) return 'renewed';
+  try {
+    const { ok, status } = await fetch(`${getApiUrl()}/auth/refresh`, {
+      method: 'POST',
+      headers: buildAuthHeaders(),
+      credentials: 'include',
+    });
+    if (ok) {
+      noteRenewal();
+      return 'renewed';
+    }
+    if (status !== 401) return 'unreachable';
+    // Ended from another device. Without its mark no page asks for it again.
+    document.cookie = 'csrf_token=; path=/; max-age=0';
+    return 'ended';
+  } catch {
+    return 'unreachable';
+  }
+}
+
+/** Get a new token for a session that lives longer than its token. One tab at a time. */
+export function renewSession(asked = Date.now()): Promise<Renewal> {
+  const turn = () => renew(asked);
+  renewal ??= (navigator.locks ? navigator.locks.request(RENEWED_AT, turn) : turn()).finally(
+    () => (renewal = null)
+  );
+  return renewal;
+}
+
 /**
- * Safely perform a fetch request with network error handling.
- * Wraps fetch to convert network failures into ApiError.
+ * Perform a request, with network failures as an ApiError. One that is refused
+ * because the token ran out renews the session and is sent again.
  */
 export async function safeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const asked = Date.now();
+  const response = await reach(input, init);
+  if (response.status !== 401 || !getCsrfToken()) return response;
+  const age = sinceRenewal();
+  const renewedMeanwhile = age < Date.now() - asked;
+  if (age < FRESH_FOR && !renewedMeanwhile) return response;
+  if ((await renewSession(asked)) !== 'renewed') return response;
+  return reach(input, { ...init, headers: { ...init?.headers, ...buildAuthHeaders() } });
+}
+
+async function reach(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(input, init);
   } catch (error) {

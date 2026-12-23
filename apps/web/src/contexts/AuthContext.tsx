@@ -10,7 +10,7 @@ import React, {
 } from 'react';
 
 import { ApiError, getCapabilities, type DeploymentCapabilities } from '@/lib/api';
-import { getCsrfToken } from '@/lib/api/client';
+import { getCsrfToken, isRenewalDue, renewSession } from '@/lib/api/client';
 import { forgetChat } from '@/lib/chat-memory';
 import { forgetOwnModelKey } from '@/lib/model-key';
 import * as authApi from '@/lib/auth';
@@ -24,7 +24,12 @@ export interface AuthContextType {
   isDemoMode: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, fullName?: string, consentGiven?: boolean) => Promise<void>;
+  register: (
+    email: string,
+    password: string,
+    fullName?: string,
+    consentGiven?: boolean
+  ) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   clearError: () => void;
@@ -125,6 +130,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     void fetchUser();
   }, []);
+
+  // The token of a session lives for minutes, and nobody is signed out for
+  // filling in a form slowly. Pictures and downloads are fetched by the browser
+  // itself and cannot ask again, so the token is renewed before it runs out.
+  const signedIn = user !== null;
+  useEffect(() => {
+    if (!signedIn) return;
+    const keep = async () => {
+      if (document.visibilityState !== 'visible' || !getCsrfToken() || !isRenewalDue()) return;
+      if ((await renewSession()) === 'ended') setUser(null);
+    };
+    void keep();
+    const timer = setInterval(keep, 60_000);
+    document.addEventListener('visibilitychange', keep);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', keep);
+    };
+  }, [signedIn]);
 
   // Update Sentry user context when user state changes
   useEffect(() => {

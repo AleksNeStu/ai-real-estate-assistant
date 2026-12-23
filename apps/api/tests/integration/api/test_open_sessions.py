@@ -56,6 +56,39 @@ async def _sessions(browser: AsyncClient) -> list[dict]:
     return sessions
 
 
+def _cookie(answer, name: str) -> str:
+    lines = answer.headers.get_list("set-cookie")
+    return next(line for line in lines if line.startswith(f"{name}=") and "Max-Age=0" not in line)
+
+
+def _life(answer, name: str) -> int:
+    return int(_cookie(answer, name).lower().partition("max-age=")[2].partition(";")[0])
+
+
+async def test_the_browser_knows_of_its_session_as_long_as_there_is_one(browser):
+    """The mark went with the token of fifteen minutes, and so did the session: a page
+    that sees no mark asks for nothing and shows a visitor."""
+    phone = browser("Phone")
+    body = {"email": "anna@example.com", "password": PASSWORD, "consent_given": True}
+
+    answer = await phone.post("/api/v1/auth/register", json=body)
+
+    assert _life(answer, "access_token") == 15 * 60
+    assert _life(answer, "csrf_token") == _life(answer, "refresh_token") == 7 * 24 * 60 * 60
+
+
+async def test_a_renewed_session_keeps_its_mark(browser):
+    """A request that left before the renewal carries the mark of before."""
+    phone = await _sign_in(browser("Phone"))
+    mark = phone.cookies["csrf_token"]
+
+    answer = await phone.post("/api/v1/auth/refresh")
+
+    assert answer.status_code == 200
+    assert _cookie(answer, "csrf_token").startswith(f"csrf_token={mark};")
+    assert (await phone.get("/api/v1/auth/me")).status_code == 200
+
+
 async def test_the_list_names_each_browser_and_marks_this_one(browser):
     await _sign_in(browser("Phone"))
     laptop = await _sign_in(browser("Laptop"))
