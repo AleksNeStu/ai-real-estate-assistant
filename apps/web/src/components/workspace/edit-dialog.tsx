@@ -10,7 +10,7 @@ import { Modal } from '@/components/ui/modal';
 import { updateOwnProperty } from '@/lib/api';
 import type { AgentProperty, AgentPropertyUpdate } from '@/lib/types';
 
-import { FailureNote, useFailure } from './failure';
+import { FailureNote } from './failure';
 import { CURRENCIES, FIELD_CLASS } from './fields';
 
 const TEXTS = { title: 300, city: 120, district: 120, address: 300 } as const;
@@ -53,8 +53,7 @@ export function EditDialog({
   const t = useTranslations('workspace.edit');
   const tFields = useTranslations('workspace.fields');
   const tCommon = useTranslations('common');
-  const failure = useFailure();
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -66,7 +65,7 @@ export function EditDialog({
     try {
       onSaved(await updateOwnProperty(property.id, change));
     } catch (error) {
-      setFailed(failure(error));
+      setFailed(error);
       setBusy(false);
     }
   };
@@ -157,7 +156,7 @@ export function EditDialog({
             disabled={busy}
           />
         </div>
-        <FailureNote>{failed}</FailureNote>
+        <FailureNote error={failed} />
         <Button type="submit" disabled={busy} className="self-start">
           {busy ? tCommon('saving') : tCommon('save')}
         </Button>

@@ -10,7 +10,7 @@ import { Modal } from '@/components/ui/modal';
 import { ApiError, importOwnProperties } from '@/lib/api';
 import type { SheetImportResponse } from '@/lib/types';
 
-import { FailureNote, useFailure } from './failure';
+import { FailureNote } from './failure';
 import { CURRENCIES, FIELD_CLASS } from './fields';
 
 /** Why a whole file was refused, as the API names it. */
@@ -41,9 +41,8 @@ export function ImportDialog({
   const t = useTranslations('workspace.import');
   const tFields = useTranslations('workspace.fields');
   const tCommon = useTranslations('common');
-  const failure = useFailure();
   const [result, setResult] = useState<SheetImportResponse | null>(null);
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
   const close = () => {
@@ -69,7 +68,7 @@ export function ImportDialog({
       if (answer.imported) onImported();
     } catch (error) {
       const code = error instanceof ApiError ? error.code : undefined;
-      setFailed(code && REFUSALS.has(code) ? t(`refused.${code}`) : failure(error));
+      setFailed(code && REFUSALS.has(code) ? t(`refused.${code}`) : error);
     } finally {
       setBusy(false);
     }
@@ -154,7 +153,7 @@ export function ImportDialog({
             </div>
           </div>
           <p className="m-0 text-label text-muted-foreground">{t('kindHint')}</p>
-          <FailureNote>{failed}</FailureNote>
+          <FailureNote error={failed} />
           <Button type="submit" disabled={busy} className="self-start">
             {busy ? t('importing') : t('submit')}
           </Button>

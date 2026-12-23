@@ -12,13 +12,13 @@ import { Modal } from '@/components/ui/modal';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader, SectionHeader } from '@/components/ui/page-header';
 import { pageShellClass } from '@/components/ui/page-shell';
-import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
+import { EmptyState, LoadingState } from '@/components/ui/states';
 import { useAuth } from '@/contexts/AuthContext';
 import { becomeAgent, createShortlist, listOwnProperties, listShortlists } from '@/lib/api';
 import type { AgentProperty, AgentPropertyListResponse, ShortlistSummary } from '@/lib/types';
 
 import { EditDialog } from './edit-dialog';
-import { FailureNote, useFailure } from './failure';
+import { FailureNote, LoadFailure } from './failure';
 import { ImportDialog } from './import-dialog';
 import { useListingWords } from './listing-line';
 
@@ -35,8 +35,7 @@ export function WorkspaceView() {
 function BecomeAgent() {
   const t = useTranslations('workspace.become');
   const { refreshUser } = useAuth();
-  const failure = useFailure();
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
   const start = async () => {
@@ -46,7 +45,7 @@ function BecomeAgent() {
       await becomeAgent();
       await refreshUser();
     } catch (error) {
-      setFailed(failure(error));
+      setFailed(error);
       setBusy(false);
     }
   };
@@ -58,7 +57,7 @@ function BecomeAgent() {
         <Button onClick={start} disabled={busy}>
           {t('action')}
         </Button>
-        <FailureNote>{failed}</FailureNote>
+        <FailureNote error={failed} />
       </div>
     </div>
   );
@@ -68,30 +67,24 @@ function Desk() {
   const t = useTranslations('workspace');
   const tCommon = useTranslations('common');
   const words = useListingWords();
-  const failure = useFailure();
 
   const [listed, setListed] = useState<AgentPropertyListResponse | null>(null);
   const [query, setQuery] = useState('');
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [editing, setEditing] = useState<AgentProperty | null>(null);
   const [importing, setImporting] = useState(false);
   const [naming, setNaming] = useState(false);
 
-  const load = useCallback(
-    async (search: string, after: AgentProperty[] = []) => {
-      try {
-        const page = await listOwnProperties(search, after.length);
-        setListed({ items: [...after, ...page.items], total: page.total });
-        setFailed(null);
-      } catch (error) {
-        setFailed(failure(error));
-      }
-    },
-    // The sentence of a failure depends on the language, and that is the page's.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
+  const load = useCallback(async (search: string, after: AgentProperty[] = []) => {
+    try {
+      const page = await listOwnProperties(search, after.length);
+      setListed({ items: [...after, ...page.items], total: page.total });
+      setFailed(null);
+    } catch (error) {
+      setFailed(error);
+    }
+  }, []);
 
   useEffect(() => {
     void load('');
@@ -121,11 +114,7 @@ function Desk() {
       <section className="mt-8 flex flex-col gap-4" aria-label={t('listings.title')}>
         <SectionHeader title={t('listings.title')} actions={empty ? undefined : importButton} />
         {failed && !listed ? (
-          <ErrorState
-            title={failed}
-            onRetry={() => void load(query)}
-            retryLabel={tCommon('retry')}
-          />
+          <LoadFailure error={failed} onRetry={() => void load(query)} />
         ) : !listed ? (
           <LoadingState />
         ) : empty ? (
@@ -152,7 +141,7 @@ function Desk() {
                 {tCommon('search')}
               </Button>
             </form>
-            <FailureNote>{failed}</FailureNote>
+            <FailureNote error={failed} />
             {listed.items.length ? (
               <ul className="m-0 list-none border-t border-foreground p-0">
                 {listed.items.map((property) => (
@@ -254,8 +243,7 @@ function NameDialog({ propertyIds, onClose }: { propertyIds: string[]; onClose: 
   const tCommon = useTranslations('common');
   const locale = useLocale();
   const router = useRouter();
-  const failure = useFailure();
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -268,7 +256,7 @@ function NameDialog({ propertyIds, onClose }: { propertyIds: string[]; onClose: 
       const shortlist = await createShortlist({ name, property_ids: propertyIds });
       router.push(`/${locale}/workspace/shortlists/${shortlist.id}`);
     } catch (error) {
-      setFailed(failure(error));
+      setFailed(error);
       setBusy(false);
     }
   };
@@ -290,7 +278,7 @@ function NameDialog({ propertyIds, onClose }: { propertyIds: string[]; onClose: 
             {t('nameHint')}
           </p>
         </div>
-        <FailureNote>{failed}</FailureNote>
+        <FailureNote error={failed} />
         <Button type="submit" disabled={busy} className="self-start">
           {tCommon('create')}
         </Button>
@@ -303,19 +291,16 @@ function NameDialog({ propertyIds, onClose }: { propertyIds: string[]; onClose: 
 function Shortlists() {
   const t = useTranslations('workspace.shortlists');
   const locale = useLocale();
-  const tCommon = useTranslations('common');
-  const failure = useFailure();
   const [items, setItems] = useState<ShortlistSummary[]>([]);
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
 
   const load = useCallback(async () => {
     try {
       setItems((await listShortlists()).items);
       setFailed(null);
     } catch (error) {
-      setFailed(failure(error));
+      setFailed(error);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -327,7 +312,7 @@ function Shortlists() {
     <section className="mt-12 flex flex-col gap-4" aria-label={t('title')}>
       <SectionHeader title={t('title')} />
       {failed ? (
-        <ErrorState title={failed} onRetry={() => void load()} retryLabel={tCommon('retry')} />
+        <LoadFailure error={failed} onRetry={() => void load()} />
       ) : null}
       <ul className={items.length ? 'm-0 list-none border-t border-foreground p-0' : 'hidden'}>
         {items.map((shortlist) => (

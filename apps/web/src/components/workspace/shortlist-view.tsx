@@ -8,23 +8,21 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { pageShellClass } from '@/components/ui/page-shell';
-import { ErrorState, LoadingState } from '@/components/ui/states';
+import { LoadingState } from '@/components/ui/states';
 import { getShortlist, shareShortlist, stopSharingShortlist } from '@/lib/api';
 import { resolveLocale } from '@/lib/format';
 import type { Shortlist } from '@/lib/types';
 
-import { FailureNote, useFailure } from './failure';
+import { FailureNote, LoadFailure } from './failure';
 import { useListingWords } from './listing-line';
 
 /** One shortlist, for the agent who made it: its link, and what the client liked. */
 export function ShortlistView({ id }: { id: string }) {
   const t = useTranslations('workspace.shortlist');
-  const tCommon = useTranslations('common');
   const locale = useLocale();
   const words = useListingWords();
-  const failure = useFailure();
   const [shortlist, setShortlist] = useState<Shortlist | null>(null);
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -33,9 +31,8 @@ export function ShortlistView({ id }: { id: string }) {
       setShortlist(await getShortlist(id));
       setFailed(null);
     } catch (error) {
-      setFailed(failure(error));
+      setFailed(error);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   // The client answers while this page stands open in another tab, so it asks
@@ -50,7 +47,7 @@ export function ShortlistView({ id }: { id: string }) {
     return (
       <div className={pageShellClass('app', true)}>
         {failed ? (
-          <ErrorState title={failed} onRetry={() => void load()} retryLabel={tCommon('retry')} />
+          <LoadFailure error={failed} onRetry={() => void load()} />
         ) : (
           <LoadingState />
         )}
@@ -68,7 +65,7 @@ export function ShortlistView({ id }: { id: string }) {
       setShortlist({ ...shortlist, share_token: token });
       return token;
     } catch (error) {
-      setFailed(failure(error));
+      setFailed(error);
       return null;
     } finally {
       setBusy(false);
@@ -125,7 +122,7 @@ export function ShortlistView({ id }: { id: string }) {
         </div>
       ) : null}
       <div className="mt-3">
-        <FailureNote>{failed}</FailureNote>
+        <FailureNote error={failed} />
       </div>
       <ul className="m-0 mt-6 list-none border-t border-foreground p-0">
         {shortlist.items.map((item) => (

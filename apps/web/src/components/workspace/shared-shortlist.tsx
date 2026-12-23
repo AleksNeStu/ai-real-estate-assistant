@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/card';
 import { ApiError, reactToSharedProperty } from '@/lib/api';
 import type { SharedShortlistItem } from '@/lib/types';
 
-import { FailureNote, useFailure } from './failure';
+import { FailureNote } from './failure';
 import { useListingWords } from './listing-line';
 
 /** The shortlist for the client: they read it and say what they like. */
@@ -34,10 +34,9 @@ export function SharedShortlistView({
 function SharedProperty({ token, item }: { token: string; item: SharedShortlistItem }) {
   const t = useTranslations('shortlist');
   const words = useListingWords();
-  const failure = useFailure();
   const [liked, setLiked] = useState(item.liked);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
 
   const answer = async () => {
     setBusy(true);
@@ -46,7 +45,7 @@ function SharedProperty({ token, item }: { token: string; item: SharedShortlistI
       setLiked((await reactToSharedProperty(token, item.id, !liked)).liked);
     } catch (error) {
       const gone = error instanceof ApiError && error.category === 'not_found';
-      setFailed(gone ? t('missing') : failure(error));
+      setFailed(gone ? t('missing') : error);
     } finally {
       setBusy(false);
     }
@@ -85,7 +84,7 @@ function SharedProperty({ token, item }: { token: string; item: SharedShortlistI
             {t('told')}
           </span>
         ) : null}
-        <FailureNote>{failed}</FailureNote>
+        <FailureNote error={failed} />
       </div>
     </Card>
   );
