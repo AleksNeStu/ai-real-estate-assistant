@@ -10,7 +10,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from core.security_utils import sanitize_for_log
-from db.database import get_db_context
+from db.database import get_db_context, standalone_session
 from db.repositories import PriceSnapshotRepository
 from utils.property_cache import load_collection
 
@@ -57,7 +57,9 @@ class PriceSnapshotService:
                 logger.info("No properties found in cache for price snapshot")
                 return stats
 
-            async with get_db_context() as session:
+            # The scheduler calls this from a loop of its own, where a pooled
+            # connection of the web server does not work.
+            async with standalone_session() as session:
                 repo = PriceSnapshotRepository(session)
 
                 for prop in collection.properties:
@@ -100,6 +102,8 @@ class PriceSnapshotService:
                         error_msg = f"Error capturing price for property {getattr(prop, 'id', 'unknown')}: {e}"
                         logger.error(error_msg)
                         stats["errors"].append(error_msg)
+
+                await session.commit()
 
             logger.info(
                 "Price snapshot complete: %s captured, %s skipped, %s checked",

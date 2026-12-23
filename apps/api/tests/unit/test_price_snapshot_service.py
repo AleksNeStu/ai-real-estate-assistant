@@ -65,7 +65,7 @@ class TestCaptureAllPropertyPrices:
 
         with (
             patch("services.price_snapshot_service.load_collection", return_value=mock_collection),
-            patch("services.price_snapshot_service.get_db_context", return_value=mock_repo_cm),
+            patch("services.price_snapshot_service.standalone_session", return_value=mock_repo_cm),
             patch(
                 "services.price_snapshot_service.PriceSnapshotRepository",
                 return_value=mock_repo,
@@ -110,7 +110,7 @@ class TestCaptureAllPropertyPrices:
 
         with (
             patch("services.price_snapshot_service.load_collection", return_value=mock_collection),
-            patch("services.price_snapshot_service.get_db_context", return_value=mock_repo_cm),
+            patch("services.price_snapshot_service.standalone_session", return_value=mock_repo_cm),
             patch(
                 "services.price_snapshot_service.PriceSnapshotRepository",
                 return_value=mock_repo,
@@ -145,7 +145,7 @@ class TestCaptureAllPropertyPrices:
 
         with (
             patch("services.price_snapshot_service.load_collection", return_value=mock_collection),
-            patch("services.price_snapshot_service.get_db_context", return_value=mock_repo_cm),
+            patch("services.price_snapshot_service.standalone_session", return_value=mock_repo_cm),
         ):
             result = await service.capture_all_property_prices()
 
@@ -176,7 +176,7 @@ class TestCaptureAllPropertyPrices:
 
         with (
             patch("services.price_snapshot_service.load_collection", return_value=mock_collection),
-            patch("services.price_snapshot_service.get_db_context", return_value=mock_repo_cm),
+            patch("services.price_snapshot_service.standalone_session", return_value=mock_repo_cm),
             patch(
                 "services.price_snapshot_service.PriceSnapshotRepository",
                 return_value=mock_repo,
@@ -223,7 +223,7 @@ class TestCaptureAllPropertyPrices:
 
         with (
             patch("services.price_snapshot_service.load_collection", return_value=mock_collection),
-            patch("services.price_snapshot_service.get_db_context", return_value=mock_repo_cm),
+            patch("services.price_snapshot_service.standalone_session", return_value=mock_repo_cm),
             patch(
                 "services.price_snapshot_service.PriceSnapshotRepository",
                 return_value=mock_repo,

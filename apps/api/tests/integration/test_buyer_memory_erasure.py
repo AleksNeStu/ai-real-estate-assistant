@@ -293,7 +293,7 @@ class TestBuyerMemoryPurgeJob:
         async def _fake_db_context():
             yield fk_session
 
-        monkeypatch.setattr(db_database, "get_db_context", _fake_db_context)
+        monkeypatch.setattr(db_database, "standalone_session", _fake_db_context)
 
         scheduler = _scheduler()
         stats = await scheduler._purge_buyer_memory_async()

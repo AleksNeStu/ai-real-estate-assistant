@@ -265,10 +265,10 @@ class NotificationScheduler:
             Stats dictionary with detection results
         """
         try:
-            from db.database import get_db_context
+            from db.database import standalone_session
             from db.repositories import AnomalyRepository, PriceSnapshotRepository
 
-            async with get_db_context() as session:
+            async with standalone_session() as session:
                 anomaly_repo = AnomalyRepository(session)
                 price_snapshot_repo = PriceSnapshotRepository(session)
 
@@ -286,6 +286,7 @@ class NotificationScheduler:
 
                 # Run daily analysis
                 stats = await service.run_daily_analysis()
+                await session.commit()
 
                 logger.info(
                     "Anomaly detection complete: %s anomalies found, %s alerts sent",
@@ -344,16 +345,17 @@ class NotificationScheduler:
             Stats dictionary with the purge results
         """
         try:
-            from db.database import get_db_context
+            from db.database import standalone_session
             from services.buyer_memory_service import BuyerMemoryService
 
             # The expiry is judged in UTC: SQLite keeps no timezone on the
             # column, so the stored wall clock is the UTC one.
             cutoff = datetime.now(UTC)
 
-            async with get_db_context() as session:
+            async with standalone_session() as session:
                 service = BuyerMemoryService(session)
                 purged = await service.purge_expired(cutoff)
+                await session.commit()
 
             if purged:
                 logger.info("Purged %s expired buyer memory facts", sanitize_for_log(purged))
