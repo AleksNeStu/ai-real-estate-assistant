@@ -40,6 +40,7 @@ export type Contract = [
   Agrees<NotSent<Read.AgentProfileListResponse, Api.AgentProfileListResponse>>,
   Agrees<NotSent<Read.AgentProfileUpdate, Api.AgentProfileUpdate>>,
   Agrees<NotSent<Read.AgentProperty, Api.AgentPropertyResponse>>,
+  Agrees<NotSent<Read.AgentPropertyCreate, Api.AgentPropertyCreate>>,
   Agrees<NotSent<Read.AgentPropertyListResponse, Api.AgentPropertyListResponse>>,
   Agrees<NotSent<Read.AgentPropertyUpdate, Api.AgentPropertyUpdate>>,
   Agrees<NotSent<Read.AgentsNeedingSupportResponse, Api.AgentsNeedingSupportResponse>>,

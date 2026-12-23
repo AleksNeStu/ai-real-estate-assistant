@@ -11,7 +11,12 @@ from api.routers import own_properties, shortlists
 from api.routers.profile import become_agent
 from db.models import AgentProperty, User
 from db.repositories import UserRepository
-from db.schemas.workspace import AgentPropertyUpdate, Reaction, ShortlistCreate
+from db.schemas.workspace import (
+    AgentPropertyCreate,
+    AgentPropertyUpdate,
+    Reaction,
+    ShortlistCreate,
+)
 from db.workspace_repos import AgentPropertyRepository, read_facts, write_facts
 
 
@@ -188,3 +193,30 @@ async def test_who_sits_at_the_desk(db_session):
         with pytest.raises(HTTPException) as refused:
             await ask(_get_demo_user())
         assert refused.value.status_code == 403
+
+
+async def test_the_number_that_two_requests_want_at_once_goes_to_one(db_session, anna, monkeypatch):
+    """Both looked before either has written. The database decides."""
+    await _bring(db_session, anna, "A;Kraków;;1")
+
+    async def saw_nothing_yet(self, key, than=None):
+        return False
+
+    monkeypatch.setattr(AgentPropertyRepository, "has_another", saw_nothing_yet)
+    body = AgentPropertyCreate(
+        city="Kraków", property_type="house", listing_type="sale", reference="A"
+    )
+    with pytest.raises(HTTPException) as refused:
+        await own_properties.create_own_property(body, agent=anna, session=db_session)
+
+    assert refused.value.status_code == 409
+
+
+def test_a_blank_is_nothing_said_and_a_text_can_be_written_anywhere():
+    change = AgentPropertyUpdate(title="  ", description="Jasne\r\nciche\x0b\x00", reference=" A ")
+
+    assert change.model_dump(exclude_unset=True) == {
+        "title": None,
+        "description": "Jasne\nciche",
+        "reference": "A",
+    }

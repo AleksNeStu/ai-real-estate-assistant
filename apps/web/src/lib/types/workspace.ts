@@ -25,15 +25,38 @@ export interface PropertyFacts {
   is_furnished?: boolean | null;
   has_balcony?: boolean | null;
   has_elevator?: boolean | null;
+  /** Paid every month on top of the price or the rent, in the currency of the listing. */
+  monthly_costs?: number | null;
+  energy_rating?: EnergyClass | null;
+  /** The day the agent last checked that all of this is still true. */
+  confirmed_on?: string | null;
 }
+
+export type EnergyClass = 'A+' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
+
+/** How much of the address a client is told. */
+export type LocationPrecision = 'exact' | 'street' | 'district' | 'city';
 
 export interface AgentProperty extends PropertyFacts {
   id: string;
   reference?: string | null;
   address?: string | null;
+  location_precision?: LocationPrecision | null;
 }
 
-export type AgentPropertyUpdate = PropertyFacts & { address?: string | null };
+export type AgentPropertyUpdate = PropertyFacts & {
+  /** The agent's own number. No two listings share one. */
+  reference?: string | null;
+  address?: string | null;
+  location_precision?: LocationPrecision | null;
+};
+
+/** A listing written by hand: it is somewhere, is something, and is for sale or for rent. */
+export type AgentPropertyCreate = AgentPropertyUpdate & {
+  city: string;
+  property_type: string;
+  listing_type: string;
+};
 
 export interface AgentPropertyListResponse {
   items: AgentProperty[];
@@ -51,6 +74,8 @@ export interface SheetImportResponse {
   imported: number;
   already_there: number;
   errors: SheetRowError[];
+  /** Cells nobody could read. Their rows came in without them. */
+  unclear: SheetRowError[];
   ignored_columns: string[];
 }
 
@@ -93,6 +118,8 @@ export interface ShortlistListResponse {
 export interface SharedShortlistItem extends PropertyFacts {
   id: string;
   liked: boolean;
+  /** As much of it as the agent lets be told. */
+  address?: string | null;
 }
 
 export interface SharedShortlist {

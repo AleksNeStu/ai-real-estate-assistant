@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.deps.auth import get_current_agent, refuse_a_viewer
 from api.middleware.rate_limit import per_ip_route_limit
 from api.routers.own_properties import property_response
+from data.shown_place import shown_place
 from db.database import get_db
 from db.models import Shortlist, ShortlistItem, User
 from db.schemas.workspace import (
@@ -58,8 +59,10 @@ def _response(shortlist: Shortlist) -> ShortlistResponse:
 
 def _public(item: ShortlistItem) -> SharedShortlistItem:
     """The schema is the list of what may leave: everything else is dropped here."""
-    facts = {**read_facts(item.property), "id": item.id, "liked": item.reaction == LIKED}
-    return SharedShortlistItem.model_validate(facts)
+    facts = read_facts(item.property)
+    return SharedShortlistItem.model_validate(
+        {**facts, **shown_place(facts), "id": item.id, "liked": item.reaction == LIKED}
+    )
 
 
 async def _own(shortlist_id: str, agent: User, session: AsyncSession) -> Shortlist:

@@ -64,10 +64,17 @@ MATRIX = [
     # Their own listings
     ("GET /me/properties", None, (200, 200, 200, 200)),
     ("POST /me/properties/import", "sheet", (200, 200, 403, 200)),
+    (
+        "POST /me/properties",
+        {"city": "Kraków", "property_type": "house", "listing_type": "sale"},
+        (201, 201, 403, 201),
+    ),
     ("PATCH /me/properties/flat-{me}", {"price": 1}, (200, 200, 403, 200)),
+    ("DELETE /me/properties/flat-{me}", None, (204, 204, 403, 204)),
     # The listings of the agency
     ("GET /agency/properties", None, (200, 200, 200, 404)),
     ("PATCH /me/properties/flat-{colleague}", {"price": 1}, (404, 404, 403, 404)),
+    ("DELETE /me/properties/flat-{colleague}", None, (404, 404, 403, 404)),
     # What an agent sends to a client
     ("GET /shortlists", None, (200, 200, 200, 200)),
     ("GET /shortlists/list-{me}", None, (200, 200, 200, 200)),

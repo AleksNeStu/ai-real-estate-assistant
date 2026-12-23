@@ -46,6 +46,10 @@ PUBLIC = {
     "is_furnished",
     "has_balcony",
     "has_elevator",
+    "monthly_costs",
+    "energy_rating",
+    "confirmed_on",
+    "address",
 }
 
 
@@ -180,12 +184,139 @@ async def test_a_correction_changes_what_it_names(client, flats):
 @pytest.mark.parametrize(
     "wrong",
     [{"city": None}, {"city": " "}, {"price": -1}, {"area_sqm": 0}, {"listing_type": "gift"}]
-    + [{"currency": "złoty"}, {"user_id": "ben"}, {"rooms": 1e9}],
+    + [{"currency": "złoty"}, {"user_id": "ben"}, {"rooms": 1e9}, {"monthly_costs": -1}]
+    + [{"energy_rating": "Z"}, {"location_precision": "somewhere"}]
+    + [{"confirmed_on": "2999-01-01"}, {"confirmed_on": "1200-01-01"}],
 )
 async def test_a_correction_that_makes_no_sense_is_refused(client, flats, wrong):
     response = await client.patch(f"/me/properties/{flats['A-1']['id']}", json=wrong)
 
     assert response.status_code == 422
+
+
+async def test_the_facts_a_buyer_asks_about_are_kept(client, flats):
+    facts = {
+        "monthly_costs": 650.5,
+        "energy_rating": "A+",
+        "location_precision": "street",
+        "confirmed_on": "2026-12-20",
+        "total_floors": 4,
+        "year_built": 1998,
+    }
+
+    changed = await client.patch(f"/me/properties/{flats['A-1']['id']}", json=facts)
+
+    assert changed.status_code == 200, changed.text
+    assert {name: changed.json()[name] for name in facts} == facts
+    [listed] = (await client.get("/me/properties", params={"q": "A-1"})).json()["items"]
+    assert {name: listed[name] for name in facts} == facts
+
+
+# --- Written by hand ------------------------------------------------------------
+
+BY_HAND = {"city": "Łódź", "property_type": "house", "listing_type": "sale"}
+
+
+async def _create(client, **facts):
+    return await client.post("/me/properties", json={**BY_HAND, **facts})
+
+
+async def test_a_listing_is_written_by_hand_and_says_only_what_was_said(client):
+    created = await _create(client, title="Dom", reference=" D-7 ", price=1, has_garden=False)
+
+    assert created.status_code == 201, created.text
+    listing = created.json()
+    assert (listing["title"], listing["reference"], listing["price"]) == ("Dom", "D-7", 1)
+    assert listing["has_garden"] is False
+    assert [listing[name] for name in ("rooms", "currency", "has_garage", "address")] == [None] * 4
+    [listed] = (await client.get("/me/properties")).json()["items"]
+    times = {"created_at", "updated_at"}
+    assert {k: v for k, v in listed.items() if k not in times} == {
+        k: v for k, v in listing.items() if k not in times
+    }
+
+
+@pytest.mark.parametrize("missing", ["city", "property_type", "listing_type"])
+async def test_a_listing_is_somewhere_is_something_and_is_for_sale_or_rent(client, missing):
+    facts = {name: value for name, value in BY_HAND.items() if name != missing}
+
+    assert (await client.post("/me/properties", json=facts)).status_code == 422
+    assert (await client.post("/me/properties", json={**facts, missing: None})).status_code == 422
+
+
+async def test_a_number_is_one_listing_wherever_it_came_from(client, flats):
+    """By hand, from a sheet, or by a change of the number: the same number is taken."""
+    taken = await _create(client, reference="a-1")
+    assert (taken.status_code, taken.json()["detail"]["code"]) == (409, "reference_taken")
+    moved = await client.patch(
+        f"/me/properties/{flats['A-2']['id']}", json={"reference": "A-1", "price": 5}
+    )
+    assert (moved.status_code, moved.json()["detail"]["code"]) == (409, "reference_taken")
+    [kept] = (await client.get("/me/properties", params={"q": "A-2"})).json()["items"]
+    assert kept["price"] == 1_250_000
+
+    assert (await _create(client, reference="H-1")).status_code == 201
+    sheet = await _import(client, "numer;miasto\nh-1;Lublin\n")
+    assert (sheet.json()["imported"], sheet.json()["already_there"]) == (0, 1)
+    assert (await _create(client)).status_code == 201
+    assert (await _create(client)).status_code == 201, "two without a number are two"
+
+
+async def test_a_new_number_replaces_the_old_one(client, flats):
+    flat = flats["A-1"]["id"]
+    same = await client.patch(f"/me/properties/{flat}", json={"reference": "A-1"})
+    assert same.status_code == 200, "its own number is not taken by somebody else"
+    assert (
+        await client.patch(f"/me/properties/{flat}", json={"reference": "B-1"})
+    ).status_code == 200
+
+    again = (await _import(client)).json()
+
+    assert (again["imported"], again["already_there"]) == (1, 2), "A-1 is free again"
+    without = await client.patch(f"/me/properties/{flat}", json={"reference": None})
+    assert (without.status_code, without.json()["reference"]) == (200, None)
+    assert (await _create(client, reference="B-1")).status_code == 201
+
+
+async def test_there_is_no_room_for_one_more(client, flats, monkeypatch):
+    monkeypatch.setattr(own_properties, "MAX_PROPERTIES", 3)
+
+    refused = await _create(client)
+
+    assert (refused.status_code, refused.json()["detail"]["code"]) == (422, "account_full")
+
+
+async def test_a_deleted_listing_is_nowhere_any_more(client, flats):
+    shortlist = await _shortlist(client, flats, "A-1", "A-2")
+    token = await _share(client, shortlist)
+    path = f"/me/properties/{flats['A-1']['id']}"
+
+    assert (await client.delete(path)).status_code == 204
+
+    assert (await client.get("/me/properties", params={"q": "jasne"})).json()["total"] == 0
+    assert (await client.patch(path, json={"price": 1})).status_code == 404
+    assert (await client.delete(path)).status_code == 404
+    own = (await client.get(f"/shortlists/{shortlist['id']}")).json()["items"]
+    assert [item["property"]["reference"] for item in own] == ["A-2"]
+    client.person = None
+    seen = (await client.get(f"/shortlists/shared/{token}")).json()["items"]
+    assert [item["title"] for item in seen] == ["Dom z ogrodem"]
+    gone = shortlist["items"][0]["id"]
+    assert (await _react(client, token, gone)).status_code == 404
+
+
+async def test_a_deleted_listing_can_be_brought_again(client, flats):
+    await client.delete(f"/me/properties/{flats['A-1']['id']}")
+
+    assert (await _import(client)).json()["imported"] == 1
+
+
+async def test_nobody_deletes_somebody_elses_listing(client, flats):
+    client.person = "ben"
+
+    assert (await client.delete(f"/me/properties/{flats['A-1']['id']}")).status_code == 404
+    client.person = "anna"
+    assert (await client.get("/me/properties")).json()["total"] == 3
 
 
 async def test_listings_belong_to_the_agent_who_brought_them(client, flats):
@@ -244,6 +375,33 @@ async def test_the_link_tells_the_client_about_the_flats_and_nothing_else(client
     assert response.json()["items"][0].keys() == PUBLIC
     for private in ("Ewa", "anna", "A-1", "Długa", token, flats["A-1"]["id"], "oferty.csv"):
         assert private not in response.text, private
+
+
+@pytest.mark.parametrize(
+    "precision, address, district",
+    [
+        ("exact", "Długa 5", "Podgórze"),
+        ("street", "Długa", "Podgórze"),
+        ("district", None, "Podgórze"),
+        ("city", None, None),
+        (None, None, "Podgórze"),
+    ],
+)
+async def test_the_client_is_told_as_much_of_the_address_as_the_agent_says(
+    client, flats, precision, address, district
+):
+    flat = flats["A-1"]["id"]
+    change = {"location_precision": precision, "district": "Podgórze"}
+    assert (await client.patch(f"/me/properties/{flat}", json=change)).status_code == 200
+    token = await _share(client, await _shortlist(client, flats, "A-1"))
+    client.person = None
+
+    answer = await client.get(f"/shortlists/shared/{token}")
+
+    [item] = answer.json()["items"]
+    assert (item["address"], item["district"]) == (address, district)
+    assert "location_precision" not in item
+    assert "Długa 5" not in answer.text or precision == "exact"
 
 
 async def test_an_answer_can_be_repeated_and_taken_back(client, flats, db_session):

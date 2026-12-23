@@ -307,8 +307,11 @@ export type {
 } from './agency';
 export type {
   AgentProperty,
+  AgentPropertyCreate,
   AgentPropertyListResponse,
   AgentPropertyUpdate,
+  EnergyClass,
+  LocationPrecision,
   PropertyFacts,
   SharedShortlist,
   SharedShortlistItem,

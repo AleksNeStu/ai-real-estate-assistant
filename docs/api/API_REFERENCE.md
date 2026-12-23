@@ -4435,6 +4435,30 @@ Remove every stored fact of the authenticated buyer, and only theirs.
 | 200 | Successful Response | AgentPropertyListResponse |
 | 422 | Validation Error | HTTPValidationError |
 
+## POST /api/v1/me/properties
+
+**Summary**: Add a property
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: AgentPropertyCreate
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 201 | Successful Response | AgentPropertyResponse |
+| 422 | Validation Error | HTTPValidationError |
+
 ## POST /api/v1/me/properties/import
 
 **Summary**: Import my properties from a sheet
@@ -4484,6 +4508,28 @@ Add the rows that can be read, and name every one that cannot. A row that came i
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | AgentPropertyResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/me/properties/{property_id}
+
+**Summary**: Delete a property
+
+**Tags**: Agent workspace
+
+It leaves the shortlists it was in as well, and every search at once.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| property_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
 | 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/meta/repo

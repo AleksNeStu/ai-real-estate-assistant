@@ -2,7 +2,7 @@
 
 import io
 import zipfile
-from datetime import datetime
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from openpyxl import Workbook
@@ -133,6 +133,79 @@ def test_a_yes_or_no_is_not_guessed(cell, balcony):
     facts = _facts(read_sheet("a.csv", f"miasto;balkon\nKraków;{cell}\n".encode(), "sale"))
 
     assert facts.get("has_balcony") is balcony
+
+
+@pytest.mark.parametrize(
+    "header, row",
+    [
+        (
+            "Miasto;Czynsz administracyjny;Klasa energetyczna;Dokładność lokalizacji;Data potwierdzenia",
+        )
+        + ("Kraków;650 zł;klasa B;ulica;21.12.2026",),
+        ("City;Monthly costs;Energy class;Location precision;Confirmed on",)
+        + ("Kraków;650;b;street;2026-12-21",),
+        ("Город;Коммунальные платежи;Класс энергоэффективности;Точность адреса;Дата подтверждения",)
+        + ("Kraków;650,00;B;улица;21-12-2026",),
+    ],
+)
+def test_what_a_buyer_asks_next_is_read_too(header, row):
+    sheet = read_sheet("a.csv", f"{header}\n{row}\n".encode(), "sale")
+
+    assert (sheet.errors, sheet.unclear, sheet.ignored_columns) == ([], [], [])
+    facts = _facts(sheet)
+    assert facts["monthly_costs"] == 650
+    assert facts["energy_rating"] == "B"
+    assert facts["location_precision"] == "street"
+    assert facts["confirmed_on"] == "2026-12-21"
+
+
+@pytest.mark.parametrize("header", ["czynsz najmu", "odstępne"])
+def test_the_rent_itself_is_the_price(header):
+    facts = _facts(
+        read_sheet("a.csv", f"miasto;{header};czynsz\nKraków;3000;600\n".encode(), "rent")
+    )
+
+    assert (facts["price"], facts["monthly_costs"]) == (3000, 600)
+
+
+def test_a_day_is_read_from_a_workbook():
+    book = Workbook()
+    book.active.append(["miasto", "potwierdzono"])
+    book.active.append(["Kraków", datetime(2026, 12, 21, 9, 30)])
+    book.active.append(["Kraków", date(2026, 12, 21)])
+    file = io.BytesIO()
+    book.save(file)
+
+    sheet = read_sheet("a.xlsx", file.getvalue(), "sale")
+
+    assert [row.facts["confirmed_on"] for row in sheet.rows] == ["2026-12-21", "2026-12-21"]
+
+
+@pytest.mark.parametrize(
+    "header, cell, field, reason",
+    [
+        ("balkon", "zapytaj", "has_balcony", "unreadable"),
+        ("rodzaj", "zamek", "property_type", "unknown_kind"),
+        ("klasa energetyczna", "w trakcie", "energy_rating", "unreadable"),
+        ("dokładność lokalizacji", "mniej więcej", "location_precision", "unreadable"),
+        ("potwierdzono", "wczoraj", "confirmed_on", "unreadable"),
+        ("potwierdzono", "03/04/2026", "confirmed_on", "unreadable"),
+        ("potwierdzono", "31.02.2026", "confirmed_on", "unreadable"),
+        (
+            "potwierdzono",
+            (datetime.now(UTC) + timedelta(days=3)).strftime("%d.%m.%Y"),
+            "confirmed_on",
+            "out_of_range",
+        ),
+    ],
+)
+def test_a_cell_that_is_not_clear_is_named_and_does_not_stop_its_row(header, cell, field, reason):
+    sheet = read_sheet("a.csv", f"miasto;{header}\nKraków;{cell}\n".encode(), "sale")
+
+    assert sheet.errors == []
+    assert [(e.row, e.field, e.reason) for e in sheet.unclear] == [(2, field, reason)]
+    kept = {"property_type": "other"}.get(field)
+    assert _facts(sheet).get(field) == kept
 
 
 def test_a_date_is_no_floor_and_a_long_text_is_no_title():

@@ -352,6 +352,39 @@ export interface AgentProfileUpdate {
   specialties?: string[] | null;
 }
 
+/** A property written by hand. What is not said about it stays unsaid. */
+export interface AgentPropertyCreate {
+  title?: string | null;
+  description?: string | null;
+  city: string;
+  district?: string | null;
+  property_type: PropertyType;
+  listing_type: ListingType;
+  price?: number | null;
+  currency?: "PLN" | "EUR" | "USD" | "GBP" | "CZK" | "UAH" | null;
+  area_sqm?: number | null;
+  rooms?: number | null;
+  floor?: number | null;
+  total_floors?: number | null;
+  year_built?: number | null;
+  has_parking?: boolean | null;
+  has_garden?: boolean | null;
+  has_garage?: boolean | null;
+  is_furnished?: boolean | null;
+  has_balcony?: boolean | null;
+  has_elevator?: boolean | null;
+  /** What whoever lives there pays every month on top of the price or the rent */
+  monthly_costs?: number | null;
+  energy_rating?: "A+" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | null;
+  /** The day the agent last checked that all of this is still true */
+  confirmed_on?: string | null;
+  /** The agent's own number */
+  reference?: string | null;
+  address?: string | null;
+  /** How much of the address a client is told. Nothing said: the district */
+  location_precision?: "exact" | "street" | "district" | "city" | null;
+}
+
 export interface AgentPropertyListResponse {
   items: AgentPropertyResponse[];
   total: number;
@@ -383,6 +416,12 @@ export interface AgentPropertyResponse {
   address?: string | null;
   created_at: string;
   updated_at: string;
+  /** What whoever lives there pays every month on top of the price or the rent */
+  monthly_costs?: number | null;
+  energy_rating?: "A+" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | null;
+  /** The day the agent last checked that all of this is still true */
+  confirmed_on?: string | null;
+  location_precision?: "exact" | "street" | "district" | "city" | null;
 }
 
 /** A correction. It changes the facts it names and leaves the others alone. */
@@ -407,6 +446,15 @@ export interface AgentPropertyUpdate {
   has_balcony?: boolean | null;
   has_elevator?: boolean | null;
   address?: string | null;
+  /** What whoever lives there pays every month on top of the price or the rent */
+  monthly_costs?: number | null;
+  energy_rating?: "A+" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | null;
+  /** The day the agent last checked that all of this is still true */
+  confirmed_on?: string | null;
+  /** How much of the address a client is told. Nothing said: the district */
+  location_precision?: "exact" | "street" | "district" | "city" | null;
+  /** The agent's own number */
+  reference?: string | null;
 }
 
 /** Schema for agents needing support list. */
@@ -1029,6 +1077,12 @@ export interface ColleaguePropertyResponse {
   created_at: string;
   updated_at: string;
   agent_name?: string | null;
+  /** What whoever lives there pays every month on top of the price or the rent */
+  monthly_costs?: number | null;
+  energy_rating?: "A+" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | null;
+  /** The day the agent last checked that all of this is still true */
+  confirmed_on?: string | null;
+  location_precision?: "exact" | "street" | "district" | "city" | null;
 }
 
 /** Schema for creating a collection. */
@@ -3413,7 +3467,7 @@ export interface SharedCMAReportResponse {
   expires_at?: string | null;
 }
 
-/** One property, for whoever was given the link. The street, the agent's own number and the id of the property are left out: the reader is a client who has not signed anything yet. */
+/** One property, for whoever was given the link. The agent's own number and the id of the property are left out, and so is the address, unless the agent says how much of it may be told: the reader is a client who has not signed anything yet. */
 export interface SharedShortlistItem {
   title?: string | null;
   description?: string | null;
@@ -3437,6 +3491,13 @@ export interface SharedShortlistItem {
   /** The line of this shortlist, not the property */
   id: string;
   liked: boolean;
+  /** What whoever lives there pays every month on top of the price or the rent */
+  monthly_costs?: number | null;
+  energy_rating?: "A+" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | null;
+  /** The day the agent last checked that all of this is still true */
+  confirmed_on?: string | null;
+  /** As much of it as the agent lets be told */
+  address?: string | null;
 }
 
 export interface SharedShortlistResponse {
@@ -3449,6 +3510,8 @@ export interface SheetImportResponse {
   already_there: number;
   errors: SheetRowError[];
   ignored_columns: string[];
+  /** Cells that could not be read. Their rows came in without them */
+  unclear: SheetRowError[];
 }
 
 /** A row that did not come in. `row` is the number the sheet shows. */

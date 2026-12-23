@@ -19767,6 +19767,71 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
+          },
+          "monthly_costs": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Costs",
+            "description": "What whoever lives there pays every month on top of the price or the rent"
+          },
+          "energy_rating": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A+",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Rating"
+          },
+          "confirmed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed On",
+            "description": "The day the agent last checked that all of this is still true"
+          },
+          "location_precision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "street",
+                  "district",
+                  "city"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Precision"
           }
         },
         "type": "object",
@@ -20022,6 +20087,85 @@
               }
             ],
             "title": "Address"
+          },
+          "monthly_costs": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Costs",
+            "description": "What whoever lives there pays every month on top of the price or the rent"
+          },
+          "energy_rating": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A+",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Rating"
+          },
+          "confirmed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed On",
+            "description": "The day the agent last checked that all of this is still true"
+          },
+          "location_precision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "street",
+                  "district",
+                  "city"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Precision",
+            "description": "How much of the address a client is told. Nothing said: the district"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference",
+            "description": "The agent's own number"
           }
         },
         "additionalProperties": false,
@@ -20322,6 +20466,66 @@
           "liked": {
             "type": "boolean",
             "title": "Liked"
+          },
+          "monthly_costs": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Costs",
+            "description": "What whoever lives there pays every month on top of the price or the rent"
+          },
+          "energy_rating": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A+",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Rating"
+          },
+          "confirmed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed On",
+            "description": "The day the agent last checked that all of this is still true"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address",
+            "description": "As much of it as the agent lets be told"
           }
         },
         "type": "object",
@@ -20330,7 +20534,7 @@
           "liked"
         ],
         "title": "SharedShortlistItem",
-        "description": "One property, for whoever was given the link.\n\nThe street, the agent's own number and the id of the property are left out:\nthe reader is a client who has not signed anything yet."
+        "description": "One property, for whoever was given the link.\n\nThe agent's own number and the id of the property are left out, and so is the\naddress, unless the agent says how much of it may be told: the reader is a\nclient who has not signed anything yet."
       },
       "SharedShortlistResponse": {
         "properties": {
@@ -20371,6 +20575,14 @@
             },
             "type": "array",
             "title": "Ignored Columns"
+          },
+          "unclear": {
+            "items": {
+              "$ref": "#/components/schemas/SheetRowError"
+            },
+            "type": "array",
+            "title": "Unclear",
+            "description": "Cells that could not be read. Their rows came in without them"
           }
         },
         "type": "object",
@@ -20378,6 +20590,7 @@
           "imported",
           "already_there",
           "errors",
+          "unclear",
           "ignored_columns"
         ],
         "title": "SheetImportResponse",
@@ -21167,6 +21380,71 @@
               }
             ],
             "title": "Agent Name"
+          },
+          "monthly_costs": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Costs",
+            "description": "What whoever lives there pays every month on top of the price or the rent"
+          },
+          "energy_rating": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A+",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Rating"
+          },
+          "confirmed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed On",
+            "description": "The day the agent last checked that all of this is still true"
+          },
+          "location_precision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "street",
+                  "district",
+                  "city"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Precision"
           }
         },
         "type": "object",
@@ -21176,6 +21454,320 @@
           "updated_at"
         ],
         "title": "ColleaguePropertyResponse"
+      },
+      "AgentPropertyCreate": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "City"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "property_type": {
+            "$ref": "#/components/schemas/PropertyType"
+          },
+          "listing_type": {
+            "$ref": "#/components/schemas/ListingType"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "PLN",
+                  "EUR",
+                  "USD",
+                  "GBP",
+                  "CZK",
+                  "UAH"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "area_sqm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "rooms": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 50.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rooms"
+          },
+          "floor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 200.0,
+                "minimum": -5.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor"
+          },
+          "total_floors": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 200.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Floors"
+          },
+          "year_built": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2100.0,
+                "minimum": 1000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Built"
+          },
+          "has_parking": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Parking"
+          },
+          "has_garden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Garden"
+          },
+          "has_garage": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Garage"
+          },
+          "is_furnished": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Furnished"
+          },
+          "has_balcony": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Balcony"
+          },
+          "has_elevator": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Elevator"
+          },
+          "monthly_costs": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Costs",
+            "description": "What whoever lives there pays every month on top of the price or the rent"
+          },
+          "energy_rating": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A+",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Rating"
+          },
+          "confirmed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed On",
+            "description": "The day the agent last checked that all of this is still true"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference",
+            "description": "The agent's own number"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "location_precision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "street",
+                  "district",
+                  "city"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Precision",
+            "description": "How much of the address a client is told. Nothing said: the district"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "city",
+          "property_type",
+          "listing_type"
+        ],
+        "title": "AgentPropertyCreate",
+        "description": "A property written by hand. What is not said about it stays unsaid."
       }
     },
     "securitySchemes": {
@@ -39113,6 +39705,68 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Add a property",
+        "operationId": "create_own_property_api_v1_me_properties_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentPropertyCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPropertyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/me/properties/import": {
@@ -39239,6 +39893,61 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Delete a property",
+        "description": "It leaves the shortlists it was in as well, and every search at once.",
+        "operationId": "delete_own_property_api_v1_me_properties__property_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",

@@ -3,7 +3,7 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any, Optional, Sequence
 
-from sqlalchemy import ColumnElement, and_, func, select, true
+from sqlalchemy import ColumnElement, and_, delete, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -71,9 +71,10 @@ class AgentPropertyRepository:
         )
         return {key for key in found if key}
 
-    async def add(self, rows: Sequence[tuple[str, dict[str, Any]]]) -> None:
+    async def add(self, rows: Sequence[tuple[str, dict[str, Any]]]) -> list[AgentProperty]:
         """The first row of the sheet is the newest, so the list reads like the sheet."""
         now = datetime.now(UTC)
+        added = []
         for position, (key, facts) in enumerate(rows):
             row = AgentProperty(
                 user_id=self.user_id,
@@ -81,8 +82,10 @@ class AgentPropertyRepository:
                 created_at=now - timedelta(microseconds=position),
             )
             write_facts(row, facts)
-            self.session.add(row)
+            added.append(row)
+        self.session.add_all(added)
         await self.session.flush()
+        return added
 
     async def page(
         self, words: Optional[str], limit: int, offset: int
@@ -92,6 +95,24 @@ class AgentPropertyRepository:
         total = await self.session.scalar(select(func.count()).select_from(mine.subquery())) or 0
         rows = await self.session.scalars(mine.order_by(*NEWEST_FIRST).limit(limit).offset(offset))
         return list(rows), total
+
+    async def has_another(self, key: str, than: Optional[str] = None) -> bool:
+        """Whether another property of this agent goes by this key."""
+        found = select(AgentProperty.id).where(
+            AgentProperty.user_id == self.user_id,
+            AgentProperty.source_key == key,
+            AgentProperty.id.is_distinct_from(than),
+        )
+        return await self.session.scalar(found) is not None
+
+    async def delete(self, property_id: str) -> bool:
+        """Whether there was one. The shortlists it was in go on without it."""
+        gone = await self.session.scalar(
+            delete(AgentProperty)
+            .where(AgentProperty.id == property_id, AgentProperty.user_id == self.user_id)
+            .returning(AgentProperty.id)
+        )
+        return gone is not None
 
     async def by_ids(self, ids: Sequence[str]) -> list[AgentProperty]:
         """In the order they were asked for. One that is not this agent's is missing."""

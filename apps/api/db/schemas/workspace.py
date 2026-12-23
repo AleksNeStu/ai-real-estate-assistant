@@ -1,12 +1,16 @@
 """An agent's own properties, and the shortlists they send."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
+from core.text import clean
+from data.agent_sheet import FIRST_DAY, last_day
 from data.schemas import ListingType, PropertyType
+from data.shown_place import LocationPrecision
 
+EnergyClass = Literal["A+", "A", "B", "C", "D", "E", "F", "G"]
 CurrencyType = Literal["PLN", "EUR", "USD", "GBP", "CZK", "UAH"]
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -34,6 +38,16 @@ class PropertyFacts(BaseModel):
     is_furnished: Optional[bool] = None
     has_balcony: Optional[bool] = None
     has_elevator: Optional[bool] = None
+    monthly_costs: Optional[float] = Field(
+        None,
+        ge=0,
+        le=1_000_000,
+        description="What whoever lives there pays every month on top of the price or the rent",
+    )
+    energy_rating: Optional[EnergyClass] = None
+    confirmed_on: Optional[date] = Field(
+        None, description="The day the agent last checked that all of this is still true"
+    )
 
 
 class AgentPropertyUpdate(PropertyFacts):
@@ -41,7 +55,19 @@ class AgentPropertyUpdate(PropertyFacts):
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
+    reference: Optional[str] = Field(None, max_length=100, description="The agent's own number")
     address: Optional[str] = Field(None, max_length=300)
+    location_precision: Optional[LocationPrecision] = Field(
+        None, description="How much of the address a client is told. Nothing said: the district"
+    )
+
+    @field_validator(
+        "title", "description", "city", "district", "address", "reference", mode="before"
+    )
+    @classmethod
+    def _says_something(cls, value: Any) -> Any:
+        """A blank is nothing said."""
+        return (clean(value) or None) if isinstance(value, str) else value
 
     @field_validator("city", "property_type", "listing_type")
     @classmethod
@@ -51,6 +77,21 @@ class AgentPropertyUpdate(PropertyFacts):
             raise ValueError("cannot be empty")
         return value
 
+    @field_validator("confirmed_on")
+    @classmethod
+    def _was_a_day(cls, value: Optional[date]) -> Optional[date]:
+        if value and not FIRST_DAY <= value <= last_day():
+            raise ValueError("is not a day this could have been confirmed on")
+        return value
+
+
+class AgentPropertyCreate(AgentPropertyUpdate):
+    """A property written by hand. What is not said about it stays unsaid."""
+
+    city: str = Field(..., max_length=120)
+    property_type: PropertyType
+    listing_type: ListingType
+
 
 class AgentPropertyResponse(PropertyFacts):
     """A property as its agent sees it."""
@@ -58,6 +99,7 @@ class AgentPropertyResponse(PropertyFacts):
     id: str
     reference: Optional[str] = None
     address: Optional[str] = None
+    location_precision: Optional[LocationPrecision] = None
     created_at: datetime
     updated_at: datetime
 
@@ -81,6 +123,9 @@ class SheetImportResponse(BaseModel):
     imported: int
     already_there: int
     errors: list[SheetRowError]
+    unclear: list[SheetRowError] = Field(
+        ..., description="Cells that could not be read. Their rows came in without them"
+    )
     ignored_columns: list[str]
 
 
@@ -131,12 +176,14 @@ class ShortlistShareResponse(BaseModel):
 class SharedShortlistItem(PropertyFacts):
     """One property, for whoever was given the link.
 
-    The street, the agent's own number and the id of the property are left out:
-    the reader is a client who has not signed anything yet.
+    The agent's own number and the id of the property are left out, and so is the
+    address, unless the agent says how much of it may be told: the reader is a
+    client who has not signed anything yet.
     """
 
     id: str = Field(..., description="The line of this shortlist, not the property")
     liked: bool
+    address: Optional[str] = Field(None, description="As much of it as the agent lets be told")
 
 
 class SharedShortlistResponse(BaseModel):

@@ -13,15 +13,15 @@ import hashlib
 import io
 import json
 import re
-import unicodedata
 import zipfile
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Optional
 
 from openpyxl import load_workbook
 
+from core.text import clean, fold
 from data.csv_loader import _read_answer
 
 FORMATS = (".csv", ".xlsx")
@@ -43,7 +43,7 @@ _HEADERS = {
     "|тип недвижимости",
     "listing_type": "listing type|offer type|deal|deal type|transaction|transakcja|typ transakcji"
     "|rodzaj transakcji|typ oferty|rodzaj oferty|сделка|тип сделки",
-    "price": "price|asking price|cena|cena ofertowa|cena calkowita|цена|стоимость",
+    "price": "price|asking price|cena|cena ofertowa|cena calkowita|czynsz najmu|odstepne|цена|стоимость",
     "currency": "currency|waluta|валюта",
     "area_sqm": "area|size|living area|sqm|m2|powierzchnia|powierzchnia uzytkowa|pow|metraz|площадь",
     "rooms": "rooms|number of rooms|pokoje|liczba pokoi|ilosc pokoi|комнаты|количество комнат",
@@ -56,6 +56,13 @@ _HEADERS = {
     "has_parking": "has parking|parking|miejsce parkingowe|парковка",
     "has_garden": "has garden|garden|ogrod|ogrodek|сад",
     "is_furnished": "is furnished|furnished|umeblowane|meble|мебель",
+    "monthly_costs": "monthly costs|monthly fees|service charge|czynsz|czynsz administracyjny|oplaty"
+    "|oplaty miesieczne|коммунальные платежи|ежемесячные платежи",
+    "energy_rating": "energy class|energy rating|epc|klasa energetyczna|энергокласс"
+    "|класс энергоэффективности",
+    "location_precision": "location precision|dokladnosc lokalizacji|точность адреса",
+    "confirmed_on": "confirmed on|last confirmed|data potwierdzenia|potwierdzono|дата подтверждения"
+    "|подтверждено",
 }
 _PROPERTY_TYPES = {
     "apartment": "apartment|flat|mieszkanie|apartament|квартира",
@@ -63,11 +70,19 @@ _PROPERTY_TYPES = {
     "studio": "studio|kawalerka|студия",
     "townhouse": "townhouse|szeregowiec|szeregowka|blizniak|таунхаус",
     "loft": "loft|лофт",
+    "other": "other|inne|inny|другое",
 }
 _LISTING_TYPES = {
     "sale": "sale|for sale|sell|sprzedaz|na sprzedaz|продажа",
     "rent": "rent|for rent|rental|lease|wynajem|najem|na wynajem|do wynajecia|аренда",
     "room": "room|pokoj|комната",
+    "sublease": "sublease|podnajem|субаренда",
+}
+_PRECISIONS = {
+    "exact": "exact|dokladna|dokladny adres|точный адрес",
+    "street": "street|ulica|улица",
+    "district": "district|dzielnica|район",
+    "city": "city|miasto|miejscowosc|город",
 }
 _CURRENCIES = {
     "PLN": "pln|zl|zł|злотый",
@@ -110,6 +125,8 @@ class SheetRow:
 class Sheet:
     rows: list[SheetRow] = field(default_factory=list)
     errors: list[RowError] = field(default_factory=list)
+    # Cells that say something nobody can place. The row came in without them.
+    unclear: list[RowError] = field(default_factory=list)
     ignored_columns: list[str] = field(default_factory=list)
 
 
@@ -117,15 +134,17 @@ class _Unreadable(ValueError):
     """A cell that does not hold what its column promises. The text is the reason."""
 
 
+class _Unclear(ValueError):
+    """A cell the row can do without. What is kept of it, and the reason."""
+
+    def __init__(self, reason: str, kept: Optional[str] = None):
+        super().__init__(reason)
+        self.reason, self.kept = reason, kept
+
+
 def _plain(text: Any) -> str:
-    """Lower case, without accents, signs and double spaces."""
-    folded = str(text).casefold().replace("ł", "l")
-    letters = "".join(
-        c for c in unicodedata.normalize("NFD", folded) if not unicodedata.combining(c)
-    )
-    # NFD takes the Cyrillic short i apart as well; both sides of a comparison
-    # come through here, so they still meet.
-    return " ".join(re.findall(r"[\w$€£₴²]+", letters.replace("_", " ")))
+    """The words, without case, accents, signs and double spaces."""
+    return " ".join(re.findall(r"[\w$€£₴²]+", fold(str(text)).replace("_", " ")))
 
 
 def _words(table: dict[str, str]) -> dict[str, str]:
@@ -136,6 +155,7 @@ _FIELD_OF = _words(_HEADERS)
 _PROPERTY_TYPE_OF = _words(_PROPERTY_TYPES)
 _LISTING_TYPE_OF = _words(_LISTING_TYPES)
 _CURRENCY_OF = _words(_CURRENCIES)
+_PRECISION_OF = _words(_PRECISIONS)
 _PLAIN_UNITS = {_plain(unit) for unit in _UNITS}
 
 
@@ -185,9 +205,9 @@ def _within(low: float, high: float, **options: Any) -> Callable[[Any], float]:
     return read
 
 
-def _word_of(table: dict[str, str], otherwise: Optional[str] = None) -> Callable[[Any], str]:
+def _word_of(table: dict[str, str]) -> Callable[[Any], str]:
     def read(cell: Any) -> str:
-        found = table.get(_plain(cell), otherwise)
+        found = table.get(_plain(cell))
         if found is None:
             raise _Unreadable("unreadable")
         return found
@@ -195,11 +215,58 @@ def _word_of(table: dict[str, str], otherwise: Optional[str] = None) -> Callable
     return read
 
 
+def _kind(cell: Any) -> str:
+    found = _PROPERTY_TYPE_OF.get(_plain(cell))
+    if found is None:
+        raise _Unclear("unknown_kind", "other")
+    return found
+
+
+def _energy_class(cell: Any) -> str:
+    match = re.fullmatch(r"(?:\w+\s+)?(A\+|[A-G])", str(cell).strip().upper())
+    if not match:
+        raise _Unclear("unreadable")
+    return match[1]
+
+
+def _precision(cell: Any) -> str:
+    found = _PRECISION_OF.get(_plain(cell))
+    if found is None:
+        raise _Unclear("unreadable")
+    return found
+
+
+FIRST_DAY = date(2000, 1, 1)
+
+
+def last_day() -> date:
+    """Tomorrow: somewhere it is already."""
+    return datetime.now(UTC).date() + timedelta(days=1)
+
+
+def _day(cell: Any) -> str:
+    """A day, written so that it cannot be another one. `03/04/2026` can."""
+    if isinstance(cell, datetime):
+        day = cell.date()
+    elif isinstance(cell, date):
+        day = cell
+    else:
+        text = str(cell).strip().replace("-", ".")
+        year_first = re.match(r"\d{4}", text)
+        try:
+            day = datetime.strptime(text, "%Y.%m.%d" if year_first else "%d.%m.%Y").date()
+        except ValueError:
+            raise _Unclear("unreadable") from None
+    if not FIRST_DAY <= day <= last_day():
+        raise _Unclear("out_of_range")
+    return day.isoformat()
+
+
 def _text(name: str) -> Callable[[Any], str]:
     def read(cell: Any) -> str:
         # A workbook keeps the number 17 as 17.0.
         whole = isinstance(cell, float) and cell.is_integer()
-        text = str(int(cell) if whole else cell).strip()
+        text = clean(str(int(cell) if whole else cell))
         if len(text) > _LONGEST.get(name, 120):
             raise _Unreadable("too_long")
         return text
@@ -207,11 +274,13 @@ def _text(name: str) -> Callable[[Any], str]:
     return read
 
 
-def _yes_or_no(cell: Any) -> Optional[bool]:
-    """Yes, no, or nothing: `2` balconies are a balcony, "ask" is no answer."""
+def _yes_or_no(cell: Any) -> bool:
+    """Yes or no: `2` balconies are a balcony, "ask" is no answer."""
     answer = _read_answer(cell)
     if answer is None and str(cell).strip().isdigit():
         return True
+    if answer is None:
+        raise _Unclear("unreadable")
     return answer
 
 
@@ -219,7 +288,7 @@ _YEAR_LIMIT = datetime.now(UTC).year + 10
 _READ: dict[str, Callable[[Any], Any]] = {
     **{name: _text(name) for name in ("reference", "title", "description", "city")},
     **{name: _text(name) for name in ("district", "address")},
-    "property_type": _word_of(_PROPERTY_TYPE_OF, "other"),
+    "property_type": _kind,
     "listing_type": _word_of(_LISTING_TYPE_OF),
     "currency": _word_of(_CURRENCY_OF),
     "price": _within(0, 10_000_000_000, thousands=True),
@@ -228,12 +297,20 @@ _READ: dict[str, Callable[[Any], Any]] = {
     "floor": _within(-5, 200),
     "total_floors": _within(0, 200),
     "year_built": lambda cell: int(_within(1000, _YEAR_LIMIT)(cell)),
+    "monthly_costs": _within(0, 1_000_000, thousands=True),
+    "energy_rating": _energy_class,
+    "location_precision": _precision,
+    "confirmed_on": _day,
 }
 
 
-def _facts(cells: dict[str, Any]) -> dict[str, Any]:
-    """What one row states. The first cell that cannot be read stops it."""
+def _facts(cells: dict[str, Any]) -> tuple[dict[str, Any], list[tuple[str, str]]]:
+    """What one row states, and the cells it did without.
+
+    The first cell a row cannot do without, and that cannot be read, stops it.
+    """
     facts: dict[str, Any] = {}
+    unclear: list[tuple[str, str]] = []
     for name, cell in cells.items():
         try:
             if name == "floor" and isinstance(cell, str):
@@ -248,11 +325,14 @@ def _facts(cells: dict[str, Any]) -> dict[str, Any]:
             if name == "price" and isinstance(cell, str):
                 named = (_CURRENCY_OF.get(word) for word in _plain(cell).split())
                 facts.setdefault("currency", next((c for c in named if c), None))
+        except _Unclear as exc:
+            unclear.append((name, exc.reason))
+            facts[name] = exc.kept
         except _Unreadable as exc:
             raise SheetCell(name, str(exc)) from None
     if not facts.get("city"):
         raise SheetCell("city", "missing")
-    return {name: value for name, value in facts.items() if value is not None}
+    return {name: value for name, value in facts.items() if value is not None}, unclear
 
 
 class SheetCell(ValueError):
@@ -263,7 +343,7 @@ class SheetCell(ValueError):
         self.name, self.reason = name, reason
 
 
-def _key(facts: dict[str, Any]) -> str:
+def source_key(facts: dict[str, Any]) -> str:
     """The same property has the same key, however often the sheet is sent."""
     reference = facts.get("reference")
     known: Any = ["reference", reference.casefold()] if reference else facts
@@ -350,14 +430,15 @@ def read_sheet(
         if read > MAX_ROWS:
             raise SheetError("too_many_rows")
         try:
-            facts = _facts({columns[i]: cell for i, cell in cells.items() if i in columns})
+            facts, unclear = _facts({columns[i]: cell for i, cell in cells.items() if i in columns})
         except SheetCell as exc:
             sheet.errors.append(RowError(number, exc.name, exc.reason))
             continue
+        sheet.unclear.extend(RowError(number, name, reason) for name, reason in unclear)
         facts.setdefault("listing_type", listing_type)
         if "price" in facts and "currency" not in facts and (header_currency or currency):
             facts["currency"] = header_currency or currency
-        sheet.rows.append(SheetRow(number, _key(facts), facts))
+        sheet.rows.append(SheetRow(number, source_key(facts), facts))
 
     if not read:
         raise SheetError("empty")

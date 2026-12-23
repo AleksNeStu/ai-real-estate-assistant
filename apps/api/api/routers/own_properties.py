@@ -1,10 +1,11 @@
-"""The properties an agent brings: a sheet, a correction, a list.
+"""The properties of an agent: a sheet, a form, a correction, a list.
 
 They stay with the agent. Nothing here writes to the catalogue, so neither the
 search nor the assistant answers with them.
 """
 
 import asyncio
+import secrets
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
@@ -13,10 +14,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.deps.auth import get_current_agent, refuse_a_viewer
 from api.middleware.rate_limit import per_ip_route_limit
-from data.agent_sheet import MAX_BYTES, SheetError, read_sheet
+from data.agent_sheet import MAX_BYTES, RowError, SheetError, read_sheet, source_key
 from db.database import get_db
 from db.models import AgentProperty, User
 from db.schemas.workspace import (
+    AgentPropertyCreate,
     AgentPropertyListResponse,
     AgentPropertyResponse,
     AgentPropertyUpdate,
@@ -38,11 +40,20 @@ _REFUSALS = {
     "no_city_column": "The sheet has no column with the city",
     "unreadable": "The file cannot be read",
     "account_full": "The account has no room for so many listings",
+    "reference_taken": "Another of your listings has this number",
 }
 
 
 def _refusal(code: str, http_status: int = 422) -> HTTPException:
     return HTTPException(http_status, {"code": code, "message": _REFUSALS[code]})
+
+
+def _missing() -> HTTPException:
+    return HTTPException(status.HTTP_404_NOT_FOUND, "Property not found")
+
+
+def _named(cells: list[RowError]) -> list[SheetRowError]:
+    return [SheetRowError(row=c.row, field=c.field, reason=c.reason) for c in cells]
 
 
 def property_response(row: AgentProperty) -> AgentPropertyResponse:
@@ -61,6 +72,37 @@ async def list_own_properties(
         (q or "").strip() or None, limit, offset
     )
     return AgentPropertyListResponse(items=[property_response(row) for row in rows], total=total)
+
+
+def _key_of(reference: Optional[str]) -> str:
+    """What the listing goes by when a sheet comes. Without a number, no row is this one."""
+    return source_key({"reference": reference}) if reference else secrets.token_hex(32)
+
+
+@router.post(
+    "",
+    response_model=AgentPropertyResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Add a property",
+    dependencies=[Depends(refuse_a_viewer)],
+)
+async def create_own_property(
+    body: AgentPropertyCreate,
+    agent: User = Depends(get_current_agent),
+    session: AsyncSession = Depends(get_db),
+) -> AgentPropertyResponse:
+    repo = AgentPropertyRepository(session, agent.id)
+    key = _key_of(body.reference)
+    if await repo.has_another(key):
+        raise _refusal("reference_taken", status.HTTP_409_CONFLICT)
+    if await repo.count() >= MAX_PROPERTIES:
+        raise _refusal("account_full")
+    try:
+        [row] = await repo.add([(key, body.model_dump(exclude_none=True, mode="json"))])
+        await session.commit()
+    except IntegrityError as exc:
+        raise _refusal("reference_taken", status.HTTP_409_CONFLICT) from exc
+    return property_response(row)
 
 
 @router.post(
@@ -107,7 +149,8 @@ async def import_own_properties(
     return SheetImportResponse(
         imported=len(new),
         already_there=len(sheet.rows) - len(new),
-        errors=[SheetRowError(row=e.row, field=e.field, reason=e.reason) for e in sheet.errors],
+        errors=_named(sheet.errors),
+        unclear=_named(sheet.unclear),
         ignored_columns=sheet.ignored_columns,
     )
 
@@ -124,9 +167,35 @@ async def update_own_property(
     agent: User = Depends(get_current_agent),
     session: AsyncSession = Depends(get_db),
 ) -> AgentPropertyResponse:
-    rows = await AgentPropertyRepository(session, agent.id).by_ids([property_id])
-    if not rows:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Property not found")
-    write_facts(rows[0], body.model_dump(exclude_unset=True, mode="json"))
+    repo = AgentPropertyRepository(session, agent.id)
+    row = next(iter(await repo.by_ids([property_id])), None)
+    if row is None:
+        raise _missing()
+    change = body.model_dump(exclude_unset=True, mode="json")
+    if "reference" in change and change["reference"] != row.reference:
+        change["source_key"] = _key_of(change["reference"])
+        if await repo.has_another(change["source_key"], than=row.id):
+            raise _refusal("reference_taken", status.HTTP_409_CONFLICT)
+    write_facts(row, change)
+    try:
+        await session.commit()
+    except IntegrityError as exc:
+        raise _refusal("reference_taken", status.HTTP_409_CONFLICT) from exc
+    return property_response(row)
+
+
+@router.delete(
+    "/{property_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete a property",
+    dependencies=[Depends(refuse_a_viewer)],
+)
+async def delete_own_property(
+    property_id: str,
+    agent: User = Depends(get_current_agent),
+    session: AsyncSession = Depends(get_db),
+) -> None:
+    """It leaves the shortlists it was in as well, and every search at once."""
+    if not await AgentPropertyRepository(session, agent.id).delete(property_id):
+        raise _missing()
     await session.commit()
-    return property_response(rows[0])
