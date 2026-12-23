@@ -74,7 +74,7 @@ def read_photo(data: bytes) -> Photo:
         raise
     except Image.DecompressionBombError as exc:
         raise PhotoError("too_many_pixels") from exc
-    except Exception as exc:  # noqa: BLE001 - a broken file fails in many places
+    except Exception as exc:  # a broken file fails in many places
         raise PhotoError("not_a_photo") from exc
     if profile and len(profile) > _LONGEST_PROFILE:
         profile = None

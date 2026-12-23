@@ -196,6 +196,26 @@ it('asks which column is the city, and gives a fact to one column only', async (
   );
 });
 
+it('keeps every choice, however fast they are made, and asks once', async () => {
+  render(<WorkspaceView />);
+  const preview = await chooseSheet();
+  for (const [column, field] of [
+    ['miasto', 'district'],
+    ['Kosten', 'price'],
+    ['miasto', 'city'],
+  ]) {
+    fireEvent.change(within(preview).getByLabelText(`What the column ${column} holds`), {
+      target: { value: field },
+    });
+  }
+
+  expect(within(preview).getByLabelText('What the column Kosten holds')).toHaveValue('price');
+  expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Import' })).toBeEnabled());
+  expect(previewSheet).toHaveBeenCalledTimes(2);
+  expect(jest.mocked(previewSheet).mock.lastCall?.[1].mapping).toEqual({ 0: 'city', 1: 'price' });
+});
+
 it('changes the listings that are here only when it is asked to', async () => {
   jest.mocked(previewSheet).mockResolvedValue({ ...seen, new: 0, known: 3, changed: 2 });
   jest.mocked(importOwnProperties).mockResolvedValue({

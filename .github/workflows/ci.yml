@@ -973,7 +973,7 @@ jobs:
           export ADMIN_EMAILS="$STACK_OWNER_EMAIL"
           $compose --profile postgres up -d --wait --wait-timeout 120 postgres
           $compose up -d --no-deps --no-build --force-recreate --wait --wait-timeout 240 backend
-          npx playwright test agent-shortlist agent-workspace --project=desktop-chromium
+          npx playwright test agent-shortlist agent-workspace agent-listings --project=desktop-chromium
           $compose exec -T postgres psql -U sprav_dev -d realestate -Atc \
             'select count(*) from shortlist_items' | grep -vx 0
 

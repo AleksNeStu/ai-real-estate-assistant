@@ -5155,6 +5155,7 @@
         "too_many_pixels": "too many pixels",
         "too_many_photos": "a listing has at most 20 photos",
         "no_room": "your account has no room for more photos",
+        "no_room_here": "this installation has no room for more photos",
         "other": "could not be sent"
       }
     }

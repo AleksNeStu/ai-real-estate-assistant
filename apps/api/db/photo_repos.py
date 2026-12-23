@@ -68,6 +68,9 @@ class PhotoRepository:
         )
         return int(await self.session.scalar(taken) or 0)
 
+    async def bytes_of_all(self) -> int:
+        return int(await self.session.scalar(select(func.sum(AgentPropertyPhoto.size))) or 0)
+
     async def add(self, photo: AgentPropertyPhoto) -> AgentPropertyPhoto:
         self.session.add(photo)
         await self.session.flush()

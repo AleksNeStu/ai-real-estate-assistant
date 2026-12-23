@@ -5155,6 +5155,7 @@
         "too_many_pixels": "za dużo pikseli",
         "too_many_photos": "oferta ma najwyżej 20 zdjęć",
         "no_room": "na koncie nie ma miejsca na więcej zdjęć",
+        "no_room_here": "na tym serwerze nie ma miejsca na więcej zdjęć",
         "other": "nie udało się wysłać"
       }
     }

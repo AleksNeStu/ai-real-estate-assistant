@@ -143,6 +143,16 @@ async def test_a_photo_a_listing_and_an_account_have_a_size(site, monkeypatch):
     assert (await _add(site, await _flat(site, "ben"), "ben")).status_code == 422
 
 
+async def test_an_installation_has_a_size_however_many_accounts_share_it(site, monkeypatch):
+    """Where anybody can sign up, a limit for each of them is no limit."""
+    await _photo(site, await _flat(site))
+    monkeypatch.setattr(get_settings(), "workspace_photos_total_max_mb", 0)
+
+    refused = await _add(site, await _flat(site, "ben"), "ben")
+
+    assert (refused.status_code, refused.json()["detail"]["code"]) == (507, "no_room_here")
+
+
 async def test_a_photo_is_seen_by_its_agent_and_by_nobody_else(site):
     flat = await _flat(site)
     photo = await _photo(site, flat)

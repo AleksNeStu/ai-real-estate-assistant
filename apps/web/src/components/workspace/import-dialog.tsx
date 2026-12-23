@@ -25,6 +25,9 @@ const REFUSALS = new Set([
   'account_full',
 ]);
 
+/** Several columns are named in a row. The sheet is read again after the last one. */
+const PAUSE = 300;
+
 const NO_ANSWER: SheetAnswers = { listing_type: 'sale', property_type: '', currency: 'PLN' };
 
 /**
@@ -59,10 +62,12 @@ export function ImportDialog({
     setFailed(code && REFUSALS.has(code) ? t(`refused.${code}`) : error);
   };
 
-  const look = async (sheet: File, told: SheetAnswers) => {
+  const look = async (sheet: File, told: SheetAnswers, pause = 0) => {
     const question = ++asked.current;
     setBusy('reading');
     setFailed(null);
+    await new Promise((done) => setTimeout(done, pause));
+    if (question !== asked.current) return;
     try {
       const seen = await previewSheet(sheet, told);
       if (question === asked.current) setPreview(seen);
@@ -104,7 +109,7 @@ export function ImportDialog({
   const answer = (change: Partial<SheetAnswers>) => {
     const told = { ...answers, ...change };
     setAnswers(told);
-    if (file) void look(file, told);
+    if (file) void look(file, told, PAUSE);
   };
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -123,7 +128,12 @@ export function ImportDialog({
     }
   };
 
-  const hasCity = preview?.columns.some((column) => column.field === 'city');
+  // What the agent said counts at once, not when the sheet was read again.
+  const { mapping } = answers;
+  const columns = preview?.columns.map((column) =>
+    mapping ? { ...column, field: mapping[column.index] } : column
+  );
+  const hasCity = columns?.some((column) => column.field === 'city');
   const something = preview && (preview.new > 0 || (update && preview.changed > 0));
 
   return (
@@ -204,13 +214,9 @@ export function ImportDialog({
           </div>
           <p className="m-0 text-label text-muted-foreground">{t('kindHint')}</p>
 
-          {preview ? (
+          {preview && columns ? (
             <div className="flex flex-col gap-4" data-testid="import-preview">
-              <ImportColumns
-                key={file?.name}
-                columns={preview.columns}
-                onTell={(mapping) => answer({ mapping })}
-              />
+              <ImportColumns columns={columns} onTell={(told) => answer({ mapping: told })} />
               {hasCity ? (
                 <>
                   <p className="m-0 text-app font-medium text-foreground" role="status">

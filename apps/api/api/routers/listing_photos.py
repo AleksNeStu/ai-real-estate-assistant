@@ -37,6 +37,7 @@ _REFUSALS = {
     "too_many_pixels": "The photo has too many pixels",
     "too_many_photos": f"A listing has at most {MAX_PHOTOS} photos",
     "no_room": "The photos of your listings take all the room there is",
+    "no_room_here": "This installation has no room for more photos",
     "order": "Name every photo of the listing once",
 }
 
@@ -94,6 +95,9 @@ async def add_photo(
     size = len(photo.large) + len(photo.small)
     if await photos.bytes_of(agent.id) + size > photo_room():
         raise _refusal("no_room")
+    total = get_settings().workspace_photos_total_max_mb * 1024 * 1024
+    if await photos.bytes_of_all() + size > total:
+        raise _refusal("no_room_here", status.HTTP_507_INSUFFICIENT_STORAGE)
     added = await photos.add(
         AgentPropertyPhoto(
             property_id=property_id,

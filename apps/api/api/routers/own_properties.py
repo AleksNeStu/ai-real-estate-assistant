@@ -245,7 +245,7 @@ async def _plan(sheet: Sheet, repo: AgentPropertyRepository) -> _Plan:
     "/import/preview",
     response_model=SheetPreviewResponse,
     summary="See what a sheet would bring",
-    dependencies=[Depends(refuse_a_viewer), Depends(per_ip_route_limit(30, "sheet-preview"))],
+    dependencies=[Depends(refuse_a_viewer), Depends(per_ip_route_limit(60, "sheet-preview"))],
 )
 async def preview_own_properties(
     sent: SentSheet = Depends(sent_sheet),

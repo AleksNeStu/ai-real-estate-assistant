@@ -9,11 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **A workspace for estate agents.** Sign up as an agent, or start as one later
-  from the account menu. Bring your own listings from a CSV or XLSX sheet with
-  English, Polish or Russian headers, correct them, and send a client a
-  shortlist. The client opens the link without an account and marks what they
-  like; the agent sees it, and can turn the link off. The listings stay private:
-  neither the search nor the assistant shows them.
+  from the account menu. Bring your own listings from a CSV or XLSX sheet, or write
+  them by hand, and send a client a shortlist. The client opens the link without an
+  account and marks what they like; the agent sees it, and can turn the link off. The
+  listings stay private: neither the public search nor the assistant shows them.
+- **A sheet is shown before it comes in**: what each column is read as, how many
+  listings are new, and each row that would stay out. A column nobody knows by its
+  name is told what it holds.
+- **Photos and floor plans** of an agent's listings, for their colleagues and for the
+  client behind a link. The place a phone writes into a picture is removed. They are
+  kept in the database; `WORKSPACE_PHOTOS_MAX_MB` (500) limits each agent, and
+  `WORKSPACE_PHOTOS_TOTAL_MAX_MB` (5000) all of them together.
+- **Everything goes out again**: a workbook, a table, or an archive with all photos.
+  The import reads the file back without a loss.
+- **Filters** over own listings and those of colleagues: offer, type, city, price,
+  area, rooms, energy class, photos. Words are found in any spelling, with accents or
+  without.
+- A listing says its monthly costs, its energy class and the day it was last confirmed,
+  and the agent decides how much of the address a client is told.
+- **An owner hands listings over** when somebody leaves the agency.
 - **An agency with owners, agents and viewers.** Whoever runs the installation opens
   it, and an owner lets each person in with a link that works once, with or without
   mail (see the user guide). Colleagues see each other's listings; leads, shortlists and
@@ -31,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   at `http://localhost:8025` and sends none.
 
 ### Fixed
+- **Nobody is signed out after fifteen minutes any more.** The token of a session was
+  never renewed, so a form filled in slowly could not be saved and a reload showed a
+  visitor. A session now lasts as long as `JWT_REFRESH_TOKEN_EXPIRE_DAYS` says (7).
 - **A lead that moved to another agent leaves the one who had it.** Its name, address
   and telephone stayed in the list of the former agent.
 - **A sign-in ends on this site.** The page to go back to was taken from the link as

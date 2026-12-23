@@ -62,6 +62,10 @@ services:
       # --- where the state lives ---
       - DATABASE_URL=sqlite+aiosqlite:////app/state/auth.db
       - AUDIT_LOG_DIR=/app/state/audit
+      # The photos of agents' listings are in that database too. Anybody can sign up
+      # here, so the limit for everybody (MB) is what protects the disk.
+      - WORKSPACE_PHOTOS_MAX_MB=${WORKSPACE_PHOTOS_MAX_MB:-100}
+      - WORKSPACE_PHOTOS_TOTAL_MAX_MB=${WORKSPACE_PHOTOS_TOTAL_MAX_MB:-2000}
       # --- background workers: a small server does not need them ---
       - UPTIME_MONITOR_ENABLED=${UPTIME_MONITOR_ENABLED:-false}
       - ENABLE_NOTIFICATIONS=${ENABLE_NOTIFICATIONS:-false}

@@ -19,6 +19,7 @@ const REASONS = new Set([
   'too_many_pixels',
   'too_many_photos',
   'no_room',
+  'no_room_here',
 ]);
 
 /**

@@ -60,19 +60,42 @@ Tick "I am an estate agent" when you sign up, or open **Workspace** in the accou
 menu and choose "Start as an agent". The menu under your name then has every page of
 it: your listings, leads, documents, analytics and the agency.
 
-1. **Import a spreadsheet.** CSV or XLSX, up to 500 rows and 5 MB. The first row
-   names the columns in English, Polish or Russian; only the city is required. A
-   row that cannot be read is named with its number, and so is every column that
-   was left out. Nothing is filled in for you. Importing the same sheet again adds
-   only what is new and keeps your corrections. To try it, take
-   [`samples/properties-sample.csv`](../../samples/properties-sample.csv).
-2. **Edit** what is wrong.
-3. **Create a shortlist** of the listings that fit a client, and copy its link.
-4. The client opens the link without an account and presses "I like it". They see
-   neither the address, nor your own number for the listing, nor the name you gave
-   the shortlist.
-5. What they like appears in the shortlist. "Take the link back" turns the link
-   off at once; the next one is new.
+1. **Import a spreadsheet**, CSV or XLSX, up to 2,000 rows and 20 MB. You see what
+   would come in before anything is added:
+   - what each column is read as. Headers in English, Polish and Russian are known;
+     for any other, choose what the column holds. Only the city is required.
+   - how many listings are new, and how many are here already. Those stay as they
+     are, unless you ask to change them to what the file says. An empty cell never
+     deletes anything.
+   - every row that would stay out, and every cell that could not be read, with its
+     number. Nothing is filled in for you.
+
+   To try it, take [`samples/properties-sample.csv`](../../samples/properties-sample.csv).
+2. **Add a listing** by hand, or **edit** one. A saved listing can have up to 20
+   photos, floor plans among them (JPEG, PNG or WebP); the first one is the cover.
+   What a phone writes into a picture, the place included, is removed.
+   - *Monthly costs*: what the owner or the tenant pays every month on top of the
+     price or the rent, in the currency of the listing.
+   - *What a client sees of the address*: all of it, the street without the number,
+     the district, or the city. If you choose nothing, the client sees the district.
+     Where the number cannot be told from the name of the street, the street is
+     hidden as well.
+   - *Last confirmed on*: the day you last checked that all of it is still true. After
+     30 days the list says how long ago that was. The client sees the date.
+3. **Search** by words in any spelling, and by filters. A listing that does not state
+   a fact is not found by it: without a price it is under no price. What you change
+   is found at once.
+4. **Create a shortlist** of the listings that fit a client, and copy its link.
+5. The client opens the link without an account, sees the photos and presses "I like
+   it". They see neither your own number for the listing nor the name you gave the
+   shortlist, and of the address only what you chose.
+6. What they like appears in the shortlist. "Take the link back" turns the link
+   off at once; the next one is new. A listing you delete leaves its shortlists.
+7. **Export** takes everything out: a workbook, a table (CSV), or an archive with the
+   workbook and all photos. A workbook or a table can be imported again without a
+   loss, here or into another account. You can change your numbers in the file: the
+   column *Record key* says which listing a row is. Photos do not come back with an
+   import.
 
 The listings you bring here are not in the public search. You see them, and so do
 your colleagues when you are in an agency.
@@ -87,6 +110,7 @@ stay with the agent they belong to.
 | Reads the listings of colleagues | yes | yes | yes |
 | Works with their own listings, shortlists and leads | yes | yes | reads only |
 | Makes links, changes roles, takes people out, closes the agency | yes | no | no |
+| Hands the listings of one person over to another | yes | no | no |
 | Reads the figures of the whole team, and the e-mail addresses in it | yes | no | no |
 
 An installation has one agency, and whoever runs the installation opens it: put your
@@ -94,6 +118,11 @@ address into `ADMIN_EMAILS`, sign in, start as an agent and open **Agency** in t
 menu. Nobody becomes a colleague by signing up. An owner makes a link for each person
 and sends it themselves, so no mail server is needed. A link works once, for seven
 days, and can be taken back.
+
+Nobody changes the listing of a colleague, not even an owner. When somebody leaves,
+an owner hands their listings over to another agent, photos included. A listing whose
+number the other one has already stays where it is, and shortlists that were sent keep
+showing what they showed.
 
 Anybody can leave at any time and keeps everything that is theirs. The last owner
 makes somebody else an owner first, or closes the agency; nobody loses a listing.

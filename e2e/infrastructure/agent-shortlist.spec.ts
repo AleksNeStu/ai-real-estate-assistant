@@ -70,7 +70,7 @@ test('an agent sends a shortlist and sees what the client liked', async ({ page,
   await test.step('corrects a listing', async () => {
     await page.getByRole('button', { name: `Edit: ${FLAT}` }).click();
     await looksRight(page, 'the edit form');
-    await page.getByLabel('Price').fill('530000');
+    await page.getByRole('dialog').getByLabel('Price').fill('530000');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('PLN 530,000')).toBeVisible();
   });

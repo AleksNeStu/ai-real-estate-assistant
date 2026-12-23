@@ -71,6 +71,10 @@ class RuntimeLimitFields(BaseModel):
     workspace_photos_max_mb: int = Field(
         default_factory=lambda: int(os.getenv("WORKSPACE_PHOTOS_MAX_MB", "500"))
     )
+    # The photos of everybody. Where anybody can sign up, only this protects the disk.
+    workspace_photos_total_max_mb: int = Field(
+        default_factory=lambda: int(os.getenv("WORKSPACE_PHOTOS_TOTAL_MAX_MB", "5000"))
+    )
 
     # Request Size Limits
     request_max_body_size_mb: int = Field(
