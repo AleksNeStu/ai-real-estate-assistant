@@ -89,6 +89,18 @@ async def test_a_renewed_session_keeps_its_mark(browser):
     assert (await phone.get("/api/v1/auth/me")).status_code == 200
 
 
+async def test_a_mark_that_is_not_ours_is_not_repeated(browser):
+    phone = await _sign_in(browser("Phone"))
+    phone.cookies.delete("csrf_token")
+    phone.cookies.set("csrf_token", "somebody-elses")
+
+    answer = await phone.post("/api/v1/auth/refresh")
+
+    mark = _cookie(answer, "csrf_token").partition("=")[2].partition(";")[0]
+    assert answer.status_code == 200
+    assert len(mark) == 43
+
+
 async def test_the_list_names_each_browser_and_marks_this_one(browser):
     await _sign_in(browser("Phone"))
     laptop = await _sign_in(browser("Laptop"))

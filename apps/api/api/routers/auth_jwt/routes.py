@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.audit import AuditEvent, AuditEventType, AuditLevel
 from api.deps.auth import get_current_active_user
+from core.jwt import own_csrf_token
 from db.database import get_db
 from db.models import User
 from db.schemas import (
@@ -398,7 +399,7 @@ async def refresh_token(
     await session.commit()
 
     # The mark stays the same: a request that is on its way carries the old one.
-    mark = request.cookies.get("csrf_token")
+    mark = own_csrf_token(request.cookies.get("csrf_token"))
     _set_auth_cookies(response, new_access_token, new_refresh_token, mark)
 
     return TokenResponse(

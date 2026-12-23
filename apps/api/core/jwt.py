@@ -1,5 +1,6 @@
 """JWT token creation and validation."""
 
+import re
 import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any, Optional
@@ -174,6 +175,14 @@ def generate_csrf_token() -> str:
         URL-safe CSRF token string
     """
     return secrets.token_urlsafe(32)
+
+
+_CSRF_TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
+
+
+def own_csrf_token(token: str | None) -> str | None:
+    """The token when it can be one of ours. What a cookie says is not repeated otherwise."""
+    return token if token and _CSRF_TOKEN.fullmatch(token) else None
 
 
 def create_csrf_token_hash(csrf_token: str) -> str:
