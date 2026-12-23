@@ -14,19 +14,11 @@ finds "Kraków" and "warszawa" finds "Warsaw".
 from __future__ import annotations
 
 import re
-import unicodedata
 from dataclasses import asdict, dataclass
 from typing import Iterable, Optional
 
 from agents.query_analyzer import QueryAnalyzer
-
-
-def fold(text: str) -> str:
-    """Lower-case text without diacritics: "Kraków" -> "krakow", "Łódź" -> "lodz"."""
-    text = text.replace("ł", "l").replace("Ł", "L")
-    decomposed = unicodedata.normalize("NFKD", text)
-    return "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower()
-
+from core.text import fold
 
 # Places a visitor names that are not in a Polish catalogue. A place on this
 # list that the catalogue does hold is matched as a city first.

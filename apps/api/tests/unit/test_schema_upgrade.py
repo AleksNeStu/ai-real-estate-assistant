@@ -132,6 +132,22 @@ async def test_a_database_behind_the_latest_version_is_moved_forward(deployment)
     assert _columns(deployment, "deals")["agent_id"] is False
 
 
+async def test_listings_that_were_here_before_are_found_without_accents(deployment):
+    url = str(database.get_database_url())
+    await migrate.run("upgrade", "b6d2f9a4c1e8", url)
+    _query(
+        deployment,
+        "INSERT INTO agent_properties (id, user_id, title, city, property_type, listing_type,"
+        " details, created_at, updated_at) VALUES ('p1', 'u1', 'Zwykłe', 'Łódź', 'apartment',"
+        " 'sale', '{}', '2026-12-23', '2026-12-23')",
+    )
+
+    await migrate.run("upgrade", "head", url)
+
+    [(words,)] = _query(deployment, "SELECT search_text FROM agent_properties")
+    assert words.split() == ["zwykle", "lodz"]
+
+
 async def test_a_deployment_that_upgrades_elsewhere_does_not_start_on_an_old_schema(
     deployment, monkeypatch
 ):

@@ -10,10 +10,10 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from agents.search_criteria import fold
 from analytics.market_insights import MarketInsights
 from api.deps.auth import get_current_active_user
 from core.security_utils import sanitize_for_log
+from core.text import fold
 from data.schemas import Property, PropertyCollection
 from db.database import get_db
 from db.models import User

@@ -3,13 +3,19 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any, Optional, Sequence
 
-from sqlalchemy import ColumnElement, func, or_, select, true
+from sqlalchemy import ColumnElement, and_, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from core.text import fold
 from db.models import AgentProperty, Shortlist, ShortlistItem
 
-_COLUMNS = frozenset(AgentProperty.__table__.columns.keys()) - {"id", "user_id", "details"}
+_COLUMNS = frozenset(AgentProperty.__table__.columns.keys()) - {
+    "id",
+    "user_id",
+    "details",
+    "search_text",
+}
 
 
 def write_facts(row: AgentProperty, facts: dict[str, Any]) -> None:
@@ -35,11 +41,14 @@ NEWEST_FIRST = (AgentProperty.created_at.desc(), AgentProperty.id)
 
 
 def has_words(words: Optional[str]) -> ColumnElement[bool]:
-    """The title, the place or the number has these words. No words, no condition."""
-    if not words:
-        return true()
-    fields = ("title", "address", "city", "district", "reference")
-    return or_(*(getattr(AgentProperty, name).icontains(words, autoescape=True) for name in fields))
+    """The title, the place or the number has each of these words. No words, no condition."""
+    return and_(
+        true(),
+        *(
+            AgentProperty.search_text.contains(word, autoescape=True)
+            for word in fold(words or "").split()
+        ),
+    )
 
 
 class AgentPropertyRepository:

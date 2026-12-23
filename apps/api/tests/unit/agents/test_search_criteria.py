@@ -2,7 +2,8 @@
 
 import pytest
 
-from agents.search_criteria import fold, parse_search_query
+from agents.search_criteria import parse_search_query
+from core.text import fold
 
 CATALOGUE = ["Kraków", "Warszawa", "Gdańsk"]
 

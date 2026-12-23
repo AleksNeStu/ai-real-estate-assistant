@@ -66,6 +66,25 @@ async def test_the_words_of_a_search_are_words_and_not_a_pattern(db_session, ann
     assert [flat.reference for flat in await _listed(db_session, anna, "  ")] == ["A", "B"]
 
 
+@pytest.mark.parametrize("typed", ["Łódź", "łódź", "lodz", "ŁÓDŹ zwykłe", "zwykle lodz", "b łódź"])
+async def test_words_are_found_however_they_are_typed(db_session, anna, typed):
+    """SQLite lowers the letters of English only, so `łódź` missed `Łódź`."""
+    await _bring(db_session, anna, "A;Kraków;Nowe;1", "B;Łódź;Zwykłe;2")
+
+    assert [flat.reference for flat in await _listed(db_session, anna, typed)] == ["B"]
+
+
+async def test_a_corrected_listing_is_found_by_its_new_words_only(db_session, anna):
+    await _bring(db_session, anna, "A;Kraków;Nowe;1")
+    [flat] = await _listed(db_session, anna)
+    await own_properties.update_own_property(
+        flat.id, AgentPropertyUpdate(city="Łódź"), agent=anna, session=db_session
+    )
+
+    assert len(await _listed(db_session, anna, "lodz")) == 1
+    assert await _listed(db_session, anna, "krakow") == []
+
+
 async def test_listings_are_found_in_the_order_asked_and_only_the_agents_own(db_session, anna, ben):
     await _bring(db_session, anna, "A;Kraków;;1", "B;Łódź;;2")
     await _bring(db_session, ben, "C;Lublin;;3")

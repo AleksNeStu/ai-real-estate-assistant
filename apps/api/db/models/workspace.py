@@ -4,9 +4,10 @@ from datetime import UTC, datetime
 from typing import Any, Optional
 from uuid import uuid4
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Index, Integer, String, Text, event
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from core.text import fold
 from db.database import Base
 
 
@@ -58,11 +59,23 @@ class AgentProperty(Base):
     # The rest of what was stated: the floor, the year, the amenities. A fact
     # nobody stated is not here at all.
     details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    # What a search reads: the words of the listing without case and accents.
+    # SQLite lowers the letters of English only, so it is not left to the database.
+    search_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     created_at: Mapped[datetime] = _now()
     updated_at: Mapped[datetime] = _now(onupdate=lambda: datetime.now(UTC))
 
     __table_args__ = (Index("uq_agent_properties_source", "user_id", "source_key", unique=True),)
+
+
+SEARCHED = ("title", "address", "city", "district", "reference")
+
+
+@event.listens_for(AgentProperty, "before_insert")
+@event.listens_for(AgentProperty, "before_update")
+def _keep_the_words(_mapper: Any, _connection: Any, row: AgentProperty) -> None:
+    row.search_text = "\n".join(fold(getattr(row, name) or "") for name in SEARCHED)
 
 
 class Shortlist(Base):
