@@ -95,6 +95,9 @@ export function OpenSessions({ userEmail }: { userEmail: string | null }) {
           ) : null}
         </div>
       ) : null}
+      {!open && !failed ? (
+        <p className="m-0 py-3 text-app text-muted-foreground">{tCommon('loading')}</p>
+      ) : null}
       {open?.sessions.map((session) => {
         const device = deviceName(session.user_agent) || t('unknownDevice');
         return (

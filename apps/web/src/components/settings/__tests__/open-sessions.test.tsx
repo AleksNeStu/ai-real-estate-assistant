@@ -74,6 +74,14 @@ it('says when a session was not ended', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('The session was not ended');
 });
 
+it('says that the list is on its way', async () => {
+  show(session('1', WINDOWS, true));
+
+  expect(screen.getByText('Loading...')).toBeInTheDocument();
+  expect(await screen.findByText('This device')).toBeInTheDocument();
+  expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+});
+
 it('asks nothing for a visitor without an account', () => {
   render(<OpenSessions userEmail={null} />);
 
