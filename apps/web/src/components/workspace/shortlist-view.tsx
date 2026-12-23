@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { pageShellClass } from '@/components/ui/page-shell';
 import { LoadingState } from '@/components/ui/states';
+import { useAgency } from '@/hooks/useAgency';
 import { getShortlist, shareShortlist, stopSharingShortlist } from '@/lib/api';
 import { resolveLocale } from '@/lib/format';
 import type { Shortlist } from '@/lib/types';
@@ -21,6 +22,7 @@ export function ShortlistView({ id }: { id: string }) {
   const t = useTranslations('workspace.shortlist');
   const locale = useLocale();
   const words = useListingWords();
+  const { looksOn } = useAgency();
   const [shortlist, setShortlist] = useState<Shortlist | null>(null);
   const [failed, setFailed] = useState<unknown>(null);
   const [copied, setCopied] = useState(false);
@@ -102,9 +104,11 @@ export function ShortlistView({ id }: { id: string }) {
         title={<span className="break-words">{shortlist.name}</span>}
         description={t('description')}
         actions={
-          <Button onClick={copy} disabled={busy}>
-            {copied ? t('copied') : t('copyLink')}
-          </Button>
+          looksOn ? undefined : (
+            <Button onClick={copy} disabled={busy}>
+              {copied ? t('copied') : t('copyLink')}
+            </Button>
+          )
         }
       />
       {shortlist.share_token ? (
@@ -116,9 +120,11 @@ export function ShortlistView({ id }: { id: string }) {
           >
             {address(shortlist.share_token)}
           </a>
-          <Button variant="ghost" onClick={takeBack} disabled={busy}>
-            {t('takeBack')}
-          </Button>
+          {looksOn ? null : (
+            <Button variant="ghost" onClick={takeBack} disabled={busy}>
+              {t('takeBack')}
+            </Button>
+          )}
         </div>
       ) : null}
       <div className="mt-3">

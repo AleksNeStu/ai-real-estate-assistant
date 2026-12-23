@@ -14,6 +14,7 @@ import { MagicLinkForm } from '@/components/auth/MagicLinkForm';
 import { login } from '@/lib/auth';
 import { useIsDemo } from '@/lib/deployment';
 import { returnPath, withReturn } from '@/lib/return-path';
+import { isAgent } from '@/lib/roles';
 import { useAuth } from '@/hooks/useAuth';
 
 function LoginForm({
@@ -112,12 +113,16 @@ function LoginCard() {
     const password = (data.get('password') || '').toString();
 
     try {
-      await login(email, password);
+      const answer = await login(email, password);
       // Refresh user context
       await refreshUser();
 
-      // Redirect to the page user was trying to access, or home
-      router.push(returnPath(searchParams.get('redirect')) ?? `/${locale}`);
+      // Back to the page they came for. Without one, an agent goes to their
+      // desk and everybody else to the home page.
+      router.push(
+        returnPath(searchParams.get('redirect')) ??
+          (isAgent(answer?.user) ? `/${locale}/workspace` : `/${locale}`)
+      );
     } catch (err) {
       const message = err instanceof Error ? err.message : tErrors('loginFailed');
       setError(message);

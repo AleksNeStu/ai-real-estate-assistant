@@ -16,7 +16,8 @@ import type {
 
 import { buildHeaders, buildMultipartHeaders, getApiUrl, handleResponse, safeFetch } from './client';
 
-async function send<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+/** One request in the name of the account. */
+export async function send<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const response = await safeFetch(`${getApiUrl()}${path}`, {
     method,
     headers: buildHeaders(),

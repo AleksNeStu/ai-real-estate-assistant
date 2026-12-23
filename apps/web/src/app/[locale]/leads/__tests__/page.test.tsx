@@ -21,6 +21,9 @@ jest.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { email: 'anna@example.com', role: mockRole.current } }),
 }));
 
+const mockAgency = { looksOn: false };
+jest.mock('@/hooks/useAgency', () => ({ useAgency: () => mockAgency }));
+
 // The inbox has tests of its own.
 jest.mock('@/components/leads/agent-inbox', () => ({
   AgentInbox: () => <div data-testid="agent-inbox" />,
@@ -100,6 +103,7 @@ describe('LeadsPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockRole.current = 'admin';
+    mockAgency.looksOn = false;
     (api.getLeads as jest.Mock).mockResolvedValue(mockLeadResponse);
     (api.getHighValueLeads as jest.Mock).mockResolvedValue([mockLeads[2]]);
     (api.getScoringStatistics as jest.Mock).mockResolvedValue(mockStatistics);
@@ -229,6 +233,15 @@ describe('LeadsPage', () => {
     window.URL.createObjectURL = originalCreateObjectURL;
     window.URL.revokeObjectURL = originalRevokeObjectURL;
     (document.createElement as jest.Mock).mockRestore();
+  });
+
+  it('lets a viewer of the agency read the board and move nobody along', async () => {
+    mockRole.current = 'agent';
+    mockAgency.looksOn = true;
+    render(<LeadsPage />);
+
+    const lead = (await screen.findByText('John Doe')).closest('[data-testid="lead-card"]');
+    expect(lead?.querySelector('button')).toBeNull();
   });
 
   it('says when the file could not be made', async () => {

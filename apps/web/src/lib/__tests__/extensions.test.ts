@@ -6,6 +6,7 @@ jest.mock('@/extensions', () => ({
     nav: {
       main: [{ href: '/billing', label: 'plus.billing' }],
       more: [{ href: '/plans', label: 'plus.plans' }],
+      workspace: [{ href: '/billing/seats', label: 'plus.seats' }],
     },
     publicRoutes: ['/plans'],
     accountRoutes: ['/billing'],
@@ -18,11 +19,12 @@ jest.mock('@/extensions', () => ({
 }));
 
 it('puts the added links after the application links', async () => {
-  const { MAIN_LINKS, MORE_LINKS } = await import('../nav');
+  const { MAIN_LINKS, MORE_LINKS, WORKSPACE_LINKS } = await import('../nav');
 
   expect(MAIN_LINKS[0].href).toBe('/search');
   expect(MAIN_LINKS.at(-1)).toEqual({ href: '/billing', label: 'plus.billing' });
   expect(MORE_LINKS.at(-1)?.href).toBe('/plans');
+  expect(WORKSPACE_LINKS.at(-1)?.href).toBe('/billing/seats');
 });
 
 it('knows who may open an added page', async () => {

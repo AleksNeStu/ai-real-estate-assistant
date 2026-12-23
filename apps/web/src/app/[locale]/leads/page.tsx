@@ -14,6 +14,7 @@ import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import { ErrorState } from '@/components/ui/states';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAgency } from '@/hooks/useAgency';
 import {
   exportLeads,
   getHighValueLeads,
@@ -49,6 +50,7 @@ export default function LeadsPage() {
   // The scores are counted for every lead at once, so they belong to whoever
   // runs the deployment. An agent has the leads that were given to them.
   const operator = isOperator(user);
+  const { looksOn } = useAgency();
 
   const [leads, setLeads] = useState<LeadWithScore[]>([]);
   const [total, setTotal] = useState(0);
@@ -205,7 +207,7 @@ export default function LeadsPage() {
           </p>
         ) : null}
 
-        <AgentInbox />
+        <AgentInbox looksOn={looksOn} />
 
         {statistics ? (
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -233,7 +235,7 @@ export default function LeadsPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <LeadBoard
             leads={loading ? [] : leads}
-            onAdvance={handleAdvance}
+            onAdvance={looksOn ? undefined : handleAdvance}
             now={now}
           />
           <HighValueRail leads={highValueLeads} threshold={HIGH_VALUE_THRESHOLD} />

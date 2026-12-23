@@ -3434,6 +3434,7 @@
       "board": {
         "title": "Agent analytics",
         "description": "{agents} agents · last {period}",
+        "ownDescription": "Your own figures · last {period}",
         "dealsPerMonth": "Deals per month, team",
         "months": "{count} months",
         "kpis": {
@@ -4598,7 +4599,8 @@
     "toggleTheme": "Toggle theme",
     "changeLanguage": "Change language",
     "account": {
-      "favorites": "Favourites",
+      "agency": "Agency",
+      "favorites": "Favorites",
       "savedSearches": "Saved searches",
       "documents": "Documents",
       "leads": "Leads",
@@ -4860,7 +4862,7 @@
     "listings": {
       "title": "My listings",
       "empty": "No listings yet",
-      "emptyHint": "Only you see the listings you bring here. They do not appear in the public search.",
+      "emptyHint": "The listings you bring here do not appear in the public search. You see them, and so do your colleagues when you are in an agency.",
       "steps": [
         "Import your listings from a spreadsheet",
         "Pick the ones that fit a client",
@@ -4868,7 +4870,8 @@
       ],
       "search": "Title, place or number",
       "nothingFound": "Nothing matches these words.",
-      "more": "Show more ({count} left)"
+      "more": "Show more ({count} left)",
+      "looksOn": "You are a viewer in your agency: you can read everything here and change nothing."
     },
     "fields": {
       "reference": "Number",
@@ -4950,6 +4953,92 @@
       "liked": "The client likes it",
       "likedOn": "The client likes it, {date}",
       "noAnswer": "No answer yet"
+    },
+    "agency": {
+      "title": "Agency",
+      "roles": {
+        "owner": "Owner",
+        "agent": "Agent",
+        "viewer": "Viewer"
+      },
+      "mine": {
+        "owner": "You own this agency: you let people in and decide what they can do.",
+        "agent": "You are an agent here: you see your colleagues' listings and work with your own.",
+        "viewer": "You are a viewer here: you see the listings and change nothing."
+      },
+      "alone": {
+        "description": "In an agency, colleagues see each other's listings. You work on your own now.",
+        "howToJoin": "To join an agency, ask its owner for a link. If there is no agency yet, whoever runs this installation can open it.",
+        "name": "Name of the agency",
+        "open": "Open the agency"
+      },
+      "people": {
+        "title": "People",
+        "you": "{name} (you)",
+        "noName": "No name given",
+        "roleOf": "Role: {name}",
+        "remove": "Remove",
+        "removeWho": "Remove: {name}",
+        "whatIsShared": "Colleagues see each other's listings. Leads, shortlists and documents stay with the agent they belong to."
+      },
+      "links": {
+        "title": "Links to join",
+        "description": "Send a link to one person. It works once, for seven days.",
+        "role": "They join as",
+        "roleHint": "An agent works with their own listings. A viewer reads and changes nothing. You can make a member an owner later.",
+        "create": "Create a link",
+        "ready": "The link works until {date}. Copy it now: it is not shown again.",
+        "copy": "Copy the link",
+        "copied": "Copied",
+        "waiting": "Links nobody has used yet",
+        "line": "{role}, until {date}",
+        "takeBack": "Take the link back"
+      },
+      "listings": {
+        "title": "Listings of colleagues",
+        "empty": "Your colleagues have no listings yet.",
+        "noName": "No name given"
+      },
+      "leave": {
+        "title": "Leave {name}?",
+        "description": "Your colleagues stop seeing your listings, and you stop seeing theirs. Everything that is yours stays with you.",
+        "action": "Leave"
+      },
+      "close": {
+        "title": "Close {name}?",
+        "description": "Everybody works on their own again. Nobody loses a listing, a lead or a document.",
+        "action": "Close the agency"
+      },
+      "remove": {
+        "title": "Remove {name}?",
+        "description": "They keep their own listings, and stop seeing the listings of the agency.",
+        "action": "Remove"
+      },
+      "refused": {
+        "already_member": "You are in the agency already.",
+        "exists": "This installation already has an agency. Ask its owner for a link.",
+        "last_owner": "The agency needs an owner. Make somebody else an owner first, or close the agency.",
+        "no_agency": "You are no longer in the agency.",
+        "no_invitation": "This link does not work any more.",
+        "no_member": "This person is no longer in the agency.",
+        "not_administrator": "Only whoever runs this installation can open the agency.",
+        "owner_only": "Only an owner of the agency can do this.",
+        "too_many": "Too many links are waiting. Take some of them back first."
+      }
+    },
+    "join": {
+      "title": "Join {name}",
+      "role": "You are invited as: {role}.",
+      "whatHappens": {
+        "agent": "Your colleagues will see your listings, and you will see theirs. Your leads, shortlists and documents stay yours alone. You can leave at any time.",
+        "viewer": "You will read the listings of the agency and change nothing in your workspace while you are in it. Your colleagues will see your listings too. You can leave at any time."
+      },
+      "accept": "Join the agency",
+      "dead": {
+        "title": "This link does not work any more",
+        "description": "A link works once, for seven days. Ask the owner of the agency for a new one.",
+        "action": "To my agency"
+      }
     }
   },
   "shortlist": {

@@ -280,6 +280,20 @@ export {
   deleteCMAReport,
 } from './cma';
 
+// The agency: its people, its links, and the listings of colleagues
+export {
+  changeAgencyRole,
+  closeAgency,
+  getAgency,
+  inviteToAgency,
+  joinAgency,
+  listColleagueProperties,
+  openAgency,
+  removeAgencyMember,
+  seeInvitation,
+  takeInvitationBack,
+} from './agency';
+
 // The workspace of an agent: own properties, and the shortlists they send
 export {
   becomeAgent,

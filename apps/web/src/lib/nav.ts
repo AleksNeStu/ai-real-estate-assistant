@@ -23,3 +23,26 @@ export const MORE_LINKS: NavLink[] = [
   { href: '/metrics', label: 'shell.nav.metrics' },
   ...extensions.nav.more,
 ];
+
+/** What an agent works with, in the menu of the account. */
+export const WORKSPACE_LINKS: NavLink[] = [
+  { href: '/workspace', label: 'workspace.listings.title' },
+  { href: '/leads', label: 'shell.account.leads' },
+  { href: '/documents', label: 'shell.account.documents' },
+  { href: '/agent-analytics', label: 'shell.account.agentAnalytics' },
+  { href: '/workspace/agency', label: 'shell.account.agency' },
+  ...(extensions.nav.workspace ?? []),
+];
+
+/** The same place in the menu for somebody who is no agent, or not yet. */
+export const VISITOR_LINKS: NavLink[] = [
+  { href: '/workspace', label: 'auth.workspace' },
+  { href: '/documents', label: 'shell.account.documents' },
+];
+
+/** What every account has. */
+export const ACCOUNT_LINKS: NavLink[] = [
+  { href: '/favorites', label: 'shell.account.favorites' },
+  { href: '/saved-searches', label: 'shell.account.savedSearches' },
+  { href: '/settings', label: 'shell.account.settings' },
+];

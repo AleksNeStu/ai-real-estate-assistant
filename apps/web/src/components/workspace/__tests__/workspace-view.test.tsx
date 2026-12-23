@@ -5,6 +5,7 @@ import {
   ApiError,
   becomeAgent,
   createShortlist,
+  getAgency,
   importOwnProperties,
   listOwnProperties,
   listShortlists,
@@ -30,6 +31,7 @@ jest.mock('@/lib/api', () => ({
   ...jest.requireActual('@/lib/api'),
   becomeAgent: jest.fn(),
   createShortlist: jest.fn(),
+  getAgency: jest.fn(),
   importOwnProperties: jest.fn(),
   listOwnProperties: jest.fn(),
   listShortlists: jest.fn(),
@@ -59,6 +61,7 @@ const house: AgentProperty = { id: 'p2', city: 'Łódź', listing_type: 'rent', 
 beforeEach(() => {
   jest.clearAllMocks();
   signedIn('agent');
+  jest.mocked(getAgency).mockResolvedValue({ my_role: null } as never);
   jest.mocked(listOwnProperties).mockResolvedValue({ items: [flat, house], total: 2 });
   jest.mocked(listShortlists).mockResolvedValue({ items: [], total: 0 });
 });
@@ -234,4 +237,26 @@ it('lets an account from before start as an agent', async () => {
   fireEvent.click(start);
   await waitFor(() => expect(refreshUser).toHaveBeenCalled());
   expect(listOwnProperties).not.toHaveBeenCalled();
+});
+
+it('lets a viewer of the agency read everything and change nothing', async () => {
+  jest.mocked(getAgency).mockResolvedValue({ my_role: 'viewer' } as never);
+  render(<WorkspaceView />);
+
+  expect(await screen.findByText(/You are a viewer in your agency/)).toBeInTheDocument();
+  expect(await screen.findByText('Bright flat')).toBeInTheDocument();
+  expect(screen.getByRole('searchbox')).toBeInTheDocument();
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Edit|Import|Create/ })).not.toBeInTheDocument();
+});
+
+it('offers a viewer without listings no import', async () => {
+  jest.mocked(getAgency).mockResolvedValue({ my_role: 'viewer' } as never);
+  jest.mocked(listOwnProperties).mockResolvedValue({ items: [], total: 0 });
+  render(<WorkspaceView />);
+
+  expect(await screen.findByText('No listings yet')).toBeInTheDocument();
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: /Import/ })).not.toBeInTheDocument()
+  );
 });

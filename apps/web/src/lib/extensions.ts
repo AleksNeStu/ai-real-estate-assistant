@@ -13,8 +13,8 @@ export interface NavLink {
  * them: the links, who may open them, whether a crawler is told, and the words.
  */
 export interface Extensions {
-  /** Links after the application's own, in the bar and in its "More" menu. */
-  nav: { main: NavLink[]; more: NavLink[] };
+  /** Links after the application's own: in the bar, in its "More" menu, and in an agent's menu. */
+  nav: { main: NavLink[]; more: NavLink[]; workspace?: NavLink[] };
   /** Pages anybody may open. A page listed nowhere asks for a sign-in. */
   publicRoutes: string[];
   /** Pages that explain what an account gives and offer to sign in. */

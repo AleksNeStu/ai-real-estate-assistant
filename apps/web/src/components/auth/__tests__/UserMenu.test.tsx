@@ -18,6 +18,9 @@ jest.mock('@/hooks/useCapabilities', () => ({
   useCapabilities: jest.fn(),
 }));
 
+const mockPath = { current: '/en' };
+jest.mock('next/navigation', () => ({ usePathname: () => mockPath.current }));
+
 const mockAuth = useAuth as jest.MockedFunction<typeof useAuth>;
 const mockCapabilities = useCapabilities as jest.MockedFunction<typeof useCapabilities>;
 
@@ -29,6 +32,10 @@ function capabilities(jwtEnabled: boolean) {
     loading: false,
   } as unknown as ReturnType<typeof useCapabilities>;
 }
+
+beforeEach(() => {
+  mockPath.current = '/en';
+});
 
 describe('UserMenu for an anonymous visitor', () => {
   beforeEach(() => {
@@ -70,10 +77,10 @@ describe('UserMenu for an anonymous visitor', () => {
 });
 
 describe('UserMenu for an account', () => {
-  it('leads to the workspace, and the arrows walk every line', () => {
+  const signedIn = (role: string) => {
     mockCapabilities.mockReturnValue(capabilities(true));
     mockAuth.mockReturnValue({
-      user: { email: 'anna@example.com', role: 'user' },
+      user: { email: 'anna@example.com', role },
       isLoading: false,
       isAuthenticated: true,
       isDemoMode: false,
@@ -81,19 +88,69 @@ describe('UserMenu for an account', () => {
     } as unknown as ReturnType<typeof useAuth>);
     render(<UserMenu />);
     fireEvent.click(screen.getByRole('button', { name: /User menu/ }));
+  };
+  const lines = () =>
+    screen.getAllByRole('menuitem').map((item) => [item.textContent, item.getAttribute('href')]);
+
+  const AGENT = [
+    ['My listings', '/en/workspace'],
+    ['Leads', '/en/leads'],
+    ['Documents', '/en/documents'],
+    ['Agent analytics', '/en/agent-analytics'],
+    ['Agency', '/en/workspace/agency'],
+    ['Favorites', '/en/favorites'],
+    ['Saved searches', '/en/saved-searches'],
+    ['Settings', '/en/settings'],
+    ['Sign Out', null],
+  ];
+
+  it.each(['agent', 'admin'])('takes an account with the role %s to every page of it', (role) => {
+    signedIn(role);
+
+    expect(lines()).toEqual(AGENT);
+    expect(screen.getByRole('group', { name: 'Workspace' })).toBeInTheDocument();
+  });
+
+  it('offers a workspace to somebody who has none, and no page that refuses them', () => {
+    signedIn('user');
+
+    expect(lines()).toEqual([
+      ['Workspace', '/en/workspace'],
+      ['Documents', '/en/documents'],
+      ['Favorites', '/en/favorites'],
+      ['Saved searches', '/en/saved-searches'],
+      ['Settings', '/en/settings'],
+      ['Sign Out', null],
+    ]);
+  });
+
+  it.each([
+    ['/en/workspace', 'My listings'],
+    ['/en/workspace/shortlists/42', 'My listings'],
+    ['/en/workspace/agency', 'Agency'],
+    ['/en/leads', 'Leads'],
+  ])('says where the visitor is: %s', (path, name) => {
+    mockPath.current = path;
+    signedIn('agent');
+
+    const here = screen.getAllByRole('menuitem').filter((item) => item.getAttribute('aria-current') === 'page');
+    expect(here.map((item) => item.textContent)).toEqual([name]);
+  });
+
+  it('is walked with the arrows, round and round, and closed with Escape', () => {
+    signedIn('agent');
 
     const items = screen.getAllByRole('menuitem');
-    expect(items.map((item) => item.textContent)).toEqual([
-      'Workspace',
-      'Profile',
-      'Settings',
-      'Sign Out',
-    ]);
-    expect(items[0]).toHaveAttribute('href', '/en/workspace');
     for (const item of items) {
       expect(item).toHaveFocus();
       fireEvent.keyDown(item, { key: 'ArrowDown' });
     }
     expect(items[0]).toHaveFocus();
+    fireEvent.keyDown(items[0], { key: 'ArrowUp' });
+    expect(items.at(-1)).toHaveFocus();
+
+    fireEvent.keyDown(items[0], { key: 'Escape' });
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /User menu/ })).toHaveFocus();
   });
 });

@@ -26,6 +26,7 @@ import type { AgentInquiry, ViewingAppointment } from '@/lib/types';
  * told to write.
  *
  * An account without an agent profile receives no requests. It sees nothing.
+ * Somebody who only looks on in their agency reads the requests and answers none.
  */
 
 /** The API's own maximum. */
@@ -36,7 +37,7 @@ interface Waiting {
   viewings: ViewingAppointment[];
 }
 
-export function AgentInbox() {
+export function AgentInbox({ looksOn = false }: { looksOn?: boolean }) {
   const t = useTranslations('pages.leads.inbox');
   const tCommon = useTranslations('common');
   const { capabilities } = useCapabilities();
@@ -119,25 +120,29 @@ export function AgentInbox() {
             kind={t('viewing')}
             text={viewing.notes}
           >
-            <Button
-              size="sm"
-              disabled={busy !== null}
-              onClick={() =>
-                answer(viewing.id, () => updateAppointment(viewing.id, { status: 'confirmed' }))
-              }
-            >
-              {t('confirm')}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={busy !== null}
-              onClick={() =>
-                answer(viewing.id, () => updateAppointment(viewing.id, { status: 'cancelled' }))
-              }
-            >
-              {t('decline')}
-            </Button>
+            {looksOn ? null : (
+              <>
+                <Button
+                  size="sm"
+                  disabled={busy !== null}
+                  onClick={() =>
+                    answer(viewing.id, () => updateAppointment(viewing.id, { status: 'confirmed' }))
+                  }
+                >
+                  {t('confirm')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy !== null}
+                  onClick={() =>
+                    answer(viewing.id, () => updateAppointment(viewing.id, { status: 'cancelled' }))
+                  }
+                >
+                  {t('decline')}
+                </Button>
+              </>
+            )}
           </Request>
         ))}
         {messages.map((message) => (
@@ -151,19 +156,23 @@ export function AgentInbox() {
             kind={t('message')}
             text={message.message}
           >
-            <Button size="sm" asChild>
-              <a href={`mailto:${message.email}`}>{t('reply')}</a>
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={busy !== null}
-              onClick={() =>
-                answer(message.id, () => updateInquiry(message.id, { status: 'responded' }))
-              }
-            >
-              {t('answered')}
-            </Button>
+            {looksOn ? null : (
+              <>
+                <Button size="sm" asChild>
+                  <a href={`mailto:${message.email}`}>{t('reply')}</a>
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy !== null}
+                  onClick={() =>
+                    answer(message.id, () => updateInquiry(message.id, { status: 'responded' }))
+                  }
+                >
+                  {t('answered')}
+                </Button>
+              </>
+            )}
           </Request>
         ))}
       </ul>

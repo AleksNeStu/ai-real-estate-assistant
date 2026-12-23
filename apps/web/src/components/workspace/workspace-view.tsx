@@ -14,14 +14,18 @@ import { PageHeader, SectionHeader } from '@/components/ui/page-header';
 import { pageShellClass } from '@/components/ui/page-shell';
 import { EmptyState, LoadingState } from '@/components/ui/states';
 import { useAuth } from '@/contexts/AuthContext';
-import { becomeAgent, createShortlist, listOwnProperties, listShortlists } from '@/lib/api';
+import { useAgency } from '@/hooks/useAgency';
+import { createShortlist, listOwnProperties, listShortlists } from '@/lib/api';
 import { isAgent } from '@/lib/roles';
 import type { AgentProperty, AgentPropertyListResponse, ShortlistSummary } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
+import { BecomeAgent } from './become-agent';
 import { EditDialog } from './edit-dialog';
 import { FailureNote, LoadFailure } from './failure';
 import { ImportDialog } from './import-dialog';
 import { useListingWords } from './listing-line';
+import { ListingSearch } from './listing-search';
 
 /** Where an agent works: their own properties, and the shortlists made of them. */
 export function WorkspaceView() {
@@ -30,42 +34,11 @@ export function WorkspaceView() {
   return <Desk />;
 }
 
-/** An account from before, or one that came in through Google, starts here. */
-function BecomeAgent() {
-  const t = useTranslations('workspace.become');
-  const { refreshUser } = useAuth();
-  const [failed, setFailed] = useState<unknown>(null);
-  const [busy, setBusy] = useState(false);
-
-  const start = async () => {
-    setBusy(true);
-    setFailed(null);
-    try {
-      await becomeAgent();
-      await refreshUser();
-    } catch (error) {
-      setFailed(error);
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className={pageShellClass('app', true)}>
-      <PageHeader title={t('title')} description={t('description')} />
-      <div className="mt-6 flex flex-col items-start gap-3">
-        <Button onClick={start} disabled={busy}>
-          {t('action')}
-        </Button>
-        <FailureNote error={failed} />
-      </div>
-    </div>
-  );
-}
-
 function Desk() {
   const t = useTranslations('workspace');
   const tCommon = useTranslations('common');
   const words = useListingWords();
+  const { looksOn } = useAgency();
 
   const [listed, setListed] = useState<AgentPropertyListResponse | null>(null);
   const [query, setQuery] = useState('');
@@ -92,15 +65,13 @@ function Desk() {
   const toggle = (id: string) =>
     setChosen((now) => (now.includes(id) ? now.filter((other) => other !== id) : [...now, id]));
 
-  const search = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const typed = String(new FormData(event.currentTarget).get('q') ?? '').trim();
+  const search = (typed: string) => {
     setQuery(typed);
     void load(typed);
   };
 
   const empty = listed?.total === 0 && !query;
-  const importButton = (
+  const importButton = looksOn ? undefined : (
     <Button variant={empty ? 'default' : 'outline'} onClick={() => setImporting(true)}>
       {t('import.open')}
     </Button>
@@ -112,6 +83,11 @@ function Desk() {
 
       <section className="mt-8 flex flex-col gap-4" aria-label={t('listings.title')}>
         <SectionHeader title={t('listings.title')} actions={empty ? undefined : importButton} />
+        {looksOn ? (
+          <p className="m-0 text-app text-muted-foreground" role="status">
+            {t('listings.looksOn')}
+          </p>
+        ) : null}
         {failed && !listed ? (
           <LoadFailure error={failed} onRetry={() => void load(query)} />
         ) : !listed ? (
@@ -125,44 +101,35 @@ function Desk() {
           />
         ) : (
           <>
-            <form onSubmit={search} className="flex gap-2" role="search">
-              <Label htmlFor="listing-search" className="sr-only">
-                {t('listings.search')}
-              </Label>
-              <Input
-                id="listing-search"
-                name="q"
-                type="search"
-                maxLength={100}
-                placeholder={t('listings.search')}
-              />
-              <Button type="submit" variant="outline">
-                {tCommon('search')}
-              </Button>
-            </form>
+            <ListingSearch id="listing-search" onSearch={search} />
             <FailureNote error={failed} />
             {listed.items.length ? (
               <ul className="m-0 list-none border-t border-foreground p-0">
                 {listed.items.map((property) => (
                   <li
                     key={property.id}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 border-b border-border py-3"
+                    className={cn(
+                      'grid items-start gap-3 border-b border-border py-3',
+                      !looksOn && 'grid-cols-[auto_minmax(0,1fr)_auto]'
+                    )}
                     data-testid="own-listing"
                   >
-                    <input
-                      type="checkbox"
-                      id={`pick-${property.id}`}
-                      checked={chosen.includes(property.id)}
-                      onChange={() => toggle(property.id)}
-                      className="mt-0.5 size-6 shrink-0 accent-[hsl(var(--action))]"
-                    />
+                    {looksOn ? null : (
+                      <input
+                        type="checkbox"
+                        id={`pick-${property.id}`}
+                        checked={chosen.includes(property.id)}
+                        onChange={() => toggle(property.id)}
+                        className="mt-0.5 size-6 shrink-0 accent-[hsl(var(--action))]"
+                      />
+                    )}
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <label
-                        htmlFor={`pick-${property.id}`}
+                      <ListingName
+                        htmlFor={looksOn ? undefined : `pick-${property.id}`}
                         className="break-words text-app font-medium text-foreground"
                       >
                         {words.title(property)}
-                      </label>
+                      </ListingName>
                       <span className="font-mono text-app text-foreground">
                         {words.price(property)}
                       </span>
@@ -173,13 +140,15 @@ function Desk() {
                         <MonoAnnotation className="break-words">{property.reference}</MonoAnnotation>
                       ) : null}
                     </div>
-                    <Button
-                      variant="ghost"
-                      onClick={() => setEditing(property)}
-                      aria-label={`${tCommon('edit')}: ${words.title(property)}`}
-                    >
-                      {tCommon('edit')}
-                    </Button>
+                    {looksOn ? null : (
+                      <Button
+                        variant="ghost"
+                        onClick={() => setEditing(property)}
+                        aria-label={`${tCommon('edit')}: ${words.title(property)}`}
+                      >
+                        {tCommon('edit')}
+                      </Button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -199,7 +168,7 @@ function Desk() {
             ) : null}
           </>
         )}
-        {chosen.length ? (
+        {chosen.length && !looksOn ? (
           <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-foreground bg-background py-3">
             <span className="text-app text-foreground" role="status">
               {t('shortlists.chosen', { count: chosen.length })}
@@ -234,6 +203,16 @@ function Desk() {
       ) : null}
       {naming ? <NameDialog propertyIds={chosen} onClose={() => setNaming(false)} /> : null}
     </div>
+  );
+}
+
+/** The name of a listing. Where the listing can be picked, it names the box. */
+function ListingName({ htmlFor, className, children }: React.ComponentProps<'label'>) {
+  if (!htmlFor) return <span className={className}>{children}</span>;
+  return (
+    <label htmlFor={htmlFor} className={className}>
+      {children}
+    </label>
   );
 }
 

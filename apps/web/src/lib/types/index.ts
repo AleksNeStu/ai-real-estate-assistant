@@ -295,6 +295,17 @@ export type {
 } from './documents';
 
 export type {
+  Agency,
+  AgencyInvitation,
+  AgencyInvitationLink,
+  AgencyInvitationPreview,
+  AgencyMember,
+  AgencyRole,
+  ColleagueProperty,
+  ColleaguePropertyListResponse,
+  InvitedRole,
+} from './agency';
+export type {
   AgentProperty,
   AgentPropertyListResponse,
   AgentPropertyUpdate,

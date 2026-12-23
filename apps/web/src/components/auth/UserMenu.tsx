@@ -1,33 +1,40 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { Button } from '@/components/ui/button';
-import { Briefcase, ChevronDown, LogOut, Settings, User } from 'lucide-react';
+import { ACCOUNT_LINKS, VISITOR_LINKS, WORKSPACE_LINKS } from '@/lib/nav';
+import { isAgent } from '@/lib/roles';
+import { cn } from '@/lib/utils';
+import { ChevronDown, LogOut } from 'lucide-react';
+
+const LINE_CLASS =
+  'flex w-full items-center gap-2 rounded-sm px-3 py-2 text-app transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring';
 
 /**
- * User menu component that shows user info and logout option.
- * Displays when user is authenticated, shows login/register buttons when not.
+ * The menu of the account: every page that belongs to it, and the way out.
+ *
+ * It is one menu on a desktop and on a phone, because the bar has no room left
+ * for the pages of an agent. A visitor gets the two ways in instead.
  */
 export function UserMenu() {
   const { user, isAuthenticated, isLoading, isDemoMode, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuItemsRef = useRef<(HTMLElement | null)[]>([]);
   const locale = useLocale();
+  const pathname = usePathname() ?? '';
   const t = useTranslations('auth');
+  const tAll = useTranslations();
   const { capabilities } = useCapabilities();
 
-  const setMenuItemRef = useCallback(
-    (index: number) => (el: HTMLElement | null) => {
-      menuItemsRef.current[index] = el;
-    },
-    []
-  );
+  const lines = () => [
+    ...(dropdownRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
+  ];
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -41,44 +48,24 @@ export function UserMenu() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Focus management: trap focus in menu when open
+  // The keyboard goes where the eye goes: to the first line of the open menu.
   useEffect(() => {
-    if (isOpen) {
-      // Focus the first menu item when menu opens
-      const firstItem = menuItemsRef.current[0];
-      firstItem?.focus();
-    }
+    if (isOpen) dropdownRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   }, [isOpen]);
 
-  const handleMenuKeyDown = (e: React.KeyboardEvent) => {
-    const items = menuItemsRef.current.filter(Boolean);
-    const currentIndex = items.indexOf(document.activeElement as HTMLElement);
-
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        if (currentIndex < items.length - 1) {
-          items[currentIndex + 1]?.focus();
-        } else {
-          items[0]?.focus();
-        }
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        if (currentIndex > 0) {
-          items[currentIndex - 1]?.focus();
-        } else {
-          items[items.length - 1]?.focus();
-        }
-        break;
-      case 'Escape':
-        e.preventDefault();
-        setIsOpen(false);
-        triggerRef.current?.focus();
-        break;
-      case 'Tab':
-        setIsOpen(false);
-        break;
+  const handleMenuKeyDown = (event: React.KeyboardEvent) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step) {
+      event.preventDefault();
+      const items = lines();
+      const now = items.findIndex((item) => item === document.activeElement);
+      items.at((now + step) % items.length)?.focus();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setIsOpen(false);
+      triggerRef.current?.focus();
+    } else if (event.key === 'Tab') {
+      setIsOpen(false);
     }
   };
 
@@ -139,6 +126,17 @@ export function UserMenu() {
         .slice(0, 2)
     : user.email.slice(0, 2).toUpperCase();
 
+  const groups = [
+    { name: t('workspace'), links: isAgent(user) ? WORKSPACE_LINKS : VISITOR_LINKS },
+    { name: t('profile'), links: ACCOUNT_LINKS },
+  ];
+  // A page under a page lights up the nearest line: the agency has one of its
+  // own, a shortlist does not.
+  const here = groups
+    .flatMap(({ links }) => links.map(({ href }) => `/${locale}${href}`))
+    .filter((address) => pathname === address || pathname.startsWith(`${address}/`))
+    .sort((a, b) => b.length - a.length)[0];
+
   return (
     <div className="relative" ref={dropdownRef}>
       <button
@@ -175,7 +173,8 @@ export function UserMenu() {
 
       {isOpen && (
         <div
-          className="absolute right-0 mt-2 w-56 rounded-md border bg-popover shadow-lg z-50"
+          // A menu taller than the screen of a phone scrolls in itself.
+          className="absolute right-0 z-50 mt-2 max-h-[calc(100dvh-var(--topbar-h))] w-56 overflow-y-auto rounded-md border bg-popover shadow-lg"
           role="menu"
           tabIndex={-1}
           aria-label={t('userMenu', { defaultValue: 'User menu' })}
@@ -185,44 +184,35 @@ export function UserMenu() {
             <p className="text-app font-medium">{user.full_name || t('user')}</p>
             <p className="text-annot text-muted-foreground truncate">{user.email}</p>
           </div>
-          <div className="p-1" role="group">
-            <Link
-              ref={setMenuItemRef(0)}
-              href={`/${locale}/workspace`}
-              onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-ring"
-              role="menuitem"
+          {groups.map(({ name, links }, position) => (
+            <div
+              key={name}
+              className={cn('p-1', position > 0 && 'border-t')}
+              role="group"
+              aria-label={name}
             >
-              <Briefcase className="h-4 w-4" aria-hidden="true" />
-              {t('workspace')}
-            </Link>
-            <Link
-              ref={setMenuItemRef(1)}
-              href={`/${locale}/settings`}
-              onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-ring"
-              role="menuitem"
-            >
-              <User className="h-4 w-4" aria-hidden="true" />
-              {t('profile')}
-            </Link>
-            <Link
-              ref={setMenuItemRef(2)}
-              href={`/${locale}/settings`}
-              onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-ring"
-              role="menuitem"
-            >
-              <Settings className="h-4 w-4" aria-hidden="true" />
-              {t('settings')}
-            </Link>
-          </div>
+              {links.map(({ href, label }) => {
+                const address = `/${locale}${href}`;
+                return (
+                  <Link
+                    key={href}
+                    href={address}
+                    onClick={() => setIsOpen(false)}
+                    className={cn(LINE_CLASS, address === here && 'font-medium')}
+                    aria-current={address === here ? 'page' : undefined}
+                    role="menuitem"
+                  >
+                    {tAll(label)}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
           <div className="p-1 border-t" role="group">
             <button
-              ref={setMenuItemRef(3)}
               type="button"
               onClick={handleLogout}
-              className="flex items-center gap-2 w-full px-3 py-2 text-app rounded-sm hover:bg-accent transition-colors text-destructive focus-visible:outline-2 focus-visible:outline-ring"
+              className={cn(LINE_CLASS, 'text-destructive')}
               role="menuitem"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />

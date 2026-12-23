@@ -146,3 +146,11 @@ it('offers to try again when the inbox could not be read', async () => {
 
   expect(await screen.findByText('Vera Buyer')).toBeInTheDocument();
 });
+
+it('shows the requests to somebody who only looks on, without an answer to give', async () => {
+  render(<AgentInbox looksOn />);
+
+  expect(await screen.findByText('Is the flat still free?')).toBeInTheDocument();
+  expect(screen.getByText('Olaf Tenant')).toBeInTheDocument();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});

@@ -1,13 +1,15 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-import { ApiError, getShortlist, shareShortlist, stopSharingShortlist } from '@/lib/api';
+import { ApiError, getAgency, getShortlist, shareShortlist, stopSharingShortlist } from '@/lib/api';
 import { checkA11y } from '@/lib/axe-helper';
 import type { Shortlist } from '@/lib/types';
 
 import { ShortlistView } from '../shortlist-view';
 
+jest.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { role: 'agent' } }) }));
 jest.mock('@/lib/api', () => ({
   ...jest.requireActual('@/lib/api'),
+  getAgency: jest.fn(),
   getShortlist: jest.fn(),
   shareShortlist: jest.fn(),
   stopSharingShortlist: jest.fn(),
@@ -35,6 +37,7 @@ const writeText = jest.fn();
 beforeEach(() => {
   jest.clearAllMocks();
   Object.assign(navigator, { clipboard: { writeText } });
+  jest.mocked(getAgency).mockResolvedValue({ my_role: 'agent' } as never);
   jest.mocked(getShortlist).mockResolvedValue(shortlist);
   jest.mocked(shareShortlist).mockResolvedValue('secret');
 });
@@ -102,4 +105,13 @@ it('says when the shortlist cannot be opened', async () => {
   render(<ShortlistView id="s1" />);
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Nothing was found');
+});
+
+it('shows a viewer the link and lets them change nothing about it', async () => {
+  jest.mocked(getAgency).mockResolvedValue({ my_role: 'viewer' } as never);
+  jest.mocked(getShortlist).mockResolvedValue({ ...shortlist, share_token: 'secret' });
+  render(<ShortlistView id="s1" />);
+
+  expect(await screen.findByTestId('shortlist-link')).toHaveAttribute('href', LINK);
+  await waitFor(() => expect(screen.queryByRole('button')).not.toBeInTheDocument());
 });

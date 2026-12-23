@@ -112,6 +112,19 @@ describe('LoginPage', () => {
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith(target));
   });
 
+  it.each([
+    ['agent', '/en/workspace'],
+    ['user', '/en'],
+  ])('takes an account with the role %s to %s', async (role, target) => {
+    (login as jest.Mock).mockResolvedValueOnce({ user: { role } });
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'anna@example.com' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password123' } });
+    fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith(target));
+  });
+
   it('keeps the page for somebody who has no account yet', () => {
     mockAddress.search = '?redirect=/en/workspace';
     render(<LoginPage />);

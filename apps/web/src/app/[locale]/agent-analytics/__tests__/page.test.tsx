@@ -172,6 +172,14 @@ describe('AgentAnalyticsPage', () => {
     });
   });
 
+  it('counts no team where there is none', async () => {
+    (api.getTeamComparison as jest.Mock).mockResolvedValue({ ...mockComparison, total_agents: 0 });
+    render(<AgentAnalyticsPage />);
+
+    expect(await screen.findByText('Your own figures · last 90 d')).toBeInTheDocument();
+    expect(screen.queryByText(/0 agents/)).not.toBeInTheDocument();
+  });
+
   it('opens with the KPI strip', async () => {
     render(<AgentAnalyticsPage />);
 

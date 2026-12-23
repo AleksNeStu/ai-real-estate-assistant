@@ -286,12 +286,12 @@ export default function AgentAnalyticsPage() {
         <PageHeader
           title={tBoard('title')}
           description={
-            comparison
+            comparison?.total_agents
               ? tBoard('description', {
                   agents: comparison.total_agents,
                   period: period.label,
                 })
-              : tBoard('description', { agents: 0, period: period.label })
+              : tBoard('ownDescription', { period: period.label })
           }
           actions={
             <div className="flex overflow-hidden rounded-md border border-border">
