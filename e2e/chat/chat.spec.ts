@@ -204,7 +204,7 @@ test.describe('Chat Flows', () => {
   });
 
   test.describe('Session Management', () => {
-    test('should keep the conversation in the state of the page', async ({
+    test('should keep the conversation over a reload, until a new one is started', async ({
       authenticatedChatPage,
       page,
     }) => {
@@ -217,13 +217,20 @@ test.describe('Chat Flows', () => {
       const messagesBefore = await authenticatedChatPage.getUserMessages();
       expect(messagesBefore.length).toBe(1);
 
-      // Reload page. The conversation lives in the state of the page - there is
-      // no history of the sessions in the product - so a reload starts over.
+      // The conversation belongs to the tab: a reload, or another language,
+      // does not take it away.
       await page.reload();
+      await expect(authenticatedChatPage.lastAssistantMessage).toBeVisible();
+      expect(await authenticatedChatPage.getUserMessages()).toHaveLength(1);
 
-      const messagesAfter = await authenticatedChatPage.getUserMessages();
-      expect(messagesAfter.length).toBe(0);
+      await page.getByRole('button', { name: 'New conversation' }).click();
+      expect(await authenticatedChatPage.getUserMessages()).toHaveLength(0);
       expect(await authenticatedChatPage.hasSuggestedPrompts()).toBe(true);
+
+      // And it does not come back.
+      await page.reload();
+      expect(await authenticatedChatPage.hasSuggestedPrompts()).toBe(true);
+      expect(await authenticatedChatPage.getUserMessages()).toHaveLength(0);
     });
 
     test('should show the empty chat with suggested prompts', async ({
