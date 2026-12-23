@@ -264,7 +264,7 @@ async def export_leads(
         writer.writerow(
             [
                 lead.id,
-                lead.visitor_id,
+                _cell(lead.visitor_id),
                 _cell(visible_email),
                 _cell(visible_name),
                 _cell(visible_phone),

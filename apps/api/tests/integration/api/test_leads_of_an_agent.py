@@ -87,10 +87,12 @@ async def test_an_agent_takes_their_own_leads_away_and_nobody_elses(site, db_ses
 async def test_what_a_visitor_typed_is_no_formula_in_the_file(site, db_session, typed, written):
     """A visitor fills in the name, and an agent opens the file in a spreadsheet."""
     lead = await _lead(db_session, "lead", phone="+48 600 100 200")
-    (await db_session.get(Lead, lead)).name = typed
+    row = await db_session.get(Lead, lead)
+    # The browser of the visitor makes up their id, so that is typed as well.
+    row.name = row.visitor_id = typed
     await _give(site, lead, "anna")
 
     [row] = await _file(site, "anna")
 
-    assert row["Name"] == written
+    assert (row["Name"], row["Visitor ID"]) == (written, written)
     assert row["Phone"] == "+48 600 100 200"
