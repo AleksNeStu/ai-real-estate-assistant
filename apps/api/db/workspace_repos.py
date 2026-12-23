@@ -1,14 +1,15 @@
 """Reading and writing what an agent works with. Every read is one agent's."""
 
 from datetime import UTC, datetime, timedelta
-from typing import Any, Optional, Sequence
+from typing import Any, NamedTuple, Optional, Sequence
 
 from sqlalchemy import ColumnElement, and_, delete, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import InstrumentedAttribute, selectinload
 
 from core.text import fold
-from db.models import AgentProperty, Shortlist, ShortlistItem
+from db.models import AgentProperty, Shortlist, ShortlistItem, User
+from db.schemas.workspace import ListingQuery
 
 _COLUMNS = frozenset(AgentProperty.__table__.columns.keys()) - {
     "id",
@@ -37,17 +38,64 @@ def read_facts(row: AgentProperty) -> dict[str, Any]:
     return {**row.details, **{name: getattr(row, name) for name in _COLUMNS}, "id": row.id}
 
 
-NEWEST_FIRST = (AgentProperty.created_at.desc(), AgentProperty.id)
+def _between(
+    column: InstrumentedAttribute[Optional[float]], low: Optional[float], high: Optional[float]
+) -> list[ColumnElement[bool]]:
+    return [
+        *([] if low is None else [column >= low]),
+        *([] if high is None else [column <= high]),
+    ]
 
 
-def has_words(words: Optional[str]) -> ColumnElement[bool]:
-    """The title, the place or the number has each of these words. No words, no condition."""
-    return and_(
-        true(),
-        *(
-            AgentProperty.search_text.contains(word, autoescape=True)
-            for word in fold(words or "").split()
-        ),
+def matching(query: ListingQuery, cities: Sequence[str]) -> ColumnElement[bool]:
+    """The condition of a search. `cities` are the spellings the city can be found under."""
+    conditions = [
+        AgentProperty.search_text.contains(word, autoescape=True)
+        for word in fold(query.q or "").split()
+    ]
+    energy_rating = AgentProperty.details["energy_rating"].as_string()
+    for stated, wanted in (
+        (AgentProperty.listing_type, query.listing_type),
+        (AgentProperty.property_type, query.property_type),
+        (energy_rating, query.energy_rating),
+    ):
+        if wanted:
+            conditions.append(stated == wanted)
+    if query.city:
+        spelled = [city for city in cities if fold(city) == fold(query.city)]
+        conditions.append(AgentProperty.city.in_(spelled))
+    price = _between(AgentProperty.price, query.min_price, query.max_price)
+    if price:
+        conditions += [*price, AgentProperty.currency == query.currency]
+    conditions += _between(AgentProperty.area_sqm, query.min_area, query.max_area)
+    conditions += _between(AgentProperty.rooms, query.min_rooms, query.max_rooms)
+    return and_(true(), *conditions)
+
+
+class FoundListings(NamedTuple):
+    """One page of a search, each property with the name of its agent."""
+
+    rows: list[tuple[AgentProperty, Optional[str]]]
+    total: int
+    cities: list[str]
+
+
+async def find_listings(
+    session: AsyncSession, whose: ColumnElement[bool], query: ListingQuery
+) -> FoundListings:
+    """The newest first. The rows are the listings, so a change is found at once."""
+    spellings = sorted(await session.scalars(select(AgentProperty.city).where(whose).distinct()))
+    found = (
+        select(AgentProperty, User.full_name)
+        .join(User, User.id == AgentProperty.user_id)
+        .where(whose, matching(query, spellings))
+    )
+    total = await session.scalar(select(func.count()).select_from(found.subquery())) or 0
+    page = found.order_by(AgentProperty.created_at.desc(), AgentProperty.id)
+    rows = await session.execute(page.limit(query.limit).offset(query.offset))
+    cities = {fold(city): city for city in reversed(spellings)}
+    return FoundListings(
+        [(row[0], row[1]) for row in rows], total, [cities[key] for key in sorted(cities)]
     )
 
 
@@ -87,14 +135,8 @@ class AgentPropertyRepository:
         await self.session.flush()
         return added
 
-    async def page(
-        self, words: Optional[str], limit: int, offset: int
-    ) -> tuple[list[AgentProperty], int]:
-        """The newest first, and how many there are in all."""
-        mine = select(AgentProperty).where(AgentProperty.user_id == self.user_id, has_words(words))
-        total = await self.session.scalar(select(func.count()).select_from(mine.subquery())) or 0
-        rows = await self.session.scalars(mine.order_by(*NEWEST_FIRST).limit(limit).offset(offset))
-        return list(rows), total
+    async def find(self, query: ListingQuery) -> FoundListings:
+        return await find_listings(self.session, AgentProperty.user_id == self.user_id, query)
 
     async def has_another(self, key: str, than: Optional[str] = None) -> bool:
         """Whether another property of this agent goes by this key."""

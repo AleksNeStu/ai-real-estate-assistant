@@ -104,9 +104,41 @@ class AgentPropertyResponse(PropertyFacts):
     updated_at: datetime
 
 
+MAX_PROPERTIES = 2000
+
+
+class ListingQuery(BaseModel):
+    """What somebody looks for among the properties of agents.
+
+    A property that does not state a fact is not found by it: without a price it is
+    under no price.
+    """
+
+    # A filter with a typing error would be a search without that filter.
+    model_config = ConfigDict(extra="forbid")
+
+    q: Optional[str] = Field(
+        None, max_length=100, description="Words of the title, the place or the number, all of them"
+    )
+    listing_type: Optional[ListingType] = None
+    property_type: Optional[PropertyType] = None
+    city: Optional[str] = Field(None, max_length=120, description="In any spelling")
+    min_price: Optional[float] = Field(None, ge=0)
+    max_price: Optional[float] = Field(None, ge=0)
+    currency: CurrencyType = Field("PLN", description="The currency of the two prices")
+    min_area: Optional[float] = Field(None, ge=0)
+    max_area: Optional[float] = Field(None, ge=0)
+    min_rooms: Optional[float] = Field(None, ge=0)
+    max_rooms: Optional[float] = Field(None, ge=0)
+    energy_rating: Optional[EnergyClass] = None
+    limit: int = Field(50, ge=1, le=100)
+    offset: int = Field(0, ge=0, le=MAX_PROPERTIES)
+
+
 class AgentPropertyListResponse(BaseModel):
     items: list[AgentPropertyResponse]
     total: int
+    cities: list[str] = Field(..., description="Every city there is, whatever was searched for")
 
 
 class SheetRowError(BaseModel):

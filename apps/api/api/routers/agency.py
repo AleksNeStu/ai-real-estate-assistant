@@ -7,7 +7,7 @@ their messages and their papers stay with the agent they came to.
 """
 
 import secrets
-from typing import Any, Optional
+from typing import Annotated, Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.exc import IntegrityError
@@ -19,7 +19,6 @@ from api.deps.auth import (
     may_open_an_agency,
     start_as_agent,
 )
-from api.routers.own_properties import MAX_PROPERTIES
 from db.agency_repos import OWNER, AgencyRepository
 from db.database import get_db
 from db.models import AgencyInvitation, AgencyMember, User
@@ -37,6 +36,7 @@ from db.schemas.agency import (
     ColleaguePropertyListResponse,
     ColleaguePropertyResponse,
 )
+from db.schemas.workspace import ListingQuery
 from db.workspace_repos import read_facts
 
 router = APIRouter(prefix="/agency", tags=["Agent workspace"])
@@ -147,22 +147,19 @@ async def close_agency(
 @router.get(
     "/properties",
     response_model=ColleaguePropertyListResponse,
-    summary="List my colleagues' properties",
+    summary="Search my colleagues' properties",
 )
 async def list_agency_properties(
-    q: Optional[str] = Query(None, max_length=100, description="Words of the title or the place"),
-    limit: int = Query(50, ge=1, le=100),
-    offset: int = Query(0, ge=0, le=MAX_PROPERTIES),
+    query: Annotated[ListingQuery, Query()],
     agent: User = Depends(get_current_agent),
     session: AsyncSession = Depends(get_db),
 ) -> ColleaguePropertyListResponse:
     agencies = AgencyRepository(session)
-    me = await _mine(agent, agencies)
-    rows, total = await agencies.listings_of_colleagues(
-        me, (q or "").strip() or None, limit, offset
-    )
+    found = await agencies.listings_of_colleagues(await _mine(agent, agencies), query)
     return ColleaguePropertyListResponse(
-        items=[_colleague_property(read_facts(row), name) for row, name in rows], total=total
+        items=[_colleague_property(read_facts(row), name) for row, name in found.rows],
+        total=found.total,
+        cities=found.cities,
     )
 
 

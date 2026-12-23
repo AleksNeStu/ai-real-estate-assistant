@@ -7,8 +7,9 @@ from sqlalchemy import ColumnElement, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.security_utils import hash_fingerprint
-from db.models import Agency, AgencyInvitation, AgencyMember, AgentProperty, User
-from db.workspace_repos import NEWEST_FIRST, has_words
+from db.models import Agency, AgencyInvitation, AgencyMember, AgentProperty
+from db.schemas.workspace import ListingQuery
+from db.workspace_repos import FoundListings, find_listings
 
 OWNER, AGENT, VIEWER = "owner", "agent", "viewer"
 
@@ -138,23 +139,12 @@ class AgencyRepository:
         )
         return gone is not None
 
-    async def listings_of_colleagues(
-        self, me: AgencyMember, words: Optional[str], limit: int, offset: int
-    ) -> tuple[list[tuple[AgentProperty, Optional[str]]], int]:
+    async def listings_of_colleagues(self, me: AgencyMember, query: ListingQuery) -> FoundListings:
         """What the others have, each with the name of its agent."""
-        theirs = (
-            select(AgentProperty, User.full_name)
-            .join(User, User.id == AgentProperty.user_id)
-            .join(AgencyMember, AgencyMember.user_id == AgentProperty.user_id)
-            .where(
-                AgencyMember.agency_id == me.agency_id, AgencyMember.id != me.id, has_words(words)
-            )
+        colleagues = select(AgencyMember.user_id).where(
+            AgencyMember.agency_id == me.agency_id, AgencyMember.id != me.id
         )
-        total = await self.session.scalar(select(func.count()).select_from(theirs.subquery())) or 0
-        rows = await self.session.execute(
-            theirs.order_by(*NEWEST_FIRST).limit(limit).offset(offset)
-        )
-        return [(row[0], row[1]) for row in rows], total
+        return await find_listings(self.session, AgentProperty.user_id.in_(colleagues), query)
 
 
 async def close_what_nobody_owns(session: AsyncSession, leaving: str) -> None:

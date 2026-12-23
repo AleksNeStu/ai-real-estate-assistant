@@ -14,6 +14,7 @@ from db.repositories import UserRepository
 from db.schemas.workspace import (
     AgentPropertyCreate,
     AgentPropertyUpdate,
+    ListingQuery,
     Reaction,
     ShortlistCreate,
 )
@@ -42,9 +43,7 @@ async def _bring(session, agent: User, *rows: str) -> Any:
 
 
 async def _listed(session, agent: User, q: str | None = None) -> list[Any]:
-    page = await own_properties.list_own_properties(
-        q=q, limit=50, offset=0, agent=agent, session=session
-    )
+    page = await own_properties.list_own_properties(ListingQuery(q=q), agent=agent, session=session)
     return page.items
 
 

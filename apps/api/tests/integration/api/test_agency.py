@@ -286,6 +286,11 @@ async def test_colleagues_see_whose_listing_it_is(site, db_session):
     assert {row["city"] for row in everything["items"]} == {"Kraków", "Łódź"}
     found = (await site.as_("olga", "GET", "/agency/properties?q=krak")).json()
     assert [row["agent_name"] for row in found["items"]] == ["Anna"]
+    assert found["cities"] == ["Kraków", "Łódź"]
+    in_lodz = (await site.as_("olga", "GET", "/agency/properties?city=lodz&min_rooms=1")).json()
+    assert in_lodz["items"] == [], "nobody said how many rooms it has"
+    in_lodz = (await site.as_("olga", "GET", "/agency/properties?city=lodz")).json()
+    assert [row["agent_name"] for row in in_lodz["items"]] == ["Ben"]
 
 
 async def test_an_agent_who_deleted_their_account_is_no_member(site, db_session):

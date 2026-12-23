@@ -21,6 +21,7 @@ from db.schemas.agency import (
     AgencyMemberUpdate,
     AgencyResponse,
 )
+from db.schemas.workspace import ListingQuery
 from services.agent_performance import AgentPerformanceService
 
 
@@ -200,7 +201,7 @@ async def test_colleagues_see_each_others_listings_until_it_is_closed(db_session
 
     async def seen(q=None):
         return await agency.list_agency_properties(
-            q=q, limit=50, offset=0, agent=olga, session=db_session
+            ListingQuery(q=q), agent=olga, session=db_session
         )
 
     assert [(row.agent_name, row.title) for row in (await seen()).items] == [("Anna", "anna")]

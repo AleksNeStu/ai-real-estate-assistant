@@ -6,7 +6,7 @@ search nor the assistant answers with them.
 
 import asyncio
 import secrets
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy.exc import IntegrityError
@@ -18,19 +18,19 @@ from data.agent_sheet import MAX_BYTES, RowError, SheetError, read_sheet, source
 from db.database import get_db
 from db.models import AgentProperty, User
 from db.schemas.workspace import (
+    MAX_PROPERTIES,
     AgentPropertyCreate,
     AgentPropertyListResponse,
     AgentPropertyResponse,
     AgentPropertyUpdate,
     CurrencyType,
+    ListingQuery,
     SheetImportResponse,
     SheetRowError,
 )
 from db.workspace_repos import AgentPropertyRepository, read_facts, write_facts
 
 router = APIRouter(prefix="/me/properties", tags=["Agent workspace"])
-
-MAX_PROPERTIES = 2000
 
 _REFUSALS = {
     "format": "Send a CSV or an XLSX file",
@@ -60,18 +60,18 @@ def property_response(row: AgentProperty) -> AgentPropertyResponse:
     return AgentPropertyResponse.model_validate(read_facts(row))
 
 
-@router.get("", response_model=AgentPropertyListResponse, summary="List my properties")
+@router.get("", response_model=AgentPropertyListResponse, summary="Search my properties")
 async def list_own_properties(
-    q: Optional[str] = Query(None, max_length=100, description="Words of the title or the place"),
-    limit: int = Query(50, ge=1, le=100),
-    offset: int = Query(0, ge=0, le=MAX_PROPERTIES),
+    query: Annotated[ListingQuery, Query()],
     agent: User = Depends(get_current_agent),
     session: AsyncSession = Depends(get_db),
 ) -> AgentPropertyListResponse:
-    rows, total = await AgentPropertyRepository(session, agent.id).page(
-        (q or "").strip() or None, limit, offset
+    found = await AgentPropertyRepository(session, agent.id).find(query)
+    return AgentPropertyListResponse(
+        items=[property_response(row) for row, _ in found.rows],
+        total=found.total,
+        cities=found.cities,
     )
-    return AgentPropertyListResponse(items=[property_response(row) for row in rows], total=total)
 
 
 def _key_of(reference: Optional[str]) -> str:

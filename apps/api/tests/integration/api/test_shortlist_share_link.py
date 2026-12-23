@@ -337,6 +337,57 @@ async def test_the_desk_is_an_agents(client, person, status):
     assert (await _import(client)).status_code == status
 
 
+# --- A search of them -----------------------------------------------------------
+
+SEARCHED = (
+    "numer;miasto;rodzaj;typ oferty;cena;waluta;powierzchnia;pokoje;klasa energetyczna\n"
+    "A;Kraków;mieszkanie;sprzedaż;500000;PLN;50;2;B\n"
+    "B;Kraków;mieszkanie;sprzedaż;200000;EUR;70;3;C\n"
+    "C;krakow;dom;sprzedaż;900000;PLN;150;5;\n"
+    "D;Łódź;mieszkanie;wynajem;2500;PLN;35;1;\n"
+    "E;Łódź;mieszkanie;sprzedaż;;;;;\n"
+)
+
+
+@pytest.mark.parametrize(
+    "filters, found",
+    [
+        ({}, "ABCDE"),
+        ({"listing_type": "rent"}, "D"),
+        ({"property_type": "house"}, "C"),
+        ({"city": "Kraków"}, "ABC"),
+        ({"city": "lodz"}, "DE"),
+        ({"city": "Warszawa"}, ""),
+        ({"max_price": 600_000}, "AD"),
+        ({"max_price": 600_000, "listing_type": "sale"}, "A"),
+        ({"max_price": 200_000, "currency": "EUR"}, "B"),
+        ({"min_price": 500_000}, "AC"),
+        ({"min_area": 50, "max_area": 70}, "AB"),
+        ({"min_rooms": 3}, "BC"),
+        ({"min_rooms": 1, "max_rooms": 2}, "AD"),
+        ({"energy_rating": "B"}, "A"),
+        ({"q": "krakow", "min_area": 100}, "C"),
+    ],
+)
+async def test_every_filter_means_what_it_says(client, filters, found):
+    """A listing that does not say its price is under no price, and 200 000 EUR is not
+    under 600 000 PLN."""
+    await _import(client, SEARCHED)
+
+    answer = (await client.get("/me/properties", params=filters)).json()
+
+    assert "".join(flat["reference"] for flat in answer["items"]) == found
+    assert answer["total"] == len(found)
+    assert answer["cities"] == ["Kraków", "Łódź"], "every city there is, once, to choose from"
+
+
+@pytest.mark.parametrize(
+    "wrong", [{"min_price": -1}, {"property_type": "castle"}, {"pokoje": 3}, {"max_rooms": "x"}]
+)
+async def test_a_filter_nobody_knows_is_refused_and_not_ignored(client, wrong):
+    assert (await client.get("/me/properties", params=wrong)).status_code == 422
+
+
 # --- The shortlist and its link -------------------------------------------------
 
 

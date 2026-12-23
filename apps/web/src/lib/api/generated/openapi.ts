@@ -388,6 +388,8 @@ export interface AgentPropertyCreate {
 export interface AgentPropertyListResponse {
   items: AgentPropertyResponse[];
   total: number;
+  /** Every city there is, whatever was searched for */
+  cities: string[];
 }
 
 /** A property as its agent sees it. */
@@ -1049,6 +1051,8 @@ export interface CoachingInsightsResponse {
 export interface ColleaguePropertyListResponse {
   items: ColleaguePropertyResponse[];
   total: number;
+  /** Every city there is, whatever was searched for */
+  cities: string[];
 }
 
 export interface ColleaguePropertyResponse {

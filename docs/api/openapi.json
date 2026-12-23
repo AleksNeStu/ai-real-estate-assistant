@@ -19490,12 +19490,21 @@
           "total": {
             "type": "integer",
             "title": "Total"
+          },
+          "cities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cities",
+            "description": "Every city there is, whatever was searched for"
           }
         },
         "type": "object",
         "required": [
           "items",
-          "total"
+          "total",
+          "cities"
         ],
         "title": "AgentPropertyListResponse"
       },
@@ -21092,12 +21101,21 @@
           "total": {
             "type": "integer",
             "title": "Total"
+          },
+          "cities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cities",
+            "description": "Every city there is, whatever was searched for"
           }
         },
         "type": "object",
         "required": [
           "items",
-          "total"
+          "total",
+          "cities"
         ],
         "title": "ColleaguePropertyListResponse"
       },
@@ -39615,7 +39633,7 @@
         "tags": [
           "Agent workspace"
         ],
-        "summary": "List my properties",
+        "summary": "Search my properties",
         "operationId": "list_own_properties_api_v1_me_properties_get",
         "security": [
           {
@@ -39637,10 +39655,209 @@
                   "type": "null"
                 }
               ],
-              "description": "Words of the title or the place",
+              "description": "Words of the title, the place or the number, all of them",
               "title": "Q"
             },
-            "description": "Words of the title or the place"
+            "description": "Words of the title, the place or the number, all of them"
+          },
+          {
+            "name": "listing_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ListingType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Listing Type"
+            }
+          },
+          {
+            "name": "property_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PropertyType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Type"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "In any spelling",
+              "title": "City"
+            },
+            "description": "In any spelling"
+          },
+          {
+            "name": "min_price",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Price"
+            }
+          },
+          {
+            "name": "max_price",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Price"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "PLN",
+                "EUR",
+                "USD",
+                "GBP",
+                "CZK",
+                "UAH"
+              ],
+              "type": "string",
+              "description": "The currency of the two prices",
+              "default": "PLN",
+              "title": "Currency"
+            },
+            "description": "The currency of the two prices"
+          },
+          {
+            "name": "min_area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Area"
+            }
+          },
+          {
+            "name": "max_area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Area"
+            }
+          },
+          {
+            "name": "min_rooms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Rooms"
+            }
+          },
+          {
+            "name": "max_rooms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Rooms"
+            }
+          },
+          {
+            "name": "energy_rating",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "A+",
+                    "A",
+                    "B",
+                    "C",
+                    "D",
+                    "E",
+                    "F",
+                    "G"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Energy Rating"
+            }
           },
           {
             "name": "limit",
@@ -40556,7 +40773,7 @@
         "tags": [
           "Agent workspace"
         ],
-        "summary": "List my colleagues' properties",
+        "summary": "Search my colleagues' properties",
         "operationId": "list_agency_properties_api_v1_agency_properties_get",
         "security": [
           {
@@ -40578,10 +40795,209 @@
                   "type": "null"
                 }
               ],
-              "description": "Words of the title or the place",
+              "description": "Words of the title, the place or the number, all of them",
               "title": "Q"
             },
-            "description": "Words of the title or the place"
+            "description": "Words of the title, the place or the number, all of them"
+          },
+          {
+            "name": "listing_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ListingType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Listing Type"
+            }
+          },
+          {
+            "name": "property_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PropertyType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Type"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "In any spelling",
+              "title": "City"
+            },
+            "description": "In any spelling"
+          },
+          {
+            "name": "min_price",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Price"
+            }
+          },
+          {
+            "name": "max_price",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Price"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "PLN",
+                "EUR",
+                "USD",
+                "GBP",
+                "CZK",
+                "UAH"
+              ],
+              "type": "string",
+              "description": "The currency of the two prices",
+              "default": "PLN",
+              "title": "Currency"
+            },
+            "description": "The currency of the two prices"
+          },
+          {
+            "name": "min_area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Area"
+            }
+          },
+          {
+            "name": "max_area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Area"
+            }
+          },
+          {
+            "name": "min_rooms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Rooms"
+            }
+          },
+          {
+            "name": "max_rooms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Rooms"
+            }
+          },
+          {
+            "name": "energy_rating",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "A+",
+                    "A",
+                    "B",
+                    "C",
+                    "D",
+                    "E",
+                    "F",
+                    "G"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Energy Rating"
+            }
           },
           {
             "name": "limit",

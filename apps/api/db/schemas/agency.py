@@ -80,3 +80,4 @@ class ColleaguePropertyResponse(AgentPropertyResponse):
 class ColleaguePropertyListResponse(BaseModel):
     items: list[ColleaguePropertyResponse]
     total: int
+    cities: list[str] = Field(..., description="Every city there is, whatever was searched for")

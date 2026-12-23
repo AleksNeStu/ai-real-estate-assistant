@@ -889,7 +889,7 @@ What accepting the link would do. It changes nothing. The secret is in the body,
 
 ## GET /api/v1/agency/properties
 
-**Summary**: List my colleagues' properties
+**Summary**: Search my colleagues' properties
 
 **Tags**: Agent workspace
 
@@ -897,7 +897,18 @@ What accepting the link would do. It changes nothing. The secret is in the body,
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| q | query | string \| null | no | Words of the title or the place |
+| q | query | string \| null | no | Words of the title, the place or the number, all of them |
+| listing_type | query | ListingType \| null | no |  |
+| property_type | query | PropertyType \| null | no |  |
+| city | query | string \| null | no | In any spelling |
+| min_price | query | number \| null | no |  |
+| max_price | query | number \| null | no |  |
+| currency | query | string | no | The currency of the two prices |
+| min_area | query | number \| null | no |  |
+| max_area | query | number \| null | no |  |
+| min_rooms | query | number \| null | no |  |
+| max_rooms | query | number \| null | no |  |
+| energy_rating | query | string \| null | no |  |
 | limit | query | integer | no |  |
 | offset | query | integer | no |  |
 | access_token | cookie | string \| null | no |  |
@@ -4415,7 +4426,7 @@ Remove every stored fact of the authenticated buyer, and only theirs.
 
 ## GET /api/v1/me/properties
 
-**Summary**: List my properties
+**Summary**: Search my properties
 
 **Tags**: Agent workspace
 
@@ -4423,7 +4434,18 @@ Remove every stored fact of the authenticated buyer, and only theirs.
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| q | query | string \| null | no | Words of the title or the place |
+| q | query | string \| null | no | Words of the title, the place or the number, all of them |
+| listing_type | query | ListingType \| null | no |  |
+| property_type | query | PropertyType \| null | no |  |
+| city | query | string \| null | no | In any spelling |
+| min_price | query | number \| null | no |  |
+| max_price | query | number \| null | no |  |
+| currency | query | string | no | The currency of the two prices |
+| min_area | query | number \| null | no |  |
+| max_area | query | number \| null | no |  |
+| min_rooms | query | number \| null | no |  |
+| max_rooms | query | number \| null | no |  |
+| energy_rating | query | string \| null | no |  |
 | limit | query | integer | no |  |
 | offset | query | integer | no |  |
 | access_token | cookie | string \| null | no |  |
