@@ -54,6 +54,27 @@ To ensure your digest contains relevant properties:
 3. These searches will automatically feed into your digest.
 4. For map-based searches, you can narrow results by geo radius or a bounding box area.
 
+## The Workspace of an Agent
+
+Tick "I am an estate agent" when you sign up, or open **Workspace** in the account
+menu and choose "Start as an agent".
+
+1. **Import a spreadsheet.** CSV or XLSX, up to 500 rows and 5 MB. The first row
+   names the columns in English, Polish or Russian; only the city is required. A
+   row that cannot be read is named with its number, and so is every column that
+   was left out. Nothing is filled in for you. Importing the same sheet again adds
+   only what is new and keeps your corrections. To try it, take
+   [`samples/properties-sample.csv`](../../samples/properties-sample.csv).
+2. **Edit** what is wrong.
+3. **Create a shortlist** of the listings that fit a client, and copy its link.
+4. The client opens the link without an account and presses "I like it". They see
+   neither the address, nor your own number for the listing, nor the name you gave
+   the shortlist.
+5. What they like appears in the shortlist. "Take the link back" turns the link
+   off at once; the next one is new.
+
+Only you see the listings you bring here. They are not in the public search.
+
 ## Data Sources
 
 The Community Edition focuses on local-first workflows:

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **A workspace for estate agents.** Sign up as an agent, or start as one later
+  from the account menu. Bring your own listings from a CSV or XLSX sheet with
+  English, Polish or Russian headers, correct them, and send a client a
+  shortlist. The client opens the link without an account and marks what they
+  like; the agent sees it, and can turn the link off. The listings stay private:
+  neither the search nor the assistant shows them.
 - **Where you are signed in**, in the settings: every open session with its
   device, address and last activity, and a button that ends one or all others.
 - `KILL_SWITCH_AI=true` stops every call to a model. Search and the calculators
@@ -16,6 +22,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   at `http://localhost:8025` and sends none.
 
 ### Fixed
+- **Signing up works in production.** With `ENVIRONMENT=production` every request
+  of a visitor without a session was refused: sign-up, sign-in, the public search
+  and the forms.
+- A visitor who had opened a few pages in the last minute was refused at sign-up,
+  because every request counted towards the limit of sign-ups.
+- On Postgres the hourly jobs failed: prices were not recorded, and facts about
+  buyers were not deleted when their time was over.
+- One local model runtime that stops answering no longer empties the list of
+  models.
 - **Signing out ends the session on the server.** The browser did not send the
   token to the sign-out route, so the session stayed open until it expired.
 - Session cookies carry `Secure` on every site whose `FRONTEND_URL` is HTTPS, not
