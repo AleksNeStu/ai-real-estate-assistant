@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.deps.auth import get_current_agent
+from api.deps.auth import get_current_agent, refuse_a_viewer
 from api.middleware.rate_limit import per_ip_route_limit
 from data.agent_sheet import MAX_BYTES, SheetError, read_sheet
 from db.database import get_db
@@ -67,7 +67,7 @@ async def list_own_properties(
     "/import",
     response_model=SheetImportResponse,
     summary="Import my properties from a sheet",
-    dependencies=[Depends(per_ip_route_limit(10, "sheet-import"))],
+    dependencies=[Depends(refuse_a_viewer), Depends(per_ip_route_limit(10, "sheet-import"))],
 )
 async def import_own_properties(
     file: UploadFile = File(..., description="CSV or XLSX, at most 500 rows and 5 MB"),
@@ -112,7 +112,12 @@ async def import_own_properties(
     )
 
 
-@router.patch("/{property_id}", response_model=AgentPropertyResponse, summary="Correct a property")
+@router.patch(
+    "/{property_id}",
+    response_model=AgentPropertyResponse,
+    summary="Correct a property",
+    dependencies=[Depends(refuse_a_viewer)],
+)
 async def update_own_property(
     property_id: str,
     body: AgentPropertyUpdate,

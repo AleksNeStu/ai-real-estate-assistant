@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.deps.auth import get_current_agent
+from api.deps.auth import get_current_agent, refuse_a_viewer
 from api.middleware.rate_limit import per_ip_route_limit
 from api.routers.own_properties import property_response
 from db.database import get_db
@@ -75,6 +75,7 @@ async def _own(shortlist_id: str, agent: User, session: AsyncSession) -> Shortli
     response_model=ShortlistResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Create a shortlist",
+    dependencies=[Depends(refuse_a_viewer)],
 )
 async def create_shortlist(
     body: ShortlistCreate,
@@ -122,7 +123,11 @@ async def get_shortlist(
     return _response(await _own(shortlist_id, agent, session))
 
 
-@router.post("/{shortlist_id}/share", response_model=ShortlistShareResponse)
+@router.post(
+    "/{shortlist_id}/share",
+    response_model=ShortlistShareResponse,
+    dependencies=[Depends(refuse_a_viewer)],
+)
 async def share_shortlist(
     shortlist_id: str,
     agent: User = Depends(get_current_agent),
@@ -139,7 +144,11 @@ async def share_shortlist(
     return ShortlistShareResponse(share_token=shortlist.share_token)
 
 
-@router.delete("/{shortlist_id}/share", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{shortlist_id}/share",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(refuse_a_viewer)],
+)
 async def stop_sharing_shortlist(
     shortlist_id: str,
     agent: User = Depends(get_current_agent),

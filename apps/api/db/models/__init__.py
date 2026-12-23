@@ -2,6 +2,11 @@
 
 from db.database import Base as Base
 
+from .agency import (
+    Agency,
+    AgencyInvitation,
+    AgencyMember,
+)
 from .agents import (
     AgentGoal,
     AgentInquiry,
@@ -79,6 +84,9 @@ from .workspace import (
 __all__ = [
     "ABExperiment",
     "ABExperimentAssignment",
+    "Agency",
+    "AgencyInvitation",
+    "AgencyMember",
     "AgentAssignment",
     "AgentGoal",
     "AgentInquiry",

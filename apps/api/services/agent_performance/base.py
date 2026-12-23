@@ -12,7 +12,7 @@ the class that owns them overrides them with the real ones.
 """
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 
 from .models import AgentMetrics
 
@@ -33,6 +33,7 @@ class AgentPerformanceBase:
         self,
         period_start: datetime,
         period_end: datetime,
+        agent_ids: Optional[Sequence[str]] = None,
     ) -> list[dict[str, Any]]:
         """The team-wide statistics the trends half reads."""
         raise NotImplementedError

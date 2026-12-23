@@ -1,0 +1,232 @@
+"""What every role may do, in one table.
+
+`owner`, `agent` and `viewer` are the roles of an agency; `alone` is an agent who
+is in none. Each row is one request, and the answer each of them gets.
+"""
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from api.routers import (
+    agency,
+    agent_analytics,
+    agents,
+    documents,
+    favorites,
+    leads,
+    own_properties,
+    saved_searches,
+    shortlists,
+)
+from db.models import (
+    AgentAssignment,
+    AgentInquiry,
+    AgentProfile,
+    AgentProperty,
+    DocumentDB,
+    FavoriteDB,
+    Lead,
+    SavedSearchDB,
+    Shortlist,
+    User,
+    ViewingAppointment,
+)
+
+from .office import open_site
+
+pytestmark = pytest.mark.asyncio
+
+ROLES = ("owner", "agent", "viewer", "alone")
+ROUTERS = (
+    agency,
+    own_properties,
+    shortlists,
+    leads,
+    agents,
+    agent_analytics,
+    documents,
+    favorites,
+    saved_searches,
+)
+
+SHEET = "Miasto;Cena\nKraków;100000\n"
+DEAL = {
+    "lead_id": "lead-{me}",
+    "property_id": "flat-1",
+    "deal_type": "sale",
+    "deal_value": 500_000,
+}
+
+# The request, and what an owner, an agent, a viewer and somebody alone get.
+# `{me}` is whoever asks, `{colleague}` another agent of the agency.
+MATRIX = [
+    # Their own listings
+    ("GET /me/properties", None, (200, 200, 200, 200)),
+    ("POST /me/properties/import", "sheet", (200, 200, 403, 200)),
+    ("PATCH /me/properties/flat-{me}", {"price": 1}, (200, 200, 403, 200)),
+    # The listings of the agency
+    ("GET /agency/properties", None, (200, 200, 200, 404)),
+    ("PATCH /me/properties/flat-{colleague}", {"price": 1}, (404, 404, 403, 404)),
+    # What an agent sends to a client
+    ("GET /shortlists", None, (200, 200, 200, 200)),
+    ("GET /shortlists/list-{me}", None, (200, 200, 200, 200)),
+    (
+        "POST /shortlists",
+        {"name": "Ewa", "property_ids": ["flat-{me}"]},
+        (201, 201, 403, 201),
+    ),
+    ("POST /shortlists/list-{me}/share", None, (200, 200, 403, 200)),
+    ("DELETE /shortlists/list-{me}/share", None, (204, 204, 403, 204)),
+    ("GET /shortlists/list-{colleague}", None, (404, 404, 404, 404)),
+    # The people who asked
+    ("GET /leads", None, (200, 200, 200, 200)),
+    ("GET /leads/export", None, (200, 200, 200, 200)),
+    ("GET /leads/lead-{me}", None, (200, 200, 200, 200)),
+    ("PATCH /leads/lead-{me}", {"name": "Ewa"}, (200, 200, 403, 200)),
+    ("PATCH /leads/lead-{me}/status?status=contacted", None, (200, 200, 403, 200)),
+    ("GET /leads/lead-{colleague}", None, (403, 403, 403, 403)),
+    ("GET /agents/inquiries", None, (200, 200, 200, 200)),
+    ("PATCH /agents/inquiries/inquiry-{me}", {"status": "read"}, (200, 200, 403, 200)),
+    (
+        "PATCH /agents/appointments/viewing-{me}",
+        {"status": "cancelled"},
+        (200, 200, 403, 200),
+    ),
+    ("POST /agent-analytics/deals", DEAL, (201, 201, 403, 201)),
+    # The figures
+    ("GET /agent-analytics/me", None, (200, 200, 200, 200)),
+    ("GET /agent-analytics/me/comparison", None, (200, 200, 200, 200)),
+    ("GET /agent-analytics/top-performers", None, (200, 403, 403, 403)),
+    ("GET /agent-analytics/needs-support", None, (200, 403, 403, 403)),
+    # What belongs to the account and not to the agency
+    ("GET /documents", None, (200, 200, 200, 200)),
+    ("DELETE /documents/file-{colleague}", None, (404, 404, 404, 404)),
+    ("GET /favorites", None, (200, 200, 200, 200)),
+    ("DELETE /favorites/favorite-{colleague}", None, (404, 404, 404, 404)),
+    ("GET /saved-searches/search-{me}", None, (200, 200, 200, 200)),
+    ("GET /saved-searches/search-{colleague}", None, (404, 404, 404, 404)),
+    # The agency itself
+    ("GET /agency", None, (200, 200, 200, 200)),
+    ("POST /agency/invitations", {"role": "viewer"}, (201, 403, 403, 404)),
+    ("PATCH /agency/members/member-{colleague}", {"role": "agent"}, (200, 403, 403, 404)),
+    ("DELETE /agency/members/member-{colleague}", None, (204, 403, 403, 404)),
+    ("DELETE /agency/members/member-{me}", None, (409, 204, 204, 404)),
+    ("DELETE /agency", None, (204, 403, 403, 404)),
+]
+
+
+async def _belongings(session, name: str) -> None:
+    """One of everything an agent has."""
+    now = datetime.now(UTC)
+    session.add_all(
+        [
+            AgentProperty(id=f"flat-{name}", user_id=name, city="Kraków", details={}),
+            Shortlist(id=f"list-{name}", user_id=name, name="Ewa"),
+            Lead(id=f"lead-{name}", visitor_id=f"visitor-{name}", name="Ewa"),
+            AgentProfile(id=f"profile-{name}", user_id=name),
+            FavoriteDB(id=f"favorite-{name}", user_id=name, property_id="flat-1"),
+            SavedSearchDB(id=f"search-{name}", user_id=name, name="Kraków", filters={}),
+            DocumentDB(
+                id=f"file-{name}",
+                user_id=name,
+                filename="contract.pdf",
+                original_filename="contract.pdf",
+                file_type="application/pdf",
+                file_size=1,
+                storage_path=f"{name}.pdf",
+            ),
+        ]
+    )
+    await session.flush()
+    session.add_all(
+        [
+            AgentAssignment(lead_id=f"lead-{name}", agent_id=name, is_primary=True),
+            AgentInquiry(
+                id=f"inquiry-{name}",
+                agent_id=f"profile-{name}",
+                name="Ewa",
+                email="ewa@example.com",
+                inquiry_type="general",
+                message="Hello",
+            ),
+            ViewingAppointment(
+                id=f"viewing-{name}",
+                agent_id=f"profile-{name}",
+                client_name="Ewa",
+                client_email="ewa@example.com",
+                property_id="flat-1",
+                proposed_datetime=now + timedelta(days=1),
+            ),
+        ]
+    )
+    await session.flush()
+
+
+@pytest.fixture
+async def office(db_session):
+    """An agency with one person in every role, a colleague, and somebody outside it."""
+    from db.agency_repos import AgencyRepository
+
+    people = {"owner": "owner", "agent": "agent", "viewer": "viewer", "zoe": "agent"}
+    async with open_site(db_session, [module.router for module in ROUTERS]) as site:
+        for name in (*people, "alone"):
+            site.people[name] = User(id=name, email=f"{name}@example.com", role="agent")
+            db_session.add(site.people[name])
+        await db_session.flush()
+        repo = AgencyRepository(db_session)
+        agency_id = (await repo.open("Dom i Klucz", "owner")).agency_id
+        for name, role in people.items():
+            if name != "owner":
+                await repo.add(agency_id, name, role)
+        for member in await repo.members(agency_id):
+            member.id = f"member-{member.user_id}"
+        for name in (*people, "alone"):
+            await _belongings(db_session, name)
+        db_session.expunge_all()
+        yield site
+
+
+def _filled(value, names: dict[str, str]):
+    if isinstance(value, str):
+        return value.format(**names)
+    if isinstance(value, list):
+        return [_filled(item, names) for item in value]
+    if isinstance(value, dict):
+        return {key: _filled(item, names) for key, item in value.items()}
+    return value
+
+
+@pytest.mark.parametrize("role", ROLES)
+@pytest.mark.parametrize("request_line, body, answers", MATRIX, ids=[row[0] for row in MATRIX])
+async def test_the_role_matrix(office, request_line, body, answers, role):
+    names = {"me": role, "colleague": "zoe"}
+    method, path = _filled(request_line, names).split(" ", 1)
+    sent = (
+        {
+            "files": {"file": ("oferty.csv", SHEET.encode())},
+            "data": {"listing_type": "sale", "currency": "PLN"},
+        }
+        if body == "sheet"
+        else {"json": _filled(body, names)}
+        if body
+        else {}
+    )
+
+    response = await office.as_(role, method, path, **sent)
+
+    assert response.status_code == answers[ROLES.index(role)], response.text
+
+
+async def test_an_owner_reads_the_figures_of_the_agency_and_of_nobody_else(office):
+    needing = (await office.as_("owner", "GET", "/agent-analytics/needs-support")).json()
+    best = (await office.as_("owner", "GET", "/agent-analytics/top-performers")).json()
+
+    assert {row["agent_id"] for row in needing["agents"]} == {"owner", "agent", "zoe"}
+    assert {row["agent_id"] for row in best["performers"]} == {"owner", "agent", "zoe"}
+
+
+async def test_a_viewer_is_told_why(office):
+    refused = await office.as_("viewer", "PATCH", "/me/properties/flat-viewer", json={"price": 1})
+
+    assert refused.json()["detail"]["code"] == "viewer_reads_only"

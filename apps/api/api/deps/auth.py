@@ -16,7 +16,7 @@ from config.settings import get_settings
 from core.jwt import verify_access_token
 from db.database import get_db
 from db.lead_repos import AgentAssignmentRepository
-from db.models import User
+from db.models import AgencyMember, User
 from db.repositories import UserRepository
 
 # Optional Bearer token security (for API clients)
@@ -362,6 +362,34 @@ async def get_current_agent(
             detail="This is for agents",
         )
     return user
+
+
+def start_as_agent(user: User) -> None:
+    """Give the account the workspace of an agent. Asking again changes nothing."""
+    from api.routers.leads.privacy import _is_demo_actor
+
+    if user.role not in ("user", "agent", "admin", "superuser") or _is_demo_actor(user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This account cannot become an agent")
+    if user.role == "user":
+        user.role = "agent"
+
+
+def may_open_an_agency(user: User) -> bool:
+    """Only whoever runs the installation. Anybody else could be anybody."""
+    return _is_admin_identity(user)
+
+
+async def refuse_a_viewer(
+    user: User = Depends(get_current_active_user),
+    session: AsyncSession = Depends(get_db),
+) -> None:
+    """Somebody who only looks on in their agency changes nothing in a workspace."""
+    role = await session.scalar(select(AgencyMember.role).where(AgencyMember.user_id == user.id))
+    if role == "viewer":
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            {"code": "viewer_reads_only", "message": "A viewer of the agency changes nothing"},
+        )
 
 
 async def get_optional_user(

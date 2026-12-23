@@ -16,9 +16,10 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.deps.auth import ensure_lead_access, get_current_active_user
+from api.deps.auth import ensure_lead_access, get_current_active_user, refuse_a_viewer
 from api.routers.leads.privacy import _is_demo_actor
 from core.security_utils import sanitize_for_log
+from db.agency_repos import OWNER, VIEWER, AgencyRepository
 from db.database import get_db
 from db.lead_repos import LeadRepository
 from db.models import Deal, User
@@ -262,11 +263,26 @@ async def get_my_goals(
 # =============================================================================
 
 
+async def _team_of(user: User, session: AsyncSession) -> dict[str, list[str]]:
+    """Whose names this person may read: everybody's, or those of their own agency."""
+    if user.role in ("admin", "superuser") and not _is_demo_actor(user):
+        return {}
+    agencies = AgencyRepository(session)
+    me = await agencies.membership(user.id)
+    if me is None or me.role != OWNER:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only admins and the owners of an agency can view the team",
+        )
+    people = await agencies.members(me.agency_id)
+    return {"agent_ids": [person.user_id for person in people if person.role != VIEWER]}
+
+
 @router.get(
     "/top-performers",
     response_model=TopPerformersResponse,
     summary="Get top performers",
-    description="Get leaderboard of top performing agents (admin only).",
+    description="Get leaderboard of top performing agents (administrators and owners of an agency).",
 )
 async def get_top_performers(
     metric: str = Query(
@@ -277,18 +293,14 @@ async def get_top_performers(
     user: User = Depends(get_current_active_user),
     session: AsyncSession = Depends(get_db),
 ) -> TopPerformersResponse:
-    """Get top performing agents (admin only)."""
-    if user.role not in ("admin", "superuser") or _is_demo_actor(user):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only admins can view top performers",
-        )
-
+    """Get top performing agents (administrators and owners of an agency)."""
+    team = await _team_of(user, session)
     service = AgentPerformanceService(session)
     performers = await service.get_top_performers(
         metric=metric,
         limit=limit,
         period_days=period_days,
+        **team,
     )
 
     return TopPerformersResponse(
@@ -302,22 +314,17 @@ async def get_top_performers(
     "/needs-support",
     response_model=AgentsNeedingSupportResponse,
     summary="Get agents needing support",
-    description="Identify agents who may need coaching support (admin only).",
+    description="Identify agents who may need coaching support (administrators and owners of an agency).",
 )
 async def get_agents_needing_support(
     threshold_days: int = Query(30, ge=7, le=365, description="Days without deal to flag"),
     user: User = Depends(get_current_active_user),
     session: AsyncSession = Depends(get_db),
 ) -> AgentsNeedingSupportResponse:
-    """Identify agents who may need coaching support (admin only)."""
-    if user.role not in ("admin", "superuser") or _is_demo_actor(user):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only admins can view agents needing support",
-        )
-
+    """Identify agents who may need coaching support (administrators and owners of an agency)."""
+    team = await _team_of(user, session)
     service = AgentPerformanceService(session)
-    agents = await service.get_agents_needing_support(threshold_days=threshold_days)
+    agents = await service.get_agents_needing_support(threshold_days=threshold_days, **team)
 
     return AgentsNeedingSupportResponse(
         agents=[AgentNeedingSupport(**a) for a in agents],
@@ -336,6 +343,7 @@ async def get_agents_needing_support(
     status_code=status.HTTP_201_CREATED,
     summary="Create deal",
     description="Create a new deal when a lead converts.",
+    dependencies=[Depends(refuse_a_viewer)],
 )
 async def create_deal(
     body: DealCreate,
@@ -478,6 +486,7 @@ async def get_deal(
     response_model=DealResponse,
     summary="Update deal",
     description="Update deal status and other fields.",
+    dependencies=[Depends(refuse_a_viewer)],
 )
 async def update_deal(
     deal_id: str,

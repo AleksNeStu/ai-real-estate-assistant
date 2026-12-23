@@ -2,7 +2,7 @@
 
 import logging
 from datetime import UTC, datetime, timedelta
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -157,8 +157,9 @@ class TeamMixin(AgentPerformanceBase):
         self,
         period_start: datetime,
         period_end: datetime,
+        agent_ids: Optional[Sequence[str]] = None,
     ) -> list[dict[str, Any]]:
-        """Get stats for all agents."""
+        """Get stats for these agents, or for everybody the office confirmed."""
         # Query to get all agents with deal stats
         query = (
             select(
@@ -169,9 +170,7 @@ class TeamMixin(AgentPerformanceBase):
                 ),
             )
             .select_from(User)
-            # Anybody can say they are an agent. The office is made of the
-            # agents somebody confirmed, and only they see its averages.
-            .join(AgentProfile, AgentProfile.user_id == User.id)
+            .outerjoin(AgentProfile, AgentProfile.user_id == User.id)
             .outerjoin(
                 Deal,
                 and_(
@@ -180,7 +179,13 @@ class TeamMixin(AgentPerformanceBase):
                     Deal.closed_at <= period_end,
                 ),
             )
-            .where(User.role == "agent", AgentProfile.is_verified.is_(True))
+            .where(
+                # Anybody can say they are an agent. The office is made of the
+                # agents somebody confirmed, and only they see its averages.
+                and_(User.role == "agent", AgentProfile.is_verified.is_(True))
+                if agent_ids is None
+                else User.id.in_(agent_ids)
+            )
             .group_by(User.id)
         )
 

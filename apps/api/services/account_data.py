@@ -15,6 +15,7 @@ from sqlalchemy import Column, Table, delete, func, or_, select, union_all, upda
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.security_utils import sanitize_for_log
+from db.agency_repos import close_what_nobody_owns
 from db.database import Base
 from db.models import (
     AuditLogEntry,
@@ -73,7 +74,8 @@ async def delete_account(session: AsyncSession, user: User) -> list[Path]:
     The database takes the rows of the account with it. What a person left as a
     visitor is found by their address. A message sent to an agent stays in that
     agent's inbox. The record of actions stays, and nothing in it leads to the
-    person any more.
+    person any more. An agency they alone owned is closed; its people keep what is
+    theirs.
 
     Returns the files to remove once the deletion is committed.
     """
@@ -96,6 +98,7 @@ async def delete_account(session: AsyncSession, user: User) -> list[Path]:
     await session.execute(
         update(AuditLogEntry).where(mine).values(actor_email=None, ip_address=None, user_agent=None)
     )
+    await close_what_nobody_owns(session, user.id)
     await session.execute(delete(User).where(User.id == user.id))
     return files
 

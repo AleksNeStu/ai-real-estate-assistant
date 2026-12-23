@@ -79,6 +79,69 @@ export interface AdvancedInvestmentResult {
   score_breakdown: Record<string, number>;
 }
 
+export interface AgencyCreate {
+  name: string;
+}
+
+export interface AgencyInvitationCreate {
+  /** An owner is made of a member, not of a link */
+  role: "agent" | "viewer";
+}
+
+export interface AgencyInvitationLink {
+  id: string;
+  role: "agent" | "viewer";
+  expires_at: string;
+  /** The secret of the link. Nothing can show it again */
+  token: string;
+}
+
+/** What a link opens, before it is accepted. */
+export interface AgencyInvitationPreview {
+  agency_name: string;
+  role: "agent" | "viewer";
+}
+
+/** A link that waits. The link itself is shown once, when it is made. */
+export interface AgencyInvitationResponse {
+  id: string;
+  role: "agent" | "viewer";
+  expires_at: string;
+}
+
+export interface AgencyJoin {
+  token: string;
+}
+
+export interface AgencyMemberResponse {
+  /** The membership, not the account */
+  id: string;
+  name?: string | null;
+  /** Only an owner sees it */
+  email?: string | null;
+  role: "owner" | "agent" | "viewer";
+  me: boolean;
+}
+
+export interface AgencyMemberUpdate {
+  role: "owner" | "agent" | "viewer";
+}
+
+/** The agency as one person sees it. Without one, everything in it is empty. */
+export interface AgencyResponse {
+  agency?: AgencySummary | null;
+  my_role?: "owner" | "agent" | "viewer" | null;
+  /** Whether this person can open the agency */
+  may_open: boolean;
+  members: AgencyMemberResponse[];
+  invitations: AgencyInvitationResponse[];
+}
+
+export interface AgencySummary {
+  name: string;
+  created_at: string;
+}
+
 /** Schema for assigning an agent to a lead. */
 export interface AgentAssignmentCreate {
   /** User ID of the agent */
@@ -933,6 +996,39 @@ export interface CoachingInsightResponse {
 /** Schema for coaching insights. */
 export interface CoachingInsightsResponse {
   insights: CoachingInsightResponse[];
+}
+
+export interface ColleaguePropertyListResponse {
+  items: ColleaguePropertyResponse[];
+  total: number;
+}
+
+export interface ColleaguePropertyResponse {
+  title?: string | null;
+  description?: string | null;
+  city?: string | null;
+  district?: string | null;
+  property_type?: PropertyType | null;
+  listing_type?: ListingType | null;
+  price?: number | null;
+  currency?: "PLN" | "EUR" | "USD" | "GBP" | "CZK" | "UAH" | null;
+  area_sqm?: number | null;
+  rooms?: number | null;
+  floor?: number | null;
+  total_floors?: number | null;
+  year_built?: number | null;
+  has_parking?: boolean | null;
+  has_garden?: boolean | null;
+  has_garage?: boolean | null;
+  is_furnished?: boolean | null;
+  has_balcony?: boolean | null;
+  has_elevator?: boolean | null;
+  id: string;
+  reference?: string | null;
+  address?: string | null;
+  created_at: string;
+  updated_at: string;
+  agent_name?: string | null;
 }
 
 /** Schema for creating a collection. */

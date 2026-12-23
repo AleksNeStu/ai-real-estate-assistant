@@ -434,6 +434,231 @@ Reindex data from cache to vector store.
 | 200 | Successful Response | AdminVersionInfo |
 | 422 | Validation Error | HTTPValidationError |
 
+## GET /api/v1/agency
+
+**Summary**: My agency
+
+**Tags**: Agent workspace
+
+The agency and its people. Somebody without one gets an empty answer, not an error.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | AgencyResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/agency
+
+**Summary**: Open the agency
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: AgencyCreate
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 201 | Successful Response | AgencyResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/agency
+
+**Summary**: Close the agency
+
+**Tags**: Agent workspace
+
+Everybody works on their own again, with everything that was theirs.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/agency/invitations
+
+**Summary**: Make a link for one person
+
+**Tags**: Agent workspace
+
+The owner sends the link themselves, so it works where no mail is set up.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: AgencyInvitationCreate
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 201 | Successful Response | AgencyInvitationLink |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/agency/invitations/{invitation_id}
+
+**Summary**: Take a link back
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| invitation_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/agency/join
+
+**Summary**: Accept a link
+
+**Tags**: Agent workspace
+
+Join the agency. The link is used up, and an account without a workspace gets one. The secret is in the body: a path is written down in the record of actions.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: AgencyJoin
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | AgencyResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/agency/join/{token}
+
+**Summary**: See what a link opens
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| token | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | AgencyInvitationPreview |
+| 422 | Validation Error | HTTPValidationError |
+
+## PATCH /api/v1/agency/members/{member_id}
+
+**Summary**: Change somebody's role
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| member_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: AgencyMemberUpdate
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | AgencyMemberResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/agency/members/{member_id}
+
+**Summary**: Leave the agency, or take somebody out of it
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| member_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/agency/properties
+
+**Summary**: List my colleagues' properties
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| q | query | string \| null | no | Words of the title or the place |
+| limit | query | integer | no |  |
+| offset | query | integer | no |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ColleaguePropertyListResponse |
+| 422 | Validation Error | HTTPValidationError |
+
 ## GET /api/v1/agent-analytics/deals
 
 **Summary**: List my deals
@@ -650,7 +875,7 @@ Get performance trends over time with configurable intervals.
 
 **Tags**: Agent Analytics
 
-Identify agents who may need coaching support (admin only).
+Identify agents who may need coaching support (administrators and owners of an agency).
 
 **Parameters**
 
@@ -672,7 +897,7 @@ Identify agents who may need coaching support (admin only).
 
 **Tags**: Agent Analytics
 
-Get leaderboard of top performing agents (admin only).
+Get leaderboard of top performing agents (administrators and owners of an agency).
 
 **Parameters**
 
@@ -3228,7 +3453,7 @@ Update status for multiple leads.
 
 **Tags**: Lead Scoring
 
-Export leads to CSV. Admin only.
+Export leads to CSV. An agent gets their own, an administrator all of them.
 
 **Parameters**
 

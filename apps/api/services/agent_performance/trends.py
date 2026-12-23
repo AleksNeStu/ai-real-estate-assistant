@@ -2,7 +2,7 @@
 
 import logging
 from datetime import UTC, datetime, timedelta
-from typing import Any, cast
+from typing import Any, Optional, Sequence, cast
 
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -119,6 +119,7 @@ class TrendsMixin(AgentPerformanceBase):
         metric: str = "deals",  # deals, revenue, conversion
         limit: int = 10,
         period_days: int = 30,
+        agent_ids: Optional[Sequence[str]] = None,
     ) -> list[dict[str, Any]]:
         """Get top performing agents by metric.
 
@@ -126,6 +127,7 @@ class TrendsMixin(AgentPerformanceBase):
             metric: The metric to rank by
             limit: Maximum number of results
             period_days: Number of days to analyze
+            agent_ids: Only these agents
 
         Returns:
             List of top performers with their stats
@@ -133,7 +135,7 @@ class TrendsMixin(AgentPerformanceBase):
         period_end = datetime.now(UTC)
         period_start = period_end - timedelta(days=period_days)
 
-        agents_stats = await self._get_all_agents_stats(period_start, period_end)
+        agents_stats = await self._get_all_agents_stats(period_start, period_end, agent_ids)
 
         # Sort by the requested metric
         if metric == "revenue":
@@ -167,11 +169,13 @@ class TrendsMixin(AgentPerformanceBase):
     async def get_agents_needing_support(
         self,
         threshold_days: int = 30,
+        agent_ids: Optional[Sequence[str]] = None,
     ) -> list[dict[str, Any]]:
         """Identify agents who may need coaching support.
 
         Args:
             threshold_days: Days without a deal to flag as needing support
+            agent_ids: Only these agents
 
         Returns:
             List of agents needing support with suggested actions
@@ -184,7 +188,7 @@ class TrendsMixin(AgentPerformanceBase):
             User.id,
             User.full_name,
             User.email,
-        ).where(User.role == "agent")
+        ).where(User.role == "agent" if agent_ids is None else User.id.in_(agent_ids))
 
         result = await self.session.execute(query)
         all_agents = result.fetchall()

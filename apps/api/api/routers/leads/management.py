@@ -11,7 +11,7 @@ from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.deps.auth import ensure_lead_access, get_current_active_user
+from api.deps.auth import ensure_lead_access, get_current_active_user, refuse_a_viewer
 from db.database import get_db
 from db.models import User
 from db.schemas import (
@@ -479,6 +479,7 @@ async def get_lead_score(
     response_model=LeadResponse,
     summary="Update lead",
     description="Update lead information.",
+    dependencies=[Depends(refuse_a_viewer)],
 )
 async def update_lead(
     lead_id: str,
@@ -517,6 +518,7 @@ async def update_lead(
     response_model=LeadResponse,
     summary="Update lead status",
     description="Update lead status (new, contacted, qualified, converted, lost).",
+    dependencies=[Depends(refuse_a_viewer)],
 )
 async def update_lead_status(
     lead_id: str,

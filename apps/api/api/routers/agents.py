@@ -6,7 +6,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.deps.auth import get_current_active_user, get_current_user_optional
+from api.deps.auth import get_current_active_user, get_current_user_optional, refuse_a_viewer
 from api.middleware.rate_limit import per_ip_route_limit
 from db.database import get_db
 from db.models import User
@@ -371,6 +371,7 @@ async def list_own_inquiries(
     response_model=AgentInquiryResponse,
     summary="Update inquiry",
     description="Update inquiry status (agent only).",
+    dependencies=[Depends(refuse_a_viewer)],
 )
 async def update_inquiry(
     inquiry_id: str,
@@ -507,6 +508,7 @@ async def list_own_appointments(
     response_model=ViewingAppointmentResponse,
     summary="Update appointment",
     description="Update appointment status (agent only).",
+    dependencies=[Depends(refuse_a_viewer)],
 )
 async def update_appointment(
     appointment_id: str,

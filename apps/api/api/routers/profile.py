@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.deps.auth import get_current_active_user
+from api.deps.auth import get_current_active_user, start_as_agent
 from api.routers.auth_jwt.security import _clear_auth_cookies
 from api.routers.leads.privacy import _is_demo_actor
 from core.security_utils import sanitize_for_log
@@ -122,11 +122,8 @@ async def become_agent(
     session: AsyncSession = Depends(get_db),
 ):
     """Give the account the workspace of an agent. Asking again changes nothing."""
-    if user.role not in ("user", "agent", "admin", "superuser") or _is_demo_actor(user):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "This account cannot become an agent")
-    if user.role == "user":
-        user.role = "agent"
-        await session.flush()
+    start_as_agent(user)
+    await session.flush()
     return ProfileResponse.model_validate(user)
 
 

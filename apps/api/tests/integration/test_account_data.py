@@ -10,8 +10,11 @@ from sqlalchemy import func, select
 
 from api.deps.auth import get_current_active_user
 from api.routers import profile
+from db.agency_repos import AgencyRepository
 from db.database import Base, get_db
 from db.models import (
+    Agency,
+    AgencyMember,
     AgentInquiry,
     AgentProfile,
     AgentProperty,
@@ -193,6 +196,24 @@ async def test_a_message_to_an_agent_stays_with_the_agent(client, db_session, be
     await _delete(client)
 
     assert (await db_session.execute(select(AgentInquiry.message))).scalars().all() == ["Hello"]
+
+
+@pytest.mark.parametrize("another_owner", [False, True])
+async def test_an_agency_does_not_outlive_its_last_owner(client, db_session, ben, another_owner):
+    """Nobody is kept by an agency, and nobody is left in one that has no owner."""
+    agencies = AgencyRepository(db_session)
+    agency = (await agencies.open("Dom i Klucz", "anna")).agency_id
+    await agencies.add(agency, "ben", "owner" if another_owner else "agent")
+    exported = (await client.get("/profile/export")).json()
+    assert exported["agency_members"][0]["role"] == "owner"
+
+    assert (await _delete(client)).status_code == 204
+
+    db_session.expunge_all()
+    left = (await db_session.execute(select(AgencyMember.user_id))).scalars().all()
+    assert left == (["ben"] if another_owner else [])
+    assert await db_session.scalar(select(func.count(Agency.id))) == int(another_owner)
+    assert await db_session.scalar(select(func.count(AgentProperty.id))) == 1
 
 
 async def test_the_address_has_to_be_typed(client, db_session):
