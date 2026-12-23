@@ -86,6 +86,7 @@ from api.routers import (
     metrics,  # Production Monitoring
     model_preferences,  # Model Preferences Per-Task
     monitoring,  # Production Monitoring Dashboard
+    own_properties,
     places,  # what the register holds for a city or a district
     profile,  # User Profile Management
     prompt_templates,
@@ -93,6 +94,7 @@ from api.routers import (
     ranking_config,  # Ranking Configuration
     saved_searches,
     search,
+    shortlists,
     tools,
     user_activity,  # User Activity Analytics
     valuation,  # v5.1: AI Price Forecast + Neighborhood One-Liner
@@ -711,6 +713,9 @@ app.include_router(user_activity.router, prefix="/api/v1")
 app.include_router(model_preferences.router, prefix="/api/v1")
 # User Profile Management
 app.include_router(profile.router, prefix="/api/v1")
+# An agent's own properties, and the shortlists a client opens from a link
+app.include_router(own_properties.router, prefix="/api/v1")
+app.include_router(shortlists.router, prefix="/api/v1")
 # The buyer's memory can be seen and deleted
 app.include_router(buyer_memory.router, prefix="/api/v1")
 

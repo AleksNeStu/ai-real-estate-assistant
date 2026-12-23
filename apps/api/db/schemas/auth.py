@@ -13,6 +13,9 @@ class UserCreate(BaseModel):
     email: EmailStr = Field(..., description="User email address")
     password: str = Field(..., min_length=8, max_length=128, description="User password")
     full_name: Optional[str] = Field(None, max_length=255, description="User full name")
+    role: Literal["user", "agent"] = Field(
+        "user", description="An agent gets a workspace. No other role can be asked for."
+    )
     consent_given: bool = Field(
         False,
         description="Whether the visitor agreed to the processing of their data at sign-up",

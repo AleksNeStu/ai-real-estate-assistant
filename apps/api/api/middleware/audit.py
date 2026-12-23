@@ -29,6 +29,8 @@ _EXCLUDED_PREFIXES = (
     "/openapi.json",
     "/health",
     "/metrics",
+    # The address is the key to the list. The answer itself is kept on the list.
+    "/api/v1/shortlists/shared/",
 )
 
 

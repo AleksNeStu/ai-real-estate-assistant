@@ -1,0 +1,188 @@
+"""An agent's sheet is read as it was written: nothing invented, nothing lost in silence."""
+
+import io
+import zipfile
+
+import pytest
+from openpyxl import Workbook
+
+from data import agent_sheet
+from data.agent_sheet import SheetError, read_sheet
+
+POLISH = (
+    "Nr oferty;Tytuł;Miasto;Dzielnica;Ulica;Cena;Powierzchnia;Pokoje;Piętro;Rok budowy;Winda;Rodzaj;Telefon właściciela\n"
+    "A-1;Jasne mieszkanie;Łódź;Śródmieście;Piotrkowska 1;549 000 zł;54,5 m2;3;2/4;1998;tak;mieszkanie;600 100 200\n"
+    "A-2;;Kraków;;;1.250.000,00;80;4;parter;;nie;dom;\n"
+)
+
+
+def _facts(sheet, index=0):
+    return {key: value for key, value in sheet.rows[index].facts.items() if value is not None}
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig", "cp1250"])
+def test_a_polish_sheet_is_understood(encoding):
+    sheet = read_sheet("oferty.csv", POLISH.encode(encoding), "sale")
+
+    assert sheet.errors == []
+    assert _facts(sheet) == {
+        "reference": "A-1",
+        "title": "Jasne mieszkanie",
+        "city": "Łódź",
+        "district": "Śródmieście",
+        "address": "Piotrkowska 1",
+        "price": 549_000,
+        "currency": "PLN",
+        "area_sqm": 54.5,
+        "rooms": 3,
+        "floor": 2,
+        "total_floors": 4,
+        "year_built": 1998,
+        "has_elevator": True,
+        "property_type": "apartment",
+        "listing_type": "sale",
+    }
+
+
+def test_what_the_sheet_does_not_say_stays_unsaid():
+    facts = _facts(read_sheet("oferty.csv", POLISH.encode(), "rent"), 1)
+
+    assert facts == {
+        "reference": "A-2",
+        "city": "Kraków",
+        "price": 1_250_000,
+        "area_sqm": 80,
+        "rooms": 4,
+        "floor": 0,
+        "has_elevator": False,
+        "property_type": "house",
+        "listing_type": "rent",
+    }
+
+
+def test_the_columns_that_were_left_out_are_named():
+    """The phone of a seller does not come in, and the agent is told so."""
+    sheet = read_sheet("oferty.csv", POLISH.encode(), "sale")
+
+    assert sheet.ignored_columns == ["Telefon właściciela"]
+    assert "600" not in str(sheet.rows)
+
+
+@pytest.mark.parametrize(
+    "header, row",
+    [
+        ("City,Price,Area,Listing type", "Kraków,500000,50,for sale"),
+        ("Город,Цена,Площадь,Сделка", "Kraków,500 000,50,продажа"),
+        ("miasto,cena,metraż,transakcja", "Kraków,500000,50,sprzedaż"),
+    ],
+)
+def test_three_languages_of_a_header(header, row):
+    facts = _facts(read_sheet("a.csv", f"{header}\n{row}\n".encode(), "rent"))
+
+    assert (facts["city"], facts["price"], facts["area_sqm"]) == ("Kraków", 500_000, 50)
+    assert facts["listing_type"] == "sale"
+
+
+def test_a_row_that_cannot_be_read_is_named_and_the_others_come_in():
+    text = "miasto,cena,pokoje,rok\nKraków,500000,3,1990\n,400000,2,1990\nŁódź,do uzgodnienia,2,1990\n\nGdańsk,1,2,3990\n"
+
+    sheet = read_sheet("a.csv", text.encode(), "sale")
+
+    assert [row.facts["city"] for row in sheet.rows] == ["Kraków"]
+    assert [(e.row, e.field, e.reason) for e in sheet.errors] == [
+        (3, "city", "missing"),
+        (4, "price", "unreadable"),
+        (6, "year_built", "out_of_range"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "cell, price",
+    [
+        ("1 250 000,50", 1_250_000.5),
+        ("1,250,000", 1_250_000),
+        ("1.250.000", 1_250_000),
+        ("1250.5", 1250.5),
+        ("€ 1,250,000.50", 1_250_000.5),
+        ("450.000", 450_000),
+        ("450,000", 450_000),
+        ("54,5", 54.5),
+    ],
+)
+def test_a_number_is_read_the_way_it_is_written(cell, price):
+    text = f"miasto;cena\nKraków;{cell}\n"
+
+    assert _facts(read_sheet("a.csv", text.encode(), "sale"))["price"] == price
+
+
+@pytest.mark.parametrize("cell", ["-5", "nan", "inf", "1e400", "=1+1", "12 or 15"])
+def test_what_is_no_price_is_no_price(cell):
+    sheet = read_sheet("a.csv", f"miasto;cena\nKraków;{cell}\n".encode(), "sale")
+
+    assert not sheet.rows
+    assert sheet.errors[0].field == "price"
+
+
+def test_a_workbook_is_read_and_its_formulas_are_not_run():
+    book = Workbook()
+    sheet = book.active
+    sheet.append(["Miasto", "Cena", "Pokoje", "Tytuł"])
+    sheet.append(["Kraków", 500000, 3.0, '=HYPERLINK("https://example.com","x")'])
+    file = io.BytesIO()
+    book.save(file)
+
+    facts = _facts(read_sheet("oferty.XLSX", file.getvalue(), "sale"))
+
+    assert (facts["price"], facts["rooms"]) == (500_000, 3)
+    assert "title" not in facts
+
+
+def test_the_same_row_is_the_same_property_and_a_number_outweighs_the_words():
+    first = read_sheet("a.csv", b"miasto;cena\nLublin;1000\nLublin;2000\n", "sale").rows
+    again = read_sheet("b.csv", b"miasto;cena\nLublin;1000\n", "sale").rows
+    assert again[0].source_key == first[0].source_key != first[1].source_key
+
+    numbered = [
+        read_sheet("a.csv", f"numer;miasto;cena\nA-1;Lublin;{price}\n".encode(), "sale").rows[0]
+        for price in (1000, 2000)
+    ]
+    assert numbered[0].source_key == numbered[1].source_key
+
+
+@pytest.mark.parametrize(
+    "name, data, reason",
+    [
+        ("a.pdf", b"%PDF", "format"),
+        ("a.csv", b"", "empty"),
+        ("a.csv", b"miasto;cena\n", "empty"),
+        ("a.csv", b"foo;bar\n1;2\n", "no_city_column"),
+        ("a.xlsx", b"not a workbook", "unreadable"),
+        ("a.csv", b"\x00\x01\x02\x00", "unreadable"),
+    ],
+)
+def test_a_file_that_is_no_sheet_of_listings_is_refused_with_a_reason(name, data, reason):
+    with pytest.raises(SheetError) as refused:
+        read_sheet(name, data, "sale")
+
+    assert refused.value.reason == reason
+
+
+def test_a_sheet_has_a_size():
+    rows = "miasto\n" + "Lublin\n" * (agent_sheet.MAX_ROWS + 1)
+
+    with pytest.raises(SheetError) as refused:
+        read_sheet("a.csv", rows.encode(), "sale")
+
+    assert refused.value.reason == "too_many_rows"
+
+
+def test_a_small_file_that_unpacks_into_a_huge_one_is_never_unpacked(monkeypatch):
+    monkeypatch.setattr(agent_sheet, "MAX_UNPACKED_BYTES", 1000)
+    file = io.BytesIO()
+    with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("xl/worksheets/sheet1.xml", "0" * 5000)
+
+    with pytest.raises(SheetError) as refused:
+        read_sheet("a.xlsx", file.getvalue(), "sale")
+
+    assert refused.value.reason == "too_large"

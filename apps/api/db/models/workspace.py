@@ -1,0 +1,113 @@
+"""What an agent works with: their own properties, and the shortlists they send."""
+
+from datetime import UTC, datetime
+from typing import Any, Optional
+from uuid import uuid4
+
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Index, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from db.database import Base
+
+
+def _id() -> Mapped[str]:
+    return mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+
+
+def _belongs_to(target: str) -> Mapped[str]:
+    return mapped_column(
+        String(36), ForeignKey(target, ondelete="CASCADE"), nullable=False, index=True
+    )
+
+
+def _now(**options: Any) -> Mapped[datetime]:
+    return mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False, **options
+    )
+
+
+class AgentProperty(Base):
+    """A property an agent offers, kept to themselves.
+
+    It is not in the catalogue: neither the search nor the assistant sees it. An
+    `AgentListing` is the other thing - a line of a public profile that points at
+    a property of the catalogue.
+    """
+
+    __tablename__ = "agent_properties"
+
+    id: Mapped[str] = _id()
+    user_id: Mapped[str] = _belongs_to("users.id")
+
+    # The agent's own number for it, and what tells an imported row apart from
+    # the ones that are already here. It outlives every later correction.
+    reference: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    source_key: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+
+    title: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    city: Mapped[str] = mapped_column(String(120), nullable=False)
+    district: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    address: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
+    property_type: Mapped[str] = mapped_column(String(20), default="apartment", nullable=False)
+    listing_type: Mapped[str] = mapped_column(String(20), default="sale", nullable=False)
+    price: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    currency: Mapped[Optional[str]] = mapped_column(String(3), nullable=True)
+    area_sqm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    rooms: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    # The rest of what was stated: the floor, the year, the amenities. A fact
+    # nobody stated is not here at all.
+    details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+
+    created_at: Mapped[datetime] = _now()
+    updated_at: Mapped[datetime] = _now(onupdate=lambda: datetime.now(UTC))
+
+    __table_args__ = (Index("uq_agent_properties_source", "user_id", "source_key", unique=True),)
+
+
+class Shortlist(Base):
+    """The properties an agent picked for one client, behind one link."""
+
+    __tablename__ = "shortlists"
+
+    id: Mapped[str] = _id()
+    user_id: Mapped[str] = _belongs_to("users.id")
+    # Who it is for, in the agent's words. The client never sees it.
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    # The secret in the link. Empty until the agent asks for one, and again when
+    # they take it back.
+    share_token: Mapped[Optional[str]] = mapped_column(
+        String(64), nullable=True, unique=True, index=True
+    )
+    created_at: Mapped[datetime] = _now()
+    updated_at: Mapped[datetime] = _now(onupdate=lambda: datetime.now(UTC))
+
+    items: Mapped[list["ShortlistItem"]] = relationship(
+        "ShortlistItem",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="ShortlistItem.position",
+    )
+
+
+class ShortlistItem(Base):
+    """One property of a shortlist, and what the client said about it."""
+
+    __tablename__ = "shortlist_items"
+
+    id: Mapped[str] = _id()
+    # The owner of the shortlist. An account's data is found by this column.
+    user_id: Mapped[str] = _belongs_to("users.id")
+    shortlist_id: Mapped[str] = _belongs_to("shortlists.id")
+    property_id: Mapped[str] = _belongs_to("agent_properties.id")
+    position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # "liked", or nothing yet.
+    reaction: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    reacted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = _now()
+
+    property: Mapped[AgentProperty] = relationship(AgentProperty)
+
+    __table_args__ = (
+        Index("uq_shortlist_items_property", "shortlist_id", "property_id", unique=True),
+    )

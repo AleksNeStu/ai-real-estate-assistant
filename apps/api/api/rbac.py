@@ -10,6 +10,7 @@ This module provides role-based authorization for API endpoints:
 Roles:
 - admin: Full system access, can manage users and configuration
 - user: Standard user access to features
+- agent: A user who works with listings and clients of their own
 - read_only: Read-only access to data
 - api_client: API client with limited access
 
@@ -32,6 +33,7 @@ class Role(str, Enum):
 
     ADMIN = "admin"
     USER = "user"
+    AGENT = "agent"
     READ_ONLY = "read_only"
     API_CLIENT = "api_client"
 
@@ -104,6 +106,10 @@ ROLE_PERMISSIONS: dict[Role, Set[Permission]] = {
         Permission.FEATURE_CHAT,
     },
 }
+
+# An agent's own listings and shortlists are guarded by ownership, not by a
+# permission: the role adds a place to work, and opens nothing of anybody else.
+ROLE_PERMISSIONS[Role.AGENT] = ROLE_PERMISSIONS[Role.USER]
 
 
 @dataclass

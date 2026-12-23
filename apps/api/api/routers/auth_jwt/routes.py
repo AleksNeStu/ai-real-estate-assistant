@@ -93,6 +93,7 @@ async def register(
         email=body.email,
         hashed_password=hashed_password,
         full_name=body.full_name,
+        role=body.role,
         is_verified=is_verified,
         # The visitor agreed to the processing of their data at sign-up; the
         # moment is recorded, so the register form can prove it later.

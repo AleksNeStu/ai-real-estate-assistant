@@ -70,6 +70,11 @@ from .sources import (
     DataSourceDB,
     DataSourceSyncHistory,
 )
+from .workspace import (
+    AgentProperty,
+    Shortlist,
+    ShortlistItem,
+)
 
 __all__ = [
     "ABExperiment",
@@ -79,6 +84,7 @@ __all__ = [
     "AgentInquiry",
     "AgentListing",
     "AgentProfile",
+    "AgentProperty",
     "AuditLogEntry",
     "BulkJob",
     "BuyerMemoryFact",
@@ -111,6 +117,8 @@ __all__ = [
     "SearchEvent",
     "SearchFeedback",
     "SearchResultInteraction",
+    "Shortlist",
+    "ShortlistItem",
     "SignatureRequestDB",
     "SignedDocumentDB",
     "TASK_TYPES",

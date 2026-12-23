@@ -4182,6 +4182,79 @@ Remove every stored fact of the authenticated buyer, and only theirs.
 | 200 | Successful Response | BuyerMemoryDeleteResponse |
 | 422 | Validation Error | HTTPValidationError |
 
+## GET /api/v1/me/properties
+
+**Summary**: List my properties
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| q | query | string \| null | no | Words of the title or the place |
+| limit | query | integer | no |  |
+| offset | query | integer | no |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | AgentPropertyListResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/me/properties/import
+
+**Summary**: Import my properties from a sheet
+
+**Tags**: Agent workspace
+
+Add the rows that can be read, and name every one that cannot. A row that came in before is left as it is now, corrections included.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- multipart/form-data: Body_import_own_properties_api_v1_me_properties_import_post
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | SheetImportResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## PATCH /api/v1/me/properties/{property_id}
+
+**Summary**: Correct a property
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| property_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: AgentPropertyUpdate
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | AgentPropertyResponse |
+| 422 | Validation Error | HTTPValidationError |
+
 ## GET /api/v1/meta/repo
 
 **Summary**: Get Repo Meta
@@ -4534,6 +4607,27 @@ Delete user's avatar.
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | object |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/profile/become-agent
+
+**Summary**: Become Agent
+
+**Tags**: Profile
+
+Give the account the workspace of an agent. Asking again changes nothing.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ProfileResponse |
 | 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/profile/export
@@ -5349,6 +5443,163 @@ Probe any registered provider's connection/route to readiness. Pre-2026-10-19 th
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 200 | Successful Response | ModelRuntimeTestResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/shortlists
+
+**Summary**: List my shortlists
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| limit | query | integer | no |  |
+| offset | query | integer | no |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ShortlistListResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/shortlists
+
+**Summary**: Create a shortlist
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: ShortlistCreate
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 201 | Successful Response | ShortlistResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/shortlists/shared/{token}
+
+**Summary**: Get Shared Shortlist
+
+**Tags**: Agent workspace
+
+The shortlist behind a link. It needs no account and does not name the agent.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| token | path | string | yes |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | SharedShortlistResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## PUT /api/v1/shortlists/shared/{token}/items/{item_id}
+
+**Summary**: React To Shared Property
+
+**Tags**: Agent workspace
+
+Say whether the client likes the property. Saying it twice changes nothing.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| token | path | string | yes |  |
+| item_id | path | string | yes |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: Reaction
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | SharedShortlistItem |
+| 422 | Validation Error | HTTPValidationError |
+
+## GET /api/v1/shortlists/{shortlist_id}
+
+**Summary**: Get a shortlist
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| shortlist_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ShortlistResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## POST /api/v1/shortlists/{shortlist_id}/share
+
+**Summary**: Share Shortlist
+
+**Tags**: Agent workspace
+
+Give the shortlist a link that opens without an account. A shortlist has one link: asking again returns the same one.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| shortlist_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ShortlistShareResponse |
+| 422 | Validation Error | HTTPValidationError |
+
+## DELETE /api/v1/shortlists/{shortlist_id}/share
+
+**Summary**: Stop Sharing Shortlist
+
+**Tags**: Agent workspace
+
+Take the link back. It stops working at once, and the next one is new.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| shortlist_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 204 | Successful Response |  |
 | 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/signatures

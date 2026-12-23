@@ -14,6 +14,7 @@ from db.database import Base, get_db
 from db.models import (
     AgentInquiry,
     AgentProfile,
+    AgentProperty,
     AuditLogEntry,
     CMAReportDB,
     DocumentDB,
@@ -22,6 +23,8 @@ from db.models import (
     MagicLinkToken,
     RefreshToken,
     SavedSearchDB,
+    Shortlist,
+    ShortlistItem,
     User,
 )
 from db.repositories import AuditLogRepository
@@ -64,6 +67,12 @@ async def _account(session, name: str, folder: Path) -> User:
         ]
     )
     await session.flush()
+    flat = AgentProperty(user_id=name, city="Kraków", title=f"{name} sells it", details={})
+    shortlist = Shortlist(user_id=name, name=f"{name} client", share_token="shared-by-" + name)
+    session.add_all([flat, shortlist])
+    await session.flush()
+    session.add(ShortlistItem(user_id=name, shortlist_id=shortlist.id, property_id=flat.id))
+    await session.flush()
     await AuditLogRepository(session).append(
         action="login", actor_id=name, actor_email=address, ip_address="203.0.113.7"
     )
@@ -104,13 +113,16 @@ async def test_the_export_holds_everything_of_one_person(client, ben):
     assert data["favorites"][0]["notes"] == "anna likes it"
     assert data["saved_searches"][0]["filters"] == {"city": "Kraków"}
     assert {"documents", "cma_reports", "leads"} <= data.keys()
+    assert data["agent_properties"][0]["title"] == "anna sells it"
+    assert data["shortlists"][0]["name"] == "anna client"
+    assert len(data["shortlist_items"]) == 1
     assert "ben" not in response.text
 
 
 async def test_the_export_holds_no_keys(client):
     text = (await client.get("/profile/export")).text
 
-    for secret in ("pbkdf2-of-", "refresh-of-", "link-of-"):
+    for secret in ("pbkdf2-of-", "refresh-of-", "link-of-", "shared-by-"):
         assert secret not in text
 
 
@@ -138,7 +150,15 @@ async def test_nobody_else_loses_anything(client, db_session, tmp_path, ben):
 
     await _delete(client)
 
-    for name in ("users", "favorites", "saved_searches", "documents", "leads", "cma_reports"):
+    for name in (
+        "users",
+        "favorites",
+        "saved_searches",
+        "documents",
+        "leads",
+        "cma_reports",
+        "shortlists",
+    ):
         left = await db_session.scalar(select(func.count()).select_from(Base.metadata.tables[name]))
         assert left == before[name] / 2, name
     assert (tmp_path / "ben.pdf").exists()

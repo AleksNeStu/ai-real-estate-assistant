@@ -7,7 +7,7 @@ from typing import Any, Optional
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from db.models import AgentAssignment, Deal, User
+from db.models import AgentAssignment, AgentProfile, Deal, User
 
 from .base import AgentPerformanceBase
 from .models import TeamComparison
@@ -169,6 +169,9 @@ class TeamMixin(AgentPerformanceBase):
                 ),
             )
             .select_from(User)
+            # Anybody can say they are an agent. The office is made of the
+            # agents somebody confirmed, and only they see its averages.
+            .join(AgentProfile, AgentProfile.user_id == User.id)
             .outerjoin(
                 Deal,
                 and_(
@@ -177,7 +180,7 @@ class TeamMixin(AgentPerformanceBase):
                     Deal.closed_at <= period_end,
                 ),
             )
-            .where(User.role == "agent")
+            .where(User.role == "agent", AgentProfile.is_verified.is_(True))
             .group_by(User.id)
         )
 

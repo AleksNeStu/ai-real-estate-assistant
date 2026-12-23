@@ -136,7 +136,8 @@ async def get_my_team_comparison(
 
     return TeamComparisonResponse(
         agent_id=comparison.agent_id,
-        agent_name=comparison.agent_name,
+        # A name is optional at sign-up. The page has a word for its reader.
+        agent_name=comparison.agent_name or "",
         rank_by_deals=comparison.rank_by_deals,
         rank_by_revenue=comparison.rank_by_revenue,
         rank_by_conversion=comparison.rank_by_conversion,

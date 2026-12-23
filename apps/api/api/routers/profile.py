@@ -116,6 +116,20 @@ async def get_profile(
     return ProfileResponse.model_validate(user)
 
 
+@router.post("/become-agent", response_model=ProfileResponse)
+async def become_agent(
+    user: User = Depends(get_current_active_user),
+    session: AsyncSession = Depends(get_db),
+):
+    """Give the account the workspace of an agent. Asking again changes nothing."""
+    if user.role not in ("user", "agent", "admin", "superuser") or _is_demo_actor(user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This account cannot become an agent")
+    if user.role == "user":
+        user.role = "agent"
+        await session.flush()
+    return ProfileResponse.model_validate(user)
+
+
 @router.put("", response_model=ProfileResponse)
 async def update_profile(
     profile_update: ProfileUpdate,

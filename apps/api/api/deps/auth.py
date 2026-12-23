@@ -76,6 +76,7 @@ class AuthCredentials:
     _ROLE_MAPPING = {
         "admin": Role.ADMIN,
         "user": Role.USER,
+        "agent": Role.AGENT,
         "read_only": Role.READ_ONLY,
         "api_client": Role.API_CLIENT,
     }
@@ -340,6 +341,25 @@ async def get_current_verified_user(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Email verification required",
+        )
+    return user
+
+
+async def get_current_agent(
+    user: User = Depends(get_current_active_user),
+) -> User:
+    """The signed-in agent.
+
+    The role is read from the account and not from the token: somebody who
+    became an agent a minute ago still carries the token of before. The account
+    every visitor of a demo shares is nobody's desk.
+    """
+    from api.routers.leads.privacy import _is_demo_actor
+
+    if user.role not in ("agent", "admin", "superuser") or _is_demo_actor(user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This is for agents",
         )
     return user
 
