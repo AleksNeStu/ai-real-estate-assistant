@@ -1,17 +1,17 @@
 {
-  "measured_at": "2026-12-22T20:47:55+00:00",
+  "measured_at": "2026-12-23T01:15:23+00:00",
   "source": "scripts/metrics/collect_metrics.py",
   "product": {
     "providers": 19,
     "local_providers": 2,
     "hosted_providers": 17,
-    "provider_surfaces": 9,
+    "provider_surfaces": 8,
     "deployment_targets": 8,
     "ci_deploy_targets": 2,
     "deployment_recipes": 7,
     "compose_files": 5,
     "workflows": 5,
-    "languages": 9
+    "languages": 10
   },
   "community": {
     "stars": 335,

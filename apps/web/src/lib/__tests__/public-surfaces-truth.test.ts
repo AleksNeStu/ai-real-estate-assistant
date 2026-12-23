@@ -444,6 +444,10 @@ describe('the public surfaces do not contradict the deployment', () => {
       expect(snapshot().product.providers).toBe(registryProviders().length);
     });
 
+    it('counts the languages the interface has', () => {
+      expect(snapshot().product.languages).toBe(locales.length);
+    });
+
     it('counts the deployment targets the deployment index names', () => {
       expect(snapshot().product.deployment_targets).toBe(reviewMatrix().length);
     });
