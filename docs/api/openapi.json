@@ -20707,7 +20707,20 @@
             "type": "array",
             "maxItems": 50,
             "minItems": 1,
-            "title": "Property Ids"
+            "title": "Property Ids",
+            "description": "The agent's own, or those of colleagues"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id",
+            "description": "The client it is made for"
           }
         },
         "type": "object",
@@ -20806,6 +20819,17 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
           }
         },
         "type": "object",
@@ -22475,6 +22499,24 @@
             },
             "type": "array",
             "title": "Viewings"
+          },
+          "wants": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClientWants"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while nobody has asked"
+          },
+          "shortlists": {
+            "items": {
+              "$ref": "#/components/schemas/ClientShortlist"
+            },
+            "type": "array",
+            "title": "Shortlists"
           }
         },
         "type": "object",
@@ -22483,6 +22525,7 @@
           "name",
           "status",
           "created_at",
+          "shortlists",
           "notes",
           "enquiries",
           "viewings"
@@ -22738,6 +22781,7 @@
               "enquiry",
               "viewing_request",
               "viewing",
+              "liked",
               "step"
             ],
             "title": "Kind"
@@ -22767,6 +22811,17 @@
             "title": "Days Late",
             "description": "Of a step: how long ago it was due",
             "default": 0
+          },
+          "liked": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClientShortlist"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The shortlist the client said yes in since something was planned"
           }
         },
         "type": "object",
@@ -22815,6 +22870,343 @@
           "open_clients"
         ],
         "title": "TodayResponse"
+      },
+      "ClientMatch": {
+        "properties": {
+          "property": {
+            "$ref": "#/components/schemas/ColleaguePropertyResponse",
+            "description": "`agent_name` is set when it is a colleague's"
+          },
+          "fits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fits",
+            "description": "The limits it keeps"
+          },
+          "wishes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Wishes",
+            "description": "The wishes it grants"
+          },
+          "misses": {
+            "items": {
+              "$ref": "#/components/schemas/MatchMiss"
+            },
+            "type": "array",
+            "title": "Misses",
+            "description": "Empty for a match"
+          },
+          "sent": {
+            "type": "boolean",
+            "title": "Sent",
+            "description": "It is in a shortlist made for them"
+          },
+          "liked": {
+            "type": "boolean",
+            "title": "Liked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property",
+          "fits",
+          "wishes",
+          "misses",
+          "sent",
+          "liked"
+        ],
+        "title": "ClientMatch",
+        "description": "A property for the client, with what speaks for it and against it."
+      },
+      "ClientMatchesResponse": {
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/ClientMatch"
+            },
+            "type": "array",
+            "title": "Matches",
+            "description": "They keep every limit"
+          },
+          "near": {
+            "items": {
+              "$ref": "#/components/schemas/ClientMatch"
+            },
+            "type": "array",
+            "title": "Near",
+            "description": "One limit is missed by a little, or the listing does not say"
+          },
+          "matches_total": {
+            "type": "integer",
+            "title": "Matches Total"
+          },
+          "near_total": {
+            "type": "integer",
+            "title": "Near Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matches",
+          "near",
+          "matches_total",
+          "near_total"
+        ],
+        "title": "ClientMatchesResponse"
+      },
+      "ClientShortlist": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "shared": {
+            "type": "boolean",
+            "title": "Shared"
+          },
+          "property_count": {
+            "type": "integer",
+            "title": "Property Count"
+          },
+          "liked_count": {
+            "type": "integer",
+            "title": "Liked Count"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "shared",
+          "property_count",
+          "liked_count",
+          "created_at"
+        ],
+        "title": "ClientShortlist",
+        "description": "A shortlist made for the client, and how much of it they like."
+      },
+      "ClientWants": {
+        "properties": {
+          "listing_type": {
+            "$ref": "#/components/schemas/ListingType",
+            "default": "sale"
+          },
+          "cities": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Cities",
+            "description": "Any of them. None: anywhere",
+            "default": []
+          },
+          "not_districts": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Not Districts",
+            "description": "Ruled out",
+            "default": []
+          },
+          "property_types": {
+            "items": {
+              "$ref": "#/components/schemas/PropertyType"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Property Types",
+            "description": "Any of them",
+            "default": []
+          },
+          "max_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Price"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PLN",
+              "EUR",
+              "USD",
+              "GBP",
+              "CZK",
+              "UAH"
+            ],
+            "title": "Currency",
+            "default": "PLN"
+          },
+          "min_area": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Area"
+          },
+          "max_area": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Area"
+          },
+          "min_rooms": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Rooms"
+          },
+          "max_rooms": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Rooms"
+          },
+          "must": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "has_balcony",
+                "has_garden",
+                "has_elevator",
+                "has_parking",
+                "has_garage",
+                "is_furnished"
+              ]
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Must",
+            "description": "Not without them",
+            "default": []
+          },
+          "districts": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Districts",
+            "description": "A wish",
+            "default": []
+          },
+          "nice": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "has_balcony",
+                "has_garden",
+                "has_elevator",
+                "has_parking",
+                "has_garage",
+                "is_furnished"
+              ]
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Nice",
+            "description": "Wishes",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ClientWants",
+        "description": "What a client looks for: limits nobody bends, and wishes that decide the order."
+      },
+      "MatchMiss": {
+        "properties": {
+          "fact": {
+            "type": "string",
+            "title": "Fact"
+          },
+          "why": {
+            "type": "string",
+            "enum": [
+              "over",
+              "under",
+              "no",
+              "unstated",
+              "currency"
+            ],
+            "title": "Why"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By",
+            "description": "By how much, in the unit of the fact"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fact",
+          "why"
+        ],
+        "title": "MatchMiss"
       }
     },
     "securitySchemes": {
@@ -43786,6 +44178,143 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/clients/{client_id}/wants": {
+      "put": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Say what a client looks for",
+        "operationId": "set_wants_api_v1_me_clients__client_id__wants_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientWants"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/clients/{client_id}/matches": {
+      "get": {
+        "tags": [
+          "Agent workspace"
+        ],
+        "summary": "Find what fits a client",
+        "description": "The agent's own properties and those of colleagues, against what the client looks for.\n\nA match keeps every limit. A near one misses a single limit by a little, or does not\nsay whether it keeps one; each says which. Nothing is asked of a model.",
+        "operationId": "match_client_api_v1_me_clients__client_id__matches_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientMatchesResponse"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",

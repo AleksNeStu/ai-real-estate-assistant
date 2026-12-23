@@ -10,19 +10,27 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from api.routers import agents, clients
+from api.routers import agents, clients, own_properties, shortlists
+from db.agency_repos import THE_AGENCY, AgencyRepository
 from db.models import AgentInquiry, AgentProfile, Client, User, ViewingAppointment
 from db.repositories import UserRepository
-from db.schemas import AgentInquiryCreate, ViewingAppointmentCreate
+from db.schemas import (
+    AgentInquiryCreate,
+    AgentInquiryUpdate,
+    ViewingAppointmentCreate,
+    ViewingAppointmentUpdate,
+)
 from db.schemas.agents import AgentProfileCreate
 from db.schemas.clients import (
     ClientAnswer,
     ClientCreate,
     ClientNoteCreate,
     ClientUpdate,
+    ClientWants,
     NextStep,
     TodayResponse,
 )
+from db.schemas.workspace import AgentPropertyCreate, Reaction, ShortlistCreate
 from services.account_data import export_account
 
 TODAY = datetime.now(UTC).date()
@@ -61,6 +69,7 @@ class Desk:
         sent = await agents.contact_agent(
             self.profile.id, body, MagicMock(), session=self.session, user=None, _limit=None
         )
+        self.sent_and_kept = not self.session.in_transaction()
         return str(await self.session.scalar(select(AgentInquiry.client_id).filter_by(id=sent.id)))
 
     async def is_asked_for_a_viewing(self, moment: datetime, email: str = "jan@example.com") -> Any:
@@ -320,3 +329,155 @@ async def test_the_clients_are_in_the_copy_of_an_account(anna):
 
     assert data["clients"][0]["name"] == "Ewa"
     assert data["client_notes"][0]["text"] == "Has a dog"
+
+
+# What they look for
+
+
+async def _flat(desk: Desk, title: str, price: float, **facts: Any) -> str:
+    body = AgentPropertyCreate(
+        **{
+            "title": title,
+            "city": "Kraków",
+            "property_type": "apartment",
+            "listing_type": "sale",
+            "price": price,
+            "currency": "PLN",
+            **facts,
+        }
+    )
+    return (await own_properties.create_own_property(body, **desk.me)).id
+
+
+async def _found(desk: Desk, client_id: str) -> tuple[list[Any], list[Any]]:
+    found = await clients.match_client(client_id, **desk.me)
+    assert (found.matches_total, found.near_total) == (len(found.matches), len(found.near))
+    return found.matches, found.near
+
+
+async def test_nothing_is_offered_until_the_client_was_asked(anna):
+    client = await anna.add()
+    await _flat(anna, "Flat", 1)
+
+    assert client.wants is None
+    assert await _found(anna, client.id) == ([], [])
+
+
+async def test_a_client_is_shown_what_fits_from_the_agent_and_from_colleagues(anna, ben):
+    client = await anna.add()
+    await _flat(anna, "Mine", 500_000)
+    await _flat(anna, "A little more", 540_000)
+    await _flat(anna, "Far too much", 900_000)
+    await _flat(ben, "Of Ben", 400_000)
+    wants = ClientWants(cities=["krakow"], max_price=500_000)
+
+    after = await clients.set_wants(client.id, wants, **anna.me)
+    matches, near = await _found(anna, client.id)
+    assert after.wants == wants
+    assert [match.property.title for match in matches] == ["Mine"]
+    assert [(match.property.title, match.misses[0].by) for match in near] == [
+        ("A little more", 40_000)
+    ]
+
+    ben.agent.full_name = "Ben"
+    agency = AgencyRepository(anna.session)
+    await agency.open("Dom", anna.agent.id)
+    await agency.add(THE_AGENCY, ben.agent.id, "agent")
+    matches, _ = await _found(anna, client.id)
+    assert [(match.property.title, match.property.agent_name) for match in matches] == [
+        ("Of Ben", "Ben"),
+        ("Mine", None),
+    ]
+
+
+async def test_what_was_sent_and_liked_is_marked_and_a_yes_is_news_for_today(anna):
+    client = await anna.add()
+    flat = await _flat(anna, "Mine", 500_000)
+    await clients.set_wants(client.id, ClientWants(), **anna.me)
+    body = ShortlistCreate(name="Ewa", property_ids=[flat], client_id=client.id)
+    made = await shortlists.create_shortlist(body, **anna.me)
+    [match], _ = await _found(anna, client.id)
+    assert (match.sent, match.liked) == (True, False)
+    assert await anna.reasons() == {}
+
+    link = await shortlists.share_shortlist(made.id, **anna.me)
+    await shortlists.react_to_shared_property(
+        link.share_token, made.items[0].id, Reaction(liked=True), session=anna.session
+    )
+
+    [match], _ = await _found(anna, client.id)
+    assert match.liked
+    [item] = (await anna.today()).items
+    [reason] = item.reasons
+    assert (reason.kind, reason.liked.name, reason.liked.liked_count) == ("liked", "Ewa", 1)
+    [listed] = (await anna.card(client.id)).shortlists
+    assert (listed.shared, listed.property_count, listed.liked_count) == (True, 1, 1)
+
+    await clients.plan_next_step(client.id, NextStep(**CALL), **anna.me)
+    assert await anna.reasons() == {}
+
+
+async def test_a_shortlist_is_not_made_for_the_client_of_another(anna, ben):
+    client = await ben.add()
+    flat = await _flat(anna, "Mine", 1)
+
+    with pytest.raises(HTTPException) as refused:
+        await shortlists.create_shortlist(
+            ShortlistCreate(name="Ewa", property_ids=[flat], client_id=client.id), **anna.me
+        )
+
+    assert refused.value.status_code == 404
+
+
+async def test_the_shortlists_of_a_deleted_client_go_with_them(anna):
+    client = await anna.add()
+    flat = await _flat(anna, "Mine", 1)
+    for client_id in (client.id, None):
+        body = ShortlistCreate(name="Ewa", property_ids=[flat], client_id=client_id)
+        await shortlists.create_shortlist(body, **anna.me)
+
+    await clients.delete_client(client.id, **anna.me)
+
+    left = await shortlists.list_shortlists(limit=50, offset=0, **anna.me)
+    assert left.total == 1
+
+
+# The list is read again the moment a request is answered
+
+
+def _is_kept(session: Any) -> bool:
+    """Whether another reader would see it: nothing is left for the end of the request."""
+    return not session.in_transaction()
+
+
+async def test_what_a_visitor_sends_is_kept_before_they_are_told(anna):
+    await anna.session.commit()
+
+    await anna.is_written_to()
+    assert anna.sent_and_kept
+    body = ViewingAppointmentCreate(
+        property_id="flat-1",
+        proposed_datetime=datetime.now(UTC) + timedelta(days=2),
+        client_name="Jan",
+        client_email="jan@example.com",
+    )
+    await agents.schedule_viewing(
+        anna.profile.id, body, MagicMock(), session=anna.session, user=None, _limit=None
+    )
+    assert _is_kept(anna.session)
+
+
+async def test_what_an_agent_answers_is_kept_before_the_list_is_read_again(anna):
+    viewing = await anna.is_asked_for_a_viewing(datetime.now(UTC) + timedelta(days=2))
+    client = await anna.card(await anna.is_written_to())
+    me = {"user": anna.agent, "session": anna.session}
+
+    await agents.update_appointment(
+        viewing.id, ViewingAppointmentUpdate(status="confirmed"), MagicMock(), **me
+    )
+    assert _is_kept(anna.session)
+
+    await agents.update_inquiry(
+        client.enquiries[0].id, AgentInquiryUpdate(status="responded"), **me
+    )
+    assert _is_kept(anna.session)

@@ -9,7 +9,7 @@ from sqlalchemy.orm import aliased
 from db.models import AgencyMember, AgentProperty, AgentPropertyPhoto, Shortlist, ShortlistItem
 
 
-def _seen_by(user_id: str) -> ColumnElement[bool]:
+def seen_by(user_id: str) -> ColumnElement[bool]:
     """The property is theirs, or a colleague's."""
     me, colleague = aliased(AgencyMember), aliased(AgencyMember)
     colleagues = (
@@ -35,7 +35,7 @@ class PhotoRepository:
     async def for_agent(
         self, user_id: str, property_id: str, photo_id: str, size: str
     ) -> Optional[bytes]:
-        theirs = select(AgentProperty.id).where(AgentProperty.id == property_id, _seen_by(user_id))
+        theirs = select(AgentProperty.id).where(AgentProperty.id == property_id, seen_by(user_id))
         return await self._picture(
             size, AgentPropertyPhoto.id == photo_id, AgentPropertyPhoto.property_id.in_(theirs)
         )

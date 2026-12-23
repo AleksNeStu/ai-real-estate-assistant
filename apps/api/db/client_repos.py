@@ -8,14 +8,25 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from core.text import fold
-from db.models import AgentInquiry, Client, ClientNote, ViewingAppointment
+from db.models import (
+    AgentInquiry,
+    Client,
+    ClientNote,
+    Shortlist,
+    ShortlistItem,
+    ViewingAppointment,
+)
 
 OPEN = "open"
 # What a visitor sent and nobody answered yet.
 UNANSWERED = ("new", "read")
 REQUESTED, CONFIRMED = "requested", "confirmed"
 
-_WITH_REQUESTS = (selectinload(Client.enquiries), selectinload(Client.viewings))
+_WITH_REQUESTS = (
+    selectinload(Client.enquiries),
+    selectinload(Client.viewings),
+    selectinload(Client.shortlists).selectinload(Shortlist.items),
+)
 
 
 class ClientRepository:
@@ -75,10 +86,19 @@ class ClientRepository:
                 ),
             )
         )
+        said_yes = (
+            select(ShortlistItem.id)
+            .join(Shortlist, Shortlist.id == ShortlistItem.shortlist_id)
+            .where(
+                Shortlist.client_id == Client.id,
+                ShortlistItem.reacted_at > func.coalesce(Client.planned_at, Client.created_at),
+            )
+            .exists()
+        )
         due = and_(Client.status == OPEN, Client.next_on <= day)
         found = await self.session.scalars(
             select(Client)
-            .where(self.mine, or_(asked, seen, due))
+            .where(self.mine, or_(asked, seen, said_yes, due))
             .options(*_WITH_REQUESTS)
             .execution_options(populate_existing=True)
         )

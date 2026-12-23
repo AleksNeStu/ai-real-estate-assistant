@@ -15,6 +15,7 @@ from api.deps.auth import get_current_agent, refuse_a_viewer
 from api.middleware.rate_limit import per_ip_route_limit
 from api.routers.own_properties import property_response
 from data.shown_place import shown_place
+from db.client_repos import ClientRepository
 from db.database import get_db
 from db.models import Shortlist, ShortlistItem, User
 from db.photo_repos import PhotoRepository
@@ -45,6 +46,7 @@ def _response(shortlist: Shortlist) -> ShortlistResponse:
     return ShortlistResponse(
         id=shortlist.id,
         name=shortlist.name,
+        client_id=shortlist.client_id,
         share_token=shortlist.share_token,
         items=[
             ShortlistItemResponse(
@@ -87,10 +89,12 @@ async def create_shortlist(
     agent: User = Depends(get_current_agent),
     session: AsyncSession = Depends(get_db),
 ) -> ShortlistResponse:
-    rows = await AgentPropertyRepository(session, agent.id).by_ids(body.property_ids)
+    if body.client_id and not await ClientRepository(session, agent.id).get(body.client_id):
+        raise _missing("Client not found")
+    rows = await AgentPropertyRepository(session, agent.id).readable(body.property_ids)
     if len(rows) != len(set(body.property_ids)):
         raise _missing("Property not found")
-    created = await ShortlistRepository(session).create(agent.id, body.name, rows)
+    created = await ShortlistRepository(session).create(agent.id, body.name, rows, body.client_id)
     await session.commit()
     return _response(await _own(created.id, agent, session))
 

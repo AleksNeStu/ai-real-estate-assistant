@@ -4595,6 +4595,28 @@ Take the messages off the list and say what happens next, in one request. The ag
 | 200 | Successful Response | ClientResponse |
 | 422 | Validation Error | HTTPValidationError |
 
+## GET /api/v1/me/clients/{client_id}/matches
+
+**Summary**: Find what fits a client
+
+**Tags**: Agent workspace
+
+The agent's own properties and those of colleagues, against what the client looks for. A match keeps every limit. A near one misses a single limit by a little, or does not say whether it keeps one; each says which. Nothing is asked of a model.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| client_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ClientMatchesResponse |
+| 422 | Validation Error | HTTPValidationError |
+
 ## PUT /api/v1/me/clients/{client_id}/next-step
 
 **Summary**: Say what happens next
@@ -4666,6 +4688,31 @@ What and on which day, or how it ended. Open without a day is refused.
 | Status | Description | Body (application/json) |
 |---|---|---|
 | 204 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
+## PUT /api/v1/me/clients/{client_id}/wants
+
+**Summary**: Say what a client looks for
+
+**Tags**: Agent workspace
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| client_id | path | string | yes |  |
+| access_token | cookie | string \| null | no |  |
+
+**Request Body**
+
+- Required: yes
+- application/json: ClientWants
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | ClientResponse |
 | 422 | Validation Error | HTTPValidationError |
 
 ## GET /api/v1/me/properties

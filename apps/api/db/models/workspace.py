@@ -134,6 +134,10 @@ class Shortlist(Base):
 
     id: Mapped[str] = _id()
     user_id: Mapped[str] = _belongs_to("users.id")
+    # The client it was made for. It goes with their card.
+    client_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("clients.id", ondelete="CASCADE"), nullable=True, index=True
+    )
     # Who it is for, in the agent's words. The client never sees it.
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     # The secret in the link. Empty until the agent asks for one, and again when

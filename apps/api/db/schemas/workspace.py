@@ -218,7 +218,10 @@ class SheetPreviewResponse(BaseModel):
 
 class ShortlistCreate(BaseModel):
     name: Name = Field(..., description="Who it is for. The client never sees it.")
-    property_ids: list[str] = Field(..., min_length=1, max_length=50)
+    property_ids: list[str] = Field(
+        ..., min_length=1, max_length=50, description="The agent's own, or those of colleagues"
+    )
+    client_id: Optional[str] = Field(None, description="The client it is made for")
 
 
 class ShortlistItemResponse(BaseModel):
@@ -233,6 +236,7 @@ class ShortlistItemResponse(BaseModel):
 class ShortlistResponse(BaseModel):
     id: str
     name: str
+    client_id: Optional[str] = None
     share_token: Optional[str] = Field(None, description="Set while the shortlist has a link")
     items: list[ShortlistItemResponse]
     created_at: datetime

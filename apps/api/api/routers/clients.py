@@ -15,21 +15,30 @@ from api.deps.auth import get_current_agent, refuse_a_viewer
 from db.client_repos import OPEN, UNANSWERED, ClientRepository
 from db.database import get_db
 from db.models import Client, User
+from db.schemas.agency import ColleaguePropertyResponse
 from db.schemas.clients import (
     CalendarDay,
     ClientAnswer,
     ClientCreate,
+    ClientEnquiry,
     ClientListResponse,
+    ClientMatch,
+    ClientMatchesResponse,
     ClientNoteCreate,
     ClientNoteResponse,
     ClientResponse,
     ClientStatus,
     ClientSummary,
     ClientUpdate,
+    ClientViewing,
+    ClientWants,
+    MatchMiss,
     NextStep,
     TodayResponse,
 )
-from services.today import day_in_utc, todays_list
+from db.workspace_repos import AgentPropertyRepository, read_facts
+from services.matching import BEND, Verdict, ranked
+from services.today import LIKED, day_in_utc, shortlist_summary, todays_list
 
 router = APIRouter(prefix="/me", tags=["Agent workspace"])
 
@@ -47,8 +56,21 @@ async def _card(client_id: str, clients: ClientRepository) -> Client:
     return client
 
 
+def _response(client: Client) -> ClientResponse:
+    shown = ClientSummary.model_validate(client).model_dump()
+    return ClientResponse(
+        **shown,
+        wants=ClientWants.model_validate(client.wants) if client.wants else None,
+        shortlists=[shortlist_summary(shortlist) for shortlist in client.shortlists],
+        notes=[ClientNoteResponse.model_validate(note) for note in client.notes],
+        enquiries=[ClientEnquiry.model_validate(enquiry) for enquiry in client.enquiries],
+        viewings=[ClientViewing.model_validate(viewing) for viewing in client.viewings],
+    )
+
+
 def _plan(client: Client, step: NextStep) -> None:
     client.status, client.next_step, client.next_on = step.status, step.next_step, step.next_on
+    client.planned_at = datetime.now(UTC)
 
 
 @router.get("/today", response_model=TodayResponse, summary="What waits for me today")
@@ -111,7 +133,7 @@ async def create_client(
     if body.note:
         await clients.note(client.id, body.note)
     await session.commit()
-    return ClientResponse.model_validate(await _card(client.id, clients))
+    return _response(await _card(client.id, clients))
 
 
 @router.get("/clients/{client_id}", response_model=ClientResponse, summary="Get a client")
@@ -120,9 +142,7 @@ async def get_client(
     agent: User = Depends(get_current_agent),
     session: AsyncSession = Depends(get_db),
 ) -> ClientResponse:
-    return ClientResponse.model_validate(
-        await _card(client_id, ClientRepository(session, agent.id))
-    )
+    return _response(await _card(client_id, ClientRepository(session, agent.id)))
 
 
 @router.patch(
@@ -142,7 +162,7 @@ async def update_client(
     for name, value in body.model_dump(exclude_unset=True).items():
         setattr(client, name, value)
     await session.commit()
-    return ClientResponse.model_validate(await _card(client_id, clients))
+    return _response(await _card(client_id, clients))
 
 
 @router.put(
@@ -161,7 +181,77 @@ async def plan_next_step(
     clients = ClientRepository(session, agent.id)
     _plan(await _card(client_id, clients), body)
     await session.commit()
-    return ClientResponse.model_validate(await _card(client_id, clients))
+    return _response(await _card(client_id, clients))
+
+
+@router.put(
+    "/clients/{client_id}/wants",
+    response_model=ClientResponse,
+    summary="Say what a client looks for",
+    dependencies=[Depends(refuse_a_viewer)],
+)
+async def set_wants(
+    client_id: str,
+    body: ClientWants,
+    agent: User = Depends(get_current_agent),
+    session: AsyncSession = Depends(get_db),
+) -> ClientResponse:
+    clients = ClientRepository(session, agent.id)
+    (await _card(client_id, clients)).wants = body.model_dump(mode="json")
+    await session.commit()
+    return _response(await _card(client_id, clients))
+
+
+SHOWN, SHOWN_NEAR = 50, 20
+
+
+@router.get(
+    "/clients/{client_id}/matches",
+    response_model=ClientMatchesResponse,
+    summary="Find what fits a client",
+)
+async def match_client(
+    client_id: str,
+    agent: User = Depends(get_current_agent),
+    session: AsyncSession = Depends(get_db),
+) -> ClientMatchesResponse:
+    """The agent's own properties and those of colleagues, against what the client looks for.
+
+    A match keeps every limit. A near one misses a single limit by a little, or does not
+    say whether it keeps one; each says which. Nothing is asked of a model.
+    """
+    client = await _card(client_id, ClientRepository(session, agent.id))
+    if not client.wants:
+        return ClientMatchesResponse(matches=[], near=[], matches_total=0, near_total=0)
+    wants = ClientWants.model_validate(client.wants)
+    highest = None if wants.max_price is None else wants.max_price * (1 + BEND)
+    offered = await AgentPropertyRepository(session, agent.id).offered(
+        wants.listing_type.value, highest, wants.currency
+    )
+    facts = {row.id: {**read_facts(row), "agent_name": name} for row, name in offered}
+    items = [item for shortlist in client.shortlists for item in shortlist.items]
+    sent = {item.property_id for item in items}
+    liked = {item.property_id for item in items if item.reaction == LIKED}
+
+    def shown(key: str, verdict: Verdict) -> ClientMatch:
+        return ClientMatch(
+            property=ColleaguePropertyResponse.model_validate(facts[key]),
+            fits=verdict.fits,
+            wishes=verdict.wishes,
+            misses=[MatchMiss.model_validate(miss) for miss in verdict.misses],
+            sent=key in sent,
+            liked=key in liked,
+        )
+
+    found = ranked(wants, facts.items())
+    matches = [one for one in found if one[1].is_match]
+    near = found[len(matches) :]
+    return ClientMatchesResponse(
+        matches=[shown(*one) for one in matches[:SHOWN]],
+        near=[shown(*one) for one in near[:SHOWN_NEAR]],
+        matches_total=len(matches),
+        near_total=len(near),
+    )
 
 
 @router.post(
@@ -190,7 +280,7 @@ async def answer_client(
         await clients.note(client_id, body.text, kind="answer")
     _plan(client, body)
     await session.commit()
-    return ClientResponse.model_validate(await _card(client_id, clients))
+    return _response(await _card(client_id, clients))
 
 
 @router.delete(

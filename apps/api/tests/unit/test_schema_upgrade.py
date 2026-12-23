@@ -188,6 +188,29 @@ async def test_whoever_waited_before_the_upgrade_has_a_card_after_it(deployment)
     assert _query(deployment, "SELECT count(*) FROM agent_inquiries") == [(3,)]
 
 
+async def test_a_shortlist_keeps_its_lines_when_it_learns_its_client(deployment):
+    """SQLite builds the table anew. Where it enforced the keys, the lines would go."""
+    url = str(database.get_database_url())
+    await migrate.run("upgrade", "e7b3c9d1a5f4", url)
+    _insert(deployment, "users", id="u1", email="a@example.com")
+    _insert(deployment, "agent_properties", id="p1", user_id="u1", city="Kraków", details="{}")
+    _insert(deployment, "shortlists", id="s1", user_id="u1", name="Ewa")
+    line = {"id": "i1", "user_id": "u1", "shortlist_id": "s1", "property_id": "p1"}
+    _insert(deployment, "shortlist_items", **line)
+
+    await migrate.run("upgrade", "head", url)
+
+    assert _query(deployment, "SELECT id FROM shortlist_items") == [("i1",)]
+    keys = {row[3]: (row[2], row[6]) for row in _query(deployment, _KEYS)}
+    assert keys["client_id"] == ("clients", "CASCADE")
+
+    await migrate.run("downgrade", "e7b3c9d1a5f4", url)
+    assert _query(deployment, "SELECT id FROM shortlist_items") == [("i1",)]
+
+
+_KEYS = "PRAGMA foreign_key_list(shortlists)"
+
+
 async def test_a_deployment_that_upgrades_elsewhere_does_not_start_on_an_old_schema(
     deployment, monkeypatch
 ):

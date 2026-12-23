@@ -4,9 +4,10 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Iterator
 
 from db.client_repos import CONFIRMED, OPEN, REQUESTED, UNANSWERED
-from db.models import Client
+from db.models import Client, Shortlist
 from db.schemas.clients import (
     ClientEnquiry,
+    ClientShortlist,
     ClientSummary,
     ClientViewing,
     TodayItem,
@@ -14,7 +15,9 @@ from db.schemas.clients import (
 )
 
 # A person who waits for an answer comes before what the agent planned alone.
-_ORDER = ("enquiry", "viewing_request", "viewing", "step")
+_ORDER = ("enquiry", "viewing_request", "viewing", "liked", "step")
+
+LIKED = "liked"
 
 
 def day_in_utc(day: date, utc_offset: int) -> tuple[datetime, datetime]:
@@ -26,6 +29,17 @@ def day_in_utc(day: date, utc_offset: int) -> tuple[datetime, datetime]:
 def _aware(moment: datetime) -> datetime:
     """SQLite gives a moment back without its zone. It was stored in UTC."""
     return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+
+
+def shortlist_summary(shortlist: Shortlist) -> ClientShortlist:
+    return ClientShortlist(
+        id=shortlist.id,
+        name=shortlist.name,
+        shared=shortlist.share_token is not None,
+        property_count=len(shortlist.items),
+        liked_count=sum(item.reaction == LIKED for item in shortlist.items),
+        created_at=shortlist.created_at,
+    )
 
 
 def reasons_for(
@@ -47,6 +61,11 @@ def reasons_for(
             moment = _aware(viewing.confirmed_datetime)
             if start <= moment < end:
                 yield moment, TodayReason(kind="viewing", viewing=shown)
+    planned = _aware(client.planned_at or client.created_at)
+    for shortlist in client.shortlists:
+        answers = [_aware(item.reacted_at) for item in shortlist.items if item.reacted_at]
+        if answers and max(answers) > planned:
+            yield max(answers), TodayReason(kind="liked", liked=shortlist_summary(shortlist))
     if client.status == OPEN and client.next_on and client.next_on <= day:
         due = datetime(client.next_on.year, client.next_on.month, client.next_on.day, tzinfo=UTC)
         yield due, TodayReason(kind="step", days_late=(day - client.next_on).days)

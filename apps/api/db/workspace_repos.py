@@ -3,12 +3,13 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any, NamedTuple, Optional, Sequence
 
-from sqlalchemy import ColumnElement, and_, delete, func, select, true
+from sqlalchemy import ColumnElement, and_, delete, func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute, selectinload
 
 from core.text import fold
 from db.models import AgentProperty, Shortlist, ShortlistItem, User
+from db.photo_repos import seen_by
 from db.schemas.workspace import ListingQuery
 
 _COLUMNS = frozenset(AgentProperty.__table__.columns.keys()) - {
@@ -171,10 +172,34 @@ class AgentPropertyRepository:
 
     async def by_ids(self, ids: Sequence[str]) -> list[AgentProperty]:
         """In the order they were asked for. One that is not this agent's is missing."""
+        return await self._named(ids, AgentProperty.user_id == self.user_id)
+
+    async def readable(self, ids: Sequence[str]) -> list[AgentProperty]:
+        """The same with those of colleagues, which an agent may show to a client."""
+        return await self._named(ids, seen_by(self.user_id))
+
+    async def offered(
+        self, listing_type: str, max_price: Optional[float], currency: str
+    ) -> list[tuple[AgentProperty, Optional[str]]]:
+        """What the agent and their colleagues have, each with the name of a colleague.
+
+        A price far above is left out here, so the rest can be looked at one by one.
+        """
+        found = (
+            select(AgentProperty, User.id, User.full_name)
+            .join(User, User.id == AgentProperty.user_id)
+            .where(seen_by(self.user_id), AgentProperty.listing_type == listing_type)
+        )
+        if max_price is not None:
+            affordable = AgentProperty.price <= max_price
+            unknown = AgentProperty.price.is_(None)
+            found = found.where(or_(affordable, unknown, AgentProperty.currency != currency))
+        rows = await self.session.execute(found)
+        return [(row[0], None if row[1] == self.user_id else row[2] or "") for row in rows]
+
+    async def _named(self, ids: Sequence[str], whose: ColumnElement[bool]) -> list[AgentProperty]:
         found = await self.session.scalars(
-            select(AgentProperty).where(
-                AgentProperty.user_id == self.user_id, AgentProperty.id.in_(ids)
-            )
+            select(AgentProperty).where(whose, AgentProperty.id.in_(ids))
         )
         by_id = {row.id: row for row in found}
         return [by_id[key] for key in dict.fromkeys(ids) if key in by_id]
@@ -190,9 +215,13 @@ class ShortlistRepository:
         self.session = session
 
     async def create(
-        self, user_id: str, name: str, properties: Sequence[AgentProperty]
+        self,
+        user_id: str,
+        name: str,
+        properties: Sequence[AgentProperty],
+        client_id: Optional[str] = None,
     ) -> Shortlist:
-        shortlist = Shortlist(user_id=user_id, name=name)
+        shortlist = Shortlist(user_id=user_id, name=name, client_id=client_id)
         self.session.add(shortlist)
         await self.session.flush()
         self.session.add_all(

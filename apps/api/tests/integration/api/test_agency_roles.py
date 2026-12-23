@@ -6,6 +6,7 @@ is in none. Each row is one request, and the answer each of them gets.
 
 import io
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
 from PIL import Image
@@ -80,7 +81,7 @@ STEP = {"next_step": "Call", "next_on": (datetime.now(UTC) + timedelta(days=1)).
 
 # The request, and what an owner, an agent, a viewer and somebody alone get.
 # `{me}` is whoever asks, `{colleague}` another agent of the agency.
-MATRIX = [
+MATRIX: list[tuple[str, Any, tuple[int, ...]]] = [
     # Their own listings
     ("GET /me/properties", None, (200, 200, 200, 200)),
     ("POST /me/properties/import", "sheet", (200, 200, 403, 200)),
@@ -112,6 +113,16 @@ MATRIX = [
         {"name": "Ewa", "property_ids": ["flat-{me}"]},
         (201, 201, 403, 201),
     ),
+    (
+        "POST /shortlists",
+        {"name": "Ewa", "property_ids": ["flat-{colleague}"], "client_id": "client-{me}"},
+        (201, 201, 403, 404),
+    ),
+    (
+        "POST /shortlists",
+        {"name": "Ewa", "property_ids": ["flat-{me}"], "client_id": "client-{colleague}"},
+        (404, 404, 403, 404),
+    ),
     ("POST /shortlists/list-{me}/share", None, (200, 200, 403, 200)),
     ("DELETE /shortlists/list-{me}/share", None, (204, 204, 403, 204)),
     ("GET /shortlists/list-{colleague}", None, (404, 404, 404, 404)),
@@ -122,6 +133,10 @@ MATRIX = [
     ("GET /me/clients/client-{me}", None, (200, 200, 200, 200)),
     ("PATCH /me/clients/client-{me}", {"name": "Ola"}, (200, 200, 403, 200)),
     ("PUT /me/clients/client-{me}/next-step", STEP, (200, 200, 403, 200)),
+    ("PUT /me/clients/client-{me}/wants", {"cities": ["Kraków"]}, (200, 200, 403, 200)),
+    ("GET /me/clients/client-{me}/matches", None, (200, 200, 200, 200)),
+    ("PUT /me/clients/client-{colleague}/wants", {"cities": []}, (404, 404, 403, 404)),
+    ("GET /me/clients/client-{colleague}/matches", None, (404, 404, 404, 404)),
     ("POST /me/clients/client-{me}/answered", STEP, (200, 200, 403, 200)),
     ("POST /me/clients/client-{me}/notes", {"text": "Two rooms"}, (201, 201, 403, 201)),
     ("DELETE /me/clients/client-{me}/notes/note-{me}", None, (204, 204, 403, 204)),

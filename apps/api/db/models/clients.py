@@ -4,13 +4,24 @@ from datetime import UTC, date, datetime
 from typing import Any, Optional
 from uuid import uuid4
 
-from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Index, String, Text, event
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    event,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.text import fold
 from db.database import Base
 
 from .agents import AgentInquiry, ViewingAppointment
+from .workspace import Shortlist
 
 
 class Client(Base):
@@ -38,6 +49,12 @@ class Client(Base):
     next_step: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
     next_on: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
 
+    # When the agent last said it. What the client likes after that is news.
+    planned_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # What they look for: `ClientWants`. Empty until the agent asks them.
+    wants: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON(none_as_null=True), nullable=True)
+
     # What a search reads: the name, the address and the number without case and accents.
     search_text: Mapped[str] = mapped_column(Text, default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(
@@ -63,6 +80,10 @@ class Client(Base):
         ViewingAppointment,
         passive_deletes=True,
         order_by=ViewingAppointment.proposed_datetime.desc(),
+    )
+
+    shortlists: Mapped[list[Shortlist]] = relationship(
+        Shortlist, passive_deletes=True, order_by=Shortlist.created_at.desc()
     )
 
     __table_args__ = (
