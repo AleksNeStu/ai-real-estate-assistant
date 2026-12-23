@@ -269,6 +269,8 @@ async def create_profile(
         **body.model_dump(),
     )
 
+    await session.commit()
+
     # The user is passed in: a fresh profile has no loaded relationship, and
     # loading it lazily raises MissingGreenlet in an async session.
     return await _build_agent_response(profile, user=user)
@@ -419,6 +421,7 @@ async def update_inquiry(
             await inquiry_repo.mark_responded(inquiry)
         else:
             await inquiry_repo.update_status(inquiry, body.status)
+        await session.commit()
 
     return AgentInquiryResponse(
         id=inquiry.id,
@@ -555,6 +558,7 @@ async def update_appointment(
     if update_data.get("status") == "confirmed" and not appointment.confirmed_datetime:
         update_data.setdefault("confirmed_datetime", appointment.proposed_datetime)
     appointment = await appointment_repo.update(appointment, **update_data)
+    await session.commit()
 
     news = (appointment.status, appointment.confirmed_datetime) != told
     if news and appointment.status in ("confirmed", "cancelled"):
@@ -710,6 +714,8 @@ async def contact_agent(
         user_id=user.id if user else None,
         client_id=client.id,
     )
+    # Before the answer: the page that shows it is read again at once.
+    await session.commit()
     announce_inquiry(request.app.state, profile, inquiry)
 
     return AgentInquiryResponse(
@@ -778,6 +784,7 @@ async def schedule_viewing(
         user_id=user.id if user else None,
         client_id=client.id,
     )
+    await session.commit()
     announce_viewing(request.app.state, profile, appointment)
 
     return ViewingAppointmentResponse(
