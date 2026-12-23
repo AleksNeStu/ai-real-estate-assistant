@@ -1,4 +1,7 @@
 [run]
+# The async sessions of SQLAlchemy run in greenlets. Without this a route was
+# measured up to its first query, and the rest counted as never run.
+concurrency = thread, greenlet
 omit =
     .venv/*
     */site-packages/*

@@ -2,6 +2,7 @@
 
 import io
 import zipfile
+from datetime import datetime
 
 import pytest
 from openpyxl import Workbook
@@ -115,6 +116,57 @@ def test_a_number_is_read_the_way_it_is_written(cell, price):
     assert _facts(read_sheet("a.csv", text.encode(), "sale"))["price"] == price
 
 
+@pytest.mark.parametrize(
+    "cell, floor, total",
+    [("parter", 0, None), ("Parter / 4", 0, 4), ("3/10", 3, 10), ("-1", -1, None), ("2", 2, None)],
+)
+def test_a_floor_is_read_the_way_people_write_it(cell, floor, total):
+    facts = _facts(read_sheet("a.csv", f"miasto;piętro\nKraków;{cell}\n".encode(), "sale"))
+
+    assert (facts["floor"], facts.get("total_floors")) == (floor, total)
+
+
+@pytest.mark.parametrize(
+    "cell, balcony", [("tak", True), ("2", True), ("nie", False), ("0", False), ("zapytaj", None)]
+)
+def test_a_yes_or_no_is_not_guessed(cell, balcony):
+    facts = _facts(read_sheet("a.csv", f"miasto;balkon\nKraków;{cell}\n".encode(), "sale"))
+
+    assert facts.get("has_balcony") is balcony
+
+
+def test_a_date_is_no_floor_and_a_long_text_is_no_title():
+    """A workbook turns 2/4 into the second of April. That is not the 46114th floor."""
+    book = Workbook()
+    book.active.append(["miasto", "piętro", "tytuł"])
+    book.active.append(["Kraków", datetime(2026, 4, 2), None])
+    book.active.append(["Kraków", None, "x" * 301])
+    book.active.append(["Kraków", True, None])
+    file = io.BytesIO()
+    book.save(file)
+
+    sheet = read_sheet("a.xlsx", file.getvalue(), "sale")
+
+    assert [(e.row, e.field, e.reason) for e in sheet.errors] == [
+        (2, "floor", "unreadable"),
+        (3, "title", "too_long"),
+        (4, "floor", "unreadable"),
+    ]
+
+
+def test_the_agent_answers_for_the_currency_only_where_the_sheet_is_silent():
+    def currencies(header: str, cell: str) -> list[str]:
+        text = f"miasto;{header}\nKraków;{cell}\n"
+        return [
+            row.facts["currency"] for row in read_sheet("a.csv", text.encode(), "sale", "PLN").rows
+        ]
+
+    assert currencies("cena", "100") == ["PLN"]
+    assert currencies("cena (EUR)", "100") == ["EUR"]
+    assert currencies("cena", "100 $") == ["USD"]
+    assert currencies("cena;waluta", "100;euro") == ["EUR"]
+
+
 @pytest.mark.parametrize("cell", ["-5", "nan", "inf", "1e400", "=1+1", "12 or 15"])
 def test_what_is_no_price_is_no_price(cell):
     sheet = read_sheet("a.csv", f"miasto;cena\nKraków;{cell}\n".encode(), "sale")
@@ -158,7 +210,13 @@ def test_the_same_row_is_the_same_property_and_a_number_outweighs_the_words():
         ("a.csv", b"foo;bar\n1;2\n", "no_city_column"),
         ("a.xlsx", b"not a workbook", "unreadable"),
         ("a.csv", b"\x00\x01\x02\x00", "unreadable"),
+        ("a.csv", b"miasto\n\x81\x83\n", "unreadable"),
+        ("a.csv", b'miasto\n"' + b"x" * 200_000 + b'"\n', "unreadable"),
+        ("a.csv", b"miasto\n" + b"\n" * 6000 + b"Lublin\n", "too_many_rows"),
+        ("a.csv", b"x" * (agent_sheet.MAX_BYTES + 1), "too_large"),
     ],
+    # The bytes themselves would be the name of the test, all five million of them.
+    ids=lambda value: value if isinstance(value, str) else f"{len(value)} bytes",
 )
 def test_a_file_that_is_no_sheet_of_listings_is_refused_with_a_reason(name, data, reason):
     with pytest.raises(SheetError) as refused:
