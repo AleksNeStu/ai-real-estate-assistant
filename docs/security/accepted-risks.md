@@ -423,14 +423,20 @@ the underlying vulnerable ranges).
 - **Advisory:** GHSA-rr9w-vmjp-9cg9. `ImageMath` divides `INT32_MIN` by `-1` and the process
   stops with a hardware exception. It needs an application that evaluates an `ImageMath`
   division on a visitor's image.
-- **Why it is not reachable:** the application never imports `ImageMath`. Pillow is used in one
-  place, `services/ocr_service.py`, to open an uploaded page for text recognition.
+- **Why it is not reachable:** the application never imports `ImageMath`. Pillow is used in two
+  places: `services/ocr_service.py` opens an uploaded page for text recognition, and
+  `services/listing_photos.py` makes a photo or a logo smaller.
 - **Disposition:** accepted, 2026-12-22 (Dependabot alerts #741 and #745).
 - **Next review:** when Pillow publishes a release after 13.0.0.
 
 ---
 
 ## History
+
+- **2026-12-23** — CodeQL alert 481 (`py/cookie-injection`) was dismissed as a false positive
+  before the 5.17.0 release. A renewed session repeats the CSRF mark of the browser, and only
+  when it fully matches `[A-Za-z0-9_-]{43}` (`own_csrf_token` in `core/jwt.py`), so it can carry
+  neither an attribute nor a second header. It goes back to the browser that sent it.
 
 - **2026-12-22** — Ten Dependabot alerts opened overnight: eight for the four `orjson` advisories
   already accepted on 2026-12-11 and two for `Pillow` CVE-2026-137940. None has a patched version;

@@ -37,6 +37,9 @@
 | **Match** | A listing that keeps every limit of a client. A **near match** misses one limit by at most a tenth (one room for rooms), or does not say whether it keeps one. Wishes decide the order, then the lower price. | A search result: a search has no near ones and gives no reasons. |
 | **Next step** | What an agent does next for an open client, and the day. The database refuses an open client without the day. Until the agent decides, a new enquiry has today as its day and no words. | A **viewing**, which has an hour and was asked for by the client. |
 | **Today** | The clients an agent has to do something for on this day, each once, with every reason: an enquiry without an answer, a viewing asked for, a viewing on this day, a next step that is due. | The saved-search digest. |
+| **Valuation** (of an agent) | What a flat is worth from the twenty registered sales most like it, with all of them listed. It keeps the deeds and not the numbers: those follow from the deeds. | The valuation page of the site and the **CMA**, which compares listings of the catalogue. An appraisal by a certified valuer (*operat szacunkowy*). |
+| **Left out** | A deed the agent does not compare with, always with a reason the reader sees. | A deed that is merely less alike and waits to take its place. |
+| **Letterhead** | The company, name, contacts and logo at the head of an agent's reports. | The **agent profile** of the public directory. |
 | **Deal** | A transaction an agent closed, with its **commission**. | A deed. A deal is commercial; a deed is a register entry. |
 | **SavedSearch** | A stored search that keeps running — it watches for new matches and for price drops. | A **FilterPreset** (a stored set of filters, run once). |
 | **Collection** | A named folder of favourites, each with a note. | A **collection of documents** (the document vault). |
@@ -66,6 +69,7 @@
 | Client · note | `Client` · `clients`, `ClientNote` · `client_notes` | `clients-view.tsx`, `client-view.tsx` | `/api/v1/me/clients` |
 | Wants · match | `Client.wants` (`services/matching.py`) | `wants-dialog.tsx`, `client-matches.tsx` | `/api/v1/me/clients/{id}/wants`, `/matches` |
 | Today | — (`services/today.py`) | `today-view.tsx` | `/api/v1/me/today` |
+| Valuation · letterhead | `DeedValuation` · `deed_valuations`, `AgentBrand` · `agent_brands` (`services/deed_valuation.py`, `services/valuation_pdf.py`, `services/deed_backtest.py`) | `valuations-view.tsx`, `valuation-report.tsx`, `brand-dialog.tsx` | `/api/v1/me/valuations`, `/api/v1/me/brand` |
 | Agent listing | `AgentListing` · `agent_listings` | `agent-listings-ledger.tsx` | `/api/v1/agents` |
 | Agent inquiry | `AgentInquiry` · `agent_inquiries` | `contact-agent-form.tsx` | `/api/v1/agents` |
 | Viewing appointment | `ViewingAppointment` · `viewing_appointments` | `schedule-viewing-dialog.tsx` | `/api/v1/agents` |

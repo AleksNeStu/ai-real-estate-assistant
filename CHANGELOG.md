@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A valuation anybody can check.** An agent values a flat from the twenty registered
+  sales most like it: how near, how large, how long ago. The number is their middle price
+  per square metre times the area, and every deed is listed. A sale that is not comparable
+  is left out with a reason, and the reason stands in the report. With fewer than eight
+  sales there is no number.
+- **The report as a PDF** in Polish and English, under the agent's own letterhead and logo,
+  and as a link a seller opens without an account.
+- **How good it is, measured.** `python -m services.deed_backtest` values real sales as if
+  they had not happened yet and writes the error of every county. Each report shows the one
+  of its county: half of the estimates are within 8.4% of the price in Warsaw, 9.6% in
+  Kraków, and 15% over all 78 counties that have enough sales.
+
 ## [5.17.0] - 2026-12-23
 
 **Before you upgrade:** the first start changes the schema of the database, so back it

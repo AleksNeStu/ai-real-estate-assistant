@@ -36,6 +36,7 @@ const MENU: [string, RegExp, RegExp][] = [
   ['Today', /\/en\/workspace\/today$/, /^Today$/],
   ['Clients', /\/en\/workspace\/clients$/, /^Clients$/],
   ['My listings', /\/en\/workspace$/, /^Workspace$/],
+  ['Valuations', /\/en\/workspace\/valuations$/, /^Valuations$/],
   ['Leads', /\/en\/leads$/, /^Leads$/],
   ['Documents', /\/en\/documents$/, /Documents/],
   ['Agent analytics', /\/en\/agent-analytics$/, /^Agent analytics$/],

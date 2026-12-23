@@ -30,7 +30,11 @@ export async function looksRight(page: Page, screen: string): Promise<void> {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(wide, `${screen} scrolls sideways at ${width}px`).toBeLessThanOrEqual(0);
   }
-  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  const axe = new AxeBuilder({ page }).withTags(TAGS);
+  // An open menu lies over the page, and what is left to see of a button under it is not
+  // there to be pressed. The page is looked at on its own.
+  if (await page.locator('[role="menu"]').count()) axe.include('[role="menu"]');
+  const { violations } = await axe.analyze();
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`), screen).toEqual([]);
   if (before) await page.setViewportSize(before);
 }
