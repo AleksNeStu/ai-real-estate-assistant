@@ -8,7 +8,7 @@ and AgentAssignment models.
 from datetime import UTC, datetime, timedelta
 from typing import Any, Optional
 
-from sqlalchemy import func, select, update
+from sqlalchemy import ColumnElement, and_, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +18,15 @@ from db.models import (
     LeadInteraction,
     LeadScore,
 )
+
+
+def _answers_for_it(agent_id: str) -> ColumnElement[bool]:
+    """The agent has the lead now. `ensure_lead_access` asks for the same."""
+    return and_(
+        AgentAssignment.agent_id == agent_id,
+        AgentAssignment.is_active.is_(True),
+        AgentAssignment.is_primary.is_(True),
+    )
 
 
 class LeadRepository:
@@ -124,10 +133,7 @@ class LeadRepository:
 
         # Filter by assigned agent
         if agent_id:
-            query = query.join(AgentAssignment).where(
-                AgentAssignment.agent_id == agent_id,
-                AgentAssignment.is_active == True,  # noqa: E712
-            )
+            query = query.join(AgentAssignment).where(_answers_for_it(agent_id))
 
         # Apply filters
         if status:
@@ -170,10 +176,7 @@ class LeadRepository:
         query = select(func.count(Lead.id))
 
         if agent_id:
-            query = query.join(AgentAssignment).where(
-                AgentAssignment.agent_id == agent_id,
-                AgentAssignment.is_active == True,  # noqa: E712
-            )
+            query = query.join(AgentAssignment).where(_answers_for_it(agent_id))
 
         if status:
             query = query.where(Lead.status == status)
@@ -620,15 +623,17 @@ class AgentAssignmentRepository:
         if existing and existing.agent_id == agent_id:
             return existing
 
-        # If setting as primary, unset existing primary
+        # The lead moves to this agent, so the one who had it has it no more
         if is_primary:
             await self.session.execute(
                 update(AgentAssignment)
-                .where(
-                    AgentAssignment.lead_id == lead_id,
-                    AgentAssignment.is_primary == True,  # noqa: E712
+                .where(AgentAssignment.lead_id == lead_id, AgentAssignment.is_primary.is_(True))
+                .values(
+                    is_primary=False,
+                    is_active=False,
+                    unassigned_at=datetime.now(UTC),
+                    unassigned_by=assigned_by,
                 )
-                .values(is_primary=False)
             )
 
         return await self.create(

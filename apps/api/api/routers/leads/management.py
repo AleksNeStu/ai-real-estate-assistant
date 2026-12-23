@@ -3,6 +3,7 @@
 import csv
 import io
 import logging
+import re
 from datetime import UTC, datetime
 from typing import Optional
 
@@ -35,6 +36,16 @@ from .privacy import (
 )
 
 logger = logging.getLogger("api.routers.leads")
+
+# What a spreadsheet would run instead of showing. A telephone number that
+# starts with a plus is only a number.
+_FORMULA = re.compile(r"[=@\t\r]|[+-](?![\d\s().-]*$)")
+
+
+def _cell(typed: Optional[str]) -> str:
+    """What a visitor typed, for a file that opens in a spreadsheet."""
+    text = typed or ""
+    return f"'{text}" if _FORMULA.match(text) else text
 
 
 @router.get(
@@ -192,7 +203,7 @@ async def get_high_value_leads(
 @router.get(
     "/export",
     summary="Export leads",
-    description="Export leads to CSV. Admin only.",
+    description="Export leads to CSV. An agent gets their own, an administrator all of them.",
 )
 async def export_leads(
     lead_status: Optional[str] = Query(None, alias="status", description="Filter by status"),
@@ -201,10 +212,10 @@ async def export_leads(
     session: AsyncSession = Depends(get_db),
 ) -> StreamingResponse:
     """Export leads to CSV."""
-    if user.role not in ("admin", "superuser"):
+    if user.role not in ("agent", "admin", "superuser"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only admins can export leads",
+            detail="Only agents and admins can export leads",
         )
 
     from . import LeadRepository
@@ -213,6 +224,7 @@ async def export_leads(
 
     # Get all leads matching filters
     leads = await lead_repo.get_list(
+        agent_id=user.id if user.role == "agent" else None,
         status=lead_status,
         score_min=score_min,
         limit=10000,  # Max export size
@@ -253,11 +265,11 @@ async def export_leads(
             [
                 lead.id,
                 lead.visitor_id,
-                visible_email or "",
-                visible_name or "",
-                visible_phone or "",
+                _cell(visible_email),
+                _cell(visible_name),
+                _cell(visible_phone),
                 lead.status,
-                lead.source or "",
+                _cell(lead.source),
                 lead.current_score,
                 lead.first_seen_at.isoformat() if lead.first_seen_at else "",
                 lead.last_activity_at.isoformat() if lead.last_activity_at else "",

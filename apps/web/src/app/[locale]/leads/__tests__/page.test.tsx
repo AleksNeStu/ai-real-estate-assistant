@@ -231,6 +231,14 @@ describe('LeadsPage', () => {
     (document.createElement as jest.Mock).mockRestore();
   });
 
+  it('says when the file could not be made', async () => {
+    (api.exportLeads as jest.Mock).mockRejectedValue(new Error('refused'));
+    render(<LeadsPage />);
+    fireEvent.click(await screen.findByRole('button', { name: /export/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/export/i);
+  });
+
   it('recalculates the scores when it is asked to', async () => {
     (api.recalculateScores as jest.Mock).mockResolvedValue({});
     render(<LeadsPage />);
@@ -251,7 +259,7 @@ describe('LeadsPage', () => {
     render(<LeadsPage />);
 
     expect(await screen.findByText('John Doe')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /export/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /export/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /recalculate/i })).not.toBeInTheDocument();
     expect(api.getScoringStatistics).not.toHaveBeenCalled();
   });

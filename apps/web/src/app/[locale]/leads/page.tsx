@@ -46,8 +46,8 @@ export default function LeadsPage() {
   const tBoard = useTranslations('pages.leads.board');
   const tCommon = useTranslations('common');
   const { user } = useAuth();
-  // The whole list, its scores and the file of it belong to whoever runs the
-  // deployment. An agent has the leads that were given to them.
+  // The scores are counted for every lead at once, so they belong to whoever
+  // runs the deployment. An agent has the leads that were given to them.
   const operator = isOperator(user);
 
   const [leads, setLeads] = useState<LeadWithScore[]>([]);
@@ -58,6 +58,7 @@ export default function LeadsPage() {
   const [error, setError] = useState<string | null>(null);
   const [recalculating, setRecalculating] = useState(false);
   const [exported, setExported] = useState<string | null>(null);
+  const [refused, setRefused] = useState<string | null>(null);
   const [now, setNow] = useState<number | null>(null);
 
   const loadLeads = useCallback(async () => {
@@ -116,6 +117,7 @@ export default function LeadsPage() {
   }, []);
 
   const handleAdvance = useCallback(async (lead: LeadWithScore, status: LeadStatus) => {
+    setRefused(null);
     try {
       await updateLeadStatus(lead.id, status);
       setLeads((previous) =>
@@ -123,22 +125,26 @@ export default function LeadsPage() {
       );
     } catch (err) {
       console.error(t('errors.updateStatus'), err);
+      setRefused(t('errors.updateStatus'));
     }
   }, [t]);
 
   const handleRecalculateScores = useCallback(async () => {
+    setRefused(null);
     try {
       setRecalculating(true);
       await recalculateScores();
       await loadLeads();
     } catch (err) {
       console.error(t('errors.recalculate'), err);
+      setRefused(t('errors.recalculate'));
     } finally {
       setRecalculating(false);
     }
   }, [loadLeads, t]);
 
   const handleExport = useCallback(async () => {
+    setRefused(null);
     try {
       const blob = await exportLeads();
       const url = window.URL.createObjectURL(blob);
@@ -151,6 +157,7 @@ export default function LeadsPage() {
       setExported(tBoard('exported', { file, count: total || leads.length }));
     } catch (err) {
       console.error(t('errors.export'), err);
+      setRefused(t('errors.export'));
     }
   }, [leads.length, t, tBoard, total]);
 
@@ -172,9 +179,9 @@ export default function LeadsPage() {
           title={tBoard('title')}
           description={tBoard('description')}
           actions={
-            operator ? (
-              <div className="flex items-center gap-3">
-                {exported ? <MonoAnnotation>{exported}</MonoAnnotation> : null}
+            <>
+              {exported ? <MonoAnnotation>{exported}</MonoAnnotation> : null}
+              {operator ? (
                 <Button
                   type="button"
                   variant="outline"
@@ -184,13 +191,19 @@ export default function LeadsPage() {
                 >
                   {recalculating ? tBoard('recalculating') : tBoard('recalculate')}
                 </Button>
-                <Button type="button" variant="outline" size="sm" onClick={handleExport}>
-                  {tBoard('export')}
-                </Button>
-              </div>
-            ) : undefined
+              ) : null}
+              <Button type="button" variant="outline" size="sm" onClick={handleExport}>
+                {tBoard('export')}
+              </Button>
+            </>
           }
         />
+
+        {refused ? (
+          <p role="alert" className="m-0 text-app text-destructive">
+            {refused}
+          </p>
+        ) : null}
 
         <AgentInbox />
 
