@@ -3,7 +3,6 @@
 import csv
 import io
 import logging
-import re
 from datetime import UTC, datetime
 from typing import Optional
 
@@ -12,6 +11,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.deps.auth import ensure_lead_access, get_current_active_user, refuse_a_viewer
+from core.text import to_spreadsheet
 from db.database import get_db
 from db.models import User
 from db.schemas import (
@@ -37,15 +37,10 @@ from .privacy import (
 
 logger = logging.getLogger("api.routers.leads")
 
-# What a spreadsheet would run instead of showing. A telephone number that
-# starts with a plus is only a number.
-_FORMULA = re.compile(r"[=@\t\r]|[+-](?![\d\s().-]*$)")
-
 
 def _cell(typed: Optional[str]) -> str:
     """What a visitor typed, for a file that opens in a spreadsheet."""
-    text = typed or ""
-    return f"'{text}" if _FORMULA.match(text) else text
+    return to_spreadsheet(typed or "")
 
 
 @router.get(

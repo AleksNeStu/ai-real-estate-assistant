@@ -23,7 +23,7 @@ from typing import Any, Callable, Iterable, Iterator, Mapping, Optional
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
-from core.text import clean, fold
+from core.text import clean, fold, from_spreadsheet
 from data.csv_loader import _read_answer
 
 FORMATS = (".csv", ".xlsx")
@@ -64,9 +64,12 @@ _HEADERS = {
     "energy_rating": "energy class|energy rating|epc|klasa energetyczna|энергокласс"
     "|класс энергоэффективности",
     "location_precision": "location precision|dokladnosc lokalizacji|точность адреса",
+    # Which listing a row was when it went out (`data/agent_sheet_export.py`).
+    "record_key": "record key",
     "confirmed_on": "confirmed on|last confirmed|data potwierdzenia|potwierdzono|дата подтверждения"
     "|подтверждено",
 }
+FIELDS = frozenset(_HEADERS)
 _PROPERTY_TYPES = {
     "apartment": "apartment|flat|mieszkanie|apartament|квартира",
     "house": "house|dom|dom wolnostojacy|дом",
@@ -114,6 +117,8 @@ LIMITS: dict[str, tuple[float, float]] = {
     "total_floors": (0, 200),
     "year_built": (1000, 2100),
 }
+# Where a single separator before three digits groups them.
+THOUSANDS = ("price", "monthly_costs")
 _SAMPLES = 3
 _SHOWN = 80
 
@@ -139,6 +144,8 @@ class RowError:
 class SheetRow:
     row: int
     source_key: str
+    # The listing it was when it went out of an account, this one or another.
+    record: Optional[str]
     facts: dict[str, Any]
     # The facts the sheet does not state itself: the agent answered for all of it.
     assumed: frozenset[str]
@@ -279,6 +286,12 @@ def _precision(cell: Any) -> str:
     return found
 
 
+def _record_key(cell: Any) -> str:
+    if not re.fullmatch(r"[\w-]{1,36}", str(cell).strip()):
+        raise _Unclear("unreadable")
+    return str(cell).strip()
+
+
 FIRST_DAY = date(2000, 1, 1)
 
 
@@ -334,11 +347,12 @@ def _yes_or_no(cell: Any) -> bool:
 _READ: dict[str, Callable[[Any], Any]] = {
     **{name: _text(name) for name in LONGEST},
     **{name: _within(name) for name in LIMITS},
-    **{name: _within(name, thousands=True) for name in ("price", "monthly_costs")},
+    **{name: _within(name, thousands=True) for name in THOUSANDS},
     "year_built": lambda cell: int(_within("year_built")(cell)),
     "property_type": _kind,
     "listing_type": _word_of(_LISTING_TYPE_OF),
     "currency": _word_of(_CURRENCY_OF),
+    "record_key": _record_key,
     "energy_rating": _energy_class,
     "location_precision": _precision,
     "confirmed_on": _day,
@@ -384,11 +398,18 @@ class SheetCell(ValueError):
         self.name, self.reason = name, reason
 
 
-def source_key(facts: dict[str, Any]) -> str:
-    """The same property has the same key, however often the sheet is sent."""
-    reference = facts.get("reference")
-    known: Any = ["reference", reference.casefold()] if reference else facts
+def _hash(known: Any) -> str:
     return hashlib.sha256(json.dumps(known, sort_keys=True).encode()).hexdigest()
+
+
+def number_key(reference: Optional[str]) -> Optional[str]:
+    """What a listing with this number goes by, in capitals or not."""
+    return _hash(["reference", reference.casefold()]) if reference else None
+
+
+def source_key(facts: dict[str, Any], record: Optional[str] = None) -> str:
+    """The same property has the same key, however often the sheet is sent."""
+    return number_key(facts.get("reference")) or _hash(["record", record] if record else facts)
 
 
 def _csv_rows(data: bytes) -> Iterator[Iterable[Any]]:
@@ -405,7 +426,8 @@ def _csv_rows(data: bytes) -> Iterator[Iterable[Any]]:
     header = next((line for line in text.splitlines() if line.strip()), "")
     delimiter = max(";,\t|", key=header.count)
     try:
-        yield from csv.reader(io.StringIO(text, newline=""), delimiter=delimiter)
+        for row in csv.reader(io.StringIO(text, newline=""), delimiter=delimiter):
+            yield map(from_spreadsheet, row)
     except csv.Error as exc:
         raise SheetError("unreadable") from exc
 
@@ -523,18 +545,28 @@ def read_sheet(
             continue
         if "price" in facts and header_currency:
             facts.setdefault("currency", header_currency)
-        key = source_key(facts)
+        record = facts.pop("record_key", None)
+        key = source_key(facts, record)
         if key in keys:
             sheet.errors.append(RowError(number, "reference", "repeated"))
             continue
         keys.add(key)
         sheet.unclear.extend(RowError(number, name, reason) for name, reason in unclear)
-        if "price" in facts and currency:
+        # A row that was a listing here says all there is to say.
+        if "price" in facts and currency and not record:
             answers["currency"] = currency
         else:
             answers.pop("currency", None)
         assumed = (answers.keys() - facts.keys()) | {name for name, _ in unclear}
-        sheet.rows.append(SheetRow(number, key, {**answers, **facts}, frozenset(assumed)))
+        sheet.rows.append(
+            SheetRow(
+                row=number,
+                source_key=key,
+                record=record,
+                facts={**answers, **facts},
+                assumed=frozenset(assumed) - {"record_key"},
+            )
+        )
 
     if not read:
         raise SheetError("empty")

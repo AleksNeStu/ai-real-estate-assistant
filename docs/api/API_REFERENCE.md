@@ -4481,6 +4481,28 @@ Remove every stored fact of the authenticated buyer, and only theirs.
 | 201 | Successful Response | AgentPropertyResponse |
 | 422 | Validation Error | HTTPValidationError |
 
+## GET /api/v1/me/properties/export
+
+**Summary**: Take my properties out
+
+**Tags**: Agent workspace
+
+Every listing with every fact. The import reads the file back without a loss.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| format | query | string | no |  |
+| access_token | cookie | string \| null | no |  |
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response |  |
+| 422 | Validation Error | HTTPValidationError |
+
 ## POST /api/v1/me/properties/import
 
 **Summary**: Import my properties from a sheet

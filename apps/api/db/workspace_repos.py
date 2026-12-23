@@ -38,6 +38,9 @@ def read_facts(row: AgentProperty) -> dict[str, Any]:
     return {**row.details, **{name: getattr(row, name) for name in _COLUMNS}, "id": row.id}
 
 
+_NEWEST_FIRST = (AgentProperty.created_at.desc(), AgentProperty.id)
+
+
 def _between(
     column: InstrumentedAttribute[Optional[float]], low: Optional[float], high: Optional[float]
 ) -> list[ColumnElement[bool]]:
@@ -91,7 +94,7 @@ async def find_listings(
         .where(whose, matching(query, spellings))
     )
     total = await session.scalar(select(func.count()).select_from(found.subquery())) or 0
-    page = found.order_by(AgentProperty.created_at.desc(), AgentProperty.id)
+    page = found.order_by(*_NEWEST_FIRST)
     rows = await session.execute(page.limit(query.limit).offset(query.offset))
     cities = {fold(city): city for city in reversed(spellings)}
     return FoundListings(
@@ -134,6 +137,11 @@ class AgentPropertyRepository:
         self.session.add_all(added)
         await self.session.flush()
         return added
+
+    async def everything(self) -> list[AgentProperty]:
+        """All of them, the newest first."""
+        mine = select(AgentProperty).where(AgentProperty.user_id == self.user_id)
+        return list(await self.session.scalars(mine.order_by(*_NEWEST_FIRST)))
 
     async def find(self, query: ListingQuery) -> FoundListings:
         return await find_listings(self.session, AgentProperty.user_id == self.user_id, query)

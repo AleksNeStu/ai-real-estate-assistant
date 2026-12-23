@@ -12,6 +12,21 @@ def clean(text: str) -> str:
     return _CONTROL.sub("", text.replace("\r\n", "\n").replace("\r", "\n")).strip()
 
 
+# What a spreadsheet would run instead of showing. A telephone number that starts
+# with a plus is only a number.
+_FORMULA = r"(?:[=@\t\r]|[+-](?![\d\s().-]*$))"
+_GUARDED = re.compile(rf"'*{_FORMULA}")
+
+
+def to_spreadsheet(text: str) -> str:
+    """A cell of a table that opens as text. `from_spreadsheet` takes the sign off again."""
+    return f"'{text}" if _GUARDED.match(text) else text
+
+
+def from_spreadsheet(cell: str) -> str:
+    return cell[1:] if cell.startswith("'") and _GUARDED.match(cell[1:]) else cell
+
+
 def fold(text: str) -> str:
     """Lower-case text without diacritics: "Kraków" -> "krakow", "Łódź" -> "lodz"."""
     text = text.replace("ł", "l").replace("Ł", "L")

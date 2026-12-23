@@ -1,6 +1,7 @@
 """An agent brings their listings, picks some for a client, and sees what the client liked."""
 
 import json
+import re
 from typing import Optional
 
 import pytest
@@ -284,6 +285,97 @@ async def test_a_newer_sheet_changes_what_it_says_when_the_agent_wants_it(client
     assert flat["property_type"] == "loft", "and neither does an answer of the form"
     again = (await _import(client, newer, update="true")).json()
     assert (again["updated"], again["already_there"]) == (0, 2)
+
+
+# --- And out again -------------------------------------------------------------
+
+
+async def _everything(client) -> list[dict]:
+    items = (await client.get("/me/properties", params={"limit": 100})).json()["items"]
+    own = {"id", "created_at", "updated_at"}
+    return [{name: value for name, value in item.items() if name not in own} for item in items]
+
+
+async def _export(client, form: str) -> bytes:
+    response = await client.get("/me/properties/export", params={"format": form})
+    assert response.status_code == 200, response.text
+    assert f".{form}" in response.headers["content-disposition"]
+    return response.content
+
+
+async def _bring_back(client, form: str, file: bytes, **answers) -> dict:
+    response = await client.post(
+        "/me/properties/import",
+        files={"file": (f"a.{form}", file)},
+        data={"listing_type": "rent", "currency": "USD", **answers},
+    )
+    assert response.status_code == 200, response.text
+    return dict(response.json())
+
+
+@pytest.mark.parametrize("form", ["xlsx", "csv"])
+async def test_what_went_out_comes_back_the_same(client, flats, form):
+    await _create(client, title="=1+1", description='a\n\'=b;"c"', price=1250.125, rooms=2.5)
+    await _create(client, title="Twin")
+    await _create(client, title="Twin")
+    await client.patch(
+        f"/me/properties/{flats['A-2']['id']}",
+        json={"currency": None, "has_garden": False, "confirmed_on": "2026-12-20"},
+    )
+    before = await _everything(client)
+    assert len(before) == 6
+    file = await _export(client, form)
+
+    same = await _bring_back(client, form, file, update="true")
+    assert (same["imported"], same["updated"], same["already_there"]) == (0, 0, 6)
+    client.person = "ben"
+    brought = await _bring_back(client, form, file)
+
+    assert (brought["imported"], brought["errors"], brought["unclear"]) == (6, [], [])
+    assert await _everything(client) == before
+
+
+async def test_a_number_changed_in_the_file_is_changed_here(client, flats):
+    """The file knows which listing a row was, whatever its number is now."""
+    lines = (await _export(client, "csv")).decode("utf-8-sig").splitlines()
+    await client.patch(f"/me/properties/{flats['A-3']['id']}", json={"reference": "Z-9"})
+    edited = [re.sub("^A-2;", "z-9;", re.sub("^A-1;", "B-1;", line)) for line in lines]
+    assert [line.partition(";")[0] for line in edited] == ["Number", "B-1", "z-9", "A-3"]
+
+    answer = await _bring_back(client, "csv", "\n".join(edited).encode(), update="true")
+
+    assert [(e["field"], e["reason"]) for e in answer["errors"]] == [("reference", "taken")]
+    numbers = {flat["reference"] for flat in await _everything(client)}
+    assert numbers == {"B-1", "A-2", "A-3"}, "A-3 is what the file still calls Z-9"
+    again = (await _import(client, "numer;miasto\nb-1;Kraków\n")).json()
+    assert again["already_there"] == 1
+
+
+async def test_a_row_that_was_copied_in_the_file_is_another_listing(client):
+    await _create(client, title="Lokal 1", reference="L-1", price=1)
+    head, row = (await _export(client, "csv")).decode("utf-8-sig").splitlines()
+    file = "\n".join([head, row, row.replace("L-1", "L-2"), row]).encode()
+
+    answer = await _bring_back(client, "csv", file)
+
+    assert (answer["imported"], answer["already_there"]) == (1, 1)
+    assert [(e["row"], e["reason"]) for e in answer["errors"]] == [(4, "repeated")]
+
+
+async def test_the_file_of_another_account_comes_in_once(client):
+    await _create(client, title="Bez numeru")
+    file = await _export(client, "xlsx")
+    client.person = "ben"
+
+    answers = [await _bring_back(client, "xlsx", file) for _ in range(2)]
+
+    assert [a["imported"] for a in answers] == [1, 0]
+
+
+async def test_an_account_without_listings_gives_a_file_with_the_columns(client):
+    text = (await _export(client, "csv")).decode("utf-8-sig")
+
+    assert "city" in text.lower() and len(text.splitlines()) == 1
 
 
 # --- Written by hand ------------------------------------------------------------

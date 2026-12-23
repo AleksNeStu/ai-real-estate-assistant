@@ -72,6 +72,7 @@ MATRIX = [
     ),
     ("PATCH /me/properties/flat-{me}", {"price": 1}, (200, 200, 403, 200)),
     ("DELETE /me/properties/flat-{me}", None, (204, 204, 403, 204)),
+    ("GET /me/properties/export?format=csv", None, (200, 200, 200, 200)),
     # The listings of the agency
     ("GET /agency/properties", None, (200, 200, 200, 404)),
     ("PATCH /me/properties/flat-{colleague}", {"price": 1}, (404, 404, 403, 404)),

@@ -6,10 +6,21 @@ search nor the assistant answers with them.
 
 import asyncio
 import secrets
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
 from typing import Annotated, Any, Literal, Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Response,
+    UploadFile,
+    status,
+)
 from pydantic import TypeAdapter, ValidationError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,10 +33,10 @@ from data.agent_sheet import (
     RowError,
     Sheet,
     SheetError,
-    SheetRow,
+    number_key,
     read_sheet,
-    source_key,
 )
+from data.agent_sheet_export import write_sheet
 from data.schemas import PropertyType
 from db.database import get_db
 from db.models import AgentProperty, User
@@ -91,7 +102,7 @@ async def list_own_properties(
 
 def _key_of(reference: Optional[str]) -> str:
     """What the listing goes by when a sheet comes. Without a number, no row is this one."""
-    return source_key({"reference": reference}) if reference else secrets.token_hex(32)
+    return number_key(reference) or secrets.token_hex(32)
 
 
 @router.post(
@@ -179,10 +190,48 @@ async def sent_sheet(
     return SentSheet(file.filename or "", data, listing_type, kind, currency, mapping)
 
 
-def _news(row: AgentProperty, sheet_row: SheetRow) -> dict[str, Any]:
-    """What the sheet says else about a property that is here. Silence says nothing."""
-    now = read_facts(row)
-    return {name: value for name, value in sheet_row.stated.items() if now.get(name) != value}
+@dataclass
+class _Plan:
+    """What the rows of a sheet are to the listings that are here."""
+
+    new: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
+    known: int = 0
+    # The known ones the sheet says something else about, and what it says.
+    news: list[tuple[AgentProperty, dict[str, Any]]] = field(default_factory=list)
+    errors: list[RowError] = field(default_factory=list)
+
+
+async def _plan(sheet: Sheet, repo: AgentPropertyRepository) -> _Plan:
+    """A row is the listing it was when it went out, or the one with its number."""
+    by_key = await repo.known([row.source_key for row in sheet.rows])
+    by_id = {row.id: row for row in await repo.by_ids([r.record for r in sheet.rows if r.record])}
+    plan = _Plan(errors=list(sheet.errors))
+    taken = {row.source_key for row in (*by_key.values(), *by_id.values())}
+    met: set[str] = set()
+    for row in sheet.rows:
+        before = by_id.get(row.record or "")
+        if before is None or before.id in met:
+            before = by_key.get(row.source_key)
+        if before is None or before.id in met:
+            if row.source_key in taken:
+                plan.errors.append(RowError(row.row, "reference", "repeated"))
+                continue
+            taken.add(row.source_key)
+            plan.new.append((row.source_key, row.facts))
+            continue
+        met.add(before.id)
+        plan.known += 1
+        now = read_facts(before)
+        news = {name: value for name, value in row.stated.items() if now.get(name) != value}
+        if "reference" in news and row.source_key != before.source_key:
+            if row.source_key in taken:
+                plan.errors.append(RowError(row.row, "reference", "taken"))
+                continue
+            taken.add(row.source_key)
+            news["source_key"] = row.source_key
+        if news:
+            plan.news.append((before, news))
+    return plan
 
 
 @router.post(
@@ -201,17 +250,14 @@ async def preview_own_properties(
     Nothing is written. The import is sent the file again, with the same answers.
     """
     sheet = await sent.read(preview=True)
-    known = await AgentPropertyRepository(session, agent.id).known(
-        [row.source_key for row in sheet.rows]
-    )
-    changed = [r for r in sheet.rows if r.source_key in known and _news(known[r.source_key], r)]
+    plan = await _plan(sheet, AgentPropertyRepository(session, agent.id))
     return SheetPreviewResponse(
         columns=[SheetColumnResponse(**asdict(column)) for column in sheet.columns],
-        rows=len(sheet.rows),
-        new=len(sheet.rows) - len(known),
-        known=len(known),
-        changed=len(changed),
-        errors=_named(sheet.errors),
+        rows=len(plan.new) + plan.known,
+        new=len(plan.new),
+        known=plan.known,
+        changed=len(plan.news),
+        errors=_named(plan.errors),
         unclear=_named(sheet.unclear),
     )
 
@@ -237,29 +283,54 @@ async def import_own_properties(
     """
     sheet = await sent.read()
     repo = AgentPropertyRepository(session, agent.id)
-    known = await repo.known([row.source_key for row in sheet.rows])
-    new = [(row.source_key, row.facts) for row in sheet.rows if row.source_key not in known]
-    if new and await repo.count() + len(new) > MAX_PROPERTIES:
+    plan = await _plan(sheet, repo)
+    if plan.new and await repo.count() + len(plan.new) > MAX_PROPERTIES:
         raise _refusal("account_full")
-    updated = 0
-    for row in sheet.rows if update else []:
-        before = known.get(row.source_key)
-        if before is not None and (news := _news(before, row)):
-            write_facts(before, news)
-            updated += 1
+    changed = plan.news if update else []
+    for before, news in changed:
+        write_facts(before, news)
     try:
-        await repo.add(new)
+        await repo.add(plan.new)
         await session.commit()
     except IntegrityError as exc:
         # The same sheet, sent twice at once: the other request brought the rows.
         raise HTTPException(status.HTTP_409_CONFLICT, "This sheet is being imported") from exc
     return SheetImportResponse(
-        imported=len(new),
-        updated=updated,
-        already_there=len(known) - updated,
-        errors=_named(sheet.errors),
+        imported=len(plan.new),
+        updated=len(changed),
+        already_there=plan.known - len(changed),
+        errors=_named(plan.errors),
         unclear=_named(sheet.unclear),
         ignored_columns=sheet.ignored_columns,
+    )
+
+
+_KINDS = {
+    "csv": "text/csv; charset=utf-8",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
+
+
+@router.get(
+    "/export",
+    summary="Take my properties out",
+    response_class=Response,
+    responses={200: {"content": {kind: {} for kind in _KINDS.values()}}},
+    dependencies=[Depends(per_ip_route_limit(10, "sheet-export"))],
+)
+async def export_own_properties(
+    form: Literal["xlsx", "csv"] = Query("xlsx", alias="format"),
+    agent: User = Depends(get_current_agent),
+    session: AsyncSession = Depends(get_db),
+) -> Response:
+    """Every listing with every fact. The import reads the file back without a loss."""
+    rows = await AgentPropertyRepository(session, agent.id).everything()
+    file = await asyncio.to_thread(write_sheet, [read_facts(row) for row in rows], form)
+    name = f"listings-{datetime.now(UTC).date().isoformat()}.{form}"
+    return Response(
+        file,
+        media_type=_KINDS[form],
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
     )
 
 
