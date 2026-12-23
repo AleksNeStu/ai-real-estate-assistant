@@ -234,8 +234,9 @@ async def test_the_figures_an_owner_reads_are_of_who_works_there(db_session, peo
 
     assert {row["agent_name"] for row in needing} == {"Olga", "Anna"}
     assert {row["agent_name"] for row in best} == {"Olga", "Anna"}
-    olga.role = "admin"
-    assert await agent_analytics._team_of(olga, db_session) == {}
+    assert len(team["agent_ids"]) == 2
+    people["ben"].role = "admin"
+    assert await agent_analytics._team_of(people["ben"], db_session) == {}
     with pytest.raises(HTTPException) as refusal:
         await agent_analytics._team_of(people["anna"], db_session)
     assert refusal.value.status_code == 403

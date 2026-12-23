@@ -264,18 +264,22 @@ async def get_my_goals(
 
 
 async def _team_of(user: User, session: AsyncSession) -> dict[str, list[str]]:
-    """Whose names this person may read: everybody's, or those of their own agency."""
-    if user.role in ("admin", "superuser") and not _is_demo_actor(user):
-        return {}
+    """Whose names this person may read: those of their own agency, or everybody's.
+
+    Whoever runs the installation opens the agency, so its owner is an
+    administrator more often than not - and asks about the agency.
+    """
     agencies = AgencyRepository(session)
     me = await agencies.membership(user.id)
-    if me is None or me.role != OWNER:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only admins and the owners of an agency can view the team",
-        )
-    people = await agencies.members(me.agency_id)
-    return {"agent_ids": [person.user_id for person in people if person.role != VIEWER]}
+    if me is not None and me.role == OWNER:
+        people = await agencies.members(me.agency_id)
+        return {"agent_ids": [person.user_id for person in people if person.role != VIEWER]}
+    if user.role in ("admin", "superuser") and not _is_demo_actor(user):
+        return {}
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Only admins and the owners of an agency can view the team",
+    )
 
 
 @router.get(

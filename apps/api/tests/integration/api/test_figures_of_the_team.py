@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from api.routers import agent_analytics
+from db.agency_repos import AgencyRepository
 from db.models import AgentProfile, Deal, Lead
 
 from .office import open_site
@@ -66,3 +67,20 @@ async def test_an_old_deal_is_so_many_days_ago(site, db_session):
     assert response.status_code == 200, response.text
     days = {row["agent_id"]: row["days_without_deal"] for row in response.json()["agents"]}
     assert days["anna"] == 100
+
+
+@pytest.mark.parametrize("path", TEAM)
+async def test_an_administrator_with_an_agency_reads_the_figures_of_the_agency(
+    site, db_session, path
+):
+    """They are the one who opens it, so an owner is an administrator more often than not."""
+    agencies = AgencyRepository(db_session)
+    opened = await agencies.open("Dom i Klucz", "olga")
+    await agencies.add(opened.agency_id, "anna", "agent")
+    db_session.add(AgentProfile(user_id="ben", is_verified=True))
+    await db_session.flush()
+
+    response = await site.as_("olga", "GET", path)
+
+    rows = next(value for value in response.json().values() if isinstance(value, list))
+    assert {row["agent_id"] for row in rows} == {"olga", "anna"}
