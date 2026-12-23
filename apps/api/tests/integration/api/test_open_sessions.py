@@ -52,7 +52,8 @@ async def _sign_in(browser: AsyncClient, email: str = "anna@example.com") -> Asy
 async def _sessions(browser: AsyncClient) -> list[dict]:
     answer = await browser.get("/api/v1/auth/sessions")
     assert answer.status_code == 200, answer.text
-    return answer.json()["sessions"]
+    sessions: list[dict] = answer.json()["sessions"]
+    return sessions
 
 
 async def test_the_list_names_each_browser_and_marks_this_one(browser):
