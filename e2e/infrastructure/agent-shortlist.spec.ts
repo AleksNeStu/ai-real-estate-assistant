@@ -124,7 +124,9 @@ test('an agent sends a shortlist and sees what the client liked', async ({ page,
     expect(response?.status()).toBe(200);
     await expect(client.getByRole('heading', { level: 1 })).toHaveText('Oferty wybrane dla Ciebie');
     await expect(client.getByTestId('shared-listing')).toHaveCount(2);
-    await expect(client.getByText(/3 pokoje · 54,5 m² · piętro 2 · balkon/)).toBeVisible();
+    await expect(client.getByTestId('shared-listing').filter({ hasText: FLAT })).toContainText(
+      '3 pokoje · 54,5 m² · piętro 2 · balkon'
+    );
     await expect(client.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     const received = await client.content();
     for (const secret of [STREET, 'A-1', CLIENT, 'Agentka', `agent-${RUN}`, `Kawalerka ${RUN}`]) {
