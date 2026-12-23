@@ -37,6 +37,7 @@ from utils.model_errors import (
     OwnKeyLimit,
     OwnKeyRefused,
     VisitorLimitReached,
+    switched_off,
 )
 from utils.own_key import own_key_of
 
@@ -351,6 +352,9 @@ async def admit_model_call(
     The decision stays on the request, so the model dependency reads the same
     one instead of making a second.
     """
+    if off := switched_off():
+        request.state.model_admission = off
+        return off
     settings = get_settings()
     if settings.llm_test_double or own_key_of(request):
         return None

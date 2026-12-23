@@ -11,6 +11,7 @@ in the log.
 
 from __future__ import annotations
 
+import os
 from typing import Any, Optional
 
 from fastapi import HTTPException
@@ -41,6 +42,28 @@ class NoModelAnswer(HTTPException):
 
     def __str__(self) -> str:
         return self.message
+
+
+class ModelSwitchedOff(NoModelAnswer):
+    """Whoever runs this deployment has turned the assistant off for now."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The assistant is switched off for now. Search and the calculators work as usual.",
+            retry_after=300,
+        )
+
+
+def switched_off() -> Optional[ModelSwitchedOff]:
+    """`KILL_SWITCH_AI=true` stops every call to a model, one with an own key too.
+
+    For the hour when a provider answers nonsense or a bill runs away: restart
+    the service with it, nothing has to be built. Any value but a clear "no"
+    counts, because a typo at that hour must not leave the assistant running.
+    """
+    if os.getenv("KILL_SWITCH_AI", "").strip().lower() not in {"", "0", "false", "no", "off"}:
+        return ModelSwitchedOff()
+    return None
 
 
 class ModelNotConfigured(NoModelAnswer):

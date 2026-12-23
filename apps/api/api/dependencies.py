@@ -44,7 +44,7 @@ from utils.free_tier import (
     model_refusal,
     request_is_anonymous,
 )
-from utils.model_errors import ModelNotConfigured, NoModelAnswer
+from utils.model_errors import ModelNotConfigured, NoModelAnswer, switched_off
 
 if TYPE_CHECKING:
     from data.enrichment.pipeline import EnrichmentPipeline
@@ -474,6 +474,8 @@ async def get_llm(
     identity, so it is never read here: a request that proves nothing gets
     the deployment default.
     """
+    if off := switched_off():
+        raise off
     if settings.llm_test_double:
         from core.test_double import get_test_double
 
@@ -602,6 +604,8 @@ async def get_llm_for_task(
     Returns:
         Configured LLM instance
     """
+    if off := switched_off():
+        raise off
     if settings.llm_test_double:
         from core.test_double import get_test_double
 
@@ -708,6 +712,8 @@ def get_optional_llm_with_details(
     None here and not an error. A key the visitor sent is the exception: a
     refusal of it is told to them.
     """
+    if switched_off():
+        return None, None, None
     if settings.llm_test_double:
         from core.test_double import get_test_double
 

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Where you are signed in**, in the settings: every open session with its
+  device, address and last activity, and a button that ends one or all others.
+- `KILL_SWITCH_AI=true` stops every call to a model. Search and the calculators
+  go on.
+- A mail catcher for development: `--profile mail` shows every mail of the stack
+  at `http://localhost:8025` and sends none.
+
+### Fixed
+- **Signing out ends the session on the server.** The browser did not send the
+  token to the sign-out route, so the session stayed open until it expired.
+- **Account mails are sent over SMTP.** Password resets, sign-in links and
+  address confirmations needed a package that was not installed. `SMTP_USE_TLS`
+  is honoured, a relay without a user name works, and the Compose stack passes
+  the mail settings on.
+- Several processes that start on a new SQLite file no longer create its tables
+  at the same time.
+- `WEB_CONCURRENCY` in the self-hosted Compose file was misspelled.
+
 ## [5.16.0] - 2026-12-23
 
 **Before you upgrade:** the first start changes the schema of the database, so
