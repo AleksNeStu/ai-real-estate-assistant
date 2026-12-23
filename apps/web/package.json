@@ -50,7 +50,7 @@
   },
   "devDependencies": {
     "@jest/globals": "30.5.2",
-    "@lhci/cli": "^0.16.x",
+    "@lhci/cli": "^0.17.x",
     "@swc/helpers": "^0.5.24",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.2",
