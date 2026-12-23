@@ -5033,6 +5033,7 @@
         "agent": "Your colleagues will see your listings, and you will see theirs. Your leads, shortlists and documents stay yours alone. You can leave at any time.",
         "viewer": "You will read the listings of the agency and change nothing in your workspace while you are in it. Your colleagues will see your listings too. You can leave at any time."
       },
+      "ownerSees": "Whoever owns the agency also sees your e-mail address and your figures: how many leads and deals you have.",
       "accept": "Join the agency",
       "dead": {
         "title": "This link does not work any more",

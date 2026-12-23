@@ -87,7 +87,7 @@ stay with the agent they belong to.
 | Reads the listings of colleagues | yes | yes | yes |
 | Works with their own listings, shortlists and leads | yes | yes | reads only |
 | Makes links, changes roles, takes people out, closes the agency | yes | no | no |
-| Reads the figures of the whole team | yes | no | no |
+| Reads the figures of the whole team, and the e-mail addresses in it | yes | no | no |
 
 An installation has one agency, and whoever runs the installation opens it: put your
 address into `ADMIN_EMAILS`, sign in, start as an agent and open **Agency** in the

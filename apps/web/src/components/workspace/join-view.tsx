@@ -76,6 +76,7 @@ export function JoinView({ token }: { token: string }) {
           <p className="m-0 mt-6 max-w-2xl text-app text-foreground">
             {t(`whatHappens.${offered.role}`)}
           </p>
+          <p className="m-0 mt-3 max-w-2xl text-app text-foreground">{t('ownerSees')}</p>
           <div className="mt-6 flex flex-col items-start gap-3">
             <Button onClick={accept} disabled={busy}>
               {t('accept')}

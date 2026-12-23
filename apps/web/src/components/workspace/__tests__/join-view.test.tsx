@@ -25,11 +25,12 @@ beforeEach(() => {
   jest.mocked(seeInvitation).mockResolvedValue({ agency_name: 'Dom i Klucz', role: 'agent' });
 });
 
-it('says what the colleagues will see before it is accepted', async () => {
+it('says what the colleagues and the owner will see before it is accepted', async () => {
   const { container } = render(<JoinView token="secret" />);
 
   expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Join Dom i Klucz');
   expect(screen.getByText(/Your colleagues will see your listings/)).toBeInTheDocument();
+  expect(screen.getByText(/owns the agency also sees your e-mail address/)).toBeInTheDocument();
   expect(joinAgency).not.toHaveBeenCalled();
   await checkA11y(container);
 

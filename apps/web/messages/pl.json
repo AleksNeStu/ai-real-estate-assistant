@@ -5033,6 +5033,7 @@
         "agent": "Koledzy zobaczą Twoje oferty, a Ty ich. Leady, listy dla klientów i dokumenty zostają tylko Twoje. Możesz odejść w każdej chwili.",
         "viewer": "Będziesz czytać oferty biura, a w swoim miejscu pracy niczego nie zmienisz, dopóki w nim jesteś. Koledzy też zobaczą Twoje oferty. Możesz odejść w każdej chwili."
       },
+      "ownerSees": "Właściciel biura widzi też Twój adres e-mail i Twoje wyniki: ile masz leadów i transakcji.",
       "accept": "Dołącz do biura",
       "dead": {
         "title": "Ten link już nie działa",
