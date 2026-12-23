@@ -5,12 +5,14 @@ appeared, a new column never did, and the migrations could not run at all,
 because the project's own `alembic` folder hid the library of that name.
 """
 
+import asyncio
 import sqlite3
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from db import database, migrate
 from db.models import User
@@ -104,6 +106,18 @@ async def test_a_restart_changes_nothing_and_makes_no_copy(deployment):
 
     assert _query(deployment, "SELECT name, sql FROM sqlite_master ORDER BY name") == before
     assert not deployment.with_name("auth.db.before-upgrade").exists()
+
+
+async def test_processes_that_start_together_upgrade_once(deployment):
+    """Two workers on one file both saw it empty, and the second one died."""
+    url = str(database.get_database_url())
+    engines = [create_async_engine(url) for _ in range(3)]
+
+    await asyncio.gather(*(migrate.upgrade_schema(engine, url) for engine in engines))
+
+    assert _version(deployment) == migrate.head()
+    for engine in engines:
+        await engine.dispose()
 
 
 async def test_a_database_behind_the_latest_version_is_moved_forward(deployment):

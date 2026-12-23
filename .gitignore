@@ -320,6 +320,8 @@ desktop.ini
 *.db
 # The copy a schema upgrade makes
 *.before-upgrade
+# The file that lets one process upgrade a database at a time
+*.upgrade-lock
 
 # Generated files
 *.generated.*

@@ -47,6 +47,8 @@ OPTIONAL_LINK = "c4d8f2a1b7e9"  # pragma: allowlist secret - a revision id
 
 # Any number will do, as long as every replica asks for the same one.
 _LOCK_ID = 7_201_455
+# How long a process waits for another one to finish the upgrade of a SQLite file.
+_LOCK_SECONDS = 600
 
 
 class SchemaIsBehind(RuntimeError):
@@ -148,9 +150,33 @@ def _copy_sqlite(source: Path) -> None:
     logger.info("The database was copied to %s before the upgrade.", target.name)
 
 
+def _wait_for_file(path: Path) -> sqlite3.Connection:
+    """Hold the lock of this file until the connection closes.
+
+    It is a database of its own because the migrations write to the real one
+    from other connections. The lock ends with the process, even a killed one.
+    """
+    lock = sqlite3.connect(
+        path, timeout=_LOCK_SECONDS, isolation_level=None, check_same_thread=False
+    )
+    try:
+        lock.execute("BEGIN EXCLUSIVE")
+    except sqlite3.Error:
+        lock.close()
+        raise
+    return lock
+
+
 @asynccontextmanager
 async def _one_replica_at_a_time(engine: AsyncEngine) -> AsyncGenerator[None, None]:
     """Replicas start together; one upgrades and the others wait for it."""
+    if engine.dialect.name == "sqlite":
+        lock = await asyncio.to_thread(_wait_for_file, Path(f"{engine.url.database}.upgrade-lock"))
+        try:
+            yield
+        finally:
+            lock.close()
+        return
     if engine.dialect.name != "postgresql":
         yield
         return
