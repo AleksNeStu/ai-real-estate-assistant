@@ -113,9 +113,17 @@ client is there once, with every reason. Who waits comes first.
 - The answer starts as a draft made of the message and the listing. No model writes it.
   Change it, open it in your own mail or copy it. The application sends nothing; what you
   wrote stays on the card.
+- Under *Looks for* you say once what the client wants. The listings that keep every
+  limit are shown with the reasons, yours and those of your colleagues.
+  - A listing that misses one limit by a little is shown apart, with by how much: up to
+    a tenth of the price or the area, one room, or one thing it must have. So is one that
+    does not say: a missing price is a question and not a match.
+  - What the client would like decides the order and hides nothing.
+  - Tick what suits and create a shortlist. It belongs to the client, and their card says
+    what was sent and what they like. A "yes" puts them on *Today*.
 - A client is found by a name, an address or a number, with accents or without.
-- Only you read your clients, also in an agency. Deleting one deletes the notes and
-  everything they sent.
+- Only you read your clients, also in an agency. Deleting one deletes the notes,
+  their shortlists and everything they sent.
 
 ### An Agency
 

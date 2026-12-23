@@ -26,6 +26,7 @@ const VISITOR = `jan-${RUN}@example.com`;
 
 test('a visitor writes to an agent and is on the list until something is planned', async ({
   page,
+  browser,
   request,
 }) => {
   test.setTimeout(270_000);
@@ -106,6 +107,57 @@ test('a visitor writes to an agent and is on the list until something is planned
     await page.getByRole('button', { name: 'Add the note' }).click();
     await expect(page.getByTestId('note')).toHaveCount(2);
     await looksRight(page, 'the card of a client');
+  });
+
+  await test.step('what fits the client is found, sent and answered', async () => {
+    const mark = (await page.context().cookies()).find(({ name }) => name === 'csrf_token');
+    const flat = { property_type: 'apartment', listing_type: 'sale', city: 'Kraków', currency: 'PLN' };
+    for (const facts of [
+      { ...flat, title: 'Fits', price: 600_000, rooms: 3, has_elevator: true },
+      { ...flat, title: 'A little dear', price: 690_000, rooms: 3, has_elevator: true },
+      { ...flat, title: 'Far too dear', price: 990_000, rooms: 3, has_elevator: true },
+    ]) {
+      const made = await page.request.post(`${API}/me/properties`, {
+        headers: { 'X-CSRF-Token': mark?.value ?? '' },
+        data: facts,
+      });
+      expect(made.status()).toBe(201);
+    }
+    await page.getByRole('button', { name: 'Say what they look for' }).click();
+    const dialog = page.getByRole('dialog');
+    await looksRight(page, 'the form of what they look for');
+    await dialog.getByLabel('Price up to').fill('650000');
+    await dialog.getByLabel('Cities').fill('krakow');
+    await dialog.getByLabel('Elevator').selectOption('must');
+    await dialog.getByRole('button', { name: 'Save and find' }).click();
+    await expect(page.getByTestId('match')).toHaveCount(1);
+    await expect(page.getByTestId('match')).toContainText('Fits');
+    await expect(page.getByTestId('near-match')).toHaveCount(1);
+    await expect(page.getByTestId('near-match')).toContainText(/40,000.*over the limit/);
+    await looksRight(page, 'the matches');
+
+    await page.getByRole('checkbox', { name: 'Fits' }).check();
+    await page.getByRole('button', { name: 'Create a shortlist' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jan Nowak');
+    await page.getByRole('button', { name: 'Copy the link' }).click();
+    const link = await page.getByTestId('shortlist-link').getAttribute('href');
+    const street = await browser.newContext();
+    const visitor = await street.newPage();
+    await visitor.goto(link ?? '');
+    await visitor.getByRole('button', { name: /I like it/ }).click();
+    await expect(visitor.getByRole('button', { name: /I like it/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await street.close();
+
+    await page.goto(`${FRONTEND_URL}/en/workspace/today`);
+    await expect(waiting).toContainText('Likes 1 listing you sent');
+    await looksRight(page, 'a yes on the list for today');
+    await waiting.getByRole('button', { name: /^Done, plan/ }).click();
+    await page.getByRole('dialog').getByLabel('Next step').fill('Prepare the offer');
+    await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Nothing waits for you today')).toBeVisible();
   });
 
   await test.step('a client is added by hand', async () => {

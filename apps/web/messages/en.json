@@ -5000,7 +5000,8 @@
       "liked": "The client likes it",
       "likedOn": "The client likes it, {date}",
       "noAnswer": "No answer yet",
-      "empty": "The listings of this shortlist were deleted."
+      "empty": "The listings of this shortlist were deleted.",
+      "backToClient": "Back to the client"
     },
     "agency": {
       "title": "Agency",
@@ -5164,7 +5165,8 @@
         "viewing": "Viewing: {when}",
         "step": "Planned for today",
         "late": "{days, plural, one {Planned for yesterday} other {# days late}}",
-        "undecided": "Nothing is decided yet. Say what happens next."
+        "undecided": "Nothing is decided yet. Say what happens next.",
+        "liked": "{count, plural, one {Likes # listing you sent} other {Likes # listings you sent}}"
       }
     },
     "clients": {
@@ -5223,7 +5225,7 @@
       "answerSent": "Your answer",
       "delete": "Delete the client",
       "deleteTitle": "Delete {name}?",
-      "deleteHint": "The card, the notes, and every message and viewing they asked for are deleted. This cannot be undone.",
+      "deleteHint": "The card, the notes, their shortlists, and every message and viewing they asked for are deleted. This cannot be undone.",
       "nobodyFound": "Nobody was found"
     },
     "answer": {
@@ -5246,6 +5248,48 @@
       "question": "When would it suit you to talk?",
       "regards": "Best regards",
       "signed": "Best regards\n{agent}"
+    },
+    "wants": {
+      "section": "Looks for",
+      "ask": "Say what they look for",
+      "change": "Change",
+      "nothing": "Ask once what they look for, and the listings that fit are found here every time.",
+      "title": "What they look for",
+      "hint": "A field left empty is no limit.",
+      "save": "Save and find",
+      "crossed": "The lower limit is above the upper one.",
+      "max_price": "Price up to",
+      "min_area": "Area from, m²",
+      "max_area": "Area up to, m²",
+      "min_rooms": "Rooms from",
+      "max_rooms": "Rooms up to",
+      "cities": "Cities",
+      "citiesHint": "Any of them, with commas between.",
+      "districts": "Districts they would like",
+      "districtsHint": "These come first. Others are shown too.",
+      "not_districts": "Districts ruled out",
+      "not_districtsHint": "Nothing from there is shown.",
+      "typesHint": "Any of the ticked ones. None ticked: all.",
+      "either": "No matter",
+      "nice": "Would like",
+      "must": "Must have",
+      "from": "from {value}",
+      "upTo": "up to {value}"
+    },
+    "matches": {
+      "found": "{count, plural, one {# listing fits} other {# listings fit}}",
+      "nothingFits": "Nothing keeps every limit",
+      "near": "{count, plural, one {# comes close} other {# come close}}",
+      "nearHint": "One limit is missed by a little, or the listing does not say. Worth a question.",
+      "fits": "Fits: {facts}",
+      "wishes": "Also wanted: {facts}",
+      "over": "{fact}: {by} over the limit",
+      "under": "{fact}: {by} under the limit",
+      "no": "{fact}: no",
+      "unstated": "{fact}: not stated",
+      "currency": "Price in another currency",
+      "sent": "Sent already",
+      "liked": "The client likes it"
     }
   },
   "shortlist": {

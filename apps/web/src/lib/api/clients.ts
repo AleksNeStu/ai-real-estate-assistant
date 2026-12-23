@@ -9,8 +9,10 @@ import type {
   ClientContact,
   ClientCreate,
   ClientListResponse,
+  ClientMatches,
   ClientNote,
   ClientStatus,
+  ClientWants,
   NextStep,
   Today,
 } from '../types';
@@ -44,6 +46,13 @@ export const deleteClient = (id: string) => send<void>(card(id), 'DELETE');
 
 export const planNextStep = (id: string, step: NextStep) =>
   send<Client>(`${card(id)}/next-step`, 'PUT', step);
+
+/** What they look for. It replaces what was there. */
+export const setClientWants = (id: string, wants: ClientWants) =>
+  send<Client>(`${card(id)}/wants`, 'PUT', wants);
+
+/** What fits them, from the agent and from colleagues. */
+export const getClientMatches = (id: string) => send<ClientMatches>(`${card(id)}/matches`);
 
 /** Take the messages of a client off the list, and say what happens next. */
 export const answerClient = (id: string, answer: ClientAnswer) =>

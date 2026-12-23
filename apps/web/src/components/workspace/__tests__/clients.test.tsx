@@ -4,7 +4,7 @@ import { useCapabilities } from '@/hooks/useCapabilities';
 import * as api from '@/lib/api';
 import { checkA11y } from '@/lib/axe-helper';
 import { dayAhead, localDay } from '@/lib/day';
-import type { Client, ClientSummary, Today } from '@/lib/types';
+import type { Client, ClientMatches, ClientSummary, ClientWants, Today } from '@/lib/types';
 
 import { ClientView } from '../client-view';
 import { ClientsView } from '../clients-view';
@@ -26,14 +26,17 @@ jest.mock('@/lib/api', () => ({
   addClientNote: jest.fn(),
   answerClient: jest.fn(),
   createClient: jest.fn(),
+  createShortlist: jest.fn(),
   deleteClient: jest.fn(),
   deleteClientNote: jest.fn(),
   getAgency: jest.fn(),
   getClient: jest.fn(),
+  getClientMatches: jest.fn(),
   getProperty: jest.fn(),
   getToday: jest.fn(),
   listClients: jest.fn(),
   planNextStep: jest.fn(),
+  setClientWants: jest.fn(),
   updateAppointment: jest.fn(),
   updateClient: jest.fn(),
 }));
@@ -80,8 +83,42 @@ const today: Today = {
     { client: ewa, reasons: [{ kind: 'step', days_late: 3 }] },
   ],
 };
+const wants: ClientWants = {
+  listing_type: 'sale',
+  property_types: ['apartment'],
+  cities: ['Kraków'],
+  districts: ['Kazimierz'],
+  not_districts: ['Nowa Huta'],
+  max_price: 650_000,
+  currency: 'PLN',
+  min_area: 45,
+  max_area: null,
+  min_rooms: 2,
+  max_rooms: 3,
+  must: ['has_elevator'],
+  nice: ['has_balcony'],
+};
+const flat = (id: string, title: string) => ({ id, title, city: 'Kraków', price: 600_000, photos: [] });
+const asIs = { fits: [], wishes: [], misses: [], sent: false, liked: false };
+const matches: ClientMatches = {
+  matches: [
+    { ...asIs, property: flat('p1', 'Mine'), fits: ['city', 'price'], wishes: ['has_balcony'], liked: true, sent: true },
+    { ...asIs, property: { ...flat('p2', 'Of Ben'), agent_name: 'Ben' }, sent: true },
+  ],
+  near: [
+    { ...asIs, property: flat('p3', 'Dear'), misses: [{ fact: 'price', why: 'over', by: 20_000 }] },
+    { ...asIs, property: flat('p4', 'Small'), misses: [{ fact: 'area_sqm', why: 'under', by: 2.5 }] },
+    { ...asIs, property: flat('p5', 'Silent'), misses: [{ fact: 'has_elevator', why: 'unstated' }] },
+    { ...asIs, property: flat('p6', 'Stairs'), misses: [{ fact: 'has_elevator', why: 'no' }] },
+    { ...asIs, property: flat('p7', 'Euro'), misses: [{ fact: 'price', why: 'currency' }] },
+  ],
+  matches_total: 2,
+  near_total: 5,
+};
 const card: Client = {
   ...jan,
+  wants: null,
+  shortlists: [],
   notes: [
     { id: 'n1', kind: 'answer', text: 'It is free', created_at: '2026-12-21T10:00:00Z' },
     { id: 'n2', kind: 'note', text: 'Has a dog', created_at: '2026-12-20T10:00:00Z' },
@@ -98,6 +135,7 @@ beforeEach(() => {
   mocked.getToday.mockResolvedValue(today);
   mocked.getClient.mockResolvedValue(card);
   mocked.listClients.mockResolvedValue({ items: [jan, ewa], total: 3 });
+  mocked.getClientMatches.mockResolvedValue(matches);
   mocked.getProperty.mockRejectedValue(new api.ApiError('gone', 404));
 });
 
@@ -187,6 +225,17 @@ describe('Today', () => {
     mocked.updateAppointment.mockRejectedValue(new api.ApiError('x', 0));
     fireEvent.click(button(/^Decline/));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('tells that the client said yes, and leads to the shortlist', async () => {
+    const liked = { id: 's1', name: 'For Ewa', shared: true, property_count: 3, liked_count: 2 };
+    const reasons = [{ kind: 'liked' as const, liked }];
+    mocked.getToday.mockResolvedValue({ ...today, items: [{ client: ewa, reasons }] });
+    render(<TodayView />);
+
+    expect(await screen.findByText('Likes 2 listings you sent')).toBeInTheDocument();
+    expect(screen.getByText('For Ewa')).toHaveAttribute('href', '/workspace/shortlists/s1');
+    expect(button(/^Done, plan/)).toBeInTheDocument();
   });
 
   it('says when nobody waits, and until when', async () => {
@@ -351,5 +400,115 @@ describe('The card', () => {
 
     await screen.findAllByTestId('note');
     await waitFor(() => expect(screen.queryByRole('button')).not.toBeInTheDocument());
+  });
+});
+
+describe('What a client looks for', () => {
+  const open = (change: Partial<Client> = {}) => {
+    mocked.getClient.mockResolvedValue({ ...card, ...change });
+    return render(<ClientView id="c1" />);
+  };
+
+  it('is asked once, and nothing is looked up before', async () => {
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Say what they look for' }));
+    expect(mocked.getClientMatches).not.toHaveBeenCalled();
+    type('Price up to', '650000');
+    type('Cities', ' Kraków, Wieliczka ;');
+    type('Districts ruled out', 'Nowa Huta');
+    type('Rooms from', '2');
+    type('Balcony', 'nice');
+    type('Elevator', 'must');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'House' }));
+    save('Save and find');
+
+    await waitFor(() => expect(mocked.getClient).toHaveBeenCalledTimes(2));
+    expect(mocked.setClientWants).toHaveBeenCalledWith('c1', {
+      listing_type: 'sale',
+      property_types: ['house'],
+      cities: ['Kraków', 'Wieliczka'],
+      districts: [],
+      not_districts: ['Nowa Huta'],
+      max_price: 650_000,
+      currency: 'PLN',
+      min_area: null,
+      max_area: null,
+      min_rooms: 2,
+      max_rooms: null,
+      must: ['has_elevator'],
+      nice: ['has_balcony'],
+    });
+  });
+
+  it('is shown again in the form, and limits that cross are not sent', async () => {
+    open({ wants });
+    fireEvent.click(await screen.findByRole('button', { name: 'Change: Looks for' }));
+    expect(field('Cities').value).toBe('Kraków');
+    expect(field('Elevator').value).toBe('must');
+    expect(screen.getByRole('checkbox', { name: 'Apartment' })).toBeChecked();
+    type('Rooms from', '4');
+    save('Save and find');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('above the upper one');
+    expect(mocked.setClientWants).not.toHaveBeenCalled();
+  });
+
+  it('finds what fits and what comes close, each with why', async () => {
+    const { container } = open({ wants });
+
+    const [mine, bens] = await screen.findAllByTestId('match');
+    expect(screen.getByText('2 listings fit')).toBeInTheDocument();
+    expect(mine).toHaveTextContent('Fits: City, Price');
+    expect(mine).toHaveTextContent('Also wanted: Balcony');
+    expect(mine).toHaveTextContent('The client likes it');
+    expect(bens).toHaveTextContent('Ben');
+    expect(bens).toHaveTextContent('Sent already');
+    const near = screen.getAllByTestId('near-match').map((line) => line.textContent);
+    expect(near[0]).toMatch(/Price: .*20,000.* over the limit/);
+    expect(near[1]).toContain('Area, m²: 2.5 under the limit');
+    expect(near[2]).toContain('Elevator: not stated');
+    expect(near[3]).toContain('Elevator: no');
+    expect(near[4]).toContain('Price in another currency');
+    const said = screen.getByText('Must have').closest('dl');
+    expect(said).toHaveTextContent('Area, m²from 45');
+    expect(said).toHaveTextContent('Rooms2–3');
+    await checkA11y(container);
+  });
+
+  it('makes a shortlist for the client of what is ticked', async () => {
+    mocked.createShortlist.mockResolvedValue({ id: 's9' } as never);
+    open({ wants });
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Mine' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Dear' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Of Ben' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Of Ben' }));
+    fireEvent.click(button('Create a shortlist'));
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/en/workspace/shortlists/s9'));
+    expect(mocked.createShortlist).toHaveBeenCalledWith({
+      name: 'Jan Nowak',
+      property_ids: ['p1', 'p3'],
+      client_id: 'c1',
+    });
+  });
+
+  it('says when nothing fits, and when it could not be looked up', async () => {
+    mocked.getClientMatches.mockResolvedValue({ matches: [], near: [], matches_total: 0, near_total: 0 });
+    const { unmount } = open({ wants });
+    expect(await screen.findByText('Nothing keeps every limit')).toBeInTheDocument();
+    unmount();
+
+    mocked.getClientMatches.mockRejectedValue(new api.ApiError('x', 0));
+    open({ wants });
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('shows the shortlists made for them', async () => {
+    const made = { id: 's1', name: 'For Jan', shared: true, property_count: 3, liked_count: 1 };
+    open({ shortlists: [made] });
+
+    const line = (await screen.findByText('For Jan')).closest('a');
+    expect(line).toHaveAttribute('href', '/workspace/shortlists/s1');
+    expect(line).toHaveTextContent('3 listings · 1 liked · link is on');
   });
 });

@@ -34,6 +34,8 @@ it('names the client in the address and says the rest in the body', () => {
   void clients.addClientNote('1', 'Hi');
   void clients.deleteClientNote('1', '2');
   void clients.deleteClient('1');
+  void clients.setClientWants('1', { cities: [] } as never);
+  void clients.getClientMatches('1');
 
   expect(send.mock.calls).toEqual([
     ['/me/clients/a%2Fb'],
@@ -44,5 +46,7 @@ it('names the client in the address and says the rest in the body', () => {
     ['/me/clients/1/notes', 'POST', { text: 'Hi' }],
     ['/me/clients/1/notes/2', 'DELETE'],
     ['/me/clients/1', 'DELETE'],
+    ['/me/clients/1/wants', 'PUT', { cities: [] }],
+    ['/me/clients/1/matches'],
   ]);
 });

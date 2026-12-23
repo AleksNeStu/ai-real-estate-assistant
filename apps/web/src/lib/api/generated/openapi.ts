@@ -1096,6 +1096,30 @@ export interface ClientListResponse {
   total: number;
 }
 
+/** A property for the client, with what speaks for it and against it. */
+export interface ClientMatch {
+  /** `agent_name` is set when it is a colleague's */
+  property: ColleaguePropertyResponse;
+  /** The limits it keeps */
+  fits: string[];
+  /** The wishes it grants */
+  wishes: string[];
+  /** Empty for a match */
+  misses: MatchMiss[];
+  /** It is in a shortlist made for them */
+  sent: boolean;
+  liked: boolean;
+}
+
+export interface ClientMatchesResponse {
+  /** They keep every limit */
+  matches: ClientMatch[];
+  /** One limit is missed by a little, or the listing does not say */
+  near: ClientMatch[];
+  matches_total: number;
+  near_total: number;
+}
+
 export interface ClientNoteCreate {
   text: string;
 }
@@ -1121,6 +1145,19 @@ export interface ClientResponse {
   notes: ClientNoteResponse[];
   enquiries: ClientEnquiry[];
   viewings: ClientViewing[];
+  /** Null while nobody has asked */
+  wants?: ClientWants | null;
+  shortlists: ClientShortlist[];
+}
+
+/** A shortlist made for the client, and how much of it they like. */
+export interface ClientShortlist {
+  id: string;
+  name: string;
+  shared: boolean;
+  property_count: number;
+  liked_count: number;
+  created_at: string;
 }
 
 export interface ClientSummary {
@@ -1149,6 +1186,29 @@ export interface ClientViewing {
   proposed_datetime: string;
   confirmed_datetime?: string | null;
   notes?: string | null;
+}
+
+/** What a client looks for: limits nobody bends, and wishes that decide the order. */
+export interface ClientWants {
+  listing_type?: ListingType;
+  /** Any of them. None: anywhere */
+  cities?: string[];
+  /** Ruled out */
+  not_districts?: string[];
+  /** Any of them */
+  property_types?: PropertyType[];
+  max_price?: number | null;
+  currency?: "PLN" | "EUR" | "USD" | "GBP" | "CZK" | "UAH";
+  min_area?: number | null;
+  max_area?: number | null;
+  min_rooms?: number | null;
+  max_rooms?: number | null;
+  /** Not without them */
+  must?: ("has_balcony" | "has_garden" | "has_elevator" | "has_parking" | "has_garage" | "is_furnished")[];
+  /** A wish */
+  districts?: string[];
+  /** Wishes */
+  nice?: ("has_balcony" | "has_garden" | "has_elevator" | "has_parking" | "has_garage" | "is_furnished")[];
 }
 
 /** Schema for a coaching insight. */
@@ -2455,6 +2515,13 @@ export interface MarketTrendsResponse {
   sample_size?: number;
 }
 
+export interface MatchMiss {
+  fact: string;
+  why: "over" | "under" | "no" | "unstated" | "currency";
+  /** By how much, in the unit of the fact */
+  by?: number | null;
+}
+
 /** Generic message response. */
 export interface MessageResponse {
   detail?: string | null;
@@ -3706,7 +3773,10 @@ export interface SheetRowError {
 export interface ShortlistCreate {
   /** Who it is for. The client never sees it. */
   name: string;
+  /** The agent's own, or those of colleagues */
   property_ids: string[];
+  /** The client it is made for */
+  client_id?: string | null;
 }
 
 /** One property of a shortlist, for the agent. */
@@ -3729,6 +3799,7 @@ export interface ShortlistResponse {
   share_token?: string | null;
   items: ShortlistItemResponse[];
   created_at: string;
+  client_id?: string | null;
 }
 
 /** The secret part of a shortlist's link. */
@@ -4085,11 +4156,13 @@ export interface TodayItem {
 
 /** Why a client is on the list. The one thing it names is filled in. */
 export interface TodayReason {
-  kind: "enquiry" | "viewing_request" | "viewing" | "step";
+  kind: "enquiry" | "viewing_request" | "viewing" | "liked" | "step";
   enquiry?: ClientEnquiry | null;
   viewing?: ClientViewing | null;
   /** Of a step: how long ago it was due */
   days_late?: number;
+  /** The shortlist the client said yes in since something was planned */
+  liked?: ClientShortlist | null;
 }
 
 export interface TodayResponse {

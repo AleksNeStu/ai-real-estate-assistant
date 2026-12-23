@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   always has a next step and a day for it: an answer without one is not saved. The
   answer starts as a draft made of what is on the page, and leaves from the agent's own
   mail. Nobody else in the agency reads a client. It replaces the inbox on *Leads*.
+- **What fits a client.** Say once what a client looks for, and their card shows the
+  listings that keep every limit, from the agent and from colleagues, each with why. The
+  ones that miss one limit by a little, or do not say, are apart, with what to ask. No
+  model decides. Tick what suits and it is a shortlist for that client, a colleague's
+  listing included; what they like appears on *Today*.
 - **A sheet is shown before it comes in**: what each column is read as, how many
   listings are new, and each row that would stay out. A column nobody knows by its
   name is told what it holds.

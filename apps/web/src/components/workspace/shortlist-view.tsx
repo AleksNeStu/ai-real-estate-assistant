@@ -90,10 +90,10 @@ export function ShortlistView({ id }: { id: string }) {
   return (
     <div className={pageShellClass('app', true)}>
       <Link
-        href={`/${locale}/workspace`}
+        href={`/${locale}/workspace${shortlist.client_id ? `/clients/${shortlist.client_id}` : ''}`}
         className="mb-4 self-start py-1 text-app text-muted-foreground underline underline-offset-4 hover:text-foreground"
       >
-        {t('back')}
+        {shortlist.client_id ? t('backToClient') : t('back')}
       </Link>
       <PageHeader
         title={<span className="break-words">{shortlist.name}</span>}

@@ -33,6 +33,8 @@
 | **Record key** | In a file of agent properties: which property a row was when it went out. | The agent's own number, which can change. |
 | **Shortlist** | The agent properties an agent picked for one client, behind one link. The client opens the link without an account and says what they **like**; the agent takes the link back when they want. | A **collection** — a user's own folder of favourites, which nobody else opens. |
 | **Client** | Somebody an agent works for, on a card only that agent reads. An **enquiry** or a request for a viewing opens the card by itself, found by the e-mail address; the agent adds the others. A client is *open*, *won* or *lost*. | A **lead** — a visitor of the site, found by a cookie and given a score. A **user**: a client needs no account. |
+| **Wants** | What a client looks for: limits (offer, cities, types, price, area, rooms, what it must have, districts ruled out) and wishes (districts and extras they would like). The interface calls it *Looks for*. | **Buyer memory** — what the assistant learned about a buyer who has an account. An agent does not read it. |
+| **Match** | A listing that keeps every limit of a client. A **near match** misses one limit by at most a tenth (one room for rooms), or does not say whether it keeps one. Wishes decide the order, then the lower price. | A search result: a search has no near ones and gives no reasons. |
 | **Next step** | What an agent does next for an open client, and the day. The database refuses an open client without the day. Until the agent decides, a new enquiry has today as its day and no words. | A **viewing**, which has an hour and was asked for by the client. |
 | **Today** | The clients an agent has to do something for on this day, each once, with every reason: an enquiry without an answer, a viewing asked for, a viewing on this day, a next step that is due. | The saved-search digest. |
 | **Deal** | A transaction an agent closed, with its **commission**. | A deed. A deal is commercial; a deed is a register entry. |
@@ -62,6 +64,7 @@
 | Photo of an agent property | `AgentPropertyPhoto` · `agent_property_photos` | `listing-photos.tsx`, `photo-gallery.tsx` | `/api/v1/me/properties/{id}/photos` |
 | Shortlist · its lines | `Shortlist` · `shortlists`, `ShortlistItem` · `shortlist_items` | `shortlist-view.tsx`, `shared-shortlist.tsx` | `/api/v1/shortlists` |
 | Client · note | `Client` · `clients`, `ClientNote` · `client_notes` | `clients-view.tsx`, `client-view.tsx` | `/api/v1/me/clients` |
+| Wants · match | `Client.wants` (`services/matching.py`) | `wants-dialog.tsx`, `client-matches.tsx` | `/api/v1/me/clients/{id}/wants`, `/matches` |
 | Today | — (`services/today.py`) | `today-view.tsx` | `/api/v1/me/today` |
 | Agent listing | `AgentListing` · `agent_listings` | `agent-listings-ledger.tsx` | `/api/v1/agents` |
 | Agent inquiry | `AgentInquiry` · `agent_inquiries` | `contact-agent-form.tsx` | `/api/v1/agents` |

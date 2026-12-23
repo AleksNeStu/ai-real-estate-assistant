@@ -5000,7 +5000,8 @@
       "liked": "Podoba się klientowi",
       "likedOn": "Podoba się klientowi, {date}",
       "noAnswer": "Jeszcze bez odpowiedzi",
-      "empty": "Oferty z tej listy zostały usunięte."
+      "empty": "Oferty z tej listy zostały usunięte.",
+      "backToClient": "Wróć do klienta"
     },
     "agency": {
       "title": "Biuro",
@@ -5164,7 +5165,8 @@
         "viewing": "Prezentacja: {when}",
         "step": "Zaplanowane na dzisiaj",
         "late": "{days, plural, one {Zaplanowane na wczoraj} few {# dni po terminie} many {# dni po terminie} other {# dnia po terminie}}",
-        "undecided": "Nic jeszcze nie ustalono. Zapisz, co dalej."
+        "undecided": "Nic jeszcze nie ustalono. Zapisz, co dalej.",
+        "liked": "{count, plural, one {Podoba się # wysłana oferta} few {Podobają się # wysłane oferty} many {Podoba się # wysłanych ofert} other {Podoba się # wysłanej oferty}}"
       }
     },
     "clients": {
@@ -5223,7 +5225,7 @@
       "answerSent": "Twoja odpowiedź",
       "delete": "Usuń klienta",
       "deleteTitle": "Usunąć: {name}?",
-      "deleteHint": "Usunięte zostaną karta, notatki oraz wszystkie wiadomości i prośby o prezentację. Tego nie da się cofnąć.",
+      "deleteHint": "Usunięte zostaną karta, notatki, listy ofert oraz wszystkie wiadomości i prośby o prezentację. Tego nie da się cofnąć.",
       "nobodyFound": "Nikogo nie znaleziono"
     },
     "answer": {
@@ -5246,6 +5248,48 @@
       "question": "Kiedy możemy porozmawiać?",
       "regards": "Pozdrawiam",
       "signed": "Pozdrawiam\n{agent}"
+    },
+    "wants": {
+      "section": "Czego szuka",
+      "ask": "Zapisz, czego szuka",
+      "change": "Zmień",
+      "nothing": "Zapytaj raz, czego szuka, a pasujące oferty znajdą się tu za każdym razem.",
+      "title": "Czego szuka",
+      "hint": "Puste pole to brak ograniczenia.",
+      "save": "Zapisz i znajdź",
+      "crossed": "Dolna granica jest wyższa niż górna.",
+      "max_price": "Cena do",
+      "min_area": "Powierzchnia od, m²",
+      "max_area": "Powierzchnia do, m²",
+      "min_rooms": "Pokoje od",
+      "max_rooms": "Pokoje do",
+      "cities": "Miasta",
+      "citiesHint": "Dowolne z nich, po przecinku.",
+      "districts": "Preferowane dzielnice",
+      "districtsHint": "Te są pierwsze. Inne też widać.",
+      "not_districts": "Dzielnice wykluczone",
+      "not_districtsHint": "Stamtąd nic nie pokażemy.",
+      "typesHint": "Dowolny z zaznaczonych. Bez zaznaczenia: wszystkie.",
+      "either": "Obojętnie",
+      "nice": "Mile widziane",
+      "must": "Konieczne",
+      "from": "od {value}",
+      "upTo": "do {value}"
+    },
+    "matches": {
+      "found": "{count, plural, one {Pasuje # oferta} few {Pasują # oferty} many {Pasuje # ofert} other {Pasuje # oferty}}",
+      "nothingFits": "Żadna oferta nie spełnia wszystkich warunków",
+      "near": "{count, plural, one {# jest blisko} few {# są blisko} many {# jest blisko} other {# jest blisko}}",
+      "nearHint": "Jeden warunek przekroczony nieznacznie albo oferta tego nie podaje. Warto zapytać.",
+      "fits": "Pasuje: {facts}",
+      "wishes": "Dodatkowo: {facts}",
+      "over": "{fact}: {by} ponad limit",
+      "under": "{fact}: {by} poniżej limitu",
+      "no": "{fact}: brak",
+      "unstated": "{fact}: nie podano",
+      "currency": "Cena w innej walucie",
+      "sent": "Już wysłano",
+      "liked": "Klientowi się podoba"
     }
   },
   "shortlist": {

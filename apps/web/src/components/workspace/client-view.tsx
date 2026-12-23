@@ -19,11 +19,13 @@ import { cn } from '@/lib/utils';
 
 import { AnswerDialog } from './answer-dialog';
 import { ClientDialog } from './client-dialog';
+import { Matches } from './client-matches';
 import { AboutListing, Contacts, ViewingAnswer } from './client-parts';
 import { Step } from './clients-view';
 import { FailureNote, LoadFailure } from './failure';
 import { Field, FIELD_CLASS } from './fields';
 import { StepDialog } from './step-fields';
+import { WantsDialog } from './wants-dialog';
 
 const WAITING = ['new', 'read'];
 
@@ -31,11 +33,12 @@ const WAITING = ['new', 'read'];
 export function ClientView({ id }: { id: string }) {
   const t = useTranslations('workspace.clients');
   const tCommon = useTranslations('common');
+  const tShortlists = useTranslations('workspace.shortlists');
   const locale = useLocale();
   const { looksOn } = useAgency();
   const [client, setClient] = useState<Client | null>(null);
   const [failed, setFailed] = useState<unknown>(null);
-  const [open, setOpen] = useState<'edit' | 'plan' | 'delete' | ClientEnquiry | null>(null);
+  const [open, setOpen] = useState<'edit' | 'plan' | 'wants' | 'delete' | ClientEnquiry | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -102,6 +105,35 @@ export function ClientView({ id }: { id: string }) {
         </div>
       </section>
 
+      <Matches client={client} looksOn={looksOn} onAsk={() => setOpen('wants')} />
+
+      {client.shortlists.length ? (
+        <section className="mt-10 flex flex-col gap-3" aria-label={tShortlists('title')}>
+          <SectionHeader title={tShortlists('title')} />
+          <ul className="m-0 list-none border-t border-foreground p-0">
+            {client.shortlists.map((shortlist) => (
+              <li key={shortlist.id} className="border-b border-border">
+                <Link
+                  href={`/workspace/shortlists/${shortlist.id}`}
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <span className="min-w-0 break-words text-app font-medium text-foreground">
+                    {shortlist.name}
+                  </span>
+                  <span className="text-label text-muted-foreground">
+                    {[
+                      tShortlists('size', { count: shortlist.property_count }),
+                      tShortlists('liked', { count: shortlist.liked_count }),
+                      shortlist.shared ? tShortlists('linkOn') : tShortlists('linkOff'),
+                    ].join(' · ')}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {client.viewings.length ? (
         <section className="mt-10 flex flex-col gap-3" aria-label={t('viewings')}>
           <SectionHeader title={t('viewings')} />
@@ -162,6 +194,9 @@ export function ClientView({ id }: { id: string }) {
       ) : null}
       {open === 'plan' ? (
         <StepDialog client={client} onClose={() => setOpen(null)} onSaved={done} />
+      ) : null}
+      {open === 'wants' ? (
+        <WantsDialog client={client} onClose={() => setOpen(null)} onSaved={done} />
       ) : null}
       {open === 'delete' ? <DeleteDialog client={client} onClose={() => setOpen(null)} /> : null}
       {open && typeof open === 'object' ? (

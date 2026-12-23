@@ -37,6 +37,7 @@ export function useListingWords() {
     formatPrice(amount, priceCurrency(listing.currency), locale);
 
   return {
+    money,
     title: (listing: PropertyFacts) => listing.title || listing.city || tCard('untitled'),
     price: (listing: PropertyFacts) => {
       if (!listing.price) return tCard('priceOnRequest');

@@ -303,9 +303,11 @@ export {
   deleteClient,
   deleteClientNote,
   getClient,
+  getClientMatches,
   getToday,
   listClients,
   planNextStep,
+  setClientWants,
   updateClient,
 } from './clients';
 

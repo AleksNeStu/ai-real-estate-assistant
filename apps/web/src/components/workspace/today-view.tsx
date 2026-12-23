@@ -148,7 +148,7 @@ function Line({
   const t = useTranslations('workspace.today');
   // One answer is for every message of the client. The oldest one is quoted.
   const waiting = reasons.find((reason) => reason.kind === 'enquiry')?.enquiry;
-  const due = reasons.some((reason) => reason.kind === 'step');
+  const due = reasons.some(({ kind }) => kind === 'step' || kind === 'liked');
 
   return (
     <li className="flex flex-col gap-3 border-b border-border py-4" data-testid="today-client">
@@ -164,7 +164,7 @@ function Line({
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {reasons.map((reason) => (
           <li
-            key={reason.enquiry?.id ?? reason.viewing?.id ?? reason.kind}
+            key={reason.enquiry?.id ?? reason.viewing?.id ?? reason.liked?.id ?? reason.kind}
             className="flex flex-col gap-1"
           >
             <Reason reason={reason} client={client} />
@@ -201,8 +201,24 @@ function Line({
 function Reason({ reason, client }: { reason: TodayReason; client: ClientSummary }) {
   const t = useTranslations('workspace.today.reasons');
   const locale = useLocale();
-  const { kind, enquiry, viewing } = reason;
+  const { kind, enquiry, viewing, liked } = reason;
   const late = reason.days_late ?? 0;
+
+  if (liked) {
+    return (
+      <>
+        <span className="text-app font-medium text-success">
+          {t('liked', { count: liked.liked_count })}
+        </span>
+        <Link
+          href={`/workspace/shortlists/${liked.id}`}
+          className="self-start break-words py-1 text-app text-foreground underline underline-offset-4"
+        >
+          {liked.name}
+        </Link>
+      </>
+    );
+  }
 
   const line = enquiry
     ? t('enquiry', { when: momentInWords(enquiry.created_at, locale) })

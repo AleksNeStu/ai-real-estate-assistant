@@ -149,7 +149,10 @@ export interface SheetPreview {
 
 export interface ShortlistCreate {
   name: string;
+  /** The agent's own, or those of colleagues. */
   property_ids: string[];
+  /** The client it is made for. */
+  client_id?: string | null;
 }
 
 export interface ShortlistItem {
@@ -162,6 +165,7 @@ export interface ShortlistItem {
 export interface Shortlist {
   id: string;
   name: string;
+  client_id?: string | null;
   /** Set while the shortlist has a link. */
   share_token?: string | null;
   items: ShortlistItem[];
