@@ -123,7 +123,8 @@ async def become_agent(
 ):
     """Give the account the workspace of an agent. Asking again changes nothing."""
     start_as_agent(user)
-    await session.flush()
+    # Before the answer: the page reads the account again at once.
+    await session.commit()
     return ProfileResponse.model_validate(user)
 
 

@@ -118,6 +118,9 @@ async def register(
         ip_address=ip_address,
     )
 
+    # Before the answer: the browser asks who it is at once, on another connection.
+    await session.commit()
+
     # Set cookies
     _set_auth_cookies(response, access_token, refresh_token)
 

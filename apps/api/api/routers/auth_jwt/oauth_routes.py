@@ -181,6 +181,9 @@ async def oauth_callback(
         ip_address=ip_address,
     )
 
+    # Before the answer: the browser follows the redirect and asks who it is.
+    await session.commit()
+
     # WHY A REDIRECT AND NOT THE JSON BODY
     #
     # The tokens belong in httpOnly cookies, and that is where they are set.

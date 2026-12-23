@@ -143,6 +143,8 @@ async def test_github_sign_in_creates_the_account_and_the_session(
     assert response.headers["location"] == f"{FRONTEND}/auth/oauth/callback"
     assert "access_token=" in response.headers.get("set-cookie", "")
 
+    # The browser follows the redirect at once: the account has to be there.
+    await db_session.rollback()
     user = (await db_session.execute(select(User))).scalar_one()
     assert user.email == "octo@example.com"
     assert user.is_verified is True

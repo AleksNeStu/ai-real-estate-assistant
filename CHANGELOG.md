@@ -36,6 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A sign-in ends on this site.** The page to go back to was taken from the link as
   it was, so a link to the sign-in could lead to another site. The sign-up and a
   sign-in through Google now go back to the page the visitor came for, too.
+- **A new account is known at once.** The sign-up answered before the account was
+  saved. On a busy server the next request did not find it, and somebody who had just
+  signed up was asked to create an account. The same for the first sign-in through
+  Google and for "Start as an agent".
 - Opening the settings stopped the whole server for up to ten seconds while it looked
   for local model runtimes.
 - Where every visitor of a demo shares one account, that account no longer reads the

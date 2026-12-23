@@ -52,6 +52,22 @@ async def test_an_agent_signs_up_and_sits_down_at_the_desk(client):
     assert (await client.get("/desk")).json() == {"id": user["id"]}
 
 
+async def test_what_the_answer_says_is_saved_before_it_is_given(client, db_session):
+    """The next request of the browser is a tenth of a second away, on a connection of its own.
+
+    An account that was saved after the answer was unknown to that request, and a new
+    agent was asked to create an account.
+    """
+    user_id = (await _sign_up(client))["id"]
+    await db_session.rollback()
+    assert await db_session.get(User, user_id) is not None
+
+    await client.post("/profile/become-agent")
+    await db_session.rollback()
+    db_session.expire_all()
+    assert (await db_session.get(User, user_id)).role == "agent"
+
+
 async def test_the_desk_is_not_for_everybody(client):
     assert (await client.get("/desk")).status_code == 401
     assert (await _sign_up(client))["role"] == "user"
