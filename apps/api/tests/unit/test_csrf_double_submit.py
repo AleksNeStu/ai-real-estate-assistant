@@ -103,6 +103,22 @@ class TestTheCsrfMiddleware:
 
         assert response.status_code == 403
 
+    def test_a_visitor_without_a_session_has_nothing_to_forge(self):
+        """Sign-up, a public search, the answer of somebody who was sent a link."""
+        with _client() as client:
+            assert client.post("/api/v1/thing").status_code == 200
+            # What is left of a session that ended signs nobody in, and must
+            # not stand in the way of signing in again.
+            client.cookies.set("refresh_token", "of-last-week")
+            assert client.post("/api/v1/thing").status_code == 200
+
+    def test_a_session_whose_readable_cookie_is_gone_is_still_checked(self):
+        with _client() as client:
+            client.cookies.set("access_token", "a-session")
+            response = client.post("/api/v1/thing", headers={"X-CSRF-Token": "guess"})
+
+        assert response.status_code == 403
+
     def test_a_safe_method_is_never_checked(self):
         with _client() as client:
             response = client.get("/api/v1/thing")

@@ -4,6 +4,7 @@ Implements double-submit cookie pattern for CSRF protection:
 - Validates X-CSRF-Token header on state-changing requests (POST, PUT, DELETE, PATCH)
 - Compares header value with csrf_token cookie
 - Skips validation for safe methods (GET, HEAD, OPTIONS)
+- Skips validation for a request without a session: it acts for nobody
 """
 
 import logging
@@ -16,6 +17,12 @@ logger = logging.getLogger(__name__)
 
 # Safe methods that don't require CSRF protection
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+# What the browser adds to a request on its own and the API acts on. The two are
+# set together and expire together. Without them there is no session another site
+# could borrow, so the sign-in, a public search and the answer to a shared link
+# need no token - the visitor who sends them was never given one.
+SESSION_COOKIES = ("access_token", "csrf_token")
 
 
 class CSRFMiddleware(BaseHTTPMiddleware):
@@ -71,6 +78,9 @@ class CSRFMiddleware(BaseHTTPMiddleware):
         for prefix in self.EXCLUDED_PREFIXES:
             if path.startswith(prefix):
                 return await call_next(request)
+
+        if not any(request.cookies.get(name) for name in SESSION_COOKIES):
+            return await call_next(request)
 
         # Get CSRF token from cookie
         cookie_token = request.cookies.get("csrf_token")
