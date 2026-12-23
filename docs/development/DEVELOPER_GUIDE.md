@@ -238,6 +238,13 @@ Copy `.env.example` to `.env` and configure:
 | Add frontend page | `web/src/app/<route>/page.tsx` |
 | Add frontend component | `web/src/components/<category>/<Component>.tsx` |
 
+**A migration is backwards compatible.** While an upgrade rolls out, the version
+before it works on the new schema, and after a rollback it works on nothing else.
+Add first; drop or rename a column a release later, with a line
+`# unused since <version>` in the migration. A new column that demands a value
+brings a `server_default`. `tests/unit/test_migrations_keep_the_running_version.py`
+checks it.
+
 ## Quick Reference
 
 ```bash

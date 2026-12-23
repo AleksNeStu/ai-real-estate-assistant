@@ -361,7 +361,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v6
         with:
-          node-version: '22.23.4'
+          node-version-file: .nvmrc
           cache: 'npm'
           cache-dependency-path: apps/web/package-lock.json
 
@@ -421,7 +421,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v6
         with:
-          node-version: '22.23.4'
+          node-version-file: .nvmrc
           cache: 'npm'
           cache-dependency-path: apps/web/package-lock.json
 
@@ -577,7 +577,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v6
         with:
-          node-version: '22.23.4'
+          node-version-file: .nvmrc
           cache: 'npm'
           cache-dependency-path: apps/web/package-lock.json
 
@@ -630,7 +630,7 @@ jobs:
       - name: Set up Node (root)
         uses: actions/setup-node@v6
         with:
-          node-version: '22.23.4'
+          node-version-file: .nvmrc
           cache: 'npm'
           # This job installs the root dependencies AND apps/web's, so its
           # cache key has to cover both lockfiles. Keyed on the root
@@ -802,7 +802,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v6
         with:
-          node-version: '22.23.4'
+          node-version-file: .nvmrc
           cache: 'npm'
           cache-dependency-path: package-lock.json
 
