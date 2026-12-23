@@ -120,10 +120,18 @@ def _add_missing_columns(connection: Connection) -> list[str]:
 
 
 async def differences(engine: AsyncEngine) -> list[Any]:
-    """What a migration would still have to change. Empty when the two agree."""
+    """What a migration would still have to change. Empty when the two agree.
+
+    The table an extension keeps its version in belongs to no model, and it is
+    not one to remove.
+    """
+    versions = {extension.version_table for extension in load()}
+    options = {"include_name": lambda name, kind, _: kind != "table" or name not in versions}
     async with engine.connect() as connection:
         return await connection.run_sync(
-            lambda sync: compare_metadata(MigrationContext.configure(sync), Base.metadata)
+            lambda sync: compare_metadata(
+                MigrationContext.configure(sync, opts=options), Base.metadata
+            )
         )
 
 

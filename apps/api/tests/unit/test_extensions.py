@@ -107,6 +107,22 @@ def test_the_tables_of_an_extension_follow_a_chain_of_their_own(plus):
     assert _read(plus, "SELECT version_num FROM alembic_version") == ours
 
 
+def test_the_version_table_of_an_extension_is_no_difference(plus):
+    _run(plus, "-m", "db.migrate")
+
+    found = _run(
+        plus,
+        "-c",
+        "import asyncio\n"
+        "from db.database import get_engine\n"
+        "from db.migrate import differences\n"
+        "print('FOUND', asyncio.run(differences(get_engine())))",
+    )
+
+    assert "FOUND [" in found
+    assert "alembic_version" not in found
+
+
 def test_the_routes_of_an_extension_are_added_and_ours_stay(plus):
     answers = _run(
         plus,
