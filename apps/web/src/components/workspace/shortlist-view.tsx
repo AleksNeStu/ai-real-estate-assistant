@@ -15,13 +15,12 @@ import { resolveLocale } from '@/lib/format';
 import type { Shortlist } from '@/lib/types';
 
 import { FailureNote, LoadFailure } from './failure';
-import { useListingWords } from './listing-line';
+import { ListingBrief } from './listing-line';
 
 /** One shortlist, for the agent who made it: its link, and what the client liked. */
 export function ShortlistView({ id }: { id: string }) {
   const t = useTranslations('workspace.shortlist');
   const locale = useLocale();
-  const words = useListingWords();
   const { looksOn } = useAgency();
   const [shortlist, setShortlist] = useState<Shortlist | null>(null);
   const [failed, setFailed] = useState<unknown>(null);
@@ -48,11 +47,7 @@ export function ShortlistView({ id }: { id: string }) {
   if (!shortlist) {
     return (
       <div className={pageShellClass('app', true)}>
-        {failed ? (
-          <LoadFailure error={failed} onRetry={() => void load()} />
-        ) : (
-          <LoadingState />
-        )}
+        {failed ? <LoadFailure error={failed} onRetry={() => void load()} /> : <LoadingState />}
       </div>
     );
   }
@@ -130,22 +125,19 @@ export function ShortlistView({ id }: { id: string }) {
       <div className="mt-3">
         <FailureNote error={failed} />
       </div>
-      <ul className="m-0 mt-6 list-none border-t border-foreground p-0">
+      {shortlist.items.length ? null : (
+        <p className="m-0 mt-6 text-app text-muted-foreground">{t('empty')}</p>
+      )}
+      <ul className="m-0 mt-6 list-none border-t border-foreground p-0 empty:hidden">
         {shortlist.items.map((item) => (
           <li
             key={item.id}
-            className="flex flex-col gap-0.5 border-b border-border py-3"
+            className="flex flex-col gap-1 border-b border-border py-3"
             data-testid="shortlist-item"
           >
-            <span className="break-words text-app font-medium text-foreground">
-              {words.title(item.property)}
-            </span>
-            <span className="font-mono text-app text-foreground">{words.price(item.property)}</span>
-            <span className="break-words text-label text-muted-foreground">
-              {[words.place(item.property), words.facts(item.property)].filter(Boolean).join(' · ')}
-            </span>
+            <ListingBrief listing={item.property} />
             {item.liked ? (
-              <span className="mt-1 inline-flex items-center gap-1.5 text-app font-medium text-success">
+              <span className="inline-flex items-center gap-1.5 text-app font-medium text-success">
                 <Heart className="size-4 fill-current" aria-hidden="true" />
                 {item.reacted_at
                   ? t('likedOn', {
@@ -154,7 +146,7 @@ export function ShortlistView({ id }: { id: string }) {
                   : t('liked')}
               </span>
             ) : (
-              <span className="mt-1 text-label text-muted-foreground">{t('noAnswer')}</span>
+              <span className="text-label text-muted-foreground">{t('noAnswer')}</span>
             )}
           </li>
         ))}

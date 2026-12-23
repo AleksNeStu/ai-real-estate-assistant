@@ -1,12 +1,21 @@
 import {
+  addPhoto,
   ApiError,
+  arrangePhotos,
   becomeAgent,
+  createOwnProperty,
   createShortlist,
+  deleteOwnProperty,
+  deletePhoto,
+  exportAddress,
   getShortlist,
   importOwnProperties,
   listOwnProperties,
   listShortlists,
+  photoAddress,
+  previewSheet,
   reactToSharedProperty,
+  sharedPhotoAddress,
   shareShortlist,
   stopSharingShortlist,
   updateOwnProperty,
@@ -35,9 +44,31 @@ it.each<[string, () => Promise<unknown>, string, string, unknown]>([
   ['lists', () => listOwnProperties(), 'GET', '/me/properties?offset=0', undefined],
   [
     'searches the next page',
-    () => listOwnProperties('Długa 5', 50),
+    () => listOwnProperties({ q: 'Długa 5', city: '', min_price: '1' }, 50),
     'GET',
-    '/me/properties?offset=50&q=D%C5%82uga+5',
+    '/me/properties?offset=50&q=D%C5%82uga+5&min_price=1',
+    undefined,
+  ],
+  [
+    'adds',
+    () => createOwnProperty({ city: 'Łódź', property_type: 'house', listing_type: 'sale' }),
+    'POST',
+    '/me/properties',
+    { city: 'Łódź', property_type: 'house', listing_type: 'sale' },
+  ],
+  ['deletes', () => deleteOwnProperty('p/1'), 'DELETE', '/me/properties/p%2F1', undefined],
+  [
+    'puts photos in order',
+    () => arrangePhotos('p1', ['b', 'a']),
+    'PUT',
+    '/me/properties/p1/photos',
+    { ids: ['b', 'a'] },
+  ],
+  [
+    'deletes a photo',
+    () => deletePhoto('p1', 'f/1'),
+    'DELETE',
+    '/me/properties/p1/photos/f%2F1',
     undefined,
   ],
   [
@@ -75,17 +106,58 @@ it.each<[string, () => Promise<unknown>, string, string, unknown]>([
   expect(request.body && JSON.parse(request.body)).toEqual(body);
 });
 
-it('sends the sheet with the two answers of the agent, and lets the browser name the type', async () => {
-  answers({ imported: 1, already_there: 0, errors: [], ignored_columns: [] });
-  const file = new File(['miasto'], 'oferty.csv');
-
-  expect((await importOwnProperties(file, 'rent', 'EUR')).imported).toBe(1);
-
+const answersOf = { listing_type: 'rent', property_type: '', currency: 'EUR' };
+const sent = () => {
   const [url, request] = mockFetch.mock.calls[0];
-  expect(url).toBe('/api/v1/me/properties/import');
   expect(request.headers).not.toHaveProperty('Content-Type');
-  expect(request.body.get('file').name).toBe('oferty.csv');
-  expect([request.body.get('listing_type'), request.body.get('currency')]).toEqual(['rent', 'EUR']);
+  const { file, ...fields } = Object.fromEntries(request.body);
+  return { url, file: file.name, fields };
+};
+
+it('sends the sheet with what the agent answered, and lets the browser name the type', async () => {
+  answers({ imported: 1 });
+
+  await importOwnProperties(new File(['miasto'], 'oferty.csv'), answersOf);
+
+  expect(sent()).toEqual({
+    url: '/api/v1/me/properties/import',
+    file: 'oferty.csv',
+    fields: { listing_type: 'rent', currency: 'EUR' },
+  });
+});
+
+it('sends the columns with it, and the wish to change what is here', async () => {
+  answers({ imported: 1 });
+  const mapping = { 0: 'city', 1: null };
+
+  await importOwnProperties(new File([''], 'a.csv'), { ...answersOf, mapping }, true);
+
+  const { fields } = sent();
+  expect(fields).toMatchObject({ update: 'true', mapping: JSON.stringify(mapping) });
+});
+
+it('asks what a sheet would bring', async () => {
+  answers({ columns: [] });
+  await previewSheet(new File([''], 'a.csv'), answersOf);
+  expect(sent().url).toBe('/api/v1/me/properties/import/preview');
+});
+
+it('sends a photo with its kind', async () => {
+  answers({ id: 'f1' });
+  await addPhoto('p/1', new File(['x'], 'rzut.png'), 'plan');
+  expect(sent()).toEqual({
+    url: '/api/v1/me/properties/p%2F1/photos',
+    file: 'rzut.png',
+    fields: { kind: 'plan' },
+  });
+});
+
+it('names where the browser finds a picture and a file', () => {
+  expect(photoAddress('p1', 'f1')).toBe('/api/v1/me/properties/p1/photos/f1?size=small');
+  expect(sharedPhotoAddress('se/cret', 'f1', 'large')).toBe(
+    '/api/v1/shortlists/shared/se%2Fcret/photos/f1?size=large'
+  );
+  expect(exportAddress('zip')).toBe('/api/v1/me/properties/export?format=zip');
 });
 
 it('gives the link and takes it back', async () => {
@@ -103,7 +175,7 @@ it('gives the link and takes it back', async () => {
 it('keeps the reason a sheet was refused for', async () => {
   answers({ detail: { code: 'too_many_rows', message: 'The sheet has too many rows' } }, 422);
 
-  const refused = importOwnProperties(new File([''], 'a.csv'), 'sale', 'PLN');
+  const refused = importOwnProperties(new File([''], 'a.csv'), answersOf);
 
   await expect(refused).rejects.toBeInstanceOf(ApiError);
   await expect(refused).rejects.toMatchObject({ code: 'too_many_rows', status: 422 });

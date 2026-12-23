@@ -1,4 +1,5 @@
 import {
+  handListingsOver,
   changeAgencyRole,
   closeAgency,
   getAgency,
@@ -43,6 +44,13 @@ it.each<[string, () => Promise<unknown>, string, string, unknown]>([
     { role: 'owner' },
   ],
   [
+    'hands listings over',
+    () => handListingsOver('m/1', 'm2'),
+    'POST',
+    '/agency/members/m%2F1/hand-over',
+    { to: 'm2' },
+  ],
+  [
     'lists what the colleagues have',
     () => listColleagueProperties(),
     'GET',
@@ -51,7 +59,7 @@ it.each<[string, () => Promise<unknown>, string, string, unknown]>([
   ],
   [
     'searches the next page of it',
-    () => listColleagueProperties('Długa', 50),
+    () => listColleagueProperties({ q: 'Długa' }, 50),
     'GET',
     '/agency/properties?offset=50&q=D%C5%82uga',
     undefined,

@@ -1,17 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
-import { ApiError, importOwnProperties } from '@/lib/api';
-import type { SheetImportResponse } from '@/lib/types';
+import { ApiError, importOwnProperties, previewSheet } from '@/lib/api';
+import type { SheetAnswers, SheetImportResponse, SheetPreview, SheetRowError } from '@/lib/types';
 
 import { FailureNote } from './failure';
-import { CURRENCIES, FIELD_CLASS } from './fields';
+import { Choice, CURRENCIES, Field, PROPERTY_TYPES } from './fields';
+import { ImportColumns } from './import-columns';
 
 /** Why a whole file was refused, as the API names it. */
 const REFUSALS = new Set([
@@ -21,13 +21,16 @@ const REFUSALS = new Set([
   'empty',
   'no_city_column',
   'unreadable',
+  'mapping',
   'account_full',
 ]);
 
+const NO_ANSWER: SheetAnswers = { listing_type: 'sale', property_type: '', currency: 'PLN' };
+
 /**
- * A sheet comes in. The answer accounts for every row: the ones that came in,
- * the ones that were here before, and each one that could not be read with the
- * number the sheet itself shows.
+ * A sheet comes in, in two steps. First the agent sees what each column is read as,
+ * how many listings are new, and each row that would not come in with the number the
+ * sheet itself shows. Nothing is written until they press the button.
  */
 export function ImportDialog({
   open,
@@ -41,71 +44,113 @@ export function ImportDialog({
   const t = useTranslations('workspace.import');
   const tFields = useTranslations('workspace.fields');
   const tCommon = useTranslations('common');
+  const [file, setFile] = useState<File | null>(null);
+  const [answers, setAnswers] = useState(NO_ANSWER);
+  const [preview, setPreview] = useState<SheetPreview | null>(null);
+  const [update, setUpdate] = useState(false);
   const [result, setResult] = useState<SheetImportResponse | null>(null);
   const [failed, setFailed] = useState<unknown>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'reading' | 'importing' | null>(null);
+  // An answer to an earlier question does not overwrite the one to the last.
+  const asked = useRef(0);
 
-  const close = () => {
+  const explain = (error: unknown) => {
+    const code = error instanceof ApiError ? error.code : undefined;
+    setFailed(code && REFUSALS.has(code) ? t(`refused.${code}`) : error);
+  };
+
+  const look = async (sheet: File, told: SheetAnswers) => {
+    const question = ++asked.current;
+    setBusy('reading');
+    setFailed(null);
+    try {
+      const seen = await previewSheet(sheet, told);
+      if (question === asked.current) setPreview(seen);
+    } catch (error) {
+      if (question !== asked.current) return;
+      setPreview(null);
+      explain(error);
+    } finally {
+      if (question === asked.current) setBusy(null);
+    }
+  };
+
+  const start = () => {
+    asked.current += 1;
+    setFile(null);
+    setAnswers(NO_ANSWER);
+    setPreview(null);
+    setUpdate(false);
     setResult(null);
     setFailed(null);
+    setBusy(null);
+  };
+
+  const close = () => {
+    start();
     onClose();
+  };
+
+  const choose = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const chosen = event.target.files?.[0] ?? null;
+    // The columns are those of the file before.
+    const told = { ...answers, mapping: undefined };
+    setFile(chosen);
+    setAnswers(told);
+    setPreview(null);
+    if (chosen) void look(chosen, told);
+  };
+
+  const answer = (change: Partial<SheetAnswers>) => {
+    const told = { ...answers, ...change };
+    setAnswers(told);
+    if (file) void look(file, told);
   };
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const file = (event.currentTarget.elements.namedItem('file') as HTMLInputElement).files?.[0];
-    if (!file) return;
-    setBusy(true);
+    if (!file || !preview) return;
+    setBusy('importing');
     setFailed(null);
     try {
-      const answer = await importOwnProperties(
-        file,
-        String(form.get('listing_type')),
-        String(form.get('currency'))
-      );
-      setResult(answer);
-      if (answer.imported) onImported();
+      const brought = await importOwnProperties(file, answers, update);
+      setResult(brought);
+      if (brought.imported || brought.updated) onImported();
     } catch (error) {
-      const code = error instanceof ApiError ? error.code : undefined;
-      setFailed(code && REFUSALS.has(code) ? t(`refused.${code}`) : error);
+      explain(error);
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
+  const hasCity = preview?.columns.some((column) => column.field === 'city');
+  const something = preview && (preview.new > 0 || (update && preview.changed > 0));
+
   return (
-    <Modal open={open} onClose={close} title={t('title')} closeLabel={tCommon('close')}>
+    <Modal
+      open={open}
+      onClose={close}
+      title={t('title')}
+      closeLabel={tCommon('close')}
+      className="max-w-2xl"
+    >
       {result ? (
         <div className="flex flex-col gap-4" data-testid="import-result">
           <div role="status" className="flex flex-col gap-1 text-app">
             <p className="m-0 font-medium text-foreground">
               {t('imported', { count: result.imported })}
             </p>
+            {result.updated ? (
+              <p className="m-0 text-foreground">{t('updated', { count: result.updated })}</p>
+            ) : null}
             {result.already_there ? (
               <p className="m-0 text-muted-foreground">
                 {t('alreadyThere', { count: result.already_there })}
               </p>
             ) : null}
           </div>
-          {result.errors.length ? (
-            <div className="flex flex-col gap-1.5">
-              <p className="m-0 text-app font-medium text-foreground">
-                {t('notImported', { count: result.errors.length })}
-              </p>
-              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-app text-muted-foreground">
-                {result.errors.map((error) => (
-                  <li key={error.row}>
-                    {t('rowError', {
-                      row: String(error.row),
-                      field: tFields(error.field),
-                      reason: t(`reasons.${error.reason}`),
-                    })}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+          <Cells title={t('notImported', { count: result.errors.length })} cells={result.errors} />
+          <Cells title={t('unclear', { count: result.unclear.length })} cells={result.unclear} />
           {result.ignored_columns.length ? (
             <p className="m-0 break-words text-app text-muted-foreground">
               {t('leftOut', { columns: result.ignored_columns.join(', ') })}
@@ -113,52 +158,140 @@ export function ImportDialog({
           ) : null}
           <div className="flex flex-wrap gap-2">
             <Button onClick={close}>{t('done')}</Button>
-            <Button variant="outline" onClick={() => setResult(null)}>
+            <Button variant="outline" onClick={start}>
               {t('another')}
             </Button>
           </div>
         </div>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="sheet-file">{t('file')}</Label>
+          <Field id="sheet" label={t('file')} hint={t('hint')}>
             <Input
-              id="sheet-file"
-              name="file"
+              id="sheet"
               type="file"
               accept=".csv,.xlsx"
-              required
-              disabled={busy}
+              disabled={busy === 'importing'}
               aria-describedby="sheet-hint"
+              onChange={choose}
             />
-            <p id="sheet-hint" className="m-0 text-label text-muted-foreground">
-              {t('hint')}
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="sheet-kind">{t('kind')}</Label>
-              <select id="sheet-kind" name="listing_type" className={FIELD_CLASS} disabled={busy}>
-                <option value="sale">{tFields('kinds.sale')}</option>
-                <option value="rent">{tFields('kinds.rent')}</option>
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="sheet-currency">{tFields('currency')}</Label>
-              <select id="sheet-currency" name="currency" className={FIELD_CLASS} disabled={busy}>
-                {CURRENCIES.map((currency) => (
-                  <option key={currency}>{currency}</option>
-                ))}
-              </select>
-            </div>
+          </Field>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <Field id="sheet-offer" label={t('kind')}>
+              <Choice
+                id="sheet-offer"
+                value={answers.listing_type}
+                options={['sale', 'rent'].map((offer) => [offer, tFields(`kinds.${offer}`)])}
+                onChange={(event) => answer({ listing_type: event.target.value })}
+              />
+            </Field>
+            <Field id="sheet-type" label={t('type')}>
+              <Choice
+                id="sheet-type"
+                value={answers.property_type}
+                none={tFields('notStated')}
+                options={PROPERTY_TYPES.map((type) => [type, tFields(`types.${type}`)])}
+                onChange={(event) => answer({ property_type: event.target.value })}
+              />
+            </Field>
+            <Field id="sheet-currency" label={tFields('currency')}>
+              <Choice
+                id="sheet-currency"
+                value={answers.currency}
+                options={CURRENCIES.map((currency) => [currency, currency])}
+                onChange={(event) => answer({ currency: event.target.value })}
+              />
+            </Field>
           </div>
           <p className="m-0 text-label text-muted-foreground">{t('kindHint')}</p>
+
+          {preview ? (
+            <div className="flex flex-col gap-4" data-testid="import-preview">
+              <ImportColumns
+                key={file?.name}
+                columns={preview.columns}
+                onTell={(mapping) => answer({ mapping })}
+              />
+              {hasCity ? (
+                <>
+                  <p className="m-0 text-app font-medium text-foreground" role="status">
+                    {[
+                      t('new', { count: preview.new }),
+                      preview.known ? t('known', { count: preview.known }) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  {preview.changed ? (
+                    <label className="flex items-start gap-3 text-app text-foreground">
+                      <input
+                        type="checkbox"
+                        checked={update}
+                        onChange={(event) => setUpdate(event.target.checked)}
+                        className="mt-0.5 size-6 shrink-0 accent-[hsl(var(--action))]"
+                      />
+                      <span>
+                        {t('update', { count: preview.changed })}{' '}
+                        <span className="text-muted-foreground">{t('updateHint')}</span>
+                      </span>
+                    </label>
+                  ) : null}
+                  <Cells
+                    title={t('willNot', { count: preview.errors.length })}
+                    cells={preview.errors}
+                  />
+                  <Cells
+                    title={t('unclear', { count: preview.unclear.length })}
+                    cells={preview.unclear}
+                  />
+                </>
+              ) : (
+                <p className="m-0 text-app text-destructive" role="alert">
+                  {t('chooseCity')}
+                </p>
+              )}
+            </div>
+          ) : null}
+          <p className="m-0 text-app text-muted-foreground empty:hidden" role="status">
+            {busy === 'reading' ? t('reading') : null}
+          </p>
           <FailureNote error={failed} />
-          <Button type="submit" disabled={busy} className="self-start">
-            {busy ? t('importing') : t('submit')}
+          <Button type="submit" disabled={busy !== null || !something} className="self-start">
+            {busy === 'importing' ? t('importing') : t('submit')}
           </Button>
         </form>
       )}
     </Modal>
+  );
+}
+
+const SHOWN = 10;
+
+/** Cells the sheet has and the listings do not, each with the row the sheet shows. */
+function Cells({ title, cells }: { title: string; cells: SheetRowError[] }) {
+  const t = useTranslations('workspace.import');
+  const tFields = useTranslations('workspace.fields');
+  const [all, setAll] = useState(false);
+
+  if (!cells.length) return null;
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <p className="m-0 text-app font-medium text-foreground">{title}</p>
+      <ul className="m-0 flex list-none flex-col gap-1 p-0 text-app text-muted-foreground">
+        {(all ? cells : cells.slice(0, SHOWN)).map((cell) => (
+          <li key={`${cell.row}-${cell.field}`}>
+            {t('rowError', {
+              row: String(cell.row),
+              field: tFields(cell.field),
+              reason: t(`reasons.${cell.reason}`),
+            })}
+          </li>
+        ))}
+      </ul>
+      {all || cells.length <= SHOWN ? null : (
+        <Button variant="outline" size="sm" onClick={() => setAll(true)}>
+          {t('showAll', { count: cells.length })}
+        </Button>
+      )}
+    </div>
   );
 }

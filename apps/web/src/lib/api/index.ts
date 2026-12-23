@@ -285,6 +285,7 @@ export {
   changeAgencyRole,
   closeAgency,
   getAgency,
+  handListingsOver,
   inviteToAgency,
   joinAgency,
   listColleagueProperties,
@@ -296,14 +297,23 @@ export {
 
 // The workspace of an agent: own properties, and the shortlists they send
 export {
+  addPhoto,
+  arrangePhotos,
   becomeAgent,
+  createOwnProperty,
   createShortlist,
+  deleteOwnProperty,
+  deletePhoto,
+  exportAddress,
   getShortlist,
   importOwnProperties,
   listOwnProperties,
   listShortlists,
+  photoAddress,
+  previewSheet,
   reactToSharedProperty,
   shareShortlist,
+  sharedPhotoAddress,
   stopSharingShortlist,
   updateOwnProperty,
 } from './workspace';

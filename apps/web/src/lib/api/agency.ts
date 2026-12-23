@@ -9,10 +9,12 @@ import type {
   AgencyMember,
   AgencyRole,
   ColleaguePropertyListResponse,
+  HandOver,
   InvitedRole,
+  ListingFilters,
 } from '../types';
 
-import { send } from './workspace';
+import { searchOf, send } from './workspace';
 
 const member = (id: string) => `/agency/members/${encodeURIComponent(id)}`;
 
@@ -43,12 +45,10 @@ export const seeInvitation = (token: string) =>
 
 export const joinAgency = (token: string) => send<Agency>('/agency/join', 'POST', { token });
 
+/** Give somebody's listings to a colleague, photos included. */
+export const handListingsOver = (from: string, to: string) =>
+  send<HandOver>(`${member(from)}/hand-over`, 'POST', { to });
+
 /** What the colleagues have, the newest first. */
-export function listColleagueProperties(
-  words = '',
-  offset = 0
-): Promise<ColleaguePropertyListResponse> {
-  const query = new URLSearchParams({ offset: String(offset) });
-  if (words) query.set('q', words);
-  return send(`/agency/properties?${query}`);
-}
+export const listColleagueProperties = (filters: ListingFilters = {}, offset = 0) =>
+  send<ColleaguePropertyListResponse>(`/agency/properties?${searchOf(filters, offset)}`);

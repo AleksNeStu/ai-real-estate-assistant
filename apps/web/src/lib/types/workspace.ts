@@ -37,8 +37,21 @@ export type EnergyClass = 'A+' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
 /** How much of the address a client is told. */
 export type LocationPrecision = 'exact' | 'street' | 'district' | 'city';
 
+/** A photo or a floor plan. The picture has an address of its own. */
+export interface ListingPhoto {
+  id: string;
+  kind: PhotoKind;
+  /** Of the large picture. */
+  width: number;
+  height: number;
+}
+
+export type PhotoKind = 'photo' | 'plan';
+
 export interface AgentProperty extends PropertyFacts {
   id: string;
+  /** The first is the cover. */
+  photos: ListingPhoto[];
   reference?: string | null;
   address?: string | null;
   location_precision?: LocationPrecision | null;
@@ -57,6 +70,35 @@ export type AgentPropertyCreate = AgentPropertyUpdate & {
   property_type: string;
   listing_type: string;
 };
+
+/** What somebody looks for among the listings of agents. */
+export interface ListingFilters {
+  q?: string;
+  listing_type?: string;
+  property_type?: string;
+  city?: string;
+  min_price?: string;
+  max_price?: string;
+  /** The currency of the two prices. */
+  currency?: string;
+  min_area?: string;
+  max_area?: string;
+  min_rooms?: string;
+  max_rooms?: string;
+  energy_rating?: string;
+  has_photos?: string;
+}
+
+/** What the agent answers for a sheet. */
+export interface SheetAnswers {
+  listing_type: string;
+  property_type: string;
+  currency: string;
+  /** Which fact each column holds. Without it the headers decide. */
+  mapping?: Record<number, string | null>;
+}
+
+export type ListingsFormat = 'xlsx' | 'csv' | 'zip';
 
 export interface AgentPropertyListResponse {
   items: AgentProperty[];
@@ -144,6 +186,7 @@ export interface SharedShortlistItem extends PropertyFacts {
   liked: boolean;
   /** As much of it as the agent lets be told. */
   address?: string | null;
+  photos: ListingPhoto[];
 }
 
 export interface SharedShortlist {

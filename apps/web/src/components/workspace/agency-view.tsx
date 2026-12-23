@@ -22,6 +22,7 @@ import { BecomeAgent } from './become-agent';
 import { ColleagueListings } from './colleague-listings';
 import { LoadFailure } from './failure';
 import { FIELD_CLASS } from './fields';
+import { HandOverDialog } from './hand-over-dialog';
 
 const ROLES: AgencyRole[] = ['owner', 'agent', 'viewer'];
 
@@ -110,6 +111,9 @@ function Office({
   const [question, setQuestion] = useState<Question | null>(null);
   const [failed, setFailed] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const [giver, setGiver] = useState<AgencyMember | null>(null);
+  // The listings below change hands with it.
+  const [handed, setHanded] = useState(0);
 
   const owner = seen.my_role === 'owner';
   const me = seen.members.find((member) => member.me);
@@ -184,9 +188,9 @@ function Office({
                 ) : null}
               </div>
               {owner ? (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <select
-                    className={FIELD_CLASS}
+                    className={`${FIELD_CLASS} w-auto`}
                     value={member.role}
                     disabled={busy}
                     aria-label={t('people.roleOf', { name: nameOf(member) })}
@@ -201,6 +205,14 @@ function Office({
                       </option>
                     ))}
                   </select>
+                  <Button
+                    variant="ghost"
+                    disabled={busy}
+                    aria-label={t('handOver.who', { name: nameOf(member) })}
+                    onClick={() => setGiver(member)}
+                  >
+                    {t('handOver.action')}
+                  </Button>
                   {member.me ? null : (
                     <Button
                       variant="ghost"
@@ -230,7 +242,17 @@ function Office({
       </section>
 
       {owner ? <AgencyLinks waiting={seen.invitations} onChange={reload} /> : null}
-      <ColleagueListings key={seen.members.length} />
+      <ColleagueListings key={`${seen.members.length}-${handed}`} />
+
+      {giver ? (
+        <HandOverDialog
+          giver={giver}
+          members={seen.members}
+          nameOf={nameOf}
+          onClose={() => setGiver(null)}
+          onHanded={() => setHanded((count) => count + 1)}
+        />
+      ) : null}
 
       {question ? (
         <Modal

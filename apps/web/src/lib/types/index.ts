@@ -303,6 +303,7 @@ export type {
   AgencyRole,
   ColleagueProperty,
   ColleaguePropertyListResponse,
+  HandOver,
   InvitedRole,
 } from './agency';
 export type {
@@ -311,10 +312,15 @@ export type {
   AgentPropertyListResponse,
   AgentPropertyUpdate,
   EnergyClass,
+  ListingFilters,
+  ListingPhoto,
+  ListingsFormat,
   LocationPrecision,
+  PhotoKind,
   PropertyFacts,
   SharedShortlist,
   SharedShortlistItem,
+  SheetAnswers,
   SheetColumn,
   SheetImportResponse,
   SheetPreview,

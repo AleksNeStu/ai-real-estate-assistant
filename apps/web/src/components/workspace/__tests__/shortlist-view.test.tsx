@@ -26,9 +26,16 @@ const shortlist: Shortlist = {
       id: 'i1',
       liked: true,
       reacted_at: '2026-12-23T12:00:00Z',
-      property: { id: 'p1', title: 'Bright flat', city: 'Kraków', price: 549_000, currency: 'PLN' },
+      property: {
+        id: 'p1',
+        title: 'Bright flat',
+        city: 'Kraków',
+        price: 549_000,
+        currency: 'PLN',
+        photos: [{ id: 'f1', kind: 'photo', width: 800, height: 600 }],
+      },
     },
-    { id: 'i2', liked: false, property: { id: 'p2', title: 'House', city: 'Łódź' } },
+    { id: 'i2', liked: false, property: { id: 'p2', title: 'House', city: 'Łódź', photos: [] } },
   ],
 };
 
@@ -98,6 +105,13 @@ it('asks again when the agent comes back to the page', async () => {
 
   expect(screen.queryByText('No answer yet')).not.toBeInTheDocument();
   expect(screen.getByText('The client likes it')).toBeInTheDocument();
+});
+
+it('says when everything in it was deleted', async () => {
+  jest.mocked(getShortlist).mockResolvedValue({ ...shortlist, items: [] });
+  render(<ShortlistView id="s1" />);
+
+  expect(await screen.findByText('The listings of this shortlist were deleted.')).toBeVisible();
 });
 
 it('says when the shortlist cannot be opened', async () => {

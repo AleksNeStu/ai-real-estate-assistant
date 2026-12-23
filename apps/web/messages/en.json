@@ -4869,9 +4869,13 @@
         "Send the link and see what they like"
       ],
       "search": "Title, place or number",
-      "nothingFound": "Nothing matches these words.",
+      "nothingFound": "Nothing matches this search.",
       "more": "Show more ({count} left)",
-      "looksOn": "You are a viewer in your agency: you can read everything here and change nothing."
+      "looksOn": "You are a viewer in your agency: you can read everything here and change nothing.",
+      "add": "Add a listing",
+      "found": "{count, plural, one {# listing} other {# listings}}",
+      "photos": "{count, plural, one {# photo} other {# photos}}",
+      "stale": "not confirmed for {days, plural, one {# day} other {# days}}"
     },
     "fields": {
       "reference": "Number",
@@ -4895,13 +4899,38 @@
         "rent": "For rent",
         "room": "Room",
         "sublease": "Sublease"
+      },
+      "monthly_costs": "Monthly costs",
+      "energy_rating": "Energy class",
+      "location_precision": "What a client sees of the address",
+      "confirmed_on": "Last confirmed on",
+      "record_key": "Record key",
+      "has_balcony": "Balcony",
+      "has_garden": "Garden",
+      "has_elevator": "Elevator",
+      "has_parking": "Parking",
+      "has_garage": "Garage",
+      "is_furnished": "Furnished",
+      "types": {
+        "apartment": "Apartment",
+        "house": "House",
+        "studio": "Studio",
+        "loft": "Loft",
+        "townhouse": "Townhouse",
+        "other": "Other"
+      },
+      "precisions": {
+        "exact": "The whole address",
+        "street": "The street, without the number",
+        "district": "The district",
+        "city": "The city only"
       }
     },
     "import": {
       "open": "Import a spreadsheet",
       "title": "Import your listings",
       "file": "File",
-      "hint": "CSV or XLSX, up to 500 rows. The first row names the columns: city, price, area, rooms, floor, address, title, number.",
+      "hint": "CSV or XLSX, up to 2,000 rows. The first row names the columns. You see what will come in before anything is added.",
       "kind": "The offers are",
       "kindHint": "Used only for the rows that do not say it themselves.",
       "submit": "Import",
@@ -4917,21 +4946,48 @@
         "missing": "missing",
         "unreadable": "cannot be read",
         "out_of_range": "outside the possible range",
-        "too_long": "too long"
+        "too_long": "too long",
+        "unknown_kind": "unknown, becomes Other",
+        "repeated": "the same listing as in a row above",
+        "taken": "another listing has this number"
       },
       "refused": {
         "format": "Choose a CSV or an XLSX file.",
-        "too_large": "The file is larger than 5 MB.",
-        "too_many_rows": "The spreadsheet has more than 500 rows. Split it into several files.",
+        "too_large": "The file is larger than 20 MB.",
+        "too_many_rows": "The spreadsheet has more than 2,000 rows. Split it into several files.",
         "empty": "There are no listings under the first row.",
-        "no_city_column": "No column with the city was found. Name it \"City\" in the first row.",
+        "no_city_column": "No column with the city was found. Choose it in the list of columns.",
         "unreadable": "The file cannot be read. Save it again as CSV (UTF-8) or XLSX.",
-        "account_full": "An account holds up to 2,000 listings, and this file does not fit."
-      }
+        "account_full": "An account holds up to 2,000 listings, and this file does not fit.",
+        "mapping": "The columns cannot be read this way. Choose the file again."
+      },
+      "type": "The properties are",
+      "reading": "Reading the file...",
+      "columns": "Columns: {known} of {all} understood",
+      "columnsHint": "Say what each column holds, or leave it out.",
+      "holds": "What the column {column} holds",
+      "leaveOut": "Leave out",
+      "chooseCity": "Choose the column with the city. No listing can come in without one.",
+      "new": "{count, plural, =0 {No new listings} one {# new listing} other {# new listings}}",
+      "known": "{count, plural, one {# is here already} other {# are here already}}",
+      "update": "{count, plural, one {Also change # listing that is here to what the file says} other {Also change # listings that are here to what the file says}}",
+      "updateHint": "An empty cell takes nothing back.",
+      "updated": "{count, plural, one {# listing changed} other {# listings changed}}",
+      "willNot": "{count, plural, one {# row will not come in} other {# rows will not come in}}",
+      "unclear": "{count, plural, one {# cell could not be read, its listing goes without it} other {# cells could not be read, their listings go without them}}",
+      "showAll": "Show all ({count})"
     },
     "edit": {
       "title": "Edit the listing",
-      "addressHint": "The client does not see the address in a shortlist."
+      "addTitle": "Add a listing",
+      "precisionHint": "Nothing chosen: the client sees the district and not the street.",
+      "today": "Today",
+      "saved": "Saved. You can add photos now.",
+      "delete": "Delete the listing",
+      "deleteQuestion": "Delete this listing with its photos? It also disappears from the shortlists it is in. This cannot be undone.",
+      "deleteYes": "Delete for good",
+      "reference_taken": "Another of your listings has this number.",
+      "account_full": "An account holds up to 2,000 listings."
     },
     "shortlists": {
       "title": "Shortlists",
@@ -4952,7 +5008,8 @@
       "takeBack": "Take the link back",
       "liked": "The client likes it",
       "likedOn": "The client likes it, {date}",
-      "noAnswer": "No answer yet"
+      "noAnswer": "No answer yet",
+      "empty": "The listings of this shortlist were deleted."
     },
     "agency": {
       "title": "Agency",
@@ -4979,7 +5036,7 @@
         "roleOf": "Role: {name}",
         "remove": "Remove",
         "removeWho": "Remove: {name}",
-        "whatIsShared": "Colleagues see each other's listings. Leads, shortlists and documents stay with the agent they belong to."
+        "whatIsShared": "Colleagues see each other's listings. Leads, shortlists and documents stay with the agent they belong to. Nobody changes the listing of a colleague; an owner can hand listings over."
       },
       "links": {
         "title": "Links to join",
@@ -5023,7 +5080,20 @@
         "no_member": "This person is no longer in the agency.",
         "not_administrator": "Only whoever runs this installation can open the agency.",
         "owner_only": "Only an owner of the agency can do this.",
-        "too_many": "Too many links are waiting. Take some of them back first."
+        "too_many": "Too many links are waiting. Take some of them back first.",
+        "no_room": "This colleague has no room for so many listings or photos.",
+        "same_member": "They have these listings already.",
+        "viewer_receives_nothing": "A viewer cannot receive listings. Make them an agent first."
+      },
+      "handOver": {
+        "action": "Hand over",
+        "who": "Hand over the listings: {name}",
+        "title": "Hand over the listings of {name}?",
+        "description": "The listings and their photos move to a colleague, who can change them from then on. A shortlist that was sent keeps showing them.",
+        "to": "To whom",
+        "nobody": "There is nobody to receive them. A viewer cannot.",
+        "moved": "{count, plural, =0 {No listings moved.} one {# listing moved to {to}.} other {# listings moved to {to}.}}",
+        "stayed": "{count, plural, one {# stayed: {to} has a listing with the same number.} other {# stayed: {to} has listings with the same numbers.}}"
       }
     },
     "join": {
@@ -5033,12 +5103,59 @@
         "agent": "Your colleagues will see your listings, and you will see theirs. Your leads, shortlists and documents stay yours alone. You can leave at any time.",
         "viewer": "You will read the listings of the agency and change nothing in your workspace while you are in it. Your colleagues will see your listings too. You can leave at any time."
       },
-      "ownerSees": "Whoever owns the agency also sees your e-mail address and your figures: how many leads and deals you have.",
+      "ownerSees": "Whoever owns the agency also sees your e-mail address and your figures: how many leads and deals you have. They can hand your listings over to a colleague.",
       "accept": "Join the agency",
       "dead": {
         "title": "This link does not work any more",
         "description": "A link works once, for seven days. Ask the owner of the agency for a new one.",
         "action": "To my agency"
+      }
+    },
+    "filters": {
+      "title": "Filters",
+      "active": "Filters ({count})",
+      "any": "Any",
+      "min_price": "Price from",
+      "max_price": "Price to",
+      "currency": "Currency of the prices",
+      "min_area": "Area from, m²",
+      "max_area": "Area to, m²",
+      "min_rooms": "Rooms from",
+      "max_rooms": "Rooms to",
+      "photos": "Photos",
+      "withPhotos": "With photos",
+      "withoutPhotos": "Without photos",
+      "hint": "A listing that does not state a fact is not found by it."
+    },
+    "export": {
+      "open": "Export",
+      "title": "Take your listings out",
+      "description": "Every listing with every fact. Any of these files can be imported again without a loss.",
+      "xlsx": "Spreadsheet (XLSX)",
+      "csv": "Table (CSV)",
+      "zip": "Spreadsheet and all photos (ZIP)",
+      "zipHint": "The archive has a folder of photos for each listing. An import of its spreadsheet brings the listings back, not the photos."
+    },
+    "photos": {
+      "title": "Photos and floor plan",
+      "hint": "JPEG, PNG or WebP, up to 20 MB each, at most 20. What the phone wrote into a picture, the place included, is removed. Changes here are saved at once.",
+      "add": "Add photos",
+      "addPlan": "Add a floor plan",
+      "sending": "Sending {number} of {all}...",
+      "cover": "Cover",
+      "plan": "Floor plan",
+      "photo": "Photo {number}",
+      "earlier": "Move earlier: {photo}",
+      "later": "Move later: {photo}",
+      "remove": "Delete: {photo}",
+      "failed": "{name}: {reason}",
+      "reasons": {
+        "photo_too_large": "larger than 20 MB",
+        "not_a_photo": "not a JPEG, PNG or WebP",
+        "too_many_pixels": "too many pixels",
+        "too_many_photos": "a listing has at most 20 photos",
+        "no_room": "your account has no room for more photos",
+        "other": "could not be sent"
       }
     }
   },
@@ -5062,6 +5179,15 @@
     "missing": "This link does not open a shortlist.",
     "missingHint": "It was turned off. Ask the agent who sent it for a new one.",
     "unreachable": "The shortlist cannot be opened right now.",
-    "unreachableHint": "Please try again in a minute."
+    "unreachableHint": "Please try again in a minute.",
+    "photos": "{count, plural, one {See the photo} other {All photos (#)}}",
+    "photosOf": "Photos: {title}",
+    "photo": "Photo {number}",
+    "plan": "Floor plan",
+    "monthlyCosts": "monthly costs {amount}",
+    "energyClass": "energy class {letter}",
+    "confirmed": "Confirmed on {date}",
+    "empty": "There are no listings in this list any more.",
+    "emptyHint": "Ask the agent who sent it what is new."
   }
 }

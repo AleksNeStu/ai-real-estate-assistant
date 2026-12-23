@@ -187,6 +187,8 @@ export type Contract = [
   Agrees<NotSent<Read.SearchResultItem, Api.SearchResultItem>>,
   Agrees<NotSent<Read.SharedShortlist, Api.SharedShortlistResponse>>,
   Agrees<NotSent<Read.SharedShortlistItem, Api.SharedShortlistItem>>,
+  Agrees<NotSent<Read.ListingPhoto, Api.PhotoResponse>>,
+  Agrees<NotSent<Read.HandOver, Api.HandOverResponse>>,
   Agrees<NotSent<Read.SheetColumn, Api.SheetColumnResponse>>,
   Agrees<NotSent<Read.SheetImportResponse, Api.SheetImportResponse>>,
   Agrees<NotSent<Read.SheetPreview, Api.SheetPreviewResponse>>,

@@ -6,6 +6,7 @@ import {
   changeAgencyRole,
   closeAgency,
   getAgency,
+  handListingsOver,
   inviteToAgency,
   listColleagueProperties,
   openAgency,
@@ -25,6 +26,7 @@ jest.mock('@/lib/api', () => ({
   changeAgencyRole: jest.fn(),
   closeAgency: jest.fn(),
   getAgency: jest.fn(),
+  handListingsOver: jest.fn(),
   inviteToAgency: jest.fn(),
   listColleagueProperties: jest.fn(),
   openAgency: jest.fn(),
@@ -39,8 +41,20 @@ const olga: AgencyMember = {
   role: 'owner',
   me: true,
 };
-const anna: AgencyMember = { id: 'm2', name: 'Anna', email: 'anna@example.com', role: 'agent', me: false };
-const alone: Agency = { agency: null, my_role: null, may_open: false, members: [], invitations: [] };
+const anna: AgencyMember = {
+  id: 'm2',
+  name: 'Anna',
+  email: 'anna@example.com',
+  role: 'agent',
+  me: false,
+};
+const alone: Agency = {
+  agency: null,
+  my_role: null,
+  may_open: false,
+  members: [],
+  invitations: [],
+};
 
 /** The agency as the person with this role sees it: only an owner sees addresses. */
 const seenBy = (role: AgencyRole): Agency => ({
@@ -67,10 +81,18 @@ beforeEach(() => {
   jest.mocked(getAgency).mockResolvedValue(seenBy('owner'));
   jest.mocked(listColleagueProperties).mockResolvedValue({
     items: [
-      { id: 'p1', title: 'Bright flat', city: 'Kraków', reference: 'A-1', agent_name: 'Anna' },
-      { id: 'p2', title: 'House', city: 'Łódź' },
+      {
+        id: 'p1',
+        title: 'Bright flat',
+        city: 'Kraków',
+        reference: 'A-1',
+        agent_name: 'Anna',
+        photos: [{ id: 'f1', kind: 'photo', width: 800, height: 600 }],
+      },
+      { id: 'p2', title: 'House', city: 'Łódź', photos: [] },
     ],
     total: 3,
+    cities: ['Kraków', 'Łódź'],
   });
 });
 
@@ -105,7 +127,7 @@ it('gives an owner the people, their roles and the way out', async () => {
 
   const [me, colleague] = await screen.findAllByTestId('agency-member');
   expect(me).toHaveTextContent('Olga (you)');
-  expect(within(me).queryByRole('button')).not.toBeInTheDocument();
+  expect(within(me).queryByRole('button', { name: /Remove/ })).not.toBeInTheDocument();
   expect(colleague).toHaveTextContent('anna@example.com');
 
   fireEvent.change(screen.getByLabelText('Role: Anna'), { target: { value: 'viewer' } });
@@ -186,14 +208,52 @@ it('makes a link, copies it once and takes one back', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Too many links');
 });
 
-it.each(['agent', 'viewer'] as const)('shows the %s who is in it, and no controls', async (role) => {
-  jest.mocked(getAgency).mockResolvedValue(seenBy(role));
-  render(<AgencyView />);
+it.each(['agent', 'viewer'] as const)(
+  'shows the %s who is in it, and no controls',
+  async (role) => {
+    jest.mocked(getAgency).mockResolvedValue(seenBy(role));
+    render(<AgencyView />);
 
-  expect(await screen.findAllByTestId('agency-member')).toHaveLength(2);
-  expect(screen.getByRole('button', { name: 'Leave' })).toBeInTheDocument();
-  expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: /Remove|Close|link/ })).not.toBeInTheDocument();
+    expect(await screen.findAllByTestId('agency-member')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Leave' })).toBeInTheDocument();
+    const people = within(screen.getByRole('region', { name: 'People' }));
+    expect(people.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Remove|Close|link|Hand over/ })
+    ).not.toBeInTheDocument();
+  }
+);
+
+it('gives the listings of one person to another, and says what stayed', async () => {
+  jest.mocked(handListingsOver).mockResolvedValue({ moved: 3, stayed: 1 });
+  render(<AgencyView />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Hand over the listings: Anna' }));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getAllByRole('option').map((option) => option.textContent)).toEqual(['Olga']);
+  fireEvent.click(dialog.getByRole('button', { name: 'Hand over' }));
+
+  expect(await dialog.findByRole('status')).toHaveTextContent('3 listings moved to Olga.');
+  expect(dialog.getByRole('status')).toHaveTextContent('1 stayed: Olga has a listing');
+  expect(handListingsOver).toHaveBeenCalledWith('m2', 'm1');
+  expect(listColleagueProperties).toHaveBeenCalledTimes(2);
+});
+
+it('says why nothing changed hands, and when there is nobody to receive', async () => {
+  jest.mocked(handListingsOver).mockRejectedValue(refusal('no_room'));
+  render(<AgencyView />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Hand over the listings: Anna' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Hand over' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('This colleague has no room');
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+  jest.mocked(getAgency).mockResolvedValue({
+    ...seenBy('owner'),
+    members: [olga, { ...anna, role: 'viewer' }],
+  });
+  fireEvent.change(screen.getByLabelText('Role: Anna'), { target: { value: 'viewer' } });
+  await waitFor(() => expect(screen.getByLabelText('Role: Anna')).toHaveValue('viewer'));
+  fireEvent.click(screen.getByRole('button', { name: 'Hand over the listings: Olga' }));
+  expect(await screen.findByText(/There is nobody to receive them/)).toBeInTheDocument();
 });
 
 it('lists what the colleagues have, and whose it is', async () => {
@@ -204,18 +264,22 @@ it('lists what the colleagues have, and whose it is', async () => {
   expect(house).toHaveTextContent('No name given');
 
   fireEvent.click(screen.getByRole('button', { name: 'Show more (1 left)' }));
-  await waitFor(() => expect(listColleagueProperties).toHaveBeenLastCalledWith('', 2));
+  await waitFor(() => expect(listColleagueProperties).toHaveBeenLastCalledWith({}, 2));
 
-  jest.mocked(listColleagueProperties).mockResolvedValue({ items: [], total: 0 });
+  jest.mocked(listColleagueProperties).mockResolvedValue({
+    items: [],
+    total: 0,
+    cities: ['Kraków'],
+  });
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: ' Gdańsk ' } });
   fireEvent.submit(screen.getByRole('search'));
-  expect(await screen.findByText('Nothing matches these words.')).toBeInTheDocument();
-  expect(listColleagueProperties).toHaveBeenLastCalledWith('Gdańsk', 0);
+  expect(await screen.findByText('Nothing matches this search.')).toBeInTheDocument();
+  expect(listColleagueProperties).toHaveBeenLastCalledWith({ q: 'Gdańsk', currency: 'PLN' }, 0);
 });
 
 it('says so when the colleagues have nothing, or cannot be read', async () => {
   jest.mocked(listColleagueProperties).mockRejectedValueOnce(new ApiError('down', 500));
-  jest.mocked(listColleagueProperties).mockResolvedValueOnce({ items: [], total: 0 });
+  jest.mocked(listColleagueProperties).mockResolvedValueOnce({ items: [], total: 0, cities: [] });
   render(<AgencyView />);
 
   fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));

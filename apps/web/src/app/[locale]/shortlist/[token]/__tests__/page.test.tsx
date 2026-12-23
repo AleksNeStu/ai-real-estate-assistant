@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import { ApiError, reactToSharedProperty } from '@/lib/api';
 import { readSharedShortlist } from '@/lib/api/server';
@@ -19,7 +19,14 @@ jest.mock('@/lib/api', () => ({
 }));
 
 const params = Promise.resolve({ locale: 'en', token: 'secret' });
-const item = { id: 'i1', title: 'Bright flat', city: 'Kraków', price: 549_000, currency: 'PLN' };
+const item = {
+  id: 'i1',
+  title: 'Bright flat',
+  city: 'Kraków',
+  price: 549_000,
+  currency: 'PLN',
+  photos: [],
+};
 const open = async (answer: Awaited<ReturnType<typeof readSharedShortlist>>) => {
   jest.mocked(readSharedShortlist).mockResolvedValue(answer);
   return render(await SharedShortlistPage({ params }));
@@ -43,6 +50,47 @@ it('lets the client say what they like and change their mind', async () => {
 
   fireEvent.click(like());
   await waitFor(() => expect(like()).toHaveAttribute('aria-pressed', 'false'));
+});
+
+it('shows the cover, and all photos when asked', async () => {
+  const photos = [
+    { id: 'f1', kind: 'photo' as const, width: 1920, height: 1280 },
+    { id: 'f2', kind: 'plan' as const, width: 800, height: 600 },
+  ];
+  const { container } = await open({ items: [{ ...item, photos, liked: false }] });
+  const cover = screen.getByRole('img', { name: 'Bright flat: Photo 1' });
+  expect(cover).toHaveAttribute('src', '/api/v1/shortlists/shared/secret/photos/f1?size=large');
+
+  fireEvent.click(screen.getByRole('button', { name: 'All photos (2): Bright flat' }));
+  const all = within(screen.getByRole('dialog'));
+  expect(all.getAllByRole('img')).toHaveLength(2);
+  expect(all.getByRole('img', { name: 'Bright flat: Floor plan' })).toBeInTheDocument();
+  await checkA11y(container);
+});
+
+it('tells the facts a buyer asks about, and the day they were checked', async () => {
+  await open({
+    items: [
+      {
+        ...item,
+        address: 'Długa',
+        monthly_costs: 650,
+        energy_rating: 'B',
+        confirmed_on: '2026-12-21',
+        liked: false,
+      },
+    ],
+  });
+
+  const flat = screen.getByTestId('shared-listing');
+  expect(flat).toHaveTextContent('Długa, Kraków · monthly costs PLN 650 · energy class B');
+  expect(flat).toHaveTextContent('Confirmed on 12/21/2026');
+});
+
+it('says when nothing is left in the list', async () => {
+  await open({ items: [] });
+
+  expect(screen.getByText('There are no listings in this list any more.')).toBeInTheDocument();
 });
 
 it('remembers the answer of last time', async () => {

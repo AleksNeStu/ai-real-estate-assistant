@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
-import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader, SectionHeader } from '@/components/ui/page-header';
 import { pageShellClass } from '@/components/ui/page-shell';
 import { EmptyState, LoadingState } from '@/components/ui/states';
@@ -17,15 +16,21 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useAgency } from '@/hooks/useAgency';
 import { createShortlist, listOwnProperties, listShortlists } from '@/lib/api';
 import { isAgent } from '@/lib/roles';
-import type { AgentProperty, AgentPropertyListResponse, ShortlistSummary } from '@/lib/types';
+import type {
+  AgentProperty,
+  AgentPropertyListResponse,
+  ListingFilters as Filters,
+  ShortlistSummary,
+} from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { BecomeAgent } from './become-agent';
-import { EditDialog } from './edit-dialog';
+import { ExportDialog } from './export-dialog';
 import { FailureNote, LoadFailure } from './failure';
 import { ImportDialog } from './import-dialog';
-import { useListingWords } from './listing-line';
-import { ListingSearch } from './listing-search';
+import { ListingDialog } from './listing-dialog';
+import { ListingFilters } from './listing-filters';
+import { ListingBrief, useListingWords } from './listing-line';
 
 /** Where an agent works: their own properties, and the shortlists made of them. */
 export function WorkspaceView() {
@@ -41,16 +46,18 @@ function Desk() {
   const { looksOn } = useAgency();
 
   const [listed, setListed] = useState<AgentPropertyListResponse | null>(null);
-  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<Filters>({});
   const [failed, setFailed] = useState<unknown>(null);
   const [chosen, setChosen] = useState<string[]>([]);
-  const [editing, setEditing] = useState<AgentProperty | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [naming, setNaming] = useState(false);
+  // The listing in the form. `new` is one that is not written yet.
+  const [editing, setEditing] = useState<AgentProperty | 'new' | null>(null);
+  const [open, setOpen] = useState<'import' | 'export' | 'name' | null>(null);
+  // The shortlists count their listings, so they are read again when one is deleted.
+  const [deleted, setDeleted] = useState(0);
 
-  const load = useCallback(async (search: string, after: AgentProperty[] = []) => {
+  const load = useCallback(async (asked: Filters, after: AgentProperty[] = []) => {
     try {
-      const page = await listOwnProperties(search, after.length);
+      const page = await listOwnProperties(asked, after.length);
       setListed({ ...page, items: [...after, ...page.items] });
       setFailed(null);
     } catch (error) {
@@ -59,22 +66,57 @@ function Desk() {
   }, []);
 
   useEffect(() => {
-    void load('');
+    void load({});
   }, [load]);
 
   const toggle = (id: string) =>
     setChosen((now) => (now.includes(id) ? now.filter((other) => other !== id) : [...now, id]));
 
-  const search = (typed: string) => {
-    setQuery(typed);
-    void load(typed);
+  const search = (asked: Filters) => {
+    setFilters(asked);
+    void load(asked);
   };
 
-  const empty = listed?.total === 0 && !query;
-  const importButton = looksOn ? undefined : (
-    <Button variant={empty ? 'default' : 'outline'} onClick={() => setImporting(true)}>
-      {t('import.open')}
-    </Button>
+  const keep = (saved: AgentProperty) => {
+    if (listed?.items.some((item) => item.id === saved.id)) {
+      const items = listed.items.map((item) => (item.id === saved.id ? saved : item));
+      setListed({ ...listed, items });
+    } else {
+      void load(filters);
+    }
+  };
+
+  const forget = (id: string) => {
+    setChosen((now) => now.filter((other) => other !== id));
+    setDeleted((count) => count + 1);
+    void load(filters);
+  };
+
+  // No city, no listing: whatever is searched for, there is nothing yet.
+  const empty = listed?.cities.length === 0;
+  const actions = looksOn ? (
+    empty ? undefined : (
+      <Button variant="outline" onClick={() => setOpen('export')}>
+        {t('export.open')}
+      </Button>
+    )
+  ) : (
+    <>
+      {empty ? <Button onClick={() => setOpen('import')}>{t('import.open')}</Button> : null}
+      <Button variant="outline" onClick={() => setEditing('new')}>
+        {t('listings.add')}
+      </Button>
+      {empty ? null : (
+        <>
+          <Button variant="outline" onClick={() => setOpen('import')}>
+            {t('import.open')}
+          </Button>
+          <Button variant="outline" onClick={() => setOpen('export')}>
+            {t('export.open')}
+          </Button>
+        </>
+      )}
+    </>
   );
 
   return (
@@ -82,14 +124,14 @@ function Desk() {
       <PageHeader title={t('title')} description={t('description')} />
 
       <section className="mt-8 flex flex-col gap-4" aria-label={t('listings.title')}>
-        <SectionHeader title={t('listings.title')} actions={empty ? undefined : importButton} />
+        <SectionHeader title={t('listings.title')} actions={empty ? undefined : actions} />
         {looksOn ? (
           <p className="m-0 text-app text-muted-foreground" role="status">
             {t('listings.looksOn')}
           </p>
         ) : null}
         {failed && !listed ? (
-          <LoadFailure error={failed} onRetry={() => void load(query)} />
+          <LoadFailure error={failed} onRetry={() => void load(filters)} />
         ) : !listed ? (
           <LoadingState />
         ) : empty ? (
@@ -97,12 +139,17 @@ function Desk() {
             title={t('listings.empty')}
             description={t('listings.emptyHint')}
             steps={t.raw('listings.steps') as string[]}
-            action={importButton}
+            action={actions ? <div className="flex flex-wrap gap-2">{actions}</div> : undefined}
           />
         ) : (
           <>
-            <ListingSearch id="listing-search" onSearch={search} />
+            <ListingFilters id="own" cities={listed.cities} onSearch={search} />
             <FailureNote error={failed} />
+            <p className="m-0 text-label text-muted-foreground" role="status">
+              {listed.total
+                ? t('listings.found', { count: listed.total })
+                : t('listings.nothingFound')}
+            </p>
             {listed.items.length ? (
               <ul className="m-0 list-none border-t border-foreground p-0">
                 {listed.items.map((property) => (
@@ -123,23 +170,14 @@ function Desk() {
                         className="mt-0.5 size-6 shrink-0 accent-[hsl(var(--action))]"
                       />
                     )}
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <ListingName
-                        htmlFor={looksOn ? undefined : `pick-${property.id}`}
-                        className="break-words text-app font-medium text-foreground"
-                      >
-                        {words.title(property)}
-                      </ListingName>
-                      <span className="font-mono text-app text-foreground">
-                        {words.price(property)}
-                      </span>
-                      <span className="break-words text-label text-muted-foreground">
-                        {[words.place(property), words.facts(property)].filter(Boolean).join(' · ')}
-                      </span>
-                      {property.reference ? (
-                        <MonoAnnotation className="break-words">{property.reference}</MonoAnnotation>
-                      ) : null}
-                    </div>
+                    <ListingBrief
+                      listing={property}
+                      name={
+                        looksOn ? undefined : (
+                          <label htmlFor={`pick-${property.id}`}>{words.title(property)}</label>
+                        )
+                      }
+                    />
                     {looksOn ? null : (
                       <Button
                         variant="ghost"
@@ -152,16 +190,12 @@ function Desk() {
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="m-0 text-app text-muted-foreground" role="status">
-                {t('listings.nothingFound')}
-              </p>
-            )}
+            ) : null}
             {listed.items.length < listed.total ? (
               <Button
                 variant="outline"
                 className="self-start"
-                onClick={() => void load(query, listed.items)}
+                onClick={() => void load(filters, listed.items)}
               >
                 {t('listings.more', { count: listed.total - listed.items.length })}
               </Button>
@@ -173,46 +207,29 @@ function Desk() {
             <span className="text-app text-foreground" role="status">
               {t('shortlists.chosen', { count: chosen.length })}
             </span>
-            <Button onClick={() => setNaming(true)}>{t('shortlists.create')}</Button>
+            <Button onClick={() => setOpen('name')}>{t('shortlists.create')}</Button>
           </div>
         ) : null}
       </section>
 
-      <Shortlists />
+      <Shortlists key={deleted} />
 
       <ImportDialog
-        open={importing}
-        onClose={() => setImporting(false)}
-        onImported={() => void load(query)}
+        open={open === 'import'}
+        onClose={() => setOpen(null)}
+        onImported={() => void load(filters)}
       />
+      {open === 'export' ? <ExportDialog onClose={() => setOpen(null)} /> : null}
+      {open === 'name' ? <NameDialog propertyIds={chosen} onClose={() => setOpen(null)} /> : null}
       {editing ? (
-        <EditDialog
-          property={editing}
+        <ListingDialog
+          listing={editing === 'new' ? undefined : editing}
           onClose={() => setEditing(null)}
-          onSaved={(saved) => {
-            setEditing(null);
-            setListed(
-              (now) =>
-                now && {
-                  ...now,
-                  items: now.items.map((item) => (item.id === saved.id ? saved : item)),
-                }
-            );
-          }}
+          onSaved={keep}
+          onDeleted={forget}
         />
       ) : null}
-      {naming ? <NameDialog propertyIds={chosen} onClose={() => setNaming(false)} /> : null}
     </div>
-  );
-}
-
-/** The name of a listing. Where the listing can be picked, it names the box. */
-function ListingName({ htmlFor, className, children }: React.ComponentProps<'label'>) {
-  if (!htmlFor) return <span className={className}>{children}</span>;
-  return (
-    <label htmlFor={htmlFor} className={className}>
-      {children}
-    </label>
   );
 }
 
@@ -289,9 +306,7 @@ function Shortlists() {
   return (
     <section className="mt-12 flex flex-col gap-4" aria-label={t('title')}>
       <SectionHeader title={t('title')} />
-      {failed ? (
-        <LoadFailure error={failed} onRetry={() => void load()} />
-      ) : null}
+      {failed ? <LoadFailure error={failed} onRetry={() => void load()} /> : null}
       <ul className={items.length ? 'm-0 list-none border-t border-foreground p-0' : 'hidden'}>
         {items.map((shortlist) => (
           <li key={shortlist.id} className="border-b border-border">

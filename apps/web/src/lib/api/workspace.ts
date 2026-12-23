@@ -4,11 +4,18 @@
 
 import type {
   AgentProperty,
+  AgentPropertyCreate,
   AgentPropertyListResponse,
   AgentPropertyUpdate,
+  ListingsFormat,
+  ListingFilters,
+  ListingPhoto,
+  PhotoKind,
   ProfileResponse,
   SharedShortlistItem,
+  SheetAnswers,
   SheetImportResponse,
+  SheetPreview,
   Shortlist,
   ShortlistCreate,
   ShortlistListResponse,
@@ -31,35 +38,83 @@ export async function send<T>(path: string, method = 'GET', body?: unknown): Pro
 /** Give the signed-in account the workspace of an agent. */
 export const becomeAgent = () => send<ProfileResponse>('/profile/become-agent', 'POST');
 
-/** The agent's own properties, the newest first. */
-export function listOwnProperties(words = '', offset = 0): Promise<AgentPropertyListResponse> {
+/** The filters that say something, as the address of a search. */
+export function searchOf(filters: ListingFilters, offset: number): string {
   const query = new URLSearchParams({ offset: String(offset) });
-  if (words) query.set('q', words);
-  return send(`/me/properties?${query}`);
+  for (const [name, value] of Object.entries(filters)) if (value) query.set(name, value);
+  return query.toString();
 }
 
-/** Bring a sheet in. The two answers are for the rows that do not say it. */
-export async function importOwnProperties(
-  file: File,
-  listingType: string,
-  currency: string
-): Promise<SheetImportResponse> {
+/** The agent's own properties, the newest first. */
+export const listOwnProperties = (filters: ListingFilters = {}, offset = 0) =>
+  send<AgentPropertyListResponse>(`/me/properties?${searchOf(filters, offset)}`);
+
+const own = (id: string) => `/me/properties/${encodeURIComponent(id)}`;
+
+export const createOwnProperty = (facts: AgentPropertyCreate) =>
+  send<AgentProperty>('/me/properties', 'POST', facts);
+
+/** Correct the facts that are named, and leave the others alone. */
+export const updateOwnProperty = (id: string, change: AgentPropertyUpdate) =>
+  send<AgentProperty>(own(id), 'PATCH', change);
+
+/** It leaves the shortlists it was in as well. */
+export const deleteOwnProperty = (id: string) => send<void>(own(id), 'DELETE');
+
+async function sendFile<T>(path: string, file: File, answers: Record<string, string>): Promise<T> {
   const form = new FormData();
   form.append('file', file, file.name);
-  form.append('listing_type', listingType);
-  form.append('currency', currency);
-  const response = await safeFetch(`${getApiUrl()}/me/properties/import`, {
+  for (const [name, value] of Object.entries(answers)) if (value) form.append(name, value);
+  const response = await safeFetch(`${getApiUrl()}${path}`, {
     method: 'POST',
     headers: buildMultipartHeaders(),
     credentials: 'include',
     body: form,
   });
-  return handleResponse<SheetImportResponse>(response);
+  return handleResponse<T>(response);
 }
 
-/** Correct the facts that are named, and leave the others alone. */
-export const updateOwnProperty = (id: string, change: AgentPropertyUpdate) =>
-  send<AgentProperty>(`/me/properties/${encodeURIComponent(id)}`, 'PATCH', change);
+const answered = ({ mapping, ...answers }: SheetAnswers) => ({
+  ...answers,
+  mapping: mapping ? JSON.stringify(mapping) : '',
+});
+
+/** What an import of the sheet would do. Nothing is written. */
+export const previewSheet = (file: File, answers: SheetAnswers) =>
+  sendFile<SheetPreview>('/me/properties/import/preview', file, answered(answers));
+
+/** Bring a sheet in. With `update` the listings that are here change to what it says. */
+export const importOwnProperties = (file: File, answers: SheetAnswers, update = false) =>
+  sendFile<SheetImportResponse>('/me/properties/import', file, {
+    ...answered(answers),
+    update: update ? 'true' : '',
+  });
+
+/** Where the browser fetches the file from. An archive can be large, so it is not read here. */
+export const exportAddress = (format: ListingsFormat) =>
+  `${getApiUrl()}/me/properties/export?format=${format}`;
+
+export const addPhoto = (id: string, file: File, kind: PhotoKind) =>
+  sendFile<ListingPhoto>(`${own(id)}/photos`, file, { kind });
+
+/** Put the photos in this order. The first one is the cover. */
+export const arrangePhotos = (id: string, ids: string[]) =>
+  send<ListingPhoto[]>(`${own(id)}/photos`, 'PUT', { ids });
+
+export const deletePhoto = (id: string, photoId: string) =>
+  send<void>(`${own(id)}/photos/${encodeURIComponent(photoId)}`, 'DELETE');
+
+/** Where a picture is. An `img` asks for it with the session of the reader. */
+export const photoAddress = (id: string, photoId: string, size: 'small' | 'large' = 'small') =>
+  `${getApiUrl()}${own(id)}/photos/${encodeURIComponent(photoId)}?size=${size}`;
+
+/** The same for the reader of a link. The link is the whole permission. */
+export const sharedPhotoAddress = (
+  token: string,
+  photoId: string,
+  size: 'small' | 'large' = 'small'
+) =>
+  `${getApiUrl()}/shortlists/shared/${encodeURIComponent(token)}/photos/${encodeURIComponent(photoId)}?size=${size}`;
 
 export const createShortlist = (shortlist: ShortlistCreate) =>
   send<Shortlist>('/shortlists', 'POST', shortlist);

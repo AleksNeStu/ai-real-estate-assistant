@@ -39,6 +39,12 @@ export interface Agency {
   invitations: AgencyInvitation[];
 }
 
+/** How many listings went to a colleague, and how many had to stay. */
+export interface HandOver {
+  moved: number;
+  stayed: number;
+}
+
 export interface AgencyInvitationPreview {
   agency_name: string;
   role: InvitedRole;

@@ -4869,9 +4869,13 @@
         "Wyślij link i zobacz, co się podoba"
       ],
       "search": "Tytuł, miejsce lub numer",
-      "nothingFound": "Nic nie pasuje do tych słów.",
+      "nothingFound": "Nic nie pasuje do tego wyszukiwania.",
       "more": "Pokaż więcej (jeszcze {count})",
-      "looksOn": "W swoim biurze masz tylko podgląd: możesz tu wszystko czytać, ale niczego nie zmienisz."
+      "looksOn": "W swoim biurze masz tylko podgląd: możesz tu wszystko czytać, ale niczego nie zmienisz.",
+      "add": "Dodaj ofertę",
+      "found": "{count, plural, one {# oferta} few {# oferty} many {# ofert} other {# oferty}}",
+      "photos": "{count, plural, one {# zdjęcie} few {# zdjęcia} many {# zdjęć} other {# zdjęcia}}",
+      "stale": "niepotwierdzona od {days, plural, one {# dnia} other {# dni}}"
     },
     "fields": {
       "reference": "Numer",
@@ -4895,13 +4899,38 @@
         "rent": "Wynajem",
         "room": "Pokój",
         "sublease": "Podnajem"
+      },
+      "monthly_costs": "Czynsz administracyjny",
+      "energy_rating": "Klasa energetyczna",
+      "location_precision": "Ile adresu widzi klient",
+      "confirmed_on": "Ostatnio potwierdzona",
+      "record_key": "Klucz rekordu",
+      "has_balcony": "Balkon",
+      "has_garden": "Ogród",
+      "has_elevator": "Winda",
+      "has_parking": "Miejsce parkingowe",
+      "has_garage": "Garaż",
+      "is_furnished": "Umeblowane",
+      "types": {
+        "apartment": "Mieszkanie",
+        "house": "Dom",
+        "studio": "Kawalerka",
+        "loft": "Loft",
+        "townhouse": "Szeregowiec",
+        "other": "Inne"
+      },
+      "precisions": {
+        "exact": "Cały adres",
+        "street": "Ulicę bez numeru",
+        "district": "Dzielnicę",
+        "city": "Tylko miasto"
       }
     },
     "import": {
       "open": "Importuj arkusz",
       "title": "Import ofert",
       "file": "Plik",
-      "hint": "CSV lub XLSX, do 500 wierszy. Pierwszy wiersz nazywa kolumny: miasto, cena, powierzchnia, pokoje, piętro, adres, tytuł, numer.",
+      "hint": "CSV lub XLSX, do 2000 wierszy. Pierwszy wiersz nazywa kolumny. Zanim cokolwiek dodamy, zobaczysz, co wejdzie.",
       "kind": "Rodzaj ofert",
       "kindHint": "Dotyczy tylko wierszy, w których tego nie podano.",
       "submit": "Importuj",
@@ -4917,21 +4946,48 @@
         "missing": "brak wartości",
         "unreadable": "nie da się odczytać",
         "out_of_range": "poza możliwym zakresem",
-        "too_long": "za długi tekst"
+        "too_long": "za długi tekst",
+        "unknown_kind": "nieznany, będzie „Inne”",
+        "repeated": "ta sama oferta co w wierszu wyżej",
+        "taken": "ten numer ma już inna oferta"
       },
       "refused": {
         "format": "Wybierz plik CSV lub XLSX.",
-        "too_large": "Plik ma ponad 5 MB.",
-        "too_many_rows": "Arkusz ma ponad 500 wierszy. Podziel go na kilka plików.",
+        "too_large": "Plik ma ponad 20 MB.",
+        "too_many_rows": "Arkusz ma ponad 2000 wierszy. Podziel go na kilka plików.",
         "empty": "Pod pierwszym wierszem nie ma ofert.",
-        "no_city_column": "Nie znaleziono kolumny z miastem. Nazwij ją „Miasto” w pierwszym wierszu.",
+        "no_city_column": "Nie znaleziono kolumny z miastem. Wskaż ją na liście kolumn.",
         "unreadable": "Nie da się odczytać pliku. Zapisz go ponownie jako CSV (UTF-8) lub XLSX.",
-        "account_full": "Konto mieści do 2000 ofert, a ten plik już się nie zmieści."
-      }
+        "account_full": "Konto mieści do 2000 ofert, a ten plik już się nie zmieści.",
+        "mapping": "Nie da się tak odczytać kolumn. Wybierz plik ponownie."
+      },
+      "type": "Rodzaj nieruchomości",
+      "reading": "Czytanie pliku...",
+      "columns": "Kolumny: rozpoznano {known} z {all}",
+      "columnsHint": "Wskaż, co zawiera każda kolumna, albo ją pomiń.",
+      "holds": "Co zawiera kolumna {column}",
+      "leaveOut": "Pomiń",
+      "chooseCity": "Wskaż kolumnę z miastem. Bez niej żadna oferta nie wejdzie.",
+      "new": "{count, plural, =0 {Brak nowych ofert} one {# nowa oferta} few {# nowe oferty} many {# nowych ofert} other {# nowej oferty}}",
+      "known": "{count, plural, one {# już tu jest} few {# już tu są} many {# już tu jest} other {# już tu jest}}",
+      "update": "{count, plural, one {Zmień też # ofertę, która już tu jest, na to, co mówi plik} few {Zmień też # oferty, które już tu są, na to, co mówi plik} many {Zmień też # ofert, które już tu są, na to, co mówi plik} other {Zmień też # oferty, które już tu są, na to, co mówi plik}}",
+      "updateHint": "Pusta komórka niczego nie usuwa.",
+      "updated": "{count, plural, one {Zmieniono # ofertę} few {Zmieniono # oferty} many {Zmieniono # ofert} other {Zmieniono # oferty}}",
+      "willNot": "{count, plural, one {# wiersz nie wejdzie} few {# wiersze nie wejdą} many {# wierszy nie wejdzie} other {# wiersza nie wejdzie}}",
+      "unclear": "{count, plural, one {Nie da się odczytać # komórki, oferta wejdzie bez niej} few {Nie da się odczytać # komórek, oferty wejdą bez nich} many {Nie da się odczytać # komórek, oferty wejdą bez nich} other {Nie da się odczytać # komórki, oferty wejdą bez nich}}",
+      "showAll": "Pokaż wszystkie ({count})"
     },
     "edit": {
       "title": "Edytuj ofertę",
-      "addressHint": "Klient nie widzi adresu na liście."
+      "addTitle": "Dodaj ofertę",
+      "precisionHint": "Bez wyboru klient widzi dzielnicę, a nie ulicę.",
+      "today": "Dzisiaj",
+      "saved": "Zapisano. Możesz teraz dodać zdjęcia.",
+      "delete": "Usuń ofertę",
+      "deleteQuestion": "Usunąć tę ofertę razem ze zdjęciami? Zniknie też z list dla klientów. Tego nie da się cofnąć.",
+      "deleteYes": "Usuń na zawsze",
+      "reference_taken": "Ten numer ma już inna Twoja oferta.",
+      "account_full": "Konto mieści do 2000 ofert."
     },
     "shortlists": {
       "title": "Listy dla klientów",
@@ -4952,7 +5008,8 @@
       "takeBack": "Wyłącz link",
       "liked": "Podoba się klientowi",
       "likedOn": "Podoba się klientowi, {date}",
-      "noAnswer": "Jeszcze bez odpowiedzi"
+      "noAnswer": "Jeszcze bez odpowiedzi",
+      "empty": "Oferty z tej listy zostały usunięte."
     },
     "agency": {
       "title": "Biuro",
@@ -4979,7 +5036,7 @@
         "roleOf": "Rola: {name}",
         "remove": "Usuń",
         "removeWho": "Usuń: {name}",
-        "whatIsShared": "Koledzy widzą nawzajem swoje oferty. Leady, listy dla klientów i dokumenty zostają u agenta, do którego należą."
+        "whatIsShared": "Koledzy widzą nawzajem swoje oferty. Leady, listy dla klientów i dokumenty zostają u agenta, do którego należą. Nikt nie zmienia oferty kolegi; właściciel może przekazać oferty innej osobie."
       },
       "links": {
         "title": "Linki z zaproszeniem",
@@ -5023,7 +5080,20 @@
         "no_member": "Tej osoby nie ma już w biurze.",
         "not_administrator": "Biuro może otworzyć tylko osoba, która prowadzi tę instalację.",
         "owner_only": "To może zrobić tylko właściciel biura.",
-        "too_many": "Zbyt wiele linków czeka na użycie. Najpierw wycofaj niektóre z nich."
+        "too_many": "Zbyt wiele linków czeka na użycie. Najpierw wycofaj niektóre z nich.",
+        "no_room": "Ta osoba nie ma miejsca na tyle ofert lub zdjęć.",
+        "same_member": "Ta osoba już ma te oferty.",
+        "viewer_receives_nothing": "Osoba z podglądem nie może przyjąć ofert. Najpierw zmień jej rolę na agenta."
+      },
+      "handOver": {
+        "action": "Przekaż",
+        "who": "Przekaż oferty: {name}",
+        "title": "Przekazać oferty: {name}?",
+        "description": "Oferty ze zdjęciami przejdą do innej osoby z biura i odtąd ona je zmienia. Wysłane listy dalej je pokazują.",
+        "to": "Komu",
+        "nobody": "Nie ma komu ich przekazać. Osoba z podglądem nie może ich przyjąć.",
+        "moved": "{count, plural, =0 {Nie przekazano żadnej oferty.} one {Przekazano # ofertę, ma ją teraz {to}.} few {Przekazano # oferty, ma je teraz {to}.} many {Przekazano # ofert, ma je teraz {to}.} other {Przekazano # oferty, ma je teraz {to}.}}",
+        "stayed": "{count, plural, one {# została: {to} ma ofertę z tym samym numerem.} few {# zostały: {to} ma oferty z tymi samymi numerami.} many {# zostało: {to} ma oferty z tymi samymi numerami.} other {# zostało: {to} ma oferty z tymi samymi numerami.}}"
       }
     },
     "join": {
@@ -5033,12 +5103,59 @@
         "agent": "Koledzy zobaczą Twoje oferty, a Ty ich. Leady, listy dla klientów i dokumenty zostają tylko Twoje. Możesz odejść w każdej chwili.",
         "viewer": "Będziesz czytać oferty biura, a w swoim miejscu pracy niczego nie zmienisz, dopóki w nim jesteś. Koledzy też zobaczą Twoje oferty. Możesz odejść w każdej chwili."
       },
-      "ownerSees": "Właściciel biura widzi też Twój adres e-mail i Twoje wyniki: ile masz leadów i transakcji.",
+      "ownerSees": "Właściciel biura widzi też Twój adres e-mail i Twoje wyniki: ile masz leadów i transakcji. Może przekazać Twoje oferty innej osobie z biura.",
       "accept": "Dołącz do biura",
       "dead": {
         "title": "Ten link już nie działa",
         "description": "Link działa raz, przez siedem dni. Poproś właściciela biura o nowy.",
         "action": "Do mojego biura"
+      }
+    },
+    "filters": {
+      "title": "Filtry",
+      "active": "Filtry ({count})",
+      "any": "Dowolnie",
+      "min_price": "Cena od",
+      "max_price": "Cena do",
+      "currency": "Waluta cen",
+      "min_area": "Powierzchnia od, m²",
+      "max_area": "Powierzchnia do, m²",
+      "min_rooms": "Pokoje od",
+      "max_rooms": "Pokoje do",
+      "photos": "Zdjęcia",
+      "withPhotos": "Ze zdjęciami",
+      "withoutPhotos": "Bez zdjęć",
+      "hint": "Oferta, w której czegoś nie podano, nie jest po tym znajdowana."
+    },
+    "export": {
+      "open": "Eksportuj",
+      "title": "Zabierz swoje oferty",
+      "description": "Każda oferta z każdą informacją. Każdy z tych plików można zaimportować z powrotem bez strat.",
+      "xlsx": "Arkusz (XLSX)",
+      "csv": "Tabela (CSV)",
+      "zip": "Arkusz i wszystkie zdjęcia (ZIP)",
+      "zipHint": "Archiwum ma folder zdjęć dla każdej oferty. Import arkusza z archiwum przywraca oferty, ale nie zdjęcia."
+    },
+    "photos": {
+      "title": "Zdjęcia i rzut",
+      "hint": "JPEG, PNG lub WebP, do 20 MB każde, najwyżej 20. To, co telefon zapisał w zdjęciu, także miejsce, jest usuwane. Zmiany zapisują się tu od razu.",
+      "add": "Dodaj zdjęcia",
+      "addPlan": "Dodaj rzut",
+      "sending": "Wysyłanie {number} z {all}...",
+      "cover": "Okładka",
+      "plan": "Rzut",
+      "photo": "Zdjęcie {number}",
+      "earlier": "Przesuń wcześniej: {photo}",
+      "later": "Przesuń dalej: {photo}",
+      "remove": "Usuń: {photo}",
+      "failed": "{name}: {reason}",
+      "reasons": {
+        "photo_too_large": "ponad 20 MB",
+        "not_a_photo": "to nie JPEG, PNG ani WebP",
+        "too_many_pixels": "za dużo pikseli",
+        "too_many_photos": "oferta ma najwyżej 20 zdjęć",
+        "no_room": "na koncie nie ma miejsca na więcej zdjęć",
+        "other": "nie udało się wysłać"
       }
     }
   },
@@ -5062,6 +5179,15 @@
     "missing": "Ten link nie otwiera listy.",
     "missingHint": "Został wyłączony. Poproś pośrednika, który go wysłał, o nowy.",
     "unreachable": "Nie można teraz otworzyć listy.",
-    "unreachableHint": "Spróbuj ponownie za minutę."
+    "unreachableHint": "Spróbuj ponownie za minutę.",
+    "photos": "{count, plural, one {Zobacz zdjęcie} other {Wszystkie zdjęcia (#)}}",
+    "photosOf": "Zdjęcia: {title}",
+    "photo": "Zdjęcie {number}",
+    "plan": "Rzut",
+    "monthlyCosts": "czynsz administracyjny {amount}",
+    "energyClass": "klasa energetyczna {letter}",
+    "confirmed": "Potwierdzona {date}",
+    "empty": "Na tej liście nie ma już ofert.",
+    "emptyHint": "Zapytaj pośrednika, który ją wysłał, co nowego."
   }
 }

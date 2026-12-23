@@ -14,9 +14,12 @@ const REFUSALS = new Set([
   'no_agency',
   'no_invitation',
   'no_member',
+  'no_room',
   'not_administrator',
   'owner_only',
+  'same_member',
   'too_many',
+  'viewer_receives_nothing',
 ]);
 
 /** Why the agency did not change, in the words of the reader. */
