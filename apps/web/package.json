@@ -34,7 +34,7 @@
     "jspdf": "^4.2.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.72.0",
-    "mapbox-gl": "^3.24.0",
+    "mapbox-gl": "^3.37.1",
     "maplibre-gl": "^5.24.2",
     "next": "16.4.6",
     "next-intl": "^4.16.3",
