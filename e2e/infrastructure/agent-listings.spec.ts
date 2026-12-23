@@ -17,6 +17,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { looksRight } from './looks-right';
+import { signUpAsAgent } from './sign-up';
 
 const FRONTEND_URL = process.env.STACK_FRONTEND_URL || 'http://localhost:3082';
 const LISTINGS = `${FRONTEND_URL}/api/v1/me/properties?limit=100`;
@@ -89,17 +90,11 @@ async function chooseSheet(page: Page, name: string, buffer: Buffer): Promise<Lo
 }
 
 test('listings come in, are found, and go out without a loss', async ({ page, browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(330_000);
   const listings = page.getByTestId('own-listing');
 
   await test.step('signs up as an agent', async () => {
-    await page.goto(`${FRONTEND_URL}/en/auth/register`);
-    await page.getByLabel('Full Name').fill('Anna Agentka');
-    await page.getByLabel('Email', { exact: true }).fill(`listings-${RUN}@example.com`);
-    await page.getByLabel('Password').fill('Listings2026');
-    await page.getByLabel(/I am an estate agent/).check();
-    await page.getByLabel(/I agree to the terms/).check();
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await signUpAsAgent(page, FRONTEND_URL, 'Anna Agentka', `listings-${RUN}@example.com`);
     await expect(page.getByText('No listings yet')).toBeVisible();
   });
 

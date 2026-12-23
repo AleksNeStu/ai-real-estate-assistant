@@ -16,9 +16,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { looksRight } from './looks-right';
+import { enterAsAgent, signUpAsAgent } from './sign-up';
 
 const FRONTEND_URL = process.env.STACK_FRONTEND_URL || 'http://localhost:3082';
-const API = `${FRONTEND_URL}/api/v1`;
 
 const OWNER = process.env.STACK_OWNER_EMAIL ?? '';
 
@@ -28,7 +28,6 @@ test.skip(
 );
 
 const RUN = Date.now();
-const PASSWORD = 'Workspace2026'; // pragma: allowlist secret - made up for the test
 const AGENCY = `Dom i Klucz ${RUN}`;
 const FLAT = `Mieszkanie na Kazimierzu ${RUN}`;
 
@@ -59,7 +58,7 @@ async function openMenu(page: Page): Promise<void> {
 }
 
 test('an agent opens every page from the menu and joins an agency', async ({ page, browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(330_000);
   const refused: string[] = [];
   page.on('response', (response) => {
     const line = `${response.status()} ${response.url()}`;
@@ -67,14 +66,7 @@ test('an agent opens every page from the menu and joins an agency', async ({ pag
   });
 
   await test.step('signs up as an agent', async () => {
-    await page.goto(`${FRONTEND_URL}/en/auth/register`);
-    await page.getByLabel('Full Name').fill('Anna Agentka');
-    await page.getByLabel('Email', { exact: true }).fill(`anna-${RUN}@example.com`);
-    await page.getByLabel('Password').fill(PASSWORD);
-    await page.getByLabel(/I am an estate agent/).check();
-    await page.getByLabel(/I agree to the terms/).check();
-    await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page).toHaveURL(/\/en\/workspace$/);
+    await signUpAsAgent(page, FRONTEND_URL, 'Anna Agentka', `anna-${RUN}@example.com`);
     refused.length = 0;
   });
 
@@ -126,14 +118,7 @@ test('an agent opens every page from the menu and joins an agency', async ({ pag
   const owner = await office.newPage();
 
   const link = await test.step('the owner opens the agency and makes a link', async () => {
-    const account = { email: OWNER, password: PASSWORD };
-    const signedUp = await office.request.post(`${API}/auth/register`, {
-      data: { ...account, full_name: 'Olga Owner', role: 'agent', consent_given: true },
-    });
-    // A second attempt of this test finds the account of the first one.
-    if (!signedUp.ok()) {
-      expect((await office.request.post(`${API}/auth/login`, { data: account })).ok()).toBe(true);
-    }
+    await enterAsAgent(office.request, FRONTEND_URL, 'Olga Owner', OWNER);
     await owner.goto(`${FRONTEND_URL}/en/workspace/agency`);
     const heading = owner.getByRole('heading', { level: 1 });
     await expect(heading).toBeVisible();

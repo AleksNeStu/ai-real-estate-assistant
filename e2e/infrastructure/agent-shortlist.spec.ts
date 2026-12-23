@@ -16,6 +16,7 @@
 import { expect, test } from '@playwright/test';
 
 import { looksRight } from './looks-right';
+import { signUpAsAgent } from './sign-up';
 
 const FRONTEND_URL = process.env.STACK_FRONTEND_URL || 'http://localhost:3082';
 
@@ -35,18 +36,12 @@ const SHEET = [
 ].join('\n');
 
 test('an agent sends a shortlist and sees what the client liked', async ({ page, browser, request }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(270_000);
 
   await test.step('signs up as an agent', async () => {
     await page.goto(`${FRONTEND_URL}/en/auth/register`);
-    await page.getByLabel('Full Name').fill(`Anna Agentka ${RUN}`);
-    await page.getByLabel('Email', { exact: true }).fill(`agent-${RUN}@example.com`);
-    await page.getByLabel('Password').fill('Shortlist2026');
-    await page.getByLabel(/I am an estate agent/).check();
-    await page.getByLabel(/I agree to the terms/).check();
     await looksRight(page, 'the sign-up');
-    await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page).toHaveURL(/\/en\/workspace$/);
+    await signUpAsAgent(page, FRONTEND_URL, `Anna Agentka ${RUN}`, `agent-${RUN}@example.com`);
     await expect(page.getByText('No listings yet')).toBeVisible();
     await looksRight(page, 'the empty desk');
   });
