@@ -34,8 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A lead that moved to another agent leaves the one who had it.** Its name, address
   and telephone stayed in the list of the former agent.
 - **A sign-in ends on this site.** The page to go back to was taken from the link as
-  it was, so a link to the sign-in could lead to another site. The sign-up now goes
-  back to the page the visitor came for, too.
+  it was, so a link to the sign-in could lead to another site. The sign-up and a
+  sign-in through Google now go back to the page the visitor came for, too.
 - Opening the settings stopped the whole server for up to ten seconds while it looked
   for local model runtimes.
 - Where every visitor of a demo shares one account, that account no longer reads the

@@ -24,3 +24,30 @@ export function withReturn(href: string, raw: string | null | undefined): string
   const path = returnPath(raw);
   return path ? `${href}?redirect=${encodeURIComponent(path)}` : href;
 }
+
+const KEPT = 'return-path';
+
+/**
+ * Keep the page for somebody who signs in elsewhere, at Google say, and comes
+ * back without it. The tab holds it, and hands it out once.
+ */
+export function keepReturnPath(raw: string | null | undefined): void {
+  const path = returnPath(raw);
+  try {
+    if (path) sessionStorage.setItem(KEPT, path);
+    else sessionStorage.removeItem(KEPT);
+  } catch {
+    // A browser that keeps nothing. The sign-in works, and ends on the first page.
+  }
+}
+
+/** The page that was kept, and never again. */
+export function takeReturnPath(): string | null {
+  try {
+    const path = sessionStorage.getItem(KEPT);
+    sessionStorage.removeItem(KEPT);
+    return returnPath(path);
+  } catch {
+    return null;
+  }
+}

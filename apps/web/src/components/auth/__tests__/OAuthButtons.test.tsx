@@ -72,6 +72,17 @@ describe('OAuthButtons', () => {
     expect(screen.queryByRole('button', { name: /google/i })).not.toBeInTheDocument();
   });
 
+  it('keeps the page the visitor came for until they are back from the provider', async () => {
+    (getCapabilities as jest.Mock).mockResolvedValue(capabilities(true, false));
+    window.history.replaceState(null, '', '/en/auth/login?redirect=/en/workspace/join/secret');
+    render(<OAuthButtons />);
+    fireEvent.click(await screen.findByRole('button', { name: /google/i }));
+
+    expect(sessionStorage.getItem('return-path')).toBe('/en/workspace/join/secret');
+    window.history.replaceState(null, '', '/');
+    sessionStorage.clear();
+  });
+
   it('reports a human sentence instead of the raw API detail', async () => {
     (getCapabilities as jest.Mock).mockResolvedValue(capabilities(true, false));
     (oauthLogin as jest.Mock).mockRejectedValue(new Error('Google OAuth is not enabled'));

@@ -6,6 +6,9 @@ import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { AuthCard, AuthHeading, AuthNote, AuthStatus } from '@/components/auth/auth-shell';
+import { useAuth } from '@/contexts/AuthContext';
+import { takeReturnPath, withReturn } from '@/lib/return-path';
+import { isAgent } from '@/lib/roles';
 
 /** The error codes the backend's callback sends back (api/routers/auth_jwt/). */
 const KNOWN_ERRORS = [
@@ -21,6 +24,7 @@ function OAuthCallbackContent() {
   const t = useTranslations('auth');
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user } = useAuth();
 
   // Derive state from URL params directly (no setState in effect)
   const error = searchParams.get('error');
@@ -46,13 +50,15 @@ function OAuthCallbackContent() {
   useEffect(() => {
     const redirectTimer = setTimeout(
       () => {
-        router.push(error ? '/auth/login' : '/');
+        const cameFor = takeReturnPath();
+        if (error) router.push(withReturn('/auth/login', cameFor));
+        else router.push(cameFor ?? (isAgent(user) ? '/workspace' : '/'));
       },
       error ? 5000 : 1000
     );
 
     return () => clearTimeout(redirectTimer);
-  }, [error, router]);
+  }, [error, router, user]);
 
   return (
     <AuthCard>
@@ -71,7 +77,8 @@ function OAuthCallbackContent() {
  *
  * This page handles the OAuth callback from every provider (Google, Microsoft, GitHub, LinkedIn).
  * The backend OAuth endpoint sets the auth cookies directly, so this page
- * just needs to wait for the redirect and then forward to the dashboard.
+ * just needs to wait for the redirect and then forward to the page the person
+ * came for - or an agent to their desk, and everybody else to the first page.
  */
 export default function OAuthCallbackPage() {
   const t = useTranslations('auth');

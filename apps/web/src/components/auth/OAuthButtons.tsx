@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { AuthDivider } from '@/components/auth/auth-shell';
 import { oauthLogin, type OAuthProviderName } from '@/lib/auth';
 import { getCapabilities } from '@/lib/api';
+import { keepReturnPath } from '@/lib/return-path';
 
 interface OAuthButtonsProps {
   isLoading?: boolean;
@@ -147,6 +148,7 @@ export function OAuthButtons({ isLoading = false, className }: OAuthButtonsProps
 
   const handleOAuthLogin = async (provider: OAuthProviderName) => {
     setIsRedirecting(provider);
+    keepReturnPath(new URLSearchParams(window.location.search).get('redirect'));
     try {
       await oauthLogin(provider);
     } catch {
