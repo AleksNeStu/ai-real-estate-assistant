@@ -48,15 +48,15 @@ TEXTS = {
     },
     "pl": {
         "subject": "Zmiany w zapisanych wyszukiwaniach: {count}",
-        "new": "Nowe ogłoszenie",
+        "new": "Nowa oferta",
         "drop": "Niższa cena",
         "was": "wcześniej",
         "more": "i jeszcze {count}",
         "why": "Otrzymujesz tę wiadomość, bo włączono powiadomienia dla zapisanego wyszukiwania.",
         "manage": "Zmień lub wyłącz powiadomienia",
         "no_price": "cena nie została podana",
-        "test_subject": "Tu przychodzą alerty z zapisanych wyszukiwań",
-        "test_body": "To jest test. Nowe ogłoszenie lub niższa cena w zapisanym wyszukiwaniu przychodzi w takiej wiadomości.",
+        "test_subject": "Powiadomienia z zapisanych wyszukiwań",
+        "test_body": "To wiadomość testowa. W takiej wiadomości prześlemy nową ofertę lub niższą cenę z zapisanego wyszukiwania.",
     },
     "ru": {
         "subject": "Изменения в сохранённых поисках: {count}",

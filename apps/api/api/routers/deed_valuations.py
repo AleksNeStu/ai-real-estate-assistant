@@ -537,7 +537,7 @@ async def _paper(
         for part in (valuation.city, valuation.street)
         if part
     ).replace(" ", "-")
-    name = f"{'wycena' if language == 'pl' else 'valuation'}-{where}-{valuation.valued_on}.pdf"
+    name = f"{'analiza-cen' if language == 'pl' else 'price-analysis'}-{where}-{valuation.valued_on}.pdf"
     return Response(
         file,
         media_type="application/pdf",

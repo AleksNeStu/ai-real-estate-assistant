@@ -41,6 +41,7 @@ class UserRepository:
         role: str = "user",
         is_verified: bool = False,
         gdpr_consent_at: Optional[datetime] = None,
+        language: str = "en",
     ) -> User:
         """Create a new user."""
         user = User(
@@ -52,6 +53,7 @@ class UserRepository:
             is_verified=is_verified,
             is_active=True,
             gdpr_consent_at=gdpr_consent_at,
+            language=language,
         )
         self.session.add(user)
         await self.session.flush()

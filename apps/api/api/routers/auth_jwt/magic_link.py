@@ -39,12 +39,12 @@ def _magic_link_available(request: Request) -> bool:
     )
 
 
-async def _send_magic_link(email: str, link: str) -> None:
+async def _send_magic_link(email: str, link: str, language: str = "en") -> None:
     from . import get_email_service
 
     try:
         await get_email_service().send_magic_link_email(
-            to=email, link=link, minutes=MAGIC_LINK_TTL_SECONDS // 60
+            to=email, link=link, minutes=MAGIC_LINK_TTL_SECONDS // 60, language=language
         )
     except Exception as exc:  # noqa: BLE001 - a failed send must not surface
         logger.warning("Magic link e-mail failed: %s", type(exc).__name__)

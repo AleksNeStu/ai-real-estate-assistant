@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 import extensions
 from core.security_utils import sanitize_for_log
+from core.visitor_language import language_of
 from db.database import get_db
 from db.schemas import (
     MessageResponse,
@@ -151,7 +152,7 @@ async def oauth_callback(
         )
 
     try:
-        user = await _find_or_create_oauth_user(session, user_info)
+        user = await _find_or_create_oauth_user(session, user_info, language_of(request))
     except _OAuthFlowError as failure:
         return _oauth_failure(request, failure)  # type: ignore[return-value]
 
@@ -352,7 +353,7 @@ async def request_magic_link(
     await session.commit()
 
     link = f"{_frontend_url()}/api/v1/auth/magic-link/verify?token={token}"
-    background.add_task(_send_magic_link, email, link)
+    background.add_task(_send_magic_link, email, link, language_of(request))
     return MessageResponse(message=_MAGIC_LINK_SENT)
 
 
@@ -401,7 +402,9 @@ async def verify_magic_link(
             await session.commit()
             return fail("link_invalid")
         # Following the link proves the address, so the new account is verified.
-        user = await user_repo.create(email=email, full_name=None, is_verified=True)
+        user = await user_repo.create(
+            email=email, full_name=None, is_verified=True, language=language_of(request)
+        )
     elif not user.is_verified:
         user.is_verified = True
 

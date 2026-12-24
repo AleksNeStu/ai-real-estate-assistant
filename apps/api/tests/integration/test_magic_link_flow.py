@@ -25,7 +25,9 @@ class _Outbox:
     def __init__(self):
         self.sent: list[tuple[str, str]] = []
 
-    async def send_magic_link_email(self, to: str, link: str, minutes: int) -> bool:
+    async def send_magic_link_email(
+        self, to: str, link: str, minutes: int, language: str = "en"
+    ) -> bool:
         self.sent.append((to, link))
         return True
 

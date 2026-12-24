@@ -236,4 +236,4 @@ async def test_the_letter_links_to_the_listing_escapes_its_words_and_can_be_stop
     assert "<script>" not in mail["body"]
     assert "/api/v1/settings/notifications/unsubscribe/" in mail["headers"]["List-Unsubscribe"]
     assert mail["headers"]["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
-    assert "Nowe" in mail["body"]
+    assert "Nowa oferta" in mail["body"]

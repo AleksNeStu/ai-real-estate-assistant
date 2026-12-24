@@ -14,9 +14,85 @@ from dataclasses import dataclass
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formatdate, make_msgid, parseaddr
+from html import escape
 from typing import Optional
 
 logger = logging.getLogger(__name__)
+
+
+# The letters of an account, in the languages the interface is maintained in.
+LETTERS = {
+    "en": {
+        "reset": {
+            "subject": "Reset your password",
+            "lead": "Somebody asked for a new password for this account.",
+            "action": "Set a new password",
+            "lasts": "The link works for one hour.",
+            "ignore": "If it was not you, ignore this letter: the password stays as it is.",
+        },
+        "sign_in": {
+            "subject": "Your sign-in link",
+            "lead": "Here is the link you asked for.",
+            "action": "Sign in",
+            "lasts": "It works once and expires in {minutes} minutes.",
+            "ignore": "If you did not ask to sign in, ignore this letter:"
+            " nothing happens without the link.",
+        },
+        "verify": {
+            "subject": "Confirm your e-mail address",
+            "lead": "An account was created with this address.",
+            "action": "Confirm the address",
+            "lasts": "The link works for 24 hours.",
+            "ignore": "If you did not create an account, ignore this letter.",
+        },
+    },
+    "pl": {
+        "reset": {
+            "subject": "Zmiana hasła",
+            "lead": "Otrzymaliśmy prośbę o zmianę hasła do tego konta.",
+            "action": "Ustaw nowe hasło",
+            "lasts": "Link jest ważny przez godzinę.",
+            "ignore": "Jeśli to nie Ty, zignoruj tę wiadomość. Hasło pozostanie bez zmian.",
+        },
+        "sign_in": {
+            "subject": "Link do logowania",
+            "lead": "Oto link do logowania, o który prosisz.",
+            "action": "Zaloguj się",
+            "lasts": "Link działa raz i wygasa za {minutes} min.",
+            "ignore": "Jeśli to nie Ty, zignoruj tę wiadomość. Bez tego linku nikt się nie zaloguje.",
+        },
+        "verify": {
+            "subject": "Potwierdź swój adres e-mail",
+            "lead": "Na ten adres założono konto.",
+            "action": "Potwierdź adres",
+            "lasts": "Link jest ważny przez 24 godziny.",
+            "ignore": "Jeśli to nie Ty, zignoruj tę wiadomość.",
+        },
+    },
+    "ru": {
+        "reset": {
+            "subject": "Смена пароля",
+            "lead": "Мы получили просьбу сменить пароль этого аккаунта.",
+            "action": "Задать новый пароль",
+            "lasts": "Ссылка действует один час.",
+            "ignore": "Если это не вы, не обращайте внимания на письмо: пароль останется прежним.",
+        },
+        "sign_in": {
+            "subject": "Ссылка для входа",
+            "lead": "Вот ссылка для входа, о которой вы просили.",
+            "action": "Войти",
+            "lasts": "Она работает один раз и перестанет действовать через {minutes} мин.",
+            "ignore": "Если это не вы, не обращайте внимания на письмо: без ссылки никто не войдёт.",
+        },
+        "verify": {
+            "subject": "Подтвердите адрес почты",
+            "lead": "На этот адрес создан аккаунт.",
+            "action": "Подтвердить адрес",
+            "lasts": "Ссылка действует 24 часа.",
+            "ignore": "Если это не вы, не обращайте внимания на письмо.",
+        },
+    },
+}
 
 
 @dataclass
@@ -201,87 +277,36 @@ class EmailService:
         )
         return await self.provider.send(message)
 
-    async def send_password_reset_email(
-        self,
-        to: str,
-        reset_token: str,
-        reset_url: str,
+    async def _send_letter(
+        self, to: str, language: str, letter: str, link: str, **facts: int
     ) -> bool:
-        """Send password reset email."""
-        subject = "Reset Your Password"
-        body = f"""
-You requested to reset your password.
+        text = LETTERS.get(language, LETTERS["en"])[letter]
+        lines = [text["lasts"].format(**facts), text["ignore"]]
+        plain = "\n\n".join([text["lead"], f"{text['action']}:\n{link}", *lines])
+        paragraphs = [text["lead"], f'<a href="{escape(link)}">{text["action"]}</a>', *lines]
+        rich = "\n".join(f"<p>{line}</p>" for line in paragraphs)
+        return await self.send(
+            to, text["subject"], plain, f"<html>\n<body>\n{rich}\n</body>\n</html>\n"
+        )
 
-Click the link below to reset your password:
-{reset_url}?token={reset_token}
+    async def send_password_reset_email(
+        self, to: str, reset_token: str, reset_url: str, language: str = "en"
+    ) -> bool:
+        """Send the link to a new password."""
+        return await self._send_letter(to, language, "reset", f"{reset_url}?token={reset_token}")
 
-This link will expire in 1 hour.
-
-If you did not request this, please ignore this email.
-"""
-        html_body = f"""
-<html>
-<body>
-<p>You requested to reset your password.</p>
-<p><a href="{reset_url}?token={reset_token}">Click here to reset your password</a></p>
-<p>This link will expire in 1 hour.</p>
-<p>If you did not request this, please ignore this email.</p>
-</body>
-</html>
-"""
-        return await self.send(to, subject, body, html_body)
-
-    async def send_magic_link_email(self, to: str, link: str, minutes: int) -> bool:
+    async def send_magic_link_email(
+        self, to: str, link: str, minutes: int, language: str = "en"
+    ) -> bool:
         """Send a one-time sign-in link."""
-        subject = "Your sign-in link"
-        body = f"""
-Use this link to sign in:
-{link}
-
-It works once and expires in {minutes} minutes.
-
-If you did not ask to sign in, ignore this e-mail - nothing happens without the link.
-"""
-        html_body = f"""
-<html>
-<body>
-<p><a href="{link}">Sign in</a></p>
-<p>The link works once and expires in {minutes} minutes.</p>
-<p>If you did not ask to sign in, ignore this e-mail - nothing happens without the link.</p>
-</body>
-</html>
-"""
-        return await self.send(to, subject, body, html_body)
+        return await self._send_letter(to, language, "sign_in", link, minutes=minutes)
 
     async def send_verification_email(
-        self,
-        to: str,
-        verification_token: str,
-        verification_url: str,
+        self, to: str, verification_token: str, verification_url: str, language: str = "en"
     ) -> bool:
-        """Send email verification email."""
-        subject = "Verify Your Email Address"
-        body = f"""
-Please verify your email address.
-
-Click the link below to verify:
-{verification_url}?token={verification_token}
-
-This link will expire in 24 hours.
-
-If you did not create an account, please ignore this email.
-"""
-        html_body = f"""
-<html>
-<body>
-<p>Please verify your email address.</p>
-<p><a href="{verification_url}?token={verification_token}">Click here to verify your email</a></p>
-<p>This link will expire in 24 hours.</p>
-<p>If you did not create an account, please ignore this email.</p>
-</body>
-</html>
-"""
-        return await self.send(to, subject, body, html_body)
+        """Send the link that confirms an address."""
+        link = f"{verification_url}?token={verification_token}"
+        return await self._send_letter(to, language, "verify", link)
 
 
 def create_email_service(

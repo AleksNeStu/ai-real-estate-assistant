@@ -378,11 +378,11 @@ async def test_the_paper_has_polish_letters_every_deed_and_the_reasons(desk):
     name, file = await _paper(desk, made.id)
     words = _words(file)
 
-    assert f"wycena-krakow-dluga-{TODAY}.pdf" in name
+    assert f"analiza-cen-krakow-dluga-{TODAY}.pdf" in name
     for said in (
         "Żaneta Łoś",
         "Dom & Klucz",
-        "Szacunkowa wartość",
+        "Orientacyjna cena",
         "Długa 5, kraków",
         "małopolskie",
     ):
@@ -391,7 +391,7 @@ async def test_the_paper_has_polish_letters_every_deed_and_the_reasons(desk):
         assert part in words, part
     for deed in made.deeds:
         assert (deed.reference in words) == deed.used
-    assert "nie operat szacunkowy" in words
+    assert "Nie jest operatem szacunkowym" in words
     assert b"NotoSans" in file
 
 
@@ -401,7 +401,7 @@ async def test_the_paper_in_english(desk):
     name, file = await _paper(desk, made.id, "en")
     words = _words(file)
 
-    assert "valuation-krakow" in name
+    assert "price-analysis-krakow" in name
     assert f"PLN {made.estimate:,.0f}" in words.replace("\u00a0", " ")
     assert "not an appraisal" in words
 
@@ -409,7 +409,7 @@ async def test_the_paper_in_english(desk):
 async def test_the_paper_says_when_there_is_no_number(desk):
     words = _words((await _paper(desk, (await _made(desk, city="Sopot")).id))[1])
 
-    assert "Za mało danych" in words and "Szacunkowa wartość" not in words
+    assert "Za mało danych" in words and "Orientacyjna cena" not in words
 
 
 # How good it is

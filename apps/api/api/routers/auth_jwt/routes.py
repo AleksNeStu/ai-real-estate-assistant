@@ -19,6 +19,7 @@ import extensions
 from api.audit import AuditEvent, AuditEventType, AuditLevel
 from api.deps.auth import get_current_active_user
 from core.jwt import own_csrf_token
+from core.visitor_language import language_of
 from db.database import get_db
 from db.models import User
 from db.schemas import (
@@ -100,6 +101,7 @@ async def register(
         # The visitor agreed to the processing of their data at sign-up; the
         # moment is recorded, so the register form can prove it later.
         gdpr_consent_at=datetime.now(UTC) if body.consent_given else None,
+        language=language_of(request),
     )
 
     # Generate tokens
@@ -539,6 +541,7 @@ async def resend_verification(
         to=user.email,
         verification_token=verification_token,
         verification_url=verification_url,
+        language=language_of(request),
     )
 
     return MessageResponse(
@@ -606,6 +609,7 @@ async def forgot_password(
         to=user.email,
         reset_token=reset_token,
         reset_url=reset_url,
+        language=language_of(request),
     )
 
     return MessageResponse(

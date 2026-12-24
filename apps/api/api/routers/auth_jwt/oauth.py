@@ -122,7 +122,9 @@ def _start_oauth(provider_name: str, response: Response) -> dict:
     }
 
 
-async def _find_or_create_oauth_user(session: AsyncSession, user_info) -> User:
+async def _find_or_create_oauth_user(
+    session: AsyncSession, user_info, language: str = "en"
+) -> User:
     """The account the provider identity signs into.
 
     An identity seen before signs into its account. A new identity links to
@@ -165,6 +167,7 @@ async def _find_or_create_oauth_user(session: AsyncSession, user_info) -> User:
                 email=email,
                 full_name=user_info.name,
                 is_verified=user_info.email_verified,
+                language=language,
             )
             oauth_account.user_id = user.id
             await session.flush()
@@ -175,6 +178,7 @@ async def _find_or_create_oauth_user(session: AsyncSession, user_info) -> User:
             email=f"{user_info.provider}_{user_info.provider_user_id}@oauth.local",
             full_name=user_info.name,
             is_verified=False,
+            language=language,
         )
     else:
         existing_user = await user_repo.get_by_email(user_info.email)
@@ -192,6 +196,7 @@ async def _find_or_create_oauth_user(session: AsyncSession, user_info) -> User:
                 email=user_info.email,
                 full_name=user_info.name,
                 is_verified=user_info.email_verified,
+                language=language,
             )
 
     await oauth_repo.create(

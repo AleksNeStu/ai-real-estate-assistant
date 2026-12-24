@@ -40,11 +40,11 @@ INK, QUIET, LINE = (
 
 TEXTS: dict[str, dict[str, str]] = {
     "en": {
-        "title": "Valuation from registered sales",
+        "title": "Analysis of registered sale prices",
         "flat": "{area} m² flat",
-        "valued": "Valued on {day}",
+        "valued": "As of {day}",
         "county": "{county} county, {voivodeship}",
-        "estimate": "Estimate",
+        "estimate": "Indicative price",
         "range": "Range",
         "per_sqm": "Per square metre",
         "too_few": "Not enough data",
@@ -55,7 +55,7 @@ TEXTS: dict[str, dict[str, str]] = {
         " sales below, times {area} m². They are the ones most like this flat: up to 5 km away,"
         " up to 30% larger or smaller, sold in the two years before. The range runs from the"
         " tenth to the ninetieth percentile of the same sales. No model takes part.",
-        "accuracy": "How good such estimates are in this county",
+        "accuracy": "How accurate this is in the county",
         "accuracy_text": "We valued {tested} real sales of the last months as if they had not"
         " happened yet. Half of the estimates were within {error} of the price that was paid. In"
         " {inside} of 100 sales the price was inside the range.",
@@ -76,37 +76,40 @@ TEXTS: dict[str, dict[str, str]] = {
         "reason": "Reason",
         "source": "Source: Rejestr Cen Nieruchomości, the public register of prices from notarial"
         " deeds. Distances are in a straight line.",
-        "notice": "This is information about the market and not an appraisal by a certified"
-        " valuer (operat szacunkowy). It does not see the condition of the flat.",
+        "notice": "This lists the prices that were paid. It is not an appraisal by a certified valuer"
+        " (operat szacunkowy) and does not state the value of the property. It does not see the"
+        " condition of the flat.",
         "page": "Page {page}",
     },
     "pl": {
-        "title": "Wycena na podstawie zarejestrowanych transakcji",
+        "title": "Analiza cen transakcyjnych",
         "flat": "Mieszkanie {area} m²",
         "valued": "Stan na {day}",
         "county": "powiat {county}, {voivodeship}",
-        "estimate": "Szacunkowa wartość",
-        "range": "Przedział",
-        "per_sqm": "Za metr kwadratowy",
+        "estimate": "Orientacyjna cena",
+        "range": "Przedział cen",
+        "per_sqm": "Mediana za m²",
         "too_few": "Za mało danych",
         "too_few_text": "Liczba porównywalnych transakcji w rejestrze: {count}. Poniżej {enough} nie"
-        " podajemy wartości: byłaby zgadywaniem.",
+        " podajemy ceny, bo byłoby to zgadywanie.",
         "how": "Jak to policzono",
-        "how_text": "Wartość to środkowa cena za metr z {count} transakcji wymienionych niżej,"
-        " pomnożona przez {area} m². To transakcje najbardziej podobne do tego mieszkania: do"
-        " 5 km, do 30% większe lub mniejsze, z ostatnich dwóch lat. Przedział obejmuje te same"
-        " transakcje od dziesiątego do dziewięćdziesiątego percentyla. Żaden model nie bierze w"
-        " tym udziału.",
-        "accuracy": "Jak trafne są takie wyceny w tym powiecie",
-        "accuracy_text": "Wyceniliśmy {tested} prawdziwych transakcji z ostatnich miesięcy tak,"
-        " jakby jeszcze się nie odbyły. Połowa wycen różniła się od zapłaconej ceny o nie więcej"
-        " niż {error}. W {inside} na 100 transakcji cena mieściła się w przedziale.",
+        "how_text": "Orientacyjna cena to mediana (środkowa wartość) cen za m² z transakcji"
+        " wymienionych niżej (jest ich {count}), pomnożona przez {area} m². To"
+        " transakcje najbardziej podobne do tego mieszkania: w promieniu 5 km, o"
+        " powierzchni większej lub mniejszej najwyżej o 30%, z ostatnich dwóch lat."
+        " Przedział obejmuje te same transakcje od 10. do 90. percentyla. Obliczeń"
+        " nie wykonuje model językowy.",
+        "accuracy": "Dokładność tej metody w tym powiecie",
+        "accuracy_text": "Sprawdziliśmy tę metodę na {tested} prawdziwych transakcjach z ostatnich"
+        " miesięcy, tak jakby jeszcze się nie odbyły. W połowie przypadków wynik"
+        " różnił się od zapłaconej ceny o nie więcej niż {error}. W {inside} na 100"
+        " transakcji cena mieściła się w przedziale.",
         "secondary": "Tylko rynek wtórny.",
         "primary": "Tylko sprzedaż od deweloperów.",
         "any": "Rynek wtórny i pierwotny razem.",
-        "not_located": "Nie znaleziono tej ulicy w rejestrze, więc porównano całe miasto, bez"
-        " podawania odległości.",
-        "deeds": "Transakcje, na których się opiera",
+        "not_located": "Tej ulicy nie ma w rejestrze albo jej nie podano, więc porównano całą"
+        " miejscowość, bez podawania odległości.",
+        "deeds": "Transakcje, na których opiera się wynik",
         "left_out": "Pominięte przez agenta",
         "day": "Data",
         "address": "Adres",
@@ -116,10 +119,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "sqm": "Za m²",
         "deed": "Akt",
         "reason": "Powód",
-        "source": "Źródło: Rejestr Cen Nieruchomości, publiczny rejestr cen z aktów notarialnych."
-        " Odległości w linii prostej.",
-        "notice": "To informacja o rynku, a nie operat szacunkowy rzeczoznawcy majątkowego. Nie"
-        " uwzględnia stanu mieszkania.",
+        "source": "Źródło: Rejestr Cen Nieruchomości, publiczny rejestr cen z aktów"
+        " notarialnych. Odległości podano w linii prostej.",
+        "notice": "To zestawienie cen transakcyjnych. Nie jest operatem szacunkowym, nie"
+        " określa wartości nieruchomości i nie zastępuje opinii rzeczoznawcy"
+        " majątkowego. Nie uwzględnia stanu mieszkania.",
         "page": "Strona {page}",
     },
 }

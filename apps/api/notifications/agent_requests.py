@@ -51,7 +51,7 @@ TEXTS = {
     "pl": {
         "message": "Nowa wiadomość: {name}",
         "viewing": "Prośba o prezentację: {name}",
-        "listing": "Ogłoszenie",
+        "listing": "Oferta",
         "phone": "Telefon",
         "when": "Proponowany termin",
         "reply": "Odpowiedz na tę wiadomość, aby napisać do: {name}.",
