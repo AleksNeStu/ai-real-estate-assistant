@@ -123,9 +123,11 @@ spec:
             configMapKeyRef:
               name: backend-config
               key: CORS_ALLOW_ORIGINS
-        # These two MUST stay the same values the main container carries
+        # These three MUST stay the same values the main container carries
         # below: the schema has to land in the same file the application
         # then opens.
+        - name: APP_STATE_DIR
+          value: "/app/state"
         - name: DATABASE_URL
           value: "sqlite+aiosqlite:////app/state/auth.db"
         - name: AUDIT_LOG_DIR
@@ -135,11 +137,14 @@ spec:
         # container - not a second one.
         - name: app-state
           mountPath: /app/state
+        - name: tmp
+          mountPath: /tmp
         # The same hardening the main container carries below: the
         # initContainer runs the same image with the same privileges, so
         # hardening one and leaving the other open would be half a fix.
         securityContext:
           allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
           capabilities:
             drop:
             - ALL
@@ -156,30 +161,15 @@ spec:
         #     (>1024, so no NET_BIND_SERVICE needed) and writes to its own
         #     volumes as uid 999. It needs no Linux capability at all, so
         #     none are left to it.
+        #   readOnlyRootFilesystem: true - the application writes under
+        #     APP_STATE_DIR and CHROMA_DIR, which are the two claims below, and
+        #     its temporary files go to the emptyDir at /tmp. Nothing in the
+        #     image can be changed by the process that runs from it.
         # This closes the quality gate's SAST advisory
         # (yaml.kubernetes.security.allow-privilege-escalation-no-securitycontext).
-        #
-        # NOT set: readOnlyRootFilesystem. It was tried and MEASURED to break
-        # this application: the image writes into its working directory
-        # RELATIVE to it - `.preferences` at import time
-        # (apps/api/models/user_model_preferences.py:51-53), `.auth`
-        # (config/settings/fields_access_auth.py:61), `logs/mcp_audit`
-        # (mcp/audit.py:118), `uploads/documents`
-        # (services/document_storage.py:52-56), `./data`, `./assets`,
-        # `.alerts` and the caches. With the root filesystem read-only the
-        # pod dies on boot with
-        # "OSError: [Errno 30] Read-only file system: '.preferences'".
-        # The compose recipe this manifest mirrors
-        # (deploy/docker-compose.selfhosted.yml:86-92) mounts exactly the
-        # two writable paths - /app/state and /app/chroma_db - and leaves
-        # the container's own layer writable, and the application is built
-        # for that shape. Closing the writable-root-filesystem advisory
-        # therefore needs the APPLICATION's relative write paths to become
-        # absolute paths under a writable volume - an application change,
-        # not a manifest change. Until then this advisory is an accepted
-        # exception with the measurement above as its reason.
         securityContext:
           allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
           capabilities:
             drop:
             - ALL
@@ -291,6 +281,11 @@ spec:
         - name: DEMO_MODE
           value: "false"
         # --- where the state lives ---
+        # Everything the application writes lies under APP_STATE_DIR. The database
+        # and the audit log keep places of their own: that is where a claim filled
+        # by an earlier release has them.
+        - name: APP_STATE_DIR
+          value: "/app/state"
         - name: DATABASE_URL
           value: "sqlite+aiosqlite:////app/state/auth.db"
         - name: AUDIT_LOG_DIR
@@ -389,6 +384,9 @@ spec:
         # follows it.
         - name: app-state
           mountPath: /app/state
+        # Uploads pass through /tmp on their way to the state.
+        - name: tmp
+          mountPath: /tmp
       volumes:
       - name: chroma-data
         persistentVolumeClaim:
@@ -396,6 +394,9 @@ spec:
       - name: app-state
         persistentVolumeClaim:
           claimName: state-pvc
+      - name: tmp
+        emptyDir:
+          sizeLimit: 256Mi
       # Affinity rules for high availability
       affinity:
         podAntiAffinity:

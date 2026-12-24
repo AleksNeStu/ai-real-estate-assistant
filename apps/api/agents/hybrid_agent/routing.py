@@ -147,13 +147,19 @@ class HybridRoutingMixin(HybridAgentBase):
 
         Args:
             analysis: Query analysis result
-            session_id: Session identifier
+            session_id: Session identifier (default: the one of the memory)
             query: Original query
             processing_time_ms: Processing time in milliseconds
             route_taken: Route that was used (rag, agent, hybrid)
             tools_used: List of tools/interactions used
         """
         try:
+            if session_id is None:
+                # The question of an account is found by its conversation when the
+                # account is deleted (services/chat_history.py).
+                kept = getattr(getattr(self.memory, "chat_memory", None), "session_id", None)
+                session_id = kept if isinstance(kept, str) else None
+
             # Extract tool names from intermediate steps if available
             tool_names: List[str] = []
             if tools_used:

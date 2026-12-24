@@ -62,6 +62,7 @@ from db.database import (  # noqa: E402  must follow the stub install
     create_engine,
     get_db,
 )
+from utils import property_cache  # noqa: E402
 
 # Restore original modules immediately after importing the router,
 # so that subsequent test modules see the real packages during collection.
@@ -116,10 +117,13 @@ async def import_client(tmp_path, monkeypatch):
     The background task opens its OWN engine (bulk_jobs.create_engine), so the
     test patches that seam - the one place every engine of this application is
     built - to hand back the same database the request reads. The file lives in
-    tmp_path, and the working directory moves there too, so the property cache
-    the import writes lands in the temp directory and not in the checkout.
+    tmp_path, and so does the property cache the import writes: neither lands in
+    the checkout.
     """
-    monkeypatch.chdir(tmp_path)
+    cache_dir = tmp_path / "cache"
+    monkeypatch.setattr(property_cache, "CACHE_DIR", cache_dir)
+    monkeypatch.setattr(property_cache, "CACHE_FILE", cache_dir / "properties.json")
+    monkeypatch.setattr(property_cache, "PREV_CACHE_FILE", cache_dir / "properties_prev.json")
     db_path = tmp_path / "bulk_jobs.db"
     engine = create_engine(f"sqlite+aiosqlite:///{db_path}", echo=False)
     async with engine.begin() as conn:

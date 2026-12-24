@@ -50,7 +50,7 @@ def get_database_url() -> str:
     # Default to SQLite in data directory
     data_dir = Path(settings.data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
-    return f"sqlite+aiosqlite:///{data_dir}/auth.db"
+    return f"sqlite+aiosqlite:///{data_dir.as_posix()}/auth.db"
 
 
 # Create async engine

@@ -16,6 +16,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set, cast
 
+from config.state import state_path
 from core.security_utils import sanitize_for_log
 from data.schemas import Property, PropertyCollection
 from notifications.email_service import EmailService
@@ -66,17 +67,17 @@ class AlertManager:
     Handles price drops, new properties, and saved search matches.
     """
 
-    def __init__(self, email_service: EmailService, storage_path: str = ".alerts"):
+    def __init__(self, email_service: EmailService, storage_path: Optional[str] = None):
         """
         Initialize alert manager.
 
         Args:
             email_service: Email service for sending alerts
-            storage_path: Path to store alert history
+            storage_path: Path to store alert history (default: .alerts)
         """
         self.email_service = email_service
-        self.storage_path = Path(storage_path)
-        self.storage_path.mkdir(exist_ok=True)
+        self.storage_path = Path(storage_path or state_path(".alerts"))
+        self.storage_path.mkdir(parents=True, exist_ok=True)
 
         self.sent_alerts_file = self.storage_path / "sent_alerts.json"
         self.pending_alerts_file = self.storage_path / "pending_alerts.json"

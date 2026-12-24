@@ -58,6 +58,8 @@ services:
       - LLM_TEST_DOUBLE=${LLM_TEST_DOUBLE:-false}
       # "true" stops every call to a model. Search and the calculators go on.
       - KILL_SWITCH_AI=${KILL_SWITCH_AI:-}
+      # Days a conversation is kept after its last message; 0 keeps it forever.
+      - CHAT_RETENTION_DAYS=${CHAT_RETENTION_DAYS:-30}
       # The photos of agents' listings, in the database: of one agent, and of everybody.
       - WORKSPACE_PHOTOS_MAX_MB=${WORKSPACE_PHOTOS_MAX_MB:-500}
       - WORKSPACE_PHOTOS_TOTAL_MAX_MB=${WORKSPACE_PHOTOS_TOTAL_MAX_MB:-5000}

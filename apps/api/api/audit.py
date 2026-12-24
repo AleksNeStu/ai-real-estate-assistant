@@ -40,6 +40,11 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
+from config.state import state_path
+
+# A log record has fields of its own, and logging refuses an extra of the same name.
+_LOG_RECORD_FIELDS = {*vars(logging.makeLogRecord({})), "message", "asctime"}
+
 
 class AuditEventType(str, Enum):
     """Audit event categories."""
@@ -153,7 +158,7 @@ class AuditLogger:
         )
 
         if log_dir is None:
-            log_dir = Path(os.getenv("AUDIT_LOG_DIR", "data/audit"))
+            log_dir = state_path("data/audit", env="AUDIT_LOG_DIR")
 
         self._log_dir = Path(log_dir)
 
@@ -293,7 +298,10 @@ class AuditLogger:
                 "action": event.action,
                 "result": event.result,
                 "request_id": event.request_id,
-                **event.metadata,
+                **{
+                    f"audit_{name}" if name in _LOG_RECORD_FIELDS else name: value
+                    for name, value in event.metadata.items()
+                },
             },
         )
 

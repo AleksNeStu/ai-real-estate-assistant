@@ -13,8 +13,10 @@ from typing import Any, Dict, List
 import aiosqlite
 from aiosqlite import Row
 
+from config.state import state_path
+
 # Default path for context metrics database
-CONTEXT_METRICS_DB_PATH = Path("data/context_metrics.db")
+CONTEXT_METRICS_DB_PATH = state_path("data/context_metrics.db")
 
 
 @dataclass
@@ -253,19 +255,3 @@ async def get_usage_summary(
         "optimization_stats": optimization_stats,
         "period_days": days,
     }
-
-
-async def cleanup_old_metrics(
-    retention_days: int = 90,
-    db_path: Path = CONTEXT_METRICS_DB_PATH,
-) -> int:
-    """Remove metrics older than retention period. Returns count deleted."""
-    cutoff = datetime.now() - timedelta(days=retention_days)
-
-    async with aiosqlite.connect(db_path) as conn:
-        cursor = await conn.execute(
-            "DELETE FROM context_metrics WHERE timestamp < ?",
-            (cutoff.isoformat(),),
-        )
-        await conn.commit()
-        return cursor.rowcount

@@ -21,6 +21,7 @@ from urllib.parse import urlparse
 
 import pandas as pd
 
+from config.state import state_path
 from core.security_utils import sanitize_for_log, validate_file_path
 from data.csv_loader import DataLoaderCsv
 from data.schemas import PropertyCollection
@@ -69,8 +70,8 @@ def reader_installed(module: str) -> bool:
 # created temp files are trusted; the path-traversal guard below still applies.
 _default_allowed = [
     os.path.abspath(os.getcwd()),
-    os.path.abspath(os.path.join(os.getcwd(), "data")),
-    os.path.abspath(os.path.join(os.getcwd(), "uploads")),
+    str(state_path("data")),
+    str(state_path("uploads")),
     os.path.abspath(tempfile.gettempdir()),
 ]
 _env_allowed = os.getenv("EXCEL_ALLOWED_BASE_DIR", "").strip()

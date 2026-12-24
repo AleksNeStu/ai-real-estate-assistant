@@ -13,9 +13,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agents.query_analyzer import Complexity, QueryIntent
+from config.state import state_path
 
 # Default path for metrics database
-METRICS_DB_PATH = Path("data/classification_metrics.db")
+METRICS_DB_PATH = state_path("data/classification_metrics.db")
 
 
 @dataclass
@@ -210,24 +211,6 @@ def get_low_confidence_count(
     result = cursor.fetchone()[0]
     conn.close()
     return result  # type: ignore[no-any-return]
-
-
-def cleanup_old_metrics(
-    db_path: Path = METRICS_DB_PATH,
-    retention_days: int = 90,
-) -> int:
-    """Remove metrics older than retention period. Returns count deleted."""
-    cutoff = datetime.now() - timedelta(days=retention_days)
-
-    conn = _connect(db_path)
-    cursor = conn.execute(
-        "DELETE FROM classification_metrics WHERE timestamp < ?",
-        (cutoff.isoformat(),),
-    )
-    deleted = cursor.rowcount
-    conn.commit()
-    conn.close()
-    return deleted
 
 
 def get_metrics_summary(

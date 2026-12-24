@@ -1,7 +1,6 @@
 """The store itself: a persistent vector store for property data."""
 
 import logging
-import os
 import threading
 from concurrent.futures import Future
 from pathlib import Path
@@ -10,6 +9,8 @@ from typing import Dict, List, Optional, Set
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+from config.state import state_path
 
 from . import runtime
 from .collection import CollectionMixin
@@ -49,15 +50,14 @@ class ChromaPropertyStore(
         Initialize ChromaDB vector store.
 
         Args:
-            persist_directory: Directory for persistent storage (default: ./chroma_db)
+            persist_directory: Directory for persistent storage (default: CHROMA_DIR or chroma_db)
             collection_name: Name of the collection
             embedding_model: FastEmbed model to use
         """
         # Set default persist directory
-        if persist_directory is None:
-            persist_directory = os.path.join(os.getcwd(), "chroma_db")
-
-        self.persist_directory = Path(persist_directory)
+        self.persist_directory = Path(
+            persist_directory or state_path("chroma_db", env="CHROMA_DIR")
+        )
         self.collection_name = collection_name
 
         # Create persist directory if it doesn't exist

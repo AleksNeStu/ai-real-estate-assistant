@@ -226,12 +226,47 @@ def test_the_state_sits_on_a_volume_not_on_the_application_package() -> None:
     assert "app-state" in claims, "the state must sit on a PersistentVolumeClaim"
     for container in pod_spec.get("containers", []) + (pod_spec.get("initContainers") or []):
         for mount in container.get("volumeMounts") or []:
-            assert mount["mountPath"] in ("/app/state", "/app/chroma_db"), (
+            assert mount["mountPath"] in ("/app/state", "/app/chroma_db", "/tmp"), (
                 f"the container {container['name']} mounts {mount['name']} at "
-                f"{mount['mountPath']} - only /app/state and /app/chroma_db are "
+                f"{mount['mountPath']} - only /app/state, /app/chroma_db and /tmp are "
                 "writable mounts, and /app/data in particular is the "
                 "application's own data package"
             )
+
+
+def _all_containers() -> list[dict[str, Any]]:
+    pod_spec = _pod_spec()
+    return [*pod_spec["containers"], *(pod_spec.get("initContainers") or [])]
+
+
+def test_the_root_filesystem_is_read_only() -> None:
+    for container in _all_containers():
+        context = container.get("securityContext") or {}
+        assert context.get("readOnlyRootFilesystem") is True, (
+            f"the container {container['name']} can write its own root filesystem"
+        )
+
+
+def test_every_path_the_application_writes_is_a_mounted_volume() -> None:
+    """On a read-only root a path outside a volume is a pod that does not start."""
+    volumes = {volume["name"]: volume for volume in _pod_spec().get("volumes") or []}
+    for container in _all_containers():
+        mounts = {mount["mountPath"]: mount["name"] for mount in container["volumeMounts"]}
+        env = {entry["name"]: entry.get("value") for entry in container["env"]}
+        written = {
+            "APP_STATE_DIR": env.get("APP_STATE_DIR"),
+            "AUDIT_LOG_DIR": env.get("AUDIT_LOG_DIR"),
+            "DATABASE_URL": (env.get("DATABASE_URL") or "").removeprefix("sqlite+aiosqlite:///"),
+            "the temporary files": "/tmp",
+        }
+        if "CHROMA_DIR" in env:
+            written["CHROMA_DIR"] = env["CHROMA_DIR"]
+        for name, path in written.items():
+            assert path, f"the container {container['name']} does not set {name}"
+            home = next((m for m in mounts if path == m or path.startswith(f"{m}/")), None)
+            assert home, f"the container {container['name']}: {name} ({path}) is on no volume"
+            kind = "emptyDir" if home == "/tmp" else "persistentVolumeClaim"
+            assert kind in volumes[mounts[home]], f"{home} must be a {kind}"
 
 
 def test_the_container_has_a_startup_probe() -> None:

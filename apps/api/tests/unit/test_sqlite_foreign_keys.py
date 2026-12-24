@@ -147,6 +147,9 @@ def test_every_engine_in_the_application_goes_through_the_factory():
         # The metrics database is a separate file with no relations; it goes
         # through its own helper, which sets the pragma the same way.
         "agents/classification_metrics.py",
+        # Expires and erases the rows of that file and of the conversations, and
+        # sets the pragma the same way.
+        "services/chat_history.py",
     }
     # Vendored trees are not the application's code.
     skipped_dirs = {".venv", ".venv312", "venv", "node_modules", "__pycache__"}

@@ -2,12 +2,12 @@ import json
 import os
 import threading
 from contextlib import contextmanager
-from pathlib import Path
 from typing import Optional
 
+from config.state import state_path
 from data.schemas import PropertyCollection
 
-CACHE_DIR = Path(".app_cache")
+CACHE_DIR = state_path(".app_cache")
 CACHE_FILE = CACHE_DIR / "properties.json"
 PREV_CACHE_FILE = CACHE_DIR / "properties_prev.json"
 

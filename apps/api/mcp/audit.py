@@ -26,6 +26,7 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
+from config.state import state_path
 from core.security_utils import sanitize_for_log
 from mcp.context import get_request_id
 
@@ -115,7 +116,7 @@ class MCPAuditLogger:
         )
 
         if log_dir is None:
-            log_dir = Path(os.getenv("MCP_AUDIT_LOG_DIR", "logs/mcp_audit"))
+            log_dir = state_path("logs/mcp_audit", env="MCP_AUDIT_LOG_DIR")
 
         self._log_dir = Path(log_dir)
         self._log_dir.mkdir(parents=True, exist_ok=True)

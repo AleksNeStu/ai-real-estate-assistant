@@ -4,11 +4,13 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from config.state import state_path
+
 
 class AuthStorage:
-    def __init__(self, storage_dir: str = ".auth"):
-        self.storage_path = Path(storage_dir)
-        self.storage_path.mkdir(exist_ok=True)
+    def __init__(self, storage_dir: Optional[str] = None):
+        self.storage_path = Path(storage_dir or state_path(".auth"))
+        self.storage_path.mkdir(parents=True, exist_ok=True)
         self.codes_file = self.storage_path / "verification_codes.json"
         self.sessions_file = self.storage_path / "sessions.json"
         self._codes: Dict[str, Dict[str, Any]] = {}
@@ -65,6 +67,15 @@ class AuthStorage:
         if email in self._codes:
             self._codes.pop(email, None)
             self._save_all()
+
+    def forget(self, email: str) -> None:
+        """Drop the code and every session of the address."""
+        address = email.strip().lower()
+        self._codes.pop(address, None)
+        self._sessions = {
+            token: entry for token, entry in self._sessions.items() if entry.get("email") != address
+        }
+        self._save_all()
 
     def create_session(self, email: str, ttl_days: int) -> str:
         token = secrets.token_urlsafe(32)

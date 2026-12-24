@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional, TypedDict
 
+from config.state import state_path
 from core.security_utils import sanitize_for_log
 
 logger = logging.getLogger(__name__)
@@ -37,7 +38,7 @@ class MCPAuditRetention:
     Features:
     - Configurable retention days (default: 30)
     - Automatic cleanup of old files
-    - Scheduled background cleanup
+    - Cleanup once a day, by the scheduler of the application
     - Storage metrics reporting
     """
 
@@ -54,16 +55,12 @@ class MCPAuditRetention:
             retention_days: Number of days to retain logs
         """
         if log_dir is None:
-            log_dir = Path(os.getenv("MCP_AUDIT_LOG_DIR", "logs/mcp_audit"))
+            log_dir = state_path("logs/mcp_audit", env="MCP_AUDIT_LOG_DIR")
 
         self._log_dir = Path(log_dir)
 
         # Get retention days from env or use default
         self._retention_days = retention_days or int(os.getenv("MCP_AUDIT_RETENTION_DAYS", "30"))
-
-        self._cleanup_thread: Optional[threading.Thread] = None
-        self._cleanup_event = threading.Event()
-        self._running = False
 
     @property
     def retention_days(self) -> int:
@@ -200,48 +197,6 @@ class MCPAuditRetention:
             "retention_days": self._retention_days,
             "expired_files": len(self.get_expired_files()),
         }
-
-    def start_scheduled_cleanup(self, interval_hours: int = 24) -> None:
-        """
-        Start background thread for scheduled cleanup.
-
-        Args:
-            interval_hours: Hours between cleanup runs
-        """
-        if self._running:
-            logger.warning("Scheduled cleanup already running")
-            return
-
-        self._running = True
-        self._cleanup_event.clear()
-
-        def cleanup_loop():
-            while self._running:
-                # Wait for interval or stop signal
-                if self._cleanup_event.wait(timeout=interval_hours * 3600):
-                    break  # Stop signal received
-
-                if self._running:
-                    logger.info("Running scheduled MCP audit log cleanup")
-                    try:
-                        result = self.cleanup()
-                        logger.info("Cleanup completed: %s", sanitize_for_log(result))
-                    except Exception as e:
-                        logger.error("Scheduled cleanup failed: %s", sanitize_for_log(e))
-
-        self._cleanup_thread = threading.Thread(target=cleanup_loop, daemon=True)
-        self._cleanup_thread.start()
-        logger.info("Started scheduled cleanup (interval: %sh)", sanitize_for_log(interval_hours))
-
-    def stop_scheduled_cleanup(self) -> None:
-        """Stop the scheduled cleanup thread."""
-        self._running = False
-        self._cleanup_event.set()
-
-        if self._cleanup_thread and self._cleanup_thread.is_alive():
-            self._cleanup_thread.join(timeout=5)
-
-        logger.info("Stopped scheduled cleanup")
 
 
 # Global retention manager instance

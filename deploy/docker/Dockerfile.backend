@@ -29,13 +29,16 @@ COPY apps/api .
 # name one id: a container that runs as an id it does not own cannot write
 # its own state. A taken id makes the BUILD fail, which is the loud
 # failure this pinning is for.
+#
+# /app/state is the place for a volume (APP_STATE_DIR). A new named volume
+# takes the owner of the directory it is mounted on.
 RUN groupadd -r -g 999 appuser && useradd -r -u 999 -g appuser -d /app -s /sbin/nologin appuser && \
+    mkdir /app/state && \
     chown -R appuser:appuser /app
 USER appuser
 # Pre-bundle the default fastembed embedding model so the container
 # boots without needing outbound HTTPS to HuggingFace at startup.
-# The default cache dir is $HOME/.cache/fastembed (= /app/.cache/fastembed,
-# since appuser's home is /app). Without this, the smoke-test in CI
+# Without this, the smoke-test in CI
 # (run 27007739447 for v5.0.7) failed because the CI runner blocks
 # HuggingFace egress. The download happens at build time when pip
 # already has internet for `uv pip install`, so the cost is ~30s of
@@ -52,6 +55,12 @@ USER appuser
 # It stays in /tmp after the run (~3KB) — the `&& rm` cleanup was
 # removed because the appuser doesn't own the file in /tmp and gets
 # "Operation not permitted" on removal.
+#
+# FASTEMBED_CACHE_PATH keeps the model in the image proper. The library's own
+# default is the temporary directory, and a container with a read-only root
+# mounts a fresh one over /tmp: the model would be gone and every start would
+# download it again.
+ENV FASTEMBED_CACHE_PATH=/app/.cache/fastembed
 COPY apps/api/prebundle_fastembed.py /tmp/prebundle_fastembed.py
 RUN python /tmp/prebundle_fastembed.py
 ENV PYTHONUNBUFFERED=1

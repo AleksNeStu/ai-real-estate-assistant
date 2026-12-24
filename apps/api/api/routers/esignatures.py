@@ -29,6 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.audit import AuditEvent, AuditEventType, AuditLevel, get_audit_logger
 from api.deps.auth import get_current_active_user
+from config.state import state_path
 from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.models import User
@@ -191,7 +192,7 @@ async def create_signature_request(
                     detail=f"Document {request_data.document_id} not found",
                 )
 
-            document_path = Path(document.storage_path)
+            document_path = state_path(document.storage_path)
         else:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -509,7 +510,7 @@ async def download_signed_document(
 
     # Stream the file
     def iterfile():
-        with open(signed_doc.storage_path, "rb") as f:
+        with open(state_path(signed_doc.storage_path), "rb") as f:
             yield from f
 
     return StreamingResponse(

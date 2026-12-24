@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.audit import AuditEvent, AuditEventType, AuditLevel, get_audit_logger
 from api.deps.auth import get_current_active_user
+from config.state import state_path
 from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.models import DocumentDB, User
@@ -201,7 +202,9 @@ async def upload_document(
         ocr_service = get_ocr_service()
         if ocr_service.is_available():
             try:
-                extracted_text, ocr_error = await ocr_service.extract_text(storage_path, file_type)
+                extracted_text, ocr_error = await ocr_service.extract_text(
+                    str(state_path(storage_path)), file_type
+                )
                 if extracted_text:
                     await repo.update(
                         document, ocr_status="completed", extracted_text=extracted_text

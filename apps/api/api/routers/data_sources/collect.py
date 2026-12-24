@@ -157,9 +157,8 @@ def _resolve_source_file(path: str) -> Path:
     uploads directory: without that, the config is a way to ask the
     deployment whether a file is there, and to read one that is not.
 
-    The directory is resolved against the working directory of the process,
-    which is where the other upload paths of the application live
-    (``uploads/avatars``, ``uploads/documents``). The boundary it draws is
+    The directory lies in the state directory, beside the other uploads of the
+    application (``uploads/avatars``, ``uploads/documents``). The boundary it draws is
     the boundary of the deployment: a source that names a file outside it
     has to be moved into it.
     """

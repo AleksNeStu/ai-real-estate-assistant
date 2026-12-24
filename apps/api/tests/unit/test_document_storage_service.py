@@ -11,6 +11,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi import UploadFile
 
+from config.state import state_path
 from services.document_storage import (
     ALLOWED_EXTENSIONS,
     MAX_FILE_SIZE_BYTES,
@@ -84,7 +85,7 @@ class TestDocumentStorageService:
             MagicMock(DOCUMENT_STORAGE_PATH="uploads/documents"),
         ):
             service = DocumentStorageService()
-            assert service.storage_path == Path("uploads/documents")
+            assert service.storage_path == state_path("uploads/documents")
 
     def test_get_user_dir(self, storage_service):
         """Verify user directory creation."""

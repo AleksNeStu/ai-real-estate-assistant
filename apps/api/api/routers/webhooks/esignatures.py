@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.audit import AuditEvent, AuditEventType, AuditLevel, get_audit_logger
 from config.settings import settings
+from config.state import state_name
 from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.repositories import SignatureRequestRepository, SignedDocumentRepository
@@ -236,7 +237,7 @@ async def _download_and_store_signed_document(
         signed_doc_repo = SignedDocumentRepository(session)
         await signed_doc_repo.create(
             signature_request_id=signature_request.id,
-            storage_path=str(storage_path),
+            storage_path=state_name(storage_path),
             file_size=len(pdf_content),
             document_id=signature_request.document_id,
             provider_document_id=signature_request.provider_envelope_id,

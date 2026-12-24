@@ -14,6 +14,8 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
+from config.state import state_path
+
 
 class EventType(str, Enum):
     """Types of tracked events."""
@@ -62,17 +64,17 @@ class SessionTracker:
     and usage patterns.
     """
 
-    def __init__(self, session_id: str, storage_path: str = ".analytics") -> None:
+    def __init__(self, session_id: str, storage_path: Optional[str] = None) -> None:
         """
         Initialize session tracker.
 
         Args:
             session_id: Unique session identifier
-            storage_path: Path to store analytics data
+            storage_path: Path to store analytics data (default: .analytics)
         """
         self.session_id = session_id
-        self.storage_path = Path(storage_path)
-        self.storage_path.mkdir(exist_ok=True)
+        self.storage_path = Path(storage_path or state_path(".analytics"))
+        self.storage_path.mkdir(parents=True, exist_ok=True)
 
         self.session_file = self.storage_path / f"session_{session_id}.json"
         self.aggregate_file = self.storage_path / "aggregate_stats.json"
@@ -327,17 +329,17 @@ class SessionTracker:
         self._save_session()
 
     @classmethod
-    def get_aggregate_stats(cls, storage_path: str = ".analytics") -> Dict[str, Any]:
+    def get_aggregate_stats(cls, storage_path: Optional[str] = None) -> Dict[str, Any]:
         """
         Get aggregate statistics across all sessions.
 
         Args:
-            storage_path: Path where analytics are stored
+            storage_path: Path where analytics are stored (default: .analytics)
 
         Returns:
             Dictionary with aggregate statistics
         """
-        aggregate_file = Path(storage_path) / "aggregate_stats.json"
+        aggregate_file = Path(storage_path or state_path(".analytics")) / "aggregate_stats.json"
 
         if not aggregate_file.exists():
             return {

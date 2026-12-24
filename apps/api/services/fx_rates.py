@@ -20,6 +20,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
+from config.state import state_path
+
 logger = logging.getLogger(__name__)
 
 # ECB provides free daily EUR-based rates
@@ -54,7 +56,7 @@ SUPPORTED_CURRENCIES = {
     "KRW",
 }
 
-CACHE_DIR = Path("cache/fx_rates")
+CACHE_DIR = state_path("cache/fx_rates")
 CACHE_TTL_SECONDS = 86400  # 24 hours
 
 

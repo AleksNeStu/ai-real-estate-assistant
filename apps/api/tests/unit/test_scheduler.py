@@ -81,6 +81,8 @@ class TestRunPending:
             patch.object(scheduler, "_run_price_snapshot_capture", return_value={"captured": 5}),
             patch.object(scheduler, "_run_anomaly_detection", return_value={"alerts_sent": 2}),
             patch.object(scheduler, "_run_buyer_memory_purge", return_value={"purged": 7}),
+            patch.object(scheduler, "_run_chat_purge", return_value={"purged": 4}),
+            patch.object(scheduler, "_run_connector_log_cleanup", return_value={"removed": 6}),
         ):
             result = scheduler.run_pending(now=self.NOW)
 
@@ -91,6 +93,8 @@ class TestRunPending:
                 "price_snapshots": 5,
                 "anomaly_alerts": 2,
                 "buyer_memory_purged": 7,
+                "chats_purged": 4,
+                "connector_logs_removed": 6,
             },
             "errors": [],
         }

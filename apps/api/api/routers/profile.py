@@ -1,5 +1,6 @@
 """Profile management router (User Profile Management)."""
 
+import asyncio
 import logging
 import os
 from datetime import UTC, datetime
@@ -15,11 +16,17 @@ import extensions
 from api.deps.auth import get_current_active_user, start_as_agent
 from api.routers.auth_jwt.security import _clear_auth_cookies
 from api.routers.leads.privacy import _is_demo_actor
+from config.state import state_path
 from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.models import User
 from models.user_model_preferences import MODEL_PREFS_MANAGER
-from services.account_data import delete_account, export_account, remove_files
+from services.account_data import (
+    delete_account,
+    export_account,
+    forget_outside_the_database,
+    remove_files,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +34,7 @@ router = APIRouter(prefix="/profile", tags=["Profile"])
 
 
 # Configuration
-_AVATAR_UPLOAD_DIR = "uploads/avatars"
+_AVATAR_UPLOAD_DIR = state_path("uploads/avatars")
 _AVATAR_MAX_SIZE_BYTES = 2 * 1024 * 1024  # 2 MB
 _AVATAR_ALLOWED_TYPES = {"image/png", "image/jpeg", "image/webp"}
 
@@ -288,9 +295,11 @@ async def delete_profile(
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, "This is not the e-mail address of the account"
         )
+    user_id, email = user.id, user.email
     files = await delete_account(session, user)
     await session.commit()
     extensions.tell(session)
     remove_files(files)
-    MODEL_PREFS_MANAGER.forget(user.email)
+    await asyncio.to_thread(forget_outside_the_database, user_id, email)
+    MODEL_PREFS_MANAGER.forget(email)
     _clear_auth_cookies(response)

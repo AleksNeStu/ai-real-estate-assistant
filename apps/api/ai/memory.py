@@ -4,13 +4,13 @@ Handles session persistence using SQLite with context window optimization.
 """
 
 import logging
-import os
 from typing import TYPE_CHECKING, Optional, Tuple
 
 from langchain_community.chat_message_histories import SQLChatMessageHistory
 from langchain_core.chat_history import BaseChatMessageHistory
 
 from ai.buffer_memory import ConversationBufferMemory
+from config.state import state_path
 
 if TYPE_CHECKING:
     from langchain_core.language_models import BaseChatModel
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # Define database path
-DB_PATH = os.path.join(os.getcwd(), "data", "sessions.db")
+DB_PATH = state_path("data/sessions.db")
 CONNECTION_STRING = f"sqlite:///{DB_PATH}"
 
 # Global context manager instance
@@ -38,6 +38,7 @@ def get_session_history(session_id: str) -> BaseChatMessageHistory:
     Returns:
         BaseChatMessageHistory instance backed by SQLite
     """
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     # langchain >= 1.3.9 + langchain-core >= 1.4.2 removed the legacy
     # `connection_string` kwarg from SQLChatMessageHistory.__init__.
     # Use the new `connection` parameter (accepts a URL string or an Engine).

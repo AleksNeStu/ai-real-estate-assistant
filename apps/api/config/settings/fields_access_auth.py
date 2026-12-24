@@ -5,6 +5,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from config.state import state_path
+
 from ._helpers import _parse_csv_list
 
 
@@ -58,7 +60,9 @@ class AccessAuthFields(BaseModel):
         default_factory=lambda: int(os.getenv("AUTH_CODE_TTL_MINUTES", "10"))
     )
     session_ttl_days: int = Field(default_factory=lambda: int(os.getenv("SESSION_TTL_DAYS", "30")))
-    auth_storage_dir: str = Field(default_factory=lambda: os.getenv("AUTH_STORAGE_DIR", ".auth"))
+    auth_storage_dir: str = Field(
+        default_factory=lambda: str(state_path(".auth", env="AUTH_STORAGE_DIR"))
+    )
 
     # JWT Authentication
     jwt_secret_key: Optional[str] = Field(

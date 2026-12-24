@@ -12,6 +12,8 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
+from config.state import state_path
+
 
 class SavedSearch(BaseModel):
     """A saved search with criteria and preferences."""
@@ -228,15 +230,15 @@ class SavedSearchManager:
     with persistence to disk.
     """
 
-    def __init__(self, storage_path: str = ".user_data"):
+    def __init__(self, storage_path: Optional[str] = None):
         """
         Initialize saved search manager.
 
         Args:
-            storage_path: Path to store user data
+            storage_path: Path to store user data (default: .user_data)
         """
-        self.storage_path = Path(storage_path)
-        self.storage_path.mkdir(exist_ok=True)
+        self.storage_path = Path(storage_path or state_path(".user_data"))
+        self.storage_path.mkdir(parents=True, exist_ok=True)
 
         self.searches_file = self.storage_path / "saved_searches.json"
         self.preferences_file = self.storage_path / "preferences.json"

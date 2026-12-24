@@ -44,6 +44,16 @@ class ContextStreamingFields(BaseModel):
         description="Weight decay factor for older messages in priority selection",
     )
 
+    # What a person asked the assistant is deleted this many days after the last
+    # message of the conversation, with an account or without one. 0 keeps every
+    # conversation until its account is deleted, and those of visitors without an
+    # account forever: the privacy page then promises an end that never comes.
+    chat_retention_days: int = Field(
+        default_factory=lambda: int(os.getenv("CHAT_RETENTION_DAYS", "30")),
+        ge=0,
+        description="Days a conversation with the assistant is kept (0 = no end)",
+    )
+
     # =============================================================================
     # Streaming Settings (Response Streaming Improvements)
     # =============================================================================

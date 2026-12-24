@@ -27,6 +27,7 @@ from api.models import (
     ReindexResponse,
 )
 from config.settings import settings
+from config.state import state_path
 from core.security_utils import sanitize_for_log
 from data.csv_loader import DataLoaderCsv, DataLoaderExcel
 from data.excel_loader import ExcelDataLoader
@@ -693,7 +694,7 @@ async def admin_notifications_stats(request: Request):
     try:
         scheduler = getattr(request.app.state, "scheduler", None)
         scheduler_running = False
-        alerts_storage_path = ".alerts"
+        alerts_storage_path = str(state_path(".alerts"))
 
         if scheduler is not None:
             if hasattr(scheduler, "_thread") and scheduler._thread is not None:

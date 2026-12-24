@@ -31,6 +31,8 @@ if TYPE_CHECKING:
 import requests
 from urllib3.exceptions import HTTPError
 
+from config.state import state_path
+
 logger = logging.getLogger(__name__)
 
 RCN_EXPORT_URL = "https://opendata.geoportal.gov.pl/InneDane/latest_exports/rcn_transakcje_ceny"
@@ -67,7 +69,7 @@ MAX_AREA_SQM = 300.0
 # Rows dated before the register existed are artefacts, not transactions.
 EARLIEST_YEAR = 2000
 
-DEFAULT_CACHE_DIR = Path("cache/rcn")
+DEFAULT_CACHE_DIR = state_path("cache/rcn")
 DOWNLOAD_TIMEOUT_SECONDS = 300
 USER_AGENT = "ai-real-estate-assistant/5.4 (RCN client; open-source property assistant)"
 

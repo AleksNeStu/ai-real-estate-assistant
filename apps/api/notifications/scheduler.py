@@ -4,7 +4,8 @@ The background work of the application, on one thread.
 Handles:
 - alerts for saved searches (`services/search_alerts.py`)
 - hourly price snapshots and anomaly detection
-- the retention of the buyer's memory
+- the retention of the buyer's memory, of the conversations with the assistant and of
+  the log of the connectors
 - the jobs of the extensions (`extensions.py`)
 """
 
@@ -15,6 +16,7 @@ from datetime import UTC, datetime
 from typing import Any, Dict, List, Optional
 
 import extensions
+from config.state import state_path
 from core.security_utils import sanitize_for_log
 from notifications.alert_manager import AlertManager
 from notifications.email_service import EmailService
@@ -31,20 +33,20 @@ class NotificationScheduler:
         self,
         email_service: EmailService,
         poll_interval_seconds: int = 60,
-        storage_path_alerts: str = ".alerts",
+        storage_path_alerts: Optional[str] = None,
         can_deliver: bool = True,
     ):
         """
         Args:
             email_service: The mail transport
             poll_interval_seconds: The pause between two rounds
-            storage_path_alerts: Where the operator's alerts are kept
+            storage_path_alerts: Where the operator's alerts are kept (default: .alerts)
             can_deliver: False when the transport only pretends to send. A
                 search alert is then not marked as told, because it was not.
         """
         self._email_service = email_service
         self._poll_interval_seconds = poll_interval_seconds
-        self._storage_path_alerts = storage_path_alerts
+        self._storage_path_alerts = storage_path_alerts or str(state_path(".alerts"))
         self._can_deliver = can_deliver
 
         self._stop_event = threading.Event()
@@ -62,6 +64,14 @@ class NotificationScheduler:
         # Buyer memory retention (the buyer's memory expires)
         self._buyer_memory_purge_interval_seconds: int = 3600  # 1 hour default
         self._last_buyer_memory_purge: Optional[datetime] = None
+
+        # Conversations with the assistant (they expire too)
+        self._chat_purge_interval_seconds: int = 3600  # 1 hour default
+        self._last_chat_purge: Optional[datetime] = None
+
+        # The log of the connectors
+        self._connector_log_interval_seconds: int = 86_400  # its files are of a day each
+        self._last_connector_log_cleanup: Optional[datetime] = None
 
         # When a job of an extension last started, by package and name
         self._last_extension_jobs: Dict[tuple[str, str], datetime] = {}
@@ -101,6 +111,8 @@ class NotificationScheduler:
             "price_snapshots": 0,
             "anomaly_alerts": 0,
             "buyer_memory_purged": 0,
+            "chats_purged": 0,
+            "connector_logs_removed": 0,
         }
         errors: List[str] = []
 
@@ -122,11 +134,19 @@ class NotificationScheduler:
             purge_stats = self._run_buyer_memory_purge(check_time)
             stats["buyer_memory_purged"] = purge_stats.get("purged", 0)
 
+            # 5. Retention of the conversations (hourly)
+            chat_stats = self._run_chat_purge(check_time)
+            stats["chats_purged"] = chat_stats.get("purged", 0)
+
+            # 6. Retention of the connector log (daily)
+            log_stats = self._run_connector_log_cleanup(check_time)
+            stats["connector_logs_removed"] = log_stats.get("removed", 0)
+
         except Exception as e:
             logger.error("Scheduler run error: %s", sanitize_for_log(e))
             errors.append(str(e))
 
-        # 5. The jobs of the extensions, whatever happened above
+        # 7. The jobs of the extensions, whatever happened above
         self._run_extension_jobs(check_time)
 
         return {"stats": stats, "errors": errors}
@@ -398,3 +418,54 @@ class NotificationScheduler:
         except Exception as e:
             logger.error("Buyer memory purge async failed: %s", sanitize_for_log(e))
             return {"purged": 0, "error": str(e)}
+
+    # -------------------------------------------------------------------------
+    # Retention of the Conversations (what a person asked expires)
+    # -------------------------------------------------------------------------
+
+    def _run_chat_purge(self, now: datetime) -> Dict[str, Any]:
+        """
+        Delete the conversations and the stored questions past their retention.
+
+        Args:
+            now: Current timestamp
+
+        Returns:
+            Stats dictionary with the purge results
+        """
+        if self._last_chat_purge is not None:
+            elapsed = (now - self._last_chat_purge).total_seconds()
+            if elapsed < self._chat_purge_interval_seconds:
+                return {"purged": 0, "skipped": 0, "reason": "interval_not_elapsed"}
+
+        from config.settings import settings
+        from services import chat_history
+
+        if settings.chat_retention_days <= 0:
+            return {"purged": 0, "skipped": 0, "reason": "no_retention"}
+
+        try:
+            purged = chat_history.purge(settings.chat_retention_days)
+            self._last_chat_purge = now
+        except Exception as e:
+            logger.error("Purge of the conversations failed: %s", sanitize_for_log(e))
+            return {"purged": 0, "error": str(e)}
+
+        if purged:
+            logger.info("Purged %s expired conversations and questions", purged)
+        return {"purged": purged}
+
+    def _run_connector_log_cleanup(self, now: datetime) -> Dict[str, int]:
+        """Remove the files of the connector log past MCP_AUDIT_RETENTION_DAYS."""
+        last = self._last_connector_log_cleanup
+        if last is not None and (now - last).total_seconds() < self._connector_log_interval_seconds:
+            return {"removed": 0}
+        self._last_connector_log_cleanup = now
+
+        from mcp.retention import MCPAuditRetention
+
+        try:
+            return {"removed": MCPAuditRetention().cleanup()["files_removed"]}
+        except Exception as e:
+            logger.error("Cleanup of the connector log failed: %s", sanitize_for_log(e))
+            return {"removed": 0}

@@ -5,6 +5,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from config.state import state_path
+
 logger = logging.getLogger(__name__)
 
 
@@ -48,9 +50,9 @@ class UserModelPreferences:
 
 
 class UserModelPreferencesManager:
-    def __init__(self, storage_path: str = ".preferences"):
-        self.storage_path = Path(storage_path)
-        self.storage_path.mkdir(exist_ok=True)
+    def __init__(self, storage_path: Optional[str] = None):
+        self.storage_path = Path(storage_path or state_path(".preferences"))
+        self.storage_path.mkdir(parents=True, exist_ok=True)
         self.preferences_file = self.storage_path / "model_preferences.json"
         self._preferences_cache: Dict[str, UserModelPreferences] = {}
         self._load_all_preferences()

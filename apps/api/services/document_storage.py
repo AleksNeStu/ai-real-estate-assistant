@@ -12,6 +12,7 @@ from uuid import uuid4
 from fastapi import UploadFile
 
 from config.settings import settings
+from config.state import state_name, state_path
 from core.security_utils import sanitize_for_log
 
 logger = logging.getLogger(__name__)
@@ -27,6 +28,8 @@ MIME_TYPE_MAP = {
     ".jpeg": "image/jpeg",
     ".png": "image/png",
 }
+# Its place in the state directory
+DOCUMENTS = "uploads/documents"
 
 
 class DocumentStorageError(Exception):
@@ -49,9 +52,8 @@ class DocumentStorageService:
             storage_path: Base path for document storage. Defaults to
                          DOCUMENT_STORAGE_PATH from settings or 'uploads/documents'.
         """
-        self.storage_path = Path(
-            storage_path
-            or str(getattr(settings, "DOCUMENT_STORAGE_PATH", None) or "uploads/documents")
+        self.storage_path = state_path(
+            storage_path or str(getattr(settings, "DOCUMENT_STORAGE_PATH", None) or DOCUMENTS)
         )
         self.storage_path.mkdir(parents=True, exist_ok=True)
         logger.info(
@@ -178,7 +180,7 @@ class DocumentStorageService:
                 sanitize_for_log(user_id),
                 sanitize_for_log(size),
             )
-            return str(file_path), unique_filename, size
+            return state_name(file_path), unique_filename, size
 
         except DocumentStorageError:
             raise
@@ -190,7 +192,7 @@ class DocumentStorageService:
         """Read a file from storage.
 
         Args:
-            storage_path: Full path to the stored file
+            storage_path: The path `save_file` returned
 
         Returns:
             File content as bytes
@@ -199,7 +201,7 @@ class DocumentStorageService:
             DocumentStorageError: If read fails
         """
         try:
-            path = Path(storage_path)
+            path = state_path(storage_path)
             if not path.exists():
                 raise DocumentStorageError(f"File not found: {storage_path}")
 
@@ -218,13 +220,13 @@ class DocumentStorageService:
         """Delete a file from storage.
 
         Args:
-            storage_path: Full path to the stored file
+            storage_path: The path `save_file` returned
 
         Raises:
             DocumentStorageError: If delete fails
         """
         try:
-            path = Path(storage_path)
+            path = state_path(storage_path)
             if path.exists():
                 path.unlink()
                 logger.info("Deleted file: %s", sanitize_for_log(storage_path))

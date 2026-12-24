@@ -27,6 +27,7 @@ from config.settings import get_settings
 from core.circuit_breaker import ServiceDegradedError
 from db.models import User
 from services.buyer_memory_service import BuyerMemoryService
+from services.chat_history import open_session
 from services.personalization_service import DeclaredPreferences
 from utils.free_tier import (
     admit_model_call,
@@ -168,6 +169,7 @@ def _build_agent_and_process(
     req: Request,
     llm: BaseChatModel,
     store: Any,
+    user_id: Optional[str] = None,
 ) -> tuple[object, str, str]:
     """Common setup for chat endpoints. Returns (agent, sanitized_message, session_id)."""
     try:
@@ -186,7 +188,7 @@ def _build_agent_and_process(
         )
 
     settings = get_settings()
-    session_id = request.session_id or str(uuid.uuid4())
+    session_id = open_session(request.session_id or str(uuid.uuid4()), user_id)
 
     if not get_context_manager():
         init_context_manager(settings)
@@ -454,7 +456,9 @@ async def chat_endpoint(
         llm = _free_tier_llm_for(request) or llm
 
     try:
-        agent, sanitized_message, session_id = _build_agent_and_process(request, req, llm, store)
+        agent, sanitized_message, session_id = _build_agent_and_process(
+            request, req, llm, store, user.id if user else None
+        )
         buyer_facts = await _recall_buyer_facts(memory_service, memory_user, sanitized_message)
         memory_block = build_buyer_memory_block(buyer_facts)
         declared = DeclaredPreferences.from_facts(buyer_facts)
@@ -841,7 +845,7 @@ async def chat_free_endpoint(
     # Rate limit already checked above
     try:
         agent, sanitized_message, session_id = _build_agent_and_process(
-            request, req, free_llm, store
+            request, req, free_llm, store, user.id if user else None
         )
         buyer_facts = await _recall_buyer_facts(memory_service, memory_user, sanitized_message)
         memory_block = build_buyer_memory_block(buyer_facts)

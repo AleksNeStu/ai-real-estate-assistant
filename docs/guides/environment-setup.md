@@ -140,11 +140,34 @@ make docker-up
 | `SMTP_PASSWORD` | - | Email notification password |
 | `SMTP_PROVIDER` | `gmail` | Email provider |
 
-#### Vector Store (Optional)
+#### Where the Application Writes (Optional)
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `CHROMA_PERSIST_DIR` | `./vector_store/chroma` | ChromaDB persistence directory |
+| `APP_STATE_DIR` | the directory the process was started in | One directory for everything the application writes: the database, the vector index, the logs, the uploads and the caches |
+| `CHROMA_DIR` | `chroma_db` | The vector index |
+| `AUDIT_LOG_DIR` | `data/audit` | The audit log |
+| `MCP_AUDIT_LOG_DIR` | `logs/mcp_audit` | The audit log of the connectors |
+| `AUTH_STORAGE_DIR` | `.auth` | The codes of the e-mail sign-in |
+
+The defaults of the last four lie under `APP_STATE_DIR`. A variable that is set wins; a
+relative value is taken under `APP_STATE_DIR` as well.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `CHAT_RETENTION_DAYS` | `30` | A conversation with the assistant is deleted this many days after its last message, with an account or without one. `0` means no end |
+
+With `APP_STATE_DIR` on a volume the container runs with a read-only root filesystem:
+
+```bash
+docker run --read-only --tmpfs /tmp -v aire-state:/app/state -e APP_STATE_DIR=/app/state ...
+```
+
+- The directory must be writable by uid 999, the user of the image.
+- Without `DATABASE_URL` the database is `data/auth.db` under it. A relative
+  `DATABASE_URL` is still taken from the working directory, so give it an absolute path.
+- An existing installation sets `APP_STATE_DIR` only together with moving its files, or
+  names the places they are in now. `deploy/docker-compose.selfhosted.yml` does the latter.
 
 ---
 

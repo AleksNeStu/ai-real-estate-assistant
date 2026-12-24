@@ -33,7 +33,15 @@
 #   The application's defaults would put the SQLite file and the audit log
 #   inside its own `data` PYTHON PACKAGE, which a bind mount would shadow -
 #   the container then dies with "No module named 'data.csv_loader'". So the
-#   state lives on its own path and both writers are pointed at it explicitly.
+#   state lives on its own path, APP_STATE_DIR, and everything the application
+#   writes goes there. The rest of the container is read-only.
+#
+# UPGRADING
+#   Nothing to move. The database, the audit log and the vector index stay where
+#   they are. What used to die with the container - uploads, preferences, the
+#   chat sessions, the caches - now appears in ./state and outlives it.
+#   An image older than APP_STATE_DIR cannot start read-only: to go back to one,
+#   put AIRE_READ_ONLY=false into `.env`.
 #
 # MEMORY
 #   The limits below are the ones this project ships with on a 4 GB machine.
@@ -44,6 +52,11 @@ services:
     image: ${AIRE_IMAGE_REPO:-ghcr.io/aleksnestu/ai-real-estate-assistant}/backend:${AIRE_IMAGE_TAG:-latest}
     container_name: aire-backend
     restart: unless-stopped
+    # The container writes to its two volumes and to /tmp, and nowhere else.
+    read_only: ${AIRE_READ_ONLY:-true}
+    tmpfs:
+      # Uploads pass through here. It is memory, and it counts towards the limit below.
+      - /tmp:size=256m
     env_file:
       - ./.env
     environment:
@@ -60,8 +73,12 @@ services:
       - VECTOR_PERSIST_ENABLED=${VECTOR_PERSIST_ENABLED:-true}
       - CHROMA_FORCE_PERSIST=1
       # --- where the state lives ---
+      # Everything the application writes lies under APP_STATE_DIR. The three below
+      # keep places of their own: that is where an installation already has them.
+      - APP_STATE_DIR=/app/state
       - DATABASE_URL=sqlite+aiosqlite:////app/state/auth.db
       - AUDIT_LOG_DIR=/app/state/audit
+      - CHROMA_DIR=/app/chroma_db
       # The photos of agents' listings are in that database too. Anybody can sign up
       # here, so the limit for everybody (MB) is what protects the disk.
       - WORKSPACE_PHOTOS_MAX_MB=${WORKSPACE_PHOTOS_MAX_MB:-100}
@@ -88,7 +105,7 @@ services:
       - DEPLOY_RUN_ID=${DEPLOY_RUN_ID:-}
       - BUILD_REPO=${BUILD_REPO:-}
     volumes:
-      # ./state -> the SQLite database and the audit log.
+      # ./state -> the SQLite database, the logs, the uploads and the caches.
       # MUST be writable by the image's app user (uid/gid 999) - the container
       # runs non-root and cannot write a root-owned directory.
       - ./state:/app/state

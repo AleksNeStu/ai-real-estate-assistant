@@ -1,8 +1,11 @@
 """Tests for the audit logging system."""
 
+import logging
 import tempfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+
+import pytest
 
 from api.audit import (
     AuditEvent,
@@ -199,3 +202,20 @@ class TestConvenienceFunctions:
         call_args = mock_logger.log.call_args
         event = call_args[0][0]  # First positional argument
         assert event.event_type == AuditEventType.AUTH_SUCCESS
+
+
+def test_details_named_like_a_field_of_a_log_record_are_logged(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """`filename` belongs to the log record. The upload of every document ended in an error."""
+    audit = AuditLogger(log_dir=tmp_path)
+    with caplog.at_level(logging.INFO, logger="audit"):
+        audit.log_data_access(
+            operation="upload",
+            resource="/documents/upload",
+            client_id="user-1",
+            result="success",
+            metadata={"filename": "offer.pdf", "size": 3},
+        )
+    record = caplog.records[-1]
+    assert (record.audit_filename, record.size) == ("offer.pdf", 3)  # type: ignore[attr-defined]

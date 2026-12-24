@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from api.dependencies import get_vector_store
 from api.main import app
+from config.state import state_path
 from data.adapters.base import PortalFetchResult
 
 
@@ -802,7 +803,7 @@ def test_admin_notifications_stats_without_scheduler_uses_default_path(
     assert resp.status_code == 200
     data = resp.json()
     assert data["scheduler_running"] is False
-    assert data["alerts_storage_path"] == ".alerts"
+    assert data["alerts_storage_path"] == str(state_path(".alerts"))
     assert data["sent_alerts_total"] == 2
     assert data["pending_alerts_total"] == 1
 
