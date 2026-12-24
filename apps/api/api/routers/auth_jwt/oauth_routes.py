@@ -184,7 +184,7 @@ async def oauth_callback(
 
     # Before the answer: the browser follows the redirect and asks who it is.
     await session.commit()
-    extensions.tell_new_accounts(session)
+    extensions.tell(session)
 
     # WHY A REDIRECT AND NOT THE JSON BODY
     #
@@ -421,7 +421,7 @@ async def verify_magic_link(
         ip_address=ip_address,
     )
     await session.commit()
-    extensions.tell_new_accounts(session)
+    extensions.tell(session)
 
     redirect = RedirectResponse(
         f"{frontend_url}/auth/oauth/callback", status_code=status.HTTP_302_FOUND

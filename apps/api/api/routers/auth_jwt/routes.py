@@ -122,7 +122,7 @@ async def register(
 
     # Before the answer: the browser asks who it is at once, on another connection.
     await session.commit()
-    extensions.tell_new_accounts(session)
+    extensions.tell(session)
 
     # Set cookies
     _set_auth_cookies(response, access_token, refresh_token)

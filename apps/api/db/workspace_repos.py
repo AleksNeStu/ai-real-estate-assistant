@@ -9,7 +9,7 @@ from sqlalchemy.orm import InstrumentedAttribute, selectinload
 
 from core.text import fold
 from db.models import AgentProperty, Shortlist, ShortlistItem, User
-from db.photo_repos import seen_by
+from db.photo_repos import SHOWN, seen_by
 from db.schemas.workspace import ListingQuery
 
 _COLUMNS = frozenset(AgentProperty.__table__.columns.keys()) - {
@@ -205,7 +205,7 @@ class AgentPropertyRepository:
         return [by_id[key] for key in dict.fromkeys(ids) if key in by_id]
 
 
-_WITH_ITEMS = selectinload(Shortlist.items).selectinload(ShortlistItem.property)
+_WITH_ITEMS = selectinload(Shortlist.items.and_(SHOWN)).selectinload(ShortlistItem.property)
 
 
 class ShortlistRepository:
@@ -257,7 +257,7 @@ class ShortlistRepository:
         found = await self.session.execute(
             select(ShortlistItem)
             .join(Shortlist, Shortlist.id == ShortlistItem.shortlist_id)
-            .where(Shortlist.share_token == token, ShortlistItem.id == item_id)
+            .where(Shortlist.share_token == token, ShortlistItem.id == item_id, SHOWN)
             .options(selectinload(ShortlistItem.property))
         )
         return found.scalar_one_or_none()
@@ -274,7 +274,7 @@ class ShortlistRepository:
                 func.count(ShortlistItem.id),
                 func.count(ShortlistItem.id).filter(ShortlistItem.reaction == "liked"),
             )
-            .outerjoin(ShortlistItem, ShortlistItem.shortlist_id == Shortlist.id)
+            .outerjoin(ShortlistItem, and_(ShortlistItem.shortlist_id == Shortlist.id, SHOWN))
             .where(mine)
             .group_by(Shortlist.id)
             .order_by(Shortlist.created_at.desc(), Shortlist.id)

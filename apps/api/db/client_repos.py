@@ -16,6 +16,7 @@ from db.models import (
     ShortlistItem,
     ViewingAppointment,
 )
+from db.photo_repos import SHOWN
 
 OPEN = "open"
 # What a visitor sent and nobody answered yet.
@@ -25,7 +26,7 @@ REQUESTED, CONFIRMED = "requested", "confirmed"
 _WITH_REQUESTS = (
     selectinload(Client.enquiries),
     selectinload(Client.viewings),
-    selectinload(Client.shortlists).selectinload(Shortlist.items),
+    selectinload(Client.shortlists).selectinload(Shortlist.items.and_(SHOWN)),
 )
 
 

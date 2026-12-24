@@ -7,9 +7,15 @@
 - a `migrations/` folder, when it has tables. Its revisions form a chain of
   their own, kept in a version table of their own, so neither side has to know
   the other's;
-- `account_created(account)`, when it wants to hear of a new account. It runs
-  after the account is stored and beside the answer: the visitor does not wait
-  for it, and an error in it is only logged;
+- `account_created(account)`, `account_deleted(account)` and
+  `agency_closed(agency)`, when it wants to hear of them. They run after the
+  commit and beside the answer: the visitor does not wait for them, and an error
+  in one is only logged;
+- `may_open_agency(session, user)` and `may_join_agency(session, agency_id,
+  user)`, when it decides that. With the first an installation can have several
+  agencies. They run inside the request, before anything of it is written, and
+  one at a time: while one person is being asked about, nobody else opens an
+  agency, or joins the same one. An error in one is a refusal;
 - `jobs`, a sequence of `Job`, when it has periodic work.
 """
 
@@ -24,6 +30,7 @@ from functools import lru_cache
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 from fastapi import FastAPI
 from sqlalchemy import Table
@@ -35,10 +42,11 @@ from db.database import Base
 
 logger = logging.getLogger(__name__)
 
-# How long an extension may work on a new account before it is stopped.
-ACCOUNT_CREATED_TIMEOUT_SECONDS = 30.0
+# How long an extension may work on what it was told before it is stopped.
+EVENT_TIMEOUT_SECONDS = 30.0
 
-_NEW_ACCOUNTS = "new_accounts"
+_NOTES = "to_tell"
+_CREATED = "account_created"
 
 # asyncio keeps only a weak reference to a task, so the ones under way are kept here.
 being_told: set[asyncio.Task[None]] = set()
@@ -46,12 +54,19 @@ being_told: set[asyncio.Task[None]] = set()
 
 @dataclass(frozen=True)
 class Account:
-    """A new account as plain data: nothing of the request's session leaves it."""
+    """An account, new or deleted, as plain data: nothing of the request's session leaves it."""
 
     id: str
     email: str
     role: str
     language: str | None
+
+
+@dataclass(frozen=True)
+class Agency:
+    """An agency that closed. Its people and its links went with it."""
+
+    id: str
 
 
 @dataclass(frozen=True)
@@ -119,38 +134,79 @@ def register(app: FastAPI) -> None:
         extension.module.register(app)
 
 
+def answers(question: str) -> bool:
+    """Whether an extension takes this decision."""
+    return any(getattr(extension.module, question, None) for extension in load())
+
+
+async def agree(question: str, *given: Any) -> bool:
+    """Ask every extension that takes this decision. Only a plain `True` of each is a yes."""
+    for extension in load():
+        decide = getattr(extension.module, question, None)
+        if decide is None:
+            continue
+        try:
+            if await decide(*given) is not True:
+                return False
+        except Exception as exc:  # noqa: BLE001 - who cannot answer has not agreed
+            _log(extension.name, question, exc)
+            return False
+    return True
+
+
+def _account(user: db.models.User) -> Account:
+    return Account(id=user.id, email=user.email, role=user.role, language=user.language)
+
+
+def _note(session: AsyncSession, event: str, row: object, told: Account | Agency) -> None:
+    if load():
+        session.info.setdefault(_NOTES, []).append((event, row, told))
+
+
 def note_new_account(session: AsyncSession, user: db.models.User) -> None:
     """Remember an account that is not committed yet."""
-    if not load():
-        return
-    account = Account(id=user.id, email=user.email, role=user.role, language=user.language)
-    session.info.setdefault(_NEW_ACCOUNTS, []).append((user, account))
+    _note(session, _CREATED, user, _account(user))
 
 
-def tell_new_accounts(session: AsyncSession) -> None:
-    """Tell the extensions, in the background, of the accounts just committed."""
+def note_deleted_account(session: AsyncSession, user: db.models.User) -> None:
+    """Remember a deletion that is not committed yet."""
+    _note(session, "account_deleted", user, _account(user))
+
+
+def note_closed_agency(session: AsyncSession, agency: db.models.Agency) -> None:
+    """Remember a closing that is not committed yet."""
+    _note(session, "agency_closed", agency, Agency(id=agency.id))
+
+
+def tell(session: AsyncSession) -> None:
+    """Tell the extensions, in the background, what was just committed."""
     if not load():
         return
-    for user, account in session.info.pop(_NEW_ACCOUNTS, []):
-        # A rollback puts a new row out of its session.
-        if user not in session:
+    # A deletion that was rolled back and done again is noted twice.
+    for event, row, told in dict.fromkeys(session.info.pop(_NOTES, [])):
+        # A rollback puts a new row out of its session, and a deleted one back.
+        if (row in session) is not (event == _CREATED):
             continue
         for extension in load():
-            handler = getattr(extension.module, "account_created", None)
+            handler = getattr(extension.module, event, None)
             if handler is None:
                 continue
             # A task each: one that hangs does not hold up the next.
-            task = asyncio.create_task(_tell(extension.name, handler, account))
+            task = asyncio.create_task(_tell(extension.name, event, handler, told))
             being_told.add(task)
             task.add_done_callback(being_told.discard)
 
 
-async def _tell(name: str, handler: Callable[[Account], Awaitable[None]], account: Account) -> None:
+async def _tell(
+    name: str, event: str, handler: Callable[[Any], Awaitable[None]], told: Account | Agency
+) -> None:
     try:
-        async with asyncio.timeout(ACCOUNT_CREATED_TIMEOUT_SECONDS):
-            await handler(account)
-    except Exception as exc:  # noqa: BLE001 - the account is stored, whatever happens here
-        # Not the message: a database error repeats the values, the address among them.
-        logger.error(
-            "Extension %s failed on a new account: %s", sanitize_for_log(name), type(exc).__name__
-        )
+        async with asyncio.timeout(EVENT_TIMEOUT_SECONDS):
+            await handler(told)
+    except Exception as exc:  # noqa: BLE001 - it is committed, whatever happens here
+        _log(name, event, exc)
+
+
+def _log(name: str, part: str, exc: Exception) -> None:
+    # Not the message: a database error repeats the values, the address among them.
+    logger.error("Extension %s failed in %s: %s", sanitize_for_log(name), part, type(exc).__name__)

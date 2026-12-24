@@ -1,4 +1,4 @@
-"""The agency of an installation: its people, and the links that let more of them in."""
+"""An agency: its people, and the links that let more of them in."""
 
 from datetime import datetime
 
@@ -14,8 +14,9 @@ from .workspace import _belongs_to, _id, _now
 class Agency(Base):
     """Agents who see each other's listings.
 
-    The id is given by whoever opens the agency (`AgencyRepository.open`): this
-    edition always gives the same one, so the database itself keeps it to one.
+    The id is given by whoever opens the agency (`AgencyRepository.open`). It is
+    always the same one, so the database itself keeps it to one, unless an extension
+    decides who opens an agency: then each has an id of its own.
     """
 
     __tablename__ = "agencies"

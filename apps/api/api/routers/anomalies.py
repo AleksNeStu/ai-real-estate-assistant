@@ -25,6 +25,7 @@ from config.settings import get_settings, settings
 from core.security_utils import sanitize_for_log
 from db import AnomalyRepository, PriceSnapshotRepository
 from db.database import get_db
+from db.models import User
 from db.schemas import (
     AnomalyDismissRequest,
     AnomalyListResponse,
@@ -55,6 +56,13 @@ def get_anomaly_service(db: AsyncSession) -> AnomalyService:
     )
 
 
+def _told_to(reader: User, warning: AnomalyResponse) -> AnomalyResponse:
+    """Who put a warning away is told to them, and to whoever runs the installation."""
+    if reader.role in ("admin", "superuser") or warning.dismissed_by == reader.id:
+        return warning
+    return warning.model_copy(update={"dismissed_by": None})
+
+
 @router.get("", response_model=AnomalyListResponse)
 async def list_anomalies(
     severity: Optional[str] = Query(None, description="Filter by severity"),
@@ -63,19 +71,23 @@ async def list_anomalies(
     scope_id: Optional[str] = Query(None, description="Filter by scope ID"),
     limit: int = Query(50, ge=1, le=100, description="Max results to return"),
     offset: int = Query(0, ge=0, description="Number of results to skip"),
-    current_user: dict = Depends(get_current_active_user),
+    current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ) -> AnomalyListResponse:
     """List market anomalies with optional filters."""
     anomaly_service = get_anomaly_service(db)
-    return await anomaly_service.get_anomalies(
-        limit=limit,
-        offset=offset,
-        severity_filter=severity,
-        anomaly_type_filter=anomaly_type,
-        scope_type_filter=scope_type,
-        scope_id_filter=scope_id,
+    found = AnomalyListResponse.model_validate(
+        await anomaly_service.get_anomalies(
+            limit=limit,
+            offset=offset,
+            severity_filter=severity,
+            anomaly_type_filter=anomaly_type,
+            scope_type_filter=scope_type,
+            scope_id_filter=scope_id,
+        )
     )
+    found.anomalies = [_told_to(current_user, warning) for warning in found.anomalies]
+    return found
 
 
 @router.get("/stats", response_model=AnomalyStatsResponse)
@@ -188,7 +200,7 @@ async def stream_anomalies(
 @router.get("/{anomaly_id}", response_model=AnomalyResponse)
 async def get_anomaly(
     anomaly_id: str,
-    current_user: dict = Depends(get_current_active_user),
+    current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ) -> AnomalyResponse:
     """Get a specific anomaly by ID."""
@@ -196,7 +208,7 @@ async def get_anomaly(
     anomaly = await anomaly_service.get_anomaly_by_id(anomaly_id)
     if not anomaly:
         raise HTTPException(status_code=404, detail="Anomaly not found")
-    return AnomalyResponse.model_validate(anomaly)
+    return _told_to(current_user, AnomalyResponse.model_validate(anomaly))
 
 
 @router.post("/{anomaly_id}/dismiss")

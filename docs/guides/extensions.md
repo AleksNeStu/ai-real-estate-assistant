@@ -12,7 +12,7 @@ is loaded when the service starts, and one that cannot be loaded stops the start
 ```python
 # acme/__init__.py
 from fastapi import APIRouter
-from extensions import Account, Job
+from extensions import Account, Agency, Job
 
 router = APIRouter()
 
@@ -26,6 +26,18 @@ def register(app) -> None:                          # required
 async def account_created(account: Account) -> None:
     ...                                             # id, email, role, language
 
+async def account_deleted(account: Account) -> None:
+    ...                                             # the same, and the row is gone
+
+async def agency_closed(agency: Agency) -> None:
+    ...                                             # id
+
+async def may_open_agency(session, user) -> bool:
+    return True
+
+async def may_join_agency(session, agency_id, user) -> bool:
+    return await members_of(session, agency_id) < 10
+
 async def send_reports() -> None:
     ...
 
@@ -37,9 +49,27 @@ jobs = [Job("reports", every_seconds=3600, run=send_reports)]
 | `register(app)` | Runs after the application's own routes, so an address that is taken stays as it is. |
 | Tables | Declare them on `db.database.Base`. A `migrations/` folder in the package holds their revisions, in a chain and a version table of their own. |
 | `account_created(account)` | Runs after the account is stored, beside the answer: with a password, through a provider or with a link by mail. It has 30 seconds. An error is logged and changes nothing for the visitor. It is not repeated, and an account made by the demo seed is not told. |
+| `account_deleted(account)` | The same after a person deleted their account. What the package keeps under the id or the address is its own to remove. A foreign key to `users.id` with `ON DELETE CASCADE` does it without the event. An account the demo seed removes is not told. |
+| `agency_closed(agency)` | The same after an owner closed the agency, or its only owner deleted their account. The people keep their accounts and their listings. |
+| `may_open_agency(session, user)` | Whether this person opens an agency. Without it an installation has one agency, and its administrator opens it. With it there can be several, each with an id of its own, and an administrator is asked about like anybody else. It is also asked to show the form, so it writes nothing. |
+| `may_join_agency(session, agency_id, user)` | Whether this person, who has a valid link, joins. Without it everybody with a link does. After a refusal the link still works. |
 | `jobs` | Run one after another on the thread of the scheduler, which looks once a minute. The interval counts from the start of the last run, and a restart starts it again. One that fails waits its interval and stops no other. |
 
-In both, open a session with `db.database.standalone_session()`.
+In a job, and in the three that tell of something, open a session with
+`db.database.standalone_session()`.
+
+An event can be lost: the service may stop between the commit and the handler. A package
+that has to know compares its rows with `users` and `agencies` in a job once a day.
+
+The two decisions get the session of the request, before anything of it is written. Only
+`True` is a yes, every package that has the function has to say it, and an error is logged
+and refuses. They are asked one at a time: while one person is being asked about, nobody
+else joins that agency, and nobody else opens one. So a count of the rows is right, and two
+people never take the last place together. The others wait meanwhile, so read your tables
+and call no other service.
+
+Do not assume that there is one agency, that its id is `agency`, or that whoever owns it
+runs the installation. An agency that was opened before the package came keeps its id.
 
 ## The web application
 

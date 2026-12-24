@@ -4,15 +4,22 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any, Optional, Sequence
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import ColumnElement, and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from db.models import AgentAssignment, AgentProfile, Deal, User
+from db.models import AgencyMember, AgentAssignment, AgentProfile, Deal, User
 
 from .base import AgentPerformanceBase
 from .models import TeamComparison
 
 logger = logging.getLogger(__name__)
+
+
+def _with(agent_id: str) -> ColumnElement[bool]:
+    """The people of the same agency. Who is in none is with the others who are in none."""
+    theirs = select(AgencyMember.agency_id).where(AgencyMember.user_id == User.id)
+    mine = select(AgencyMember.agency_id).where(AgencyMember.user_id == agent_id)
+    return theirs.scalar_subquery().is_not_distinct_from(mine.scalar_subquery())
 
 
 class TeamMixin(AgentPerformanceBase):
@@ -52,8 +59,8 @@ class TeamMixin(AgentPerformanceBase):
             agent_name=agent_name,
         )
 
-        # Get all agents with their metrics for ranking
-        agents_stats = await self._get_all_agents_stats(period_start, period_end)
+        # Get the agents they work with, and their metrics for ranking
+        agents_stats = await self._get_all_agents_stats(period_start, period_end, beside=agent_id)
 
         if not agents_stats:
             return comparison
@@ -158,8 +165,12 @@ class TeamMixin(AgentPerformanceBase):
         period_start: datetime,
         period_end: datetime,
         agent_ids: Optional[Sequence[str]] = None,
+        beside: Optional[str] = None,
     ) -> list[dict[str, Any]]:
-        """Get stats for these agents, or for everybody the office confirmed."""
+        """Get stats for these agents, or for everybody the office confirmed.
+
+        `beside` is an agent: of the confirmed ones, only those of the same agency.
+        """
         # Query to get all agents with deal stats
         query = (
             select(
@@ -184,7 +195,8 @@ class TeamMixin(AgentPerformanceBase):
                 # agents somebody confirmed, and only they see its averages.
                 and_(User.role == "agent", AgentProfile.is_verified.is_(True))
                 if agent_ids is None
-                else User.id.in_(agent_ids)
+                else User.id.in_(agent_ids),
+                *([] if beside is None else [_with(beside)]),
             )
             .group_by(User.id)
         )

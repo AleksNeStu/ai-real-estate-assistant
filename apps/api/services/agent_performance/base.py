@@ -34,6 +34,7 @@ class AgentPerformanceBase:
         period_start: datetime,
         period_end: datetime,
         agent_ids: Optional[Sequence[str]] = None,
+        beside: Optional[str] = None,
     ) -> list[dict[str, Any]]:
         """The team-wide statistics the trends half reads."""
         raise NotImplementedError

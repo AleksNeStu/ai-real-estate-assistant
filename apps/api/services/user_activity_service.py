@@ -19,6 +19,7 @@ from typing import Any, Optional
 from sqlalchemy import and_, desc, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from db.lead_repos import leads_of
 from db.models import LeadInteraction, SearchEvent, SearchResultInteraction, UserActivityEvent
 
 logger = logging.getLogger(__name__)
@@ -151,11 +152,14 @@ class UserActivityService:
         user_id: Optional[str] = None,
         period_start: Optional[datetime] = None,
         period_end: Optional[datetime] = None,
+        visitors_of: Optional[str] = None,
     ) -> UserActivitySummary:
         """Get aggregated activity summary for a user.
 
         Args:
             user_id: Optional user ID to filter by (will be hashed)
+            visitors_of: The agent whose visitors are counted, or None for
+                every visitor of the site
             period_start: Start of period (default: 30 days ago)
             period_end: End of period (default: now)
 
@@ -285,7 +289,9 @@ class UserActivityService:
         top_search_cities = await self._get_top_search_cities(period_start, period_end, user_id)
 
         # Get the visitors per locale (from the interactions the site wrote)
-        visitors_by_locale = await self._get_visitors_by_locale(period_start, period_end)
+        visitors_by_locale = await self._get_visitors_by_locale(
+            period_start, period_end, visitors_of=visitors_of
+        )
 
         # Get event counts by day
         event_counts_by_day = await self._get_event_counts_by_day(period_start, period_end, user_id)
@@ -325,10 +331,11 @@ class UserActivityService:
         Returns:
             List of {tool_name, count} dicts
         """
-        # Extract tool name from event_data->tool_name
+        # Extract tool name from event_data->tool_name, as text: PostgreSQL
+        # does not group by a piece of JSON
         query = (
             select(
-                UserActivityEvent.event_data["tool_name"].label("tool_name"),
+                UserActivityEvent.event_data["tool_name"].as_string().label("tool_name"),
                 func.count(UserActivityEvent.id).label("count"),
             )
             .where(
@@ -338,7 +345,7 @@ class UserActivityService:
                     UserActivityEvent.event_type == "tool_use",
                 )
             )
-            .group_by(UserActivityEvent.event_data["tool_name"])
+            .group_by("tool_name")
             .order_by(desc("count"))
             .limit(limit)
         )
@@ -372,7 +379,7 @@ class UserActivityService:
         # Extract city from filters->city
         query = (
             select(
-                SearchEvent.filters["city"].label("city"),
+                SearchEvent.filters["city"].as_string().label("city"),
                 func.count(SearchEvent.id).label("count"),
             )
             .where(
@@ -383,7 +390,7 @@ class UserActivityService:
                     self._searches_of(user_id),
                 )
             )
-            .group_by(SearchEvent.filters["city"])
+            .group_by("city")
             .order_by(desc("count"))
             .limit(limit)
         )
@@ -406,6 +413,7 @@ class UserActivityService:
         period_start: datetime,
         period_end: datetime,
         limit: int = 10,
+        visitors_of: Optional[str] = None,
     ) -> list[dict[str, Any]]:
         """The locales the visitors came from, with the visitors in each.
 
@@ -418,6 +426,7 @@ class UserActivityService:
             period_start: Start of period
             period_end: End of period
             limit: Maximum results
+            visitors_of: Only the visitors who are leads of this agent
 
         Returns:
             List of {locale, visitors} dicts
@@ -425,7 +434,7 @@ class UserActivityService:
         # Extract the locale from the interaction metadata
         query = (
             select(
-                LeadInteraction.interaction_metadata["locale"].label("locale"),
+                LeadInteraction.interaction_metadata["locale"].as_string().label("locale"),
                 func.count(func.distinct(LeadInteraction.lead_id)).label("visitors"),
             )
             .where(
@@ -433,9 +442,12 @@ class UserActivityService:
                     LeadInteraction.created_at >= period_start,
                     LeadInteraction.created_at <= period_end,
                     LeadInteraction.interaction_metadata["locale"].is_not(None),
+                    true()
+                    if visitors_of is None
+                    else LeadInteraction.lead_id.in_(leads_of(visitors_of)),
                 )
             )
-            .group_by(LeadInteraction.interaction_metadata["locale"])
+            .group_by("locale")
             .order_by(desc("visitors"))
             .limit(limit)
         )

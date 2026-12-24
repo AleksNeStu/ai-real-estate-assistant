@@ -2,7 +2,7 @@
 
 from typing import Optional, Sequence
 
-from sqlalchemy import ColumnElement, delete, func, or_, select
+from sqlalchemy import ColumnElement, Select, delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
@@ -18,6 +18,23 @@ def seen_by(user_id: str) -> ColumnElement[bool]:
         .where(me.user_id == user_id)
     )
     return or_(AgentProperty.user_id == user_id, AgentProperty.user_id.in_(colleagues))
+
+
+def _of_another_agency() -> Select[str]:
+    """The properties whose agent is in one agency while the line is of somebody in another."""
+    me, other = aliased(AgencyMember), aliased(AgencyMember)
+    return (
+        select(AgentProperty.id)
+        .join(other, other.user_id == AgentProperty.user_id)
+        .join(me, me.agency_id != other.agency_id)
+        .where(me.user_id == ShortlistItem.user_id)
+        .correlate(ShortlistItem)
+    )
+
+
+# The lines of a shortlist that are shown, to its agent and behind its link. An agent
+# who went to another agency leaves the properties of the first one behind.
+SHOWN = ShortlistItem.property_id.not_in(_of_another_agency())
 
 
 class PhotoRepository:
@@ -44,7 +61,7 @@ class PhotoRepository:
         shown = (
             select(ShortlistItem.property_id)
             .join(Shortlist, Shortlist.id == ShortlistItem.shortlist_id)
-            .where(Shortlist.share_token == token)
+            .where(Shortlist.share_token == token, SHOWN)
         )
         return await self._picture(
             size, AgentPropertyPhoto.id == photo_id, AgentPropertyPhoto.property_id.in_(shown)

@@ -3,9 +3,10 @@
 from datetime import UTC, datetime, timedelta
 from typing import Optional
 
-from sqlalchemy import ColumnElement, delete, func, select
+from sqlalchemy import ColumnElement, delete, false, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import extensions
 from core.security_utils import hash_fingerprint
 from db.models import Agency, AgencyInvitation, AgencyMember, AgentProperty
 from db.schemas.workspace import ListingQuery
@@ -13,7 +14,8 @@ from db.workspace_repos import FoundListings, find_listings
 
 OWNER, AGENT, VIEWER = "owner", "agent", "viewer"
 
-# This edition has one agency. The second one meets the primary key.
+# The agency of an installation where no extension decides who opens one. The second
+# one meets the primary key.
 THE_AGENCY = "agency"
 
 INVITATION_LIFE = timedelta(days=7)
@@ -34,19 +36,42 @@ class AgencyRepository:
     async def exists(self) -> bool:
         return bool(await self.session.scalar(select(func.count()).select_from(Agency)))
 
-    async def open(self, name: str, owner_id: str) -> AgencyMember:
-        self.session.add(Agency(id=THE_AGENCY, name=name))
+    async def open(self, name: str, owner_id: str, agency_id: str = THE_AGENCY) -> AgencyMember:
+        self.session.add(Agency(id=agency_id, name=name))
         await self.session.flush()
-        return await self.add(THE_AGENCY, owner_id, OWNER)
+        return await self.add(agency_id, owner_id, OWNER)
 
     async def close(self, agency_id: str) -> None:
         """The people and the links go with it. Nobody's listings do."""
-        await self.session.execute(delete(Agency).where(Agency.id == agency_id))
+        agency = await self.session.get(Agency, agency_id)
+        gone = await self.session.scalar(
+            delete(Agency).where(Agency.id == agency_id).returning(Agency.id)
+        )
+        # Of two who close it at once, the one who did tells of it.
+        if agency is not None and gone:
+            extensions.note_closed_agency(self.session, agency)
 
     async def lock(self, agency_id: str) -> None:
-        """One change of the owners at a time, or two of them step down at once."""
+        """One change of the people at a time, or two owners step down at once."""
+        await self._hold(Agency.id == agency_id)
+
+    async def lock_opening(self) -> None:
+        """One agency opens at a time. There is no row to hold yet."""
+        if self.session.get_bind().dialect.name == "postgresql":
+            await self.session.execute(text("LOCK TABLE agencies IN SHARE ROW EXCLUSIVE MODE"))
+        else:
+            await self._hold(false())
+
+    async def _hold(self, which: ColumnElement[bool]) -> None:
+        """Write the rows as they are: PostgreSQL then holds them, and SQLite the database.
+
+        SQLite has no `FOR UPDATE`. What is read after this stays true until the commit.
+        """
         await self.session.execute(
-            select(Agency.id).where(Agency.id == agency_id).with_for_update()
+            update(Agency)
+            .where(which)
+            .values(name=Agency.name)
+            .execution_options(synchronize_session=False)
         )
 
     async def membership(self, user_id: str) -> Optional[AgencyMember]:
@@ -173,5 +198,7 @@ async def close_what_nobody_owns(session: AsyncSession, leaving: str) -> None:
     if member is None:
         return
     await agencies.lock(member.agency_id)
-    if await agencies.is_last_owner(member):
+    # Somebody may have made them an owner, or taken them out, while this one waited.
+    member = await agencies.membership(leaving)
+    if member and await agencies.is_last_owner(member):
         await agencies.close(member.agency_id)

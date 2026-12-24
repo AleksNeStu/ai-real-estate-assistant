@@ -86,7 +86,9 @@ async def test_one_anomaly_is_answered_with_the_response_model(db_session):
     service.get_anomaly_by_id = AsyncMock(return_value=anomaly)
 
     with patch("api.routers.anomalies.get_anomaly_service", return_value=service):
-        result = await anomalies.get_anomaly("anomaly-1", current_user={}, db=db_session)
+        result = await anomalies.get_anomaly(
+            "anomaly-1", current_user=User(id="anna", role="agent"), db=db_session
+        )
 
     assert result.id == "anomaly-1"
     assert result.actual_value == 200.0

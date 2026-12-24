@@ -53,6 +53,8 @@ async def get_activity_summary(
         user_id=user.id,
         period_start=period_start,
         period_end=period_end,
+        # The visitors of the whole site are for whoever runs it.
+        visitors_of=None if user.role in ("admin", "superuser") else user.id,
     )
 
     return UserActivitySummary(

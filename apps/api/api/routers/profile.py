@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import extensions
 from api.deps.auth import get_current_active_user, start_as_agent
 from api.routers.auth_jwt.security import _clear_auth_cookies
 from api.routers.leads.privacy import _is_demo_actor
@@ -289,6 +290,7 @@ async def delete_profile(
         )
     files = await delete_account(session, user)
     await session.commit()
+    extensions.tell(session)
     remove_files(files)
     MODEL_PREFS_MANAGER.forget(user.email)
     _clear_auth_cookies(response)

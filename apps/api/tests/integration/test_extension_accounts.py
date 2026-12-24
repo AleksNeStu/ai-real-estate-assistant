@@ -204,7 +204,7 @@ async def test_a_handler_that_raises_changes_nothing_for_the_visitor(browser, in
 
 
 async def test_a_handler_that_hangs_is_not_waited_for(browser, install, monkeypatch, caplog):
-    monkeypatch.setattr(extensions, "ACCOUNT_CREATED_TIMEOUT_SECONDS", 1.0)
+    monkeypatch.setattr(extensions, "EVENT_TIMEOUT_SECONDS", 1.0)
     told = []
 
     async def hangs(account: extensions.Account) -> None:
@@ -238,9 +238,9 @@ async def test_an_account_that_was_rolled_back_is_not_told(sessions, install):
         await session.rollback()
         await users.create("stays@example.com")
         await session.commit()
-        extensions.tell_new_accounts(session)
+        extensions.tell(session)
         # Taken off the session: a second commit does not tell again.
-        extensions.tell_new_accounts(session)
+        extensions.tell(session)
     await _all_told()
 
     assert told == ["stays@example.com"]
@@ -251,6 +251,6 @@ async def test_without_an_extension_nothing_is_noted(sessions, install):
     async with sessions() as session:
         await UserRepository(session).create("anna@example.com")
         await session.commit()
-        extensions.tell_new_accounts(session)
+        extensions.tell(session)
         assert session.info == {}
     assert not extensions.being_told

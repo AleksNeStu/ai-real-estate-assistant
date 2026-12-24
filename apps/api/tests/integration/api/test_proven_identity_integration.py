@@ -38,7 +38,9 @@ def _proven_account(email):
     # A resolver stub left over from another module would answer instead of
     # the real one, and the real one is the thing under trial.
     app.dependency_overrides.pop(get_proven_user_email, None)
-    app.dependency_overrides[get_optional_user] = lambda: types.SimpleNamespace(email=email)
+    app.dependency_overrides[get_optional_user] = lambda: types.SimpleNamespace(
+        id="user-1", email=email
+    )
     try:
         yield
     finally:

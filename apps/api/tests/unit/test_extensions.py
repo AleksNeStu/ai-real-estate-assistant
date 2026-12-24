@@ -168,7 +168,7 @@ def test_an_extension_hears_of_an_account_and_runs_a_job(plus):
         "    async with standalone_session() as session:\n"
         "        await UserRepository(session).create('anna@example.com')\n"
         "        await session.commit()\n"
-        "        extensions.tell_new_accounts(session)\n"
+        "        extensions.tell(session)\n"
         "    await asyncio.gather(*extensions.being_told)\n"
         "asyncio.run(sign_up())\n"
         "scheduler = NotificationScheduler(MagicMock(), can_deliver=False)\n"

@@ -8,7 +8,7 @@ and AgentAssignment models.
 from datetime import UTC, datetime, timedelta
 from typing import Any, Optional
 
-from sqlalchemy import ColumnElement, and_, func, select, update
+from sqlalchemy import ColumnElement, Select, and_, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,6 +27,11 @@ def _answers_for_it(agent_id: str) -> ColumnElement[bool]:
         AgentAssignment.is_active.is_(True),
         AgentAssignment.is_primary.is_(True),
     )
+
+
+def leads_of(agent_id: str) -> Select[str]:
+    """The ids of the leads the agent has now."""
+    return select(AgentAssignment.lead_id).where(_answers_for_it(agent_id))
 
 
 class LeadRepository:

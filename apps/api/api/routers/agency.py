@@ -1,18 +1,21 @@
 """The agency: agents who see each other's listings.
 
 Anybody can sign up as an agent, so nobody is anybody's colleague until they are
-asked in. Whoever runs the installation opens the agency; its owners send links,
-one for each person. The members share their listings and nothing else: a client,
-their messages and their papers stay with the agent they came to.
+asked in. Whoever runs the installation opens the agency, unless an extension
+decides who does; its owners send links, one for each person. The members share
+their listings and nothing else: a client, their messages and their papers stay
+with the agent they came to.
 """
 
 import secrets
 from typing import Annotated, Any, Optional
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import extensions
 from api.deps.auth import (
     get_current_active_user,
     get_current_agent,
@@ -20,7 +23,7 @@ from api.deps.auth import (
     start_as_agent,
 )
 from api.routers.listing_photos import photo_room
-from db.agency_repos import OWNER, VIEWER, AgencyRepository
+from db.agency_repos import OWNER, THE_AGENCY, VIEWER, AgencyRepository
 from db.database import get_db
 from db.models import AgencyInvitation, AgencyMember, User
 from db.photo_repos import PhotoRepository
@@ -49,6 +52,8 @@ MAX_INVITATIONS = 20
 
 _REFUSALS: dict[str, tuple[int, str]] = {
     "not_administrator": (403, "Whoever runs this installation opens the agency"),
+    "may_not_open": (403, "You cannot open an agency here"),
+    "may_not_join": (403, "You cannot join this agency now"),
     "owner_only": (403, "Only an owner of the agency can do this"),
     "no_agency": (404, "You are not in an agency"),
     "no_member": (404, "Nobody of this agency has this id"),
@@ -92,10 +97,20 @@ async def _owned(user: User, agencies: AgencyRepository) -> AgencyMember:
     return member
 
 
+async def _refused_to_open(user: User, agencies: AgencyRepository) -> Optional[str]:
+    """Why this person opens no agency, or nothing. An extension that decides it has the word."""
+    if extensions.answers("may_open_agency"):
+        agreed = await extensions.agree("may_open_agency", agencies.session, user)
+        return None if agreed else "may_not_open"
+    if not may_open_an_agency(user):
+        return "not_administrator"
+    return "exists" if await agencies.exists() else None
+
+
 async def _seen_by(user: User, agencies: AgencyRepository) -> AgencyResponse:
     me = await agencies.membership(user.id)
     if me is None:
-        may_open = may_open_an_agency(user) and not await agencies.exists()
+        may_open = await _refused_to_open(user, agencies) is None
         return AgencyResponse(may_open=may_open, members=[], invitations=[])
     waiting = await agencies.invitations(me.agency_id) if me.role == OWNER else []
     return AgencyResponse(
@@ -129,15 +144,18 @@ async def open_agency(
     agencies = AgencyRepository(session)
     if await agencies.membership(agent.id):
         raise _refusal("already_member")
-    if not may_open_an_agency(agent):
-        raise _refusal("not_administrator")
-    if await agencies.exists():
-        raise _refusal("exists")
+    several = extensions.answers("may_open_agency")
+    if several:
+        await agencies.lock_opening()
+    refused = await _refused_to_open(agent, agencies)
+    if refused:
+        raise _refusal(refused)
     try:
-        await agencies.open(body.name, agent.id)
+        await agencies.open(body.name, agent.id, str(uuid4()) if several else THE_AGENCY)
         await session.commit()
     except IntegrityError as exc:
-        raise _refusal("exists") from exc
+        # With an id of its own, what it met is the one agency a person can be in.
+        raise _refusal("already_member" if several else "exists") from exc
     return await _seen_by(agent, agencies)
 
 
@@ -149,6 +167,7 @@ async def close_agency(
     agencies = AgencyRepository(session)
     await agencies.close((await _owned(agent, agencies)).agency_id)
     await session.commit()
+    extensions.tell(session)
 
 
 @router.get(
@@ -342,8 +361,12 @@ async def join_agency(
     if await agencies.membership(user.id):
         raise _refusal("already_member")
     invitation = await _invitation(body.token, agencies)
-    start_as_agent(user)
     agency_id, role = invitation.agency_id, invitation.role
+    # One person at a time, or two of them take the last place.
+    await agencies.lock(agency_id)
+    if not await extensions.agree("may_join_agency", session, agency_id, user):
+        raise _refusal("may_not_join")
+    start_as_agent(user)
     # Two people with one link: the one who takes it out is the one who joins.
     if not await agencies.take_back(agency_id, invitation.id):
         raise _refusal("no_invitation")

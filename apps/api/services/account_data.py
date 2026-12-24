@@ -14,6 +14,7 @@ from typing import Any, Iterator
 from sqlalchemy import Column, LargeBinary, Table, delete, func, or_, select, union_all, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import extensions
 from core.security_utils import sanitize_for_log
 from db.agency_repos import close_what_nobody_owns
 from db.database import Base
@@ -114,7 +115,8 @@ async def delete_account(session: AsyncSession, user: User) -> list[Path]:
         update(AuditLogEntry).where(mine).values(actor_email=None, ip_address=None, user_agent=None)
     )
     await close_what_nobody_owns(session, user.id)
-    await session.execute(delete(User).where(User.id == user.id))
+    if await session.scalar(delete(User).where(User.id == user.id).returning(User.id)):
+        extensions.note_deleted_account(session, user)
     return files
 
 
