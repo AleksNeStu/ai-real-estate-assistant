@@ -172,7 +172,8 @@ class ModelProviderFactory:
 providers = ModelProviderFactory.list_providers()
 # ['openai', 'anthropic', 'google', 'grok', 'deepseek', 'openrouter',
 #  'groq', 'mistral', 'qwen', 'zai', 'moonshot', 'opencode',
-#  'together', 'fireworks', 'huggingface', 'ollama', 'minimax', 'nvidia']
+#  'together', 'fireworks', 'huggingface', 'local', 'ollama', 'minimax',
+#  'nvidia']
 
 # Get a specific provider
 provider = ModelProviderFactory.get_provider("fireworks")
@@ -208,9 +209,9 @@ below is the order the failures arrive in.
 | 4 | ``apps/api/utils/free_tier.py`` | ``PROVIDER_REGIONS[slug]`` (region + display name) and, for a provider that answers free, ``_PROVIDERS_BY_NAME[slug]`` with its ``_try_create_<slug>_free`` builder | the cascade skips a provider it cannot build, without saying why |
 | 5 | ``apps/api/api/health.py`` | ``check_llm_provider()`` appends the slug when its key is configured | the health endpoint reports fewer providers than the product answers from |
 | 6 | ``apps/api/.env.example`` | the key variable. The name is not always the slug in upper case: Grok is XAI, Qwen is DashScope, Zai is ZhipuAI, MiniMax answers to two names, and Ollama runs locally and needs no key at all | ``test_the_env_example_documents_every_provider`` |
-| 7 | ``apps/web/src/lib/__tests__/public-surfaces-truth.test.ts`` | the display name in ``PROVIDER_NAMES``, and in ``PROVIDER_NAMES_BY_LOCALE`` for a locale that translates it | the catalogue names the provider in English only |
-| 8 | the tracked documents that state the count: ``README.md``, ``docs/architecture/README.md``, ``docs/architecture/llm-integration.md``, ``docs/architecture/large-saas-overview.md`` | each one states the new count | the drift guard fails on every surface that still states the old number |
-| 9 | ``docs/architecture/llm-integration.md`` | the provider table, the sample output and this list | the doc names a provider the registry does not hold |
+| 7 | ``apps/web/src/lib/__tests__/public-surfaces-truth.test.ts`` | the display name in ``PROVIDER_NAMES``, and in ``OTHER_SPELLINGS`` when a document writes it another way | the guard does not know the name and reports it as a wrong one |
+| 8 | the tracked documents that state the count: ``README.md``, ``docs/architecture/README.md``, ``docs/architecture/llm-integration.md``, ``docs/architecture/large-saas-overview.md``, ``docs/guides/local-development.md`` | each one states the new count, and names the provider where it lists them | the drift guard fails on every surface that states the old number or lists the old names |
+| 9 | ``docs/architecture/llm-integration.md`` | the provider table and the sample output by hand; the generated matrix with `python scripts/docs/generate_support_matrices.py` | the drift guard for the first two, ``test_the_generated_matrices_are_current`` for the matrix |
 
 **What needs no edit.** ``apps/api/tests/unit/models/test_provider_catalogue.py``
 derives its expectations from the factory, so a provider added to the registry
@@ -249,6 +250,55 @@ depends on the provider's own catalogue, and the free tier of a provider
 depends on what the vendor offers this month. Those are read from the
 provider itself at runtime, and the assertions hold them to it - a window
 outside the range the catalogue states fails, whatever the map says.
+
+### Every provider, surface by surface
+
+The matrix above says that a surface covers every provider; this one says where
+each provider stands on it. It is written from the code by
+`python scripts/docs/generate_support_matrices.py`, and
+``test_the_generated_matrices_are_current`` fails on a stale table and prints
+the one that belongs here. A cell names a symbol or an entry, never a line
+number: a line moves with every unrelated edit.
+
+<!-- generated:providers:start - written by `python scripts/docs/generate_support_matrices.py`, do not edit -->
+
+| Column | Where it lives |
+| --- | --- |
+| Registry | `apps/api/models/provider_factory.py`: `_PROVIDER_MODULES`; the cell is the module in `apps/api/models/providers/` |
+| Key field | `apps/api/config/settings/fields_llm_providers.py`: `LlmProviderFields` |
+| Env example | `apps/api/.env.example`; the cell is the entry |
+| Model catalogue | `apps/api/services/model_preference_service.py`: `AVAILABLE_MODELS` |
+| Docs row | `docs/guides/local-development.md`: `Supported Providers` |
+| Free-tier cascade | `apps/api/utils/free_tier.py`: `_PROVIDERS_BY_NAME`; "in the default" means `FREE_TIER_PROVIDER_CASCADE` names it when the deployment sets none |
+| Region | `apps/api/utils/free_tier.py`: `PROVIDER_REGIONS` |
+| Readiness check | `apps/api/api/health.py`: `check_llm_provider` |
+| Key validator | `validate_connection` in the provider's own module. With a key it checks that one is set and that a client can be built; it does not ask the vendor whether the key works. A local provider is asked at its endpoint |
+| Context window | `apps/api/ai/context_manager.py`: `DEFAULT_CONTEXT_WINDOWS`, in tokens |
+| Package export | `apps/api/models/providers/__init__.py`: `__all__` |
+
+| Provider | Registry | Key field | Env example | Model catalogue | Docs row | Free-tier cascade | Region | Readiness check | Key validator | Context window | Package export |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `openai` | `openai.py` | `openai_api_key` | `OPENAI_API_KEY` | `["openai"]` | OpenAI | `_try_create_generic` | us | by its key | `openai.py` | 128000 | `OpenAIProvider` |
+| `anthropic` | `anthropic.py` | `anthropic_api_key` | `ANTHROPIC_API_KEY` | `["anthropic"]` | Anthropic | `_try_create_generic` | us | by its key | `anthropic.py` | 200000 | `AnthropicProvider` |
+| `google` | `google.py` | `google_api_key` | `GOOGLE_API_KEY` | `["google"]` | Google Gemini | `_try_create_google_flash` | us | by its key | `google.py` | 1000000 | `GoogleProvider` |
+| `grok` | `grok.py` | `grok_api_key` | `XAI_API_KEY` | `["grok"]` | Grok (xAI) | `_try_create_generic` | us | by its key | `grok.py` | 128000 | `GrokProvider` |
+| `deepseek` | `deepseek.py` | `deepseek_api_key` | `DEEPSEEK_API_KEY` | `["deepseek"]` | DeepSeek | `_try_create_deepseek` | cn | by its key | `deepseek.py` | 64000 | `DeepSeekProvider` |
+| `openrouter` | `openrouter.py` | `openrouter_api_key` | `OPENROUTER_API_KEY` | `["openrouter"]` | OpenRouter | `_try_create_openrouter_free`, in the default | aggregator | by its key | `openrouter.py` | 262144 | `OpenRouterProvider` |
+| `groq` | `groq.py` | `groq_api_key` | `GROQ_API_KEY` | `["groq"]` | Groq | `_try_create_groq`, in the default | us | by its key | `groq.py` | 32768 | `GroqProvider` |
+| `mistral` | `mistral.py` | `mistral_api_key` | `MISTRAL_API_KEY` | `["mistral"]` | Mistral | `_try_create_mistral` | eu | by its key | `mistral.py` | 128000 | `MistralProvider` |
+| `qwen` | `qwen.py` | `qwen_api_key` | `DASHSCOPE_API_KEY` | `["qwen"]` | Qwen | `_try_create_generic` | cn | by its key | `qwen.py` | 131072 | `QwenProvider` |
+| `zai` | `zai.py` | `zhipuai_api_key` | `ZHIPUAI_API_KEY` | `["zai"]` | ZAI (Zhipu) | `_try_create_generic` | cn | by its key | `zai.py` | 200000 | `ZaiProvider` |
+| `moonshot` | `moonshot.py` | `moonshot_api_key` | `MOONSHOT_API_KEY` | `["moonshot"]` | Moonshot (Kimi) | `_try_create_generic` | cn | by its key | `moonshot.py` | 128000 | `MoonshotProvider` |
+| `opencode` | `opencode.py` | `opencode_api_key` | `OPENCODE_API_KEY` | `["opencode"]` | OpenCode | `_try_create_generic` | aggregator | by its key | `opencode.py` | 262144 | `OpenCodeProvider` |
+| `together` | `together.py` | `together_api_key` | `TOGETHER_API_KEY` | `["together"]` | Together AI | `_try_create_generic` | aggregator | by its key | `together.py` | 131072 | `TogetherProvider` |
+| `fireworks` | `fireworks.py` | `fireworks_api_key` | `FIREWORKS_API_KEY` | `["fireworks"]` | Fireworks AI | `_try_create_generic` | aggregator | by its key | `fireworks.py` | 164000 | `FireworksProvider` |
+| `huggingface` | `huggingface.py` | `huggingface_api_key` | `HUGGINGFACE_API_KEY` | `["huggingface"]` | HuggingFace | `_try_create_generic` | aggregator | by its key | `huggingface.py` | 131072 | `HuggingFaceProvider` |
+| `local` | `local.py` | none: runs on your machine, no key | `LOCAL_BASE_URL` (endpoint) | empty: the runtime lists its own models | Local runtime (OpenAI-compatible) | `_try_create_local` | local | by asking it | `local.py` | 32768 | `LocalProvider` |
+| `ollama` | `ollama.py` | none: runs on your machine, no key | `OLLAMA_API_BASE` (endpoint) | `["ollama"]` | Ollama (local models) | `_try_create_ollama`, in the default | local | by asking it | `ollama.py` | 128000 | `OllamaProvider` |
+| `minimax` | `minimax.py` | `minimax_api_key` | `MINIMAX_API_KEY` | `["minimax"]` | MiniMax | `_try_create_minimax`, in the default | cn | by its key | `minimax.py` | 204800 | `MiniMaxProvider` |
+| `nvidia` | `nvidia.py` | `nvidia_api_key` | `NVIDIA_API_KEY` | `["nvidia"]` | NVIDIA NIM | `_try_create_generic` | us | by its key | `nvidia.py` | 262144 | `NvidiaProvider` |
+
+<!-- generated:providers:end -->
 
 ## Dependency Integration
 

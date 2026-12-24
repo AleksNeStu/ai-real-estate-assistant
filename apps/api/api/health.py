@@ -23,6 +23,7 @@ from fastapi import HTTPException, status
 from api.dependencies import get_vector_store
 from config.settings import get_settings
 from core.circuit_breaker import get_all_breaker_states
+from models.providers.ollama import ollama_address
 from services.provider_status_service import configured_providers as _configured_providers
 
 logger = logging.getLogger(__name__)
@@ -216,7 +217,7 @@ async def check_llm_provider() -> DependencyHealth:
     providers = configured_providers(settings)
 
     # Check Ollama availability
-    ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+    ollama_url = ollama_address()
     ollama_available = False
     try:
         import httpx

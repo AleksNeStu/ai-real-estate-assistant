@@ -13,8 +13,10 @@ which reads this same registry - so the number cannot rot here either.
 """
 
 import importlib
+import importlib.util
 import re
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -363,3 +365,24 @@ def test_an_unfilled_example_is_not_a_key(monkeypatch, example):
     assert provider_factory.resolve_api_key("minimax") is None
     provider = provider_factory.ModelProviderFactory.get_provider("minimax", use_cache=False)
     assert provider.get_api_key() is None
+
+
+# --- the generated tables ---------------------------------------------------
+
+
+def _support_matrices() -> ModuleType:
+    """The command that writes the two tables; it lives outside the package."""
+    script = REPO_ROOT / "scripts" / "docs" / "generate_support_matrices.py"
+    spec = importlib.util.spec_from_file_location("generate_support_matrices", script)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("name", ["providers", "deployment"])
+def test_the_generated_matrices_are_current(name):
+    """A stale table fails with the table that should be there."""
+    problem = _support_matrices().check(name)
+    if problem:
+        pytest.fail(problem, pytrace=False)

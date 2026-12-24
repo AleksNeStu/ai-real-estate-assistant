@@ -2,7 +2,7 @@
 
 ## Overview
 
-This project uses 4 GitHub Actions workflows for CI/CD automation:
+This project uses 5 GitHub Actions workflows for CI/CD automation:
 
 ```mermaid
 graph TB
@@ -16,12 +16,14 @@ graph TB
         G[llm-costs.yml] --> H[Analyze Token Costs]
     end
 
-    subgraph "Weekly Schedule"
-        I[metrics.yml] --> J[Collect Community Metrics]
+    subgraph "On a Dependabot PR"
+        I[dependabot-auto-merge.yml] --> J[Merge Safe Updates]
     end
 
     subgraph "On Version Tag"
         K[publish-ghcr.yml] --> L[Publish Docker Images]
+        M[deploy-selfhosted.yml] --> N[Roll Your Server]
+        L --> N
     end
 ```
 
@@ -92,48 +94,33 @@ concurrency:
 
 ---
 
-## 2. Deployment
+## 2. deploy-selfhosted.yml - Deployment
 
-**Purpose:** Deploy the application to your own environment
+**Purpose:** Roll the published images onto a server you own
 
 > The repository ships **one** deployment workflow:
-> [`deploy-selfhosted.yml`](../../.github/workflows/deploy-selfhosted.yml) rolls
-> the published images onto a server you own on every `v*` tag. For any other
-> host see
-> [docs/deployment/DEPLOYMENT.md](../deployment/DEPLOYMENT.md) and
+> [`deploy-selfhosted.yml`](../../.github/workflows/deploy-selfhosted.yml). For
+> any other host see [the deployment index](../deployment/README.md) and
 > [docs/guides/deployment.md](../guides/deployment.md).
 
-**What a deployment run does:**
+**Triggers:**
+- Version tags (`v*`)
+- Manual workflow dispatch, with an optional image tag
 
-### Validation
-- Checkout code
-- Verify deployment configuration
-- Check environment variables
+**What a run does:**
 
-### Deploy API
-- Deploy the backend container
-- Wait for deployment to complete
-- Verify health endpoint
+1. `resolve` - finds the commit behind the tag being rolled out
+2. `ci-check` - refuses a commit whose CI did not pass
+3. `deploy` - waits for the images to be published, connects over SSH, rolls the
+   stack onto them and waits for the health URL to answer
 
-### Deploy Web
-- Deploy the frontend container
-- Wait for deployment to complete
-- Verify application is accessible
+Without a configured server the workflow deploys nothing. The address, the user
+and the key are repository secrets (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`,
+`DEPLOY_HEALTH_URL` and the rest); the list is at the top of the workflow file.
 
-### Post-Deployment
-- Run smoke tests
-- Send notifications (if configured)
-
-**Target Platforms:**
-- Your own host (Docker Compose + a reverse proxy), or Kubernetes
-
-**Environment Variables Required:**
-- Set per your host — see the deployment guide for the full list
-
-**Manual Deployment:**
+**Manual roll-out:**
 ```bash
-# Via GitHub UI, if you wire a deployment workflow of your own:
-Actions → your workflow → Run workflow
+Actions → Deploy to a self-hosted server → Run workflow
 ```
 
 ---
@@ -184,55 +171,12 @@ Breakdown:
 
 ---
 
-## 4. metrics.yml - Community Metrics
+## 4. dependabot-auto-merge.yml - Dependency Updates
 
-**Purpose:** Collect and track project health metrics
+**Purpose:** Merge the dependency updates that are safe to take without a review
 
 **Triggers:**
-- Weekly schedule (Monday 09:00 UTC)
-- Manual workflow dispatch
-
-**What it does:**
-
-### Data Collection
-- **GitHub Stats:**
-  - Stars, forks, watchers
-  - Open/closed issues
-  - Open/closed PRs
-  - Contributors count
-  - Commit activity
-
-- **Code Metrics:**
-  - Lines of code
-  - Test coverage
-  - Code quality scores
-
-- **Community Metrics:**
-  - New contributors
-  - Issue response time
-  - PR merge time
-  - Community engagement
-
-### Storage
-- Save metrics to repository
-- Generate trend reports
-- Create visualizations
-
-### Reporting
-- Update README badges
-- Generate weekly summary
-- Track growth over time
-
-**Output Files:**
-- `metrics/weekly/YYYY-MM-DD.json` - Raw metrics
-- `metrics/trends.md` - Trend analysis
-- `metrics/charts/` - Visualizations
-
-**Benefits:**
-- Track project health
-- Identify growth trends
-- Community engagement insights
-- Data-driven decisions
+- Pull requests opened by Dependabot
 
 ---
 
@@ -304,7 +248,7 @@ sequenceDiagram
     participant GH as GitHub
     participant CI as CI Workflow
     participant Deploy as Deploy Workflow
-    participant Prod as Production
+    participant Host as Your Server
 
     Dev->>GH: Push to dev branch
     GH->>CI: Trigger ci.yml
@@ -319,8 +263,10 @@ sequenceDiagram
     Dev->>GH: Merge PR to main
     GH->>CI: Trigger ci.yml
     CI->>GH: Tests pass
-    Dev->>Host: Deploy (manual, your own environment)
-    Host->>GH: Tag v* to publish images
+    Dev->>GH: Push a v* tag
+    GH->>GH: Publish images (publish-ghcr.yml)
+    GH->>Deploy: Trigger deploy-selfhosted.yml
+    Deploy->>Host: Roll onto the new images
 ```
 
 ---
@@ -375,22 +321,6 @@ Settings → Secrets and variables → Actions
 docker compose up --build
 ```
 
-### Metrics Workflow Fails
-
-**Check:**
-1. GitHub token permissions
-2. Repository access
-3. Metrics directory exists
-
-**Fix:**
-```bash
-# Create metrics directory
-mkdir -p metrics/weekly
-
-# Run manually
-Actions → Community Metrics → Run workflow
-```
-
 ---
 
 ## Best Practices
@@ -417,8 +347,7 @@ Actions → Community Metrics → Run workflow
 1. **Monitor workflow execution times**
 2. **Review security scan results weekly**
 3. **Update dependencies regularly**
-4. **Check metrics trends monthly**
-5. **Optimize slow tests**
+4. **Optimize slow tests**
 
 ---
 
@@ -427,7 +356,8 @@ Actions → Community Metrics → Run workflow
 ### Workflow Files
 - `.github/workflows/ci.yml` - Main CI
 - `.github/workflows/llm-costs.yml` - Cost analysis
-- `.github/workflows/metrics.yml` - Metrics collection
+- `.github/workflows/deploy-selfhosted.yml` - Deployment
+- `.github/workflows/dependabot-auto-merge.yml` - Dependency updates
 - `.github/workflows/publish-ghcr.yml` - Docker publishing
 
 ### Related Files
@@ -445,7 +375,6 @@ Actions → Community Metrics → Run workflow
 |----------|--------------|-----------------|----------------------|
 | ci.yml | 5-8 min | 9 parallel jobs | ~$0.10 per run |
 | llm-costs.yml | 1-2 min | N/A | ~$0.02 per run |
-| metrics.yml | 2-3 min | N/A | ~$0.03 per run |
 | publish-ghcr.yml | 10-15 min | 2 parallel builds | ~$0.15 per run |
 
 **Total monthly cost estimate:** ~$50-100 (depending on activity)

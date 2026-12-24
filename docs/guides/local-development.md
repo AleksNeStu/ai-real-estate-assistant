@@ -334,8 +334,8 @@ The PropVector AI Demo supports multiple LLM providers. You only need **one** ke
 
 ### Supported Providers
 
-Every provider the registry holds, with the variable that carries its key. The
-two local ones need no key at all: they run on this machine.
+All 19 providers the registry holds, with the variable that carries the key of
+each. The two local ones need no key at all: they run on this machine.
 
 | Provider | Slug | Environment Variable | Get Key |
 |----------|------|---------------------|---------|

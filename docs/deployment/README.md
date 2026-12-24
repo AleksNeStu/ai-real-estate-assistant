@@ -24,6 +24,30 @@ by hand. One is **frontend-only**, and one is **manifests only**.
 
 ---
 
+## The targets by state
+
+One row per host above, read from the recipes, the workflows and each guide's
+own status table. "Proved live" says only what this repository can show; a run
+that left no record here reads "not proven here", whatever happened elsewhere.
+The table is written by `python scripts/docs/generate_support_matrices.py`, and
+a backend test fails when it is stale.
+
+<!-- generated:deployment:start - written by `python scripts/docs/generate_support_matrices.py`, do not edit -->
+
+| Host | Recipe exists | Proved live | Driven by CI | Documented |
+| --- | --- | --- | --- | --- |
+| **Self-hosted VPS (Docker)** | yes: `deploy/docker-compose.selfhosted.yml` | a CI runner only (`selfhosted-smoke` in `ci.yml` starts the stack); a server: not proven here | yes: `deploy-selfhosted.yml`, on a `v*` tag | yes: [DEPLOYMENT.md](DEPLOYMENT.md) |
+| **Railway** | yes: `railway.toml` | not proven here: [its status table](railway.md#verification-status) says not run; the images were checked on local Docker (2026-12-11) | no | yes: [railway.md](railway.md) |
+| **Fly.io** | yes: `deploy/fly/backend.fly.toml`, `deploy/fly/frontend.fly.toml` | not proven here: [its status table](fly.md#verification-status) says not run; the images were checked on local Docker (2026-12-11) | no | yes: [fly.md](fly.md) |
+| **Google Cloud Run** | commands only, no file of its own | not proven here: [its status table](cloud-run.md#verification-status) says not run; the images were checked on local Docker (2026-12-11) | no | yes: [cloud-run.md](cloud-run.md) |
+| **Self-hosted PaaS panel (Coolify)** | yes: `deploy/compose/docker-compose.paas.yml` | not proven here: [its status table](coolify.md#verification-status) says not run; the images were checked on local Docker (2026-12-11) | no | yes: [coolify.md](coolify.md) |
+| **Vercel** | yes: `vercel.json`, `apps/web/vercel.json`, `scripts/deployment/vercel.ps1` | not proven here: no record | no | no guide: the files are the whole contract |
+| **Kubernetes** | yes: `k8s/base`, `k8s/production` | a local kind cluster (2026-12-14, [the transcript](#what-was-proved)); a hosted cluster: not proven here | no | yes: [this page](#the-kubernetes-recipe) |
+
+<!-- generated:deployment:end -->
+
+---
+
 ## The review matrix
 
 What each host actually is, as opposed to what it is documented to be. The

@@ -98,7 +98,7 @@ class AppSettings(
         - OPENAI_API_KEYS=sk-key1,sk-key2,sk-key3
         - ANTHROPIC_API_KEYS=sk-ant-key1,sk-ant-key2
 
-        Also builds provider_api_keys dict from individual keys if multi-key not enabled.
+        A provider with a single key joins with that one.
         """
         provider_keys: dict[str, list[str]] = {}
 
@@ -124,23 +124,30 @@ class AppSettings(
                 if keys:
                     provider_keys[provider] = _dedupe_preserve_order(keys)
 
-        # If no multi-key env vars, fall back to single keys as list of 1
-        if not provider_keys:
-            single_key_mapping = {
-                "openai": self.openai_api_key,
-                "anthropic": self.anthropic_api_key,
-                "google": self.google_api_key,
-                "grok": self.grok_api_key,
-                "deepseek": self.deepseek_api_key,
-                "openrouter": self.openrouter_api_key,
-                "zai": self.zhipuai_api_key,
-                "moonshot": self.moonshot_api_key,
-                "opencode": self.opencode_api_key,
-                "minimax": self.minimax_api_key,
-            }
-            for provider, key in single_key_mapping.items():
-                if key:
-                    provider_keys[provider] = [key]
+        # A provider with one key is a list of one. Both kinds stand together: a list for
+        # one provider does not take the others out.
+        single_keys = {
+            "openai": self.openai_api_key,
+            "anthropic": self.anthropic_api_key,
+            "google": self.google_api_key,
+            "grok": self.grok_api_key,
+            "deepseek": self.deepseek_api_key,
+            "openrouter": self.openrouter_api_key,
+            "zai": self.zhipuai_api_key,
+            "moonshot": self.moonshot_api_key,
+            "opencode": self.opencode_api_key,
+            "minimax": self.minimax_api_key,
+            "groq": self.groq_api_key,
+            "mistral": self.mistral_api_key,
+            "qwen": self.qwen_api_key,
+            "together": self.together_api_key,
+            "fireworks": self.fireworks_api_key,
+            "huggingface": self.huggingface_api_key,
+            "nvidia": self.nvidia_api_key,
+        }
+        for provider, key in single_keys.items():
+            if key:
+                provider_keys.setdefault(provider, [key])
 
         self.provider_api_keys = provider_keys
         return self

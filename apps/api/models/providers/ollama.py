@@ -17,6 +17,11 @@ from .base import (
 )
 
 
+def ollama_address() -> str:
+    """Where Ollama answers. Both names are in use: the examples write the second one."""
+    return os.getenv("OLLAMA_BASE_URL") or os.getenv("OLLAMA_API_BASE") or "http://localhost:11434"
+
+
 class OllamaProvider(LocalModelProvider):
     """Ollama local model provider."""
 
@@ -32,11 +37,7 @@ class OllamaProvider(LocalModelProvider):
         super().__init__(config)
         # Default to local Ollama instance
         if "base_url" not in self.config:
-            self.config["base_url"] = (
-                os.getenv("OLLAMA_BASE_URL")
-                or os.getenv("OLLAMA_API_BASE")
-                or "http://localhost:11434"
-            )
+            self.config["base_url"] = ollama_address()
 
     def list_models(self) -> List[ModelInfo]:
         """List popular Ollama models."""
