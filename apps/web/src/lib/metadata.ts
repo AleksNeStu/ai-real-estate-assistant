@@ -45,7 +45,7 @@ export const OG_IMAGE = {
   url: absoluteUrl('/og-image.png'),
   width: 1200,
   height: 630,
-  alt: 'PropVector AI Demo — Conversational AI for property search',
+  alt: 'PropVector AI Demo — a price analysis the seller can work out again',
   type: 'image/png',
 };
 

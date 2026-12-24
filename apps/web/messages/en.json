@@ -4159,7 +4159,7 @@
       "totalCount": "{count} total",
       "markReviewed": "Mark as Reviewed",
       "dismissedBy": "Dismissed by {name}",
-      "dismissedBySystem": "Dismissed by system",
+      "dismissedBySystem": "Dismissed",
       "scope": {
         "property": "Property: {id}",
         "city": "City: {id}",
@@ -5093,6 +5093,8 @@
         "already_member": "You are in the agency already.",
         "exists": "This installation already has an agency. Ask its owner for a link.",
         "last_owner": "The agency needs an owner. Make somebody else an owner first, or close the agency.",
+        "may_not_join": "You cannot join this agency now. Ask its owner why.",
+        "may_not_open": "You cannot open an agency here.",
         "no_agency": "You are no longer in the agency.",
         "no_invitation": "This link does not work any more.",
         "no_member": "This person is no longer in the agency.",

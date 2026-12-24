@@ -4159,7 +4159,7 @@
       "totalCount": "łącznie: {count}",
       "markReviewed": "Oznacz jako sprawdzone",
       "dismissedBy": "Odrzucone przez: {name}",
-      "dismissedBySystem": "Odrzucone przez system",
+      "dismissedBySystem": "Odrzucone",
       "scope": {
         "property": "Nieruchomość: {id}",
         "city": "Miasto: {id}",
@@ -5093,6 +5093,8 @@
         "already_member": "Należysz już do biura.",
         "exists": "W tej instalacji jest już biuro. Poproś jego właściciela o link.",
         "last_owner": "Biuro musi mieć właściciela. Najpierw nadaj tę rolę komuś innemu albo zamknij biuro.",
+        "may_not_join": "Nie możesz teraz dołączyć do tego biura. Zapytaj jego właściciela o powód.",
+        "may_not_open": "Nie możesz tu założyć biura.",
         "no_agency": "Nie należysz już do biura.",
         "no_invitation": "Ten link już nie działa.",
         "no_member": "Tej osoby nie ma już w biurze.",

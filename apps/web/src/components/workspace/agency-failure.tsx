@@ -11,6 +11,8 @@ const REFUSALS = new Set([
   'already_member',
   'exists',
   'last_owner',
+  'may_not_join',
+  'may_not_open',
   'no_agency',
   'no_invitation',
   'no_member',

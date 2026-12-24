@@ -63,6 +63,26 @@ def test_a_city_is_found_the_way_a_sentence_says_it(city, said):
 
 
 @pytest.mark.parametrize(
+    "query,city",
+    [
+        ("mieszkanie ul. Warszawska Kraków", "Kraków"),
+        ("ul. Katowicka Wrocław", "Wrocław"),
+        ("ul. Krakowska Warszawa", "Warszawa"),
+        ("na Gdańskiej w Łodzi", "Łódź"),
+        ("ulica Poznańska, Warszawa", "Warszawa"),
+    ],
+)
+def test_a_street_named_after_a_city_is_not_the_city(query, city):
+    catalogue = ["Kraków", "Warszawa", "Katowice", "Wrocław", "Gdańsk", "Łódź", "Poznań"]
+    assert parse_search_query(query, catalogue).city == city
+
+
+@pytest.mark.parametrize("query", ["dom w Milanówku", "do 200 000 francs", "german kitchen"])
+def test_a_place_abroad_is_not_read_into_another_word(query):
+    assert parse_search_query(query, CATALOGUE).unmatched_location is None
+
+
+@pytest.mark.parametrize(
     "query", ["german kitchen", "opolskie okna", "radosny dom", "zielona kuchnia", "gorny taras"]
 )
 def test_a_word_that_only_begins_like_a_city_is_not_one(query):

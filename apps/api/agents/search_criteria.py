@@ -282,13 +282,20 @@ def _city_vocabulary(known_cities: Iterable[str]) -> dict[str, str]:
     return vocabulary
 
 
+# What a sentence puts behind the stem of a name, folded: Polish, then Russian. An
+# adjective is not among them: "ulica Warszawska" is a street, in any city.
+_ENDINGS = (
+    r"(?:a|e|i|o|u|y|ie|ia|iu|em|iem|om|ach|iach|ami|owi|ej"
+    r"|а|е|и|у|ы|ю|я|ем|ои|ом)"
+)
+
 # The names whose stem itself changes in a sentence.
 _IRREGULAR = {
-    "bialystok": r"bialy(?:|m|ego)stok\w{0,3}",
+    "bialystok": rf"bialy(?:|m|ego)stok{_ENDINGS}?",
     "gora": r"gor(?:a|y|e|ze)",
     "lodz": r"lodzi?a?",
     "opole": r"opol(?:e|u|a|em)",
-    "sopot": r"sopo(?:t\w{0,3}|cie)",
+    "sopot": rf"sopo(?:t{_ENDINGS}?|cie)",
 }
 
 
@@ -310,9 +317,9 @@ def _in_a_sentence(name: str) -> re.Pattern[str]:
             return plain
         if len(word) >= shortest and word[-1] in "aeioy":
             # Gdynia, "w Gdyni": here the ending may be nothing at all.
-            ending = r"\w{0,3}" if word.endswith("ia") else r"\w{1,3}"
-            return rf"(?:{plain}|{re.escape(word[:-1])}{ending})"
-        return rf"{plain}\w*"
+            maybe = "?" if word.endswith("ia") else ""
+            return rf"(?:{plain}|{re.escape(word[:-1])}{_ENDINGS}{maybe})"
+        return rf"{plain}{_ENDINGS}?"
 
     return re.compile(rf"(?<!\w){''.join(forms(word) for word in words)}(?!\w)")
 
