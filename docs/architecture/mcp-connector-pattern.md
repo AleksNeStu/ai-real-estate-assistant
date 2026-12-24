@@ -9,7 +9,7 @@ The MCP connector system provides a standardized interface for integrating exter
 - **Generic typing** for type-safe response handling
 - **Lifecycle management** (connect, disconnect, health check)
 - **Automatic audit logging** with PII protection
-- **Edition-based access control** (Community, Pro, Enterprise)
+- **An allowlist with three levels** (`community`, `pro`, `enterprise`: settings of an installation, nothing that is sold)
 - **Rate limiting** and **retry logic** support
 
 ## Architecture
@@ -84,7 +84,7 @@ class MyCustomConnector(MCPConnector[Dict[str, Any]]):
     api_key_env_var = "MY_CUSTOM_API_KEY"
 
     # Optional: edition availability
-    allowlisted = True  # Available in Community Edition
+    allowlisted = True  # Available everywhere
     min_edition = MCPEdition.COMMUNITY
 
     # Optional: capabilities
@@ -472,20 +472,21 @@ async def _fetch_with_retry(self, url: str) -> str:
     raise MCPOperationError(f"Max retries exceeded: {url}", connector_name=self.name)
 ```
 
-## Edition Access Control
+## Allowlist Levels
 
-Control connector availability by edition:
+A connector names the lowest level it is available at. An installation runs at `community`
+unless `apps/api/config/mcp_allowlist.yaml` says otherwise:
 
 ```python
-# Available in Community Edition
+# Available everywhere
 allowlisted = True
 min_edition = MCPEdition.COMMUNITY
 
-# Only in Pro and Enterprise
+# From the level `pro` up
 allowlisted = False
 min_edition = MCPEdition.PRO
 
-# Enterprise only
+# At the level `enterprise` only
 allowlisted = False
 min_edition = MCPEdition.ENTERPRISE
 ```

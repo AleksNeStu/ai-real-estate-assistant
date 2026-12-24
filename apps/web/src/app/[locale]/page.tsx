@@ -3,6 +3,7 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { fetchServerCatalogueStats } from '@/lib/api/server';
 import { languageAlternates, OG_IMAGE } from '@/lib/metadata';
+import { metrics } from '@/lib/metrics';
 import { absoluteUrl } from '@/lib/site';
 
 import { BeforeAfter } from '@/components/landing/before-after';
@@ -81,8 +82,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <FeatureLedger locale={locale} />
       <BeforeAfter />
       <PriceEvidence locale={locale} />
-      <DataCoverage initialStats={stats} />
-      <HostedTier />
+      <DataCoverage
+        initialStats={stats}
+        counties={metrics.accuracy.register_counties}
+        silent={metrics.accuracy.counties_without_town}
+      />
+      <HostedTier locale={locale} />
       <Faq locale={locale} />
       <FinalCta locale={locale} />
       <OpenSource />

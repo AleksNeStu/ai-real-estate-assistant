@@ -3,8 +3,7 @@
 ## System Overview
 The PropVector AI Demo is a modern, conversational AI platform helping users find properties
 through natural language. It features a split architecture with a Next.js frontend and a FastAPI
-backend and follows an Open Core & Walled Garden model: Community Edition (public) and Hosted Pro
-(private, non-repo).
+backend. This repository is the whole free version; a hosted version on the same engine is planned.
 
 ### Core Components
 - **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Shadcn UI.
@@ -12,13 +11,13 @@ backend and follows an Open Core & Walled Garden model: Community Edition (publi
 - **AI Engine**: Hybrid Agent (RAG + Tools), Query Analyzer, Strategic Reranker.
 - **Data**: ChromaDB (Vector Store), Pandas (Analytics), PostgreSQL/JSON (Persistence).
 
-### Open Core Split
-- **Community Edition (Open Source, MIT)**: local RAG, chat/tools, prompt templates, local
+### What is here and what is planned
+- **This repository (open source, MIT)**: the price register and the price analysis, the agent's
+  workspace, an agency with roles, local RAG, chat/tools, prompt templates, local
   deployment (Docker Compose), BYOK for LLM (OpenAI key or local Ollama/Llama 3), webhooks for
   integrations.
-- **Hosted Pro (Private)**: multi-agent orchestration, legal risk checks on proprietary datasets,
-  data enrichment via configured APIs, deep CRM sync, voice/telephony, analytics dashboards.
-  Implemented outside this repository.
+- **PropVector AI (hosted, planned)**: the same engine, run for you, with
+  [six things on top](../../README.md#the-hosted-version-and-what-comes-next).
 
 ## Detailed Component Design
 
@@ -45,22 +44,18 @@ backend and follows an Open Core & Walled Garden model: Community Edition (publi
 - **CORS**: In production, allowed origins are pinned via `CORS_ALLOW_ORIGINS`; development allows `*`.
 
 #### Extension Points (Interfaces)
-- **LLM Provider (`models/provider_factory.py`)**: abstraction to select local/Ollama or BYOK
-  providers. Pro overrides can plug higher-tier models privately.
-- **RAG Provider (`vector_store/*`)**: interface for embedding and retrieval. CE uses local stores;
-  Pro can route to managed/paid stores.
-- **Valuation Provider (`agents/services/valuation.py`)**: default stub/simple formula in CE. Pro
-  replaces with a paid API adapter.
-- **CRM Connector (`agents/services/crm_connector.py`)**: CE uses webhooks. Pro provides
-  bidirectional connectors (AmoCRM/Bitrix24/kvCORE) privately.
-- **Data Enrichment Service (`agents/services/data_enrichment.py`)**: disabled/minimal in CE. Pro
-  uses configured open data APIs.
-- **Legal Check Service (`agents/services/legal_check.py`)**: CE basic heuristics. Pro uses a
-  proprietary legal KB and models.
+- **LLM Provider (`models/provider_factory.py`)**: selects a local model or a provider with your
+  own key.
+- **RAG Provider (`vector_store/*`)**: interface for embedding and retrieval, with local stores.
+- **Valuation Provider (`agents/services/valuation.py`)**: a simple formula, or the price register.
+- **CRM Connector (`agents/services/crm_connector.py`)**: webhooks.
+- **Data Enrichment Service (`agents/services/data_enrichment.py`)**: off unless configured.
+- **Legal Check Service (`agents/services/legal_check.py`)**: basic heuristics.
+- **Code of your own**: see [extensions](../guides/extensions.md).
 
 #### Feature Flags
-- Flags select implementations for interfaces above. CE exposes only safe toggles; Pro flags are
-  private and not published. Flags are read from env and never expose secrets in client code.
+- Flags select implementations for the interfaces above. They are read from env and never expose
+  secrets in client code.
 
 #### Key Data Flows
 - **Ingestion**: CSV/API -> Pandas -> Cleaning -> Embeddings -> ChromaDB.
@@ -101,8 +96,7 @@ The digest system bridges raw property data and user notifications.
 - **CI/CD**: GitHub Actions (ruff lint, unit and integration pytest with coverage artifacts)
 
 ## Security & Licensing
-- **Licensing**: Community Edition under the MIT licence (see `LICENSE`). Hosted Pro is
-  proprietary and operated privately.
+- **Licensing**: the MIT licence (see `LICENSE`).
 - **Secrets**: Never stored client‑side. Env variables on server; redact logs; rate limit per client.
 
 ## Quality Gates

@@ -6,13 +6,16 @@ true until a recipe was added. This script reads the numbers off the files
 that carry them, so the published snapshot is a reading rather than a
 remembering.
 
-Two kinds of number, and they are kept apart:
+Three kinds of number, and they are kept apart:
 
 - **The product's own numbers** — the providers in the registry, the hosts in
   the deployment index, the recipes in the folder, the workflows in
   ``.github/workflows``. They are read from the files, they are the same on
   every machine, and ``--check`` asserts them against those files, so they
   cannot go stale.
+- **The accuracy of the price analysis** — what ``services.deed_backtest`` wrote,
+  county by county, and how many counties the register can answer for. Read and
+  checked the same way.
 - **The community's numbers** — stars, forks, watchers, open issues. They
   change by the hour and only the platform knows them, so they are measured
   when the script runs, stamped with the date they were measured, and shown
@@ -59,6 +62,10 @@ ARCH_INDEX = REPO_ROOT / "docs" / "architecture" / "llm-integration.md"
 WORKFLOWS_DIR = REPO_ROOT / ".github" / "workflows"
 COMPOSE_DIR = REPO_ROOT / "deploy" / "compose"
 MESSAGES_DIR = WEB_APP / "messages"
+
+# The measured accuracy, and the counties the register names.
+RCN_DIR = REPO_ROOT / "apps" / "api" / "data" / "rcn"
+WARSAW, KRAKOW = "1465", "1261"
 
 
 def _read(path: Path) -> str:
@@ -181,6 +188,25 @@ def languages() -> int:
     return len(list(MESSAGES_DIR.glob("*.json")))
 
 
+def accuracy() -> dict[str, Any]:
+    """How close the price analysis gets, and where the register is silent."""
+    measured = json.loads(_read(RCN_DIR / "accuracy.json"))
+    register = json.loads(_read(RCN_DIR / "counties.json"))
+    counties = measured["counties"]
+    return {
+        "measured_on": measured["measured_on"],
+        "tested": measured["tested"],
+        "counties": len(counties),
+        "median_error": measured["median_error"],
+        "within_20": measured["within_20"],
+        "warsaw_error": counties[WARSAW]["median_error"],
+        "krakow_error": counties[KRAKOW]["median_error"],
+        "largest_error": max(county["median_error"] for county in counties.values()),
+        "register_counties": len(register["names"]),
+        "counties_without_town": len(register["without_town"]),
+    }
+
+
 def community_metrics() -> dict[str, Any]:
     """What the platform says about the repository right now.
 
@@ -235,6 +261,7 @@ def collect(offline: bool = False) -> dict[str, Any]:
             "workflows": workflows(),
             "languages": languages(),
         },
+        "accuracy": accuracy(),
         "community": (
             {
                 "stars": None,
@@ -269,14 +296,18 @@ def main() -> int:
         committed = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
         fresh = collect(offline=True)
         # The community numbers move by the hour and are stamped with the
-        # date they were measured, so only the product's own numbers are
+        # date they were measured, so only the numbers read from files are
         # compared here.
-        if committed.get("product") != fresh.get("product"):
-            print("FAIL  the committed metrics no longer match the repository:")
-            print(
-                f"  committed: {json.dumps(committed.get('product'), sort_keys=True)}"
-            )
-            print(f"  current:   {json.dumps(fresh.get('product'), sort_keys=True)}")
+        drifted = [
+            part
+            for part in ("product", "accuracy")
+            if committed.get(part) != fresh.get(part)
+        ]
+        for part in drifted:
+            print(f"FAIL  the committed {part} no longer matches the repository:")
+            print(f"  committed: {json.dumps(committed.get(part), sort_keys=True)}")
+            print(f"  current:   {json.dumps(fresh.get(part), sort_keys=True)}")
+        if drifted:
             return 1
         print("PASS  the committed metrics match the repository")
         return 0

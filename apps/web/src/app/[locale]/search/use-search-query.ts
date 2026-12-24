@@ -17,6 +17,9 @@ import { SORT_LABEL_KEY, RESULTS_PAGE_SIZE, RESULTS_MAX, DESKTOP_WIDTH } from '.
 import { useExport } from './use-export';
 import { usePolygonFilter } from './use-polygon-filter';
 
+/** The types the page has a word for. */
+const NAMED_TYPES = new Set(['apartment', 'house', 'studio', 'loft', 'townhouse', 'other']);
+
 /**
  * The state and the behaviour of the search route: the question, the
  * filters, the request, the chips the server applied and the points of the
@@ -214,7 +217,14 @@ export function useSearchQuery() {
       list.push(t('parsed.maxPrice', { value: money(applied.max_price) }));
     if (typeof applied.rooms === 'number') list.push(t('parsed.rooms', { value: applied.rooms }));
     if (applied.property_type)
-      list.push(t('parsed.type', { value: String(applied.property_type).toLowerCase() }));
+      list.push(
+        t('parsed.type', {
+          value: (NAMED_TYPES.has(applied.property_type)
+            ? t(`propertyTypes.${applied.property_type}`)
+            : applied.property_type
+          ).toLowerCase(),
+        })
+      );
     if (applied.listing_type)
       list.push(
         t('parsed.listing', {

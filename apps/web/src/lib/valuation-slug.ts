@@ -17,14 +17,17 @@
  * The slug is folded to ASCII on purpose. A URL with diacritics in it has two
  * spellings - the encoded one and the decoded one - and a canonical that names
  * one of them while a crawler arrives with the other is a page that competes
- * with itself. The register matches on folded text anyway (it folds the case
- * and the diacritics of every street before it compares), so folding the slug
- * costs nothing: the folded street finds the same sales the spelled street
- * would have found.
+ * with itself. The register folds the case and the diacritics of every street
+ * before it compares, so "mysliwska" finds what "Myśliwska" would have found.
  *
- * The display name comes back from the register - `comparison_area` carries
- * the street as it is written there - so the page shows "Myśliwska" even
- * though the link says "mysliwska".
+ * It folds nothing else. "ł" is a letter and not an "l" with a mark, and a
+ * space, a hyphen and a dot are three characters, so the link writes those in
+ * a way that can be read back: `_l`, `-`, `_h`, `_d`. A link that lost them
+ * answered Długa in Kraków with the whole city.
+ *
+ * The display name comes back from the register - its sales carry the address
+ * as it is written there - so the page shows "Myśliwska" even though the link
+ * says "mysliwska".
  *
  * WHY THE PERIOD IS NOT IN THE LINK
  *
@@ -86,7 +89,7 @@ const TRANSLITERATIONS: Record<string, string> = {
 export function foldToAscii(value: string): string {
   const transliterated = value.replace(
     /[łŁđĐðÐøØæÆœŒßẞþÞ]/g,
-    (character) => TRANSLITERATIONS[character] ?? character,
+    (character) => TRANSLITERATIONS[character] ?? character
   );
   return transliterated
     .normalize('NFD')
@@ -94,14 +97,28 @@ export function foldToAscii(value: string): string {
     .toLowerCase();
 }
 
+/** What the register compares and a folded word would lose, as a slug writes it. */
+const KEPT: Record<string, string> = { ł: '_l', '-': '_h', '.': '_d' };
+const READ: Record<string, string> = { _l: 'ł', _h: '-', _d: '.' };
+
 /**
- * One part of a slug: the folded text with everything that is not a letter or
- * a digit replaced by a dash.
+ * One part of a slug: the folded text, with a dash for a space and for
+ * everything the register does not write in a name.
  */
 export function normalizeAddressPart(value: string): string {
-  return foldToAscii(value)
-    .replace(/[^a-z0-9]+/g, '-')
+  const kept = value
+    .replace(/_/g, ' ')
+    .replace(/^[\s.-]+|[\s.-]+$/g, '')
+    .toLowerCase()
+    .replace(/[ł.-]/g, (character) => KEPT[character]);
+  return foldToAscii(kept)
+    .replace(/[^a-z0-9_]+/g, '-')
     .replace(/^-+|-+$/g, '');
+}
+
+/** The name a part of a slug was made from, as the register can compare it. */
+function readAddressPart(part: string): string {
+  return part.replace(/-/g, ' ').replace(/_[lhd]/g, (mark) => READ[mark]);
 }
 
 /** A number as it goes into a slug: the rounded value, or the absent mark. */
@@ -121,9 +138,7 @@ export function encodeValuationSlug(subject: ValuationSubject): string {
   const city = normalizeAddressPart(subject.city ?? '');
   if (!city) return '';
   const street = normalizeAddressPart(subject.street ?? '');
-  return [city, street, numericPart(subject.area_sqm), numericPart(subject.rooms)].join(
-    SEPARATOR,
-  );
+  return [city, street, numericPart(subject.area_sqm), numericPart(subject.rooms)].join(SEPARATOR);
 }
 
 /**
@@ -141,7 +156,10 @@ export function decodeValuationSlug(slug: string): ValuationSubject | null {
   const [city, street, area, rooms] = parts;
   if (!city) return null;
 
-  const subject: ValuationSubject = { city, street: street || null };
+  const subject: ValuationSubject = {
+    city: readAddressPart(city),
+    street: street ? readAddressPart(street) : null,
+  };
 
   if (area !== ABSENT) {
     const parsed = Number(area);
@@ -161,4 +179,65 @@ export function decodeValuationSlug(slug: string): ValuationSubject | null {
 /** The path of the page that answers for a slug. */
 export function valuationPath(locale: string, slug: string): string {
   return `/${locale}/valuation/${slug}`;
+}
+
+type FormValue = string | string[] | undefined;
+
+/** The one value of a field, without the spaces around it. */
+const fieldOf = (value: FormValue): string =>
+  ((Array.isArray(value) ? value[0] : value) ?? '').trim().slice(0, 80);
+
+/**
+ * The flat an address form names, or nothing when it names no place.
+ *
+ * People write "ul. Długa 5/12". The register keeps the name of the street, so
+ * the word before it and the number after it are left out.
+ */
+export function subjectOfForm(form: {
+  city?: FormValue;
+  street?: FormValue;
+  area?: FormValue;
+}): ValuationSubject | null {
+  const city = fieldOf(form.city);
+  const street = fieldOf(form.street)
+    .replace(/^(ul\.\s*|ul\s+|ulica\s+)/i, '')
+    .replace(/\s+\d+\s*[a-z]?(\s*(\/|m\.?|lok\.?)\s*\d+[a-z]?)?$/i, '');
+  if (!normalizeAddressPart(city) || !normalizeAddressPart(street)) return null;
+
+  const area = Number(fieldOf(form.area).replace(',', '.'));
+  return Number.isFinite(area) && area > 0 ? { city, street, area_sqm: area } : { city, street };
+}
+
+/** "DŁUGA" and "długa" as a person writes them: "Długa". */
+const inWords = (name: string): string =>
+  name
+    .toLowerCase()
+    .replace(
+      /(^|[\s.(-])(\p{L})/gu,
+      (_, before: string, letter: string) => before + letter.toUpperCase()
+    );
+
+/**
+ * The address of a valuation as it is written, not as the link folds it.
+ *
+ * The sales carry it in the register's own spelling ("DŁUGA, 60, KRAKÓW"). A
+ * name none of them has keeps the letters of the link.
+ */
+export function spelledAddress(
+  subject: ValuationSubject,
+  sales: readonly { address: string }[] = []
+): string {
+  const written = sales.map(({ address }) => address.split(',').map((part) => part.trim()));
+  const spelled = (name: string, candidates: string[]) =>
+    inWords(candidates.find((found) => foldToAscii(found) === foldToAscii(name)) ?? name);
+
+  const city = spelled(
+    subject.city,
+    written.map((parts) => parts[parts.length - 1])
+  );
+  if (!subject.street) return city;
+  return `${spelled(
+    subject.street,
+    written.map(([street]) => street)
+  )}, ${city}`;
 }

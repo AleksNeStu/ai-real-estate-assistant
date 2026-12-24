@@ -114,7 +114,7 @@ export function WaitlistForm() {
           ? t('exits.hosted.waitlistInvalid')
           : canMail
             ? t('exits.hosted.waitlistHint')
-            : t('exits.hosted.waitlistNoteNoMail')}
+            : t('exits.hosted.waitlistHintNoMail')}
       </span>
       <div className="flex flex-col gap-1.5 sm:flex-row">
         <label htmlFor="waitlist-email" className="sr-only">
@@ -132,7 +132,7 @@ export function WaitlistForm() {
           aria-label={t('exits.hosted.waitlistLabel')}
           aria-invalid={state === 'error' ? 'true' : undefined}
           aria-describedby="waitlist-hint"
-          className={`h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring ${
+          className={`h-10 min-w-0 shrink-0 rounded-md sm:flex-1 border bg-background px-3 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring ${
             state === 'error' ? 'border-destructive' : 'border-border'
           }`}
         />

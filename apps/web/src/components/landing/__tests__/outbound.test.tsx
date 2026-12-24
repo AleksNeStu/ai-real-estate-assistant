@@ -62,9 +62,9 @@ describe('the outbound links of the landing', () => {
   });
 
   it('reports the click on the hosted tier link', async () => {
-    render(await HostedTier());
+    render(await HostedTier({ locale: 'en' }));
 
-    const link = screen.getByRole('link', { name: 'exits.hosted.link ↗' });
+    const link = screen.getByRole('link', { name: 'link ↗' });
     fireEvent.click(link);
 
     await waitFor(() => expect(outboundCalls()).toHaveLength(1));

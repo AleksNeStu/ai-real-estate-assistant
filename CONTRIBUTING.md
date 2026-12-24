@@ -87,30 +87,20 @@ Format: `type(scope): description (Task #XX)`
 | `chore` | Maintenance, CI, tooling |
 | `ci` | CI/CD changes |
 
-## Community Edition (CE) Contributions
+## What fits this repository
 
-This project offers a **Community Edition** that is open-source and welcomes contributions. Some features are reserved for paid editions (Pro, Enterprise) as noted in the MCP connector allowlist.
+Everything here is free and MIT-licensed, and a contribution stays that way. It fits when it:
 
-### CE-Compatible Contributions
+- Has tests that run without a paid API key
+- Needs no proprietary data or service to work
 
-Contributions are CE-compatible when they:
+### Adding a connector
 
-- Do not introduce Pro/Enterprise-only features into CE code paths
-- Use edition-gated patterns (see `apps/api/mcp/config/mcp_allowlist.yaml`)
-- Include tests that run without paid API keys
-- Do not require proprietary data or services
-
-### Edition Access Control
-
-Connectors and features use an edition-based allowlist:
-
-| Edition | Available Connectors |
-|---------|---------------------|
-| Community (CE) | echo_stub, google_maps, openstreetmap, web_scraper |
-| Pro | + salesforce, stripe, hubspot |
-| Enterprise | + slack, custom connectors |
-
-When adding a new connector, add it to the appropriate section in `mcp/config/mcp_allowlist.yaml`.
+An MCP connector is off until it is on the allowlist, because it may send data to an outside
+service. `echo_stub`, `google_maps`, `openstreetmap` and `web_scraper` are on it. `salesforce`,
+`stripe`, `hubspot` and `slack` are listed as restricted, and whoever runs an installation decides
+about them. Add a new connector to the section it belongs to in
+`apps/api/config/mcp_allowlist.yaml`.
 
 ## Developer Certificate of Origin (DCO)
 

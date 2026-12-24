@@ -212,7 +212,7 @@ class CMAReportGenerator:
 
         # Main valuation box
         summary_data = [
-            ["Estimated Market Value", f"€{estimated_value:,.0f}"],
+            ["Indicative market price", f"€{estimated_value:,.0f}"],
             ["Value Range", f"€{value_low:,.0f} - €{value_high:,.0f}"],
             ["Confidence Score", f"{confidence:.0f}%"],
         ]

@@ -2051,9 +2051,6 @@
       "systemDefault": "Predefinito di sistema",
       "provider": "Provider",
       "loadFailed": "Impossibile caricare le preferenze"
-    },
-    "providers": {
-      "supported": "OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Together AI, Fireworks AI, HuggingFace, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode e Ollama (locale)."
     }
   },
   "tools": {
@@ -3261,32 +3258,14 @@
   },
   "landing": {
     "hero": {
-      "placeholder": "Descrivi l'immobile che stai cercando",
-      "ctaSearch": "Cerca nella demo live",
-      "ctaAssistant": "Chiedi all'assistente",
-      "demoNote": "La demo risponde con un modello che paghiamo noi, quindi esplorare non costa nulla: niente registrazione, niente chiavi.",
-      "statLanguagesLabel": "lingue dell'interfaccia",
-      "statProvidersLabel": "provider di modelli AI o un modello locale",
       "instrumentParsed": "Filtri trovati:",
       "instrumentOpenAll": "Apri tutti ({count})",
       "instrumentNote": "Catalogo demo di esempio, non annunci reali",
       "instrumentPerMonth": "≈{amount}/mo",
       "instrumentPerSqm": "{amount} {currency}/m²",
       "matches": "{count} risultati",
-      "body": "Descrivi la casa che vuoi. L'assistente trasforma la frase in filtri, mostra i risultati su una mappa e fa i conti nella chat.",
-      "statNoKeysLabel": "account o chiavi per provarlo",
-      "statNoKeys": "0",
       "matchesShown": "{shown} di {count} risultati",
       "instrumentAssumption": "≈/mese: {down}% di anticipo, {years} anni, tasso {rate}%"
-    },
-    "chips": {
-      "1": "Appartamento con balcone a Kraków sotto 700k",
-      "2": "Casa con giardino per una famiglia, Warsaw",
-      "3": "Monolocale vicino al centro, Wrocław",
-      "4": "Immobile da investimento, Gdańsk, ROI > 5%",
-      "5": "Confronta le opzioni di mutuo per 400k",
-      "6": "Affitti che ammettono animali sotto 3000 PLN/mo",
-      "label": "Prova una di queste:"
     },
     "features": {
       "1": {
@@ -3318,25 +3297,14 @@
         "title": "Elenco degli agenti",
         "text": "Agenti e i loro annunci, con un modulo di contatto e richieste di visita.",
         "route": "/agents"
-      },
-      "title": "Un solo assistente per tutta la domanda immobiliare.",
-      "body": "Ogni riga apre la parte della demo che descrive. Tutte e sei funzionano senza un account."
+      }
     },
     "data": {
       "title": "Dati e copertura, al giorno di oggi.",
-      "body": "Il motore non è legato a un Paese. Gli annunci che porti tu (un'importazione da CSV o XLSX, una fonte dati registrata, il tuo database) vengono cercati, mappati e valutati nella loro valuta, ovunque. La demo serve un catalogo polacco con dati di esempio, e la prima integrazione con un provider live è polacca; il resto dell'UE, del Regno Unito e degli Stati Uniti viene dopo.",
       "noLiveFeed": "Nessun feed live gira su questa demo.",
       "catalogueTitle": "Catalogo demo",
       "catalogueSummary": "{count} immobili · {agents} agenti",
       "catalogueNote": "Conteggio per città nel catalogo con dati di esempio.",
-      "coverageTitle": "Copertura per regione",
-      "coverageAsOf": "al giorno di oggi",
-      "coverageRegion": "Regione",
-      "coverageYours": "I tuoi dati",
-      "coverageLive": "Provider live",
-      "coverageWorks": "funziona",
-      "coveragePlanned": "in programma",
-      "coverageNote": "9 lingue dell'interfaccia · ogni prezzo nella valuta del proprio annuncio · il catalogo demo è in zł.",
       "adaptersTitle": "Adattatori di arricchimento",
       "adaptersNote": "Indipendenti dal Paese: funzionano con qualsiasi coordinata.",
       "adapters": [
@@ -3360,13 +3328,6 @@
         "copied": "Copiato"
       },
       "hosted": {
-        "title": "Passa al piano ospitato",
-        "priceFree": "Free",
-        "pricePro": "Pro",
-        "priceEnterprise": "Enterprise",
-        "priceCustom": "personalizzato",
-        "pricePerMonth": "{price}/mo",
-        "priceCaption": "Prezzi di PropVector AI",
         "waitlistLabel": "E-mail per il lancio di PropVector AI",
         "waitlistPlaceholder": "you@company.com",
         "waitlistSubmit": "Avvisami",
@@ -3388,16 +3349,13 @@
     },
     "compare": {
       "title": "Cosa c'è in questo repository, e cosa aggiunge il piano ospitato.",
-      "body": "Account, preferiti e ricerche salvate non sono una funzione a pagamento: sono nel codice e richiedono un account. Il piano ospitato vende l'esecuzione, i dati live e i componenti enterprise.",
       "legendInRepo": "In questo repo",
       "legendAccount": "In questo repo: richiede un account",
       "legendKey": "In questo repo: richiede la tua chiave",
-      "legendHosted": "Solo PropVector AI",
       "columnCapability": "Funzionalità",
       "columnRepo": "Questo repository",
       "columnHosted": "PropVector AI",
-      "caption": "Confronto delle funzionalità: questo repository rispetto a PropVector AI",
-      "noteRight": "I piani riflettono la roadmap pubblica e possono cambiare prima del lancio."
+      "caption": "Confronto delle funzionalità: questo repository rispetto a PropVector AI"
     },
     "studio": {
       "title": "Chi c'è dietro.",
@@ -3419,11 +3377,9 @@
       "a2": "No. La demo non richiede account né chiave. Per la tua installazione porti la chiave di uno dei 19 provider o usi un Ollama locale; l'app passa al provider successivo quando uno fallisce.",
       "q3": "Qual è la differenza rispetto alla versione ospitata?",
       "q4": "Quali lingue?",
-      "a4": "Nove nell'interfaccia: inglese, polacco, russo, tedesco, spagnolo, italiano, portoghese, turco e ucraino. La documentazione è prima in inglese.",
       "q5": "Dove vanno i miei dati?",
       "a5": "In un'installazione che gestisci tu, i tuoi annunci restano sul tuo volume (SQLite più un indice ChromaDB), dietro la tua autenticazione. La domanda che scrivi va al provider di modelli che hai scelto, oppure resta sul tuo computer con un Ollama locale. Nella demo pubblica va al modello ospitato che risponde.",
       "q6": "Posso usarlo in ambito commerciale?",
-      "a6": "MIT. Fai un fork, modificalo, distribuiscilo. La versione ospitata è la strada commerciale per i team che vogliono i componenti gestiti invece di eseguire lo stack.",
       "q7": "La demo live è reale?",
       "a7": "La demo live risponde con un vero modello linguistico (il visitatore può scegliere il fornitore tra quelli offerti dall'installazione, raggruppati per regione) e la sua valutazione viene dal registro ufficiale dei prezzi notarili delle transazioni (Rejestr Cen Nieruchomości), gratuito per legge dal 13 febbraio 2026: ogni stima mostra le vendite comparabili, il periodo e l'area di confronto. Il catalogo di immobili di esempio serve per esplorare, non è un feed di annunci in tempo reale.",
       "q8": "Come differisce da Zillow, Rightmove o Idealista?",
@@ -3431,7 +3387,6 @@
     },
     "footer": {
       "brand": "PropVector AI Demo",
-      "tagline": "La PropVector AI Demo pubblica — open source e self-hostable. Creata da NestLab Tech; il prodotto completo è PropVector AI (propvectorai.com).",
       "licenceLabel": "licenza",
       "licence": "MIT",
       "product": "Prodotto",

@@ -4,9 +4,12 @@ import { Ledger, LedgerRow } from '@/components/ui/ledger';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader, SectionHeader } from '@/components/ui/page-header';
 import { StatTile } from '@/components/ui/stat-tile';
+import { OutboundLink } from '@/components/shell/outbound-link';
+import { resolveLocale } from '@/lib/format';
 import { measuredOn, metrics } from '@/lib/metrics';
 import { routeMetadata } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
+import { APP_SLOTS, withUtm } from '@/lib/utm';
 import { pageShellClass } from '@/components/ui/page-shell';
 import { cn } from '@/lib/utils';
 import { inlineJsonLd } from '@/lib/structured-data';
@@ -42,11 +45,7 @@ import { inlineJsonLd } from '@/lib/structured-data';
  * land on.
  */
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return routeMetadata(locale, '/metrics', 'metrics');
 }
@@ -95,11 +94,7 @@ const PRODUCT_ROWS = [
   },
 ] as const;
 
-export default async function MetricsPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function MetricsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations('pages.metrics');
   const product = metrics.product;
@@ -118,6 +113,22 @@ export default async function MetricsPage({
     workflows: product.workflows,
     languages: product.languages,
   };
+
+  const { accuracy } = metrics;
+  const number = new Intl.NumberFormat(resolveLocale(locale), { useGrouping: 'always' });
+  const percent = new Intl.NumberFormat(resolveLocale(locale), {
+    style: 'percent',
+    minimumFractionDigits: 1,
+  });
+  const accuracyRows = [
+    ['error', percent.format(accuracy.median_error)],
+    ['warsaw', percent.format(accuracy.warsaw_error)],
+    ['krakow', percent.format(accuracy.krakow_error)],
+    ['largest', percent.format(accuracy.largest_error)],
+    ['within20', percent.format(accuracy.within_20)],
+    ['tested', number.format(accuracy.tested)],
+    ['counties', number.format(accuracy.counties)],
+  ] as const;
 
   /**
    * The JSON-LD of the page.
@@ -180,6 +191,37 @@ export default async function MetricsPage({
           />
         </div>
       </PageHeader>
+
+      {/* The landing promises a measured accuracy and points here. */}
+      <section id="accuracy" className="flex scroll-mt-16 flex-col gap-4">
+        <SectionHeader title={t('accuracy.title')} description={t('accuracy.description')} />
+        <Ledger>
+          {accuracyRows.map(([key, value]) => (
+            <LedgerRow
+              key={key}
+              className="grid-cols-[minmax(0,1fr)_auto] gap-x-4 lg:grid-cols-[minmax(0,1fr)_90px_minmax(0,1fr)] lg:items-center"
+            >
+              <span className="text-app text-foreground">{t(`accuracy.${key}`)}</span>
+              <MonoAnnotation className="font-medium text-foreground">{value}</MonoAnnotation>
+            </LedgerRow>
+          ))}
+        </Ledger>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <OutboundLink
+            outboundTarget="github"
+            campaign="oss"
+            slot={APP_SLOTS.accuracyMethod}
+            href={withUtm(
+              'https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/docs/guides/price-register.md#how-good-the-estimates-are',
+              { medium: 'app', campaign: 'oss', content: APP_SLOTS.accuracyMethod }
+            )}
+            className="inline-flex min-h-10 items-center text-app font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {t('accuracy.link')} ↗
+          </OutboundLink>
+          <MonoAnnotation>{accuracy.measured_on}</MonoAnnotation>
+        </div>
+      </section>
 
       <section className="flex flex-col gap-4">
         <SectionHeader title={t('product.title')} description={t('product.description')} />

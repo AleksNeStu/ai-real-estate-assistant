@@ -41,6 +41,28 @@ export interface ProductMetrics {
   languages: number;
 }
 
+/**
+ * How close the price analysis gets, as `services/deed_backtest.py` measured it:
+ * real sales, priced as if they had not happened yet. The errors are medians -
+ * half of the estimates were at least this close to the price that was paid.
+ */
+export interface AccuracyMetrics {
+  measured_on: string;
+  /** How many sales were tested, and in how many counties. */
+  tested: number;
+  counties: number;
+  median_error: number;
+  /** The share of estimates within 20% of the price. */
+  within_20: number;
+  warsaw_error: number;
+  krakow_error: number;
+  /** The county the analysis is worst in. */
+  largest_error: number;
+  /** The counties of Poland, and those whose sales come without the town. */
+  register_counties: number;
+  counties_without_town: number;
+}
+
 /** What the platform says about the repository, on the day it was measured. */
 export interface CommunityMetrics {
   stars: number | null;
@@ -55,6 +77,7 @@ export interface MetricsSnapshot {
   /** The script that collected it. */
   source: string;
   product: ProductMetrics;
+  accuracy: AccuracyMetrics;
   community: CommunityMetrics;
 }
 

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import PlacePage, { placeAnswer, placeCrumbs } from '@/components/valuation/place-page';
+import { AddressForm } from '@/components/landing/address-form';
 import { RegisterValuation } from '@/components/valuation/register-valuation';
 import { ValuationShare } from '@/components/valuation/valuation-share';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
@@ -11,13 +12,15 @@ import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import { fetchServerPlaceFigures, fetchServerValuation } from '@/lib/api/server';
 import { languageAlternates, OG_IMAGE } from '@/lib/metadata';
+import { metrics } from '@/lib/metrics';
 import { absoluteUrl } from '@/lib/site';
 import {
   buildValuationStructuredData,
   buildPlaceStructuredData,
   inlineJsonLd,
 } from '@/lib/structured-data';
-import { decodeValuationSlug, type ValuationSubject } from '@/lib/valuation-slug';
+import type { ValuationResponse } from '@/lib/api/tools';
+import { decodeValuationSlug, spelledAddress, type ValuationSubject } from '@/lib/valuation-slug';
 import { pageShellClass } from '@/components/ui/page-shell';
 import { cn } from '@/lib/utils';
 
@@ -74,7 +77,7 @@ async function addressMetadata(locale: string, slug: string): Promise<Metadata> 
   }
 
   const valuation = await fetchServerValuation(subject);
-  const address = subject.street ? `${subject.street}, ${subject.city}` : subject.city;
+  const address = addressOf(subject, valuation);
 
   if (!valuation || typeof valuation.estimated_value !== 'number') {
     // Too few registered sales to price the place: the page carries the sales
@@ -164,10 +167,27 @@ async function placeMetadata(locale: string, slug: string): Promise<Metadata> {
   };
 }
 
-/** The name the page shows: the register's own spelling of the place. */
-function addressOf(subject: ValuationSubject, comparisonArea?: string | null): string {
-  if (comparisonArea) return comparisonArea;
-  return subject.street ? `${subject.street}, ${subject.city}` : subject.city;
+/** The address the way the register writes it, or the way the answer does. */
+function addressOf(subject: ValuationSubject, valuation: ValuationResponse | null): string {
+  const named = valuation?.comparison_area ? [{ address: valuation.comparison_area }] : [];
+  return spelledAddress(subject, [...(valuation?.comparables ?? []), ...named]);
+}
+
+/**
+ * Where the sales are from.
+ *
+ * Too few sales on the street, and the answer rests on the whole town while it
+ * still repeats the street it was asked about. The sales say which it was.
+ */
+function comparedArea(subject: ValuationSubject, valuation: ValuationResponse): string | null {
+  const asked = [subject.street, subject.city].filter(Boolean).join(', ');
+  if (valuation.comparison_area !== asked) return valuation.comparison_area ?? null;
+  const address = addressOf(subject, valuation);
+  const street = address.split(', ')[0].toLowerCase();
+  const onStreet = valuation.comparables.some((sale) =>
+    sale.address.toLowerCase().startsWith(street)
+  );
+  return onStreet ? address : addressOf({ city: subject.city }, valuation);
 }
 
 export default async function ValuationRoute({ params }: ValuationRouteProps) {
@@ -193,9 +213,7 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: inlineJsonLd(
-              buildPlaceStructuredData(figures, { url, locale, basis, crumbs }),
-            ),
+            __html: inlineJsonLd(buildPlaceStructuredData(figures, { url, locale, basis, crumbs })),
           }}
         />
         <PlacePage locale={locale} figures={figures} crumbs={crumbs} />
@@ -209,7 +227,15 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
   const t = await getTranslations({ locale, namespace: 'pages.valuation' });
   const valuation = await fetchServerValuation(subject);
   const url = absoluteUrl(`/${locale}/valuation/${place}`);
-  const address = addressOf(subject, valuation?.comparison_area);
+  const address = addressOf(subject, valuation);
+
+  // A crawler reads the address as it is written, too.
+  const city = addressOf({ city: subject.city }, valuation);
+  const spelled = {
+    ...subject,
+    city,
+    street: subject.street ? address.slice(0, -`, ${city}`.length) : null,
+  };
 
   const basis =
     valuation && valuation.sample_size != null
@@ -234,7 +260,7 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: inlineJsonLd(
-              buildValuationStructuredData(valuation, subject, { url, locale, basis, crumbs }),
+              buildValuationStructuredData(valuation, spelled, { url, locale, basis, crumbs })
             ),
           }}
         />
@@ -242,24 +268,42 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
 
       <PageHeader
         title={t('page.heading', { address })}
-        description={basis ?? t('page.noAnswerBody')}
+        description={basis ?? t(valuation ? 'page.noAnswerBody' : 'page.unknownBody')}
         actions={<MonoAnnotation>{t('registerSource')}</MonoAnnotation>}
       />
 
       {valuation ? (
-        <RegisterValuation result={valuation} />
+        <>
+          <RegisterValuation
+            result={{ ...valuation, comparison_area: comparedArea(subject, valuation) }}
+          />
+          <ValuationShare url={url} />
+          <Link
+            href={`/${locale}/valuation`}
+            className="text-app font-medium text-foreground hover:underline"
+          >
+            {t('page.backToForm')}
+          </Link>
+        </>
       ) : (
-        <p className="text-app leading-5 text-muted-foreground">{t('page.noAnswerBody')}</p>
+        <>
+          <p className="m-0 max-w-measure text-app leading-5 text-muted-foreground">
+            {t('page.unknownHint', {
+              silent: metrics.accuracy.counties_without_town,
+              counties: metrics.accuracy.register_counties,
+            })}
+          </p>
+          <AddressForm
+            locale={locale}
+            slot="valuation_again"
+            typed={{
+              city,
+              street: spelled.street ?? undefined,
+              area: subject.area_sqm ? String(subject.area_sqm) : undefined,
+            }}
+          />
+        </>
       )}
-
-      <ValuationShare url={url} />
-
-      <Link
-        href={`/${locale}/valuation`}
-        className="text-app font-medium text-foreground hover:underline"
-      >
-        {t('page.backToForm')}
-      </Link>
     </div>
   );
 }

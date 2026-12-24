@@ -11,14 +11,7 @@ import { StillMap } from '@/components/map/still-map';
 import { formatPrice } from '@/lib/format';
 import { pinLabel } from '@/lib/map-marker-html';
 
-import {
-  DEMO_COUNT,
-  DEMO_PARSED,
-  DEMO_QUESTION,
-  DEMO_REGISTER,
-  DEMO_RESULTS,
-  SNAPSHOT_TAKEN,
-} from './fixture';
+import { DEMO_COUNT, DEMO_PARSED, DEMO_REGISTER, DEMO_RESULTS, SNAPSHOT_TAKEN } from './fixture';
 
 /**
  * The walkthrough of the first screen: the visitor's path to the official
@@ -43,12 +36,12 @@ export const STEP_MS = 6500;
 
 export interface WalkthroughStep {
   /** The address the step is at, as the browser would show it. */
-  path: (locale: string) => string;
+  path: (locale: string, question: string) => string;
 }
 
 export const STEPS: WalkthroughStep[] = [
-  { path: (locale) => `/${locale}/search?q=${encodeURIComponent(DEMO_QUESTION)}` },
-  { path: (locale) => `/${locale}/search?q=${encodeURIComponent(DEMO_QUESTION)}` },
+  { path: (locale, question) => `/${locale}/search?q=${encodeURIComponent(question)}` },
+  { path: (locale, question) => `/${locale}/search?q=${encodeURIComponent(question)}` },
   { path: (locale) => `/${locale}/property/${DEMO_RESULTS[0].property.id}` },
   { path: (locale) => `/${locale}/valuation/${DEMO_REGISTER.slug}` },
   { path: (locale) => `/${locale}/saved-searches` },
@@ -196,7 +189,7 @@ export function Walkthrough({ locale }: { locale: string }) {
             <span className="h-2.5 w-2.5 rounded-full bg-border" />
           </span>
           <span className="min-w-0 truncate font-mono text-annot text-muted-foreground">
-            {STEPS[active].path(locale)}
+            {STEPS[active].path(locale, t('question'))}
           </span>
         </div>
 
@@ -246,7 +239,9 @@ function StepPanel({ index, locale }: { index: number; locale: string }) {
       tSearch('parsed.maxPrice', {
         value: formatPrice(DEMO_PARSED.max_price ?? 0, 'PLN', locale),
       }),
-      tSearch('parsed.type', { value: DEMO_PARSED.property_type ?? '' }),
+      tSearch('parsed.type', {
+        value: tSearch(`propertyTypes.${DEMO_PARSED.property_type}`).toLowerCase(),
+      }),
     ];
     return (
       <div className="relative flex h-full flex-col justify-center gap-6 p-5 sm:p-12">
@@ -261,7 +256,7 @@ function StepPanel({ index, locale }: { index: number; locale: string }) {
               className="min-w-0 flex-1 text-body text-foreground sm:text-h3"
               data-testid="wt-question"
             >
-              {DEMO_QUESTION}
+              {t('question')}
             </span>
             <span className="rounded-md border border-border bg-muted px-3 py-1.5 text-label font-medium text-foreground">
               {t('ask')}
@@ -291,7 +286,7 @@ function StepPanel({ index, locale }: { index: number; locale: string }) {
           {t('matchesOnMap', { count: DEMO_COUNT, mapped: DEMO_RESULTS.length })}
         </div>
         <div className="grid min-h-0 flex-1 grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <ResultsLedger results={DEMO_RESULTS} query={DEMO_QUESTION} className="overflow-hidden" />
+          <ResultsLedger results={DEMO_RESULTS} query={t('question')} className="overflow-hidden" />
           <StillMap
             name="krakow"
             label={t('mapLabel')}

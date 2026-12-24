@@ -79,7 +79,10 @@ describe('the gate on the account routes', () => {
     // The paywall moment: what the visitor already has, the plan and its
     // price from the plans module, and a way out of the same weight.
     expect(screen.getByTestId('gate-have')).toHaveTextContent('Official register prices');
-    expect(screen.getByTestId('gate-price')).toHaveTextContent('$0');
+    expect(screen.getByTestId('gate-price')).toHaveTextContent('€0');
+    expect(
+      screen.getByText(/The hosted plan is planned at €22 a month, €18 when a year is paid\./)
+    ).toBeInTheDocument();
     const notNow = screen.getByRole('link', { name: 'Not now' });
     expect(notNow).toHaveAttribute('href', '/en/search');
     expect(notNow.className).toBe(screen.getByRole('link', { name: 'Sign in' }).className);
@@ -167,7 +170,11 @@ describe('the gate on the account routes', () => {
   it('says so when the deployment has no accounts at all, without mounting the page', async () => {
     mockCapabilities.mockReturnValue(
       capabilities({
-        auth: { jwt_enabled: false, demo_user_bypass: false, oauth: { google: false, apple: false } },
+        auth: {
+          jwt_enabled: false,
+          demo_user_bypass: false,
+          oauth: { google: false, apple: false },
+        },
       })
     );
 
@@ -186,7 +193,10 @@ describe('the gate on the account routes', () => {
     expect(screen.queryByText('the favourites page')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Create an account' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Search properties' })).toHaveAttribute('href', '/en/search');
+    expect(screen.getByRole('link', { name: 'Search properties' })).toHaveAttribute(
+      'href',
+      '/en/search'
+    );
   });
 
   it('lets a visitor through when the deployment cannot be asked', async () => {

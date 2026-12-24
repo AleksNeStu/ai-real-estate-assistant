@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict, dataclass
+from functools import lru_cache
 from typing import Iterable, Optional
 
 from agents.query_analyzer import QueryAnalyzer
@@ -23,7 +24,7 @@ from core.text import fold
 # Places a visitor names that are not in a Polish catalogue. A place on this
 # list that the catalogue does hold is matched as a city first.
 _KNOWN_PLACES = {
-    fold(name)
+    fold(name): name
     for name in (
         # Europe
         "Berlin",
@@ -115,32 +116,32 @@ _KNOWN_PLACES = {
         # Polish cities a catalogue may not hold
         "Warsaw",
         "Warszawa",
-        "Krakow",
-        "Gdansk",
+        "Kraków",
+        "Gdańsk",
         "Gdynia",
         "Sopot",
-        "Wroclaw",
-        "Poznan",
-        "Lodz",
+        "Wrocław",
+        "Poznań",
+        "Łódź",
         "Lublin",
         "Katowice",
         "Szczecin",
         "Bydgoszcz",
-        "Bialystok",
-        "Rzeszow",
-        "Torun",
+        "Białystok",
+        "Rzeszów",
+        "Toruń",
         "Kielce",
         "Olsztyn",
         "Opole",
         "Zakopane",
-        "Czestochowa",
+        "Częstochowa",
         "Radom",
         "Gliwice",
         "Zabrze",
     )
 }
 
-_NUMBER = r"(\d{1,3}(?:[ \u00a0.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(k|m|mln|tys\.?|thousand|million)?\b"
+_NUMBER = r"(\d{1,3}(?:[ \u00a0.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(k|m|mln|mil+ion\w*|thousand|tys\w*|млн|миллион\w*|тыс\w*)?\b"
 _MAX_WORDS = (
     r"under|below|up\s+to|less\s+than|max(?:imum)?|cheaper\s+than|do|poniżej|ponizej|до|не\s+дороже"
 )
@@ -150,7 +151,7 @@ _RANGE = re.compile(
     re.IGNORECASE,
 )
 _BOUND = re.compile(rf"\b({_MAX_WORDS}|{_MIN_WORDS})\s+{_NUMBER}", re.IGNORECASE)
-_CURRENCY_AFTER = re.compile(r"^\s*(?:zł|zl|pln|eur|€|usd|\$)", re.IGNORECASE)
+_CURRENCY_AFTER = re.compile(r"^\s*(?:zł|zl|злот|pln|eur|€|usd|\$)", re.IGNORECASE)
 _ROOM_AFTER = re.compile(r"^\s*-?\s*(?:bed|room|pok|комнат|odal)", re.IGNORECASE)
 _MIN_WORD_SET = re.compile(rf"^(?:{_MIN_WORDS})$", re.IGNORECASE)
 
@@ -207,9 +208,9 @@ def _to_number(digits: str, suffix: Optional[str]) -> Optional[float]:
         except ValueError:
             return None
     unit = (suffix or "").lower().rstrip(".")
-    if unit in {"k", "tys", "thousand"}:
+    if unit == "k" or unit.startswith(("tys", "thousand", "тыс")):
         value *= 1_000
-    elif unit in {"m", "mln", "million"}:
+    elif unit.startswith(("m", "м")):
         value *= 1_000_000
     return value
 
@@ -281,12 +282,45 @@ def _city_vocabulary(known_cities: Iterable[str]) -> dict[str, str]:
     return vocabulary
 
 
+# The names whose stem itself changes in a sentence.
+_IRREGULAR = {
+    "bialystok": r"bialy(?:|m|ego)stok\w{0,3}",
+    "gora": r"gor(?:a|y|e|ze)",
+    "lodz": r"lodzi?a?",
+    "opole": r"opol(?:e|u|a|em)",
+    "sopot": r"sopo(?:t\w{0,3}|cie)",
+}
+
+
+@lru_cache(maxsize=4096)
+def _in_a_sentence(name: str) -> re.Pattern[str]:
+    """A folded name in the forms a sentence has it in.
+
+    Polish and Russian bend a name: Warszawa, but "w Warszawie"; Katowice, but
+    "w Katowicach". The last vowel gives way to an ending, a consonant stays.
+    """
+    words = re.split(r"([ -])", name)
+    shortest = 6 if len(words) == 1 else 5
+
+    def forms(word: str) -> str:
+        if word in _IRREGULAR:
+            return _IRREGULAR[word]
+        plain = re.escape(word)
+        if len(word) < 5:
+            return plain
+        if len(word) >= shortest and word[-1] in "aeioy":
+            # Gdynia, "w Gdyni": here the ending may be nothing at all.
+            ending = r"\w{0,3}" if word.endswith("ia") else r"\w{1,3}"
+            return rf"(?:{plain}|{re.escape(word[:-1])}{ending})"
+        return rf"{plain}\w*"
+
+    return re.compile(rf"(?<!\w){''.join(forms(word) for word in words)}(?!\w)")
+
+
 def _find_city(folded_query: str, vocabulary: dict[str, str]) -> Optional[str]:
     best: Optional[tuple[int, int, str]] = None
     for spelling, city in vocabulary.items():
-        # A long name also matches its inflections ("krakowie", "warszawie").
-        suffix = r"\w*" if len(spelling) >= 5 else r"\b"
-        match = re.search(rf"(?<!\w){re.escape(spelling)}{suffix}", folded_query)
+        match = _in_a_sentence(spelling).search(folded_query)
         if match and (best is None or (match.start(), -len(spelling)) < best[:2]):
             best = (match.start(), -len(spelling), city)
     return best[2] if best else None
@@ -294,10 +328,11 @@ def _find_city(folded_query: str, vocabulary: dict[str, str]) -> Optional[str]:
 
 def _find_foreign_place(query: str, folded_query: str) -> Optional[str]:
     for place in sorted(_KNOWN_PLACES, key=len, reverse=True):
-        match = re.search(rf"(?<!\w){re.escape(place)}\w{{0,3}}(?!\w)", folded_query)
+        match = _in_a_sentence(place).search(folded_query)
         if match:
-            # Report the place as the visitor wrote it.
-            return query[match.start() : match.start() + len(place)].strip().title() or None
+            # As the visitor wrote it, unless the sentence has bent the name.
+            written = query[match.start() : match.end()]
+            return written.title() if match.group() == place else _KNOWN_PLACES[place]
     return None
 
 

@@ -1,7 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 
-import { SearchForm } from '@/components/landing/search-form';
+import { AddressForm } from '@/components/landing/address-form';
 import { Walkthrough } from '@/components/landing/walkthrough/walkthrough';
+import { resolveLocale } from '@/lib/format';
 import { metrics } from '@/lib/metrics';
 import { LANDING_SLOTS, withSlot } from '@/lib/utm';
 
@@ -9,76 +10,82 @@ import { LANDING_SLOTS, withSlot } from '@/lib/utm';
  * The hero of the landing.
  *
  * The first screen answers three questions and no more: what this is, who it
- * is for, and what the button does. The promise and the one action sit on
- * top; under them the walkthrough shows the path from a sentence to the
- * official price in the product's own interface. The secondary paths (the
- * hosted tier, the studio, the repository) live further down the page and in
- * the top bar, so the first screen has one action.
+ * is for, and what the button does. It is for an estate agency that has to
+ * defend a price to a seller, so the promise is a price analysis the seller can
+ * check, and the one action is an address. Under them the walkthrough shows the
+ * product's own interface. The search is a quiet link; the plans, the studio
+ * and the repository live further down.
+ *
+ * The figures beside the promise are the measured accuracy, the poor half of it
+ * included. They belong to the full analysis of the workspace: the page the
+ * button opens works out a plainer number, and the line under the form says so.
  */
 export async function Hero({ locale }: { locale: string }) {
-  const t = await getTranslations('landing');
+  const t = await getTranslations('landing.hero');
 
-  const chips = [2, 3, 4, 6].map((index) => ({
-    label: t(`chips.${index}`),
-    href: withSlot(
-      `/${locale}/search?q=${encodeURIComponent(t(`chips.${index}`))}`,
-      LANDING_SLOTS.chips
-    ),
-  }));
-
-  /**
-   * The three numbers of the first screen.
-   *
-   * Two of them are read off the repository - the providers the registry
-   * holds and the languages the catalogues carry - because a number written
-   * into a message catalogue is a number that rots. The snapshot they come
-   * from is asserted against the registry by the drift guard.
-   *
-   * The third one is a product claim, not a measurement: the demo answers
-   * without an account and without a key.
-   */
-  const stats = [
-    { value: String(metrics.product.languages), label: t('hero.statLanguagesLabel') },
-    { value: String(metrics.product.providers), label: t('hero.statProvidersLabel') },
-    { value: t('hero.statNoKeys'), label: t('hero.statNoKeysLabel') },
+  const { accuracy } = metrics;
+  const number = new Intl.NumberFormat(resolveLocale(locale), { useGrouping: 'always' });
+  const percent = new Intl.NumberFormat(resolveLocale(locale), {
+    style: 'percent',
+    minimumFractionDigits: 1,
+  });
+  const figures = [
+    { value: percent.format(accuracy.median_error), label: t('accuracyError') },
+    { value: number.format(accuracy.tested), label: t('accuracySales') },
+    { value: number.format(accuracy.counties), label: t('accuracyCounties') },
   ];
+
+  const quiet =
+    'inline-flex min-h-10 items-center text-app font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring';
 
   return (
     <section className="hero-ground border-b border-border">
       <div className="mx-auto flex max-w-page flex-col gap-12 px-6 pb-20 pt-16 lg:pt-20">
         <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="flex flex-col gap-6">
-            <h1 className="max-w-3xl text-section font-semibold lg:text-hero">{t('hero.title')}</h1>
-            <p className="max-w-2xl text-lede text-muted-foreground">{t('hero.body')}</p>
+            <h1 className="max-w-4xl text-section font-semibold lg:text-hero">{t('title')}</h1>
+            <p className="max-w-2xl text-lede text-muted-foreground">{t('body')}</p>
             {/* The one teal action of the first view. */}
-            <SearchForm locale={locale} defaultQuery={t('chips.1')} asTool />
-            {/* Other questions for the same field, so they stand under it. */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-label text-muted-foreground">{t('chips.label')}</span>
-              {chips.map((chip, position) => (
-                <a
-                  key={chip.label}
-                  href={chip.href}
-                  className={`${position >= 2 ? 'hidden md:inline-flex' : 'inline-flex'} min-h-10 items-center rounded-full border border-border bg-card px-3 py-2 text-label text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring`}
-                >
-                  {chip.label}
-                </a>
-              ))}
+            <AddressForm locale={locale} slot={LANDING_SLOTS.heroPrice} asTool />
+            <div className="flex max-w-2xl flex-col gap-1 text-label text-muted-foreground">
+              <p className="m-0">{t('quick')}</p>
+              <p className="m-0">
+                {t('limit', {
+                  silent: accuracy.counties_without_town,
+                  counties: accuracy.register_counties,
+                })}
+              </p>
+              <a
+                href={withSlot(`/${locale}/search`, LANDING_SLOTS.heroSearch)}
+                className={`${quiet} self-start`}
+              >
+                {t('searchLink')} →
+              </a>
             </div>
-            <p className="m-0 text-label text-muted-foreground">{t('hero.demoNote')}</p>
           </div>
 
-          <dl className="m-0 grid grid-cols-3 gap-4 border-t border-border pt-5 lg:grid-cols-1 lg:gap-0 lg:border-t-0 lg:pt-0">
-            {stats.map((stat) => (
-              <div
-                key={stat.label}
-                className="flex flex-col-reverse lg:flex-row-reverse lg:items-baseline lg:justify-end lg:gap-3 lg:border-t lg:border-border lg:py-3"
-              >
-                <dt className="text-annot text-muted-foreground">{stat.label}</dt>
-                <dd className="m-0 font-mono text-h3 font-semibold lg:w-10">{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="flex flex-col gap-3" data-testid="accuracy">
+            <h2 className="m-0 text-app font-semibold">{t('accuracyTitle')}</h2>
+            <dl className="m-0 border-t border-border">
+              {figures.map((figure) => (
+                <div
+                  key={figure.label}
+                  className="flex flex-row-reverse items-baseline justify-end gap-3 border-b border-border py-3"
+                >
+                  <dt className="text-annot text-muted-foreground">{figure.label}</dt>
+                  <dd className="m-0 w-20 shrink-0 font-mono text-h3 font-semibold">
+                    {figure.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <a
+              href={`${withSlot(`/${locale}/metrics`, LANDING_SLOTS.heroAccuracy)}#accuracy`}
+              className={`${quiet} self-start`}
+            >
+              {t('accuracyHow')} →
+            </a>
+          </div>
         </div>
 
         <Walkthrough locale={locale} />

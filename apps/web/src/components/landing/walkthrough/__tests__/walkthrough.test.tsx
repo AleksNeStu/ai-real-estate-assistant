@@ -4,7 +4,6 @@ import { Walkthrough, STEP_COUNT } from '@/components/landing/walkthrough/walkth
 import {
   DEMO_COUNT,
   DEMO_PARSED,
-  DEMO_QUESTION,
   DEMO_REGISTER,
   DEMO_RESULTS,
   SNAPSHOT_TAKEN,
@@ -159,7 +158,7 @@ describe('every fact on screen comes from the module that publishes it', () => {
   it('step 1: the question and the filters the search read out of it (fixture + lib/format)', () => {
     render(<Walkthrough locale="en" />);
     const panel = activePanel();
-    expect(within(panel).getByTestId('wt-question')).toHaveTextContent(DEMO_QUESTION);
+    expect(within(panel).getByTestId('wt-question')).toHaveTextContent(copy.question);
     const chips = within(panel).getAllByTestId('wt-chip').map((chip) => chip.textContent);
     expect(chips.join(' ')).toContain(DEMO_PARSED.city as string);
     expect(chips.join(' ')).toContain(formatPrice(DEMO_PARSED.max_price as number, 'PLN', 'en'));

@@ -9,27 +9,23 @@ describe('DataCoverage', () => {
       status: 503,
       json: async () => ({}),
     })) as unknown as typeof fetch;
-    render(<DataCoverage />);
+    render(<DataCoverage counties={380} silent={141} />);
 
     await waitFor(() => expect(screen.getByText(/did not answer/)).toBeInTheDocument());
   });
 
-  it('names the regions from the messages and does not give Poland the EU sub-line', async () => {
-    global.fetch = jest.fn(async () => ({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        total: 3,
-        agents: 1,
-        cities: [{ name: 'Kraków', count: 3 }],
-        currencies: ['PLN'],
-      }),
-    })) as unknown as typeof fetch;
-    render(<DataCoverage />);
+  it('says how much of the country the register can answer for', () => {
+    render(<DataCoverage initialStats={null} counties={380} silent={141} />);
 
-    await waitFor(() => expect(screen.getByText('Kraków')).toBeInTheDocument());
-    const poland = screen.getByText('Poland').parentElement as HTMLElement;
-    expect(poland).not.toHaveTextContent('DE · ES');
-    expect(screen.getByText('European Union').parentElement).toHaveTextContent('DE · ES');
+    const row = (text: RegExp) => screen.getByText(text).closest('div') as HTMLElement;
+    expect(row(/publish their sales without the town/)).toHaveTextContent('141');
+    expect(row(/name the town/)).toHaveTextContent('239');
+  });
+
+  it('promises no feed for a country that has none', () => {
+    render(<DataCoverage initialStats={null} counties={380} silent={141} />);
+
+    expect(screen.queryByText('planned')).toBeNull();
+    expect(screen.queryByText('Live provider')).toBeNull();
   });
 });

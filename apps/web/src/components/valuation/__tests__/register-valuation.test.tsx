@@ -38,7 +38,7 @@ describe('RegisterValuation', () => {
 
     expect(screen.getByText('—')).toBeInTheDocument();
     expect(
-      screen.getByText('Not enough registered sales to estimate a value.')
+      screen.getByText('Not enough registered sales to give a price.')
     ).toBeInTheDocument();
     expect(screen.queryByText(/NaN/)).not.toBeInTheDocument();
   });

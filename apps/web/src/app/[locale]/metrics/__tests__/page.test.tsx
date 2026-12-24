@@ -34,6 +34,18 @@ jest.mock('@/lib/metrics', () => ({
       workflows: 7,
       languages: 9,
     },
+    accuracy: {
+      measured_on: '2026-12-24',
+      tested: 25297,
+      counties: 167,
+      median_error: 0.158,
+      within_20: 0.594,
+      warsaw_error: 0.096,
+      krakow_error: 0.126,
+      largest_error: 0.285,
+      register_counties: 380,
+      counties_without_town: 141,
+    },
     community: {
       stars: 332,
       forks: 119,
@@ -54,16 +66,12 @@ jest.mock('next-intl/server', () => ({
 }));
 
 async function renderPage() {
-  return renderToStaticMarkup(
-    await MetricsPage({ params: Promise.resolve({ locale: 'en' }) })
-  );
+  return renderToStaticMarkup(await MetricsPage({ params: Promise.resolve({ locale: 'en' }) }));
 }
 
 /** The JSON-LD the page publishes. */
 function structuredData(html: string): Record<string, unknown> {
-  const match = html.match(
-    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/
-  );
+  const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   if (!match) throw new Error('The page publishes no structured data.');
   return JSON.parse(match[1]) as Record<string, unknown>;
 }
@@ -79,9 +87,7 @@ describe('the metrics page', () => {
       languages?: Record<string, string>;
     };
     expect(alternates.canonical).toBe('https://demo.propvectorai.com/en/metrics');
-    expect(alternates.languages?.pl).toBe(
-      'https://demo.propvectorai.com/pl/metrics'
-    );
+    expect(alternates.languages?.pl).toBe('https://demo.propvectorai.com/pl/metrics');
   });
 
   it('shows the provider count and the deployment target count', async () => {
@@ -102,6 +108,15 @@ describe('the metrics page', () => {
     const measured = data.variableMeasured as { name: string; value: number }[];
     const providers = measured.find((row) => row.name.endsWith('providers'));
     expect(providers?.value).toBe(metrics.product.providers);
+  });
+
+  it('explains the accuracy where the landing points, the worst county too', async () => {
+    const html = await renderPage();
+    const section = html.split('id="accuracy"')[1]?.split('</section>')[0] ?? '';
+
+    for (const figure of ['25,297', '167', '15.8%', '9.6%', '12.6%', '28.5%', '2026-12-24']) {
+      expect(section).toContain(figure);
+    }
   });
 
   it('shows the community numbers with the day they were measured', async () => {

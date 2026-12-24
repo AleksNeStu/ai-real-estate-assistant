@@ -2,7 +2,7 @@
  * The landing E2E tests.
  *
  * The landing is the open face of the project: it explains the thing and
- * gets the visitor into it. Its surfaces are new - the hero that searches,
+ * gets the visitor into it. Its surfaces are the hero that asks for an address,
  * the catalogue numbers that come from the API, the waitlist that notes an
  * address, and the studio strip that records the outbound click.
  *
@@ -18,17 +18,36 @@ test.describe('The Landing', () => {
     await mockLandingApis(page);
   });
 
-  test('the hero sends the query to the search @smoke', async ({ page }) => {
+  test('the hero opens the answer for an address @smoke', async ({ page }) => {
     await page.goto('/en/');
 
-    // The hero is a form: the query the visitor typed goes into the search
-    // as the `q` parameter of the route.
-    const query = page.locator('form input[name="q"]').first();
-    await expect(query).toBeVisible({ timeout: 15000 });
-    await query.fill('two-room flat in Kraków under 500k');
-    await page.locator('form button[type="submit"]').first().click();
+    // The hero is a plain form: the three fields become the link of the answer,
+    // and the "ł" of the street is still in it. Without a backend the town keeps the
+    // letters of the link.
+    const form = page.locator('form[toolname="open_price_answer"]');
+    await expect(form).toBeVisible({ timeout: 15000 });
+    await form.getByLabel('City').fill('Kraków');
+    await form.getByLabel('Street').fill('ul. Długa 5');
+    await form.getByLabel('Area, m²').fill('55');
+    await form.getByRole('button').click();
 
-    await expect(page).toHaveURL(/\/en\/search\?q=/, { timeout: 15000 });
+    await expect(page).toHaveURL(/\/en\/valuation\/krakow~d_luga~55~x/, { timeout: 15000 });
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Długa, Krak[óo]w/);
+  });
+
+  test('the search is one quiet link away', async ({ page }) => {
+    await page.goto('/en/');
+
+    await page.getByRole('link', { name: /Looking for a flat/ }).click();
+    await expect(page).toHaveURL(/\/en\/search/, { timeout: 15000 });
+  });
+
+  test('the measured accuracy leads to how it was measured', async ({ page }) => {
+    await page.goto('/en/');
+
+    await page.getByTestId('accuracy').getByRole('link').click();
+    await expect(page).toHaveURL(/\/en\/metrics.*#accuracy/, { timeout: 15000 });
+    await expect(page.locator('#accuracy')).toBeInViewport();
   });
 
   test('the catalogue numbers come from the API', async ({ page }) => {

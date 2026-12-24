@@ -61,7 +61,7 @@ export const PRIVACY: LegalDocument = {
   title: 'Privacy policy',
   description:
     'What this deployment stores when you sign in, where it stores it, and who can read it.',
-  updated: '22 December 2026',
+  updated: '24 December 2026',
   sections: [
     {
       heading: 'What this site is',
@@ -80,7 +80,8 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'What you create yourself',
       paragraphs: [
-        'Favourites, saved searches, uploaded documents and the questions you ask are stored against your account, because that is how the site can show them back to you.',
+        'Favourites, saved searches and uploaded documents are stored against your account, because that is how the site can show them back to you.',
+        'The questions you ask the assistant are stored too, with or without an account.',
         'You can also ask questions about documents without an account. Those documents belong to your browser: nobody else can ask about them, and they are deleted after 24 hours.',
       ],
     },
@@ -104,6 +105,7 @@ export const PRIVACY: LegalDocument = {
         'The assistant is a language model that somebody else runs. To write an answer, the deployment sends that provider your question, the recent messages of the conversation, the matching listings or passages of your documents, and the remembered facts that matter. It does not send your name, your e-mail address or your account.',
         'On the public demo the provider is MiniMax, and another one answers when it cannot. Under each answer stands the name of the one that wrote it. Do not type into the chat what you would not send to a third party.',
         'You can answer with your own provider key instead. Your browser keeps the key until you close the tab and sends it with each question; the server passes it to the provider you chose and does not store it.',
+        'The deployment keeps the conversation, so that the assistant knows what was said before, and the question together with what was understood from it. Both are deleted 30 days after your last message, with or without an account. A conversation held while you are signed in belongs to your account: it is in the copy you download, and it is deleted with the account.',
       ],
     },
     {
@@ -145,13 +147,13 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'How long it is kept',
       paragraphs: [
-        'Account data lives as long as the account does. The deployment is a demonstration, and its data may be reset at any time - a reset removes the accounts with it.',
+        'Account data lives as long as the account does, and a conversation with the assistant for 30 days after its last message. The deployment is a demonstration, and its data may be reset at any time - a reset removes the accounts with it.',
       ],
     },
     {
       heading: 'Your choices',
       paragraphs: [
-        'In Settings, under Privacy, you can download everything the deployment holds about your account, and you can delete the account. The deletion is immediate and takes your searches, documents and reports with it. Messages you sent to an agent stay with that agent, and the record of actions stays without your address.',
+        'In Settings, under Privacy, you can download everything the deployment holds about your account, and you can delete the account. The deletion is immediate and takes your searches, documents, reports and conversations with it. Messages you sent to an agent stay with that agent, and the record of actions stays without your address.',
         'You can sign out, and you can sign in with a different account. The deployment sends no marketing e-mail and runs no newsletter.',
       ],
     },
@@ -160,9 +162,7 @@ export const PRIVACY: LegalDocument = {
       paragraphs: [
         'Questions about this page belong in the project’s issue tracker, where they are public and answered in the open.',
       ],
-      points: [
-        'https://github.com/AleksNeStu/ai-real-estate-assistant/issues',
-      ],
+      points: ['https://github.com/AleksNeStu/ai-real-estate-assistant/issues'],
     },
   ],
 };
@@ -243,7 +243,8 @@ export const TERMS: LegalDocument = {
 const WHO_CAN_READ_LEAD = 'The operator of the deployment';
 
 /**
- * The date both documents carry after the operator section was added.
+ * The date the terms carry after the operator section was added. The privacy
+ * policy was changed later than that, so it keeps its own date.
  */
 const OPERATOR_SECTION_DATE = '6 December 2026';
 
@@ -257,7 +258,7 @@ const OPERATOR_SECTION_DATE = '6 December 2026';
 function insertAfter(
   sections: LegalSection[],
   heading: string,
-  section: LegalSection,
+  section: LegalSection
 ): LegalSection[] {
   const index = sections.findIndex((candidate) => candidate.heading === heading);
   if (index === -1) return [...sections, section];
@@ -288,11 +289,11 @@ export function privacyDocument(): LegalDocument {
           paragraphs: section.paragraphs.map((paragraph) =>
             paragraph.replace(
               WHO_CAN_READ_LEAD,
-              `The operator of this deployment - ${operatorPhrase(operator)} -`,
-            ),
+              `The operator of this deployment - ${operatorPhrase(operator)} -`
+            )
           ),
         }
-      : section,
+      : section
   );
 
   const paragraphs = [
@@ -304,7 +305,7 @@ export function privacyDocument(): LegalDocument {
   paragraphs.push(`General contact: ${operator.email}.`);
   if (operator.dsarEmail) {
     paragraphs.push(
-      `A request about your data - access, rectification, erasure, restriction, portability or objection - goes to ${operator.dsarEmail}.`,
+      `A request about your data - access, rectification, erasure, restriction, portability or objection - goes to ${operator.dsarEmail}.`
     );
   }
 
@@ -312,7 +313,6 @@ export function privacyDocument(): LegalDocument {
 
   return {
     ...PRIVACY,
-    updated: OPERATOR_SECTION_DATE,
     sections: insertAfter(named, 'Who can read it', {
       heading: 'Who runs this deployment',
       paragraphs,

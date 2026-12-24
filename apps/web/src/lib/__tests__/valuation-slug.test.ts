@@ -3,6 +3,8 @@ import {
   encodeValuationSlug,
   foldToAscii,
   normalizeAddressPart,
+  spelledAddress,
+  subjectOfForm,
 } from '../valuation-slug';
 
 describe('the slug of a valuation', () => {
@@ -52,7 +54,7 @@ describe('the slug of a valuation', () => {
   });
 
   it('normalises a name into a URL part', () => {
-    expect(normalizeAddressPart('  al. 3 Maja  ')).toBe('al-3-maja');
+    expect(normalizeAddressPart('  al. 3 Maja  ')).toBe('al_d-3-maja');
     expect(normalizeAddressPart('---')).toBe('');
   });
 });
@@ -91,12 +93,80 @@ describe('decoding a slug', () => {
   it('round-trips a place', () => {
     const subject = { city: 'Łódź', street: 'Piotrkowska', area_sqm: 45, rooms: 2 };
 
-    const decoded = decodeValuationSlug(encodeValuationSlug(subject));
+    expect(decodeValuationSlug(encodeValuationSlug(subject))).toEqual({
+      city: 'łodz',
+      street: 'piotrkowska',
+      area_sqm: 45,
+      rooms: 2,
+    });
+  });
 
-    expect(decoded).not.toBeNull();
-    expect(decoded?.city).toBe('lodz');
-    expect(decoded?.street).toBe('piotrkowska');
-    expect(decoded?.area_sqm).toBe(45);
-    expect(decoded?.rooms).toBe(2);
+  // The register folds "ó" and "ś" before it compares, and nothing else: an "ł",
+  // a space, a hyphen and a dot have to come out of the link as they went in.
+  // Długa in Kraków used to be answered with the whole city, Łódź with nothing.
+  it.each([
+    ['Kraków', 'Długa', 'krakow', 'długa'],
+    ['Warszawa', 'Aleje Jerozolimskie', 'warszawa', 'aleje jerozolimskie'],
+    ['Bielsko-Biała', '3 Maja', 'bielsko-biała', '3 maja'],
+    ['Kraków', 'ks. Wincentego Turka', 'krakow', 'ks. wincentego turka'],
+  ])('keeps what the register compares: %s, %s', (city, street, folded, street_) => {
+    const slug = encodeValuationSlug({ city, street });
+
+    expect(slug).toMatch(/^[a-z0-9_~-]+$/);
+    expect(decodeValuationSlug(slug)).toEqual({ city: folded, street: street_ });
+  });
+
+  it('still opens a link that was made before', () => {
+    expect(decodeValuationSlug('warszawa~aleje-jerozolimskie~60~x')?.street).toBe(
+      'aleje jerozolimskie'
+    );
+  });
+});
+
+describe('the address a visitor typed', () => {
+  it('is a city, a street and an area', () => {
+    expect(subjectOfForm({ city: ' Kraków ', street: 'Długa', area: '55' })).toEqual({
+      city: 'Kraków',
+      street: 'Długa',
+      area_sqm: 55,
+    });
+  });
+
+  it.each([
+    ['ul. Długa 5/12', 'Długa'],
+    ['ulica Długa 5a', 'Długa'],
+    ['Długa 5 m. 3', 'Długa'],
+    ['3 Maja', '3 Maja'],
+    ['os. Centrum C 14', 'os. Centrum C'],
+  ])('reads the street out of "%s"', (typed, street) => {
+    expect(subjectOfForm({ city: 'Kraków', street: typed })?.street).toBe(street);
+  });
+
+  it('takes an area with a comma, and leaves out one that is no number', () => {
+    expect(subjectOfForm({ city: 'Kraków', street: 'Długa', area: '55,5' })?.area_sqm).toBe(55.5);
+    expect(
+      subjectOfForm({ city: 'Kraków', street: 'Długa', area: 'big' })?.area_sqm
+    ).toBeUndefined();
+  });
+
+  it('names no place without a city or a street', () => {
+    expect(subjectOfForm({ street: 'Długa' })).toBeNull();
+    expect(subjectOfForm({ city: 'Kraków', street: ' ' })).toBeNull();
+    expect(subjectOfForm({ city: ['Kraków', 'Łódź'], street: 'Długa' })?.city).toBe('Kraków');
+  });
+});
+
+describe('the address as it is written', () => {
+  const sales = [{ address: 'DŁUGA, 60, KRAKÓW' }];
+
+  it('takes the spelling of the register', () => {
+    expect(spelledAddress({ city: 'krakow', street: 'długa' }, sales)).toBe('Długa, Kraków');
+  });
+
+  it('keeps the capital letters of a name the register does not have', () => {
+    expect(spelledAddress({ city: 'krakow', street: 'nowa-wola 3 maja' }, sales)).toBe(
+      'Nowa-Wola 3 Maja, Kraków'
+    );
+    expect(spelledAddress({ city: 'krakow' }, [])).toBe('Krakow');
   });
 });

@@ -69,7 +69,7 @@ to write waits until the county is done.
 ## How good the estimates are
 
 `python -m services.deed_backtest` values real sales of the last nine months as if they had
-not happened yet and writes `data/rcn/accuracy.json`, which every report quotes for its own
-county. The file in this repository was measured on the whole country: 25,297 sales in 167
-counties, half of the estimates within 15.8% of the price that was paid. Restart the API
-after measuring your own.
+not happened yet and writes [`data/rcn/accuracy.json`](../../apps/api/data/rcn/accuracy.json),
+county by county. Every report quotes the line of its own county. The file in this repository
+was measured on the whole country: 25,297 sales in 167 counties, half of the estimates within
+15.8% of the price that was paid. Restart the API after measuring your own.

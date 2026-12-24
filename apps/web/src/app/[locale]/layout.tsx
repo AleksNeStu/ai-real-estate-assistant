@@ -80,7 +80,7 @@ export async function generateMetadata({
   const { locale } = await params;
 
   const titles: Record<Locale, string> = {
-    pl: 'PropVector AI — Interaktywne Demo',
+    pl: 'PropVector AI – interaktywne demo',
     en: 'PropVector AI — Interactive Demo',
     ru: 'PropVector AI — Интерактивное демо',
     de: 'PropVector AI — Interaktive Demo',
@@ -93,9 +93,9 @@ export async function generateMetadata({
   };
 
   const descriptions: Record<Locale, string> = {
-    pl: 'PropVector AI Demo — konwersacyjne wyszukiwanie nieruchomości, wycena i analityka rynkowa. Publiczne demo pełnej wersji PropVector AI.',
-    en: 'PropVector AI Demo — conversational property search, valuation and market analytics. The public sandbox of the full PropVector AI product.',
-    ru: 'PropVector AI Demo — диалоговый поиск недвижимости, оценка и аналитика рынка. Публичная демо-версия продукта PropVector AI.',
+    pl: 'Analiza cen dla biura nieruchomości: podobne transakcje z Rejestru Cen Nieruchomości i zmierzona dokładność. Panel agenta, wyszukiwanie i czat, open source.',
+    en: "Price analysis for estate agencies in Poland: the registered sales behind every price, and a measured accuracy. An agent's workspace, search and chat, open source.",
+    ru: 'Анализ цен для агентств недвижимости в Польше: сделки из реестра за каждой ценой и измеренная точность. Рабочее место риелтора, поиск и чат, открытый код.',
     de: 'PropVector AI Demo — dialogische Immobiliensuche, Bewertung und Marktanalyse. Die öffentliche Demo des vollständigen PropVector AI.',
     fr: 'PropVector AI Demo — recherche immobilière en langage courant, estimation et analyse du marché. La démo publique du produit PropVector AI.',
     es: 'PropVector AI Demo — búsqueda conversacional de propiedades, valoración y análisis de mercado. La demo pública del producto PropVector AI.',

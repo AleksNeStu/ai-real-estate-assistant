@@ -2045,9 +2045,6 @@
       "systemDefault": "Sistem varsayılanı",
       "model": "Model",
       "loadFailed": "Tercihler yüklenemedi"
-    },
-    "providers": {
-      "supported": "OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Together AI, Fireworks AI, HuggingFace, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode ve Ollama (yerel)."
     }
   },
   "tools": {
@@ -3249,32 +3246,14 @@
   },
   "landing": {
     "hero": {
-      "placeholder": "Aradığınız emlağı tanımlayın",
-      "ctaSearch": "Canlı demoda arama yapın",
-      "ctaAssistant": "Asistana sorun",
-      "demoNote": "Demo bizim ödediğimiz bir modelle yanıt verir, keşfetmek hiçbir şeye mal olmaz: kayıt yok, anahtar yok.",
-      "statLanguagesLabel": "arayüz dili",
-      "statProvidersLabel": "yapay zekâ modeli sağlayıcısı veya yerel bir model",
       "instrumentParsed": "Bulunan filtreler:",
       "instrumentOpenAll": "Tümünü aç ({count})",
       "instrumentNote": "Örnek demo kataloğu, gerçek ilan değil",
       "instrumentPerMonth": "≈{amount}/mo",
       "instrumentPerSqm": "{amount} {currency}/m²",
       "matches": "{count} eşleşme",
-      "body": "İstediğin evi anlat. Asistan cümleni filtrelere çevirir, eşleşmeleri haritada gösterir ve sayıları sohbette hesaplar.",
-      "statNoKeysLabel": "denemek için hesap veya anahtar",
-      "statNoKeys": "0",
       "matchesShown": "{count} eşleşmeden {shown}",
       "instrumentAssumption": "≈/ay: %{down} peşinat, {years} yıl, %{rate} faiz"
-    },
-    "chips": {
-      "1": "Kraków'da 700k altı balkonlu daire",
-      "2": "Bahçeli aile evi, Warsaw",
-      "3": "Şehir merkezine yakın stüdyo, Wrocław",
-      "4": "Yatırım gayrimenkulu, Gdańsk, ROI > 5%",
-      "5": "400k için kredi seçeneklerini karşılaştırın",
-      "6": "3000 PLN/ay altında evcil hayvan dostu kiralıklar",
-      "label": "Bunlardan birini deneyin:"
     },
     "features": {
       "1": {
@@ -3306,25 +3285,14 @@
         "title": "Ajan dizini",
         "text": "Ajanlar ve ilanları, iletişim formu ve gösterim talepleriyle.",
         "route": "/agents"
-      },
-      "title": "Emlakla ilgili her soru için tek bir asistan.",
-      "body": "Her satır tanımladığı demo bölümünü açar. Altısının tümü hesap olmadan çalışır."
+      }
     },
     "data": {
       "title": "Bugün itibarıyla veri ve kapsam.",
-      "body": "Motor ülkeye bağlı değildir. Getirdiğiniz ilanlar (CSV veya XLSX içe aktarma, kayıtlı bir veri kaynağı, kendi veritabanınız) kendi para birimleriyle, herhangi bir yerde aranır, haritalanır ve fiyatlandırılır. Demo, örnek verilerle doldurulmuş bir Polonya kataloğu sunar ve ilk canlı sağlayıcı entegrasyonu Polonya içindir; AB'nin geri kalanı, Birleşik Krallık ve ABD sırada.",
       "noLiveFeed": "Bu demoda canlı veri akışı çalışmıyor.",
       "catalogueTitle": "Demo kataloğu",
       "catalogueSummary": "{count} emlak · {agents} ajan",
       "catalogueNote": "Örnek verili katalogdaki şehir bazlı sayılar.",
-      "coverageTitle": "Bölgeye göre kapsam",
-      "coverageAsOf": "bugün itibarıyla",
-      "coverageRegion": "Bölge",
-      "coverageYours": "Kendi veriniz",
-      "coverageLive": "Canlı sağlayıcı",
-      "coverageWorks": "çalışıyor",
-      "coveragePlanned": "planlanıyor",
-      "coverageNote": "9 arayüz dili · her fiyat kendi para biriminde · demo kataloğu zł cinsindendir.",
       "adaptersTitle": "Zenginleştirme bağdaştırıcıları",
       "adaptersNote": "Ülkeden bağımsız: her koordinatta çalışırlar.",
       "adapters": [
@@ -3348,13 +3316,6 @@
         "copied": "Kopyalandı"
       },
       "hosted": {
-        "title": "Barındırılan pakete geçin",
-        "priceFree": "Free",
-        "pricePro": "Pro",
-        "priceEnterprise": "Enterprise",
-        "priceCustom": "custom",
-        "pricePerMonth": "{price}/mo",
-        "priceCaption": "PropVector AI fiyatları",
         "waitlistLabel": "PropVector AI lansmanı için e-posta",
         "waitlistPlaceholder": "you@company.com",
         "waitlistSubmit": "Bana haber verin",
@@ -3376,16 +3337,13 @@
     },
     "compare": {
       "title": "Bu depoda ne var ve barındırılan paket ne ekliyor.",
-      "body": "Hesaplar, favoriler ve kayıtlı aramalar ücretli bir özellik değildir: kodda vardır ve hesap gerektirir. Barındırılan paket ise çalıştırmayı, canlı veriyi ve kurumsal parçaları satar.",
       "legendInRepo": "Bu depoda",
       "legendAccount": "Bu depoda: hesap gerekir",
       "legendKey": "Bu depoda: kendi anahtarınız gerekir",
-      "legendHosted": "Yalnızca PropVector AI",
       "columnCapability": "Yetenek",
       "columnRepo": "Bu depo",
       "columnHosted": "PropVector AI",
-      "caption": "Özellik karşılaştırması: bu depo ve PropVector AI",
-      "noteRight": "Paketler herkese açık yol haritasını yansıtır ve lansmandan önce değişebilir."
+      "caption": "Özellik karşılaştırması: bu depo ve PropVector AI"
     },
     "studio": {
       "title": "Arkasında kim var.",
@@ -3407,11 +3365,9 @@
       "a2": "Hayır. Demo hesap veya anahtar istemez. Kendi kurulumun için 19 sağlayıcıdan birinin anahtarını getirirsin ya da yerel bir Ollama kullanırsın; bir sağlayıcı başarısız olursa uygulama sıradakine geçer.",
       "q3": "Barındırılan sürümle farkı ne?",
       "q4": "Hangi diller?",
-      "a4": "Arayüzde dokuz dil: İngilizce, Lehçe, Rusça, Almanca, İspanyolca, İtalyanca, Portekizce, Türkçe ve Ukraynaca. Belgeler öncelikle İngilizcedir.",
       "q5": "Verilerim nereye gidiyor?",
       "a5": "Kendi çalıştırdığın bir kurulumda ilanların kendi diskinde (SQLite ve bir ChromaDB dizini), kendi kimlik doğrulamanın arkasında kalır. Yazdığın soru seçtiğin model sağlayıcısına gider ya da yerel Ollama ile makinende kalır. Herkese açık demoda yanıtı veren barındırılan modele gider.",
       "q6": "Ticari olarak kullanabilir miyim?",
-      "a6": "MIT. Fork'layın, değiştirin, yayınlayın. Barındırılan sürüm, yığını kendileri çalıştırmak yerine yönetilen parçaları tercih eden ekipler için ticari yoldur.",
       "q7": "Canlı demo gerçek mi?",
       "a7": "Canlı demo gerçek bir dil modeliyle yanıt verir (ziyaretçi, kurulumun sunduğu ve bölgeye göre gruplanan sağlayıcılar arasından seçim yapabilir); değerleme ise 13 Şubat 2026 itibarıyla yasa gereği ücretsiz olan resmi noter işlem fiyatları sicilinden (Rejestr Cen Nieruchomości) gelir: her tahmin, dayandığı emsal satışları, dönemi ve karşılaştırma bölgesini gösterir. Örnek mülk kataloğu göz atmak içindir, canlı ilan akışı değildir.",
       "q8": "Zillow, Rightmove veya Idealista'dan farkı ne?",
@@ -3419,7 +3375,6 @@
     },
     "footer": {
       "brand": "PropVector AI Demo",
-      "tagline": "Herkese açık PropVector AI Demo — açık kaynaklı ve kendi sunucunuzda barındırılabilir. NestLab Tech tarafından geliştirildi; tam ürün PropVector AI (propvectorai.com).",
       "licenceLabel": "lisans",
       "licence": "MIT",
       "product": "Ürün",

@@ -143,13 +143,16 @@ Community connectors follow the `MCPConnector[T]` abstract base class:
 
 Reference implementation: `apps/api/mcp/connectors/web_scraper.py`
 
-### Edition Allowlist
+### Connector Allowlist
 
-| Edition | Available Connectors |
-|---------|---------------------|
-| Community (CE) | echo_stub, google_maps, openstreetmap, web_scraper |
-| Pro | + salesforce, stripe, hubspot |
-| Enterprise | + slack, custom connectors |
+The allowlist has three levels, and an installation sets its own in `edition:`. The names are
+settings of the file and nothing that is sold.
+
+| Level | Connectors |
+|---|---|
+| `community` (the default) | echo_stub, google_maps, openstreetmap, web_scraper |
+| `pro` | the same, and salesforce, stripe, hubspot |
+| `enterprise` | the same, and slack and custom connectors |
 
 ## Data Layer
 

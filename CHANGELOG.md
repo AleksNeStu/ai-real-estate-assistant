@@ -25,17 +25,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Which town it is.** Several towns are called Dobra. The agent is asked for the county,
   and a report names the one it is about. Where a county publishes its sales without the
   town, the report says so.
+- **Letters in your language.** The letters about an account (confirm the address, a new
+  password, the link to sign in) are in English, Polish or Russian, and so is a new account:
+  a Polish agent hears of a client in Polish without looking for the setting.
+- **The Polish was read line by line** by the words agents use, over a thousand texts of it
+  changed. A report for a seller is an *analiza cen* with an indicative price: it speaks of
+  prices that were paid and does not state what a property is worth.
 - **More places for your own code.** A distribution can put a block on a listing, a client and
-  a valuation, hear of a new account, run periodic jobs, and let a named site show one page
-  in a frame: [how](docs/guides/extensions.md).
+  a valuation, hear of a new or a deleted account and of an agency that closed, run periodic
+  jobs, let a named site show one page in a frame, and let several agencies work on one
+  installation: [how](docs/guides/extensions.md).
+- **The container runs with a read-only file system.** Everything the application writes lies
+  under `APP_STATE_DIR`. With `docker-compose.selfhosted.yml` there is nothing to move; to go
+  back to an older image, set `AIRE_READ_ONLY=false`.
+- **Conversations with the assistant end.** They and the questions stored from them are
+  deleted 30 days after the last message (`CHAT_RETENTION_DAYS`), and with the account. The
+  copy of an account contains them. The log of the connectors ends after 30 days, as its
+  documentation says.
+- **The accuracy has a page.** The front page says how far the estimates are from the price that
+  was paid, on how many sales and in how many counties, and links to
+  [the figures](https://demo.propvectorai.com/en/metrics), the least accurate county included.
+
+### Changed
+- **The front page is for an estate agency.** It opens with the price analysis: type a city, a
+  street and an area, and the answer of the register opens, without an account. The search is one
+  link away.
+- **One hosted plan instead of two, and it is planned.** €22 a month, or €18 a month when a year
+  is paid, for up to 3 people, with 14 days free. There is no checkout. The page, the README and
+  `llms.txt` list what it adds, and nothing else is promised any more.
 
 ### Fixed
+- **A link to a valuation finds the street.** A name with an "ł" or of two words was lost in the
+  link: Długa in Kraków was answered with the whole city, and Łódź with nothing. An answer that
+  rests on the whole city now says so, and an address without one asks for it again.
 - **A locked account is told to wait.** After five wrong passwords every sign-in answered with
   a server error on SQLite, and the lock never ended. Now it says how long to wait, and ends.
 - **A deed is stored once.** The register gives its rows new numbers whenever a county is
   published again, and the import knew a deed by that number: Kraków was stored three times,
   and three copies of one sale stood in a valuation as three. The next refresh takes the
   copies out. A download that breaks half-way no longer counts as the current file.
+- **Agencies see nothing of each other.** With one agency on an installation nobody could
+  notice: the comparison with "the team" was made of every agent, *My activity* counted the
+  visitors of the whole site, a market warning named who had dismissed it, and somebody who
+  moved to another agency kept reading the listings of the first.
+- **The search reads a Polish sentence.** "w Warszawie" and "w Katowicach" are the cities they
+  name, and "700 тыс." is 700,000 and not 700. The notes under a price are in the language of
+  the page, and so is the question of the walkthrough.
+- **A document can be uploaded.** It was saved, and the answer was a server error.
+- **Every provider with a key takes part in the failover.** Groq, Mistral, Qwen, Together,
+  Fireworks, Hugging Face and NVIDIA were never tried when they had a single key, and a list
+  of keys for one provider took all the others out. The readiness check finds Ollama under
+  `OLLAMA_API_BASE`, the name the examples use.
 - **The figures of a city are of the last two years**, as the page says. All stored years
   were counted.
 

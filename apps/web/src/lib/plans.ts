@@ -1,36 +1,29 @@
 /**
  * The plans and their prices - the one place a price is written.
  *
- * The free tier is this repository. Pro and Enterprise are the hosted tier
- * (PropVector AI) and they are a public roadmap, not a sales record: they may
- * move before launch. Every surface that names a price reads it from here,
- * so a price cannot drift between the landing, the gate and the comparison.
+ * The free plan is this repository. The hosted one is PropVector AI, and it is
+ * planned: there is no checkout, so whatever shows its price says so beside it.
+ * Every surface that names a price reads it from here, so a price cannot drift
+ * between the landing, the gate and the structured data.
  */
 
-export type PlanId = 'free' | 'pro' | 'enterprise';
+export type PlanId = 'free' | 'hosted';
 
 export interface Plan {
   id: PlanId;
-  /** The monthly amount, or null for a price that is agreed, not listed. */
-  amount: number | null;
-  currency: 'USD';
-  period: 'month' | null;
+  currency: 'EUR';
+  /** What a month costs, paid month by month. */
+  monthly: number;
+  /** What a month costs when a year is paid at once. */
+  yearly: number;
+  /** How many people of an agency it is for; a free installation counts nobody. */
+  people: number | null;
+  trialDays: number | null;
 }
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: 'free', amount: 0, currency: 'USD', period: null },
-  pro: { id: 'pro', amount: 29, currency: 'USD', period: 'month' },
-  enterprise: { id: 'enterprise', amount: null, currency: 'USD', period: null },
+  free: { id: 'free', currency: 'EUR', monthly: 0, yearly: 0, people: null, trialDays: null },
+  hosted: { id: 'hosted', currency: 'EUR', monthly: 22, yearly: 18, people: 3, trialDays: 14 },
 };
 
-export const PLAN_ORDER: PlanId[] = ['free', 'pro', 'enterprise'];
-
-/** The amount as money, without the period: `$0`, `$29`. Null for a custom price. */
-export function formatPlanAmount(plan: Plan): string | null {
-  if (plan.amount === null) return null;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: plan.currency,
-    maximumFractionDigits: 0,
-  }).format(plan.amount);
-}
+export const PLAN_ORDER: PlanId[] = ['free', 'hosted'];

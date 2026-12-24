@@ -13,6 +13,18 @@
     "workflows": 5,
     "languages": 10
   },
+  "accuracy": {
+    "measured_on": "2026-12-24",
+    "tested": 25297,
+    "counties": 167,
+    "median_error": 0.158,
+    "within_20": 0.594,
+    "warsaw_error": 0.096,
+    "krakow_error": 0.126,
+    "largest_error": 0.285,
+    "register_counties": 380,
+    "counties_without_town": 141
+  },
   "community": {
     "stars": 335,
     "forks": 117,

@@ -51,6 +51,48 @@ const PROVIDER_NAMES: Record<string, string> = {
   nvidia: 'NVIDIA NIM',
 };
 
+/** The other ways a document writes the same provider. */
+const OTHER_SPELLINGS: Record<string, RegExp> = {
+  google: /^Google (\(Gemini\)|Gemini)$/,
+  grok: /^Grok \(xAI\)$/,
+  zai: /^(Z\.ai|ZAI) \(Zhipu\)$/,
+  moonshot: /^Moonshot \(Kimi\)$/,
+  together: /^Together$/,
+  fireworks: /^Fireworks$/,
+  huggingface: /^Hugging Face$/,
+  ollama: /^Ollama( \(.+\))?$/,
+  local: /\bOpenAI-\S+|^Local runtime$/,
+};
+
+/** The provider a written name means; a name nobody knows comes back as written. */
+function slugOf(name: string): string {
+  const known = Object.keys(PROVIDER_NAMES).find(
+    (slug) => PROVIDER_NAMES[slug] === name || OTHER_SPELLINGS[slug]?.test(name)
+  );
+  return known ?? `unknown: ${name}`;
+}
+
+/** The names in a sentence that lists them, in any of the catalogue languages. */
+function splitNames(list: string): string[] {
+  return list
+    .split(/,\s*(?:and\s+)?|\s+(?:and|und|y|et|e|oraz|и|ve|та)\s+/)
+    .map((name) => name.trim())
+    .filter(Boolean);
+}
+
+/**
+ * The provider lists a text writes out as a sentence.
+ *
+ * Every such list starts with OpenAI and ends with the sentence, the bracket
+ * or the table cell it stands in. Five names make a list: "OpenAI, Anthropic
+ * or Google" is an example, not a roster.
+ */
+function proseLists(text: string): string[][] {
+  return [...text.matchAll(/OpenAI, (?:\([^)]*\)|Z\.ai|[^.()|])+/g)]
+    .map((match) => splitNames(match[0]))
+    .filter((names) => names.length >= 5);
+}
+
 function message(locale: string): Record<string, unknown> {
   const raw = JSON.parse(readFileSync(join(MESSAGES_DIR, `${locale}.json`), 'utf-8')) as Record<
     string,
@@ -63,6 +105,23 @@ function message(locale: string): Record<string, unknown> {
 function faqAnswer(locale: string): string {
   const landing = message(locale).landing as { faq: Record<string, string> };
   return landing.faq.a7;
+}
+
+/** The body rows of the first table after a heading, as cells. */
+function tableAfter(path: string, heading: string): string[][] {
+  const after = readFileSync(join(REPO_ROOT, path), 'utf-8')
+    .replace(/\r\n/g, '\n')
+    .split(`${heading}\n`)[1];
+  if (!after) throw new Error(`${path} no longer carries "${heading}".`);
+  const lines = after.split('\n');
+  const rest = lines.slice(lines.findIndex((line) => line.startsWith('|')));
+  const end = rest.findIndex((line) => !line.startsWith('|'));
+  return rest.slice(2, end === -1 ? undefined : end).map((line) =>
+    line
+      .split('|')
+      .slice(1, -1)
+      .map((cell) => cell.trim())
+  );
 }
 
 /** The provider keys the backend registry declares. */
@@ -118,7 +177,8 @@ describe('the public surfaces do not contradict the deployment', () => {
     });
 
     it('promises no thousands of listings in any language', () => {
-      const claim = /thousands of|tysiące ofert|тысяч|tausende|miles de anuncios|migliaia di annunci|milhares de anúncios|binlerce ilan|тисяч/i;
+      const claim =
+        /thousands of|tysiące ofert|тысяч|tausende|miles de anuncios|migliaia di annunci|milhares de anúncios|binlerce ilan|тисяч/i;
       for (const locale of locales) {
         const { search } = message(locale).pages as { search?: { description?: string } };
         expect(search?.description ?? '').not.toMatch(claim);
@@ -138,7 +198,9 @@ describe('the public surfaces do not contradict the deployment', () => {
 
     it('separates the live register from the missing listing feed', () => {
       expect(LLMS_TXT_BASE).toMatch(/No listing feed out of the box/i);
-      expect(LLMS_TXT_BASE).toMatch(/register of notarial transaction prices, not a stream of listings/i);
+      expect(LLMS_TXT_BASE).toMatch(
+        /register of notarial transaction prices, not a stream of listings/i
+      );
     });
 
     it('names every provider of the backend registry', () => {
@@ -169,7 +231,33 @@ describe('the public surfaces do not contradict the deployment', () => {
       'docs/architecture/README.md',
       'docs/architecture/llm-integration.md',
       'docs/architecture/large-saas-overview.md',
+      'docs/guides/local-development.md',
     ];
+
+    /** The counts a document may spell out. A smaller one is ordinary prose. */
+    const NUMBER_WORDS = [
+      'ten',
+      'eleven',
+      'twelve',
+      'thirteen',
+      'fourteen',
+      'fifteen',
+      'sixteen',
+      'seventeen',
+      'eighteen',
+      'nineteen',
+      'twenty',
+    ];
+
+    /**
+     * "19 providers", "19 LLM providers", "nineteen lazy-loaded provider modules".
+     * The singular counts only before a noun: "5 seconds per provider" is no count.
+     */
+    const COUNT_CLAIM = new RegExp(
+      `\\b(\\d+|${NUMBER_WORDS.join('|')})\`?\\s+(?:[a-z][\\w-]*\\s+){0,3}?` +
+        '(?:providers\\b|provider\\s+(?:modules|classes|slugs|integrations|backends)\\b)',
+      'gi'
+    );
 
     /** A dated row is a historical record, not a claim about today. */
     const DATED_ROW = /\d{4}-\d{2}-\d{2}/;
@@ -181,17 +269,32 @@ describe('the public surfaces do not contradict the deployment', () => {
      * value — so the backtick belongs to the match. Without it the guard read
      * `18` in a plain sentence and missed the same number written as
      * `18` providers, which is how materials.md kept its stale count.
+     *
+     * The text is read whole and not line by line: a sentence wraps.
      */
     function countClaims(text: string): number[] {
-      const claims: number[] = [];
-      for (const line of text.split('\n')) {
-        if (DATED_ROW.test(line)) continue;
-        for (const match of line.matchAll(/\b(\d+)`?\s+(?:LLM\s+)?providers\b/gi)) {
-          claims.push(Number(match[1]));
-        }
-      }
-      return claims;
+      const undated = text
+        .split('\n')
+        .map((line) => (DATED_ROW.test(line) ? '|' : line))
+        .join('\n');
+      return [...undated.matchAll(COUNT_CLAIM)].map((match) => {
+        const word = NUMBER_WORDS.indexOf(match[1].toLowerCase());
+        return word === -1 ? Number(match[1]) : word + 10;
+      });
     }
+
+    it.each([
+      ['16 providers', [16]],
+      ['`16` LLM providers', [16]],
+      ['16 provider modules', [16]],
+      ['16 lazy-loaded provider modules', [16]],
+      ['Sixteen providers are wired', [16]],
+      ['with 16\nproviders', [16]],
+      ['a 5 s budget per provider', []],
+      ['| 2026-01-01 | 16 providers |', []],
+    ])('reads the count out of "%s"', (text, claims) => {
+      expect(countClaims(text)).toEqual(claims);
+    });
 
     it('the registry holds the providers the count names', () => {
       expect(registryProviders().length).toBeGreaterThan(0);
@@ -324,70 +427,62 @@ describe('the public surfaces do not contradict the deployment', () => {
     });
   });
 
-  describe('the canonical provider list', () => {
-    /** The human-readable list the repository publishes. */
-    const CANONICAL_LIST = join(REPO_ROOT, 'docs/architecture/README.md');
-
-    /** The names as the canonical list writes them, in its order. */
-    function canonicalNames(): string[] {
-      const text = readFileSync(CANONICAL_LIST, 'utf-8').replace(/\r\n/g, '\n');
-      const block = text.match(/Supports \d+ LLM providers with automatic fallback:\n([\s\S]*?)\n\n/);
-      if (!block) throw new Error('The canonical provider list no longer names its providers.');
-      return [...block[1].matchAll(/^\d+\.\s+(.+)$/gm)].map((match) => match[1].trim());
-    }
-
-    it('names as many providers as the backend registry holds', () => {
-      expect(canonicalNames()).toHaveLength(registryProviders().length);
-    });
-
-    it('the developer guide carries the same list', () => {
-      const guide = readFileSync(join(REPO_ROOT, 'docs/development/DEVELOPER_GUIDE.md'), 'utf-8');
-      for (const name of canonicalNames()) {
-        expect(guide).toContain(name);
-      }
-    });
-  });
-
-  describe('the BYOK table a self-hoster reads', () => {
+  describe('every list of provider names names the registry', () => {
     /**
-     * The table that names the variable each provider's key goes into.
-     *
-     * It used to carry six of the providers the registry holds, and it was
-     * not in the counted surfaces - it states no number, so a count guard
-     * cannot see it. The membership assertion can: the table carries the
-     * slug of every provider, and the guard reads them out of its own
-     * column.
+     * A count says how many, never which: a list with one name swapped for
+     * another still counts right. Each list is read into slugs and compared
+     * with the registry, so a missing, a wrong and a doubled name all fail,
+     * and the failure names it.
      */
-    const BYOK_GUIDE = join(REPO_ROOT, 'docs/guides/local-development.md');
+    const read = (path: string) => readFileSync(join(REPO_ROOT, path), 'utf-8');
 
-    /** The slugs the BYOK table names, read out of its slug column. */
-    function byokSlugs(): string[] {
-      const text = readFileSync(BYOK_GUIDE, 'utf-8').replace(/\r\n/g, '\n');
-      const after = text.split('## Bring Your Own Key (BYOK)')[1];
-      if (!after) throw new Error('The local development guide no longer carries the BYOK table.');
-      const lines = after.split('\n');
-      const start = lines.findIndex((line) => line.startsWith('|'));
-      const table: string[] = [];
-      for (const line of lines.slice(start)) {
-        if (!line.startsWith('|')) break;
-        table.push(line);
-      }
-      const rows = table.filter((line) => !/^\|[\s|:-]+\|$/.test(line)).slice(1); // the header row
-      return rows.map((line) => (line.split('|')[2] ?? '').trim().replace(/`/g, ''));
+    function expectTheRegistry(names: string[]) {
+      expect(names.map(slugOf).sort()).toEqual(registryProviders().sort());
     }
 
-    it('names every provider the backend registry holds', () => {
-      const slugs = byokSlugs();
-      expect(slugs.length).toBeGreaterThan(0);
-      for (const provider of registryProviders()) {
-        expect(slugs).toContain(provider);
-      }
+    it.each([
+      ['README.md', 1],
+      ['docs/development/DEVELOPER_GUIDE.md', 1],
+      ['apps/web/src/lib/llms-txt.ts', 4],
+    ])('%s', (path, lists) => {
+      const found = proseLists(read(path));
+      expect(found).toHaveLength(lists);
+      found.forEach(expectTheRegistry);
     });
 
-    it('carries no provider the registry does not hold', () => {
-      const known = registryProviders();
-      for (const slug of byokSlugs()) {
-        expect(known).toContain(slug);
+    it.each([...locales])('the %s message catalogue, wherever it lists them', (locale) => {
+      proseLists(JSON.stringify(message(locale), null, 1)).forEach(expectTheRegistry);
+    });
+
+    it('the numbered list of docs/architecture/README.md', () => {
+      const block = read('docs/architecture/README.md').match(
+        /Supports \d+ LLM providers with automatic fallback:\s+((?:\d+\. .+\s+)+)/
+      );
+      expectTheRegistry(
+        [...(block?.[1] ?? '').matchAll(/^\d+\.\s+(.+)$/gm)].map((m) => m[1].trim())
+      );
+    });
+
+    it('the sample output of docs/architecture/llm-integration.md', () => {
+      const sample = read('docs/architecture/llm-integration.md').match(
+        /list_providers\(\)\n((?:#.*\n)+)/
+      );
+      const slugs = [...(sample?.[1] ?? '').matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
+      expect(slugs.sort()).toEqual(registryProviders().sort());
+    });
+
+    // The two tables carry the name and the slug side by side, and a row whose
+    // name belongs to another provider sends the reader to the wrong key.
+    it.each([
+      ['docs/guides/local-development.md', '### Supported Providers'],
+      ['docs/architecture/llm-integration.md', '## Supported Providers'],
+    ])('the table of %s', (path, heading) => {
+      const rows = tableAfter(path, heading);
+      expect(rows.map((row) => row[1].replace(/`/g, '')).sort()).toEqual(
+        registryProviders().sort()
+      );
+      for (const [name, slug] of rows) {
+        expect(`${name}: ${slugOf(name)}`).toBe(`${name}: ${slug.replace(/`/g, '')}`);
       }
     });
   });
@@ -448,6 +543,13 @@ describe('the public surfaces do not contradict the deployment', () => {
       expect(snapshot().product.languages).toBe(locales.length);
     });
 
+    it('every surface that counts the languages counts all of them', () => {
+      expect(LLMS_TXT_BASE).toContain(`### Languages (${locales.length})`);
+      const languages = LLMS_TXT_BASE.match(/A: (\d+) — (English, [^.]+)\./);
+      expect(Number(languages?.[1])).toBe(locales.length);
+      expect(languages?.[2].split(', ')).toHaveLength(locales.length);
+    });
+
     it('counts the deployment targets the deployment index names', () => {
       expect(snapshot().product.deployment_targets).toBe(reviewMatrix().length);
     });
@@ -465,9 +567,7 @@ describe('the public surfaces do not contradict the deployment', () => {
     it('llms.txt carries the same numbers', () => {
       const product = snapshot().product;
       expect(LLMS_TXT_BASE).toContain(`**${product.providers} LLM providers**`);
-      expect(LLMS_TXT_BASE).toContain(
-        `**${product.deployment_targets} deployment targets**`
-      );
+      expect(LLMS_TXT_BASE).toContain(`**${product.deployment_targets} deployment targets**`);
     });
 
     it('the README states the same deployment count', () => {
@@ -475,33 +575,6 @@ describe('the public surfaces do not contradict the deployment', () => {
       const claim = readme.match(/`(\d+)` deployment targets/);
 
       expect(claim?.[1]).toBe(String(snapshot().product.deployment_targets));
-    });
-
-    it('the landing hero reads the count instead of writing it', () => {
-      /**
-       * The hero's provider count was a string in a message catalogue, and it
-       * said eighteen while the registry held nineteen. The number comes from
-       * the snapshot now, so no catalogue may carry a second copy of it - a
-       * copy is what rots.
-       */
-      for (const locale of locales) {
-        const catalogue = message(locale);
-        const landing = catalogue.landing as Record<string, unknown>;
-        const hero = landing.hero as Record<string, unknown>;
-
-        expect(hero.statProviders).toBeUndefined();
-        expect(hero.statLanguages).toBeUndefined();
-      }
-    });
-
-    it('the hero reads the same snapshot the metrics page publishes', () => {
-      const hero = readFileSync(
-        join(process.cwd(), 'src/components/landing/hero.tsx'),
-        'utf-8'
-      );
-
-      expect(hero).toContain('metrics.product.providers');
-      expect(hero).toContain('metrics.product.languages');
     });
   });
 });

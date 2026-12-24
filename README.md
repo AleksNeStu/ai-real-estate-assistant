@@ -4,16 +4,26 @@
 
 # PropVector AI Demo
 
-**Ask in natural language. Get matched listings.**
+**A price analysis the seller can work out again.**
 
-An open-source conversational assistant for property search, financial analysis
-and market insight. Ask for *"2-bedroom apartment in Kraków under 500k"* and it
-answers from a semantic index over your own catalogue — with 19 LLM providers,
-a toolbelt behind the chat (mortgage, comparison, ROI, valuation) and nine
-languages.
+For small estate agencies in Poland, open source. Name a flat, and it takes the
+registered sales most like it, up to 20 of them, and shows each one with its
+date, area and price. The indicative price is their middle price per square
+metre times the area, so anybody can check the sum. The report is a PDF under
+your own letterhead, or a link.
 
-MIT licensed. Search, the map, the prices and the assistant are open without an
-account, and it runs on your own server.
+**How accurate it is, measured:** `25,297` sales in `167` counties, priced as if
+they had not happened yet. Half of the estimates were within `15.8%` of the
+price that was paid; in Warsaw `9.6%`, in Kraków `12.6%`
+([how it was measured](docs/guides/price-register.md#how-good-the-estimates-are)).
+It is not an appraisal by a licensed valuer, and `141` of `380` counties publish
+their sales without the town, so a flat there cannot be analysed.
+
+Around it: an agent's workspace, a search that takes a sentence
+(*"2-bedroom apartment in Kraków under 500k"*), a chat with `19` LLM providers
+and the calculators behind it, in `10` languages. MIT licensed. Search, the map,
+the prices and the assistant are open without an account, and it runs on your
+own server.
 
 [![Python](https://img.shields.io/badge/Python-3.12+-blue?style=flat&logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -40,6 +50,9 @@ the list and on the map, a listing opens with its numbers, and the assistant
 answers with its sources. As a video file:
 [`assets/clips/demo.mp4`](assets/clips/demo.mp4).
 
+- **Price analysis**: the registered sales most like a flat, every one of them listed, with a PDF; in the agent's workspace, with a free account
+- **What was paid at an address**: the [quick answer](https://demo.propvectorai.com/en/valuation) from the register, without an account
+- **An agent's workspace**: your listings with photos, clients, what is due today, matching, shortlists behind a link, an agency with roles
 - **Natural-language search** — ask *"2-bedroom apartment in Kraków under 500k"* and get matched listings
 - **One map everywhere** — every match with its price on it; point at a row and its price lights up
 - **What homes really sold for** — the median and the spread per m² from Poland's official register of notarial prices, with the number of sales and the period
@@ -66,6 +79,8 @@ answers with its sources. As a video file:
 
 | Route | What it does |
 |---|---|
+| [`/en/valuation`](https://demo.propvectorai.com/en/valuation) | What was paid at an address and in a city, from the register |
+| [`/en/workspace`](https://demo.propvectorai.com/en/workspace) | The agent's workspace: price analysis, listings, clients, shortlists |
 | [`/en/search`](https://demo.propvectorai.com/en/search) | Semantic search over the demo catalogue, with filters and a map |
 | [`/en/chat`](https://demo.propvectorai.com/en/chat) | The chat and its tools — mortgage, ROI, comparison |
 | [`/en/city-overview`](https://demo.propvectorai.com/en/city-overview) | Per-city market analytics |
@@ -83,6 +98,7 @@ measured, are published on the site:
 | Measure | What it is |
 |---|---|
 | `19` LLM providers | 17 answer over the internet with a key, 2 run on your own machine (Ollama and any OpenAI-compatible runtime) |
+| `15.8%` median error | of the price analysis, on `25,297` sales in `167` counties |
 | `8` deployment targets | A self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes — 2 of them deployed by the CI on its own |
 | `10` languages | English, Polish, Russian, German, French, Spanish, Italian, Portuguese, Turkish, Ukrainian |
 | `7` deployment recipes · `5` compose files · `5` workflows | the documents, the stacks and the pipeline that ship it |
@@ -91,6 +107,8 @@ measured, are published on the site:
 
 | | |
 |---|---|
+| **Price analysis** | Up to 20 comparable registered sales, each listed; a sale left out needs a reason; a PDF in Polish or English and a link for the seller |
+| **Agent's workspace** | Listings with photos, clients, Today, matching, shortlists behind a link, an agency with roles |
 | **Conversational search** | Natural-language queries with automatic filter extraction; hybrid semantic + keyword retrieval over ChromaDB with MMR reranking |
 | **Financial tools** | Mortgage calculator, rent-vs-buy, ROI, TCO, comparative market analysis, AI valuation with a multi-year forecast |
 | **Neighbourhood one-liner** | An AI summary of a district's character, lifestyle and accessibility, on every property page |
@@ -303,44 +321,40 @@ Kubernetes variant — is in the [deployment guide](docs/deployment/DEPLOYMENT.m
 ## The hosted version, and what comes next
 
 This repository is the free, open-source version of the product. It is complete
-enough to run, to read, to extend and to put in front of your own users — and
-it stays that way.
+enough to run, to read, to extend and to put in front of your own users, and it
+stays that way.
 
-The paid version is being built right now on top of the same engine, as
-**PropVector AI**. The split is deliberate and it does not change with the
-roadmap: everything in the left column is a thing in the tree you can run
-today, not a promise; the right column is what the hosted tier adds on top.
+**PropVector AI** is the same engine, run for you. It is planned: there is no
+checkout. Every line marked *Free* is in the tree today. The six lines marked
+*Planned* are what the hosted plan adds.
 
 | Capability | Open source (this repo) | Hosted (PropVector AI) |
 |---|---|---|
-| Conversational property Q&A over your own data | Free | Included |
-| **Official notarial transaction prices** (Rejestr Cen Nieruchomości) | Free | Included |
-| Valuation with its evidence — comparables, sample size, period | Free | Included |
-| Bring your own LLM keys (`19` providers), local Ollama | Free | Included |
-| Hybrid vector + keyword search (ChromaDB) with MMR reranking | Free | Included |
-| Buyer memory — budget, ruled-out areas, liked listings | Free | Included |
-| Accounts, favourites, saved searches | Free | Included |
-| Price-drop and new-match alerts on saved searches | Free | Included |
-| Neighbourhood index measured from OpenStreetMap features | Free | Included |
-| Lead scoring, agent board and funnel | Free | Included |
-| Enrichment pipeline and data adapters | Free | Included |
-| Live listing feeds (a real feed, not the register) | — | Pro |
-| More countries | — | Pro |
-| Many agencies on one installation | — | Pro |
-| AI CRM with bi-directional sync, CRM connectors | — | Pro / Enterprise |
-| SSO, white-label, self-host support contract, SLAs | — | Enterprise (custom) |
+| Property search in a sentence, on a map | Free | Included |
+| Chat over your own data, with your own keys (`19` LLM providers) or a local model | Free | Included |
+| The price register of all Poland (Rejestr Cen Nieruchomości) | Free | Included |
+| Price analysis with every deed and a PDF | Free | Included |
+| Agent's workspace: own listings with photos, clients, Today, matching, shortlists behind a link | Free | Included |
+| An agency with roles | Free | Included |
+| Favourites, saved searches, alerts on new matches and price drops | Free | Included |
+| Tools: mortgage, rent or buy, ROI, comparison, neighbourhood index | Free | Included |
+| Listing descriptions made only of the facts on the card | — | Planned |
+| A check of a listing before it is published | — | Planned |
+| A weekly report for the seller | — | Planned |
+| A search and an enquiry form for the agency's own website | — | Planned |
+| An MCP server over the agency's listings and the register | — | Planned |
+| Many agencies on one installation, run for you | — | Planned |
 
-The register is the free tier's substance: it is published weekly by the state
-mapping office and, since 13 February 2026, it is free of charge for everyone —
-so charging for it would be selling a public record behind a paywall. What the
-hosted tier sells is what the register is not: live listing feeds, in more
-countries, with the CRM around them.
+The hosted plan is planned at `€22` a month, or `€18` a month when a year is paid
+at once, for an agency of up to `3` people, with the first `14` days free. The
+price and the contents may change before it opens.
 
-**Free `$0`** · **Pro `$29/mo`** · **Enterprise (custom)** — the tiers reflect the
-public roadmap and may move before launch.
+The register is a public record. The state mapping office publishes it every
+week, and since 13 February 2026 it is free of charge for everyone, so nobody
+pays for it here.
 
-[PropVector AI](https://propvectorai.com) is in development. The demo's landing
-page takes an address for one e-mail at its launch. The fastest way to reach the
+The demo's landing page takes an address for one e-mail when
+[PropVector AI](https://propvectorai.com) opens. The fastest way to reach the
 maintainer today is to [open a Discussion](https://github.com/AleksNeStu/ai-real-estate-assistant/discussions)
 with the `[Commercial]` prefix.
 
@@ -350,7 +364,7 @@ The same team builds these.
 
 | | |
 |---|---|
-| **[PropVector AI](https://propvectorai.com)** | The hosted version of this project, in development — live listing feeds, AI CRM, enterprise tiers. |
+| **[PropVector AI](https://propvectorai.com)** | The hosted version of this project, planned: the same engine, run for you. |
 | **[EU AIGap](https://euaigap.co)** | EU AI Act self-assessment for teams that ship AI: classify a system, find the gaps, export the documents. |
 | **[NestLab Tech](https://nestlab.tech)** | The studio itself — workflow automation, custom AI software and EU AI Act readiness for clients. |
 | **[CheckCV](https://checkcv.co)** · **[TuneCV](https://tunecv.co)** | AI resume analysis and ATS optimisation. |
@@ -388,9 +402,13 @@ unreachable. For real answers you bring your own key — any of `19` providers, 
 a local Ollama — and the app falls back to the next one when a provider fails.
 
 **What is the difference to the hosted version?**
-The engine is the same. The hosted version is in development. It adds live
-listing feeds, in more countries, many agencies on one installation, and the CRM
-around them — bi-directional sync, connectors, SSO, white-label and SLAs — see [PropVector AI](https://propvectorai.com).
+The engine is the same, and everything in this repository stays free. The hosted
+version is planned: we run it for you, and it adds the six lines at the end of
+[the comparison](#the-hosted-version-and-what-comes-next). It cannot be bought yet.
+
+**Is it an appraisal?**
+No. A price analysis lists what was paid for similar flats and what follows from
+it. Only a licensed valuer states the value of a property.
 
 **Which languages?**
 Ten in the interface: English, Polish, Russian, German, French, Spanish, Italian,
@@ -401,8 +419,8 @@ Yes, for anything you run yourself: SQLite plus a ChromaDB index on a volume
 you own, in your country, behind your own authentication.
 
 **Can I use it commercially?**
-MIT. Fork it, change it, ship it. The hosted version is the commercial path
-for teams that want the managed pieces instead of running the stack.
+Yes. The licence is MIT: fork it, change it, ship it. The hosted version is
+planned for agencies that would rather not run it themselves.
 
 ## Documentation
 
@@ -504,8 +522,8 @@ If this project saved you a weekend, you can say so here:
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=000000)](https://www.buymeacoffee.com/AleksNeStu)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-ff5f5f?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/AleksNeStu)
 
-**Commercial and partnership work** — deployment help, customisation, CRM
-integration, or building the next version together — goes through the studio
+**Commercial and partnership work** — deployment help, customisation,
+integrations, or building the next version together — goes through the studio
 that maintains this project:
 
 <div align="center">

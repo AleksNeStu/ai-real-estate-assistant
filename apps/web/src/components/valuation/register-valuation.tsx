@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { formatPrice, priceCurrency } from '@/lib/format';
 import type { ValuationResponse } from '@/lib/api/tools';
 
+import { ValuationNotes } from './valuation-notes';
+
 /**
  * The valuation as the register states it.
  *
@@ -93,15 +95,7 @@ export function RegisterValuation({ result, className }: RegisterValuationProps)
         ))}
       </div>
 
-      {result.notes.length ? (
-        <ul className="flex flex-col gap-1">
-          {result.notes.map((note, index) => (
-            <li key={`${note}-${index}`} className="text-annot leading-5 text-muted-foreground">
-              {note}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <ValuationNotes notes={result.notes} />
 
       {result.comparables.length ? (
         <section className="flex flex-col gap-2">

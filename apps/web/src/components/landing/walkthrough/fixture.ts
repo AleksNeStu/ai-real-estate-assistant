@@ -9,15 +9,15 @@ import type { SearchParsed, SearchResultItem } from '@/lib/types';
  * the walkthrough renders the product's own components over a snapshot of
  * the demo's own answers, taken from the running deployment:
  *
- * - the search: `POST /api/v1/search` with the demo question below;
+ * - the search: `POST /api/v1/search` with the walkthrough's own question
+ *   (`landing.walkthrough.question`). The search reads the same filters out of
+ *   it in every language it is written in, and a test of the server holds that;
  * - the register: `GET /api/v1/places/krakow` (Rejestr Cen Nieruchomości).
  *
  * The listings are the seeded demo catalogue, not real offers - the panel
  * says so. The register figures are real.
  */
 export const SNAPSHOT_TAKEN = '2026-12-22';
-
-export const DEMO_QUESTION = 'Apartment with a balcony in Kraków under 700k';
 
 export const DEMO_PARSED: SearchParsed = {
   city: 'Kraków',

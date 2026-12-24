@@ -13,28 +13,21 @@ import { discSize } from '@/lib/map-marker-html';
 /**
  * The data and coverage section.
  *
- * The numbers are the catalogue's own, on the country they belong to: the
- * demo shows what it actually holds, and the table says what a live provider would add, country by
- * country. Nothing here is typed in by hand.
+ * The numbers are the catalogue's own, on the country they belong to: the demo
+ * shows what it actually holds. Beside it stands how much of Poland the price
+ * register can answer for, the silent counties included. Nothing here is typed
+ * in by hand.
  */
-
-/**
- * The regions, keyed into the messages. Each row says whether your own data
- * and a live provider work there; the words are the interface language's.
- */
-const COVERAGE = [
-  { key: 'poland', sub: true, yours: 'works', live: 'works' },
-  { key: 'eu', sub: true, yours: 'works', live: 'planned' },
-  { key: 'uk', sub: false, yours: 'works', live: 'planned' },
-  { key: 'us', sub: false, yours: 'works', live: 'planned' },
-  { key: 'elsewhere', sub: true, yours: 'works', live: 'planned' },
-] as const;
-
 export function DataCoverage({
   initialStats = null,
+  counties,
+  silent,
 }: {
   /** The catalogue as the server read it; without it the browser asks. */
   initialStats?: CatalogueStats | null;
+  /** The counties of Poland, and those whose sales come without the town. */
+  counties: number;
+  silent: number;
 }) {
   const t = useTranslations('landing');
   const [stats, setStats] = useState<CatalogueStats | null>(initialStats);
@@ -127,55 +120,23 @@ export function DataCoverage({
         </div>
 
         <div className="flex flex-col gap-2.5">
-          <div className="flex items-baseline justify-between">
-            <span className="font-semibold">{t('data.coverageTitle')}</span>
-            <span className="font-mono text-annot text-muted-foreground">
-              {t('data.coverageAsOf')}
-            </span>
-          </div>
-          <div className="border-t border-foreground text-label">
-            <div className="grid grid-cols-[minmax(0,1fr)_92px_112px] gap-2.5 border-b border-border py-2 text-annot text-muted-foreground">
-              <span>{t('data.coverageRegion')}</span>
-              <span>{t('data.coverageYours')}</span>
-              <span>{t('data.coverageLive')}</span>
-            </div>
-            {COVERAGE.map((row) => (
+          <h3 className="m-0 text-body font-semibold">{t('data.registerTitle')}</h3>
+          <dl className="m-0 border-t border-foreground">
+            {[
+              { value: counties - silent, label: t('data.registerTown') },
+              { value: silent, label: t('data.registerSilent') },
+            ].map((row) => (
               <div
-                key={row.key}
-                className="grid grid-cols-[minmax(0,1fr)_92px_112px] items-center gap-2.5 border-b border-border py-2"
+                key={row.label}
+                className="flex flex-row-reverse items-baseline justify-end gap-4 border-b border-border py-3"
               >
-                <span className="flex flex-col">
-                  <span>{t(`data.regions.${row.key}`)}</span>
-                  {row.sub ? (
-                    <span className="text-annot text-muted-foreground">
-                      {t(`data.regionSubs.${row.key}`)}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  {row.yours === 'works' ? (
-                    <span className="h-1.5 w-1.5 rounded-full bg-success" />
-                  ) : null}
-                  <span className={row.yours === 'works' ? '' : 'text-muted-foreground'}>
-                    {row.yours === 'works' ? t('data.coverageWorks') : t('data.coveragePlanned')}
-                  </span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  {row.live === 'works' ? (
-                    <span className="h-1.5 w-1.5 rounded-full bg-success" />
-                  ) : (
-                    <span className="h-1.5 w-1.5 rounded-full border border-muted-foreground" />
-                  )}
-                  <span className={row.live === 'works' ? '' : 'text-muted-foreground'}>
-                    {row.live === 'works' ? t('data.coverageWorks') : t('data.coveragePlanned')}
-                  </span>
-                </span>
+                <dt className="text-app text-muted-foreground">{row.label}</dt>
+                <dd className="m-0 w-12 shrink-0 font-mono text-h3 font-semibold">{row.value}</dd>
               </div>
             ))}
-          </div>
-          <span className="text-annot text-muted-foreground">{t('data.coverageNote')}</span>
+          </dl>
 
-          <span className="mt-3 font-semibold">{t('data.adaptersTitle')}</span>
+          <h3 className="m-0 mt-5 text-body font-semibold">{t('data.adaptersTitle')}</h3>
           <div className="flex flex-wrap gap-1.5">
             {(t.raw('data.adapters') as string[]).map((adapter) => (
               <span

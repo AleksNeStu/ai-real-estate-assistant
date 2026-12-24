@@ -23,14 +23,12 @@ export type UtmCampaign = 'oss' | 'propvector' | 'studio';
 
 /** The slots of the landing, in the order they appear. */
 export const LANDING_SLOTS = {
-  // The hero carries one outbound link (the studio) and two same-site ones
-  // (the instrument and the chips), so the slots are the ones that are
-  // actually written down. A slot nobody writes is a number the funnel
-  // never sees.
-  heroTalk: 'hero_talk',
-  heroStar: 'hero_star',
-  chips: 'landing_chips',
-  instrument: 'landing_instrument',
+  // The slots are the ones that are actually written down. A slot nobody
+  // writes is a number the funnel never sees.
+  heroPrice: 'hero_price',
+  heroSearch: 'hero_search',
+  heroAccuracy: 'hero_accuracy',
+  finalPrice: 'final_price',
   features: 'landing_features',
   exitFork: 'exit_fork',
   exitIssue: 'exit_issue',
@@ -63,6 +61,7 @@ export const APP_SLOTS = {
   topbarStar: 'topbar_star',
   chatBanner: 'chat_banner',
   leadsNote: 'leads',
+  accuracyMethod: 'metrics_accuracy',
 } as const;
 
 export type AppSlot = (typeof APP_SLOTS)[keyof typeof APP_SLOTS];

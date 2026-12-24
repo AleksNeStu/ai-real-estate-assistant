@@ -103,11 +103,16 @@ export function buildStructuredData(
         operatingSystem: 'Web',
         url: liveDemoUrl,
         codeRepository: githubUrl,
-        isPartOf: { '@type': 'WebSite', '@id': `${propVectorUrl}/#website`, name: 'PropVector AI', url: propVectorUrl },
+        isPartOf: {
+          '@type': 'WebSite',
+          '@id': `${propVectorUrl}/#website`,
+          name: 'PropVector AI',
+          url: propVectorUrl,
+        },
         availableLanguage: supportedLanguages,
         offers: {
           '@type': 'Offer',
-          price: String(PLANS.free.amount),
+          price: String(PLANS.free.monthly),
           priceCurrency: PLANS.free.currency,
           availability: 'https://schema.org/OnlineOnly',
         },
@@ -195,7 +200,7 @@ const ACCOMMODATION_TYPES: Record<string, string> = {
  */
 export function buildPropertyStructuredData(
   property: Property,
-  options: { url: string; locale: string; crumbs: Crumb[] },
+  options: { url: string; locale: string; crumbs: Crumb[] }
 ): Record<string, unknown> {
   const { url, locale, crumbs } = options;
   const home = ACCOMMODATION_TYPES[(property.property_type ?? '').toLowerCase()] ?? 'Accommodation';
@@ -284,11 +289,7 @@ export function buildPropertyStructuredData(
 
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      listingNode,
-      propertyNode,
-      breadcrumbNode(url, crumbs),
-    ],
+    '@graph': [listingNode, propertyNode, breadcrumbNode(url, crumbs)],
   };
 }
 
@@ -318,8 +319,13 @@ export function buildValuationStructuredData(
     period_start?: string | null;
     period_end?: string | null;
   },
-  subject: { city: string; street?: string | null; area_sqm?: number | null; rooms?: number | null },
-  options: { url: string; locale: string; basis?: string; crumbs: Crumb[] },
+  subject: {
+    city: string;
+    street?: string | null;
+    area_sqm?: number | null;
+    rooms?: number | null;
+  },
+  options: { url: string; locale: string; basis?: string; crumbs: Crumb[] }
 ): Record<string, unknown> {
   const { url, locale } = options;
   const street = subject.street?.trim();
@@ -400,7 +406,7 @@ export function buildPlaceStructuredData(
     period_end?: string | null;
     currency?: string | null;
   },
-  options: { url: string; locale: string; basis?: string; crumbs: Crumb[] },
+  options: { url: string; locale: string; basis?: string; crumbs: Crumb[] }
 ): Record<string, unknown> {
   const { url, locale } = options;
   const name = [figures.district, figures.place].filter(Boolean).join(', ');
@@ -435,10 +441,7 @@ export function buildPlaceStructuredData(
 
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      placeNode,
-      breadcrumbNode(url, options.crumbs),
-    ],
+    '@graph': [placeNode, breadcrumbNode(url, options.crumbs)],
   };
 }
 

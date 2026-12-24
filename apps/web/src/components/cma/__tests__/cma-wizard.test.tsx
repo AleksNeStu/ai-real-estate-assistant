@@ -123,7 +123,9 @@ describe('CMAWizard', () => {
     await waitFor(() => expect(screen.getByText('Kraków, Nowa Huta')).toBeInTheDocument());
     fireEvent.click(screen.getByText('Kraków, Nowa Huta'));
 
-    await waitFor(() => expect(screen.getByText('os. Centrum C 14, Nowa Huta')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('os. Centrum C 14, Nowa Huta')).toBeInTheDocument()
+    );
     expect(screen.getByRole('button', { name: 'Next' })).not.toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
@@ -139,8 +141,8 @@ describe('CMAWizard', () => {
 
     // Step 4 - the report.
     await waitFor(() => expect(screen.getByText('CMA · os. Centrum C 14')).toBeInTheDocument());
-    expect(screen.getByText('Estimated Market Value')).toBeInTheDocument();
-    expect(screen.getByText('Asking vs value')).toBeInTheDocument();
+    expect(screen.getByText('Indicative market price')).toBeInTheDocument();
+    expect(screen.getByText('Asking price against it')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
 
     // Step 5 - the export.

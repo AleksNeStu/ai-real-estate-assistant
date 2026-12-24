@@ -325,7 +325,7 @@ class TestSendTestLetter:
 
         letter = mailer.send_email.call_args.kwargs
         assert letter["to_email"] == "test@test.com"
-        assert "alerty" in letter["subject"]
+        assert "Powiadomienia" in letter["subject"]
 
     @pytest.mark.asyncio
     async def test_a_deployment_without_mail_says_so(self, send):

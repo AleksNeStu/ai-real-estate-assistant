@@ -1424,9 +1424,6 @@
       "description": "Configure different AI models for different types of tasks. Each task type can use the model that fits it best.",
       "loading": "Loading preferences...",
       "loadFailed": "Failed to load preferences"
-    },
-    "providers": {
-      "supported": "OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Together AI, Fireworks AI, HuggingFace, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode, and Ollama (local)."
     }
   },
   "chat": {
@@ -1834,7 +1831,7 @@
       "back": "Back",
       "nextExport": "Next: Export Options",
       "executiveSummary": "Executive Summary",
-      "estimatedValue": "Estimated Market Value",
+      "estimatedValue": "Indicative market price",
       "range": "Range:",
       "confidenceScore": "Confidence Score",
       "confidenceHigh": "High",
@@ -1859,7 +1856,7 @@
       "reportTitle": "CMA · {subject}",
       "report": "the report",
       "prepared": "prepared {date}",
-      "askingVsValue": "Asking vs value",
+      "askingVsValue": "Asking price against it",
       "summary": "Based on {count} comparable properties, adjusted for size, age and floor. Not a formal appraisal.",
       "similarity": "similarity",
       "inventoryDays": "Days on the market",
@@ -3147,15 +3144,15 @@
         "descriptionAddress": "Name the city and the street, and the register answers with what people actually paid there — the estimate, the sales it rests on and their dates."
       },
       "register": {
-        "estimate": "Estimated value",
+        "estimate": "Indicative price",
         "medianPerSqm": "Median per m²",
         "comparisonArea": "Comparison area",
         "sample": "Sales used",
         "sampleCount": "{count, plural, one {# registered sale} other {# registered sales}}",
         "period": "Period",
         "confidence": "Confidence",
-        "sales": "The sales behind the estimate",
-        "noEstimate": "Not enough registered sales to estimate a value."
+        "sales": "The sales behind the price",
+        "noEstimate": "Not enough registered sales to give a price."
       },
       "registerSource": "RCN · Rejestr Cen Nieruchomości — official notarial prices",
       "page": {
@@ -3165,7 +3162,9 @@
         "basis": "{count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices.",
         "noAnswerBody": "Fewer than five registered sales could be found for this address — too few to price it. The sales are listed; the estimate is withheld.",
         "notFoundTitle": "Valuation not found",
-        "backToForm": "Value another address"
+        "backToForm": "Value another address",
+        "unknownBody": "The register gave fewer than five comparable sales for this address, so there is no price.",
+        "unknownHint": "Check the spelling, with the Polish letters. {silent} of {counties} counties publish their sales without the town, and a flat there cannot be analysed."
       },
       "link": {
         "title": "A link to this answer",
@@ -3192,7 +3191,27 @@
         "sales": "Sales used",
         "period": "Period"
       },
-      "crumb": "Valuation"
+      "crumb": "Valuation",
+      "notes": {
+        "secondary": "Secondary market only.",
+        "everyMarket": "Every registered sale was used, new flats included.",
+        "widened": "Too few recent sales, so the comparison reaches back {wider} months.",
+        "none": "The register has no sales for {place}.",
+        "noDistrict": "{place} has no district called {district}.",
+        "noCity": "The address does not name a city.",
+        "thin": "Only {count, plural, one {# sale was} other {# sales were}} found, so the price is a rough one.",
+        "tooFew": "Only {count, plural, one {# registered sale was} other {# registered sales were}} found. That is too few for a price.",
+        "noStreetSales": "No flat was sold on this street in that time, so the comparison is the whole city.",
+        "fewStreetSales": "Only {count, plural, one {# sale} other {# sales}} on this street, so the comparison is the whole city.",
+        "similarSize": "Flats of a similar size, {band}.",
+        "everySize": "Too few flats of a similar size were sold here, so the comparison takes every size.",
+        "rooms": "Flats with {rooms, plural, one {# room} other {# rooms}}.",
+        "noStreets": "The register publishes the sales of this place without a street, so the comparison is the whole city.",
+        "mostRecent": "The figure is worked out from the most recent sales.",
+        "severalTowns": "Several towns are called {city}. This is the one with the most sales: {place}.",
+        "county": "{county} county, {voivodeship}",
+        "ownPrice": "Read from the asking price of this listing. No registered sale was compared."
+      }
     },
     "usage": {
       "title": "Usage Dashboard",
@@ -3340,7 +3359,19 @@
         "openIssues": "Open issues",
         "notMeasured": "not measured"
       },
-      "footer": "Collected by scripts/metrics/collect_metrics.py — it reads the registry, the deployment index and the repository's own folders, then writes the numbers down. Run it again and the numbers move with the code."
+      "footer": "Collected by scripts/metrics/collect_metrics.py — it reads the registry, the deployment index and the repository's own folders, then writes the numbers down. Run it again and the numbers move with the code.",
+      "accuracy": {
+        "title": "How accurate the price analysis is",
+        "description": "We priced real sales of the last nine months as if they had not happened yet, each from the deeds before its day, and compared the answer with the price that was paid. This is the full analysis of the agent's workspace. The quick answer on the valuation page is a plainer sum and was not tested this way.",
+        "error": "Half of the estimates were within",
+        "within20": "Estimates within 20% of the price",
+        "warsaw": "Warsaw: half were within",
+        "krakow": "Kraków: half were within",
+        "largest": "The least accurate county: half were within",
+        "tested": "Sales tested",
+        "counties": "Counties with enough sales to test",
+        "link": "The method, and the figures of every county"
+      }
     },
     "agentAnalytics": {
       "title": "Agent Analytics",
@@ -4107,8 +4138,8 @@
   },
   "seo": {
     "structuredData": {
-      "description": "Open-source conversational AI platform for property search and market analytics. Built with FastAPI, Next.js, and ChromaDB.",
-      "keywords": "real estate,property search,AI,chatbot,conversational AI",
+      "description": "Open-source price analysis from Poland's register of notarial sales, property search in a conversation, and a workspace for estate agents. Built with FastAPI, Next.js and ChromaDB.",
+      "keywords": "price analysis,estate agency,real estate,property search,AI,Poland",
       "languages": {
         "en": "English",
         "pl": "Polish",
@@ -4157,20 +4188,8 @@
   },
   "landing": {
     "hero": {
-      "title": "Find the flat you want — and the numbers.",
-      "body": "Describe the home you want. The assistant turns your sentence into filters, shows the matches on a map and runs the numbers in the chat.",
-      "placeholder": "Describe the property you are looking for",
-      "ctaSearch": "Search the live demo",
-      "ctaAssistant": "Ask the assistant",
-      "ctaHosted": "Get the hosted version",
-      "ctaTalk": "Talk to us",
-      "demoNote": "The demo answers with a model we pay for, so exploring costs nothing: no signup, no keys.",
-      "statLanguagesLabel": "interface languages",
-      "statProvidersLabel": "AI model providers, or a local model",
-      "statLive": "live",
-      "statLiveLabel": "assistant, no signup",
-      "statNoKeys": "0",
-      "statNoKeysLabel": "accounts or keys to try it",
+      "title": "A price analysis the seller can work out again.",
+      "body": "For small estate agencies in Poland. Up to 20 registered sales most like the flat, each with its date, area and price. Their middle price per square metre times the area is the indicative price.",
       "instrumentParsed": "Filters found:",
       "instrumentOpenAll": "Open all {count}",
       "instrumentNote": "Seeded demo catalogue, not real listings",
@@ -4183,16 +4202,19 @@
       "instrumentFailed": "The live catalogue did not answer. Open the search to try again.",
       "instrumentEmpty": "Nothing in the catalogue matches this question right now.",
       "matchesShown": "{shown} of {count} matches",
-      "instrumentAssumption": "≈/mo: {down}% down, {years} years, {rate}% rate"
-    },
-    "chips": {
-      "1": "Apartment with a balcony in Kraków under 700k",
-      "2": "Family house with garden, Warsaw",
-      "3": "Studio near city center, Wrocław",
-      "4": "Investment property, Gdańsk, ROI > 5%",
-      "5": "Compare mortgage options for 400k",
-      "6": "Pet-friendly rentals under 3000 PLN/mo",
-      "label": "Try one of these:"
+      "instrumentAssumption": "≈/mo: {down}% down, {years} years, {rate}% rate",
+      "city": "City",
+      "street": "Street",
+      "area": "Area, m²",
+      "cta": "See what was paid there",
+      "quick": "Opens a quick answer: the middle price of similar sales, free and without an account. The full analysis with a PDF is in the agent's workspace, with a free account.",
+      "limit": "It is not an appraisal by a licensed valuer. {silent} of {counties} counties publish their sales without the town, and a flat there cannot be analysed.",
+      "searchLink": "Looking for a flat? Describe it",
+      "accuracyTitle": "How accurate the full analysis is",
+      "accuracyError": "half of the estimates were at least this close to the price that was paid",
+      "accuracySales": "real sales it was tested on",
+      "accuracyCounties": "counties they come from",
+      "accuracyHow": "How it was measured"
     },
     "features": {
       "1": {
@@ -4225,24 +4247,26 @@
         "text": "Agents and their listings, with a contact form and viewing requests.",
         "route": "/agents"
       },
-      "title": "One assistant for the whole property question.",
-      "body": "Each line opens the part of the demo it describes. All six work without an account."
+      "title": "What an agency gets for free.",
+      "body": "Each line opens the part of the demo it describes. The first two need a free account, the others need none.",
+      "7": {
+        "title": "Price analysis",
+        "text": "Up to 20 registered sales most like the flat, every one of them listed, and a PDF under your own letterhead. The seller opens it from a link.",
+        "route": "/workspace/valuations"
+      },
+      "8": {
+        "title": "The agent's workspace",
+        "text": "Your own listings with photos, your clients, what is due today, matching, shortlists behind a link, and an agency with roles.",
+        "route": "/workspace"
+      }
     },
     "data": {
       "title": "Data and coverage, as of today.",
-      "body": "The engine is not tied to a country. Listings you bring (a CSV or XLSX import, a registered data source, your own database) are searched, mapped and priced in their own currency, anywhere. The demo serves a seeded Polish catalogue, and the first live provider integration is Polish; the rest of the EU, the UK and the US are next in line.",
+      "body": "Listings you bring (a CSV or XLSX import, a data source, your own database) are searched, mapped and priced in their own currency. The prices that were paid come from Poland's public register. The demo has a seeded catalogue to browse.",
       "noLiveFeed": "No live feed runs on this demo.",
       "catalogueTitle": "Demo catalogue",
       "catalogueSummary": "{count} properties · {agents} agents",
       "catalogueNote": "Counts per city in the seeded catalogue.",
-      "coverageTitle": "Coverage by region",
-      "coverageAsOf": "as of today",
-      "coverageRegion": "Region",
-      "coverageYours": "Your data",
-      "coverageLive": "Live provider",
-      "coverageWorks": "works",
-      "coveragePlanned": "planned",
-      "coverageNote": "10 interface languages · every price in the currency of its own listing · the demo catalogue is in zł.",
       "adaptersTitle": "Enrichment adapters",
       "adaptersNote": "Country-agnostic: they run on any coordinates.",
       "adapters": [
@@ -4252,20 +4276,11 @@
         "Transport",
         "Air quality"
       ],
-      "regions": {
-        "poland": "Poland",
-        "eu": "European Union",
-        "uk": "United Kingdom",
-        "us": "United States",
-        "elsewhere": "Anywhere else"
-      },
-      "regionSubs": {
-        "poland": "the demo catalogue",
-        "eu": "DE · ES · IT · PT · FR · …",
-        "elsewhere": "a data source away"
-      },
       "failed": "The catalogue did not answer, so its numbers are not shown.",
-      "mapLabel": "Poland with the number of demo listings in each city"
+      "mapLabel": "Poland with the number of demo listings in each city",
+      "registerTitle": "What the price register covers",
+      "registerTown": "counties that name the town, so a flat there can be analysed",
+      "registerSilent": "counties that publish their sales without the town, so it cannot"
     },
     "exits": {
       "run": {
@@ -4282,15 +4297,7 @@
         "copied": "Copied"
       },
       "hosted": {
-        "badge": "in development",
-        "title": "Move to the hosted tier",
-        "body": "PropVector AI runs the same engine for you: managed, live listing feeds across many countries, alerts against them, the AI CRM with bi-directional sync, connectors, SSO, white-label and SLAs.",
-        "priceFree": "Free",
-        "pricePro": "Pro",
-        "priceEnterprise": "Enterprise",
-        "priceCustom": "custom",
-        "pricePerMonth": "{price}/mo",
-        "priceCaption": "PropVector AI pricing",
+        "body": "PropVector AI is planned, and nothing can be bought yet.",
         "waitlistLabel": "E-mail for the PropVector AI launch",
         "waitlistPlaceholder": "you@company.com",
         "waitlistSubmit": "Notify me",
@@ -4299,7 +4306,8 @@
         "waitlistSuccess": "Noted. One e-mail when PropVector AI launches.",
         "waitlistNote": "Or read more at",
         "link": "propvectorai.com",
-        "waitlistNoteNoMail": "Noted. The address is stored on this deployment; no e-mail is sent from here."
+        "waitlistNoteNoMail": "Noted. The address is stored on this deployment; no e-mail is sent from here.",
+        "waitlistHintNoMail": "The address is stored on this deployment; no e-mail is sent from here."
       },
       "studio": {
         "badge": "NestLab Tech",
@@ -4315,34 +4323,52 @@
       "body": "Collaboration, not a locked door. The repository stays complete enough to run, read, extend and put in front of your own users, and suggestions are welcome as issues."
     },
     "compare": {
-      "title": "What is in this repository, and what the hosted tier adds.",
-      "body": "Accounts, favourites and saved searches are not a paid feature: they are in the code and need an account. The hosted tier sells running it, live data, and the enterprise pieces.",
+      "title": "What is free, and what the hosted plan will add.",
+      "body": "Everything in the left column is in the code today. The hosted plan has all of it, and the six planned lines at the end.",
       "legendInRepo": "In this repo",
       "legendAccount": "In this repo: needs an account",
       "legendKey": "In this repo: needs your own key",
-      "legendHosted": "PropVector AI only",
+      "legendHosted": "PropVector AI only, planned",
       "columnCapability": "Capability",
       "columnRepo": "This repository",
       "columnHosted": "PropVector AI",
       "caption": "Capability comparison: this repository against PropVector AI",
-      "noteRight": "Tiers reflect the public roadmap and may move before launch.",
+      "noteRight": "The hosted plan is planned. What it holds and what it costs may change before it opens.",
       "rows": [
         {
-          "cap": "Conversational Q&A, search, maps, the toolbelt",
+          "cap": "Search, chat, maps and the calculators",
           "repo": "In this repo",
           "repoState": "inRepo",
           "pv": "Included"
         },
         {
-          "cap": "Seeded demo catalogue (Poland)",
+          "cap": "The price register of all Poland",
           "repo": "In this repo",
           "repoState": "inRepo",
           "pv": "Included"
         },
         {
-          "cap": "Vector search (ChromaDB) over your own data",
-          "repo": "In this repo",
-          "repoState": "inRepo",
+          "cap": "Price analysis with every deed and a PDF",
+          "repo": "Needs an account",
+          "repoState": "account",
+          "pv": "Included"
+        },
+        {
+          "cap": "The agent's workspace: listings with photos, clients, Today, matching, shortlists behind a link",
+          "repo": "Needs an account",
+          "repoState": "account",
+          "pv": "Included"
+        },
+        {
+          "cap": "An agency with roles",
+          "repo": "Needs an account",
+          "repoState": "account",
+          "pv": "Included"
+        },
+        {
+          "cap": "Favourites, saved searches, alerts",
+          "repo": "Needs an account",
+          "repoState": "account",
           "pv": "Included"
         },
         {
@@ -4352,52 +4378,46 @@
           "pv": "Included"
         },
         {
-          "cap": "Cloud LLMs (19 providers) · local Ollama needs none",
+          "cap": "Your own model keys, or a local model without a key",
           "repo": "Needs your own key",
           "repoState": "key",
-          "pv": "Managed"
-        },
-        {
-          "cap": "Accounts, favourites, saved searches, price alerts",
-          "repo": "Needs an account",
-          "repoState": "account",
           "pv": "Included"
         },
         {
-          "cap": "Documents vault, leads board, usage, agent analytics",
-          "repo": "Needs an account",
-          "repoState": "account",
-          "pv": "Included"
-        },
-        {
-          "cap": "Live listing feed (Poland first; EU, UK, US planned)",
+          "cap": "Listing descriptions made only of the facts on the card",
           "repo": "—",
           "repoState": "hosted",
-          "pv": "Managed, many countries"
+          "pv": "Planned"
         },
         {
-          "cap": "Enrichment pipeline (POI, safety, noise, transport, air)",
-          "repo": "Needs your own key",
-          "repoState": "key",
-          "pv": "Managed"
-        },
-        {
-          "cap": "AI CRM: drip campaigns, pipeline automation",
+          "cap": "A check of a listing before it is published",
           "repo": "—",
           "repoState": "hosted",
-          "pv": "Pro / Enterprise"
+          "pv": "Planned"
         },
         {
-          "cap": "CRM connectors (HubSpot, Pipedrive), SSO",
+          "cap": "A weekly report for the seller",
           "repo": "—",
           "repoState": "hosted",
-          "pv": "Enterprise"
+          "pv": "Planned"
         },
         {
-          "cap": "White-label and a support contract",
+          "cap": "A search and an enquiry form for the agency's own website",
           "repo": "—",
           "repoState": "hosted",
-          "pv": "Enterprise (custom)"
+          "pv": "Planned"
+        },
+        {
+          "cap": "An MCP server over the agency's listings and the register",
+          "repo": "—",
+          "repoState": "hosted",
+          "pv": "Planned"
+        },
+        {
+          "cap": "Many agencies on one installation, run for you",
+          "repo": "—",
+          "repoState": "hosted",
+          "pv": "Planned"
         }
       ]
     },
@@ -4405,7 +4425,7 @@
       "title": "Who is behind it.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "The hosted version of this project, in development: live listing feeds, AI CRM, enterprise tiers.",
+        "body": "The hosted version of this project, planned: the same engine, run for you.",
         "url": "propvectorai.com"
       },
       "nestlab": {
@@ -4432,21 +4452,21 @@
       "q2": "Does it cost anything to try?",
       "a2": "No. The demo needs no account and no key. To run your own, you bring a key from any of 19 providers, or use a local Ollama; the app falls back to the next provider when one fails.",
       "q3": "What is the difference to the hosted version?",
-      "a3": "The engine is the same, and accounts, saved searches and alerts are here for free. The hosted version is in development. It will add live listing feeds, many agencies on one installation, CRM sync and SSO.",
+      "a3": "The engine is the same, and everything in this repository stays free: the price analysis, the agent's workspace, the agency, the alerts. The hosted version is planned. It adds listing descriptions made only of the facts on the card, a check of a listing before it is published, a weekly report for the seller, a search and an enquiry form for the agency's own website, an MCP server, and many agencies on one installation that we run for you.",
       "q4": "Which languages?",
-      "a4": "Nine in the interface: English, Polish, Russian, German, Spanish, Italian, Portuguese, Turkish and Ukrainian. The documentation is English-first.",
+      "a4": "Ten in the interface: English, Polish, Russian, German, French, Spanish, Italian, Portuguese, Turkish and Ukrainian. The documentation is English-first.",
       "q5": "Where does my data go?",
       "a5": "On a deployment you run, your listings stay on your own volume (SQLite plus a ChromaDB index), behind your own authentication. The question you type goes to the model provider you chose, or stays on your machine with a local Ollama. On the public demo it goes to the hosted model that answers it.",
       "q6": "Can I use it commercially?",
-      "a6": "MIT. Fork it, change it, ship it. The hosted version is the commercial path for teams that want the managed pieces instead of running the stack.",
+      "a6": "Yes. The licence is MIT: fork it, change it, ship it. The hosted version is planned for agencies that would rather not run it themselves.",
       "q7": "Is the live demo real?",
-      "a7": "The live demo answers with a real language model (the visitor may choose the provider among the ones the deployment offers, grouped by region) and its valuation comes from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every estimate shows the comparable sales, the period and the comparison area behind it. The seeded catalogue is the browse surface, not a live listing feed.",
-      "q8": "How is it different from Zillow, Rightmove, or Idealista?",
-      "a8": "It is AI-first and conversational rather than filter-first. The natural-language interface, hybrid semantic + keyword search, multi-provider LLM fallback chain, and self-hostable MIT-licensed stack make it a developer-friendly alternative for building custom property experiences."
+      "a7": "Yes. A real language model answers (you choose the provider among the ones the deployment offers), and the prices come from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every answer shows the comparable sales, the period and the area behind it. The listings are a seeded catalogue for browsing, not a live listing feed.",
+      "q8": "How is it different from a property portal?",
+      "a8": "A portal shows what sellers ask. This shows what buyers paid, taken from notarial deeds, and lists the sales behind every number. You also search by describing the home in a sentence, and all of it runs on your own server under the MIT licence."
     },
     "footer": {
       "brand": "PropVector AI Demo",
-      "tagline": "The public PropVector AI Demo — open source and self-hostable. Built by NestLab Tech; the full product is PropVector AI at propvectorai.com.",
+      "tagline": "The public demo of PropVector AI: open source, and yours to run. Built by NestLab Tech. The hosted version at propvectorai.com is planned.",
       "licenceLabel": "licence",
       "licence": "MIT",
       "product": "Product",
@@ -4502,7 +4522,8 @@
         }
       },
       "matchesOnMap": "{count, plural, one {# match} other {# matches}} · the first {mapped} on the map",
-      "mapLabel": "Kraków with the price of each mapped match"
+      "mapLabel": "Kraków with the price of each mapped match",
+      "question": "Apartment with a balcony in Kraków under 700k"
     },
     "beforeAfter": {
       "title": "Before, and with the assistant.",
@@ -4530,8 +4551,8 @@
       }
     },
     "finalCta": {
-      "title": "Ask your first question.",
-      "body": "No account, no key, no install - the demo answers in your browser."
+      "title": "Try it on an address you know.",
+      "body": "If you remember what a flat there sold for, you can check the answer. No account, no key, no install."
     },
     "evidence": {
       "title": "What flats actually sold for.",
@@ -4543,12 +4564,16 @@
       "source": "RCN · Rejestr Cen Nieruchomości"
     },
     "plans": {
-      "title": "Free to run. Hosted when you want it run for you.",
-      "body": "The engine is one and the same. The free plan is the whole repository; the paid ones add live data and the work of running it.",
+      "title": "Free to run yourself. A hosted version is planned.",
+      "body": "The free plan is this whole repository. The hosted plan is the same engine, run for you, with six things on top. It is not on sale yet.",
       "available": "available now",
-      "free": "The whole engine on your own machine, with your own model keys: search, chat, valuation, tools, accounts and alerts.",
-      "pro": "We run it for you, with live listing feeds, more countries and the AI CRM.",
-      "enterprise": "SSO, white-label, CRM connectors and an SLA, by agreement."
+      "free": "The whole engine on your own server: search, chat with your own model keys, the price register of all Poland, price analysis with a PDF, the agent's workspace, an agency with roles, and alerts.",
+      "caption": "The two plans",
+      "planned": "planned",
+      "freeName": "Free",
+      "hostedName": "PropVector AI",
+      "year": "a month, or {price} a month when a year is paid at once",
+      "hosted": "The same, run for you, for an agency of up to {people} people. The first {days} days are free."
     }
   },
   "shell": {
@@ -4726,7 +4751,7 @@
     "notNow": "Not now",
     "kept": "After you sign in you come back to this page.",
     "plan": "Account - free",
-    "proPrice": "Hosted Pro: {price}/mo (planned)."
+    "hostedPrice": "The hosted plan is planned at {monthly} a month, {yearly} when a year is paid."
   },
   "designStates": {
     "notFound": {
@@ -5380,9 +5405,9 @@
     "emptyHint": "Ask the agent who sent it what is new."
   },
   "valuationReport": {
-    "title": "Valuation from registered sales",
-    "flat": "{area} m² flat, valued on {day}",
-    "estimate": "Estimate",
+    "title": "Analysis of registered sale prices",
+    "flat": "{area} m² flat, as of {day}",
+    "estimate": "Indicative price",
     "range": "Range",
     "perSqm": "Per square metre",
     "tooFew": "Not enough data",
@@ -5410,7 +5435,7 @@
     "distance": "{metres} m away",
     "each": "{price} per m²",
     "source": "Source: Rejestr Cen Nieruchomości, the public register of prices from notarial deeds. Distances are in a straight line.",
-    "notice": "This is information about the market and not an appraisal by a certified valuer (operat szacunkowy). It does not see the condition of the flat.",
+    "notice": "This lists the prices that were paid. It is not an appraisal by a certified valuer (operat szacunkowy) and does not state the value of the property. It does not see the condition of the flat.",
     "download": "Download the PDF",
     "missing": "This link does not open a valuation.",
     "missingHint": "It was turned off. Ask the agent who sent it for a new one.",

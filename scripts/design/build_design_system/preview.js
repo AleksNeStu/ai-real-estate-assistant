@@ -473,7 +473,7 @@ function primitivePreviews() {
       h(
         'div',
         { className: 'flex gap-8' },
-        h(statTile.StatTile, { value: '$29', label: 'Pro, per month' }),
+        h(statTile.StatTile, { value: '€22', label: 'hosted, per month', hint: 'planned' }),
         h(statTile.StatTile, { value: '826 919', label: 'notarial deeds', hint: 'Poland · 2026' })
       ),
   });

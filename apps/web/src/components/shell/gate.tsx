@@ -7,7 +7,8 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { buttonVariants } from '@/components/ui/button';
-import { formatPlanAmount, PLANS } from '@/lib/plans';
+import { formatPrice } from '@/lib/format';
+import { PLANS } from '@/lib/plans';
 import { pageShellClass } from '@/components/ui/page-shell';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/layout/route-loading';
@@ -75,7 +76,10 @@ export function AccountGate({ route, children }: AccountGateProps) {
   // read an API error instead of the state of the deployment.
   if (!capabilities.auth.jwt_enabled) {
     return (
-      <div className={cn(pageShellClass('page', true), 'flex flex-col gap-6')} data-testid="gate-no-accounts">
+      <div
+        className={cn(pageShellClass('page', true), 'flex flex-col gap-6')}
+        data-testid="gate-no-accounts"
+      >
         <PageHeader
           title={t('noAccounts.title')}
           description={t('noAccounts.description')}
@@ -103,20 +107,25 @@ export function AccountGate({ route, children }: AccountGateProps) {
   // with the same weight as the ways in: "not now" is an answer, not a
   // footnote.
   const notNowHref = `/${locale}/search`;
-  const accountPrice = formatPlanAmount(PLANS.free) ?? '';
-  const proPrice = t('proPrice', { price: formatPlanAmount(PLANS.pro) ?? '' });
+  const { free, hosted } = PLANS;
+  const accountPrice = formatPrice(free.monthly, free.currency, locale);
+  const hostedPrice = t('hostedPrice', {
+    monthly: formatPrice(hosted.monthly, hosted.currency, locale),
+    yearly: formatPrice(hosted.yearly, hosted.currency, locale),
+  });
   const have = t.raw('have.items');
   const haveItems = Array.isArray(have) ? (have as string[]) : [];
 
   return (
-    <div className={cn(pageShellClass('page', true), 'grid grid-cols-1 content-start items-start gap-14 lg:grid-cols-[minmax(0,1fr)_420px]')}>
+    <div
+      className={cn(
+        pageShellClass('page', true),
+        'grid grid-cols-1 content-start items-start gap-14 lg:grid-cols-[minmax(0,1fr)_420px]'
+      )}
+    >
       <div className="flex flex-col gap-5">
-        <h1 className="m-0 text-section font-semibold">
-          {copy?.title}
-        </h1>
-        <p className="m-0 max-w-xl text-body text-muted-foreground">
-          {copy?.what}
-        </p>
+        <h1 className="m-0 text-section font-semibold">{copy?.title}</h1>
+        <p className="m-0 max-w-xl text-body text-muted-foreground">{copy?.what}</p>
 
         <div className="flex max-w-xl flex-col gap-2">
           <h2 className="m-0 text-label font-medium text-foreground">{t('have.title')}</h2>
@@ -160,15 +169,12 @@ export function AccountGate({ route, children }: AccountGateProps) {
           {t('afterSignIn')}
         </div>
         {items.map((item) => (
-          <div
-            key={item}
-            className="border-b border-border px-3.5 py-2.75 text-app"
-          >
+          <div key={item} className="border-b border-border px-3.5 py-2.75 text-app">
             {item}
           </div>
         ))}
         <p className="m-0 px-3.5 py-3 text-label text-muted-foreground">
-          {t('note', { link: 'PropVector AI' })} {proPrice}
+          {t('note', { link: 'PropVector AI' })} {hostedPrice}
         </p>
       </div>
     </div>

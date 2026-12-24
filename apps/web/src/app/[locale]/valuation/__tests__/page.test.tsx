@@ -117,7 +117,7 @@ describe('ValuationPage — the by-address mode', () => {
     fillAddressMode();
 
     await waitFor(() => expect(screen.getByTestId('register-valuation')).toBeInTheDocument());
-    expect(screen.getByText('Estimated value')).toBeInTheDocument();
+    expect(screen.getByText('Indicative price')).toBeInTheDocument();
     expect(screen.getByText('Topolowa, Kraków')).toBeInTheDocument();
     expect(screen.getByText('3 registered sales')).toBeInTheDocument();
     expect(screen.getByText('2026-03-16 → 2026-08-27')).toBeInTheDocument();

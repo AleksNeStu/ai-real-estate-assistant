@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { PRIVACY, TERMS } from '@/lib/legal';
+import { PRIVACY, privacyDocument, TERMS } from '@/lib/legal';
 
 import { generateMetadata as privacyMetadata } from '../../privacy/page';
 import { generateMetadata as termsMetadata } from '../../terms/page';
@@ -38,7 +38,7 @@ describe('the privacy policy', () => {
         expect.stringMatching(/stored/i),
         expect.stringMatching(/where/i),
         expect.stringMatching(/who can read/i),
-      ]),
+      ])
     );
   });
 
@@ -59,15 +59,11 @@ describe('the privacy policy', () => {
   it('names the buyer memory', () => {
     const headings = PRIVACY.sections.map((section) => section.heading);
 
-    expect(headings).toEqual(
-      expect.arrayContaining([expect.stringMatching(/buyer memory/i)]),
-    );
+    expect(headings).toEqual(expect.arrayContaining([expect.stringMatching(/buyer memory/i)]));
   });
 
   it('says what the buyer memory is, where it belongs and how long it is kept', () => {
-    const section = PRIVACY.sections.find(
-      (candidate) => /buyer memory/i.test(candidate.heading),
-    );
+    const section = PRIVACY.sections.find((candidate) => /buyer memory/i.test(candidate.heading));
 
     expect(section).toBeDefined();
     const text = [...(section?.paragraphs ?? []), ...(section?.points ?? [])]
@@ -79,19 +75,45 @@ describe('the privacy policy', () => {
     expect(text).toContain('kept');
   });
 
+  it('says that a question is stored without an account, and for how long', () => {
+    const text = (heading: string) =>
+      PRIVACY.sections.find((section) => section.heading === heading)?.paragraphs.join(' ');
+
+    expect(text('What you create yourself')).toMatch(
+      /questions you ask the assistant are stored too, with or without an account/i
+    );
+    expect(text('How long it is kept')).toMatch(/conversation.*30 days after its last message/i);
+    expect(text('Your choices')).toMatch(/deletion.*takes.*conversations with it/i);
+  });
+
+  it('carries the date of its last change, with an operator declared too', () => {
+    const before = process.env.OPERATOR_NAME;
+    process.env.OPERATOR_NAME = 'Example Studio';
+    process.env.OPERATOR_EMAIL = 'office@example.com';
+    try {
+      const page = privacyDocument();
+      expect(page.sections.length).toBe(PRIVACY.sections.length + 1);
+      expect(page.updated).toBe(PRIVACY.updated);
+    } finally {
+      if (before === undefined) delete process.env.OPERATOR_NAME;
+      else process.env.OPERATOR_NAME = before;
+      delete process.env.OPERATOR_EMAIL;
+    }
+  });
+
   it('says what the memory steers, and only what it steers', () => {
     // The memory is read back into the answers AND it steers what the buyer
     // is shown: the search applies it, a ruled-out area is not returned.
     // A policy must not promise what the product does not do - and it must
     // not hide what it does.
-    const section = PRIVACY.sections.find(
-      (candidate) => /buyer memory/i.test(candidate.heading),
-    );
+    const section = PRIVACY.sections.find((candidate) => /buyer memory/i.test(candidate.heading));
     const privacyText = [...(section?.paragraphs ?? []), ...(section?.points ?? [])]
       .join(' ')
       .toLowerCase();
 
-    const termsSection = TERMS.sections.find((candidate) => /buyer memory/i.test(candidate.heading));
+    const termsSection = TERMS.sections.find((candidate) =>
+      /buyer memory/i.test(candidate.heading)
+    );
     const termsText = [...(termsSection?.paragraphs ?? []), ...(termsSection?.points ?? [])]
       .join(' ')
       .toLowerCase();
@@ -111,7 +133,7 @@ describe('the terms of use', () => {
       expect.arrayContaining([
         expect.stringMatching(/what this is/i),
         expect.stringMatching(/advice/i),
-      ]),
+      ])
     );
   });
 

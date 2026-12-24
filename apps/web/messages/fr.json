@@ -1422,9 +1422,6 @@
       "description": "Configurez des modèles d’IA différents selon le type de tâche. Chaque type de tâche peut utiliser le modèle qui lui convient le mieux.",
       "loading": "Chargement des préférences...",
       "loadFailed": "Échec du chargement des préférences"
-    },
-    "providers": {
-      "supported": "OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Together AI, Fireworks AI, HuggingFace, Groq, Mistral, Qwen, ZAI, Moonshot, OpenCode et Ollama (local)."
     }
   },
   "chat": {
@@ -4154,20 +4151,6 @@
   },
   "landing": {
     "hero": {
-      "title": "Trouvez l’appartement que vous voulez, et les chiffres.",
-      "body": "Décrivez le logement que vous voulez. L’assistant transforme votre phrase en filtres, affiche les résultats sur une carte et fait les calculs dans la discussion.",
-      "placeholder": "Décrivez le bien que vous cherchez",
-      "ctaSearch": "Chercher dans la démo en ligne",
-      "ctaAssistant": "Demander à l’assistant",
-      "ctaHosted": "Obtenir la version hébergée",
-      "ctaTalk": "Nous contacter",
-      "demoNote": "La démo répond avec un modèle que nous payons : l’explorer ne coûte rien, sans inscription ni clé.",
-      "statLanguagesLabel": "langues d’interface",
-      "statProvidersLabel": "fournisseurs de modèles d’IA, ou un modèle local",
-      "statLive": "en ligne",
-      "statLiveLabel": "assistant, sans inscription",
-      "statNoKeys": "0",
-      "statNoKeysLabel": "compte ou clé pour l’essayer",
       "instrumentParsed": "Filtres détectés :",
       "instrumentOpenAll": "Tout ouvrir ({count})",
       "instrumentNote": "Catalogue de démo généré, pas de vraies annonces",
@@ -4181,15 +4164,6 @@
       "instrumentEmpty": "Rien dans le catalogue ne correspond à cette question pour le moment.",
       "matchesShown": "{shown} résultats sur {count}",
       "instrumentAssumption": "≈/mois : apport {down} %, {years} ans, taux {rate} %"
-    },
-    "chips": {
-      "1": "Appartement avec balcon à Kraków à moins de 700k",
-      "2": "Maison familiale avec jardin, Varsovie",
-      "3": "Studio près du centre-ville, Wrocław",
-      "4": "Investissement locatif, Gdańsk, ROI > 5 %",
-      "5": "Comparer les prêts immobiliers pour 400k",
-      "6": "Locations acceptant les animaux à moins de 3000 PLN/mois",
-      "label": "Essayez l’un de ces exemples :"
     },
     "features": {
       "1": {
@@ -4221,25 +4195,14 @@
         "title": "Annuaire des agents",
         "text": "Les agents et leurs annonces, avec un formulaire de contact et des demandes de visite.",
         "route": "/agents"
-      },
-      "title": "Un seul assistant pour toute votre question immobilière.",
-      "body": "Chaque ligne ouvre la partie de la démo qu’elle décrit. Les six fonctionnent sans compte."
+      }
     },
     "data": {
       "title": "Données et couverture, à ce jour.",
-      "body": "Le moteur n’est pas lié à un pays. Les annonces que vous apportez (un import CSV ou XLSX, une source de données enregistrée, votre propre base de données) sont recherchées, cartographiées et affichées dans leur propre devise, partout. La démo propose un catalogue polonais généré, et la première intégration d’un fournisseur en direct est polonaise ; le reste de l’UE, le Royaume-Uni et les États-Unis sont les prochains sur la liste.",
       "noLiveFeed": "Aucun flux en direct ne fonctionne sur cette démo.",
       "catalogueTitle": "Catalogue de démo",
       "catalogueSummary": "{count} biens · {agents} agents",
       "catalogueNote": "Nombre par ville dans le catalogue généré.",
-      "coverageTitle": "Couverture par région",
-      "coverageAsOf": "à ce jour",
-      "coverageRegion": "Région",
-      "coverageYours": "Vos données",
-      "coverageLive": "Fournisseur en direct",
-      "coverageWorks": "fonctionne",
-      "coveragePlanned": "prévu",
-      "coverageNote": "10 langues d’interface · chaque prix dans la devise de sa propre annonce · le catalogue de démo est en zł.",
       "adaptersTitle": "Adaptateurs d’enrichissement",
       "adaptersNote": "Indépendants du pays : ils fonctionnent avec n’importe quelles coordonnées.",
       "adapters": [
@@ -4249,18 +4212,6 @@
         "Transports",
         "Qualité de l’air"
       ],
-      "regions": {
-        "poland": "Pologne",
-        "eu": "Union européenne",
-        "uk": "Royaume-Uni",
-        "us": "États-Unis",
-        "elsewhere": "Partout ailleurs"
-      },
-      "regionSubs": {
-        "poland": "le catalogue de démo",
-        "eu": "DE · ES · IT · PT · FR · …",
-        "elsewhere": "à une source de données près"
-      },
       "failed": "Le catalogue n’a pas répondu, ses chiffres ne sont donc pas affichés.",
       "mapLabel": "Carte de la Pologne avec le nombre d’annonces de démo dans chaque ville"
     },
@@ -4279,15 +4230,6 @@
         "copied": "Copié"
       },
       "hosted": {
-        "badge": "en développement",
-        "title": "Passer à l’offre hébergée",
-        "body": "PropVector AI fait tourner le même moteur pour vous : service géré, flux d’annonces en direct dans de nombreux pays, alertes sur ces flux, CRM IA avec synchronisation bidirectionnelle, connecteurs, SSO, marque blanche et SLA.",
-        "priceFree": "Gratuit",
-        "pricePro": "Pro",
-        "priceEnterprise": "Enterprise",
-        "priceCustom": "sur devis",
-        "pricePerMonth": "{price}/mois",
-        "priceCaption": "Tarifs de PropVector AI",
         "waitlistLabel": "E-mail pour le lancement de PropVector AI",
         "waitlistPlaceholder": "vous@entreprise.com",
         "waitlistSubmit": "Me prévenir",
@@ -4313,96 +4255,18 @@
     },
     "compare": {
       "title": "Ce que contient ce dépôt, et ce qu’ajoute l’offre hébergée.",
-      "body": "Les comptes, les favoris et les recherches enregistrées ne sont pas payants : ils sont dans le code et demandent un compte. L’offre hébergée vend l’exploitation, les données en direct et les briques destinées aux entreprises.",
       "legendInRepo": "Dans ce dépôt",
       "legendAccount": "Dans ce dépôt : compte requis",
       "legendKey": "Dans ce dépôt : votre propre clé requise",
-      "legendHosted": "PropVector AI uniquement",
       "columnCapability": "Fonctionnalité",
       "columnRepo": "Ce dépôt",
       "columnHosted": "PropVector AI",
-      "caption": "Comparaison des fonctionnalités : ce dépôt face à PropVector AI",
-      "noteRight": "Les offres suivent la feuille de route publique et peuvent évoluer avant le lancement.",
-      "rows": [
-        {
-          "cap": "Questions-réponses en discussion, recherche, cartes, boîte à outils",
-          "repo": "Dans ce dépôt",
-          "repoState": "inRepo",
-          "pv": "Inclus"
-        },
-        {
-          "cap": "Catalogue de démo généré (Pologne)",
-          "repo": "Dans ce dépôt",
-          "repoState": "inRepo",
-          "pv": "Inclus"
-        },
-        {
-          "cap": "Recherche vectorielle (ChromaDB) sur vos propres données",
-          "repo": "Dans ce dépôt",
-          "repoState": "inRepo",
-          "pv": "Inclus"
-        },
-        {
-          "cap": "Vos propres annonces, de tout pays (import CSV/XLSX, sources de données)",
-          "repo": "Compte requis",
-          "repoState": "account",
-          "pv": "Inclus"
-        },
-        {
-          "cap": "LLM dans le cloud (19 fournisseurs) · Ollama en local n’en demande aucune",
-          "repo": "Votre propre clé requise",
-          "repoState": "key",
-          "pv": "Géré"
-        },
-        {
-          "cap": "Comptes, favoris, recherches enregistrées, alertes de prix",
-          "repo": "Compte requis",
-          "repoState": "account",
-          "pv": "Inclus"
-        },
-        {
-          "cap": "Coffre-fort de documents, suivi des contacts, utilisation, statistiques des agents",
-          "repo": "Compte requis",
-          "repoState": "account",
-          "pv": "Inclus"
-        },
-        {
-          "cap": "Flux d’annonces en direct (la Pologne d’abord ; UE, Royaume-Uni, États-Unis prévus)",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Géré, nombreux pays"
-        },
-        {
-          "cap": "Pipeline d’enrichissement (points d’intérêt, sécurité, bruit, transports, air)",
-          "repo": "Votre propre clé requise",
-          "repoState": "key",
-          "pv": "Géré"
-        },
-        {
-          "cap": "CRM IA : campagnes de relance, automatisation du pipeline",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Pro / Enterprise"
-        },
-        {
-          "cap": "Connecteurs CRM (HubSpot, Pipedrive), SSO",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Enterprise"
-        },
-        {
-          "cap": "Marque blanche et contrat de support",
-          "repo": "—",
-          "repoState": "hosted",
-          "pv": "Enterprise (sur devis)"
-        }
-      ]
+      "caption": "Comparaison des fonctionnalités : ce dépôt face à PropVector AI"
     },
     "studio": {
       "title": "Qui est derrière.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "La version hébergée de ce projet, en développement : flux d’annonces en direct, CRM IA, offres pour les entreprises.",
         "url": "propvectorai.com"
       },
       "nestlab": {
@@ -4429,13 +4293,10 @@
       "q2": "L’essayer coûte-t-il quelque chose ?",
       "a2": "Non. La démo ne demande ni compte ni clé. Pour votre propre installation, vous apportez une clé de l’un des 19 fournisseurs, ou vous utilisez Ollama en local ; l’application passe au fournisseur suivant quand l’un échoue.",
       "q3": "Quelle est la différence avec la version hébergée ?",
-      "a3": "Le moteur est le même, et les comptes, les recherches enregistrées et les alertes sont ici gratuits. La version hébergée est en développement. Elle ajoutera des flux d’annonces en direct, plusieurs agences sur une même installation, la synchronisation CRM et le SSO.",
       "q4": "Quelles langues ?",
-      "a4": "Neuf dans l’interface : anglais, polonais, russe, allemand, espagnol, italien, portugais, turc et ukrainien. La documentation est d’abord en anglais.",
       "q5": "Où vont mes données ?",
       "a5": "Sur une installation que vous exploitez, vos annonces restent sur votre propre volume (SQLite et un index ChromaDB), derrière votre propre authentification. La question que vous tapez est envoyée au fournisseur de modèle que vous avez choisi, ou reste sur votre machine avec Ollama en local. Sur la démo publique, elle est envoyée au modèle hébergé qui y répond.",
       "q6": "Puis-je l’utiliser à des fins commerciales ?",
-      "a6": "MIT. Forkez-le, modifiez-le, publiez-le. La version hébergée est la voie commerciale pour les équipes qui préfèrent des briques gérées à l’exploitation de la pile technique.",
       "q7": "La démo en ligne est-elle réelle ?",
       "a7": "La démo en ligne répond avec un vrai modèle de langage (le visiteur peut choisir le fournisseur parmi ceux que propose l’installation, regroupés par région) et son estimation provient du registre officiel des prix des transactions notariées (Rejestr Cen Nieruchomości), gratuit de par la loi depuis le 13 février 2026 : chaque estimation montre les ventes comparables, la période et la zone de comparaison sur lesquelles elle repose. Le catalogue généré sert à la navigation, ce n’est pas un flux d’annonces en direct.",
       "q8": "En quoi est-il différent de Zillow, Rightmove ou Idealista ?",
@@ -4443,7 +4304,6 @@
     },
     "footer": {
       "brand": "Démo PropVector AI",
-      "tagline": "La démo publique de PropVector AI : open source et auto-hébergeable. Conçue par NestLab Tech ; le produit complet est PropVector AI sur propvectorai.com.",
       "licenceLabel": "licence",
       "licence": "MIT",
       "product": "Produit",
@@ -4526,10 +4386,6 @@
         }
       }
     },
-    "finalCta": {
-      "title": "Posez votre première question.",
-      "body": "Ni compte, ni clé, ni installation : la démo répond dans votre navigateur."
-    },
     "evidence": {
       "title": "À quels prix les appartements se sont réellement vendus.",
       "body": "Les portails montrent ce que demandent les vendeurs. Le registre officiel des prix notariés montre ce qu’ont payé les acquéreurs, et chaque chiffre ici indique sur combien de ventes il repose.",
@@ -4538,14 +4394,6 @@
       "sales": "{count} ventes",
       "link": "Estimer une adresse",
       "source": "RCN · Rejestr Cen Nieruchomości"
-    },
-    "plans": {
-      "title": "Gratuit à installer. Hébergé quand vous voulez qu’on le gère pour vous.",
-      "body": "Le moteur est le même. L’offre gratuite, c’est tout le dépôt ; les offres payantes ajoutent les données en direct et le travail d’exploitation.",
-      "available": "disponible dès maintenant",
-      "free": "Le moteur complet sur votre propre machine, avec vos propres clés de modèle : recherche, discussion, estimation, outils, comptes et alertes.",
-      "pro": "Nous le faisons tourner pour vous, avec des flux d’annonces en direct, davantage de pays et le CRM IA.",
-      "enterprise": "SSO, marque blanche, connecteurs CRM et SLA, sur accord."
     }
   },
   "shell": {
@@ -4708,8 +4556,7 @@
     },
     "notNow": "Pas maintenant",
     "kept": "Après la connexion, vous revenez sur cette page.",
-    "plan": "Compte - gratuit",
-    "proPrice": "Pro hébergé : {price}/mois (prévu)."
+    "plan": "Compte - gratuit"
   },
   "designStates": {
     "notFound": {

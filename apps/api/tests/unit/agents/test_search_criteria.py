@@ -1,5 +1,8 @@
 """The search reads the place, price, rooms, type and rent-or-sale from the text."""
 
+import json
+from pathlib import Path
+
 import pytest
 
 from agents.search_criteria import parse_search_query
@@ -28,6 +31,44 @@ def test_known_city_is_matched_to_the_catalogue_spelling(query, city):
     parsed = parse_search_query(query, CATALOGUE)
     assert parsed.city == city
     assert parsed.unmatched_location is None
+
+
+@pytest.mark.parametrize(
+    "city,said",
+    [
+        ("Warszawa", "w Warszawie"),
+        ("Łódź", "w Łodzi"),
+        ("Gdynia", "w Gdyni"),
+        ("Sopot", "w Sopocie"),
+        ("Białystok", "w Białymstoku"),
+        ("Częstochowa", "w Częstochowie"),
+        ("Katowice", "w Katowicach"),
+        ("Kielce", "w Kielcach"),
+        ("Zakopane", "w Zakopanem"),
+        ("Opole", "w Opolu"),
+        ("Toruń", "w Toruniu"),
+        ("Bydgoszcz", "w Bydgoszczy"),
+        ("Wrocław", "we Wrocławiu"),
+        ("Gliwice", "w Gliwicach"),
+        ("Zielona Góra", "w Zielonej Górze"),
+        ("Bielsko-Biała", "w Bielsku-Białej"),
+    ],
+)
+def test_a_city_is_found_the_way_a_sentence_says_it(city, said):
+    query = f"mieszkanie {said} do 500 tys. zł"
+    assert parse_search_query(query, [city, "Kraków"]).city == city
+    # And it is named when the catalogue does not hold it.
+    if city not in ("Zielona Góra", "Bielsko-Biała"):
+        assert parse_search_query(query, ["Kraków"]).unmatched_location
+
+
+@pytest.mark.parametrize(
+    "query", ["german kitchen", "opolskie okna", "radosny dom", "zielona kuchnia", "gorny taras"]
+)
+def test_a_word_that_only_begins_like_a_city_is_not_one(query):
+    catalogue = ["Opole", "Zielona Góra", "Kraków"]
+    parsed = parse_search_query(query, catalogue)
+    assert (parsed.city, parsed.unmatched_location) == (None, None)
 
 
 @pytest.mark.parametrize("query,place", [("berlin", "Berlin"), ("house in Madrid", "Madrid")])
@@ -61,6 +102,11 @@ def test_empty_catalogue_falls_back_to_the_analyzer_cities():
         ("300k-500k", 300_000, 500_000),
         ("over 300000", 300_000, None),
         ("below 1.2 mln", None, 1_200_000),
+        ("mieszkanie do 700 tys. zł", None, 700_000),
+        ("do 700 tysięcy złotych", None, 700_000),
+        ("do 1,5 miliona", None, 1_500_000),
+        ("квартира до 700 тыс. злотых", None, 700_000),
+        ("от 300 тысяч до 1 млн", 300_000, 1_000_000),
         ("apartment 65 m2 3 rooms", None, None),
         ("under 5 km from the centre", None, None),
     ],
@@ -118,3 +164,14 @@ def test_a_rent_sized_budget_stays_undecided():
 def test_an_explicit_rent_wins_over_the_budget_rule():
     parsed = parse_search_query("house for rent in Krakow under 500k", ["Kraków"])
     assert parsed.listing_type == "rent"
+
+
+@pytest.mark.parametrize("language", ["en", "pl", "ru"])
+def test_the_question_of_the_front_page_is_read_the_same_in_every_language(language):
+    messages = Path(__file__).parents[4] / "web" / "messages" / f"{language}.json"
+    question = json.loads(messages.read_text(encoding="utf-8"))["landing"]["walkthrough"][
+        "question"
+    ]
+    parsed = parse_search_query(question, CATALOGUE)
+    assert (parsed.city, parsed.max_price) == ("Kraków", 700_000)
+    assert (parsed.property_type, parsed.listing_type) == ("apartment", "sale")

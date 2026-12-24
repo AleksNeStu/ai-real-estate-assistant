@@ -28,11 +28,10 @@ so:
 - [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
 - [ ] Documentation update
 
-## CE Compliance
+## What fits this repository
 
-- [ ] No Pro/Enterprise-only features introduced in CE code paths
-- [ ] New connectors added to correct allowlist section (`mcp/config/mcp_allowlist.yaml`)
-- [ ] Edition gating respected (CE features freely accessible, Pro/Enterprise gated)
+- [ ] Works without a paid API key or proprietary data
+- [ ] New connectors added to the right section of the allowlist (`apps/api/config/mcp_allowlist.yaml`)
 
 ## Checklist
 

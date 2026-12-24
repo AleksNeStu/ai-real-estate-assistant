@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { formatPrice, priceCurrency } from '@/lib/format';
 import { confidenceLabel } from './register-valuation';
+import { ValuationNotes } from './valuation-notes';
 import type { PlaceFigures } from '@/lib/api/places';
 
 /**
@@ -82,15 +83,7 @@ export function PlaceFiguresView({ figures, locale, className }: PlaceFiguresPro
         ))}
       </div>
 
-      {figures.notes.length ? (
-        <ul className="flex flex-col gap-1">
-          {figures.notes.map((note, index) => (
-            <li key={`${note}-${index}`} className="text-annot leading-5 text-muted-foreground">
-              {note}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <ValuationNotes notes={figures.notes} />
 
       {figures.comparables.length ? (
         <section className="flex flex-col gap-2">

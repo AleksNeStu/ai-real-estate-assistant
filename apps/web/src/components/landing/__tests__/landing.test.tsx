@@ -36,7 +36,7 @@ describe('the catalogue statistics on the landing', () => {
       currencies: ['PLN'],
     }));
 
-    render(<DataCoverage />);
+    render(<DataCoverage counties={380} silent={141} />);
 
     await waitFor(() => {
       expect(screen.getByText('252 properties · 15 agents')).toBeInTheDocument();
@@ -75,9 +75,7 @@ describe('the PropVector AI waitlist', () => {
   it('does not promise an e-mail the deployment cannot send', async () => {
     // A deployment with no mail sender configured: the capabilities say so.
     mockFetch((url) =>
-      url.endsWith('/capabilities')
-        ? { lead_capture: { waitlist_enabled: false } }
-        : {},
+      url.endsWith('/capabilities') ? { lead_capture: { waitlist_enabled: false } } : {}
     );
 
     render(<WaitlistForm />);
@@ -90,8 +88,8 @@ describe('the PropVector AI waitlist', () => {
     await waitFor(() => {
       expect(
         screen.getByText(
-          'Noted. The address is stored on this deployment; no e-mail is sent from here.',
-        ),
+          'Noted. The address is stored on this deployment; no e-mail is sent from here.'
+        )
       ).toBeInTheDocument();
     });
 
