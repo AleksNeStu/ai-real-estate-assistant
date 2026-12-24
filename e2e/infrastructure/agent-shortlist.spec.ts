@@ -126,7 +126,7 @@ test('an agent sends a shortlist and sees what the client liked', async ({ page,
     await page.getByRole('button', { name: 'Take the link back' }).click();
     await expect(page.getByTestId('shortlist-link')).toHaveCount(0);
     await client.reload();
-    await expect(client.getByText('Ten link nie otwiera listy.')).toBeVisible();
+    await expect(client.getByText('Ten link jest nieaktywny.')).toBeVisible();
     await looksRight(client, 'the page of a link that was taken back');
   });
 
