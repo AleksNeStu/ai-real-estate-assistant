@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of its county: half of the estimates are within 8.4% of the price in Warsaw, 9.6% in
   Kraków, and 15% over all 78 counties that have enough sales.
 
+### Fixed
+- **A locked account is told to wait.** After five wrong passwords every sign-in answered with
+  a server error on SQLite, and the lock never ended. Now it says how long to wait, and ends.
+
 ## [5.17.0] - 2026-12-23
 
 **Before you upgrade:** the first start changes the schema of the database, so back it

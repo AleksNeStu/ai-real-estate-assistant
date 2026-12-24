@@ -104,7 +104,7 @@ class User(Base):
         """Check if account is currently locked due to failed login attempts."""
         if self.locked_until is None:
             return False
-        return datetime.now(UTC) < self.locked_until
+        return not _is_expired(self.locked_until)
 
 
 class RefreshToken(Base):

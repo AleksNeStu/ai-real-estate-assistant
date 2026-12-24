@@ -13,7 +13,7 @@ from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config.settings import get_settings
-from db.models import User
+from db.models import User, _is_expired
 
 
 class AccountLockoutService:
@@ -46,15 +46,18 @@ class AccountLockoutService:
         if user.locked_until is None:
             return False, None
 
-        now = datetime.now(UTC)
-        if now >= user.locked_until:
+        if _is_expired(user.locked_until):
             # Lockout has expired, clear it
             await self._clear_lockout(user)
             return False, None
 
         # Calculate remaining time
-        remaining = user.locked_until - now
-        return True, int(remaining.total_seconds())
+        # SQLite hands the stored time back without its zone, and what was stored is UTC.
+        locked_until = user.locked_until
+        if locked_until.tzinfo is None:
+            locked_until = locked_until.replace(tzinfo=UTC)
+        remaining = locked_until - datetime.now(UTC)
+        return True, max(1, int(remaining.total_seconds()))
 
     async def record_failed_attempt(self, user: User) -> tuple[bool, Optional[int]]:
         """
