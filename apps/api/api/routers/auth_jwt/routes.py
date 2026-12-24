@@ -15,6 +15,7 @@ from fastapi import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import extensions
 from api.audit import AuditEvent, AuditEventType, AuditLevel
 from api.deps.auth import get_current_active_user
 from core.jwt import own_csrf_token
@@ -121,6 +122,7 @@ async def register(
 
     # Before the answer: the browser asks who it is at once, on another connection.
     await session.commit()
+    extensions.tell_new_accounts(session)
 
     # Set cookies
     _set_auth_cookies(response, access_token, refresh_token)

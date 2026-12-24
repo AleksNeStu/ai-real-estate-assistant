@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { ExtensionSlot } from '@/components/extension-slot';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
@@ -178,6 +179,7 @@ export function ClientView({ id }: { id: string }) {
       ) : null}
 
       <Notes client={client} looksOn={looksOn} onChange={load} />
+      <ExtensionSlot name="client" client={client} looksOn={looksOn} />
 
       {looksOn ? null : (
         <Button

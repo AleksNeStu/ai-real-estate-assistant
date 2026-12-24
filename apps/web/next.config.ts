@@ -5,7 +5,9 @@ import createNextIntlPlugin from 'next-intl/plugin';
 import withPWAInit from '@ducanh2912/next-pwa';
 import { withSentryConfig } from '@sentry/nextjs';
 
+import { extensions } from './src/extensions';
 import { ACCOUNT_ROUTES, AUTH_ROUTES } from './src/lib/public-routes';
+import { securityHeaders } from './src/lib/security-headers';
 
 const configDir = dirname(fileURLToPath(import.meta.url));
 const turbopackRoot = resolve(configDir, '..', '..');
@@ -21,10 +23,6 @@ function canonicalOrigin(): string {
     return 'https://demo.propvectorai.com';
   }
 }
-
-/** What no page of the site may use. `tools` is added per route below. */
-const PERMISSIONS_POLICY =
-  'geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=()';
 
 const PRIVATE_ROUTES = [...ACCOUNT_ROUTES, ...AUTH_ROUTES];
 
@@ -68,128 +66,14 @@ const nextConfig: NextConfig = {
     // explicit - the default keeps the production behaviour.
     const forceHttps = isProduction && process.env.FORCE_HTTPS !== 'false';
 
-    // Content Security Policy
-    // Development: More permissive for hot reload and inline scripts
-    // Production: Strict policy allowing only trusted sources
-    const cspDirectives = isProduction
-      ? {
-          'default-src': ["'self'"],
-          'script-src': [
-            "'self'",
-            "'unsafe-inline'",
-            // The measurement beacon (Cloudflare Web Analytics). It is
-            // cookieless and third-party requests are otherwise not allowed.
-            'https://static.cloudflareinsights.com',
-          ],
-          'style-src': ["'self'", "'unsafe-inline'"],
-          'img-src': ["'self'", 'data:', 'https:', 'blob:'],
-          'font-src': ["'self'", 'data:'],
-          'connect-src': [
-            "'self'",
-            ...(process.env.NEXT_PUBLIC_API_URL?.startsWith('http')
-              ? [process.env.NEXT_PUBLIC_API_URL]
-              : []),
-            // The browser talks to the API on the same origin through the Next
-            // proxy (`NEXT_PUBLIC_API_URL=/api/v1`), so `'self'` already covers
-            // it. The extra origin is the canonical host, for the case where the
-            // API URL is configured as an absolute URL.
-            canonicalOrigin(),
-            // Push notification services
-            'https://fcm.googleapis.com',
-            'https://updates.push.services.mozilla.com',
-            'https://*.push.apple.com',
-            // Sentry error tracking
-            'https://sentry.io',
-            'https://*.ingest.sentry.io',
-            // The measurement beacon reports to Cloudflare.
-            'https://cloudflareinsights.com',
-            // The default vector map (OpenFreeMap): style, tiles, glyphs.
-            'https://tiles.openfreemap.org',
-          ],
-          // MapLibre runs its tile worker from a blob URL.
-          'worker-src': ["'self'", 'blob:'],
-          'frame-src': ["'none'"],
-          'object-src': ["'none'"],
-          'base-uri': ["'self'"],
-          'form-action': ["'self'"],
-          'frame-ancestors': ["'none'"],
-          ...(forceHttps ? { 'upgrade-insecure-requests': [] } : {}),
-        }
-      : {
-          'default-src': ["'self'"],
-          'script-src': ["'self'", "'unsafe-eval'", "'unsafe-inline'"],
-          'style-src': ["'self'", "'unsafe-inline'"],
-          'img-src': ["'self'", 'data:', 'https:', 'blob:', 'http://localhost:*'],
-          'font-src': ["'self'", 'data:'],
-          'connect-src': [
-            "'self'",
-            'http://localhost:*',
-            'ws://localhost:*',
-            'https://localhost:*',
-            // Sentry error tracking (development)
-            'https://sentry.io',
-            'https://*.ingest.sentry.io',
-            // The default vector map (OpenFreeMap): style, tiles, glyphs.
-            'https://tiles.openfreemap.org',
-          ],
-          // MapLibre runs its tile worker from a blob URL.
-          'worker-src': ["'self'", 'blob:'],
-          'frame-src': ["'none'"],
-          'object-src': ["'none'"],
-        };
-
-    const cspHeaderValue = Object.entries(cspDirectives)
-      .map(([directive, values]) => `${directive} ${values.join(' ')}`)
-      .join('; ');
-
-    return [
-      {
-        source: '/(.*)',
-        headers: [
-          {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff',
-          },
-          {
-            key: 'X-Frame-Options',
-            value: 'DENY',
-          },
-          {
-            key: 'X-XSS-Protection',
-            value: '1; mode=block',
-          },
-          {
-            key: 'Referrer-Policy',
-            value: 'strict-origin-when-cross-origin',
-          },
-          {
-            key: 'Permissions-Policy',
-            // `tools` (WebMCP) is not named: its default is this origin, and a
-            // browser outside the trial warns about a name it does not know.
-            value: PERMISSIONS_POLICY,
-          },
-          {
-            key: 'Content-Security-Policy',
-            value: cspHeaderValue,
-          },
-          // HSTS only in production when using HTTPS
-          ...(forceHttps
-            ? [
-                {
-                  key: 'Strict-Transport-Security',
-                  value: 'max-age=31536000; includeSubDomains; preload',
-                },
-              ]
-            : []),
-        ],
-      },
-      // The account, the sign-in and the administration offer an agent no
-      // tools (WebMCP). A later rule with the same header name wins.
-      ...PRIVATE_ROUTES.map((route) => ({
-        source: `/:locale${route}/:path*`,
-        headers: [{ key: 'Permissions-Policy', value: `${PERMISSIONS_POLICY}, tools=()` }],
-      })),
-    ];
+    return securityHeaders({
+      production: isProduction,
+      forceHttps,
+      siteOrigin: canonicalOrigin(),
+      apiUrl: process.env.NEXT_PUBLIC_API_URL,
+      privateRoutes: PRIVATE_ROUTES,
+      framing: extensions.framing,
+    });
   },
 };
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { ExtensionSlot } from '@/components/extension-slot';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
@@ -182,6 +183,7 @@ export function ValuationView({ id }: { id: string }) {
         <FailureNote error={failed} />
       </div>
       <ValuationReport figures={valuation} act={act} />
+      <ExtensionSlot name="valuation" valuation={valuation} looksOn={looksOn} />
       {looksOn ? null : (
         <Button
           variant="ghost"

@@ -14,6 +14,7 @@ from fastapi import (
 from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import extensions
 from core.security_utils import sanitize_for_log
 from db.database import get_db
 from db.schemas import (
@@ -183,6 +184,7 @@ async def oauth_callback(
 
     # Before the answer: the browser follows the redirect and asks who it is.
     await session.commit()
+    extensions.tell_new_accounts(session)
 
     # WHY A REDIRECT AND NOT THE JSON BODY
     #
@@ -419,6 +421,7 @@ async def verify_magic_link(
         ip_address=ip_address,
     )
     await session.commit()
+    extensions.tell_new_accounts(session)
 
     redirect = RedirectResponse(
         f"{frontend_url}/auth/oauth/callback", status_code=status.HTTP_302_FOUND

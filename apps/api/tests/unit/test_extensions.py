@@ -14,7 +14,8 @@ PACKAGE = """
 from fastapi import APIRouter
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
-from db.database import Base
+from db.database import Base, standalone_session
+from extensions import Account, Job
 
 class Invoice(Base):
     __tablename__ = "plus_invoices"
@@ -32,6 +33,19 @@ async def not_yours() -> str:
 
 def register(app):
     app.include_router(router, prefix="/api/v1")
+
+async def _store(id: str) -> None:
+    async with standalone_session() as session:
+        session.add(Invoice(id=id))
+        await session.commit()
+
+async def account_created(account: Account) -> None:
+    await _store("for " + account.email)
+
+async def _bill() -> None:
+    await _store("from the job")
+
+jobs = [Job(name="bill", every_seconds=3600, run=_bill)]
 """
 MIGRATION = """
 import sqlalchemy as sa
@@ -136,3 +150,30 @@ def test_the_routes_of_an_extension_are_added_and_ours_stay(plus):
 
     assert "ADDED ['one']" in answers
     assert "OURS" in answers and "taken over" not in answers
+
+
+def test_an_extension_hears_of_an_account_and_runs_a_job(plus):
+    _run(plus, "-m", "db.migrate")
+
+    _run(
+        plus,
+        "-c",
+        "import asyncio\n"
+        "from unittest.mock import MagicMock\n"
+        "import extensions\n"
+        "from db.database import standalone_session\n"
+        "from db.repositories import UserRepository\n"
+        "from notifications.scheduler import NotificationScheduler\n"
+        "async def sign_up():\n"
+        "    async with standalone_session() as session:\n"
+        "        await UserRepository(session).create('anna@example.com')\n"
+        "        await session.commit()\n"
+        "        extensions.tell_new_accounts(session)\n"
+        "    await asyncio.gather(*extensions.being_told)\n"
+        "asyncio.run(sign_up())\n"
+        "scheduler = NotificationScheduler(MagicMock(), can_deliver=False)\n"
+        "scheduler._run_extension_jobs(__import__('datetime').datetime.now())",
+    )
+
+    stored = _read(plus, "SELECT id FROM plus_invoices ORDER BY id")
+    assert stored == [("for anna@example.com",), ("from the job",)]

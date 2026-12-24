@@ -2,12 +2,14 @@
 
 import asyncio
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from types import ModuleType
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+import extensions
 from data.schemas import Property, PropertyCollection
 from db import database
 from db.models import Base, SavedSearchDB, User
@@ -98,6 +100,102 @@ class TestRunPending:
             result = scheduler.run_pending(now=self.NOW)
 
         assert result["errors"] == ["boom"]
+
+
+class TestExtensionJobs:
+    """What a distribution adds runs after the jobs of the application."""
+
+    NOW = datetime(2026, 12, 22, 10, 0)
+
+    @pytest.fixture(autouse=True)
+    def own_jobs(self, scheduler):
+        with (
+            patch.object(scheduler, "_run_search_alerts", return_value={}) as first,
+            patch.object(scheduler, "_run_price_snapshot_capture", return_value={}),
+            patch.object(scheduler, "_run_anomaly_detection", return_value={}),
+            patch.object(scheduler, "_run_buyer_memory_purge", return_value={}),
+        ):
+            yield first
+
+    @pytest.fixture
+    def install(self, monkeypatch):
+        def _install(**jobs):
+            found = []
+            for name, own in jobs.items():
+                module = ModuleType(name)
+                module.jobs = own
+                found.append(extensions.Extension(name, module, ()))
+            monkeypatch.setattr(extensions, "load", lambda: tuple(found))
+
+        return _install
+
+    @staticmethod
+    def _job(runs, label, *, name="sync", every_seconds=600, error=None):
+        async def run():
+            runs.append(label)
+            if error:
+                raise error
+
+        return extensions.Job(name=name, every_seconds=every_seconds, run=run)
+
+    def _rounds(self, scheduler, *seconds):
+        for second in seconds:
+            scheduler.run_pending(now=self.NOW + timedelta(seconds=second))
+
+    def test_a_job_runs_when_its_interval_has_passed(self, scheduler, install):
+        runs = []
+        install(plus=[self._job(runs, "sync")])
+
+        self._rounds(scheduler, 0, 599)
+        assert runs == ["sync"]
+
+        self._rounds(scheduler, 600, 1199)
+        assert runs == ["sync", "sync"]
+
+    def test_two_jobs_of_one_name_have_a_timer_each(self, scheduler, install):
+        runs = []
+        install(
+            plus=[self._job(runs, "plus")],
+            other=[self._job(runs, "other", every_seconds=60)],
+        )
+
+        self._rounds(scheduler, 0, 60)
+
+        assert runs == ["plus", "other", "other"]
+
+    @pytest.mark.parametrize("error", [RuntimeError("one\ntwo"), asyncio.CancelledError()])
+    def test_a_job_that_fails_waits_its_interval_and_stops_no_other(
+        self, scheduler, install, caplog, error
+    ):
+        runs = []
+        install(plus=[self._job(runs, "fails", error=error), self._job(runs, "works", name="b")])
+
+        self._rounds(scheduler, 0, 60)
+        assert runs == ["fails", "works"]
+        (record,) = caplog.records
+        assert "plus" in record.getMessage() and "sync" in record.getMessage()
+        assert "\n" not in record.getMessage()
+
+        self._rounds(scheduler, 600)
+        assert runs == ["fails", "works"] * 2
+
+    def test_an_error_of_the_application_does_not_keep_them_from_running(
+        self, scheduler, install, own_jobs
+    ):
+        runs = []
+        install(plus=[self._job(runs, "sync")])
+        own_jobs.side_effect = RuntimeError("boom")
+
+        result = scheduler.run_pending(now=self.NOW)
+
+        assert runs == ["sync"]
+        assert result["errors"] == ["boom"]
+
+    def test_an_extension_without_jobs_is_fine(self, scheduler, monkeypatch):
+        plus = extensions.Extension("plus", ModuleType("plus"), ())
+        monkeypatch.setattr(extensions, "load", lambda: (plus,))
+
+        assert scheduler.run_pending(now=self.NOW)["errors"] == []
 
 
 class TestSearchAlerts:

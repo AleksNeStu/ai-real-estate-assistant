@@ -13,6 +13,7 @@ from typing import Optional
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import extensions
 from core.security_utils import hash_fingerprint
 from db.models import (
     EmailVerificationToken,
@@ -54,6 +55,7 @@ class UserRepository:
         )
         self.session.add(user)
         await self.session.flush()
+        extensions.note_new_account(self.session, user)
         return user
 
     async def get_by_id(self, user_id: str) -> Optional[User]:

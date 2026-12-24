@@ -5,6 +5,7 @@ Handles:
 - alerts for saved searches (`services/search_alerts.py`)
 - hourly price snapshots and anomaly detection
 - the retention of the buyer's memory
+- the jobs of the extensions (`extensions.py`)
 """
 
 import asyncio
@@ -13,6 +14,7 @@ import threading
 from datetime import UTC, datetime
 from typing import Any, Dict, List, Optional
 
+import extensions
 from core.security_utils import sanitize_for_log
 from notifications.alert_manager import AlertManager
 from notifications.email_service import EmailService
@@ -60,6 +62,9 @@ class NotificationScheduler:
         # Buyer memory retention (the buyer's memory expires)
         self._buyer_memory_purge_interval_seconds: int = 3600  # 1 hour default
         self._last_buyer_memory_purge: Optional[datetime] = None
+
+        # When a job of an extension last started, by package and name
+        self._last_extension_jobs: Dict[tuple[str, str], datetime] = {}
 
     def start(self) -> None:
         """Start the scheduler thread."""
@@ -121,7 +126,36 @@ class NotificationScheduler:
             logger.error("Scheduler run error: %s", sanitize_for_log(e))
             errors.append(str(e))
 
+        # 5. The jobs of the extensions, whatever happened above
+        self._run_extension_jobs(check_time)
+
         return {"stats": stats, "errors": errors}
+
+    def _run_extension_jobs(self, now: datetime) -> None:
+        """Run the jobs of the extensions that are due."""
+
+        async def _run(job: extensions.Job) -> None:
+            await job.run()
+
+        for extension in extensions.load():
+            for job in extension.jobs:
+                key = (extension.name, job.name)
+                last = self._last_extension_jobs.get(key)
+                if last is not None and (now - last).total_seconds() < job.every_seconds:
+                    continue
+                # Noted before the run: a job that fails waits its interval too.
+                self._last_extension_jobs[key] = now
+                try:
+                    asyncio.run(_run(job))
+                # A cancelled job is not an Exception, and would end the thread.
+                except (Exception, asyncio.CancelledError) as e:
+                    logger.error(
+                        "Job %s of extension %s failed: %s %s",
+                        sanitize_for_log(job.name),
+                        sanitize_for_log(extension.name),
+                        type(e).__name__,
+                        sanitize_for_log(e),
+                    )
 
     def _run_search_alerts(self, now: datetime) -> Dict[str, int]:
         """Mail the owners of saved searches what is new to them."""

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { ExtensionSlot } from '@/components/extension-slot';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
@@ -306,6 +307,7 @@ export function ListingDialog({
         {saved ? (
           <>
             <ListingPhotos listing={saved} onChange={keepPhotos} />
+            <ExtensionSlot name="listing" listing={saved} />
             <div className="flex flex-col items-start gap-3 border-t border-border pt-4">
               {asked ? (
                 <>
