@@ -1,5 +1,6 @@
 """The shape of one RCN transaction, and of the address it carries."""
 
+import hashlib
 import unicodedata
 from dataclasses import dataclass
 from datetime import date
@@ -52,8 +53,8 @@ class RCNTransaction:
     also carries the price of the whole transaction, which can include a garage
     or a parking space, so it is only a fallback.
 
-    ``external_id`` is the register's own feature id — it names one flat. The
-    ``transaction_id`` names the transaction the flat was sold in, and several
+    ``external_id`` names one sold flat and stays the same when the register is
+    published again, see :func:`sale_key`. The ``transaction_id`` names the transaction the flat was sold in, and several
     flats share one: a deed may sell two flats in the same building at once.
     ``source_url`` is the export the sale was read from — the address of the
     file the publisher sends, which is where the sale is verifiable.
@@ -83,3 +84,28 @@ class RCNTransaction:
     def currency(self) -> str:
         """The RCN records prices in Polish złoty."""
         return "PLN"
+
+
+def sale_key(sale: RCNTransaction, flat_id: str = "") -> str:
+    """The name of a sold flat, made of what its deed says.
+
+    The register gives every row a feature id (``gid``), but a county that is published
+    again gives its rows new ones. A sale known by that number was stored once more with
+    every refresh. What the deed says does not change: the transaction, the flat, the day,
+    the place, the size and the price. The county is not part of it: two counties file
+    the sales of some towns, and that is one sale all the same.
+    """
+    said = (
+        sale.transaction_id,
+        sale.deed_reference,
+        flat_id,
+        sale.transaction_date.isoformat(),
+        sale.address.city,
+        sale.address.street,
+        sale.address.number,
+        f"{sale.area_sqm:.2f}",
+        f"{sale.price:.2f}",
+        str(sale.rooms),
+        str(sale.floor),
+    )
+    return hashlib.sha256("|".join(said).encode()).hexdigest()[:24]

@@ -59,6 +59,8 @@ export function readableDetail(body: string, status: number): string {
 export interface ErrorReason {
   code?: string;
   retryAfter?: number;
+  /** The whole object, for a refusal that comes with a choice. */
+  detail?: object;
 }
 
 /** The code and the wait an error object carries. */
@@ -68,6 +70,7 @@ export function reasonOf(value: unknown): ErrorReason {
   return {
     code: typeof code === 'string' && code ? code : undefined,
     retryAfter: typeof retryAfter === 'number' && retryAfter > 0 ? retryAfter : undefined,
+    detail: value,
   };
 }
 

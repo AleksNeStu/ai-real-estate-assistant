@@ -1456,6 +1456,18 @@ export interface CountyAccuracy {
   county: string;
 }
 
+export interface CountyCoverage {
+  code: string;
+  name: string;
+  voivodeship: string;
+  /** `no_town`: the county publishes its sales without saying which town */
+  state: "loaded" | "no_town" | "not_loaded";
+}
+
+export interface CoverageResponse {
+  counties: CountyCoverage[];
+}
+
 /** Schema for creating a lead and immediately scoring it. */
 export interface CreateAndScoreLeadRequest {
   agent_id?: string | null;
@@ -1654,6 +1666,8 @@ export interface DeedValuationCreate {
   area_sqm: number;
   /** `primary` is what developers sold */
   market?: "secondary" | "primary" | "any";
+  /** Which of the towns of this name, by the TERYT code of its county */
+  county?: string | null;
 }
 
 export interface DeedValuationListResponse {
@@ -1686,6 +1700,9 @@ export interface DeedValuationResponse {
   id: string;
   share_token?: string | null;
   created_at: string;
+  /** Nothing for a city that is a county */
+  county_name?: string | null;
+  voivodeship?: string | null;
 }
 
 export interface DeedValuationSummary {
@@ -3886,6 +3903,9 @@ export interface SharedValuationResponse {
   /** Of the county of the flat */
   accuracy?: Accuracy | null;
   brand: BrandResponse;
+  /** Nothing for a city that is a county */
+  county_name?: string | null;
+  voivodeship?: string | null;
 }
 
 /** A column of the sheet, and the fact it is read as. */

@@ -265,7 +265,11 @@ async def standalone_session() -> AsyncGenerator[AsyncSession, None]:
     engine in the loop that uses it and closes it again afterwards.
     """
     db_url = get_database_url()
-    connect_args = {"check_same_thread": False} if db_url.startswith("sqlite") else {}
+    connect_args = (
+        {"check_same_thread": False, "timeout": SQLITE_BUSY_TIMEOUT_SECONDS}
+        if db_url.startswith("sqlite")
+        else {}
+    )
     # The same pool shape the request path uses: this session opens the
     # SAME database, and two shapes for one database in one process is how
     # the sizing drifts apart.

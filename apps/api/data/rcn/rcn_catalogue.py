@@ -64,11 +64,14 @@ def month_name(month: int) -> str:
     return _MONTHS[month - 1]
 
 
+LISTED = "rcn-"
+
+
 def catalogue_id(deed: RCNTransaction) -> str:
     """The id a registered sale is listed under.
 
-    The register's own feature id names one flat, so the id is that id
-    under a name of its own: a listing of the register and a listing of
+    A sale has one name (`sale_key`), so the id is that name
+    under a prefix of its own: a listing of the register and a listing of
     another source are two listings, and the catalogue tells them apart by
     their id alone.
 
@@ -80,7 +83,12 @@ def catalogue_id(deed: RCNTransaction) -> str:
     if safe != deed.external_id:
         digest = hashlib.sha256(deed.external_id.encode("utf-8")).hexdigest()[:8]
         safe = f"{safe}-{digest}"
-    return f"rcn-{safe}"
+    return f"{LISTED}{safe}"
+
+
+def deed_name(listing_id: str) -> str:
+    """The name of the sale a listing was made of."""
+    return listing_id.removeprefix(LISTED)
 
 
 def street_title(street: str) -> str:

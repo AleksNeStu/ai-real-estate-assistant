@@ -46,6 +46,8 @@ export class ApiError extends Error {
   public readonly code?: string;
   /** Seconds until the request is worth repeating, when the backend says. */
   public readonly retryAfter?: number;
+  /** What else the backend said with the code. */
+  public readonly detail?: object;
 
   constructor(
     message: string,
@@ -58,6 +60,7 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     this.code = reason?.code;
     this.retryAfter = reason?.retryAfter;
+    this.detail = reason?.detail;
 
     // Determine category if not provided
     this.category = category ?? ApiError.categorizeStatus(status);

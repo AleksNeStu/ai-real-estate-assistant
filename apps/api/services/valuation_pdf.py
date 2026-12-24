@@ -43,6 +43,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "title": "Valuation from registered sales",
         "flat": "{area} m² flat",
         "valued": "Valued on {day}",
+        "county": "{county} county, {voivodeship}",
         "estimate": "Estimate",
         "range": "Range",
         "per_sqm": "Per square metre",
@@ -83,6 +84,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "title": "Wycena na podstawie zarejestrowanych transakcji",
         "flat": "Mieszkanie {area} m²",
         "valued": "Stan na {day}",
+        "county": "powiat {county}, {voivodeship}",
         "estimate": "Szacunkowa wartość",
         "range": "Przedział",
         "per_sqm": "Za metr kwadratowy",
@@ -166,6 +168,15 @@ class _Page:
 def _address(figures: ValuationFigures) -> str:
     street = " ".join(filter(None, (figures.street, figures.number)))
     return ", ".join(filter(None, (street, figures.city)))
+
+
+def _where(page: _Page, figures: ValuationFigures) -> str:
+    """Which of the towns of this name it is."""
+    if figures.county_name and figures.voivodeship:
+        return page.text["county"].format(
+            county=figures.county_name, voivodeship=figures.voivodeship
+        )
+    return figures.voivodeship or ""
 
 
 def _letterhead(brand: BrandResponse, logo: Optional[bytes]) -> list[Flowable]:
@@ -290,6 +301,7 @@ def valuation_pdf(
     story += [
         Paragraph(text["title"], _style(9, QUIET)),
         Paragraph(escape(_address(figures)), _style(17, bold=True)),
+        Paragraph(escape(_where(page, figures)), _style(9, QUIET)),
         Paragraph(
             f"{text['flat'].format(area=area)} · "
             f"{text['valued'].format(day=page.day(figures.valued_on))}",

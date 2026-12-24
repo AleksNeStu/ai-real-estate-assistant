@@ -5,7 +5,7 @@ import logging
 import uuid
 from contextlib import AsyncExitStack
 from datetime import datetime, timedelta, timezone
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, HTTPException, Query, status
 from sqlalchemy import func, select, update
@@ -13,8 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.models import DataSourceSyncResponse, SyncHistoryResponse
 from core.security_utils import sanitize_for_log
+from data.rcn.rcn_catalogue import deed_name
+from data.schemas import Property
 from db.database import get_db
 from db.models import DataSourceDB, DataSourceSyncHistory
+from db.property_transaction_repo import still_stored
+from services.property_import import cached_listings, drop_cached_listings
 
 from ._router import router
 
@@ -157,6 +161,24 @@ async def sync_data_source(
     )
 
 
+async def _drop_what_the_register_dropped(
+    session: AsyncSession, store: Any, properties: list[Property]
+) -> None:
+    """Take out the listings of the city whose deed the register no longer holds.
+
+    A corrected deed is a new sale with a new id, so its listing comes in beside the wrong
+    one, which nothing would ever replace.
+    """
+    one = properties[0]
+    listed = await asyncio.to_thread(cached_listings, one.source_platform or "", one.city)
+    others = sorted(listed - {prop.id for prop in properties})
+    held = await still_stored(session, [deed_name(listing) for listing in others])
+    gone = {listing for listing in others if deed_name(listing) not in held}
+    if gone:
+        await asyncio.to_thread(store.remove_properties, sorted(gone))
+        await asyncio.to_thread(drop_cached_listings, gone)
+
+
 async def _run_sync(source_id: str, sync_id: str, db_url: str) -> None:
     """Sync a data source into the catalogue.
 
@@ -236,6 +258,8 @@ async def _run_sync(source_id: str, sync_id: str, db_url: str) -> None:
                 ds.source_type,
                 refresh=refresh,
             )
+            if refresh:
+                await _drop_what_the_register_dropped(session, store, properties)
 
             # The count is the number of listings the source carries, not a
             # running total of the syncs: the catalogue is a set of listings,

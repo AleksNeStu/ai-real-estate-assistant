@@ -110,6 +110,9 @@ class _FakeStore:
             added += 1
         return added
 
+    def remove_properties(self, property_ids: list[str]) -> None:
+        self.properties = [p for p in self.properties if p.id not in property_ids]
+
     def search_by_metadata(
         self, city: str | None = None, k: int = 50, **_: Any
     ) -> list[_FakeDocument]:
@@ -379,6 +382,43 @@ async def test_a_deed_the_register_corrects_replaces_the_listing(tmp_path, monke
         assert len(cached.properties) == INGESTED_ROWS
         assert second.records_added == 0
         assert second.records_skipped == INGESTED_ROWS
+    finally:
+        await harness.close()
+
+
+@pytest.mark.asyncio
+async def test_the_next_refresh_leaves_no_listing_of_a_deed_that_is_gone(tmp_path, monkeypatch):
+    """The register is published again with a corrected price, and with new row numbers.
+
+    The corrected deed is a sale of its own, so its listing came in beside the wrong one.
+    """
+    harness = _Harness(tmp_path, monkeypatch)
+    await harness.setup(tmp_path, monkeypatch)
+    try:
+        async with harness.client() as client:
+            await client.post("/api/v1/data-sources/src-register-1/sync")
+            assert (await _wait_for_sync(harness.session_factory)).status == "success"
+
+        rows = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        for row in rows:
+            row["gid"] = str(int(row["gid"]) + 7_000_000)
+            if DEED_REFERENCE in row["dok_oznaczenie"] and row["lok_cena_brutto"]:
+                row["lok_cena_brutto"] = float(CORRECTED_PRICE)
+        export = recorded_rcn_export(rows, tmp_path / "again.parquet")
+        monkeypatch.setattr(rcn_client, "download_export", lambda *a, **k: export)
+        async with harness.session_factory() as session:
+            await ingest_voivodeship(session, "12", cache_dir=tmp_path)
+
+        async with harness.client() as client:
+            await client.post("/api/v1/data-sources/src-register-1/sync")
+            second = await _wait_for_sync(harness.session_factory, count=2)
+        assert second.status == "success", second.error_message
+
+        cached = property_cache.load_collection()
+        assert cached is not None
+        for listings in (harness.store.properties, cached.properties):
+            assert _the_deed_listing(listings).price == CORRECTED_PRICE
+            assert len(listings) == INGESTED_ROWS
     finally:
         await harness.close()
 

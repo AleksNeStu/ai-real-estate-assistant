@@ -17,7 +17,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from data.schemas import Property
-from services.property_import import save_imported_properties
+from services.property_import import drop_cached_listings, save_imported_properties
 from utils import property_cache
 from vector_store.chroma_store import ChromaPropertyStore
 
@@ -282,3 +282,21 @@ def test_the_collection_and_the_cache_say_the_same_thing_about_a_deed(store, cac
     store.add_properties([_listing(CORRECTED_PRICE)], refresh=True)
 
     assert _collection_price(store) == _cached_price() == CORRECTED_PRICE
+
+
+def test_a_listing_that_is_gone_leaves_the_collection_and_the_cache(store, cache):
+    listings = [_listing(REGISTERED_PRICE), _listing(CORRECTED_PRICE, OTHER_ID)]
+    store.add_properties(listings)
+    save_imported_properties(listings, "register", "register")
+
+    store.remove_properties([DEED_ID, "rcn-never-there"])
+    drop_cached_listings({DEED_ID})
+
+    assert store.get_properties_by_ids([DEED_ID]) == []
+    assert _collection_price(store, OTHER_ID) == CORRECTED_PRICE
+    held = property_cache.load_collection()
+    assert held is not None
+    assert [listing.id for listing in held.properties] == [OTHER_ID]
+    # The place of the one that stayed is known: it can be refreshed again.
+    store.add_properties([_listing(REGISTERED_PRICE, OTHER_ID)], refresh=True)
+    assert _collection_price(store, OTHER_ID) == REGISTERED_PRICE

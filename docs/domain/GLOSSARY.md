@@ -15,10 +15,11 @@
 | **Property** | One flat, house or room the assistant can offer — the listing. It has a city, a price, an area, rooms, amenities, coordinates. A property built from the register (`data/rcn/rcn_catalogue.py`) says what it is in its description: its price is the price that was paid, not an asking price. | A **deed**. A property is what is *offered*; a deed is what was *transacted*. |
 | **Catalogue** | The set of properties the deployment knows — the Chroma collection `properties` plus the JSON cache `.app_cache/properties.json`. It can be built from the register. It is a set of listings, keyed by the id of the listing: a listing that is there is not written twice. A **source of record** — the register — replaces the listing the catalogue holds under that id with the one the register publishes, so a deed the starosta corrects reaches the catalogue; every other source leaves the listing as it is. | The **register**. The register is the source of the prices people paid; the catalogue is the set the app answers with, and a listing of the register carries the deed it came from. |
 | **Register** (Rejestr Cen Nieruchomości, RCN) | The official Polish register of transaction prices, published weekly by the state mapping office, free of charge since 13 February 2026. | A listing feed. The register carries **prices people paid**, not asking prices. |
-| **Deed / PropertyTransaction** | One registered sale in the register: the address, the area, the rooms, the price, the date, the market segment. A deed reaches the catalogue two ways: as a **comparable** of a valuation, and as a **listing** of a data source of the kind *register*. | A property. A deed becomes a **comparable**; a comparable becomes a **valuation**. |
+| **Deed / PropertyTransaction** | One registered sale in the register: the address, the area, the rooms, the price, the date, the market segment. A deed reaches the catalogue two ways: as a **comparable** of a valuation, and as a **listing** of a data source of the kind *register*. It is known by what it says (`sale_key`), because the register renumbers its rows. | A property. A deed becomes a **comparable**; a comparable becomes a **valuation**. |
 | **Comparable** | A deed used as evidence for a valuation — matched on city, district, area, rooms and period. | A neighbour. |
 | **Valuation** | What a flat is worth, answered from the register, with its comparables, its sample size, its period and its comparison area. | An asking price. A valuation is never an asking price. |
 | **Place / City / District** | Where a thing is: a city with its districts, a district with its figures. | An **address**. The address names a door; the place names a market. |
+| **Town** (of the register) | The deeds under one name whose counties lie together (`services/register_towns.py`). Two towns of one name are two towns, and the agent says which by its **county** (*powiat*). | A **Place**: one of the eight cities the site has pages for. |
 | **Neighbourhood index** | A measured score for a district, computed from OpenStreetMap features — never from a hash. | A score the model made up. |
 | **Visitor** | An anonymous person, identified by the `visitor_id` cookie (365 days). Their interactions become a lead. | A **user**. A visitor has no account. |
 | **User** | A person with an account: JWT bearer, favourites, saved searches, buyer memory. | A visitor. |
@@ -109,3 +110,42 @@
 | **Capability** | one key of `GET /api/v1/capabilities` — what the running deployment can actually do |
 | **Deploy** | the self-hosted server (`deploy-selfhosted.yml`), rolled by a release tag; the public address runs on it |
 | **Release** | a `vX.Y.Z` tag — it publishes the images and rolls the server; the tag is cut only after the CI on that commit is green |
+
+## The Polish words
+
+One term has one translation in the interface, the letters and the PDF. The reader is a Polish
+estate agent or their client, so the word is the one an agent says.
+
+| Term | Polish | Not |
+|---|---|---|
+| Agent | agent | pośrednik (the word of the statute; the interface and the letters say *agent*) |
+| Agency | biuro | agencja |
+| Workspace | panel agenta | miejsce pracy (a place of employment) |
+| Listing, agent property | oferta | ogłoszenie, listing |
+| Property | nieruchomość; a flat is a mieszkanie | posiadłość |
+| Client | klient | |
+| Enquiry | zapytanie; the text in it is a wiadomość | |
+| Viewing | prezentacja | oglądanie, wizyta |
+| Shortlist | lista ofert | zestawienie, selekcja |
+| Next step | następny krok | |
+| Lead | lead | |
+| Deal, commission | transakcja, prowizja | |
+| Register of prices | Rejestr Cen Nieruchomości; afterwards *rejestr* | |
+| Deed, registered sale | transakcja; the paper is the akt notarialny | sprzedaż (as a noun for one deed) |
+| Comparable sale | porównywalna transakcja | |
+| Resale, developer sales | rynek wtórny, rynek pierwotny | |
+| Middle price | mediana | średnia (it is not the mean) |
+| Floor area | powierzchnia | metraż, obszar |
+| Price per square metre | cena za m² | |
+| Monthly costs | czynsz administracyjny | czynsz (that is the rent) |
+| Agency agreement | umowa pośrednictwa | |
+| County, voivodeship, town | powiat, województwo, miejscowość | |
+| Valuation of an agent, and its report | analiza cen; on paper *Analiza cen transakcyjnych* | wycena, oszacowanie, wartość |
+| Its number | orientacyjna cena | szacunkowa wartość |
+| Valuation page of the site | wycena | operat |
+
+**Why an agent's report is not a *wycena*.** Whoever states the value of a property (*dokonuje
+określenia wartości nieruchomości*) without the licence of a valuer is fined up to PLN 50,000
+(art. 198 of the Act on Real Estate Management). An agent may say what was paid nearby and what
+follows from it for the price they ask. So the report speaks of prices and never of value, and
+says that it is not an *operat szacunkowy*. A lawyer has not confirmed this reading.

@@ -5,7 +5,7 @@ WHY THESE ENDPOINTS EXIST
 The pages that could carry real content did not exist. A city page that says
 what a square metre costs there, on how many registered sales and over which
 period, is a page a crawler can read and a reader can check - and the register
-holds the numbers for the five cities the site knows.
+holds the numbers for the eight cities the site knows.
 
 The register knows streets, not districts, so a district's figures are the
 figures of the sales registered on the streets that district stands on. The

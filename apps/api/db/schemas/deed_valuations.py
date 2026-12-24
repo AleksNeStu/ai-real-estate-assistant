@@ -22,6 +22,9 @@ class DeedValuationCreate(BaseModel):
     number: Annotated[str, StringConstraints(strip_whitespace=True, max_length=16)] = ""
     area_sqm: float = Field(..., ge=10, le=500)
     market: Market = Field("secondary", description="`primary` is what developers sold")
+    county: Optional[Annotated[str, StringConstraints(pattern=r"^\d{4}$")]] = Field(
+        None, description="Which of the towns of this name, by the TERYT code of its county"
+    )
 
 
 class LeftOut(BaseModel):
@@ -101,6 +104,8 @@ class ValuationFigures(BaseModel):
     farthest: Optional[int] = None
     deeds: list[DeedResponse]
     accuracy: Optional[Accuracy] = Field(None, description="Of the county of the flat")
+    county_name: Optional[str] = Field(None, description="Nothing for a city that is a county")
+    voivodeship: Optional[str] = None
 
 
 class DeedValuationResponse(ValuationFigures):
@@ -141,3 +146,16 @@ class SharedValuationResponse(ValuationFigures):
     """For whoever has the link: the same deeds and reasons, and who made it."""
 
     brand: BrandResponse
+
+
+class CountyCoverage(BaseModel):
+    code: str
+    name: str
+    voivodeship: str
+    state: Literal["loaded", "no_town", "not_loaded"] = Field(
+        ..., description="`no_town`: the county publishes its sales without saying which town"
+    )
+
+
+class CoverageResponse(BaseModel):
+    counties: list[CountyCoverage]

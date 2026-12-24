@@ -8,6 +8,7 @@ actually sends, not against an invented one.
 import json
 import sys
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -15,9 +16,9 @@ import pytest
 from sqlalchemy import func, select
 
 import data.rcn.rcn_ingest as rcn_ingest
-from data.rcn.rcn_client import RCN_VOIVODESHIPS, read_export
-from data.rcn.rcn_ingest import external_id_for, store_transactions, to_row
-from data.rcn.rcn_models import RCNAddress, RCNTransaction
+from data.rcn.rcn_client import RCN_VOIVODESHIPS, RcnExportError, read_export
+from data.rcn.rcn_ingest import store_transactions, to_row
+from data.rcn.rcn_models import RCNAddress, RCNTransaction, sale_key
 from db.models import PropertyTransaction
 from db.property_transaction_repo import transactions_for
 
@@ -94,7 +95,7 @@ class TestRecordedRegister:
         assert len({t.external_id for t in transactions}) == len(transactions)
 
 
-class TestAMunicipalityWithoutAddresses:
+class TestACountyWithoutAddresses:
     """A sale the register published without a street.
 
     The row is stored with the city the code of the municipality names and
@@ -107,7 +108,7 @@ class TestAMunicipalityWithoutAddresses:
 
         row = to_row(transaction, "https://example.invalid/30.parquet")
 
-        assert row.city == "POZNAŃ"
+        assert row.city == "Poznań"
         assert row.city_norm == "POZNAN"
         assert row.street == ""
         assert row.street_norm == ""
@@ -126,70 +127,41 @@ class TestAMunicipalityWithoutAddresses:
         assert street == []
 
 
-class TestExternalId:
-    def test_the_register_feature_id_names_the_flat(self):
-        transaction = RCNTransaction(
-            external_id="11562464",
-            teryt="1262",
-            address=RCNAddress(city="NOWY SĄCZ", street="BANACHA", number="11K"),
-            area_sqm=78.1,
-            price=420680.0,
-            transaction_date=date(2025, 6, 2),
-        )
-
-        assert external_id_for(transaction) == "11562464"
+class TestTheNameOfASale:
+    SALE = RCNTransaction(
+        external_id="",
+        teryt="1262",
+        address=RCNAddress(city="NOWY SĄCZ", street="BANACHA", number="11K"),
+        area_sqm=78.1,
+        price=420680.0,
+        transaction_date=date(2025, 6, 2),
+        transaction_id="deed-1",
+    )
 
     def test_two_flats_of_one_deed_are_two_sales(self):
-        first = RCNTransaction(
-            external_id="",
-            teryt="1262",
-            address=RCNAddress(city="NOWY SĄCZ", street="BANACHA", number="11K"),
-            area_sqm=78.1,
-            price=420680.0,
-            transaction_date=date(2025, 6, 2),
-            transaction_id="deed-1",
-        )
-        second = RCNTransaction(
-            external_id="",
-            teryt="1262",
-            address=RCNAddress(city="NOWY SĄCZ", street="BANACHA", number="11K"),
-            area_sqm=73.2,
-            price=420680.0,
-            transaction_date=date(2025, 6, 2),
-            transaction_id="deed-1",
-        )
+        assert sale_key(self.SALE, "4") != sale_key(self.SALE, "5")
+        assert sale_key(self.SALE) != sale_key(replace(self.SALE, area_sqm=73.2))
 
-        assert external_id_for(first) != external_id_for(second)
-
-    def test_a_row_without_an_id_is_keyed_by_what_it_says(self):
-        transaction = RCNTransaction(
-            external_id="",
-            teryt="1262",
-            address=RCNAddress(city="NOWY SĄCZ", street="BANACHA", number="11K"),
-            area_sqm=78.1,
-            price=420680.0,
-            transaction_date=date(2025, 6, 2),
-        )
-
-        assert external_id_for(transaction).startswith("sha256:")
+    def test_two_counties_that_file_one_sale_give_it_one_name(self):
+        assert sale_key(self.SALE) == sale_key(replace(self.SALE, teryt="1210"))
 
 
 class TestStoreTransactions:
     async def test_it_stores_the_sales_and_remembers_them(self, db_session, tmp_path):
         transactions = _recorded_transactions(tmp_path)
 
-        inserted, known = await store_transactions(
+        inserted, known, removed, refused = await store_transactions(
             db_session, transactions, "https://example.invalid/12.parquet"
         )
 
         assert inserted == 54
-        assert known == 0
+        assert (known, removed, refused) == (0, 0, ())
 
         stored = await db_session.execute(select(func.count(PropertyTransaction.id)))
         assert stored.scalar_one() == 54
 
         # A second pass finds nothing new to write.
-        inserted_again, known_again = await store_transactions(
+        inserted_again, known_again, *_ = await store_transactions(
             db_session, transactions, "https://example.invalid/12.parquet"
         )
         assert inserted_again == 0
@@ -279,26 +251,43 @@ class TestIngestVoivodeship:
         assert report.known == len(transactions)
 
 
-class TestIngestDemoVoivodeships:
+class TestIngestVoivodeships:
     async def test_it_refreshes_the_voivodeships_it_was_given(
         self, monkeypatch, db_session, tmp_path
     ):
         monkeypatch.setattr(rcn_ingest, "fetch_transactions", lambda *a, **k: [])
 
-        reports = await rcn_ingest.ingest_demo_voivodeships(
+        reports = await rcn_ingest.ingest_voivodeships(
             db_session, voivodeships=["12", "14"], cache_dir=tmp_path
         )
 
         assert [report.voivodeship for report in reports] == ["12", "14"]
 
-    async def test_it_refreshes_every_demo_voivodeship_by_default(
+    async def test_it_refreshes_the_whole_country_by_default(
         self, monkeypatch, db_session, tmp_path
     ):
         monkeypatch.setattr(rcn_ingest, "fetch_transactions", lambda *a, **k: [])
 
-        reports = await rcn_ingest.ingest_demo_voivodeships(db_session, cache_dir=tmp_path)
+        reports = await rcn_ingest.ingest_voivodeships(db_session, cache_dir=tmp_path)
 
         assert [report.voivodeship for report in reports] == list(RCN_VOIVODESHIPS)
+
+    async def test_one_that_cannot_be_fetched_stops_no_other(
+        self, monkeypatch, db_session, tmp_path
+    ):
+        transactions = _recorded_transactions(tmp_path)
+
+        def _fetch(code, *args):
+            if code == "02":
+                raise RcnExportError("no route to host")
+            return transactions
+
+        monkeypatch.setattr(rcn_ingest, "fetch_transactions", _fetch)
+
+        broken, whole = await rcn_ingest.ingest_voivodeships(db_session, ["02", "12"])
+
+        assert (broken.voivodeship, broken.failure) == ("02", "no route to host")
+        assert (whole.inserted, whole.failure) == (len(transactions), "")
 
 
 class TestTheCommandLine:
@@ -321,9 +310,27 @@ class TestTheCommandLine:
             ]
 
         monkeypatch.setattr("db.database.get_db_context", _db_context)
-        monkeypatch.setattr(rcn_ingest, "ingest_demo_voivodeships", _refresh)
+        monkeypatch.setattr(rcn_ingest, "ingest_voivodeships", _refresh)
         monkeypatch.setattr(sys, "argv", ["rcn_ingest", "--teryt", "12", "--years", "3"])
 
-        await rcn_ingest._run()
+        assert await rcn_ingest._run() == 0
 
-        assert "12: 3 written, 7 already known, 10 read" in capsys.readouterr().out
+        assert "12: 3 written, 7 already known, 0 taken out, 10 read" in capsys.readouterr().out
+
+    @pytest.mark.parametrize("trouble", [{"failure": "no route"}, {"refused": ("1261",)}])
+    async def test_a_refresh_that_is_not_whole_ends_with_an_error(
+        self, monkeypatch, capsys, trouble
+    ):
+        @asynccontextmanager
+        async def _db_context():
+            yield object()
+
+        async def _refresh(*args, **kwargs):
+            return [rcn_ingest.IngestReport("12", 0, 0, 0, "https://example.invalid", **trouble)]
+
+        monkeypatch.setattr("db.database.get_db_context", _db_context)
+        monkeypatch.setattr(rcn_ingest, "ingest_voivodeships", _refresh)
+        monkeypatch.setattr(sys, "argv", ["rcn_ingest"])
+
+        assert await rcn_ingest._run() == 1
+        assert "12:" in capsys.readouterr().out

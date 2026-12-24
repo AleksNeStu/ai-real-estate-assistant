@@ -10,7 +10,7 @@ which period they cover and which area they came from.
 import logging
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from typing import Any, Dict, List, Optional, Protocol, runtime_checkable
+from typing import Any, Dict, List, Optional, Protocol, Sequence, runtime_checkable
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -117,7 +117,7 @@ CITY_LIMIT = 5000
 # number of the sales it finds there: a busy city registers tens of thousands
 # of them, and a page that read all of them would answer slowly and say
 # nothing the sample did not already say.
-PLACE_WINDOW_MONTHS = 24
+PLACE_WINDOW_YEARS = 2
 PLACE_SAMPLE_LIMIT = 10000
 
 
@@ -142,7 +142,27 @@ class RcnValuationProvider:
             return None
         return f"{entry.name}, {place.name}", [normalize_text(s) for s in entry.streets]
 
-    async def _transactions(self, city: str, street: str = "", district: str = "") -> List[Any]:
+    async def _town(self, city: str) -> tuple[Sequence[str], Optional[str]]:
+        """The counties of the town, and which town it is when others have its name."""
+        from data.rcn.rcn_models import normalize_text
+        from db.property_transaction_repo import towns_called
+        from services.register_towns import WORTH_ASKING, towns_of, where
+
+        towns = towns_of(await towns_called(self._session, normalize_text(city)))
+        if not towns:
+            return (), None
+        if len(towns) == 1 or towns[1].sales < WORTH_ASKING:
+            return towns[0].counties, None
+        county, voivodeship = where(towns[0].county)
+        place = f"county {county}, voivodeship {voivodeship}" if county else voivodeship
+        return (
+            towns[0].counties,
+            f"Several towns are called {city}. This is the one with the most sales: {place}.",
+        )
+
+    async def _transactions(
+        self, city: str, street: str = "", district: str = "", counties: Sequence[str] = ()
+    ) -> List[Any]:
         """The sales of a place: the street (or the district) first, the city when too thin."""
         from data.rcn.rcn_models import normalize_text
         from db.property_transaction_repo import transactions_for, transactions_for_streets
@@ -150,7 +170,7 @@ class RcnValuationProvider:
 
         city_norm = normalize_text(city)
         street_norm = normalize_text(street) or None
-        since = date.today() - timedelta(days=365 * MAX_MONTHS)
+        since = date.today() - timedelta(days=round(MAX_MONTHS * 30.44))
 
         district_streets = (
             await self._district_streets(city, district) if district and not street_norm else None
@@ -163,12 +183,17 @@ class RcnValuationProvider:
             )
         else:
             transactions = await transactions_for(
-                self._session, city_norm, street_norm, since=since, limit=STREET_LIMIT
+                self._session,
+                city_norm,
+                street_norm,
+                since=since,
+                limit=STREET_LIMIT,
+                counties=counties,
             )
         if len(transactions) < MIN_COMPARABLE_SAMPLE:
             # The street alone is too thin: the city is the wider comparison.
             wider = await transactions_for(
-                self._session, city_norm, None, since=since, limit=CITY_LIMIT
+                self._session, city_norm, None, since=since, limit=CITY_LIMIT, counties=counties
             )
             seen = {t.external_id for t in transactions}
             transactions.extend(t for t in wider if t.external_id not in seen)
@@ -195,7 +220,8 @@ class RcnValuationProvider:
             rooms=int(rooms) if rooms else None,
         )
 
-        transactions = await self._transactions(city, street, district)
+        counties, which = await self._town(city)
+        transactions = await self._transactions(city, street, district, counties)
 
         result = value_transactions(transactions, subject)
         comparison_area = result.comparison_area
@@ -214,7 +240,7 @@ class RcnValuationProvider:
             period_start=result.period_start,
             period_end=result.period_end,
             confidence=result.confidence,
-            notes=result.notes,
+            notes=[*result.notes, *([which] if which else [])],
             comparables=[
                 {
                     "address": comparable.address,
@@ -235,7 +261,7 @@ class RcnValuationProvider:
         """The places the register covers, and the districts it covers of each.
 
         A place gets a page only when the register holds a sale for it. The
-        site knows five cities, but the register of a deployment may hold
+        site knows eight cities, but the register of a deployment may hold
         three of them - and a city it holds nothing for has no page, no link
         and no place in the sitemap. The read is one grouped query over the
         register's own rows.
@@ -244,8 +270,9 @@ class RcnValuationProvider:
         from data.rcn.rcn_models import normalize_text
         from db.property_transaction_repo import usable_sales_by_city_street
 
-        since = date.today() - timedelta(days=365 * PLACE_WINDOW_MONTHS)
-        counts = await usable_sales_by_city_street(self._session, since=since)
+        since = date.today() - timedelta(days=365 * PLACE_WINDOW_YEARS)
+        cities = [normalize_text(place.register_city) for place in PLACES]
+        counts = await usable_sales_by_city_street(self._session, cities, since=since)
 
         covered: List[tuple[Any, List[Any]]] = []
         for place in PLACES:
@@ -296,7 +323,7 @@ class RcnValuationProvider:
                     notes=[f"{place.name} has no district called {district_name}."],
                 )
 
-        since = date.today() - timedelta(days=365 * PLACE_WINDOW_MONTHS)
+        since = date.today() - timedelta(days=365 * PLACE_WINDOW_YEARS)
         city_norm = normalize_text(place.register_city)
 
         if district_entry is not None:
@@ -395,7 +422,8 @@ class RcnValuationProvider:
             value_transactions,
         )
 
-        transactions = await self._transactions(city, street)
+        counties, _which = await self._town(city)
+        transactions = await self._transactions(city, street, counties=counties)
         subject = ValuationSubject(city=city, street=street)
         result = value_transactions(transactions, subject)
 

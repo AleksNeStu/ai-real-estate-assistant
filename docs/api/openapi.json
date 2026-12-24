@@ -23598,6 +23598,19 @@
             "title": "Market",
             "description": "`primary` is what developers sold",
             "default": "secondary"
+          },
+          "county": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "County",
+            "description": "Which of the towns of this name, by the TERYT code of its county"
           }
         },
         "additionalProperties": false,
@@ -23791,6 +23804,29 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "county_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "County Name",
+            "description": "Nothing for a city that is a county"
+          },
+          "voivodeship": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voivodeship"
           }
         },
         "type": "object",
@@ -24043,6 +24079,29 @@
           },
           "brand": {
             "$ref": "#/components/schemas/BrandResponse"
+          },
+          "county_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "County Name",
+            "description": "Nothing for a city that is a county"
+          },
+          "voivodeship": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voivodeship"
           }
         },
         "type": "object",
@@ -24061,6 +24120,56 @@
         ],
         "title": "SharedValuationResponse",
         "description": "For whoever has the link: the same deeds and reasons, and who made it."
+      },
+      "CountyCoverage": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "voivodeship": {
+            "type": "string",
+            "title": "Voivodeship"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "loaded",
+              "no_town",
+              "not_loaded"
+            ],
+            "title": "State",
+            "description": "`no_town`: the county publishes its sales without saying which town"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "voivodeship",
+          "state"
+        ],
+        "title": "CountyCoverage"
+      },
+      "CoverageResponse": {
+        "properties": {
+          "counties": {
+            "items": {
+              "$ref": "#/components/schemas/CountyCoverage"
+            },
+            "type": "array",
+            "title": "Counties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "counties"
+        ],
+        "title": "CoverageResponse"
       }
     },
     "securitySchemes": {
@@ -46136,6 +46245,29 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/valuations/coverage": {
+      "get": {
+        "tags": [
+          "Agent workspace",
+          "Valuation"
+        ],
+        "summary": "Register Coverage",
+        "description": "What the register has of every county, so that an empty answer has a reason.",
+        "operationId": "register_coverage_api_v1_valuations_coverage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageResponse"
                 }
               }
             }

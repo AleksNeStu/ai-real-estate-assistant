@@ -5,10 +5,11 @@
 import type {
   AgentBrand,
   AgentBrandUpdate,
+  CountyCoverage,
   DeedValuation,
   DeedValuationListResponse,
+  FlatToValue,
   ReportLanguage,
-  ValuedFlat,
 } from '../types';
 
 import { getApiUrl } from './client';
@@ -18,8 +19,12 @@ const one = (id: string) => `/me/valuations/${encodeURIComponent(id)}`;
 const deed = (id: string, deedId: string) => `${one(id)}/left-out/${encodeURIComponent(deedId)}`;
 
 /** Take the deeds most like the flat as they are today. */
-export const createValuation = (flat: ValuedFlat) =>
+export const createValuation = (flat: FlatToValue) =>
   send<DeedValuation>('/me/valuations', 'POST', flat);
+
+/** What the register has of every county. Anybody may ask. */
+export const getRegisterCoverage = () =>
+  send<{ counties: CountyCoverage[] }>('/valuations/coverage');
 
 /** The newest first. */
 export const listValuations = (offset = 0) =>

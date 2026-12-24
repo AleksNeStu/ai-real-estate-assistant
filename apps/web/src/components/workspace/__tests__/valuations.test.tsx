@@ -23,6 +23,7 @@ jest.mock('@/lib/api', () => ({
   deleteValuation: jest.fn(),
   getAgency: jest.fn(),
   getBrand: jest.fn(),
+  getRegisterCoverage: jest.fn(),
   getValuation: jest.fn(),
   leaveDeedOut: jest.fn(),
   listValuations: jest.fn(),
@@ -100,6 +101,7 @@ beforeEach(() => {
   mocked.getAgency.mockResolvedValue({ my_role: 'agent' } as never);
   mocked.getValuation.mockResolvedValue(report);
   mocked.getBrand.mockResolvedValue(brand);
+  mocked.getRegisterCoverage.mockResolvedValue({ counties: [] });
   mocked.listValuations.mockResolvedValue({
     items: [line, { ...line, id: 'v2', street: '', number: '', estimate: null, shared: false }],
     total: 3,
@@ -142,6 +144,107 @@ describe('Valuations', () => {
     await checkA11y(container);
     fireEvent.click(button('Show 1 more'));
     await waitFor(() => expect(mocked.listValuations).toHaveBeenLastCalledWith(2));
+  });
+
+  it('asks which town it is when several have the name', async () => {
+    const towns = [
+      { county: '3211', county_name: 'policki', voivodeship: 'zachodniopomorskie', sales: 156 },
+      { county: '3218', county_name: 'łobeski', voivodeship: 'zachodniopomorskie', sales: 1 },
+      { county: '3062', county_name: null, voivodeship: 'wielkopolskie', sales: 9 },
+    ];
+    mocked.createValuation
+      .mockRejectedValueOnce(
+        new api.ApiError('x', 422, undefined, undefined, { code: 'which_town', detail: { towns } })
+      )
+      .mockResolvedValue(report);
+    const { container } = render(<ValuationsView />);
+    await screen.findAllByTestId('valuation');
+    type('City', 'Dobra');
+    type('Area, m²', '50');
+    save('Value the flat');
+
+    const choice = await screen.findByLabelText('Which Dobra?');
+    expect(choice).toHaveFocus();
+    expect(choice).toHaveTextContent('łobeski county, zachodniopomorskie (1 sale)');
+    expect(choice).toHaveTextContent('the city, wielkopolskie (9 sales)');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await checkA11y(container);
+    type('Which Dobra?', '3218');
+    save('Value the flat');
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalled());
+    expect(mocked.createValuation).toHaveBeenLastCalledWith(
+      expect.objectContaining({ city: 'Dobra', county: '3218' })
+    );
+  });
+
+  it('asks again when the name of the town changes', async () => {
+    const town = { county: '1', county_name: 'a', voivodeship: 'b', sales: 9 };
+    mocked.createValuation.mockRejectedValue(
+      new api.ApiError('x', 422, undefined, undefined, {
+        code: 'which_town',
+        detail: { towns: [town, { ...town, county: '2' }] },
+      })
+    );
+    render(<ValuationsView />);
+    await screen.findAllByTestId('valuation');
+    type('City', 'Dobra');
+    save('Value the flat');
+    await screen.findByLabelText('Which Dobra?');
+    type('City', 'Kraków');
+
+    expect(screen.queryByLabelText('Which Dobra?')).not.toBeInTheDocument();
+  });
+
+  it('says why a town has no sale, and which county it is', async () => {
+    const county = { code: '1202', name: 'brzeski', voivodeship: 'małopolskie' };
+    mocked.getRegisterCoverage.mockResolvedValue({
+      counties: [
+        { ...county, state: 'no_town' },
+        { ...county, code: '1261', name: 'Kraków', state: 'loaded' },
+        {
+          ...county,
+          code: '1465',
+          name: 'Warszawa',
+          voivodeship: 'mazowieckie',
+          state: 'not_loaded',
+        },
+      ],
+    });
+    mocked.getValuation.mockResolvedValue({
+      ...report,
+      city: 'Brzesko',
+      county_name: 'brzeski',
+      voivodeship: 'małopolskie',
+      estimate: null,
+      used_count: 0,
+      deeds: [],
+    });
+    render(<ValuationView id="v1" />);
+
+    expect(await screen.findByText(/No sale in the register is in Brzesko/)).toBeInTheDocument();
+    expect(screen.getByText('brzeski')).toBeInTheDocument();
+    expect(screen.getByText(/has not loaded: mazowieckie/)).toBeInTheDocument();
+    expect(screen.getByTestId('county')).toHaveTextContent('brzeski county, małopolskie');
+  });
+
+  it('says where the few sales are from, in case another town is meant', async () => {
+    mocked.getRegisterCoverage.mockResolvedValue({
+      counties: [{ code: '1202', name: 'brzeski', voivodeship: 'małopolskie', state: 'no_town' }],
+    });
+    mocked.getValuation.mockResolvedValue({
+      ...report,
+      city: 'Brzesko',
+      county_name: 'pyrzycki',
+      voivodeship: 'zachodniopomorskie',
+      estimate: null,
+    });
+    render(<ValuationView id="v1" />);
+
+    expect(
+      await screen.findByText(/from Brzesko, pyrzycki county, zachodniopomorskie\. If you mean/)
+    ).toBeInTheDocument();
+    expect(screen.getByText('The 2 sales that were found')).toBeInTheDocument();
   });
 
   it('says what went wrong and keeps the form', async () => {

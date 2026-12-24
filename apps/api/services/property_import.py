@@ -215,3 +215,23 @@ def save_imported_properties(
             )
         )
     return added
+
+
+def cached_listings(source_platform: str, city: str) -> set[str]:
+    """The ids of what the catalogue holds from a source in a city."""
+    existing = load_collection()
+    return {
+        prop.id
+        for prop in (existing.properties if existing else [])
+        if prop.id and prop.source_platform == source_platform and prop.city == city
+    }
+
+
+def drop_cached_listings(gone: set[str]) -> None:
+    """Take listings out of the cached collection."""
+    with catalogue_write():
+        existing = load_collection()
+        if existing is None or not gone:
+            return
+        kept = [prop for prop in existing.properties if prop.id not in gone]
+        save_collection(existing.model_copy(update={"properties": kept, "total_count": len(kept)}))

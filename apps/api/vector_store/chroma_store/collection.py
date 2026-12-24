@@ -314,6 +314,28 @@ class CollectionMixin(ChromaStoreBase):
 
         return total_cached
 
+    def remove_properties(self, property_ids: List[str]) -> None:
+        """Take listings out of the store, by their ids."""
+        gone = set(property_ids)
+        if not gone:
+            return
+        vector_store = self._get_vector_store()
+        if vector_store is not None:
+            try:
+                with self._vector_lock:
+                    vector_store._collection.delete(ids=sorted(gone))
+            except Exception as e:
+                logger.error("Error removing listings: %s", sanitize_for_log(e))
+                raise VectorStoreWriteError(f"{len(gone)} listings could not be removed") from e
+        with self._cache_lock:
+            self._documents = [
+                doc for doc in self._documents if str(doc.metadata.get("id", "")) not in gone
+            ]
+            self._doc_ids -= gone
+            self._doc_positions = {
+                str(doc.metadata.get("id", "")): at for at, doc in enumerate(self._documents)
+            }
+
     def _replace_cached_document(self, doc_id: str, doc: Document) -> None:
         """Replace the cached copy of a listing the store already holds.
 

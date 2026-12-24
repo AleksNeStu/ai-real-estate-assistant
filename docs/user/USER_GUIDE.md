@@ -128,15 +128,19 @@ client is there once, with every reason. Who waits comes first.
 ### Valuations
 
 *Valuations* says what a flat is worth from sales in the public price register, for
-places whose register this installation has loaded.
+places whose register this installation has loaded: see
+[Loading the price register](../guides/price-register.md).
 
 - Write the city, the street, the number and the area. The twenty sales most like the flat
   are taken: up to 5 km away, up to 30% larger or smaller, from the last two years. The
   estimate is their middle price per square metre times the area.
+- When several towns have the name, you are asked which county it is. A street that only one
+  of them has answers that by itself.
 - Every sale is listed with its date, price and deed. If you know that one is not
   comparable, leave it out and say why. The next one takes its place, and whoever reads the
   report reads your reason.
-- With fewer than eight sales there is no number.
+- With fewer than eight sales there is no number. When the register has no sale of the town
+  at all, the report says why: 141 of 380 counties publish theirs without the town.
 - *Letterhead* sets your company, contacts and logo. The report goes out as a PDF in Polish
   or English, or as a link. It is information about the market and not an appraisal by a
   certified valuer.

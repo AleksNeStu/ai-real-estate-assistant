@@ -21,17 +21,26 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.deps.auth import get_current_agent, refuse_a_viewer
 from api.middleware.rate_limit import per_ip_route_limit
 from core.text import fold
+from data.rcn.counties import NAMES, county_name, without_town
 from data.rcn.rcn_models import normalize_text
 from db.agency_repos import AgencyRepository
 from db.database import get_db
 from db.models import AgentBrand, DeedValuation, User
-from db.property_transaction_repo import comparable_sales, streets_of, transactions_for
+from db.property_transaction_repo import (
+    comparable_sales,
+    counties_loaded,
+    streets_of,
+    towns_called,
+    transactions_for,
+)
 from db.schemas.deed_valuations import (
     Accuracy,
     AccuracyResponse,
     BrandResponse,
     BrandUpdate,
     CountyAccuracy,
+    CountyCoverage,
+    CoverageResponse,
     DeedResponse,
     DeedValuationCreate,
     DeedValuationListResponse,
@@ -58,6 +67,7 @@ from services.deed_valuation import (
     worth,
 )
 from services.listing_photos import PhotoError, take_in
+from services.register_towns import Town, the_town, towns_of, where
 from services.valuation_pdf import valuation_pdf
 
 router = APIRouter(tags=["Agent workspace"])
@@ -70,8 +80,8 @@ def _missing(what: str = "Valuation") -> HTTPException:
     return HTTPException(status.HTTP_404_NOT_FOUND, f"{what} not found")
 
 
-def _refusal(code: str, message: str, http_status: int = 422) -> HTTPException:
-    return HTTPException(http_status, {"code": code, "message": message})
+def _refusal(code: str, message: str, http_status: int = 422, **more: Any) -> HTTPException:
+    return HTTPException(http_status, {"code": code, "message": message, **more})
 
 
 @lru_cache(maxsize=1)
@@ -100,6 +110,7 @@ def figures_of(valuation: DeedValuation) -> ValuationFigures:
     deeds = from_store(valuation.deeds)
     answer = worth(valuation.area_sqm, deeds, valuation.left_out)
     used = set(answer.used)
+    county, voivodeship = where(valuation.county or "")
     return ValuationFigures(
         city=valuation.city,
         street=valuation.street,
@@ -124,6 +135,8 @@ def figures_of(valuation: DeedValuation) -> ValuationFigures:
             for deed in deeds
         ],
         accuracy=_accuracy_of(valuation),
+        county_name=county,
+        voivodeship=voivodeship,
     )
 
 
@@ -161,6 +174,53 @@ async def valuation_accuracy() -> AccuracyResponse:
     )
 
 
+@router.get(
+    "/valuations/coverage",
+    response_model=CoverageResponse,
+    tags=["Valuation"],
+    dependencies=[Depends(per_ip_route_limit(30, "register-coverage"))],
+)
+async def register_coverage(session: AsyncSession = Depends(get_db)) -> CoverageResponse:
+    """What the register has of every county, so that an empty answer has a reason."""
+    loaded, silent = await counties_loaded(session), set(without_town())
+    counties = []
+    for code in NAMES:
+        name, (_county, voivodeship) = county_name(code), where(code)
+        state = "no_town" if code in silent else "loaded" if code in loaded else "not_loaded"
+        counties.append(
+            CountyCoverage(code=code, name=name or "", voivodeship=voivodeship or "", state=state)
+        )
+    return CoverageResponse(counties=counties)
+
+
+async def _town_of(body: DeedValuationCreate, city: str, session: AsyncSession) -> Optional[Town]:
+    """The town the agent means. When its name does not say it, the agent is asked."""
+    towns = towns_of(await towns_called(session, city))
+    town = the_town(towns, body.county or "")
+    if town or not towns:
+        return town
+    if body.street and not body.county:
+        with_street = [
+            one
+            for one in towns
+            if street_in_register(body.street, await streets_of(session, city, one.counties))
+        ]
+        if len(with_street) == 1:
+            return with_street[0]
+    choice = []
+    for one in towns:
+        name, voivodeship = where(one.county)
+        choice.append(
+            {
+                "county": one.county,
+                "county_name": name,
+                "voivodeship": voivodeship,
+                "sales": one.sales,
+            }
+        )
+    raise _refusal("which_town", "There are several towns of this name", towns=choice)
+
+
 @router.post(
     "/me/valuations",
     response_model=DeedValuationResponse,
@@ -186,13 +246,18 @@ async def create_valuation(
         area_sqm=body.area_sqm,
         market=body.market,
     )
+    town = await _town_of(body, city, session)
+    counties = town.counties if town else ()
     at = None
     street = (
-        street_in_register(body.street, await streets_of(session, city)) if body.street else None
+        street_in_register(body.street, await streets_of(session, city, counties))
+        if body.street
+        else None
     )
     if street:
         flat = replace(flat, street=street)
-        at = whereabouts(flat, await transactions_for(session, city, street, limit=2000))
+        on_it = await transactions_for(session, city, street, limit=2000, counties=counties)
+        at = whereabouts(flat, on_it)
     sales = await comparable_sales(
         session,
         city,
@@ -201,14 +266,15 @@ async def create_valuation(
         areas=(body.area_sqm * (1 - AREA_BAND), body.area_sqm * (1 + AREA_BAND)),
         markets=[name for name, market in MARKETS.items() if market == body.market],
         around=(*at, REACH_METRES) if at else None,
+        counties=counties,
     )
     deeds = await asyncio.to_thread(most_alike, flat, sales, today, at)
-    counties = {sale.external_id: sale.teryt[:4] for sale in sales}
+    filed_by = {sale.external_id: sale.teryt[:4] for sale in sales}
     valuation = DeedValuation(
         user_id=agent.id,
-        **body.model_dump(),
+        **body.model_dump(exclude={"county"}),
         valued_on=today,
-        county=(counties.get(deeds[0].id) or None) if deeds else None,
+        county=(filed_by.get(deeds[0].id) if deeds else None) or (town.county if town else None),
         located=at is not None,
         deeds=to_store(deeds),
         left_out={},

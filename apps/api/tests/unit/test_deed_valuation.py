@@ -3,6 +3,7 @@
 import io
 import json
 import statistics
+from contextlib import asynccontextmanager
 from datetime import date, timedelta
 from typing import Any
 
@@ -12,6 +13,7 @@ from PIL import Image
 from pydantic import ValidationError
 
 from api.routers import deed_valuations as routes
+from data.rcn.rcn_ingest import to_row
 from data.rcn.rcn_models import RCNAddress, RCNTransaction
 from db.agency_repos import AgencyRepository
 from db.models import PropertyTransaction
@@ -377,7 +379,13 @@ async def test_the_paper_has_polish_letters_every_deed_and_the_reasons(desk):
     words = _words(file)
 
     assert f"wycena-krakow-dluga-{TODAY}.pdf" in name
-    for said in ("Żaneta Łoś", "Dom & Klucz", "Szacunkowa wartość", "Długa 5, kraków", "powiecie"):
+    for said in (
+        "Żaneta Łoś",
+        "Dom & Klucz",
+        "Szacunkowa wartość",
+        "Długa 5, kraków",
+        "małopolskie",
+    ):
         assert said in words, said
     for part in ("Sprzedaż w", "rodzinie", "<źródło:", "ąćęłńóśźż>"):
         assert part in words, part
@@ -476,6 +484,27 @@ async def test_the_measurement_runs_from_one_command(tmp_path, monkeypatch, caps
     await deed_backtest._main(str(file))
 
     assert json.loads((tmp_path / "accuracy.json").read_text())["tested"] > 0
+    assert "1 counties" in capsys.readouterr().out
+
+
+async def test_the_register_of_an_installation_is_measured(
+    db_session, tmp_path, monkeypatch, capsys
+):
+    for sale in _county(0.1):
+        db_session.add(to_row(sale, "https://example.invalid"))
+    await db_session.flush()
+
+    @asynccontextmanager
+    async def _session():
+        yield db_session
+
+    monkeypatch.setattr("db.database.get_session_factory", lambda: _session)
+    monkeypatch.setattr(deed_backtest, "RESULT", tmp_path / "accuracy.json")
+
+    await deed_backtest._main(None)
+
+    found = json.loads((tmp_path / "accuracy.json").read_text())
+    assert found == deed_backtest.backtest(_county(0.1), TODAY) and found["tested"] > 0
     assert "1 counties" in capsys.readouterr().out
 
 

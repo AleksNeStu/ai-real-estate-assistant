@@ -15,6 +15,29 @@ export interface ValuedFlat {
   market: DeedMarket;
 }
 
+/** What is asked for: with the county when several towns have the name. */
+export interface FlatToValue extends ValuedFlat {
+  county?: string;
+}
+
+/** One of several towns of a name, as the API offers them. */
+export interface TownChoice {
+  county: string;
+  /** Nothing for a city that is a county of its own. */
+  county_name: string | null;
+  voivodeship: string;
+  sales: number;
+}
+
+/** What the register has of a county. */
+export interface CountyCoverage {
+  code: string;
+  name: string;
+  voivodeship: string;
+  /** `no_town`: its sales are published without the town. */
+  state: 'loaded' | 'no_town' | 'not_loaded';
+}
+
 export interface Deed {
   id: string;
   address: string;
@@ -63,6 +86,9 @@ export interface ValuationFigures extends ValuedFlat {
   deeds: Deed[];
   /** Of the county of the flat. */
   accuracy?: ValuationAccuracy | null;
+  /** Which of the towns of this name it is. */
+  county_name?: string | null;
+  voivodeship?: string | null;
 }
 
 export interface DeedValuation extends ValuationFigures {

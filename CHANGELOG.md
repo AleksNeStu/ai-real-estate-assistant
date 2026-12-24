@@ -17,12 +17,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and as a link a seller opens without an account.
 - **How good it is, measured.** `python -m services.deed_backtest` values real sales as if
   they had not happened yet and writes the error of every county. Each report shows the one
-  of its county: half of the estimates are within 8.4% of the price in Warsaw, 9.6% in
-  Kraków, and 15% over all 78 counties that have enough sales.
+  of its county: half of the estimates are within 9.6% of the price in Warsaw, 12.6% in
+  Kraków, and 15.8% over all 167 counties that have enough sales.
+- **The price register of the whole country.** `python -m data.rcn.rcn_ingest` loads all
+  sixteen voivodeships, or the ones you name:
+  [how, and what it takes](docs/guides/price-register.md).
+- **Which town it is.** Several towns are called Dobra. The agent is asked for the county,
+  and a report names the one it is about. Where a county publishes its sales without the
+  town, the report says so.
+- **More places for your own code.** A distribution can put a block on a listing, a client and
+  a valuation, hear of a new account, run periodic jobs, and let a named site show one page
+  in a frame: [how](docs/guides/extensions.md).
 
 ### Fixed
 - **A locked account is told to wait.** After five wrong passwords every sign-in answered with
   a server error on SQLite, and the lock never ended. Now it says how long to wait, and ends.
+- **A deed is stored once.** The register gives its rows new numbers whenever a county is
+  published again, and the import knew a deed by that number: Kraków was stored three times,
+  and three copies of one sale stood in a valuation as three. The next refresh takes the
+  copies out. A download that breaks half-way no longer counts as the current file.
+- **The figures of a city are of the last two years**, as the page says. All stored years
+  were counted.
 
 ## [5.17.0] - 2026-12-23
 

@@ -5,8 +5,7 @@ file per voivodeship, refreshed weekly:
 
     .../PARQUET/<TERYT>_transakcje_ceny_lokale.parquet
 
-``TERYT`` is the two-digit voivodeship code (02 = dolnośląskie, 12 = małopolskie,
-14 = mazowieckie, 22 = pomorskie, 30 = wielkopolskie). The files carry every
+``TERYT`` is the two-digit voivodeship code. The files carry every
 notarial deed the starostas registered in that voivodeship, with the price, the
 area, the number of rooms, the floor, the deed date and the notary's name.
 
@@ -16,7 +15,9 @@ re-downloaded only when GUGiK publishes a newer one.
 """
 
 import logging
+import os
 import shutil
+from dataclasses import replace
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Iterator, Optional
@@ -28,32 +29,31 @@ if TYPE_CHECKING:
     from data.rcn.rcn_models import RCNTransaction  # pragma: no cover - type only
 
 import requests
+from urllib3.exceptions import HTTPError
 
 logger = logging.getLogger(__name__)
 
 RCN_EXPORT_URL = "https://opendata.geoportal.gov.pl/InneDane/latest_exports/rcn_transakcje_ceny"
 
-# The voivodeships the demo cities live in. GUGiK names them by TERYT code.
+# Every voivodeship, by its TERYT code. A small installation loads the ones it needs.
 RCN_VOIVODESHIPS: dict[str, str] = {
-    "02": "dolnoslaskie",
-    "12": "malopolskie",
+    "02": "dolnośląskie",
+    "04": "kujawsko-pomorskie",
+    "06": "lubelskie",
+    "08": "lubuskie",
+    "10": "łódzkie",
+    "12": "małopolskie",
     "14": "mazowieckie",
+    "16": "opolskie",
+    "18": "podkarpackie",
+    "20": "podlaskie",
     "22": "pomorskie",
+    "24": "śląskie",
+    "26": "świętokrzyskie",
+    "28": "warmińsko-mazurskie",
     "30": "wielkopolskie",
+    "32": "zachodniopomorskie",
 }
-
-# The municipalities whose sales the register publishes without a street.
-#
-# Poznań's starosta files the sales of the city with no address at all: every
-# row of the city's export carries no place and no street, and the code of
-# the municipality is the only thing that says where they happened. The other
-# four cities the site knows are published with the street of every sale, so
-# they keep the rule they have always had.
-#
-# The codes are the TERYT codes the national registry of territorial
-# divisions gives the municipalities - the same codes the register files
-# every sale under.
-MUNICIPALITIES_WITHOUT_ADDRESS: frozenset[str] = frozenset({"3064"})
 
 # A flat, not a garage, a shop or a plot.
 UNIT_PROPERTY_KIND = "nieruchomoscLokalowa"
@@ -72,10 +72,10 @@ DOWNLOAD_TIMEOUT_SECONDS = 300
 USER_AGENT = "ai-real-estate-assistant/5.4 (RCN client; open-source property assistant)"
 
 # The columns of an export this client reads. An export that lacks one of them
-# is still read — the register's own id is the only column that was not
-# always there.
+# is still read. The feature id (`gid`) is not among them: it changes whenever a
+# county is published again, so it names nothing.
 EXPORT_COLUMNS = [
-    "gid",
+    "lok_id_lokalu",
     "tran_lokalny_id_iip",
     "teryt",
     "tran_cena_brutto",
@@ -194,18 +194,21 @@ def download_export(
             return target
 
     logger.info("Downloading the RCN export for %s: %s", teryt_code, url)
+    # Under another name until it is whole: a download that broke half-way would
+    # otherwise look like the current copy to the next refresh.
+    part = target.with_suffix(".part")
     try:
         with requests.get(url, stream=True, timeout=DOWNLOAD_TIMEOUT_SECONDS) as response:
             response.raise_for_status()
-            with target.open("wb") as handle:
+            with part.open("wb") as handle:
                 shutil.copyfileobj(response.raw, handle)
-    except requests.RequestException as exc:
+        os.replace(part, target)
+    except (requests.RequestException, HTTPError, OSError) as exc:
+        part.unlink(missing_ok=True)
         raise RcnExportError(f"Could not download the RCN export for {teryt_code}: {exc}") from exc
 
     if remote is not None:
         timestamp = remote.timestamp()
-        import os
-
         os.utime(target, (timestamp, timestamp))
     return target
 
@@ -227,45 +230,18 @@ def _number(value) -> Optional[float]:
     return number
 
 
-def _city_of_an_unlocated_sale(row: dict) -> tuple[str, str, str]:
-    """The city of a sale the register published without a street.
-
-    The register names the place of a sale in the sale's own address. A
-    municipality it publishes without one is a municipality it does not name,
-    and there the code of the municipality is the only place the row carries.
-    A sale the register does not locate is still a sale of that municipality,
-    so the row is kept with that city and no street - and the valuation
-    compares it with the city's sales.
-
-    A municipality the register publishes with addresses is a municipality it
-    names, and a row of it that names no street is dropped as it always was:
-    the four cities that already answer keep the figures they have.
-    """
-    teryt = str(row.get("teryt") or "")
-    if teryt not in MUNICIPALITIES_WITHOUT_ADDRESS:
-        return "", "", ""
-
-    # The import is made here, not at the top of the module: the catalogue of
-    # places reads the register's own models, and the package of the register
-    # reads this module - a top-level import would close the circle.
-    from data.places import city_for_teryt
-
-    return city_for_teryt(teryt) or "", "", ""
-
-
 def _row_to_transaction(row: dict) -> Optional["RCNTransaction"]:
     """Turn one parquet row into an ``RCNTransaction``, or None if it is not one."""
-    from data.rcn.rcn_models import RCNAddress, RCNTransaction
+    from data.rcn.counties import city_of
+    from data.rcn.rcn_models import RCNAddress, RCNTransaction, sale_key
 
+    # A starost who files no address still files the county, and some counties are one
+    # city. A sale nobody can place in a town is of no use, so it is dropped.
+    teryt = str(row.get("teryt") or "")
     address_parts = _address_parts(row.get("lok_adres"))
-    if address_parts.get("street"):
-        city = address_parts.get("city", "")
-        street = address_parts["street"]
-        number = address_parts.get("number", "")
-    else:
-        city, street, number = _city_of_an_unlocated_sale(row)
-        if not city:
-            return None
+    city = address_parts.get("city") or city_of(teryt)
+    if not city:
+        return None
 
     area = _number(row.get("lok_pow_uzyt"))
     if area is None or not (MIN_AREA_SQM <= area <= MAX_AREA_SQM):
@@ -307,13 +283,13 @@ def _row_to_transaction(row: dict) -> Optional["RCNTransaction"]:
         if ymin is not None and ymax is not None:
             y = (ymin + ymax) / 2
 
-    return RCNTransaction(
-        external_id=str(row.get("gid") or ""),
-        teryt=str(row.get("teryt") or ""),
+    sale = RCNTransaction(
+        external_id="",
+        teryt=teryt,
         address=RCNAddress(
             city=city,
-            street=street,
-            number=number,
+            street=address_parts.get("street", ""),
+            number=address_parts.get("number", ""),
         ),
         area_sqm=area,
         price=price,
@@ -327,6 +303,8 @@ def _row_to_transaction(row: dict) -> Optional["RCNTransaction"]:
         y=y,
         transaction_id=str(row.get("tran_lokalny_id_iip") or ""),
     )
+    key = sale_key(sale, str(row.get("lok_id_lokalu") or ""))
+    return replace(sale, external_id=f"{teryt}-{key}")
 
 
 def read_export(
@@ -345,26 +323,25 @@ def read_export(
         raise RcnExportError("pyarrow is required to read the RCN exports") from exc
 
     try:
-        # The register's own id (``gid``) names one flat; an export without it
-        # is still read, and the ingest falls back to a digest of the deed.
         available = set(pq.read_schema(path).names)
         columns = [column for column in EXPORT_COLUMNS if column in available]
-        table = pq.read_table(path, columns=columns)
+        # Filtered while it is read: a voivodeship holds land and whole buildings too,
+        # and all of it in memory at once is more than a small server has.
+        wanted: list[tuple[str, str, object]] = [
+            ("nier_rodzaj", "=", UNIT_PROPERTY_KIND),
+            ("lok_funkcja", "=", RESIDENTIAL_FUNCTION),
+        ]
+        if since is not None:
+            wanted.append(("dok_data", ">=", since))
+        table = pq.read_table(path, columns=columns, filters=wanted)
     except Exception as exc:
         raise RcnExportError(f"Could not read the RCN export {path}: {exc}") from exc
 
-    frame = table.to_pandas()
-    residential = frame[
-        (frame["nier_rodzaj"] == UNIT_PROPERTY_KIND)
-        & (frame["lok_funkcja"] == RESIDENTIAL_FUNCTION)
-    ]
-    if since is not None:
-        residential = residential[residential["dok_data"] >= since]
-
-    for row in residential.to_dict("records"):
-        transaction = _row_to_transaction(row)
-        if transaction is not None:
-            yield transaction
+    for batch in table.to_batches(max_chunksize=10_000):
+        for row in batch.to_pandas().to_dict("records"):
+            transaction = _row_to_transaction(row)
+            if transaction is not None:
+                yield transaction
 
 
 def fetch_transactions(

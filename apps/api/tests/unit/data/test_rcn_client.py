@@ -12,6 +12,7 @@ from typing import Optional
 
 import pytest
 import requests
+from urllib3.exceptions import ProtocolError
 
 import data.rcn.rcn_client as rcn_client
 from data.rcn.rcn_client import (
@@ -112,20 +113,25 @@ class TestExportUrl:
     def test_addresses_one_voivodeship(self):
         assert export_url("12").endswith("/PARQUET/12_transakcje_ceny_lokale.parquet")
 
-    def test_serves_the_demo_cities(self):
-        """The codes are the TERYT codes of the voivodeships the demo cities live in.
-
-        A code that names the wrong voivodeship is silent: the export is
-        downloaded, the rows are stored, and the city that was asked for is
-        simply never in them. The pairs are therefore pinned, not just the
-        names.
-        """
+    def test_covers_the_whole_country(self):
+        """A code that names the wrong voivodeship is silent, so the pairs are pinned."""
         assert RCN_VOIVODESHIPS == {
-            "02": "dolnoslaskie",
-            "12": "malopolskie",
+            "02": "dolnośląskie",
+            "04": "kujawsko-pomorskie",
+            "06": "lubelskie",
+            "08": "lubuskie",
+            "10": "łódzkie",
+            "12": "małopolskie",
             "14": "mazowieckie",
+            "16": "opolskie",
+            "18": "podkarpackie",
+            "20": "podlaskie",
             "22": "pomorskie",
+            "24": "śląskie",
+            "26": "świętokrzyskie",
+            "28": "warmińsko-mazurskie",
             "30": "wielkopolskie",
+            "32": "zachodniopomorskie",
         }
 
 
@@ -150,15 +156,21 @@ class TestReadExport:
         assert transaction.currency == "PLN"
         assert transaction.price_per_sqm == 12800.0
 
-    def test_keeps_the_register_id_and_the_transaction_id_apart(self, tmp_path):
-        # One deed may sell two flats in one building, so the id that names a
-        # flat and the id that names the transaction are not the same.
-        path = _write_export(tmp_path / "12.parquet", [_row(external_id="deed-1", gid="flat-1")])
+    def test_a_sale_is_named_by_its_county_and_its_deed(self, tmp_path):
+        # One deed may sell two flats in one building, so the name of a flat is not the
+        # name of the transaction. The feature id changes with every publication.
+        rows = [
+            _row(external_id="deed-1", gid="1"),
+            _row(external_id="deed-1", gid="2", area=61.0),
+            _row(external_id="deed-1", gid="3"),
+        ]
+        path = _write_export(tmp_path / "12.parquet", rows)
 
-        transaction = list(read_export(path))[0]
+        first, other, first_again = read_export(path)
 
-        assert transaction.external_id == "flat-1"
-        assert transaction.transaction_id == "deed-1"
+        assert first.transaction_id == other.transaction_id == "deed-1"
+        assert first.external_id == first_again.external_id != other.external_id
+        assert first.external_id.startswith("1261-")
 
     def test_skips_what_is_not_a_flat(self, tmp_path):
         rows = [
@@ -196,10 +208,18 @@ class TestReadExport:
 
         assert list(read_export(path)) == []
 
-    def test_skips_a_row_without_an_address(self, tmp_path):
-        path = _write_export(tmp_path / "12.parquet", [_row(address="")])
+    def test_skips_a_sale_nobody_can_place_in_a_town(self, tmp_path):
+        path = _write_export(tmp_path / "12.parquet", [_row(teryt="1208", address="")])
 
         assert list(read_export(path)) == []
+
+    def test_a_village_without_street_names_is_a_place(self, tmp_path):
+        rows = [_row(teryt="1208", address="MSC:SŁABOSZÓW;NR_PORZ:12")]
+        path = _write_export(tmp_path / "12.parquet", rows)
+
+        (sale,) = read_export(path)
+
+        assert (sale.address.city, sale.address.street) == ("SŁABOSZÓW", "")
 
     def test_drops_the_deeds_older_than_the_window(self, tmp_path):
         rows = [
@@ -226,38 +246,20 @@ class TestReadExport:
         assert list(read_export(path))[0].floor is None
 
 
-class TestAMunicipalityWithoutAddresses:
-    """The register publishes Poznań's sales without naming a street.
+class TestACountyWithoutAddresses:
+    """Some starosts file sales without any address. A county that is one city names it."""
 
-    The code of the municipality is the only place those rows carry, so the
-    row is kept with the city and no street instead of being dropped - the
-    valuation compares it with the city's sales.
-    """
+    @pytest.mark.parametrize(
+        ("teryt", "city"),
+        [("3064", "Poznań"), ("1863", "Rzeszów"), ("0861", "Gorzów Wielkopolski")],
+    )
+    def test_the_city_is_read_from_the_code(self, tmp_path, teryt, city):
+        path = _write_export(tmp_path / "30.parquet", [_row(teryt=teryt, address=None)])
 
-    def test_the_city_is_read_from_the_code(self, tmp_path):
-        path = _write_export(
-            tmp_path / "30.parquet",
-            [_row(external_id="poznan", teryt="3064", address=None)],
-        )
+        (sale,) = read_export(path)
 
-        transactions = list(read_export(path))
-
-        assert len(transactions) == 1
-        assert transactions[0].address.city == "POZNAŃ"
-        assert transactions[0].address.street == ""
-        assert transactions[0].address.number == ""
-        assert transactions[0].teryt == "3064"
-
-    def test_a_city_the_register_names_keeps_its_rule(self, tmp_path):
-        # Kraków is published with the street of every sale, so a row that
-        # names none is a sale the register did not locate, and it is dropped
-        # as it always was.
-        path = _write_export(
-            tmp_path / "12.parquet",
-            [_row(external_id="krakow", teryt="1261", address=None)],
-        )
-
-        assert list(read_export(path)) == []
+        assert (sale.address.city, sale.address.street, sale.address.number) == (city, "", "")
+        assert sale.teryt == teryt
 
     def test_a_deed_that_has_not_happened_yet_is_not_a_sale(self, tmp_path):
         path = _write_export(
@@ -356,6 +358,29 @@ class TestTheDownload:
         assert target.stat().st_mtime == pytest.approx(
             datetime(2026, 11, 19, 10, 0, tzinfo=timezone.utc).timestamp()
         )
+
+    def test_a_download_that_breaks_leaves_the_copy_that_was_there(self, monkeypatch, tmp_path):
+        """A half of a file with a new date looked current to the next refresh."""
+
+        class _Broken(io.BytesIO):
+            def read(self, *args):
+                if self.tell():
+                    raise ProtocolError("the connection broke")
+                return super().read(4)
+
+        answer = _FakeResponse()
+        answer.raw = _Broken(b"PAR1-the-new-export")
+        monkeypatch.setattr(rcn_client.requests, "head", lambda *a, **k: _FakeResponse())
+        monkeypatch.setattr(rcn_client.requests, "get", lambda *a, **k: answer)
+        target = tmp_path / "12_transakcje_ceny_lokale.parquet"
+        target.write_bytes(b"the-copy-of-last-week")
+
+        with pytest.raises(rcn_client.RcnExportError):
+            rcn_client.download_export("12", cache_dir=tmp_path)
+
+        assert [(f.name, f.read_bytes()) for f in tmp_path.iterdir()] == [
+            (target.name, b"the-copy-of-last-week")
+        ]
 
     def test_a_download_that_fails_says_so(self, monkeypatch, tmp_path):
         monkeypatch.setattr(rcn_client.requests, "head", lambda *a, **k: _FakeResponse())

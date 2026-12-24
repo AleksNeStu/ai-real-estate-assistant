@@ -19,7 +19,7 @@ import sys
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, AsyncIterator, Iterable, Optional, TextIO
+from typing import Any, Iterable, Optional, TextIO
 
 import numpy as np
 
@@ -128,26 +128,42 @@ def judge_county(
     return (len(asked), answers) if len(answers) >= FEWEST / 2 else None
 
 
-def backtest(sales: Iterable[RCNTransaction], today: Optional[date] = None) -> dict[str, Any]:
-    """Every county with enough sales, and all of them together."""
-    today = today or date.today()
+def by_county(sales: Iterable[RCNTransaction]) -> dict[str, list[RCNTransaction]]:
     counties: dict[str, list[RCNTransaction]] = defaultdict(list)
     for sale in sales:
         if len(sale.teryt) >= 4:
             counties[sale.teryt[:4]].append(sale)
-    judged = {}
-    everybody: list[tuple[float, bool]] = []
-    for code in sorted(counties):
-        result = judge_county(counties[code], today)
+    return counties
+
+
+class Measurement:
+    """Every county with enough sales, and all of them together."""
+
+    def __init__(self, today: Optional[date] = None):
+        self.today = today or date.today()
+        self.counties: dict[str, dict[str, Any]] = {}
+        self._everybody: list[tuple[float, bool]] = []
+
+    def take(self, code: str, sales: list[RCNTransaction]) -> None:
+        result = judge_county(sales, self.today)
         if result:
-            judged[code] = _figures(*result)
-            everybody += result[1]
-    tested = sum(one["tested"] for one in judged.values())
-    return {
-        "measured_on": today.isoformat(),
-        **(_figures(tested, everybody) if everybody else {"tested": 0}),
-        "counties": judged,
-    }
+            self.counties[code] = _figures(*result)
+            self._everybody += result[1]
+
+    def result(self) -> dict[str, Any]:
+        tested = sum(one["tested"] for one in self.counties.values())
+        return {
+            "measured_on": self.today.isoformat(),
+            **(_figures(tested, self._everybody) if self._everybody else {"tested": 0}),
+            "counties": dict(sorted(self.counties.items())),
+        }
+
+
+def backtest(sales: Iterable[RCNTransaction], today: Optional[date] = None) -> dict[str, Any]:
+    measurement = Measurement(today)
+    for code, of_it in by_county(sales).items():
+        measurement.take(code, of_it)
+    return measurement.result()
 
 
 def _from_file(file: TextIO) -> Iterable[RCNTransaction]:
@@ -157,19 +173,23 @@ def _from_file(file: TextIO) -> Iterable[RCNTransaction]:
             yield sale
 
 
-async def _from_database() -> AsyncIterator[RCNTransaction]:
+async def _from_database() -> dict[str, Any]:
+    """The same, a county at a time: the whole country does not fit into a small server."""
     from sqlalchemy import select
 
     from db.database import get_session_factory
     from db.models import PropertyTransaction
 
     columns = [getattr(PropertyTransaction, name) for name in COLUMNS]
+    teryt = PropertyTransaction.teryt
+    measurement = Measurement()
     async with get_session_factory()() as session:
-        rows = await session.stream(select(*columns))
-        async for row in rows:
-            sale = _sale(dict(zip(COLUMNS, row, strict=True)))
-            if sale:
-                yield sale
+        for code in sorted(filter(None, await session.scalars(select(teryt).distinct()))):
+            rows = await session.execute(select(*columns).where(teryt == code))
+            sales = [_sale(dict(zip(COLUMNS, row, strict=True))) for row in rows]
+            for county, of_it in by_county(sale for sale in sales if sale).items():
+                measurement.take(county, of_it)
+    return measurement.result()
 
 
 async def _main(source: Optional[str]) -> None:
@@ -178,7 +198,7 @@ async def _main(source: Optional[str]) -> None:
         with opened(source, "rt", encoding="utf-8") as file:
             result = backtest(_from_file(file))
     else:
-        result = backtest([sale async for sale in _from_database()])
+        result = await _from_database()
     RESULT.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(  # noqa: T201 - this is a command
         f"{len(result['counties'])} counties, {result['tested']} sales valued. "

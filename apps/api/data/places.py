@@ -313,27 +313,6 @@ def find_place(name: str) -> Optional[Place]:
     return None
 
 
-def city_for_teryt(teryt: str) -> Optional[str]:
-    """The city a municipality code stands for, in the register's spelling.
-
-    The register files every sale under the code of the municipality it
-    happened in - the TERYT code the national registry of territorial
-    divisions gives it. A sale the register publishes without a street still
-    belongs to that municipality, so the code is what names the city.
-
-    Only the municipalities the site knows are named: a sale of a place the
-    site does not serve is of no use to it, and a name invented for it would
-    only be a second spelling of the same place.
-    """
-    wanted = (teryt or "").strip()
-    if not wanted:
-        return None
-    for place in PLACES:
-        if place.teryt == wanted:
-            return place.register_city
-    return None
-
-
 def find_district(place: Place, name: str) -> Optional[District]:
     """The district of a place a name stands for, or None."""
     wanted = _folded(name)

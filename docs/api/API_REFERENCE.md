@@ -7564,6 +7564,20 @@ How far the estimates were from the prices that were paid, county by county.
 |---|---|---|
 | 200 | Successful Response | AccuracyResponse |
 
+## GET /api/v1/valuations/coverage
+
+**Summary**: Register Coverage
+
+**Tags**: Agent workspace, Valuation
+
+What the register has of every county, so that an empty answer has a reason.
+
+**Responses**
+
+| Status | Description | Body (application/json) |
+|---|---|---|
+| 200 | Successful Response | CoverageResponse |
+
 ## GET /api/v1/valuations/shared/{token}
 
 **Summary**: Get Shared Valuation

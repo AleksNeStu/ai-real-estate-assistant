@@ -1,12 +1,14 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { SectionHeader } from '@/components/ui/page-header';
+import { getRegisterCoverage } from '@/lib/api';
 import { dayInWords } from '@/lib/day';
 import { formatPrice, resolveLocale } from '@/lib/format';
-import type { Deed, ValuationFigures } from '@/lib/types';
+import type { CountyCoverage, Deed, ValuationFigures } from '@/lib/types';
 
 /**
  * A valuation and everything it stands on.
@@ -34,10 +36,19 @@ export function ValuationReport({
   const { estimate, low, high, accuracy } = figures;
   const used = figures.deeds.filter((deed) => deed.used);
   const leftOut = figures.deeds.filter((deed) => deed.left_out);
+  const where =
+    figures.county_name && figures.voivodeship
+      ? t('county', { name: figures.county_name, voivodeship: figures.voivodeship })
+      : figures.voivodeship;
   const spare = figures.deeds.filter((deed) => !deed.used && !deed.left_out);
 
   return (
     <div className="flex flex-col gap-10">
+      {where ? (
+        <p className="m-0 -mb-8 text-label text-muted-foreground" data-testid="county">
+          {where}
+        </p>
+      ) : null}
       {estimate && low && high ? (
         <div className="flex flex-wrap items-end gap-x-10 gap-y-4 border-y border-foreground py-5">
           <Figure name={t('estimate')} testId="estimate" loud>
@@ -52,6 +63,7 @@ export function ValuationReport({
           <p className="m-0 max-w-prose text-app text-foreground">
             {t('tooFewText', { count: figures.used_count, enough: figures.enough })}
           </p>
+          <WhyNot city={figures.city} where={figures.deeds.length ? where : null} />
         </div>
       )}
 
@@ -77,7 +89,12 @@ export function ValuationReport({
         </section>
       ) : null}
 
-      <Deeds title={t('deeds', { count: used.length })} deeds={used} act={act} testId="used-deed" />
+      <Deeds
+        title={t(estimate ? 'deeds' : 'found', { count: used.length })}
+        deeds={used}
+        act={act}
+        testId="used-deed"
+      />
       <Deeds title={t('leftOut')} deeds={leftOut} act={act} testId="left-out-deed" />
       {act && spare.length ? (
         <details>
@@ -92,6 +109,57 @@ export function ValuationReport({
         <p className="m-0">{t('source')}</p>
         <p className="m-0">{t('notice')}</p>
       </div>
+    </div>
+  );
+}
+
+/** Why there is no number: some counties publish their sales without the town. */
+function WhyNot({ city, where }: { city: string; where?: string | null }) {
+  const t = useTranslations('valuationReport');
+  const [counties, setCounties] = useState<CountyCoverage[]>([]);
+
+  useEffect(() => {
+    // Without the list the report still says that there is not enough data.
+    getRegisterCoverage()
+      .then((found) => setCounties(found.counties))
+      .catch(() => setCounties([]));
+  }, []);
+
+  if (!counties.length) return null;
+  const silent = counties.filter((county) => county.state === 'no_town');
+  const voivodeships = [...new Set(silent.map((county) => county.voivodeship))];
+  const loaded = new Set(
+    counties.filter((county) => county.state === 'loaded').map((county) => county.voivodeship)
+  );
+  const missing = [...new Set(counties.map((county) => county.voivodeship))].filter(
+    (name) => !loaded.has(name)
+  );
+  return (
+    <div className="mt-2 flex max-w-prose flex-col gap-2 text-app text-foreground">
+      <p className="m-0">
+        {where ? t('townElsewhere', { city, where }) : t('noTown', { city, count: silent.length })}
+      </p>
+      {missing.length ? (
+        <p className="m-0">{t('notLoaded', { names: missing.join(', ') })}</p>
+      ) : null}
+      <details>
+        <summary className="w-fit cursor-pointer py-2.5 font-medium focus-visible:outline-2 focus-visible:outline-ring">
+          {t('silent')}
+        </summary>
+        <dl className="m-0 flex flex-col gap-2">
+          {voivodeships.map((voivodeship) => (
+            <div key={voivodeship}>
+              <dt className="text-label text-muted-foreground">{voivodeship}</dt>
+              <dd className="m-0">
+                {silent
+                  .filter((county) => county.voivodeship === voivodeship)
+                  .map((county) => county.name)
+                  .join(', ')}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </details>
     </div>
   );
 }

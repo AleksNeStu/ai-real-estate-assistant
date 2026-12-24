@@ -226,8 +226,8 @@ The code path, from the endpoint down:
 | The provider | `apps/api/agents/services/valuation.py` |
 
 The export itself is published per voivodeship by GUGiK as a GeoParquet
-bundle and is cached on disk, so a re-run does not re-download 34 MB per
-voivodeship.
+bundle and is cached on disk, so a re-run does not download it again. How to load
+one voivodeship or the whole country: [Loading the price register](price-register.md).
 
 ## 7. Why it matters for this project
 

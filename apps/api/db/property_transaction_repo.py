@@ -7,9 +7,10 @@ way out, so the valuation service never has to know that a database exists.
 """
 
 from datetime import date
-from typing import Optional, Sequence
+from itertools import islice
+from typing import Collection, Iterable, NamedTuple, Optional, Sequence
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, delete, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from data.rcn.rcn_models import RCNAddress, RCNTransaction
@@ -40,30 +41,97 @@ def to_transaction(row: PropertyTransaction) -> RCNTransaction:
     )
 
 
-async def known_external_ids(session: AsyncSession, teryt_codes: Sequence[str]) -> set[str]:
-    """The transactions already stored for the given municipalities.
+async def county_sales(
+    session: AsyncSession, teryt: str, since: Optional[date] = None
+) -> tuple[set[str], int]:
+    """The names of every sale stored for a county, and how many different sales they are.
 
-    The register republishes the whole file every week, so the ingest has to
-    know what it already holds — otherwise every refresh would write the
-    entire history again.
+    The second number counts the days a refresh reads, and counts a sale an older version
+    stored twice as one.
     """
-    if not teryt_codes:
-        return set()
-    result = await session.execute(
-        select(PropertyTransaction.external_id).where(
-            PropertyTransaction.teryt.in_(list(teryt_codes))
-        )
+    sale = PropertyTransaction
+    rows = await session.execute(
+        select(
+            sale.external_id,
+            sale.transaction_id,
+            sale.transaction_date,
+            sale.area_sqm,
+            sale.price_brutto,
+        ).where(sale.teryt == teryt)
     )
-    return set(result.scalars().all())
+    names: set[str] = set()
+    different = set()
+    for name, transaction, day, area, price in rows:
+        names.add(name)
+        if since is None or day >= since:
+            different.add((transaction, day, area, price))
+    return names, len(different)
 
 
-async def add_rows(session: AsyncSession, rows: Sequence[PropertyTransaction]) -> int:
-    """Store the given transactions and return how many were written."""
-    if not rows:
-        return 0
-    session.add_all(rows)
+async def still_stored(session: AsyncSession, names: Sequence[str]) -> set[str]:
+    """Which of these sales the register still holds."""
+    found: set[str] = set()
+    for start in range(0, len(names), 500):
+        some = PropertyTransaction.external_id.in_(names[start : start + 500])
+        found.update(await session.scalars(select(PropertyTransaction.external_id).where(some)))
+    return found
+
+
+async def replace_county(
+    session: AsyncSession, gone: Collection[str], new: Iterable[PropertyTransaction]
+) -> None:
+    """Take sales of a county out and put others in, both or neither.
+
+    The new ones are taken a few at a time: a big city has eighty thousand of them, and
+    all of them in memory at once is more than a small server has.
+    """
+    if session.get_bind().dialect.name == "sqlite":
+        # What does not fit into its cache SQLite writes to the file before the commit, and
+        # nobody can read from then on: for a big city that was most of a minute.
+        await session.execute(text("PRAGMA cache_spill = OFF"))
+    names = list(gone)
+    # A statement takes a limited number of values, on SQLite the fewest.
+    for start in range(0, len(names), 500):
+        await session.execute(
+            delete(PropertyTransaction).where(
+                PropertyTransaction.external_id.in_(names[start : start + 500])
+            )
+        )
+    rows = iter(new)
+    while some := list(islice(rows, 5_000)):
+        session.add_all(some)
+        await session.flush()
+        for row in some:
+            session.expunge(row)
     await session.commit()
-    return len(rows)
+
+
+class TownSales(NamedTuple):
+    """The sales of the towns of one name in one county, and the middle of them."""
+
+    teryt: str
+    sales: int
+    x: Optional[float]
+    y: Optional[float]
+
+
+async def towns_called(session: AsyncSession, city_norm: str) -> list[TownSales]:
+    """Every county that has a town of this name, the one with the most sales first."""
+    sale = PropertyTransaction
+    count = func.count()
+    rows = await session.execute(
+        select(sale.teryt, count, func.avg(sale.x_2180), func.avg(sale.y_2180))
+        .where(sale.city_norm == city_norm)
+        .group_by(sale.teryt)
+        .order_by(count.desc(), sale.teryt)
+    )
+    return [TownSales(teryt or "", sales, x, y) for teryt, sales, x, y in rows]
+
+
+async def counties_loaded(session: AsyncSession) -> set[str]:
+    """The counties this installation holds a sale of."""
+    codes = await session.scalars(select(PropertyTransaction.teryt).distinct())
+    return {code[:4] for code in codes if code}
 
 
 async def transactions_for(
@@ -73,6 +141,7 @@ async def transactions_for(
     since: Optional[date] = None,
     limit: int = 5000,
     until: Optional[date] = None,
+    counties: Sequence[str] = (),
 ) -> list[RCNTransaction]:
     """The sales registered in one city, most recent first.
 
@@ -86,8 +155,12 @@ async def transactions_for(
     not happened yet - and the read is ordered by date descending, so such a
     row would sit at the top of the result set and count against the limit
     that the real sales have to share.
+
+    `counties` tells towns of one name apart.
     """
     query = select(PropertyTransaction).where(PropertyTransaction.city_norm == city_norm)
+    if counties:
+        query = query.where(PropertyTransaction.teryt.in_(counties))
     if street_norm:
         query = query.where(PropertyTransaction.street_norm == street_norm)
     if since is not None:
@@ -124,10 +197,14 @@ async def transactions_for_streets(
     return [to_transaction(row) for row in result.scalars().all()]
 
 
-async def streets_of(session: AsyncSession, city_norm: str) -> list[str]:
+async def streets_of(
+    session: AsyncSession, city_norm: str, counties: Sequence[str] = ()
+) -> list[str]:
     """Every street of a city the register has a sale on, by its comparable name."""
     street = PropertyTransaction.street_norm
     query = select(street).where(PropertyTransaction.city_norm == city_norm, street != "")
+    if counties:
+        query = query.where(PropertyTransaction.teryt.in_(counties))
     return list(await session.scalars(query.distinct()))
 
 
@@ -139,6 +216,7 @@ async def comparable_sales(
     areas: tuple[float, float],
     markets: Sequence[str],
     around: Optional[tuple[float, float, float]] = None,
+    counties: Sequence[str] = (),
 ) -> list[RCNTransaction]:
     """The sales of a city that can be compared at all: the size, the days, the market.
 
@@ -154,6 +232,8 @@ async def comparable_sales(
         sale.area_sqm.between(*areas),
         sale.price_brutto > 0,
     )
+    if counties:
+        query = query.where(sale.teryt.in_(counties))
     if markets:
         query = query.where(sale.market_type.in_(markets))
     if around is not None:
@@ -220,21 +300,23 @@ async def has_sales_of_cities(
 
 async def usable_sales_by_city_street(
     session: AsyncSession,
+    city_norms: Sequence[str],
     since: Optional[date] = None,
     until: Optional[date] = None,
 ) -> dict[tuple[str, str], int]:
     """How many usable sales the register holds, per city and per street.
 
     A sale is usable when it carries a price and an area - the two things a
-    price per square metre is computed from. The read is one grouped query,
-    because the question it answers is asked of every city and every district
-    at once: which places the register covers at all.
+    price per square metre is computed from. The read is one grouped query over
+    the cities that are asked about: the register holds the whole country, and
+    a page cannot wait until all of it is counted.
     """
     query = select(
         PropertyTransaction.city_norm,
         PropertyTransaction.street_norm,
         func.count(),
     ).where(
+        PropertyTransaction.city_norm.in_(city_norms),
         PropertyTransaction.price_brutto > 0,
         PropertyTransaction.area_sqm > 0,
         PropertyTransaction.transaction_date <= (until or date.today()),

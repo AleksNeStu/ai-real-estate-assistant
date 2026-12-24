@@ -15,7 +15,6 @@ from db.database import standalone_session
 from db.models import PropertyTransaction
 from db.property_transaction_repo import (
     has_sales_of_cities,
-    known_external_ids,
     transactions_for,
 )
 
@@ -34,11 +33,6 @@ class TestTheSessionOfItsOwn:
         with pytest.raises(RuntimeError):
             async with standalone_session():
                 raise RuntimeError("the work failed")
-
-
-class TestTheKnownRows:
-    async def test_no_municipalities_means_nothing_is_known(self, db_session):
-        assert await known_external_ids(db_session, []) == set()
 
 
 class TestTheStoredRow:

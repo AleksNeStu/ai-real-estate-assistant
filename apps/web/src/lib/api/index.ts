@@ -82,15 +82,8 @@ export {
 } from './search';
 
 // Properties: one property, its price history and its comparables
-export {
-  getProperty,
-  getPropertyPriceHistory,
-  getRelatedProperties,
-} from './properties';
-export type {
-  RelatedPropertiesResponse,
-  PropertyPriceHistoryResponse,
-} from './properties';
+export { getProperty, getPropertyPriceHistory, getRelatedProperties } from './properties';
+export type { RelatedPropertiesResponse, PropertyPriceHistoryResponse } from './properties';
 
 // Admin: data ingestion, Excel, portals
 export {
@@ -316,6 +309,7 @@ export {
   createValuation,
   deleteValuation,
   getBrand,
+  getRegisterCoverage,
   getValuation,
   leaveDeedOut,
   listValuations,
