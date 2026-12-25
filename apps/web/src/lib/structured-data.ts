@@ -385,48 +385,75 @@ export function buildValuationStructuredData(
  *
  * The listing page describes a flat that is for sale. The valuation page
  * describes one address and what the people who bought there paid. A place
- * page describes a city or a district and what a square metre costs there -
- * so the graph says so in the form an answer engine can read:
+ * page describes a city, a district or a county and what a square metre costs
+ * there - so the graph says so in the form an answer engine can read:
  *
- *   - Place - the place: its name, its address, the numbers it carries
+ *   - Dataset - the figure, the sales it is measured on, their period, their source
+ *   - Place - the place: its name and where it is
  *   - BreadcrumbList - where the page sits in the site
  *
- * The numbers travel with the node: how many registered sales the figure is
+ * The numbers travel together: how many registered sales the figure is
  * measured on and the period they cover. A price per square metre without
  * the sales under it is a claim, and the graph is where a claim is read.
  */
 export function buildPlaceStructuredData(
   figures: {
+    kind: 'city' | 'county';
     place: string;
-    district?: string | null;
-    comparison_area?: string | null;
+    region: string;
     median_price_per_sqm?: number | null;
     sample_size?: number | null;
     period_start?: string | null;
     period_end?: string | null;
     currency?: string | null;
   },
-  options: { url: string; locale: string; basis?: string; crumbs: Crumb[] }
+  options: {
+    url: string;
+    locale: string;
+    /** What the page calls the place, and its title. */
+    name: string;
+    title: string;
+    /** The answer in one sentence. */
+    basis: string;
+    crumbs: Crumb[];
+  }
 ): Record<string, unknown> {
-  const { url, locale } = options;
-  const name = [figures.district, figures.place].filter(Boolean).join(', ');
+  const { url, locale, name, title, basis } = options;
+  const county = figures.kind === 'county';
 
   const placeNode: Record<string, unknown> = {
-    '@type': 'Place',
+    '@type': county ? 'AdministrativeArea' : 'Place',
     '@id': `${url}#place`,
     name,
     url,
-    inLanguage: locale,
     address: {
       '@type': 'PostalAddress',
-      addressLocality: figures.place,
+      ...(county ? {} : { addressLocality: figures.place }),
+      addressRegion: figures.region,
+      addressCountry: 'PL',
     },
   };
 
+  // The figures are a set of data about the place, made of the register.
+  const dataNode: Record<string, unknown> = {
+    '@type': 'Dataset',
+    '@id': `${url}#prices`,
+    name: title,
+    description: basis,
+    url,
+    inLanguage: locale,
+    isAccessibleForFree: true,
+    spatialCoverage: { '@id': `${url}#place` },
+    creator: { '@type': 'Organization', name: 'NestLab Tech', url: 'https://nestlab.tech' },
+    isBasedOn: 'https://www.geoportal.gov.pl/mapy/rejestr-cen-nieruchomosci/',
+  };
+  if (figures.period_start && figures.period_end) {
+    dataNode.temporalCoverage = `${figures.period_start}/${figures.period_end}`;
+  }
   // `priceRange` belongs to a business; a place carries a measured figure as a
   // named property, with its unit.
   if (typeof figures.median_price_per_sqm === 'number') {
-    placeNode.additionalProperty = {
+    dataNode.variableMeasured = {
       '@type': 'PropertyValue',
       name: 'Median price per square metre',
       value: Math.round(figures.median_price_per_sqm),
@@ -435,13 +462,9 @@ export function buildPlaceStructuredData(
     };
   }
 
-  if (options.basis) {
-    placeNode.description = options.basis;
-  }
-
   return {
     '@context': 'https://schema.org',
-    '@graph': [placeNode, breadcrumbNode(url, options.crumbs)],
+    '@graph': [dataNode, placeNode, breadcrumbNode(url, options.crumbs)],
   };
 }
 

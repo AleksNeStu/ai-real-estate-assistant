@@ -211,7 +211,10 @@ export function buildTools(locale: string): WebMcpTool[] {
         if (!place) {
           return answer({
             error: 'The register does not cover this city.',
-            covered: places.map((entry) => entry.name),
+            covered: `${places.length} places; the biggest: ${places
+              .slice(0, 20)
+              .map((entry) => entry.name)
+              .join(', ')}`,
           });
         }
         const figures = await read<PlaceFigures>(`/places/${place.slug}`, context?.signal);

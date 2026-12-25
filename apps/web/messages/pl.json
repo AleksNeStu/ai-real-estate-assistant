@@ -3207,7 +3207,6 @@
         "everySize": "Mieszkań o podobnej powierzchni sprzedano tu za mało, dlatego porównanie obejmuje wszystkie.",
         "rooms": "Liczba pokoi w porównywanych mieszkaniach: {rooms}.",
         "noStreets": "Rejestr publikuje transakcje z tego miejsca bez nazwy ulicy, dlatego porównujemy z całym miastem.",
-        "mostRecent": "Wartość policzono z najnowszych transakcji.",
         "severalTowns": "Miejscowości o nazwie {city} jest kilka. To ta, w której było najwięcej transakcji: {place}.",
         "county": "powiat {county}, {voivodeship}",
         "ownPrice": "Na podstawie ceny ofertowej tego ogłoszenia. Nie porównano jej z żadną transakcją."
@@ -4045,10 +4044,9 @@
       "emptyHint": "Dodaj miejsce pracy lub inne miejsca, do których często jeździsz, aby sprawdzić czas dojazdu."
     },
     "place": {
-      "heading": "{place}: ile kosztuje metr kwadratowy?",
+      "heading": "{place}: ceny mieszkań za metr kwadratowy",
       "page": {
-        "title": "{place}: cena za m² z oficjalnego rejestru",
-        "description": "{place}: ile kosztuje metr kwadratowy na podstawie {count, plural, one {# zarejestrowanej transakcji} few {# zarejestrowanych transakcji} many {# zarejestrowanych transakcji} other {# zarejestrowanej transakcji}} z okresu {start} – {end}, z oficjalnego rejestru cen notarialnych.",
+        "title": "{place}: ceny mieszkań za m² – Rejestr Cen Nieruchomości",
         "notFoundTitle": "Nie znaleziono miejsca"
       },
       "basis": "{count, plural, one {# zarejestrowana transakcja} few {# zarejestrowane transakcje} many {# zarejestrowanych transakcji} other {# zarejestrowanej transakcji}} z okresu {start} – {end}, z oficjalnego rejestru cen notarialnych.",
@@ -4058,14 +4056,36 @@
       "sample": "Uwzględnione transakcje",
       "sampleCount": "{count, plural, one {# zarejestrowana transakcja} few {# zarejestrowane transakcje} many {# zarejestrowanych transakcji} other {# zarejestrowanej transakcji}}",
       "period": "Okres",
-      "comparisonArea": "Obszar porównania",
       "confidence": "Pewność",
       "sales": "Zarejestrowane transakcje",
       "districts": "Dzielnice",
       "wholeCity": "{place} – całe miasto",
       "backToForm": "Wyceń inny adres",
       "registerSource": "RCN · Rejestr Cen Nieruchomości – oficjalne ceny notarialne",
-      "answer": "Mediana wynosi {median} za m², a środkowa połowa transakcji mieści się między {low} a {high}. Obliczono na podstawie {count, plural, one {# zarejestrowanej transakcji} few {# zarejestrowanych transakcji} many {# zarejestrowanych transakcji} other {# zarejestrowanej transakcji}} z okresu {start} – {end}, z oficjalnego rejestru cen notarialnych."
+      "answer": "Mediana wynosi {median} za m², a środkowa połowa transakcji mieści się między {low} a {high}. Obliczono na podstawie {count, plural, one {# zarejestrowanej transakcji} few {# zarejestrowanych transakcji} many {# zarejestrowanych transakcji} other {# zarejestrowanej transakcji}} z okresu {start} – {end}, z oficjalnego rejestru cen notarialnych.",
+      "county": "powiat {name}",
+      "region": "Województwo",
+      "bySize": "Według powierzchni mieszkania",
+      "size": "Powierzchnia",
+      "sizeUnder": "poniżej {to} m²",
+      "sizeBetween": "od {from} do {to} m²",
+      "sizeOver": "od {from} m²",
+      "byYear": "Ostatnie 12 miesięcy i 12 wcześniejszych",
+      "salesColumn": "Transakcje",
+      "towns": "Miejscowości w powiecie",
+      "town": "Miejscowość",
+      "wholeCounty": "Cały {place}",
+      "accuracyTitle": "Jak dokładna jest tu pełna analiza",
+      "accuracy": "Sprawdziliśmy ją na {tested} prawdziwych transakcjach z tego powiatu, tak jakby jeszcze się nie odbyły. Wynik udało się podać dla {answered} z nich. W połowie przypadków różnił się on od zapłaconej ceny o nie więcej niż {error}.",
+      "accuracyLink": "Jak to zmierzyliśmy",
+      "flatTitle": "Za ile sprzedano podobne mieszkania?",
+      "nearby": "Województwo {region}: inne miejsca",
+      "directory": {
+        "title": "Wszystkie miasta i powiaty z wystarczającą liczbą transakcji",
+        "lede": "Strona powstaje, gdy w ostatnich dwóch latach było co najmniej {enough} transakcji na rynku wtórnym. Przy mniejszej liczbie mediana niewiele mówi. Powiat, w którym prawie wszystkie transakcje pochodzą z jednego miasta, nie ma osobnej strony.",
+        "towns": "Miasta i miejscowości",
+        "counties": "Powiaty"
+      }
     }
   },
   "states": {

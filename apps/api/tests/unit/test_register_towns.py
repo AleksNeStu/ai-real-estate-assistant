@@ -14,6 +14,7 @@ from db.models import PropertyTransaction
 from db.property_transaction_repo import TownSales
 from db.repositories import UserRepository
 from db.schemas.deed_valuations import DeedValuationCreate
+from services.register_places import page_of, place_called
 from services.register_towns import the_town, towns_of, where
 
 TODAY = date.today()
@@ -153,6 +154,8 @@ async def test_two_years_are_two_years(db_session: AsyncSession) -> None:
     db_session.add_all(rows)
     await db_session.flush()
 
-    outcome = await RcnValuationProvider(db_session).place_outcome("Kraków")
+    place = await place_called(db_session, "krakow")
+    assert place is not None
+    page = await page_of(db_session, place)
 
-    assert outcome.sample_size == 1
+    assert page.figures.sample_size == 1

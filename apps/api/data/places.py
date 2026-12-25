@@ -274,28 +274,6 @@ def place_slug(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", stripped.lower()).strip("-")
 
 
-def find_place_by_slug(slug: str) -> Optional[Place]:
-    """The place a link stands for, or None."""
-    wanted = (slug or "").strip().lower()
-    if not wanted:
-        return None
-    for place in PLACES:
-        if place_slug(place.name) == wanted or place_slug(place.seed_name) == wanted:
-            return place
-    return None
-
-
-def find_district_by_slug(place: Place, slug: str) -> Optional[District]:
-    """The district of a place a link stands for, or None."""
-    wanted = (slug or "").strip().lower()
-    if not wanted:
-        return None
-    for district in place.districts:
-        if place_slug(district.name) == wanted:
-            return district
-    return None
-
-
 def find_place(name: str) -> Optional[Place]:
     """The place a name stands for, or None.
 

@@ -128,6 +128,97 @@ async def towns_called(session: AsyncSession, city_norm: str) -> list[TownSales]
     return [TownSales(teryt or "", sales, x, y) for teryt, sales, x, y in rows]
 
 
+class TownResales(NamedTuple):
+    """The resales of the towns of one name in one county, and the middle of them."""
+
+    city_norm: str
+    teryt: str
+    city: str
+    sales: int
+    x: Optional[float]
+    y: Optional[float]
+    last_sale: date
+
+
+async def resales_by_town(session: AsyncSession, market: str, since: date) -> list[TownResales]:
+    """How many flats of this market were sold in every town of the register."""
+    sale = PropertyTransaction
+    rows = await session.execute(
+        select(
+            sale.city_norm,
+            sale.teryt,
+            func.max(sale.city),
+            func.count(),
+            func.avg(sale.x_2180),
+            func.avg(sale.y_2180),
+            func.max(sale.transaction_date),
+        )
+        .where(
+            sale.market_type == market,
+            sale.transaction_date.between(since, date.today()),
+            sale.price_brutto > 0,
+            sale.area_sqm > 0,
+            sale.city_norm != "",
+        )
+        .group_by(sale.city_norm, sale.teryt)
+    )
+    return [
+        TownResales(city_norm, teryt or "", city, sales, x, y, last_sale)
+        for city_norm, teryt, city, sales, x, y, last_sale in rows
+    ]
+
+
+async def sales_of_a_place(
+    session: AsyncSession,
+    since: date,
+    names: Sequence[str] = (),
+    counties: Sequence[str] = (),
+    street_norms: Optional[Sequence[str]] = None,
+) -> list[RCNTransaction]:
+    """Every sale of a town, of some of its streets or of a county, the latest first.
+
+    A page counts all of them, tens of thousands in a big city, so only what it shows is
+    read, and no row object is made.
+    """
+    sale = PropertyTransaction
+    query = select(
+        sale.external_id,
+        sale.teryt,
+        sale.city,
+        sale.street,
+        sale.number,
+        sale.area_sqm,
+        sale.price_brutto,
+        sale.transaction_date,
+        sale.market_type,
+        sale.rooms,
+        sale.floor,
+        sale.deed_reference,
+    ).where(sale.transaction_date.between(since, date.today()))
+    if names:
+        query = query.where(sale.city_norm.in_(names))
+    if counties:
+        query = query.where(sale.teryt.in_(counties))
+    if street_norms is not None:
+        query = query.where(sale.street_norm.in_(street_norms))
+    rows = await session.execute(query.order_by(sale.transaction_date.desc(), sale.external_id))
+    return [
+        RCNTransaction(
+            external_id=row.external_id,
+            teryt=row.teryt or "",
+            address=RCNAddress(city=row.city, street=row.street, number=row.number or ""),
+            area_sqm=row.area_sqm,
+            price=row.price_brutto,
+            transaction_date=row.transaction_date,
+            market=row.market_type or "",
+            rooms=row.rooms,
+            floor=row.floor,
+            deed_reference=row.deed_reference or "",
+        )
+        for row in rows
+    ]
+
+
 async def counties_loaded(session: AsyncSession) -> set[str]:
     """The counties this installation holds a sale of."""
     codes = await session.scalars(select(PropertyTransaction.teryt).distinct())

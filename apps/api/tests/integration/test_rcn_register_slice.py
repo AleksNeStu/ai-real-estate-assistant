@@ -20,6 +20,7 @@ import pytest
 import data.rcn.rcn_client as rcn_client
 from agents.services.valuation import RcnValuationProvider
 from data.rcn.rcn_ingest import ingest_voivodeship
+from services.register_places import page_of, place_called
 from tests.fixtures import recorded_rcn_export
 from tools.rcn_valuation_tool import RcnValuationTool
 
@@ -115,8 +116,9 @@ class TestTheCityTheRegisterDoesNotName:
         report = await ingest_voivodeship(db_session, "30", cache_dir=tmp_path)
         assert report.inserted == 55
 
-        provider = RcnValuationProvider(db_session)
-        outcome = await provider.place_outcome("Poznań")
+        place = await place_called(db_session, "poznan")
+        assert place is not None
+        outcome = (await page_of(db_session, place)).figures
 
         # The figures, and the evidence under them.
         assert outcome.has_figures
@@ -124,11 +126,10 @@ class TestTheCityTheRegisterDoesNotName:
         assert outcome.comparison_area == "Poznań"
         assert outcome.sample_size > 0
         assert outcome.period_start is not None and outcome.period_end is not None
-        assert outcome.registered_count is not None
         assert outcome.registered_count >= outcome.sample_size
         # The sales themselves, with the deeds the register gave them.
         assert outcome.comparables
-        assert all(comparable["deed_reference"] for comparable in outcome.comparables)
+        assert all(comparable.deed_reference for comparable in outcome.comparables)
 
     async def test_a_flat_there_is_priced_from_the_city(self, db_session, tmp_path, monkeypatch):
         export = _recorded_poznan_export(tmp_path)

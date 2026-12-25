@@ -209,7 +209,7 @@ export function subjectOfForm(form: {
 }
 
 /** "DŁUGA" and "długa" as a person writes them: "Długa". */
-const inWords = (name: string): string =>
+export const inWords = (name: string): string =>
   name
     .toLowerCase()
     .replace(

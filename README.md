@@ -65,7 +65,7 @@ answers with its sources. As a video file:
 | ![The search with its filters, its list and its map](assets/screenshots/search-dark.png) | ![A listing with its price, its map and its details](assets/screenshots/property-detail-dark.png) |
 | **Search** — the filters read out of the sentence, the matches as a ledger of prices, the map beside them | **Listing** — the price, the monthly payment with its assumptions, the place and the facts |
 | ![The official prices of Kraków](assets/screenshots/official-price-dark.png) | ![The market of every city on one map](assets/screenshots/city-overview-dark.png) |
-| **Official price** — what a square metre costs in a city, on how many registered sales | **Cities** — listings, medians and rents, city by city |
+| **Official price** — what a square metre costs in a town or a county, on how many registered sales | **Cities** — listings, medians and rents, city by city |
 | ![The assistant answering with its sources](assets/screenshots/chat-dark.png) | ![The calculators the assistant calls](assets/screenshots/tools-dark.png) |
 | **Assistant** — the answer, the tool it called and the sources behind it | **Tools** — the same calculators the assistant calls, by hand |
 

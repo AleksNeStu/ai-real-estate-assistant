@@ -10,9 +10,7 @@ import pytest
 
 from data.places import (
     PLACES,
-    find_district_by_slug,
     find_place,
-    find_place_by_slug,
     place_slug,
 )
 from data.rcn.rcn_models import RCNAddress, RCNTransaction
@@ -76,27 +74,6 @@ class TestTheCatalogue:
         assert place_slug("Old Town") == "old-town"
         assert place_slug("Śródmieście") == "srodmiescie"
 
-    def test_a_place_is_found_by_its_link(self):
-        place = find_place_by_slug("krakow")
-        assert place is not None
-        assert place.name == "Kraków"
-
-    def test_a_link_that_names_no_place_is_not_guessed(self):
-        assert find_place_by_slug("atlantis") is None
-
-    def test_a_district_is_found_by_its_link(self):
-        place = find_place_by_slug("warszawa")
-        assert place is not None
-        district = find_district_by_slug(place, "srodmiescie")
-        assert district is not None
-        assert district.name == "Śródmieście"
-        assert "Marszałkowska" in district.streets
-
-    def test_a_district_the_city_does_not_have_is_not_guessed(self):
-        place = find_place_by_slug("krakow")
-        assert place is not None
-        assert find_district_by_slug(place, "srodmiescie") is None
-
 
 class TestTheFigures:
     """What the figures of a place are measured from."""
@@ -127,11 +104,6 @@ class TestTheFigures:
         figures = place_figures(sales, "Kraków")
         assert len(figures.comparables) == 3
         assert figures.comparables[0].transaction_date == date.today() - timedelta(days=10)
-
-    def test_a_capped_sample_says_so(self):
-        sales = [a_sale(days_ago=days) for days in (10, 20, 30)]
-        figures = place_figures(sales, "Kraków", sample_capped=True)
-        assert any("most recent" in note for note in figures.notes)
 
     def test_a_thin_sample_says_so(self):
         figures = place_figures([a_sale()], "Kraków")
@@ -169,82 +141,6 @@ async def store_sales(session, sales):
         )
     session.add_all(rows)
     await session.commit()
-
-
-@pytest.mark.asyncio
-class TestTheProvider:
-    """The register behind the place pages."""
-
-    async def _store(self, session, sales):
-        await store_sales(session, sales)
-
-    async def test_a_city_is_measured_from_the_sales_of_the_whole_city(self, db_session):
-        from agents.services.valuation import RcnValuationProvider
-
-        await self._store(
-            db_session,
-            [
-                a_sale(street="FLORIANSKA", price=500_000.0),
-                a_sale(street="GRODZKA", price=700_000.0),
-            ],
-        )
-        outcome = await RcnValuationProvider(db_session).place_outcome("Kraków")
-        assert outcome.sample_size == 2
-        assert outcome.comparison_area == "Kraków"
-        assert outcome.median_price_per_sqm is not None
-
-    async def test_a_district_is_measured_from_the_sales_of_its_own_streets(self, db_session):
-        from agents.services.valuation import RcnValuationProvider
-
-        await self._store(
-            db_session,
-            [
-                a_sale(street="FLORIANSKA", price=500_000.0),
-                a_sale(street="GRODZKA", price=700_000.0),
-                a_sale(street="BRONOWICKA", price=900_000.0),
-            ],
-        )
-        outcome = await RcnValuationProvider(db_session).place_outcome("Kraków", "Old Town")
-        # Floriańska and Grodzka are streets of Kraków's Old Town; Bronowicka
-        # is a street of Bronowice and belongs to another comparison.
-        assert outcome.sample_size == 2
-        assert outcome.district == "Old Town"
-        assert outcome.comparison_area == "Old Town, Kraków"
-
-    async def test_a_city_the_register_does_not_know_is_not_guessed(self, db_session):
-        from agents.services.valuation import RcnValuationProvider
-
-        outcome = await RcnValuationProvider(db_session).place_outcome("Atlantis")
-        assert outcome.has_figures is False
-        assert outcome.notes
-
-    async def test_only_the_places_the_register_covers_are_listed(self, db_session):
-        """The catalogue names what the register covers - nothing else.
-
-        A city or a district the register holds no sale for has no page, so
-        it must not be in the catalogue: the catalogue is what the sitemap
-        and the pages link from.
-        """
-        from agents.services.valuation import RcnValuationProvider
-
-        await self._store(db_session, [a_sale(street="FLORIANSKA", price=500_000.0)])
-
-        covered = await RcnValuationProvider(db_session).covered_places()
-        names = [place.name for place, _ in covered]
-        assert names == ["Kraków"]
-
-        districts = [district.name for _, districts in covered for district in districts]
-        # Floriańska is a street of Kraków's Old Town, and of no other
-        # district of it.
-        assert districts == ["Old Town"]
-
-    async def test_a_place_the_register_holds_nothing_for_has_no_link(self, db_session):
-        from agents.services.valuation import RcnValuationProvider
-
-        await self._store(db_session, [a_sale(street="FLORIANSKA", price=500_000.0)])
-
-        outcome = await RcnValuationProvider(db_session).place_outcome("Kraków")
-        assert outcome.districts == ["Old Town"]
 
 
 @pytest.mark.asyncio

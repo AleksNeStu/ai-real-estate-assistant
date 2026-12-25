@@ -19,7 +19,8 @@
 | **Comparable** | A deed used as evidence for a valuation — matched on city, district, area, rooms and period. | A neighbour. |
 | **Valuation** | What a flat is worth, answered from the register, with its comparables, its sample size, its period and its comparison area. | An asking price. A valuation is never an asking price. |
 | **Place / City / District** | Where a thing is: a city with its districts, a district with its figures. | An **address**. The address names a door; the place names a market. |
-| **Town** (of the register) | The deeds under one name whose counties lie together (`services/register_towns.py`). Two towns of one name are two towns, and the agent says which by its **county** (*powiat*). | A **Place**: one of the eight cities the site has pages for. |
+| **Town** (of the register) | The deeds under one name whose counties lie together (`services/register_towns.py`). Two towns of one name are two towns, and the agent says which by its **county** (*powiat*). | A **Place** with a page: see below. |
+| **Priced place** | A city, a town or a county (*powiat*) with a page of prices: at least 100 resales in two years (`services/register_places.py`). The eight cities of `data/places.py` have one with any sale, and they alone have districts. | A **city** of the demo catalogue, which has listings and no deeds. |
 | **Neighbourhood index** | A measured score for a district, computed from OpenStreetMap features — never from a hash. | A score the model made up. |
 | **Visitor** | An anonymous person, identified by the `visitor_id` cookie (365 days). Their interactions become a lead. | A **user**. A visitor has no account. |
 | **User** | A person with an account: JWT bearer, favourites, saved searches, buyer memory. | A visitor. |

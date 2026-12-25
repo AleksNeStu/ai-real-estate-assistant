@@ -1,7 +1,9 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 
 import { OfficialPrices } from '@/components/valuation/official-prices';
+import { PlaceDirectory } from '@/components/valuation/place-links';
 import { withSlot } from '@/lib/utm';
 import { encodeValuationSlug, subjectOfForm, valuationPath } from '@/lib/valuation-slug';
 
@@ -12,7 +14,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * The valuation: the form, and under it what the official register says a
- * square metre costs in every city it covers. The second half is the answer
+ * square metre costs in the big cities, and the way to every other place. That is the answer
  * most readers come for, and it needs no form and no script.
  *
  * The landing asks for an address with a plain form that opens this page. An
@@ -39,6 +41,9 @@ export default async function ValuationPage({
     <>
       <ValuationView />
       <OfficialPrices locale={locale} />
+      <Suspense fallback={null}>
+        <PlaceDirectory locale={locale} />
+      </Suspense>
     </>
   );
 }

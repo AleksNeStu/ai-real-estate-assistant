@@ -56,7 +56,7 @@ TEXTS: dict[str, dict[str, str]] = {
         " up to 30% larger or smaller, sold in the two years before. The range runs from the"
         " tenth to the ninetieth percentile of the same sales. No model takes part.",
         "accuracy": "How accurate this is in the county",
-        "accuracy_text": "We valued {tested} real sales of the last months as if they had not"
+        "accuracy_text": "We tried this on {tested} real sales of the last months as if they had not"
         " happened yet. Half of the estimates were within {error} of the price that was paid. In"
         " {inside} of 100 sales the price was inside the range.",
         "secondary": "Resale market only.",

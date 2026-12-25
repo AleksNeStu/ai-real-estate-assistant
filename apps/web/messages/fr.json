@@ -4011,7 +4011,6 @@
       "heading": "{place} : combien coûte un mètre carré ?",
       "page": {
         "title": "{place} : prix au m² d’après le registre officiel",
-        "description": "Combien coûte un mètre carré à {place}, mesuré sur {count, plural, one {# vente enregistrée} other {# ventes enregistrées}} entre {start} et {end}, d’après le registre officiel des prix notariés.",
         "notFoundTitle": "Lieu introuvable"
       },
       "basis": "{count, plural, one {# vente enregistrée} other {# ventes enregistrées}} entre {start} et {end}, d’après le registre officiel des prix notariés.",
@@ -4021,7 +4020,6 @@
       "sample": "Ventes retenues",
       "sampleCount": "{count, plural, one {# vente enregistrée} other {# ventes enregistrées}}",
       "period": "Période",
-      "comparisonArea": "Zone de comparaison",
       "confidence": "Fiabilité",
       "sales": "Les ventes enregistrées",
       "districts": "Arrondissements",

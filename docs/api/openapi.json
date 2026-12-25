@@ -18502,7 +18502,7 @@
         },
         "type": "object",
         "title": "PlaceCatalogueResponse",
-        "description": "Every place the site knows."
+        "description": "Every place with a page: the big cities, the other towns, then the counties."
       },
       "PlaceDistrictResponse": {
         "properties": {
@@ -18668,6 +18668,65 @@
             },
             "type": "array",
             "title": "Districts"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "city",
+              "county"
+            ],
+            "title": "Kind",
+            "default": "city"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region",
+            "description": "The voivodeship",
+            "default": ""
+          },
+          "by_size": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceSizeResponse"
+            },
+            "type": "array",
+            "title": "By Size"
+          },
+          "by_year": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceYearResponse"
+            },
+            "type": "array",
+            "title": "By Year",
+            "description": "The last twelve months, then the twelve before"
+          },
+          "towns": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceTownResponse"
+            },
+            "type": "array",
+            "title": "Towns",
+            "description": "Of a county"
+          },
+          "county": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceDistrictResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The county of a town, when it has a page"
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceAccuracyResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -18690,7 +18749,8 @@
           },
           "register_city": {
             "type": "string",
-            "title": "Register City"
+            "title": "Register City",
+            "description": "The name in capitals, as the register writes it"
           },
           "districts": {
             "items": {
@@ -18698,6 +18758,39 @@
             },
             "type": "array",
             "title": "Districts"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "city",
+              "county"
+            ],
+            "title": "Kind",
+            "default": "city"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region",
+            "description": "The voivodeship",
+            "default": ""
+          },
+          "sales": {
+            "type": "integer",
+            "title": "Sales",
+            "description": "Resales of the last two years",
+            "default": 0
+          },
+          "last_sale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sale"
           }
         },
         "type": "object",
@@ -18707,7 +18800,7 @@
           "register_city"
         ],
         "title": "PlaceSummaryResponse",
-        "description": "One city the site knows, and the districts it stands on."
+        "description": "One place with a page of prices."
       },
       "CityPeriod": {
         "properties": {
@@ -24170,6 +24263,128 @@
           "counties"
         ],
         "title": "CoverageResponse"
+      },
+      "PlaceAccuracyResponse": {
+        "properties": {
+          "tested": {
+            "type": "integer",
+            "title": "Tested"
+          },
+          "median_error": {
+            "type": "number",
+            "title": "Median Error",
+            "description": "Half of the answers were closer than this"
+          },
+          "answered": {
+            "type": "number",
+            "title": "Answered",
+            "description": "The part of them that had enough sales like it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tested",
+          "answered",
+          "median_error"
+        ],
+        "title": "PlaceAccuracyResponse",
+        "description": "How far the full analysis of a flat was from the prices paid in this county."
+      },
+      "PlaceSizeResponse": {
+        "properties": {
+          "area_from": {
+            "type": "integer",
+            "title": "Area From"
+          },
+          "area_to": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area To",
+            "description": "Up to, and not including. None: no end"
+          },
+          "median_price_per_sqm": {
+            "type": "number",
+            "title": "Median Price Per Sqm"
+          },
+          "sales": {
+            "type": "integer",
+            "title": "Sales"
+          }
+        },
+        "type": "object",
+        "required": [
+          "area_from",
+          "median_price_per_sqm",
+          "sales"
+        ],
+        "title": "PlaceSizeResponse",
+        "description": "What a square metre costs in flats of one size."
+      },
+      "PlaceTownResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug",
+            "default": ""
+          },
+          "median_price_per_sqm": {
+            "type": "number",
+            "title": "Median Price Per Sqm"
+          },
+          "sales": {
+            "type": "integer",
+            "title": "Sales"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "median_price_per_sqm",
+          "sales"
+        ],
+        "title": "PlaceTownResponse",
+        "description": "One town of a county. Without a slug it has no page of its own."
+      },
+      "PlaceYearResponse": {
+        "properties": {
+          "first_day": {
+            "type": "string",
+            "format": "date",
+            "title": "First Day"
+          },
+          "last_day": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Day"
+          },
+          "median_price_per_sqm": {
+            "type": "number",
+            "title": "Median Price Per Sqm"
+          },
+          "sales": {
+            "type": "integer",
+            "title": "Sales"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_day",
+          "last_day",
+          "median_price_per_sqm",
+          "sales"
+        ],
+        "title": "PlaceYearResponse",
+        "description": "What a square metre cost in twelve months, and the days of the sales it is from."
       }
     },
     "securitySchemes": {
@@ -41117,8 +41332,8 @@
         "tags": [
           "Places"
         ],
-        "summary": "The places the site knows",
-        "description": "The cities the register covers, with the districts it covers of each.",
+        "summary": "The places with a page of prices",
+        "description": "The cities, towns and counties the register holds enough resales for, with the districts it covers of the big cities.",
         "operationId": "place_catalogue_api_v1_places_get",
         "responses": {
           "200": {
@@ -41144,8 +41359,8 @@
         "tags": [
           "Places"
         ],
-        "summary": "What the register holds for a city",
-        "description": "The price a square metre costs in a city, the registered sales that figure is measured on, the period those sales cover and the sales themselves.",
+        "summary": "What the register holds for a city or a county",
+        "description": "The price a square metre costs there, the registered sales that figure is measured on, the period those sales cover and the latest of them.",
         "operationId": "city_figures_api_v1_places__city__get",
         "security": [
           {

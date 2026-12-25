@@ -3047,7 +3047,16 @@ export interface PhotoResponse {
   height: number;
 }
 
-/** Every place the site knows. */
+/** How far the full analysis of a flat was from the prices paid in this county. */
+export interface PlaceAccuracyResponse {
+  tested: number;
+  /** Half of the answers were closer than this */
+  median_error: number;
+  /** The part of them that had enough sales like it */
+  answered: number;
+}
+
+/** Every place with a page: the big cities, the other towns, then the counties. */
 export interface PlaceCatalogueResponse {
   places?: PlaceSummaryResponse[];
 }
@@ -3078,14 +3087,57 @@ export interface PlaceFiguresResponse {
   notes?: string[];
   comparables?: ValuationComparable[];
   districts?: PlaceDistrictResponse[];
+  kind?: "city" | "county";
+  /** The voivodeship */
+  region?: string;
+  by_size?: PlaceSizeResponse[];
+  /** The last twelve months, then the twelve before */
+  by_year?: PlaceYearResponse[];
+  /** Of a county */
+  towns?: PlaceTownResponse[];
+  /** The county of a town, when it has a page */
+  county?: PlaceDistrictResponse | null;
+  accuracy?: PlaceAccuracyResponse | null;
 }
 
-/** One city the site knows, and the districts it stands on. */
+/** What a square metre costs in flats of one size. */
+export interface PlaceSizeResponse {
+  area_from: number;
+  /** Up to, and not including. None: no end */
+  area_to?: number | null;
+  median_price_per_sqm: number;
+  sales: number;
+}
+
+/** One place with a page of prices. */
 export interface PlaceSummaryResponse {
   name: string;
   slug: string;
+  /** The name in capitals, as the register writes it */
   register_city: string;
   districts?: PlaceDistrictResponse[];
+  kind?: "city" | "county";
+  /** The voivodeship */
+  region?: string;
+  /** Resales of the last two years */
+  sales?: number;
+  last_sale?: string | null;
+}
+
+/** One town of a county. Without a slug it has no page of its own. */
+export interface PlaceTownResponse {
+  name: string;
+  slug?: string;
+  median_price_per_sqm: number;
+  sales: number;
+}
+
+/** What a square metre cost in twelve months, and the days of the sales it is from. */
+export interface PlaceYearResponse {
+  first_day: string;
+  last_day: string;
+  median_price_per_sqm: number;
+  sales: number;
 }
 
 /** Represents a point of interest near a property. */

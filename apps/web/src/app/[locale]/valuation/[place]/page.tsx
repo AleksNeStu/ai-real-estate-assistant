@@ -3,22 +3,18 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import PlacePage, { placeAnswer, placeCrumbs } from '@/components/valuation/place-page';
+import { placeMetadata, PlaceRoute } from '@/components/valuation/place-page';
 import { AddressForm } from '@/components/landing/address-form';
 import { RegisterValuation } from '@/components/valuation/register-valuation';
 import { ValuationShare } from '@/components/valuation/valuation-share';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
-import { fetchServerPlaceFigures, fetchServerValuation } from '@/lib/api/server';
+import { fetchServerValuation } from '@/lib/api/server';
 import { languageAlternates, OG_IMAGE } from '@/lib/metadata';
 import { metrics } from '@/lib/metrics';
 import { absoluteUrl } from '@/lib/site';
-import {
-  buildValuationStructuredData,
-  buildPlaceStructuredData,
-  inlineJsonLd,
-} from '@/lib/structured-data';
+import { buildValuationStructuredData, inlineJsonLd } from '@/lib/structured-data';
 import type { ValuationResponse } from '@/lib/api/tools';
 import { decodeValuationSlug, spelledAddress, type ValuationSubject } from '@/lib/valuation-slug';
 import { pageShellClass } from '@/components/ui/page-shell';
@@ -125,48 +121,6 @@ async function addressMetadata(locale: string, slug: string): Promise<Metadata> 
   };
 }
 
-async function placeMetadata(locale: string, slug: string): Promise<Metadata> {
-  const url = absoluteUrl(`/${locale}/valuation/${slug}`);
-  const t = await getTranslations({ locale, namespace: 'pages.place' });
-
-  const figures = await fetchServerPlaceFigures(slug);
-  if (!figures) {
-    // The register holds nothing for this place: there is no page to index.
-    return {
-      title: t('page.notFoundTitle'),
-      robots: { index: false, follow: true },
-      alternates: { canonical: url, languages: languageAlternates(`/valuation/${slug}`) },
-    };
-  }
-
-  const place = figures.district ? `${figures.district}, ${figures.place}` : figures.place;
-  const title = t('page.title', { place });
-  const description = placeAnswer(t, figures, locale);
-
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: url,
-      languages: languageAlternates(`/valuation/${slug}`),
-    },
-    openGraph: {
-      title,
-      description,
-      url,
-      siteName: 'PropVector AI Demo',
-      type: 'website',
-      images: [OG_IMAGE],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [OG_IMAGE.url],
-    },
-  };
-}
-
 /** The address the way the register writes it, or the way the answer does. */
 function addressOf(subject: ValuationSubject, valuation: ValuationResponse | null): string {
   const named = valuation?.comparison_area ? [{ address: valuation.comparison_area }] : [];
@@ -194,31 +148,7 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
   const { locale, place } = await params;
 
   if (!isAddressSlug(place)) {
-    // A city: the figures the register holds for it.
-    const figures = await fetchServerPlaceFigures(place);
-    if (!figures) notFound();
-
-    const url = absoluteUrl(`/${locale}/valuation/${place}`);
-    const t = await getTranslations({ locale, namespace: 'pages.place' });
-    const basis = t('basis', {
-      count: figures.sample_size,
-      start: figures.period_start ?? '',
-      end: figures.period_end ?? '',
-    });
-
-    const crumbs = await placeCrumbs(locale, figures);
-
-    return (
-      <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: inlineJsonLd(buildPlaceStructuredData(figures, { url, locale, basis, crumbs })),
-          }}
-        />
-        <PlacePage locale={locale} figures={figures} crumbs={crumbs} />
-      </>
-    );
+    return <PlaceRoute locale={locale} place={place} />;
   }
 
   const subject = decodeValuationSlug(place);

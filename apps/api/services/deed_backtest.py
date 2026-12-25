@@ -18,6 +18,7 @@ import statistics
 import sys
 from collections import defaultdict
 from datetime import date, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterable, Optional, TextIO
 
@@ -43,6 +44,22 @@ COLUMNS = (
     "external_id transaction_id teryt city street number area_sqm rooms floor price_brutto"
     " transaction_date market_type x_2180 y_2180"
 ).split()
+
+
+@lru_cache(maxsize=1)
+def measured() -> Optional[dict[str, Any]]:
+    """What the backtest found, or nothing where it was never run."""
+    try:
+        found: dict[str, Any] = json.loads(RESULT.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return found if found.get("tested") else None
+
+
+def measured_in(county: str) -> Optional[dict[str, Any]]:
+    """What it found in one county, when enough sales were tested there."""
+    found: Optional[dict[str, Any]] = (measured() or {}).get("counties", {}).get(county)
+    return found
 
 
 def _sale(row: dict[str, Any]) -> Optional[RCNTransaction]:

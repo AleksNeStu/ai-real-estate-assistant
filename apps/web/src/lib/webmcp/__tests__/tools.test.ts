@@ -121,7 +121,7 @@ describe('the WebMCP tools', () => {
     mockRegister();
     expect(await run('get_official_price', { city: 'Berlin' })).toEqual({
       error: expect.any(String),
-      covered: ['Kraków', 'Warszawa'],
+      covered: '2 places; the biggest: Kraków, Warszawa',
     });
   });
 

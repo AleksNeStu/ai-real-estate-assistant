@@ -45,7 +45,7 @@ const PUBLIC_PATHS = [
  * date - the moment their data was scraped - because that is when their
  * content really changed.
  */
-const ROUTES_LASTMOD = new Date('2026-12-22T00:00:00.000Z');
+const ROUTES_LASTMOD = new Date('2026-12-25T00:00:00.000Z');
 
 type CatalogueEntry = {
   id: string;
@@ -93,13 +93,13 @@ async function fetchCatalogue(limit: number): Promise<CatalogueEntry[]> {
 /**
  * The places the register covers.
  *
- * The place pages - a city, a district of it - are the pages that carry
+ * The place pages - a city, a district of it, a county - are the pages that carry
  * content no other page has: the price a square metre costs there, on how
  * many registered sales, over which period. They are listed here so a
  * crawler that reads a sitemap can find them; the ones the register holds
- * nothing for answer 404 and are not listed.
+ * too little for answer 404 and are not listed.
  */
-async function fetchPlacePaths(): Promise<string[]> {
+async function fetchPlacePages(): Promise<{ path: string; changed: Date }[]> {
   let catalogue;
   try {
     catalogue = await fetchServerPlaceCatalogue();
@@ -110,14 +110,17 @@ async function fetchPlacePaths(): Promise<string[]> {
     return [];
   }
   if (!catalogue?.places?.length) return [];
-  const paths: string[] = [];
-  for (const place of catalogue.places) {
-    paths.push(`/valuation/${place.slug}`);
-    for (const district of place.districts ?? []) {
-      paths.push(`/valuation/${place.slug}/${district.slug}`);
-    }
-  }
-  return paths;
+  // A page changed with the last sale that came into it. The texts around it changed with
+  // the routes, and whichever was later counts.
+  return catalogue.places.flatMap((place) => {
+    const sold = new Date(`${place.last_sale}T00:00:00.000Z`);
+    const changed = sold > ROUTES_LASTMOD ? sold : ROUTES_LASTMOD;
+    const path = `/valuation/${place.slug}`;
+    return [path, ...place.districts.map((district) => `${path}/${district.slug}`)].map((page) => ({
+      path: page,
+      changed,
+    }));
+  });
 }
 
 /**
@@ -166,8 +169,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     addPage(path, ROUTES_LASTMOD);
   }
 
-  for (const path of await fetchPlacePaths()) {
-    addPage(path, ROUTES_LASTMOD);
+  for (const { path, changed } of await fetchPlacePages()) {
+    addPage(path, changed);
   }
 
   for (const entry of await fetchCatalogue(500)) {

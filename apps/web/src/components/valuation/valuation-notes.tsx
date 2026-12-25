@@ -65,10 +65,6 @@ const NOTES: Array<[shape: RegExp, key: string | null, ...names: string[]]> = [
     'noStreets',
   ],
   [
-    /^The figure is measured on the most recent of them - the page reads a bounded number of the register's sales\.$/,
-    'mostRecent',
-  ],
-  [
     /^Several towns are called (.+)\. This is the one with the most sales: (.+)\.$/,
     'severalTowns',
     'city',

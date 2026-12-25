@@ -1,9 +1,9 @@
 """Valuation, forecast, neighbourhood, commute and place models."""
 
 from datetime import date
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from utils.exporters import ExportFormat
 
@@ -367,18 +367,65 @@ class PlaceDistrictResponse(BaseModel):
 
 
 class PlaceSummaryResponse(BaseModel):
-    """One city the site knows, and the districts it stands on."""
+    """One place with a page of prices."""
 
     name: str
     slug: str
-    register_city: str
+    register_city: str = Field(..., description="The name in capitals, as the register writes it")
+    kind: Literal["city", "county"] = "city"
+    region: str = Field("", description="The voivodeship")
+    sales: int = Field(0, description="Resales of the last two years")
+    last_sale: Optional[date] = None
     districts: List[PlaceDistrictResponse] = Field(default_factory=list)
 
 
 class PlaceCatalogueResponse(BaseModel):
-    """Every place the site knows."""
+    """Every place with a page: the big cities, the other towns, then the counties."""
 
     places: List[PlaceSummaryResponse] = Field(default_factory=list)
+
+
+class PlaceSizeResponse(BaseModel):
+    """What a square metre costs in flats of one size."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    area_from: int
+    area_to: Optional[int] = Field(None, description="Up to, and not including. None: no end")
+    median_price_per_sqm: float
+    sales: int
+
+
+class PlaceYearResponse(BaseModel):
+    """What a square metre cost in twelve months, and the days of the sales it is from."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    first_day: date
+    last_day: date
+    median_price_per_sqm: float
+    sales: int
+
+
+class PlaceTownResponse(BaseModel):
+    """One town of a county. Without a slug it has no page of its own."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    slug: str = ""
+    median_price_per_sqm: float
+    sales: int
+
+
+class PlaceAccuracyResponse(BaseModel):
+    """How far the full analysis of a flat was from the prices paid in this county."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    tested: int
+    answered: float = Field(..., description="The part of them that had enough sales like it")
+    median_error: float = Field(..., description="Half of the answers were closer than this")
 
 
 class PlaceFiguresResponse(BaseModel):
@@ -391,6 +438,8 @@ class PlaceFiguresResponse(BaseModel):
 
     place: str
     slug: str
+    kind: Literal["city", "county"] = "city"
+    region: str = Field("", description="The voivodeship")
     district: str = ""
     district_slug: str = ""
     median_price_per_sqm: Optional[float] = None
@@ -407,3 +456,12 @@ class PlaceFiguresResponse(BaseModel):
     notes: List[str] = Field(default_factory=list)
     comparables: List[ValuationComparable] = Field(default_factory=list)
     districts: List[PlaceDistrictResponse] = Field(default_factory=list)
+    by_size: List[PlaceSizeResponse] = Field(default_factory=list)
+    by_year: List[PlaceYearResponse] = Field(
+        default_factory=list, description="The last twelve months, then the twelve before"
+    )
+    towns: List[PlaceTownResponse] = Field(default_factory=list, description="Of a county")
+    county: Optional[PlaceDistrictResponse] = Field(
+        None, description="The county of a town, when it has a page"
+    )
+    accuracy: Optional[PlaceAccuracyResponse] = None

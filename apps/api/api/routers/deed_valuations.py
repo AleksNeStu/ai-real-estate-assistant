@@ -7,11 +7,9 @@ same as the agent.
 """
 
 import asyncio
-import json
 import secrets
 from dataclasses import replace
 from datetime import date, timedelta
-from functools import lru_cache
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
@@ -51,7 +49,7 @@ from db.schemas.deed_valuations import (
     SharedValuationResponse,
     ValuationFigures,
 )
-from services.deed_backtest import RESULT
+from services.deed_backtest import measured, measured_in
 from services.deed_valuation import (
     AREA_BAND,
     ENOUGH,
@@ -84,16 +82,6 @@ def _refusal(code: str, message: str, http_status: int = 422, **more: Any) -> HT
     return HTTPException(http_status, {"code": code, "message": message, **more})
 
 
-@lru_cache(maxsize=1)
-def measured() -> Optional[dict[str, Any]]:
-    """What the backtest found, or nothing where it was never run."""
-    try:
-        found: dict[str, Any] = json.loads(RESULT.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    return found if found.get("tested") else None
-
-
 def _accuracy_of(valuation: DeedValuation) -> Optional[Accuracy]:
     """What was measured for valuations like this one, and for no other.
 
@@ -101,7 +89,7 @@ def _accuracy_of(valuation: DeedValuation) -> Optional[Accuracy]:
     """
     if not valuation.located or valuation.market != "secondary":
         return None
-    found = (measured() or {}).get("counties", {}).get(valuation.county or "")
+    found = measured_in(valuation.county or "")
     return Accuracy(**found) if found else None
 
 

@@ -25,7 +25,7 @@ const ROUTES = [
   ['/chat', 'The assistant: multi-turn questions about properties and markets.'],
   ['/city-overview', 'Listing counts and prices for the cities of the catalogue.'],
   ['/market-trends', 'Price history, listing volume and market indicators per city.'],
-  ['/valuation', 'What a square metre costs by city, from registered notarial sales, and an estimate for one address.'],
+  ['/valuation', 'What a square metre costs in every Polish town and county with enough registered notarial sales, each on a page of its own, and an estimate for one address.'],
   ['/tools', 'The financial calculators: mortgage, rent-vs-buy, ROI, TCO.'],
   ['/agents', 'The agent directory of the deployment.'],
   ['/knowledge', 'The knowledge base: documents and the questions asked of them.'],

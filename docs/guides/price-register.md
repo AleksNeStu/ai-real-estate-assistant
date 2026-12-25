@@ -55,6 +55,15 @@ refresh takes the copies out by itself. It rewrites every county, so give it the
 and a few minutes for each big voivodeship. The application answers meanwhile; what it wants
 to write waits until the county is done.
 
+## The pages it makes
+
+`/valuation` links a page of prices for every town and county with at least 100 resales in the
+last two years, and the sitemap names them. A county that sells nearly all of its flats in one
+town has no page beside that town. The whole country makes 238 pages of cities and towns and 129
+of counties; one voivodeship makes its own part of them. A page goes when the sales do. The
+first load shows at once; what a later one changes can take up to six hours, or a restart of
+the API.
+
 ## What the register does not say
 
 - **141 of 380 counties publish their sales without the town.** A flat there cannot be

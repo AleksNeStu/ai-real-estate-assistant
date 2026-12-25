@@ -3207,7 +3207,6 @@
         "everySize": "Too few flats of a similar size were sold here, so the comparison takes every size.",
         "rooms": "Flats with {rooms, plural, one {# room} other {# rooms}}.",
         "noStreets": "The register publishes the sales of this place without a street, so the comparison is the whole city.",
-        "mostRecent": "The figure is worked out from the most recent sales.",
         "severalTowns": "Several towns are called {city}. This is the one with the most sales: {place}.",
         "county": "{county} county, {voivodeship}",
         "ownPrice": "Read from the asking price of this listing. No registered sale was compared."
@@ -4045,10 +4044,9 @@
       "emptyHint": "Add your work location or other frequent destinations to check commute times."
     },
     "place": {
-      "heading": "{place}: what does a square metre cost?",
+      "heading": "{place}: flat prices per square metre",
       "page": {
-        "title": "{place}: price per m² from the official register",
-        "description": "What a square metre costs in {place}, measured on {count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices.",
+        "title": "{place}: flat prices per m² from the official register",
         "notFoundTitle": "Place not found"
       },
       "basis": "{count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices.",
@@ -4058,14 +4056,36 @@
       "sample": "Sales used",
       "sampleCount": "{count, plural, one {# registered sale} other {# registered sales}}",
       "period": "Period",
-      "comparisonArea": "Comparison area",
       "confidence": "Confidence",
       "sales": "The registered sales",
       "districts": "Districts",
       "wholeCity": "The whole of {place}",
       "backToForm": "Value another address",
       "registerSource": "RCN · Rejestr Cen Nieruchomości — official notarial prices",
-      "answer": "The median is {median} per m², and the middle half of the sales falls between {low} and {high}. Measured on {count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices."
+      "answer": "The median is {median} per m², and the middle half of the sales falls between {low} and {high}. Measured on {count, plural, one {# registered sale} other {# registered sales}} between {start} and {end}, read from the official register of notarial prices.",
+      "county": "{name} county",
+      "region": "Voivodeship",
+      "bySize": "By the size of the flat",
+      "size": "Size",
+      "sizeUnder": "under {to} m²",
+      "sizeBetween": "{from} to {to} m²",
+      "sizeOver": "{from} m² and more",
+      "byYear": "The last twelve months and the twelve before",
+      "salesColumn": "Sales",
+      "towns": "Towns of the county",
+      "town": "Town",
+      "wholeCounty": "All of {place}",
+      "accuracyTitle": "How accurate the full analysis is here",
+      "accuracy": "We tried it on {tested} real sales of this county as if they had not happened yet, and it gave an answer for {answered} of them. Half of the answers were within {error} of the price that was paid.",
+      "accuracyLink": "How it was measured",
+      "flatTitle": "What were flats like yours sold for?",
+      "nearby": "Voivodeship {region}: other places",
+      "directory": {
+        "title": "Every town and county with enough sales",
+        "lede": "A page needs at least {enough} resales in the last two years: with fewer, a median says little. A county that sells nearly all of its flats in one town has no page beside that town.",
+        "towns": "Towns",
+        "counties": "Counties"
+      }
     }
   },
   "states": {
@@ -5428,7 +5448,7 @@
       "any": "Resale and developer sales together."
     },
     "notLocated": "The street was not found in the register, so the whole city was compared and no distances are given.",
-    "accuracy": "We valued {tested} real sales of this county as if they had not happened yet. Half of the estimates were within {error} of the price that was paid. In {inside} of 100 sales the price was inside the range.",
+    "accuracy": "We tried this on {tested} real sales of this county as if they had not happened yet. Half of the estimates were within {error} of the price that was paid. In {inside} of 100 sales the price was inside the range.",
     "deeds": "{count, plural, one {The sale it stands on} other {The # sales it stands on}}",
     "leftOut": "Left out by the agent",
     "spare": "{count, plural, one {# more sale takes the place of one you leave out} other {# more sales take the place of those you leave out}}",

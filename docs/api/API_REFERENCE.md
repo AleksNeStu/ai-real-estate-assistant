@@ -5484,11 +5484,11 @@ Get model preference for a specific task type (chat, search, tools, analysis, em
 
 ## GET /api/v1/places
 
-**Summary**: The places the site knows
+**Summary**: The places with a page of prices
 
 **Tags**: Places
 
-The cities the register covers, with the districts it covers of each.
+The cities, towns and counties the register holds enough resales for, with the districts it covers of the big cities.
 
 **Responses**
 
@@ -5498,11 +5498,11 @@ The cities the register covers, with the districts it covers of each.
 
 ## GET /api/v1/places/{city}
 
-**Summary**: What the register holds for a city
+**Summary**: What the register holds for a city or a county
 
 **Tags**: Places
 
-The price a square metre costs in a city, the registered sales that figure is measured on, the period those sales cover and the sales themselves.
+The price a square metre costs there, the registered sales that figure is measured on, the period those sales cover and the latest of them.
 
 **Parameters**
 

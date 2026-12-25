@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A page of prices for every town and county with enough sales.** On the register of the
+  whole country that is 238 cities and towns and 129 counties instead of eight cities: the
+  median per square metre, the same by size and for each of the last two years, the latest
+  sales, and how accurate the full analysis was there. A page needs at least 100 resales in
+  two years, and a county that sells nearly all of its flats in one town has none beside that
+  town. The valuation page lists them by voivodeship, and the sitemap names them.
+
+### Fixed
+- **The figures of a big city are of two years.** The page read the newest 10,000 sales, and
+  in Kraków those are of five months. All of them count now.
+- The streets of a place page are written as people write them and not in capitals, and a
+  Polish page calls the old town of Kraków *Stare Miasto*.
+
 ## [5.18.0] - 2026-12-25
 
 **Before you upgrade:** the first start changes the schema of the database, so back it up.

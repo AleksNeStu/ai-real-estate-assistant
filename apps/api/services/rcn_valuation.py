@@ -52,6 +52,12 @@ MIN_TREND_RATE = -0.15
 # thousands of them; the page shows enough to see the shape of the market.
 PLACE_COMPARABLES = 12
 
+# The sizes a place's page tells apart, in square metres: from, and up to.
+SIZES: tuple[tuple[int, Optional[int]], ...] = ((0, 40), (40, 60), (60, 80), (80, None))
+# A size or a year with fewer sales has no price of its own.
+MIN_GROUP = 20
+YEAR = timedelta(days=365)
+
 
 @dataclass(frozen=True)
 class ValuationSubject:
@@ -473,6 +479,26 @@ def value_transactions(
 
 
 @dataclass(frozen=True)
+class SizeFigures:
+    """What a square metre costs in flats of one size."""
+
+    area_from: int
+    area_to: Optional[int]
+    median_price_per_sqm: float
+    sales: int
+
+
+@dataclass(frozen=True)
+class YearFigures:
+    """What a square metre cost in twelve months, and the days of the sales it is from."""
+
+    first_day: date
+    last_day: date
+    median_price_per_sqm: float
+    sales: int
+
+
+@dataclass(frozen=True)
 class PlaceFigures:
     """What the register says about a place, and on what evidence.
 
@@ -487,37 +513,63 @@ class PlaceFigures:
     first_quartile_price_per_sqm: Optional[float]
     third_quartile_price_per_sqm: Optional[float]
     sample_size: int
-    registered_count: Optional[int]
+    registered_count: int
     period_start: Optional[date]
     period_end: Optional[date]
     comparison_area: str
     comparables: list[Comparable]
     confidence: str = "low"
     notes: list[str] = field(default_factory=list)
+    by_size: list[SizeFigures] = field(default_factory=list)
+    by_year: list[YearFigures] = field(default_factory=list)
 
     @property
     def has_figures(self) -> bool:
         return self.sample_size > 0
 
 
-def place_figures(
-    transactions: Iterable[RCNTransaction],
-    comparison_area: str,
-    sample_capped: bool = False,
-    registered_count: Optional[int] = None,
-) -> PlaceFigures:
+def _median_per_sqm(sales: Sequence[RCNTransaction]) -> float:
+    return statistics.median(sale.price_per_sqm for sale in sales)
+
+
+def _by_size(sales: Sequence[RCNTransaction]) -> list[SizeFigures]:
+    """The median of every size that has enough sales."""
+    found = []
+    for low, high in SIZES:
+        group = [s for s in sales if s.area_sqm >= low and (high is None or s.area_sqm < high)]
+        if len(group) >= MIN_GROUP:
+            found.append(SizeFigures(low, high, _median_per_sqm(group), len(group)))
+    return found
+
+
+def _by_year(sales: Sequence[RCNTransaction], today: date) -> list[YearFigures]:
+    """The last twelve months and the twelve before, or nothing when one of them is thin."""
+    found = []
+    for last_day in (today, today - YEAR):
+        group = [s for s in sales if last_day - YEAR < s.transaction_date <= last_day]
+        if len(group) < MIN_GROUP:
+            return []
+        days = [s.transaction_date for s in group]
+        found.append(YearFigures(min(days), max(days), _median_per_sqm(group), len(group)))
+    return found
+
+
+def place_figures(transactions: Iterable[RCNTransaction], comparison_area: str) -> PlaceFigures:
     """Measure a place from the sales the register holds for it.
 
     The median is the median price per square metre of the sales; the sample
     is how many sales it rests on and the period is the dates they carry.
-    A capped sample says so - a page that shows ten thousand of a hundred
-    thousand sales must not read as if it had seen all of them.
 
     The secondary market is the market of flats that changed hands between
     people. A new-build flat is priced differently, so the new-build sales
     are left out when the place has sales of its own - and said so.
     """
-    usable = [t for t in transactions if t.price_per_sqm > 0 and t.area_sqm > 0]
+    today = date.today()
+    usable = [
+        t
+        for t in transactions
+        if t.price_per_sqm > 0 and t.area_sqm > 0 and t.transaction_date <= today
+    ]
     secondary = [t for t in usable if t.market == SECONDARY_MARKET]
     market_note = ""
     if secondary:
@@ -530,14 +582,13 @@ def place_figures(
                 "Every registered sale was used - the place has no sales of its own market."
             )
 
-    sales = [t for t in sales if t.transaction_date <= date.today()]
     if not sales:
         return PlaceFigures(
             median_price_per_sqm=None,
             first_quartile_price_per_sqm=None,
             third_quartile_price_per_sqm=None,
             sample_size=0,
-            registered_count=registered_count,
+            registered_count=0,
             period_start=None,
             period_end=None,
             comparison_area=comparison_area,
@@ -571,20 +622,16 @@ def place_figures(
             "The register publishes the sales of this place without naming a street - "
             "the comparison is the city and not a street."
         )
-    if registered_count is not None and registered_count > len(sales):
+    registered = sum(period_start <= t.transaction_date <= period_end for t in usable)
+    if registered > len(sales):
         notes.append(
-            f"The register holds {registered_count} registered sale(s) between "
+            f"The register holds {registered} registered sale(s) between "
             f"{period_start.isoformat()} and {period_end.isoformat()} for this place."
         )
     notes.append(
         f"Based on {len(sales)} registered sale(s) between {period_start.isoformat()} "
         f"and {period_end.isoformat()}."
     )
-    if sample_capped:
-        notes.append(
-            "The figure is measured on the most recent of them - the page reads a "
-            "bounded number of the register's sales."
-        )
     if len(sales) < MIN_SAMPLE:
         notes.append(
             f"Only {len(sales)} registered sale(s) could be found for this place - too "
@@ -610,11 +657,13 @@ def place_figures(
         first_quartile_price_per_sqm=first_quartile,
         third_quartile_price_per_sqm=third_quartile,
         sample_size=len(sales),
-        registered_count=registered_count,
+        registered_count=registered,
         period_start=period_start,
         period_end=period_end,
         comparison_area=comparison_area,
         comparables=comparables,
         confidence=confidence,
         notes=notes,
+        by_size=_by_size(sales),
+        by_year=_by_year(sales, today),
     )

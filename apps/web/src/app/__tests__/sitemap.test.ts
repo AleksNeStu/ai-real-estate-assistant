@@ -32,8 +32,11 @@ jest.mock('@/lib/api/server', () => ({
         name: 'Kraków',
         slug: 'krakow',
         register_city: 'KRAKÓW',
+        last_sale: '2099-01-02',
         districts: [{ name: 'Old Town', slug: 'old-town' }],
       },
+      { name: 'krakowski', slug: 'powiat-krakowski', last_sale: '2020-01-02', districts: [] },
+      { name: 'Skawina', slug: 'skawina', last_sale: null, districts: [] },
     ],
   })),
 }));
@@ -97,6 +100,22 @@ describe('the sitemap', () => {
     // holds for that place.
     expect(urls).toContain(`${origin}/${locale}/valuation/krakow`);
     expect(urls).toContain(`${origin}/${locale}/valuation/krakow/old-town`);
+    expect(urls).toContain(`${origin}/${locale}/valuation/powiat-krakowski`);
+  });
+
+  it('says a place page changed with its last sale, or with the routes when that was later', async () => {
+    mockCatalogue([]);
+    const changed = Object.fromEntries(
+      (await sitemap()).map(({ url, lastModified }) => [
+        url.split('/en').pop(),
+        (lastModified as Date).toISOString().slice(0, 10),
+      ])
+    );
+
+    expect(changed['/valuation/krakow']).toBe('2099-01-02');
+    expect(changed['/valuation/krakow/old-town']).toBe('2099-01-02');
+    expect(changed['/valuation/powiat-krakowski']).toBe(changed['/valuation']);
+    expect(changed['/valuation/skawina']).toBe(changed['/valuation']);
   });
 
   it('does not ask a crawler for the account areas', async () => {
