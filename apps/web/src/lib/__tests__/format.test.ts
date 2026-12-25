@@ -1,4 +1,4 @@
-import { formatCompactPrice, formatPrice, formatSignedMoney } from '../format';
+import { formatCompactPrice, formatPrice, formatSignedMoney, resolveLocale } from '../format';
 
 /**
  * The Intl API puts a non-breaking space between a currency code and its
@@ -94,5 +94,18 @@ describe('the currency rule', () => {
     expect(isRentalListing({ listing_type: 'sale' })).toBe(false);
     expect(isRentalListing({})).toBe(false);
     expect(isRentalListing(null)).toBe(false);
+  });
+});
+
+describe('resolveLocale', () => {
+  it('answers in English for an address that is no language', () => {
+    // `/openapi.json` reaches the page as its locale before the page says 404.
+    expect(resolveLocale('openapi.json')).toBe('en-US');
+    expect(() => new Intl.NumberFormat(resolveLocale('openapi.json'))).not.toThrow();
+  });
+
+  it('keeps a language tag it has no territory for', () => {
+    expect(resolveLocale('pl')).toBe('pl-PL');
+    expect(resolveLocale('nl')).toBe('nl');
   });
 });

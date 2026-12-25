@@ -52,7 +52,14 @@ const FALLBACK_LOCALES: Record<string, string> = {
 
 export function resolveLocale(locale?: string): string {
   if (!locale) return 'en-US';
-  return FALLBACK_LOCALES[locale] ?? locale;
+  const known = FALLBACK_LOCALES[locale];
+  if (known) return known;
+  try {
+    // The first part of any address arrives here, `/openapi.json` too, and Intl throws on it.
+    return Intl.getCanonicalLocales(locale)[0] ?? 'en-US';
+  } catch {
+    return 'en-US';
+  }
 }
 
 /**
