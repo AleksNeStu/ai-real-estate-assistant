@@ -30,7 +30,7 @@ Measured on 24 December 2026, six years of deeds, SQLite:
 | | One voivodeship | The whole country |
 |---|---|---|
 | Download | 4 to 62 MB | 372 MB |
-| Stored sales | 13,000 to 224,000 | 1.26 million |
+| Stored sales | 13,000 to 224,000 | 1.36 million |
 | Database | up to 0.2 GB | 1.1 GB |
 | Memory while loading | up to 1.3 GB | the same, one at a time |
 | Time on a workstation, without the download | up to 2 minutes | 11 minutes |
