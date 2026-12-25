@@ -73,9 +73,25 @@ it.each(['/pl/search', '/pl/search/', '/en/showcase/tour'])(
   }
 );
 
+it.each(['/pl/anything', '/de/valuation'])('does not ask for a sign-in at %s', async (address) => {
+  const { response, page } = await open(address);
+
+  expect(page).toMatch(/\/not-here$/);
+  expect(response.headers.get('location')).toBeNull();
+});
+
+it('describes the pages of the application to an answer engine, and not its own', async () => {
+  const { GET } = await import('@/app/llms.txt/route');
+  const text = await (await GET()).text();
+
+  expect(text).toMatch(/^# Acme Homes/);
+  expect(text).toContain('/en/valuation');
+  expect(text).not.toMatch(/\/en\/search|\[The landing page\]|Demo/);
+});
+
 it('leaves every other page to the application', async () => {
   expect((await open('/pl/valuation/krakow')).page).toBeNull();
-  expect((await open('/pl/searching')).page).toBeNull();
+  expect((await open('/pl/tools')).page).toBeNull();
 });
 
 it('links to no page it does not have', async () => {

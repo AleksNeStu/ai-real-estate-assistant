@@ -1,5 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
+import { extensions } from '@/extensions';
 import { hasPage, ownPageAt } from '@/lib/distribution';
 import { applyIndexingGuard } from '@/lib/indexing';
 import { classifyRoute } from '@/lib/public-routes';
@@ -74,12 +75,12 @@ async function handleRequest(request: NextRequest) {
   // Get the path without locale prefix for route checking
   const pathWithoutLocale = hasLocalePrefix ? '/' + pathSegments.slice(1).join('/') : pathname;
 
-  // A page this distribution does not have. No route matches the address, so it is a real 404.
-  if (!hasPage(pathWithoutLocale)) {
-    return NextResponse.rewrite(new URL(`/${currentLocale}/not-here`, request.url), {
+  // No route matches this address, so the answer is a real 404.
+  const nothingHere = () =>
+    NextResponse.rewrite(new URL(`/${currentLocale}/not-here`, request.url), {
       headers: requestHeadersOf(intlResponse),
     });
-  }
+  if (!hasPage(pathWithoutLocale)) return nothingHere();
 
   // A page of its own at an address of the application. Without a locale in the address the
   // visitor is first sent to the one with it.
@@ -101,6 +102,9 @@ async function handleRequest(request: NextRequest) {
   if (routeClass !== 'unknown') {
     return intlResponse;
   }
+  // A site of its own names all its pages. An address it does not name is a mistake in the
+  // address, and a sign-in would not make a page of it.
+  if (extensions.site) return nothingHere();
 
   // If the intl middleware returned a redirect (for locale handling), return it
   if (intlResponse.status === 307 || intlResponse.status === 308) {

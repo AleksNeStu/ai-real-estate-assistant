@@ -1,6 +1,6 @@
 import { extensions } from '@/extensions';
 import { serverApiUrl } from '@/lib/api/server';
-import { hasPage } from '@/lib/distribution';
+import { hasPage, ownPageAt } from '@/lib/distribution';
 import { LLMS_TXT_BASE } from '@/lib/llms-txt';
 import { LOCALES } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
@@ -131,7 +131,9 @@ async function catalogueSection(): Promise<string> {
 export const dynamic = 'force-dynamic';
 
 export async function GET(): Promise<Response> {
-  const routes = ROUTES.filter(([path]) => hasPage(path)).map(([path, description]) => {
+  // What a distribution shows at an address of ours, it describes in its own half.
+  const ours = (path: string) => hasPage(path) && !ownPageAt(path);
+  const routes = ROUTES.filter(([path]) => ours(path)).map(([path, description]) => {
     const line = path === '/' ? '- [The landing page](/)' : `- [${path}](${absoluteUrl(`/en${path}`)})`;
     return `${line}: ${description}`;
   });

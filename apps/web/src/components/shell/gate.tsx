@@ -14,6 +14,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/layout/route-loading';
 import { cn } from '@/lib/utils';
 import { GatePreview } from './gate-client';
+import { extensions } from '@/extensions';
 
 /**
  * The gate on the account routes.
@@ -107,6 +108,9 @@ export function AccountGate({ route, children }: AccountGateProps) {
   // with the same weight as the ways in: "not now" is an answer, not a
   // footnote.
   const notNowHref = `/${locale}/search`;
+  // The plans, and what works without an account, are of this repository. A site of its own says
+  // what an account is and offers the two ways in.
+  const ofTheDemo = !extensions.site;
   const { free, hosted } = PLANS;
   const accountPrice = formatPrice(free.monthly, free.currency, locale);
   const hostedPrice = t('hostedPrice', {
@@ -127,16 +131,21 @@ export function AccountGate({ route, children }: AccountGateProps) {
         <h1 className="m-0 text-section font-semibold">{copy?.title}</h1>
         <p className="m-0 max-w-xl text-body text-muted-foreground">{copy?.what}</p>
 
-        <div className="flex max-w-xl flex-col gap-2">
-          <h2 className="m-0 text-label font-medium text-foreground">{t('have.title')}</h2>
-          <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0" data-testid="gate-have">
-            {haveItems.map((item) => (
-              <li key={item} className="text-label text-muted-foreground">
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {ofTheDemo && (
+          <div className="flex max-w-xl flex-col gap-2">
+            <h2 className="m-0 text-label font-medium text-foreground">{t('have.title')}</h2>
+            <ul
+              className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0"
+              data-testid="gate-have"
+            >
+              {haveItems.map((item) => (
+                <li key={item} className="text-label text-muted-foreground">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
           {/* The one teal action: the account. */}
@@ -146,37 +155,41 @@ export function AccountGate({ route, children }: AccountGateProps) {
           <a href={signInHref} className={buttonVariants({ variant: 'outline' })}>
             {t('signIn')}
           </a>
-          <a
-            href={notNowHref}
-            className={buttonVariants({ variant: 'outline' })}
-            data-testid="gate-not-now"
-          >
-            {t('notNow')}
-          </a>
+          {ofTheDemo && (
+            <a
+              href={notNowHref}
+              className={buttonVariants({ variant: 'outline' })}
+              data-testid="gate-not-now"
+            >
+              {t('notNow')}
+            </a>
+          )}
           <GatePreview />
         </div>
         <p className="m-0 max-w-xl text-label text-muted-foreground">{t('kept')}</p>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border">
-        <div className="flex items-baseline justify-between gap-3 border-b border-border bg-muted px-3.5 py-2.5">
-          <span className="text-label font-medium text-foreground">{t('plan')}</span>
-          <span className="font-mono text-label font-semibold" data-testid="gate-price">
-            {accountPrice}
-          </span>
-        </div>
-        <div className="border-b border-border px-3.5 py-2 text-annot text-muted-foreground">
-          {t('afterSignIn')}
-        </div>
-        {items.map((item) => (
-          <div key={item} className="border-b border-border px-3.5 py-2.75 text-app">
-            {item}
+      {ofTheDemo && (
+        <div className="overflow-hidden rounded-lg border border-border">
+          <div className="flex items-baseline justify-between gap-3 border-b border-border bg-muted px-3.5 py-2.5">
+            <span className="text-label font-medium text-foreground">{t('plan')}</span>
+            <span className="font-mono text-label font-semibold" data-testid="gate-price">
+              {accountPrice}
+            </span>
           </div>
-        ))}
-        <p className="m-0 px-3.5 py-3 text-label text-muted-foreground">
-          {t('note', { link: 'PropVector AI' })} {hostedPrice}
-        </p>
-      </div>
+          <div className="border-b border-border px-3.5 py-2 text-annot text-muted-foreground">
+            {t('afterSignIn')}
+          </div>
+          {items.map((item) => (
+            <div key={item} className="border-b border-border px-3.5 py-2.75 text-app">
+              {item}
+            </div>
+          ))}
+          <p className="m-0 px-3.5 py-3 text-label text-muted-foreground">
+            {t('note', { link: 'PropVector AI' })} {hostedPrice}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

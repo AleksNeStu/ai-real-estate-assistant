@@ -14,6 +14,7 @@ import { ForecastChart } from '@/components/valuation/forecast-chart';
 import { ForecastLedger } from '@/components/valuation/forecast-ledger';
 import { RegisterValuation } from '@/components/valuation/register-valuation';
 import { ValuationShare } from '@/components/valuation/valuation-share';
+import { hasPage } from '@/lib/distribution';
 import { priceForecastApi, valuationApi } from '@/lib/api';
 import type { PriceForecastResponse, ValuationResponse } from '@/lib/api/tools';
 import { DEFAULT_CURRENCY, formatPrice, priceCurrency } from '@/lib/format';
@@ -505,12 +506,14 @@ export default function ValuationPage() {
                     <p className="text-app leading-5 text-muted-foreground">{result.explanation}</p>
                   ) : null}
                   <p className="text-annot text-muted-foreground">{result.disclaimer}</p>
-                  <Link
-                    href={`/${locale}/cma`}
-                    className="text-app font-medium text-foreground hover:underline"
-                  >
-                    {t('result.buildCma')}
-                  </Link>
+                  {hasPage('/cma') && (
+                    <Link
+                      href={`/${locale}/cma`}
+                      className="text-app font-medium text-foreground hover:underline"
+                    >
+                      {t('result.buildCma')}
+                    </Link>
+                  )}
                 </section>
               </div>
             </>
