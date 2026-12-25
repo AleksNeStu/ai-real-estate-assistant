@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `MISTRAL_BASE_URL` sends requests to a regional address of Mistral, where the place of
   processing is promised.
 
+### Fixed
+- A refusal right after the session was renewed is taken as the answer. On a busy computer the
+  request was sent a second time.
+
 ## [5.19.0] - 2026-12-25
 
 ### Added

@@ -176,11 +176,12 @@ const RENEW_AFTER = 10 * 60_000;
 /** A refusal this soon after a renewal is about something else. */
 const FRESH_FOR = 60_000;
 
-function sinceRenewal(): number {
+/** When the session got its last token. The beginning of time when nobody knows. */
+function renewedAt(): number {
   try {
-    return Date.now() - Number(localStorage.getItem(RENEWED_AT));
+    return Number(localStorage.getItem(RENEWED_AT));
   } catch {
-    return Infinity;
+    return 0;
   }
 }
 
@@ -193,7 +194,7 @@ export function noteRenewal(): void {
   }
 }
 
-export const isRenewalDue = (): boolean => sinceRenewal() >= RENEW_AFTER;
+export const isRenewalDue = (): boolean => Date.now() - renewedAt() >= RENEW_AFTER;
 
 export type Renewal = 'renewed' | 'ended' | 'unreachable';
 
@@ -201,7 +202,7 @@ let renewal: Promise<Renewal> | null = null;
 
 async function renew(asked: number): Promise<Renewal> {
   // A refresh token works once. The tab that was first has it, and shares the new one.
-  if (sinceRenewal() < Date.now() - asked) return 'renewed';
+  if (renewedAt() > asked) return 'renewed';
   try {
     const { ok, status } = await fetch(`${getApiUrl()}/auth/refresh`, {
       method: 'POST',
@@ -238,9 +239,8 @@ export async function safeFetch(input: RequestInfo | URL, init?: RequestInit): P
   const asked = Date.now();
   const response = await reach(input, init);
   if (response.status !== 401 || !getCsrfToken()) return response;
-  const age = sinceRenewal();
-  const renewedMeanwhile = age < Date.now() - asked;
-  if (age < FRESH_FOR && !renewedMeanwhile) return response;
+  const renewed = renewedAt();
+  if (renewed <= asked && Date.now() - renewed < FRESH_FOR) return response;
   if ((await renewSession(asked)) !== 'renewed') return response;
   return reach(input, { ...init, headers: { ...init?.headers, ...buildAuthHeaders() } });
 }

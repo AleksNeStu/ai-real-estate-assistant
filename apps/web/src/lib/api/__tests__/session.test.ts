@@ -77,6 +77,20 @@ it('takes a refusal with a fresh session as the answer', async () => {
   expect(mockFetch).toHaveBeenCalledTimes(1);
 });
 
+it('takes no time that passes for a renewal', async () => {
+  // Every look at the clock is a millisecond later, as on a busy machine.
+  let now = 1_000_000;
+  jest.spyOn(Date, 'now').mockImplementation(() => now++);
+  mockFetch.mockResolvedValue(answer(401));
+  noteRenewal();
+  now -= 1;
+
+  await expect(listOwnProperties()).rejects.toMatchObject({ status: 401 });
+
+  expect(mockFetch).toHaveBeenCalledTimes(1);
+  jest.restoreAllMocks();
+});
+
 it('forgets a session that was ended somewhere else', async () => {
   mockFetch.mockResolvedValue(answer(401));
 
