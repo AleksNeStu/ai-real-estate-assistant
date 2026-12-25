@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.18.0] - 2026-12-25
+
+**Before you upgrade:** the first start changes the schema of the database, so back it up.
+Conversations with the assistant that are older than 30 days are deleted; set
+`CHAT_RETENTION_DAYS=0` to keep them. If you hold the price register, load it once more
+after the upgrade: that takes out the deeds that were stored several times.
+
 ### Added
 - **A valuation anybody can check.** An agent values a flat from the twenty registered
   sales most like it: how near, how large, how long ago. The number is their middle price
