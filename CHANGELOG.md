@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.19.0] - 2026-12-25
+
 ### Added
 - **A page of prices for every town and county with enough sales.** On the register of the
   whole country that is 238 cities and towns and 129 counties instead of eight cities: the
