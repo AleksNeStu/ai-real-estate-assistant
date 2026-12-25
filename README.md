@@ -365,9 +365,11 @@ The same team builds these.
 | | |
 |---|---|
 | **[PropVector AI](https://propvectorai.com)** | The hosted version of this project, planned: the same engine, run for you. |
-| **[EU AIGap](https://euaigap.co)** | EU AI Act self-assessment for teams that ship AI: classify a system, find the gaps, export the documents. |
+| **[EU AIGap](https://euaigap.com)** | Live. EU AI Act self-assessment for teams that ship AI: classify a system, find the gaps, export the documents. |
 | **[NestLab Tech](https://nestlab.tech)** | The studio itself — workflow automation, custom AI software and EU AI Act readiness for clients. |
-| **[CheckCV](https://checkcv.co)** · **[TuneCV](https://tunecv.co)** | AI resume analysis and ATS optimisation. |
+| **[EAA Evidence](https://eaaevidence.com)** | Live. Accessibility evidence for web agencies: a statement, a WCAG 2.2 AA conformance report and a dated scan history per client site. |
+| **[TuneCV](https://tunecv.co)** | Live. A free resume check against a job post, with no account, then rewrites, cover letters and an application tracker. |
+| **[CheckCV](https://checkcv.co)** | Live. Bulk CV formatting for staffing agencies, in their own branding, with an audit trail. 14 days free, no card. |
 | **[PoznajSiebie](https://poznajsiebie.pl)** | Self-knowledge through attachment styles — in Polish. |
 
 ### Ideas, forks, and other ways to work with us
