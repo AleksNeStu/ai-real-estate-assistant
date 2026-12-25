@@ -267,8 +267,17 @@ export async function fetchServerValuation(
  * The place pages are read on the server for the same reason the property
  * page is: a crawler that does not run the JavaScript has to receive the
  * numbers, not an empty shell.
+ *
+ * Right after a start the register is counted first, which takes seconds. A page
+ * that can do without the list says how long it waits.
  */
-export async function fetchServerPlaceCatalogue(): Promise<PlaceCatalogue | null> {
+export async function fetchServerPlaceCatalogue(
+  budgetMs?: number,
+): Promise<PlaceCatalogue | null> {
+  return budgetMs === undefined ? readPlaceCatalogue() : within(budgetMs, readPlaceCatalogue());
+}
+
+async function readPlaceCatalogue(): Promise<PlaceCatalogue | null> {
   try {
     const response = await fetch(`${serverApiUrl()}/places`, {
       headers: { Accept: 'application/json' },
@@ -363,12 +372,17 @@ export async function fetchServerOfficialPrices(budgetMs = 2500): Promise<PlaceF
   officialPricesInFlight ??= readOfficialPrices().finally(() => {
     officialPricesInFlight = null;
   });
+  return within(budgetMs, officialPricesInFlight);
+}
+
+/** The answer when it comes in time, and `null` when not. The reading goes on either way. */
+async function within<T>(budgetMs: number, reading: Promise<T>): Promise<T | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const budget = new Promise<null>((resolve) => {
     timer = setTimeout(() => resolve(null), budgetMs);
   });
   try {
-    return await Promise.race([officialPricesInFlight, budget]);
+    return await Promise.race([reading, budget]);
   } finally {
     clearTimeout(timer);
   }

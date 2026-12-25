@@ -40,6 +40,9 @@ test.describe('Without JavaScript', () => {
       // down in a hidden block. A chart or a map that only the browser can
       // draw leaves a template of another kind, and that one is fine.
       expect(await main.locator('template[id^="B:"]').count()).toBe(0);
+      // What a search engine files the page under is in the head, not after it.
+      await expect(page.locator('head > title')).toHaveCount(1);
+      await expect(page.locator('head > link[rel="canonical"]')).toHaveCount(1);
     });
   }
 

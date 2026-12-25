@@ -9,6 +9,9 @@ import { atTheHead, placeName } from './place-name';
 /** The fewest resales a page is made of, as `services/register_places.py` counts them. */
 export const ENOUGH_FOR_A_PAGE = 100;
 
+/** How long the valuation waits for the list before it goes out without it. */
+const BUDGET_MS = 2500;
+
 /** Links to places, side by side. */
 export function PlaceLinks({ links }: { links: { name: string; href: string }[] }) {
   return (
@@ -31,10 +34,11 @@ export function PlaceLinks({ links }: { links: { name: string; href: string }[] 
  * Every place with a page, by voivodeship.
  *
  * The way from the valuation to any of them, for a reader and for a crawler: the links are
- * in the page also while a voivodeship is closed.
+ * in the first response, also while a voivodeship is closed. That is why it is awaited and
+ * not streamed: what is streamed stays hidden from whoever runs no script.
  */
 export async function PlaceDirectory({ locale }: { locale: string }) {
-  const places = (await fetchServerPlaceCatalogue())?.places ?? [];
+  const places = (await fetchServerPlaceCatalogue(BUDGET_MS))?.places ?? [];
   const regions = new Map<string, PlaceSummary[]>();
   for (const place of places) {
     regions.set(place.region, [...(regions.get(place.region) ?? []), place]);

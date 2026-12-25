@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in Kraków those are of five months. All of them count now.
 - The streets of a place page are written as people write them and not in capitals, and a
   Polish page calls the old town of Kraków *Stare Miasto*.
+- The title and the description of a page are in its head for every reader. The crawlers of
+  ChatGPT, Claude and Perplexity got them after the page, where only a script finds them.
 
 ## [5.18.0] - 2026-12-25
 

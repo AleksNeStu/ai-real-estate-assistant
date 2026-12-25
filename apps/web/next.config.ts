@@ -45,6 +45,11 @@ const withPWA = withPWAInit({
 });
 
 const nextConfig: NextConfig = {
+  // The title, the description and the canonical stand in the head for every reader. Next.js
+  // sends them after the page and has the browser move them, except to the bots it knows; the
+  // crawlers of ChatGPT, Claude and Perplexity run no script and are not among those. The
+  // pages wait for the same data anyway.
+  htmlLimitedBots: /.*/,
   output: 'standalone',
   turbopack: {
     root: turbopackRoot,

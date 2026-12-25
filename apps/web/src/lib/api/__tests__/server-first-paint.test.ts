@@ -4,6 +4,7 @@ import {
   fetchServerCatalogueStats,
   fetchServerMarket,
   fetchServerOfficialPrices,
+  fetchServerPlaceCatalogue,
   fetchServerPlaceFigures,
   fetchServerRelated,
   readServerProperty,
@@ -87,6 +88,17 @@ describe('the server reads of a page', () => {
     answer(json({ places: [{ slug: 'a' }, { slug: 'b' }, { slug: 'c' }] }));
     expect((await next)?.length).toBe(3);
     expect(most).toBe(1);
+  });
+
+  it('waits for the list of places as long as it is told, and to the end when it is not', async () => {
+    const list = { places: [{ slug: 'krakow' }] };
+    global.fetch = jest.fn(
+      () => new Promise<Response>((resolve) => setTimeout(() => resolve(json(list)), 60))
+    ) as unknown as typeof fetch;
+
+    expect(await fetchServerPlaceCatalogue(10)).toBeNull();
+    expect(await fetchServerPlaceCatalogue(1000)).toEqual(list);
+    expect(await fetchServerPlaceCatalogue()).toEqual(list);
   });
 
   it('hands over the listing it found, and nothing for an empty id or a broken body', async () => {

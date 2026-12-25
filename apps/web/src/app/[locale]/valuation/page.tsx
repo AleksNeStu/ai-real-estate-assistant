@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 
@@ -41,9 +40,7 @@ export default async function ValuationPage({
     <>
       <ValuationView />
       <OfficialPrices locale={locale} />
-      <Suspense fallback={null}>
-        <PlaceDirectory locale={locale} />
-      </Suspense>
+      <PlaceDirectory locale={locale} />
     </>
   );
 }
