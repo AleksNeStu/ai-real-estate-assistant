@@ -147,6 +147,18 @@ describe('the server reads of a page', () => {
       expect(url).toContain('page_size=12&sort_by=rating%20%26%20name');
       expect((init.headers as Record<string, string>)['X-API-Key']).toBe(expected);
     });
+
+    it('the list of places and a place carry it too', async () => {
+      process.env = { ...env, API_ACCESS_KEY: 'one' };
+      const fetchMock = jest.fn(async (_url: string, _init: RequestInit) => json({ places: [] }));
+      global.fetch = fetchMock as unknown as typeof fetch;
+      await fetchServerPlaceCatalogue();
+      await fetchServerPlaceFigures('krakow');
+      const keys = fetchMock.mock.calls.map(
+        ([, init]) => (init.headers as Record<string, string>)['X-API-Key']
+      );
+      expect(keys).toEqual(['one', 'one']);
+    });
   });
 
   it('comparables are a list, whatever the backend says', async () => {

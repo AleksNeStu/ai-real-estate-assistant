@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   request was sent a second time.
 - Where an address has to be confirmed, signing up sends the letter with the link. It came only
   to those who asked for it again.
+- The prices of towns are shown on an installation without guest access too. The site read them
+  without its key, so the list was empty and the page of a town answered 500.
 
 ## [5.19.0] - 2026-12-25
 

@@ -112,10 +112,9 @@ export const readSharedValuation = (token: string) =>
  * before" - a server read never takes a page down.
  */
 async function readForFirstPaint<T>(path: string, revalidate = 300): Promise<T | null> {
-  const key = serverApiKey();
   try {
     const response = await fetch(`${serverApiUrl()}${path}`, {
-      headers: { Accept: 'application/json', ...(key ? { 'X-API-Key': key } : {}) },
+      headers: readHeaders(),
       next: { revalidate },
       signal: AbortSignal.timeout(4000),
     });
@@ -184,6 +183,12 @@ function serverApiKey(): string | undefined {
     .map((value) => value.trim())
     .find((value) => Boolean(value));
   return rotated || undefined;
+}
+
+/** What a read of the server carries: the answer it wants, and the key where there is one. */
+function readHeaders(): Record<string, string> {
+  const key = serverApiKey();
+  return { Accept: 'application/json', ...(key ? { 'X-API-Key': key } : {}) };
 }
 
 /**
@@ -280,7 +285,7 @@ export async function fetchServerPlaceCatalogue(
 async function readPlaceCatalogue(): Promise<PlaceCatalogue | null> {
   try {
     const response = await fetch(`${serverApiUrl()}/places`, {
-      headers: { Accept: 'application/json' },
+      headers: readHeaders(),
       next: { revalidate: 3600 },
     });
     if (!response.ok) return null;
@@ -315,7 +320,7 @@ export async function fetchServerPlaceFigures(
     ? `/places/${encodeURIComponent(citySlug)}/${encodeURIComponent(districtSlug)}`
     : `/places/${encodeURIComponent(citySlug)}`;
   const response = await fetch(`${serverApiUrl()}${path}`, {
-    headers: { Accept: 'application/json' },
+    headers: readHeaders(),
     // The register moves, but a page that is asked for again a minute
     // later does not need a different answer.
     next: { revalidate: 3600 },
