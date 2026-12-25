@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils';
 import { GitHubStarButton } from '@/components/shell/github-star-button';
 import { BuildCommit } from '@/components/layout/build-metadata';
 import { chooseTheme, currentTheme } from '@/lib/theme';
+import { extensions } from '@/extensions';
+import { ownPageAt } from '@/lib/distribution';
 import { MAIN_LINKS, MORE_LINKS } from '@/lib/nav';
 import { APP_SLOTS } from '@/lib/utm';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -99,7 +101,9 @@ export function TopBar() {
   const navRef = useRef<HTMLElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
 
-  const isLanding = pathname === '/';
+  // The anchors belong to the application's own landing. A distribution with a front page of
+  // its own gets the bar of the application there.
+  const isLanding = pathname === '/' && !ownPageAt('/');
 
   const appLinks = MAIN_LINKS.map(({ href, label }) => ({ href, label: tAll(label) }));
   const moreLinks = MORE_LINKS.map(({ href, label }) => ({ href, label: tAll(label) }));
@@ -233,7 +237,7 @@ export function TopBar() {
                 {link.label}
               </Link>
             ))}
-            <MoreMenu links={moreLinks} label={t('nav.more')} />
+            {moreLinks.length > 0 && <MoreMenu links={moreLinks} label={t('nav.more')} />}
           </nav>
         )}
 
@@ -249,12 +253,14 @@ export function TopBar() {
           {/* The demo state is said once, by the demo strip under the bar.
               The pill that repeated it here wrapped onto two lines once the
               star button joined the bar. */}
-          <GitHubStarButton
-            slot={APP_SLOTS.topbarStar}
-            medium="app"
-            size="compact"
-            className="mr-1 hidden md:inline-flex"
-          />
+          {extensions.site ? null : (
+            <GitHubStarButton
+              slot={APP_SLOTS.topbarStar}
+              medium="app"
+              size="compact"
+              className="mr-1 hidden md:inline-flex"
+            />
+          )}
 
           {/* A phone has no room for these two: they are in the menu. */}
           <span className="hidden sm:contents">

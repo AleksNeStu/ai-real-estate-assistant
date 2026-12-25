@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useLocale } from 'next-intl';
 
 import { usePathname } from '@/i18n/navigation';
+import { hasPage } from '@/lib/distribution';
 import { classifyRoute } from '@/lib/public-routes';
 
 /**
@@ -17,7 +18,8 @@ import { classifyRoute } from '@/lib/public-routes';
  */
 export function WebMcpProvider() {
   const locale = useLocale();
-  const isPublic = classifyRoute(usePathname()) === 'public';
+  // The tools search the catalogue, so they are where the search is.
+  const isPublic = classifyRoute(usePathname()) === 'public' && hasPage('/search');
 
   useEffect(() => {
     const context = document.modelContext;

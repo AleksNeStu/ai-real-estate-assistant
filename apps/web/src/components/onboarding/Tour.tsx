@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
+import { hasPage } from '@/lib/distribution';
 import { getConsent, onConsentChange } from '@/lib/consent';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -137,7 +138,7 @@ export function OnboardingTour() {
     }
   }, [step, dismiss]);
 
-  if (!show) return null;
+  if (!show || !hasPage('/search')) return null;
 
   const current = steps[step];
   const Icon = current.icon;

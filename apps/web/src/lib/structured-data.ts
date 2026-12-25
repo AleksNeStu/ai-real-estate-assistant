@@ -1,5 +1,6 @@
 import type { Locale } from '@/i18n/config';
 import type { Property } from './types';
+import { extensions } from '../extensions';
 import { PLANS } from './plans';
 import { SITE_URL } from './site';
 
@@ -74,6 +75,27 @@ export function buildStructuredData(
   const appId = `${origin}/#softwareapplication`;
 
   const supportedLanguages = c.languages;
+
+  // A distribution is another product: no source code, no licence and no price of this one.
+  if (extensions.site) {
+    const { name, publisher, description, keywords } = extensions.site;
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'Organization', '@id': orgId, name: publisher.name, url: publisher.url },
+        {
+          '@type': 'WebSite',
+          '@id': siteId,
+          name,
+          description: description(locale),
+          url: origin,
+          inLanguage: locale,
+          keywords: keywords.join(','),
+          publisher: { '@id': orgId },
+        },
+      ],
+    };
+  }
 
   return {
     '@context': 'https://schema.org',

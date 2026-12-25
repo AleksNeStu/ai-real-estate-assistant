@@ -102,7 +102,7 @@ each provider's ``list_models()`` — the row count varies as new models ship.
 | DeepSeek | `deepseek` | api.deepseek.com | `DEEPSEEK_API_KEY` | OpenAI-compat |
 | OpenRouter | `openrouter` | openrouter.ai/api/v1 | `OPENROUTER_API_KEY` | Aggregator, 400+ models |
 | Groq | `groq` | api.groq.com/openai/v1 | `GROQ_API_KEY` | LPU speed |
-| Mistral | `mistral` | api.mistral.ai/v1 | `MISTRAL_API_KEY` | EU-hosted |
+| Mistral | `mistral` | api.mistral.ai/v1, or `MISTRAL_BASE_URL` | `MISTRAL_API_KEY` | EU-hosted |
 | Qwen | `qwen` | dashscope.aliyuncs.com/compatible-mode/v1 | `DASHSCOPE_API_KEY` | OpenAI-compat |
 | ZAI (Zhipu) | `zai` | open.bigmodel.cn/api/paas/v4 | `ZHIPUAI_API_KEY` | OpenAI-compat |
 | Moonshot (Kimi) | `moonshot` | api.moonshot.cn/v1 | `MOONSHOT_API_KEY` | OpenAI-compat |

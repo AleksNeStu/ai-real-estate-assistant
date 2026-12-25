@@ -11,6 +11,7 @@ import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
 import { PageHeader } from '@/components/ui/page-header';
 import { fetchServerValuation } from '@/lib/api/server';
+import { SITE_NAME } from '@/lib/distribution';
 import { languageAlternates, OG_IMAGE } from '@/lib/metadata';
 import { metrics } from '@/lib/metrics';
 import { absoluteUrl } from '@/lib/site';
@@ -105,7 +106,7 @@ async function addressMetadata(locale: string, slug: string): Promise<Metadata> 
       title,
       description,
       url,
-      siteName: 'PropVector AI Demo',
+      siteName: SITE_NAME,
       type: 'website',
       // A page-level social block REPLACES the one the layout declares, so it
       // has to carry the image too - otherwise a link preview of this page has

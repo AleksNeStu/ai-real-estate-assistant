@@ -96,6 +96,16 @@ stays closed to frames. The API answers with `X-Frame-Options: DENY` whatever is
 here, so the page itself has to be a page of the web application. The build stops at a route
 or an origin it cannot read.
 
+A distribution that is a product of its own says so in the same file. Each of these can be left out:
+
+| Field | What it does |
+|---|---|
+| `site` | The name, the publisher, the title, the description and the `llms.txt` of the site, instead of the demo's. The link to this repository leaves the bar, and the data for search engines names no licence and no price. |
+| `locales` | The languages the site speaks, such as `['pl', 'en']`. English is always one. |
+| `pages` | A page of your own at an address of the application: `{ '/': '/welcome', '/terms': '/our-terms' }`. The visitor sees the first address, so the page names that one as its canonical, and the second is listed in `publicRoutes`. |
+| `without` | Pages of the application you do not have, such as `['/search', '/showcase']`. They and the pages under them answer 404, and the bar, the menus, the sitemap and `llms.txt` leave them out. The API behind them stays. |
+| `wording` | Texts of the application you say differently, per language, in the shape of `messages/en.json`. A key the application does not have is ignored, and so is a text with other placeholders. |
+
 Replace `apps/web/src/extensions/slots.tsx` to put blocks on the pages of an agent:
 
 ```tsx
@@ -110,6 +120,7 @@ export const slots: Slots = { valuation: SellerReport };
 
 | Slot | Where | What it gets |
 |---|---|---|
+| `footer` | the end of every page, instead of the application's own footers | nothing |
 | `listing` | the dialog of a saved listing, under its photos | `listing` |
 | `client` | the card of a client, after the notes | `client`, `looksOn` |
 | `valuation` | under a valuation, not on the page a seller opens from a link | `valuation`, `looksOn` |

@@ -40,6 +40,11 @@ export async function catalogueFor(locale: string): Promise<Messages> {
     catalogue = mergeMessages(english, localeMessages);
   }
 
+  // A distribution may say something differently. The catalogue still decides the shape.
+  if (extensions.wording) {
+    catalogue = mergeMessages(catalogue, await extensions.wording(key));
+  }
+
   // An extension brings namespaces of its own. It cannot replace one of these.
   catalogue = { ...(await extensions.messages(key)), ...catalogue };
 

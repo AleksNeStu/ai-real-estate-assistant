@@ -1,5 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
+import { hasPage, ownPageAt } from '@/lib/distribution';
 import { applyIndexingGuard } from '@/lib/indexing';
 import { classifyRoute } from '@/lib/public-routes';
 import { routing } from './i18n/routing';
@@ -29,6 +30,18 @@ const { locales: routingLocales, defaultLocale } = routing;
 
 // Create the next-intl middleware
 const intlMiddleware = createMiddleware(routing);
+
+/**
+ * What the i18n routing says to the page: the locale of the request and the cookie that keeps it.
+ *
+ * A response says either "go on" or "answer with another page", so the first is taken out.
+ */
+function requestHeadersOf(response: NextResponse): Headers {
+  const headers = new Headers(response.headers);
+  headers.delete('x-middleware-next');
+  headers.delete('location');
+  return headers;
+}
 
 async function handleRequest(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -60,6 +73,22 @@ async function handleRequest(request: NextRequest) {
 
   // Get the path without locale prefix for route checking
   const pathWithoutLocale = hasLocalePrefix ? '/' + pathSegments.slice(1).join('/') : pathname;
+
+  // A page this distribution does not have. No route matches the address, so it is a real 404.
+  if (!hasPage(pathWithoutLocale)) {
+    return NextResponse.rewrite(new URL(`/${currentLocale}/not-here`, request.url), {
+      headers: requestHeadersOf(intlResponse),
+    });
+  }
+
+  // A page of its own at an address of the application. Without a locale in the address the
+  // visitor is first sent to the one with it.
+  const ownPage = ownPageAt(pathWithoutLocale);
+  if (ownPage && hasLocalePrefix) {
+    const target = new URL(`/${currentLocale}${ownPage}`, request.url);
+    target.search = request.nextUrl.search;
+    return NextResponse.rewrite(target, { headers: requestHeadersOf(intlResponse) });
+  }
 
   // The routes the visitor may reach without an account, the routes that
   // belong to an account, and the sign-in itself are one list in one place -

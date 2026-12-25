@@ -3,6 +3,7 @@ import { Home, Search } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/components/ui/button';
+import { hasPage } from '@/lib/distribution';
 
 /**
  * Custom 404 page.
@@ -24,12 +25,14 @@ export default async function NotFound() {
             {t('goHome')}
           </Link>
         </Button>
-        <Button asChild variant="outline" className="gap-2">
-          <Link href="/search">
-            <Search className="size-4" aria-hidden="true" />
-            {t('searchProperties')}
-          </Link>
-        </Button>
+        {hasPage('/search') && (
+          <Button asChild variant="outline" className="gap-2">
+            <Link href="/search">
+              <Search className="size-4" aria-hidden="true" />
+              {t('searchProperties')}
+            </Link>
+          </Button>
+        )}
       </div>
     </div>
   );

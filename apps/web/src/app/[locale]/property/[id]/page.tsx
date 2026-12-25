@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { fetchServerRelated, readServerProperty } from '@/lib/api/server';
+import { SITE_NAME } from '@/lib/distribution';
 import { languageAlternates } from '@/lib/metadata';
 import { buildPropertyStructuredData, type Crumb, inlineJsonLd } from '@/lib/structured-data';
 import { absoluteUrl } from '@/lib/site';
@@ -104,7 +105,7 @@ export async function generateMetadata({
       title,
       description,
       url,
-      siteName: 'PropVector AI Demo',
+      siteName: SITE_NAME,
       type: 'website',
       images: property.images?.[0] ? [{ url: property.images[0] }] : undefined,
     },

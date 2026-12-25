@@ -14,6 +14,10 @@ from .base import (
     RemoteModelProvider,
 )
 
+# Mistral promises a place of processing only at its regional addresses, such as
+# https://api.eu.mistral.ai/v1. MISTRAL_BASE_URL names one.
+DEFAULT_BASE_URL = "https://api.mistral.ai/v1"
+
 
 class MistralProvider(RemoteModelProvider):
     """Mistral model provider using OpenAI-compatible API."""
@@ -31,7 +35,7 @@ class MistralProvider(RemoteModelProvider):
         if "api_key" not in self.config:
             self.config["api_key"] = os.getenv("MISTRAL_API_KEY")
         if "base_url" not in self.config:
-            self.config["base_url"] = "https://api.mistral.ai/v1"
+            self.config["base_url"] = os.getenv("MISTRAL_BASE_URL") or DEFAULT_BASE_URL
 
     def list_models(self) -> List[ModelInfo]:
         return [
@@ -115,7 +119,7 @@ class MistralProvider(RemoteModelProvider):
             temperature=temperature,
             streaming=streaming,
             api_key=SecretStr(api_key),
-            base_url=self.config.get("base_url", "https://api.mistral.ai/v1"),
+            base_url=self.config["base_url"],
             request_timeout=timeout,  # type: ignore[call-arg]
             **kwargs,
         )

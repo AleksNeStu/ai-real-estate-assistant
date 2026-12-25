@@ -27,6 +27,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { locales } from '@/i18n/config';
+import { extensions } from '@/extensions';
+import { SITE_NAME } from '@/lib/distribution';
 import { absoluteUrl } from '@/lib/site';
 
 /** Every locale the app ships, in the order the routing config lists them. */
@@ -45,7 +47,9 @@ export const OG_IMAGE = {
   url: absoluteUrl('/og-image.png'),
   width: 1200,
   height: 630,
-  alt: 'PropVector AI Demo — a price analysis the seller can work out again',
+  alt: extensions.site
+    ? SITE_NAME
+    : 'PropVector AI Demo — a price analysis the seller can work out again',
   type: 'image/png',
 };
 

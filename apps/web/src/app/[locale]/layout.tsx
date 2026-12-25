@@ -19,7 +19,9 @@ import { isValidLocale, type Locale } from '@/i18n/config';
 import { catalogueFor } from '@/i18n/catalogue';
 import { routing } from '@/i18n/routing';
 import { CookieConsent } from '@/components/shell/cookie-consent';
+import { extensions } from '@/extensions';
 import { DeploymentProvider } from '@/lib/deployment';
+import { SITE_NAME } from '@/lib/distribution';
 import { SITE_URL } from '@/lib/site';
 import { parseTheme, THEME_COLOR, THEME_COOKIE, THEME_SCRIPT } from '@/lib/theme';
 import { buildStructuredData, inlineJsonLd } from '@/lib/structured-data';
@@ -105,14 +107,20 @@ export async function generateMetadata({
     uk: 'PropVector AI Demo — діалоговий пошук нерухомості, оцінка та аналітика ринку. Публічна демо-версія продукту PropVector AI.',
   };
 
+  const { site } = extensions;
+  const title = site?.title(locale) ?? (titles[locale as Locale] || titles.en);
+  const description =
+    site?.description(locale) ?? (descriptions[locale as Locale] || descriptions.en);
+  const author = site?.publisher ?? { name: 'AleksNeStu', url: 'https://github.com/AleksNeStu' };
+
   return {
     metadataBase: SITE_URL,
     title: {
-      default: titles[locale as Locale] || titles.en,
-      template: `%s | ${titles[locale as Locale] || titles.en}`,
+      default: title,
+      template: `%s | ${site?.name ?? title}`,
     },
-    description: descriptions[locale as Locale] || descriptions.en,
-    keywords: [
+    description,
+    keywords: site?.keywords ?? [
       'PropVector AI',
       'PropVector AI Demo',
       'AI real estate',
@@ -128,9 +136,9 @@ export async function generateMetadata({
       'self-hosted',
       'real estate analytics',
     ],
-    authors: [{ name: 'AleksNeStu', url: 'https://github.com/AleksNeStu' }],
-    creator: 'AleksNeStu',
-    publisher: 'AleksNeStu',
+    authors: [author],
+    creator: author.name,
+    publisher: author.name,
     category: 'technology',
     alternates: {
       // NO canonical and NO hreflang here on purpose. A layout is inherited
@@ -147,19 +155,19 @@ export async function generateMetadata({
       // for a page nobody should index.
     },
     openGraph: {
-      title: titles[locale as Locale] || titles.en,
-      description: descriptions[locale as Locale] || descriptions.en,
-      siteName: 'PropVector AI Demo',
+      title,
+      description,
+      siteName: SITE_NAME,
       locale: OPEN_GRAPH_LOCALE[locale as Locale] || 'en_US',
       type: 'website',
       images: [OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
-      title: titles[locale as Locale] || titles.en,
-      description: descriptions[locale as Locale] || descriptions.en,
+      title,
+      description,
       images: [OG_IMAGE.url],
-      creator: '@AleksNeStu',
+      ...(site ? {} : { creator: '@AleksNeStu' }),
     },
     robots: {
       index: true,

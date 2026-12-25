@@ -1,4 +1,6 @@
+import { extensions } from '@/extensions';
 import { serverApiUrl } from '@/lib/api/server';
+import { hasPage } from '@/lib/distribution';
 import { LLMS_TXT_BASE } from '@/lib/llms-txt';
 import { LOCALES } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
@@ -129,7 +131,7 @@ async function catalogueSection(): Promise<string> {
 export const dynamic = 'force-dynamic';
 
 export async function GET(): Promise<Response> {
-  const routes = ROUTES.map(([path, description]) => {
+  const routes = ROUTES.filter(([path]) => hasPage(path)).map(([path, description]) => {
     const line = path === '/' ? '- [The landing page](/)' : `- [${path}](${absoluteUrl(`/en${path}`)})`;
     return `${line}: ${description}`;
   });
@@ -137,7 +139,7 @@ export async function GET(): Promise<Response> {
   const languages = LOCALES.map((locale) => `- ${locale}: ${absoluteUrl(`/${locale}`)}`).join('\n');
 
   const body = [
-    LLMS_TXT_BASE.trimEnd(),
+    (extensions.site?.llms ?? LLMS_TXT_BASE).trimEnd(),
     '',
     '## The live routes of this deployment',
     '',
@@ -147,7 +149,7 @@ export async function GET(): Promise<Response> {
     '',
     languages,
     '',
-    await catalogueSection(),
+    ...(hasPage('/search') ? [await catalogueSection()] : []),
   ].join('\n');
 
   return new Response(body, {

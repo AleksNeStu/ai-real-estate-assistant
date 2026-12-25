@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 
+import type { Locale } from '@/i18n/config';
 import type { Messages } from '@/i18n/merge';
 import type { AgentProperty, Client, DeedValuation } from '@/lib/types';
 
@@ -15,6 +16,19 @@ export interface Framing {
   route: string;
   /** Who may show it: `https://example.com`, `https://*.example.com`, or `*` for anybody. */
   origins: string[];
+}
+
+/** Whose site it is. Without one it is the demo of this repository, and says so. */
+export interface Site {
+  /** The name in link previews and in the data for search engines. */
+  name: string;
+  /** Who publishes it. */
+  publisher: { name: string; url: string };
+  title: (locale: string) => string;
+  description: (locale: string) => string;
+  keywords: string[];
+  /** The hand-written half of `/llms.txt`. The routes and the languages are added to it. */
+  llms: string;
 }
 
 /**
@@ -36,10 +50,25 @@ export interface Extensions {
   framing?: Framing[];
   /** Words for a locale, in namespaces of their own. */
   messages: (locale: string) => Promise<Messages>;
+  /** Words of the application this distribution says differently. A key it does not have is ignored. */
+  wording?: (locale: string) => Promise<Messages>;
+  /** The languages of the site, when it is not all of them. English is always one. */
+  locales?: readonly Locale[];
+  site?: Site;
+  /**
+   * Pages of its own at an address of the application: `{ '/terms': '/our-terms' }` answers
+   * `/en/terms` with the page `/our-terms`. The visitor sees the first address, so the page
+   * names that one as its canonical.
+   */
+  pages?: Record<string, string>;
+  /** Pages of the application this distribution does not have. They answer 404 and nothing links to them. */
+  without?: readonly string[];
 }
 
 /** The places on the application's own pages where a distribution may put a block. */
 export interface Slots {
+  /** The footer of every page, instead of the application's own two. */
+  footer?: ComponentType;
   /** Under the photos of a listing that is saved. */
   listing?: ComponentType<{ listing: AgentProperty }>;
   /** On the card of a client, after the notes. */

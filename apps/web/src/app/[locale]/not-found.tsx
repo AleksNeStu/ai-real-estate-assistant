@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { hasPage } from '@/lib/distribution';
 import { pageShellClass } from '@/components/ui/page-shell';
 import { cn } from '@/lib/utils';
 
@@ -31,9 +32,11 @@ export default async function NotFound() {
         {t('notFound.body')}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <Button asChild>
-          <Link href="/search">{t('notFound.ctaSearch')}</Link>
-        </Button>
+        {hasPage('/search') && (
+          <Button asChild>
+            <Link href="/search">{t('notFound.ctaSearch')}</Link>
+          </Button>
+        )}
         <Button asChild variant="outline">
           <Link href="/">{t('notFound.ctaHome')}</Link>
         </Button>

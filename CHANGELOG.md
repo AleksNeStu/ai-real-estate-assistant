@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A distribution can be a site of its own.** It names itself, its publisher and its
+  languages, shows a page of its own at an address of the application, leaves out pages it
+  does not have, says a text differently and brings its own footer. With nothing set, nothing
+  changes. See `docs/guides/extensions.md`.
+- `MISTRAL_BASE_URL` sends requests to a regional address of Mistral, where the place of
+  processing is promised.
+
 ## [5.19.0] - 2026-12-25
 
 ### Added

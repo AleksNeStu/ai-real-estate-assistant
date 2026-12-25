@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import type { PlaceFigures, PlaceSummary } from '@/lib/api/places';
 import { fetchServerPlaceCatalogue, fetchServerPlaceFigures } from '@/lib/api/server';
 import { formatPrice, resolveLocale } from '@/lib/format';
+import { SITE_NAME } from '@/lib/distribution';
 import { languageAlternates, OG_IMAGE } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
 import { buildPlaceStructuredData, inlineJsonLd, type Crumb } from '@/lib/structured-data';
@@ -97,7 +98,7 @@ export async function placeMetadata(
       title,
       description,
       url,
-      siteName: 'PropVector AI Demo',
+      siteName: SITE_NAME,
       type: 'website',
       images: [OG_IMAGE],
     },

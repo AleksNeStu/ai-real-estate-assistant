@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+
+import { extensions } from '@/extensions';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'PropVector AI — Interactive Demo',
-  description: 'Next-gen real estate search and analytics',
+  title: extensions.site?.title('en') ?? 'PropVector AI — Interactive Demo',
+  description: extensions.site?.description('en') ?? 'Next-gen real estate search and analytics',
 };
 
 /**

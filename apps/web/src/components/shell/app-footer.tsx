@@ -2,7 +2,9 @@
 
 import { usePathname } from '@/i18n/navigation';
 
+import { ExtensionSlot } from '@/components/extension-slot';
 import { SiteFooter } from '@/components/layout/site-footer';
+import { slots } from '@/extensions/slots';
 
 /**
  * The site footer, on every route but the landing.
@@ -13,6 +15,10 @@ import { SiteFooter } from '@/components/layout/site-footer';
  */
 export function AppFooter() {
   const pathname = usePathname() || '/';
+
+  if (slots.footer) {
+    return <ExtensionSlot name="footer" />;
+  }
 
   if (pathname === '/') {
     return null;

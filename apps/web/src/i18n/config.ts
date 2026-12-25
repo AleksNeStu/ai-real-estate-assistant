@@ -1,7 +1,14 @@
-export const locales = ['pl', 'en', 'ru', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'uk'] as const;
+import { extensions } from '../extensions';
+
+const ALL_LOCALES = ['pl', 'en', 'ru', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'uk'] as const;
 export const defaultLocale = 'en' as const;
 
-export type Locale = (typeof locales)[number];
+export type Locale = (typeof ALL_LOCALES)[number];
+
+/** The languages of the site: all of them, unless a distribution speaks fewer. */
+export const locales: readonly Locale[] = ALL_LOCALES.filter(
+  (locale) => locale === defaultLocale || (extensions.locales ?? ALL_LOCALES).includes(locale)
+);
 
 /**
  * The locales the interface is maintained in.

@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next';
 
 import { extensions } from '@/extensions';
 import { routing } from '@/i18n/routing';
+import { hasPage } from '@/lib/distribution';
 import { languageAlternates } from '@/lib/metadata';
 import { fetchServerPlaceCatalogue, serverApiUrl } from '@/lib/api/server';
 import { absoluteUrl } from '@/lib/site';
@@ -29,7 +30,7 @@ const PUBLIC_PATHS = [
   '/cma',
   '/metrics',
   ...extensions.sitemap,
-];
+].filter((path) => hasPage(path || '/'));
 
 /**
  * When the route list itself last changed.
@@ -65,6 +66,7 @@ type CatalogueEntry = {
  * better than a sitemap that fails.
  */
 async function fetchCatalogue(limit: number): Promise<CatalogueEntry[]> {
+  if (!hasPage('/property')) return [];
   try {
     const response = await fetch(`${serverApiUrl()}/properties?limit=${limit}`, {
       headers: { Accept: 'application/json' },
