@@ -27,6 +27,8 @@ export interface Site {
   title: (locale: string) => string;
   description: (locale: string) => string;
   keywords: string[];
+  /** The picture of a link to the site: a PNG of 1200x630 in `public`, such as `/pro/link.png`. */
+  image?: string;
   /** The hand-written half of `/llms.txt`. The routes and the languages are added to it. */
   llms: string;
 }

@@ -44,7 +44,7 @@ export const LOCALES = locales;
  * `og:image` tags.
  */
 export const OG_IMAGE = {
-  url: absoluteUrl('/og-image.png'),
+  url: absoluteUrl(extensions.site?.image ?? '/og-image.png'),
   width: 1200,
   height: 630,
   alt: extensions.site
@@ -154,7 +154,7 @@ export async function routeMetadata(
       title,
       description,
       url,
-      siteName: 'PropVector AI Demo',
+      siteName: SITE_NAME,
       type: 'website',
       // The social image comes with the block: a page that declares its own
       // social metadata replaces the layout's, image included.

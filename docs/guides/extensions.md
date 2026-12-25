@@ -100,7 +100,7 @@ A distribution that is a product of its own says so in the same file. Each of th
 
 | Field | What it does |
 |---|---|
-| `site` | The name, the publisher, the title, the description and the `llms.txt` of the site, instead of the demo's. The link to this repository leaves the bar, the sign-in page shows no plans, and the data for search engines names no licence and no price. An address that is listed nowhere answers 404 and does not ask for a sign-in, so list every page. |
+| `site` | The name, the publisher, the title, the description and the `llms.txt` of the site, instead of the demo's; `image` is the picture of a link to it. The link to this repository leaves the bar, the sign-in page shows no plans, and the data for search engines names no licence and no price. An address that is listed nowhere answers 404 and does not ask for a sign-in, so list every page. |
 | `locales` | The languages the site speaks, such as `['pl', 'en']`. English is always one. |
 | `pages` | A page of your own at an address of the application: `{ '/': '/welcome', '/terms': '/our-terms' }`. The visitor sees the first address, so the page names that one as its canonical, and the second is listed in `publicRoutes`. |
 | `without` | Pages of the application you do not have, such as `['/search', '/showcase']`. They and the pages under them answer 404, and the bar, the menus, the sitemap and `llms.txt` leave them out. The API behind them stays. |

@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to those who asked for it again.
 - The prices of towns are shown on an installation without guest access too. The site read them
   without its key, so the list was empty and the page of a town answered 500.
+- `robots.txt` and the web manifest name the site they are served from. On any other address
+  `robots.txt` sent crawlers to the sitemap of the demo.
 
 ## [5.19.0] - 2026-12-25
 

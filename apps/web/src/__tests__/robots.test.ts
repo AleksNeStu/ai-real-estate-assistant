@@ -1,6 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
-
+import { SITE_NAME } from '@/lib/distribution';
+import { robotsTxt as policy } from '@/lib/robots-txt';
 import { SITE_URL } from '@/lib/site';
 
 /**
@@ -12,14 +11,12 @@ import { SITE_URL } from '@/lib/site';
  * crawlers at a sitemap that does not exist there.
  */
 
-const robotsTxt = fs.readFileSync(
-  path.join(process.cwd(), 'public', 'robots.txt'),
-  'utf-8'
-);
+const robotsTxt = policy();
 
 describe('the robots.txt of the deployment', () => {
   it('points at the sitemap of this deployment', () => {
     expect(robotsTxt).toContain(`Sitemap: ${SITE_URL.origin}/sitemap.xml`);
+    expect(robotsTxt.startsWith(`# ${SITE_NAME} - ${SITE_URL.origin}\n`)).toBe(true);
   });
 
   it('lets the crawlers in', () => {
