@@ -5,6 +5,7 @@ letters about their own clients until they found the setting.
 """
 
 import os
+import re
 from typing import Any, AsyncGenerator
 
 import pytest
@@ -103,7 +104,8 @@ async def test_the_letter_about_the_password(
         "/api/v1/auth/forgot-password", json={"email": "anna@example.com"}, headers=headers
     )
 
-    [letter] = postbox.letters
+    # The first letter confirms the address.
+    letter = postbox.letters[-1]
     assert letter.subject == subject
     assert said in letter.body and said in (letter.html_body or "")
     assert "https://site.example/auth/reset-password?token=" in letter.body
@@ -117,3 +119,29 @@ async def test_the_link_to_sign_in(browser: AsyncClient, postbox: _Postbox) -> N
     [letter] = postbox.letters
     assert letter.subject == "Link do logowania"
     assert "Link działa raz i wygasa za 15 min." in letter.body
+
+
+async def test_sign_up_sends_the_link_that_confirms_the_address(
+    browser: AsyncClient, postbox: _Postbox, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The account could do nothing that asks for a confirmed address, and nobody wrote to it."""
+    monkeypatch.setattr(get_settings(), "auth_email_verification_required", True, raising=False)
+    await _register(browser, "anna@example.com", headers=POLISH)
+
+    [letter] = postbox.letters
+    assert letter.to == "anna@example.com"
+    assert letter.subject == "Potwierdź swój adres e-mail"
+    [link] = re.findall(r"https://site\.example/auth/verify-email\?token=([\w.-]+)", letter.body)
+    answer = await browser.post("/api/v1/auth/verify-email", json={"token": link})
+    assert answer.status_code == 200
+
+
+async def test_sign_up_works_when_the_letter_cannot_be_sent(
+    browser: AsyncClient, postbox: _Postbox, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def broken(message: EmailMessage) -> bool:
+        raise OSError("no mail server")
+
+    monkeypatch.setattr(postbox, "send", broken)
+    monkeypatch.setattr(get_settings(), "auth_email_verification_required", True, raising=False)
+    await _register(browser, "anna@example.com")

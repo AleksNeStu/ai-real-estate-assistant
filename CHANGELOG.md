@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A refusal right after the session was renewed is taken as the answer. On a busy computer the
   request was sent a second time.
+- Where an address has to be confirmed, signing up sends the letter with the link. It came only
+  to those who asked for it again.
 
 ## [5.19.0] - 2026-12-25
 

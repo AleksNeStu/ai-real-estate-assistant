@@ -44,6 +44,27 @@ logger = logging.getLogger("api.routers.auth_jwt")
 router = APIRouter(prefix="/auth", tags=["JWT Auth"])
 
 
+async def _send_verification_letter(session: AsyncSession, user: User, request: Request) -> None:
+    """Send the link that confirms the address of an account. Older links stop working."""
+    from core.jwt import generate_verification_token
+    from db.repositories import EmailVerificationTokenRepository
+
+    from . import get_email_service, get_settings
+
+    tokens = EmailVerificationTokenRepository(session)
+    await tokens.invalidate_for_user(user.id)
+    link_token = generate_verification_token()
+    await tokens.create(user_id=user.id, token=link_token, expires_hours=24)
+    # The link has to work as soon as the letter arrives.
+    await session.commit()
+    await get_email_service().send_verification_email(
+        to=user.email,
+        verification_token=link_token,
+        verification_url=f"{get_settings().frontend_url}/auth/verify-email",
+        language=language_of(request),
+    )
+
+
 @router.post(
     "/register",
     response_model=TokenResponse,
@@ -125,6 +146,13 @@ async def register(
     # Before the answer: the browser asks who it is at once, on another connection.
     await session.commit()
     extensions.tell(session)
+
+    if not is_verified:
+        try:
+            await _send_verification_letter(session, user, request)
+        except Exception:
+            # The account exists: its owner can ask for the letter again.
+            logger.exception("The letter that confirms the address was not sent")
 
     # Set cookies
     _set_auth_cookies(response, access_token, refresh_token)
@@ -490,13 +518,7 @@ async def resend_verification(
     session: AsyncSession = Depends(get_db),
 ) -> MessageResponse:
     """Resend verification email."""
-    from db.repositories import EmailVerificationTokenRepository
-
-    from . import (
-        UserRepository,
-        get_email_service,
-        get_settings,
-    )
+    from . import UserRepository
 
     email = body.get("email")
     if not email:
@@ -515,34 +537,7 @@ async def resend_verification(
             "a new verification email has been sent.",
         )
 
-    # Invalidate existing tokens
-    token_repo = EmailVerificationTokenRepository(session)
-    await token_repo.invalidate_for_user(user.id)
-
-    # Generate new token
-    from core.jwt import generate_verification_token
-
-    verification_token = generate_verification_token()
-    await token_repo.create(
-        user_id=user.id,
-        token=verification_token,
-        expires_hours=24,
-    )
-
-    # Send verification email
-    settings = get_settings()
-    if settings.environment.lower() == "development":
-        logger.info("Verification token generated (development); sent by e-mail, never logged")
-
-    # Send email using email service
-    email_service = get_email_service()
-    verification_url = f"{settings.frontend_url}/auth/verify-email"
-    await email_service.send_verification_email(
-        to=user.email,
-        verification_token=verification_token,
-        verification_url=verification_url,
-        language=language_of(request),
-    )
+    await _send_verification_letter(session, user, request)
 
     return MessageResponse(
         message="If the email exists and is not verified, a new verification email has been sent.",
