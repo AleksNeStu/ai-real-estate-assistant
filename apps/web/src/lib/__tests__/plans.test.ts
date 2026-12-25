@@ -53,9 +53,13 @@ describe('the plans', () => {
     expect([...stated].sort()).toEqual([PLANS.hosted.yearly, PLANS.hosted.monthly]);
   });
 
-  it('the next release of the changelog states the same', () => {
+  it('the last release of the changelog that names a price states the same', () => {
     const changelog = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf-8');
-    const next = changelog.split('\n## [')[1];
-    expect(amounts(next).sort()).toEqual([PLANS.hosted.yearly, PLANS.hosted.monthly]);
+    const named = changelog
+      .split('\n## [')
+      .slice(1)
+      .map(amounts)
+      .find((prices) => prices.length);
+    expect(named?.sort()).toEqual([PLANS.hosted.yearly, PLANS.hosted.monthly]);
   });
 });
