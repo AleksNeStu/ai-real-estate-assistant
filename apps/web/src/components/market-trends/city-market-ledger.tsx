@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 
 import { resolveLocale } from '@/lib/format';
-import { currencyUnit, type CityMarketSummary } from './city-market-stats';
+import { cityLabel, currencyUnit, type CityMarketSummary } from './city-market-stats';
 
 /**
  * The catalogue as a ledger.
@@ -110,7 +110,7 @@ export function CityMarketLedger({ cities, selected, onSelect, className }: City
                     city.listingCount > 0 ? 'text-foreground' : 'text-muted-foreground',
                   ].join(' ')}
                 >
-                  {city.label}
+                  {cityLabel(city.label, locale)}
                 </span>
                 <span className="block truncate text-annot leading-4 text-muted-foreground md:hidden">
                   {city.country}

@@ -32,6 +32,11 @@ export const CITY_CATALOGUE: CityCatalogueEntry[] = [
   { name: 'Lublin', label: 'Lublin', lat: 51.2465, lon: 22.5684 },
 ];
 
+/** The city in the words of the page. One of ours has a Polish name of its own. */
+export function cityLabel(label: string, locale: string): string {
+  return locale === 'pl' && label === 'Warsaw' ? 'Warszawa' : label;
+}
+
 export interface CityMarketSummary {
   /** The name the catalogue knows the city by. */
   city: string;

@@ -30,6 +30,7 @@ import type {
   TeamComparison,
   TopPerformerEntry,
 } from '@/lib/types';
+import { DEFAULT_CURRENCY } from '@/lib/format';
 import { pageShellClass } from '@/components/ui/page-shell';
 
 /**
@@ -175,7 +176,7 @@ export default function AgentAnalyticsPage() {
         key: 'pipeline',
         value: new Intl.NumberFormat(locale, {
           style: 'currency',
-          currency: 'EUR',
+          currency: DEFAULT_CURRENCY,
           notation: 'compact',
           maximumFractionDigits: 1,
         }).format(metrics.total_deal_value),
@@ -186,11 +187,13 @@ export default function AgentAnalyticsPage() {
   }, [goals, locale, metrics, t, tBoard]);
 
   const teamRows = useMemo<TeamRow[]>(() => {
-    const rows: TeamRow[] = [];
+    // By id: two people may carry one name, and one person may carry none.
+    const rows: (TeamRow & { id: string })[] = [];
 
     if (metrics && comparison) {
       const goal = goals.find((entry) => entry.goal_type === 'deals');
       rows.push({
+        id: comparison.agent_id,
         name: comparison.agent_name || tBoard('team.you'),
         leads: metrics.total_leads,
         conversion: Number(metrics.overall_conversion_rate.toFixed(1)),
@@ -204,6 +207,7 @@ export default function AgentAnalyticsPage() {
 
     for (const performer of performers) {
       rows.push({
+        id: performer.agent_id,
         name: performer.agent_name,
         leads: null,
         conversion: null,
@@ -214,6 +218,7 @@ export default function AgentAnalyticsPage() {
 
     for (const agent of support) {
       rows.push({
+        id: agent.agent_id,
         name: agent.agent_name,
         leads: agent.total_leads,
         conversion: Number(agent.conversion_rate.toFixed(1)),
@@ -224,14 +229,14 @@ export default function AgentAnalyticsPage() {
 
     // One row per agent: the leaderboard and the support list may name the
     // same person, and the row with more of the numbers wins.
-    const seen = new Map<string, TeamRow>();
+    const seen = new Map<string, TeamRow & { id: string }>();
     for (const row of rows) {
-      const existing = seen.get(row.name);
+      const existing = seen.get(row.id);
       if (!existing) {
-        seen.set(row.name, row);
+        seen.set(row.id, row);
         continue;
       }
-      seen.set(row.name, {
+      seen.set(row.id, {
         ...existing,
         leads: existing.leads ?? row.leads,
         conversion: existing.conversion ?? row.conversion,

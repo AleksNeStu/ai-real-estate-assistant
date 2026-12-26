@@ -7,10 +7,11 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { MonoAnnotation } from '@/components/ui/mono-annotation';
+import { hasPage } from '@/lib/distribution';
 import { resolveLocale } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { PriceRangeSlider } from './price-range-slider';
-import { currencyUnit, type CityMarketSummary } from './city-market-stats';
+import { cityLabel, currencyUnit, type CityMarketSummary } from './city-market-stats';
 
 /**
  * The city in detail.
@@ -63,6 +64,7 @@ export function CityMarketDetail({ city, scale, saleFilter, className }: CityMar
 
   if (!city) return null;
 
+  const label = cityLabel(city.label, locale);
   const unit = currencyUnit(city.currency);
   const format = (value: number) => `${number(value, locale)} ${unit}`;
   // The bar and its marker are the sales only: the cheapest, the dearest and
@@ -79,29 +81,27 @@ export function CityMarketDetail({ city, scale, saleFilter, className }: CityMar
         : null;
   const isFiltered = Boolean(
     saleFilter &&
-      saleFilter.bounds &&
-      saleFilter.range &&
-      (saleFilter.range[0] > saleFilter.bounds[0] || saleFilter.range[1] < saleFilter.bounds[1])
+    saleFilter.bounds &&
+    saleFilter.range &&
+    (saleFilter.range[0] > saleFilter.bounds[0] || saleFilter.range[1] < saleFilter.bounds[1])
   );
   const interactiveSlider = Boolean(
     saleFilter &&
-      !saleFilter.loading &&
-      saleFilter.bounds &&
-      saleFilter.bounds[1] > saleFilter.bounds[0] &&
-      activeRange
+    !saleFilter.loading &&
+    saleFilter.bounds &&
+    saleFilter.bounds[1] > saleFilter.bounds[0] &&
+    activeRange
   );
 
   const shownMin = activeRange ? activeRange[0] : city.minPrice;
   const shownMax = activeRange ? activeRange[1] : city.maxPrice;
   const shownMedian = activeRange
-    ? saleFilter?.filteredMedian ?? city.medianPrice
-    : city.medianPrice ?? city.avgPrice;
+    ? (saleFilter?.filteredMedian ?? city.medianPrice)
+    : (city.medianPrice ?? city.avgPrice);
   const marker = shownMedian ?? null;
 
   const minLeft = hasSales ? ((shownMin as number) / scale) * 100 : 0;
-  const barWidth = hasSales
-    ? (((shownMax as number) - (shownMin as number)) / scale) * 100
-    : 0;
+  const barWidth = hasSales ? (((shownMax as number) - (shownMin as number)) / scale) * 100 : 0;
   const markerLeft = hasSales && marker !== null ? (marker / scale) * 100 : 0;
 
   let searchHref = `/${locale}/search?q=${encodeURIComponent(`properties in ${city.city}`)}`;
@@ -113,19 +113,21 @@ export function CityMarketDetail({ city, scale, saleFilter, className }: CityMar
     <div className="mt-4 flex flex-wrap items-center gap-2">
       <Button asChild size="sm" className="h-9">
         <Link href={searchHref} data-testid="city-search-cta">
-          {t('detail.searchCta', { city: city.label })}
+          {t('detail.searchCta', { city: label })}
         </Link>
       </Button>
-      <Button asChild size="sm" variant="outline" className="h-9">
-        <Link href={`/${locale}/market-trends`}>{t('detail.trendsCta')}</Link>
-      </Button>
+      {hasPage('/market-trends') && (
+        <Button asChild size="sm" variant="outline" className="h-9">
+          <Link href={`/${locale}/market-trends`}>{t('detail.trendsCta')}</Link>
+        </Button>
+      )}
     </div>
   );
 
   return (
     <Card className={cn('mx-6 mb-6 p-4', className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-lede font-semibold leading-6 text-foreground">{city.label}</span>
+        <span className="text-lede font-semibold leading-6 text-foreground">{label}</span>
         <MonoAnnotation>{t('detail.listings', { count: city.listingCount })}</MonoAnnotation>
       </div>
 
@@ -133,7 +135,7 @@ export function CityMarketDetail({ city, scale, saleFilter, className }: CityMar
         // A visitor cannot connect a data source here, so the panel does not
         // send them to the administration; it says how a deployment fills it.
         <p className="mt-3 text-app leading-5 text-muted-foreground">
-          {t('detail.emptyNoAdmin', { city: city.label })}
+          {t('detail.emptyNoAdmin', { city: label })}
         </p>
       ) : (
         <>
@@ -220,15 +222,15 @@ export function CityMarketDetail({ city, scale, saleFilter, className }: CityMar
             </div>
           ) : hasNoSales ? (
             <p className="mt-3 text-app leading-5 text-muted-foreground">
-              {t('detail.noSales', { city: city.label })}
+              {t('detail.noSales', { city: label })}
             </p>
           ) : city.split && saleFilter && !saleFilter.loading && saleFilter.totalCount === 0 ? (
             <p className="mt-3 text-app leading-5 text-muted-foreground">
-              {t('detail.noSales', { city: city.label })}
+              {t('detail.noSales', { city: label })}
             </p>
           ) : city.split ? (
             <p className="mt-3 text-app leading-5 text-muted-foreground">
-              {t('detail.noSales', { city: city.label })}
+              {t('detail.noSales', { city: label })}
             </p>
           ) : (
             <p className="mt-3 text-app leading-5 text-muted-foreground">{t('ledger.pending')}</p>

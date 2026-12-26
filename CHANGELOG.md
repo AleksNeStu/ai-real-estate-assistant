@@ -14,8 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   changes. See `docs/guides/extensions.md`.
 - `MISTRAL_BASE_URL` sends requests to a regional address of Mistral, where the place of
   processing is promised.
+- `CATALOGUE_LANGUAGE=pl` writes the listings made of registered sales in Polish.
 
 ### Fixed
+- The agent analytics count in the currency of the deployment, name an agent without a name by the
+  address of the account, and show the same person once.
 - An address that is no page, such as `/openapi.json`, answers 404 without an error in the log.
 - A refusal right after the session was renewed is taken as the answer. On a busy computer the
   request was sent a second time.

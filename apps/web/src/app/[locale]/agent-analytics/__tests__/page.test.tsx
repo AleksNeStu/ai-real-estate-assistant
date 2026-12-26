@@ -160,6 +160,19 @@ describe('AgentAnalyticsPage', () => {
     });
   });
 
+  it('shows a person without a name once', async () => {
+    (api.getTeamComparison as jest.Mock).mockResolvedValue({ ...mockComparison, agent_name: '' });
+    (api.getTopPerformers as jest.Mock).mockResolvedValue({
+      performers: [{ agent_id: 'a1', agent_name: 'a1@example.com', metric_value: 7, rank: 1 }],
+      metric: 'deals',
+      period_days: 90,
+    });
+    render(<AgentAnalyticsPage />);
+
+    // The reader and the one who needs support, and nobody twice.
+    await waitFor(() => expect(screen.getAllByTestId('team-ledger-row')).toHaveLength(2));
+  });
+
   it('states the page and the team it speaks about', async () => {
     render(<AgentAnalyticsPage />);
 

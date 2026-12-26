@@ -155,7 +155,8 @@ class TrendsMixin(AgentPerformanceBase):
             performers.append(
                 {
                     "agent_id": stats["agent_id"],
-                    "agent_name": (agent_row and agent_row.full_name) or "Unknown",
+                    "agent_name": (agent_row and (agent_row.full_name or agent_row.email))
+                    or "Unknown",
                     "agent_email": agent_row.email if agent_row else None,
                     "metric_value": stats[metric]
                     if metric != "conversion"
@@ -269,7 +270,7 @@ class TrendsMixin(AgentPerformanceBase):
                 agents_needing_support.append(
                     {
                         "agent_id": agent.id,
-                        "agent_name": agent.full_name or "Unknown",
+                        "agent_name": agent.full_name or agent.email or "Unknown",
                         "agent_email": agent.email,
                         "days_without_deal": days_without,
                         "total_leads": total_leads,

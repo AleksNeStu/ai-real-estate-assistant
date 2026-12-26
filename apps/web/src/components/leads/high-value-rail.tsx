@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { leadInterestParts } from '@/components/leads/lead-format';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { APP_SLOTS, withUtm } from '@/lib/utm';
+import { extensions } from '@/extensions';
 import { cn } from '@/lib/utils';
 import type { LeadWithScore } from '@/lib/types';
 
@@ -23,11 +24,7 @@ export interface HighValueRailProps {
   className?: string;
 }
 
-export function HighValueRail({
-  leads,
-  threshold = 80,
-  className,
-}: HighValueRailProps) {
+export function HighValueRail({ leads, threshold = 80, className }: HighValueRailProps) {
   const t = useTranslations('pages.leads.board.highValue');
   const tBoard = useTranslations('pages.leads.board');
   const tStatus = useTranslations('pages.leads.status');
@@ -83,24 +80,27 @@ export function HighValueRail({
         </div>
       )}
 
-      <p className="rounded-md bg-muted p-3 text-annot text-muted-foreground">
-        {t('note')}{' '}
-        <OutboundLink
-          outboundTarget="propvectorai.com"
-          campaign="propvector"
-          slot={APP_SLOTS.leadsNote}
-          href={withUtm('https://propvectorai.com/', {
-            medium: 'app',
-            campaign: 'propvector',
-            content: APP_SLOTS.leadsNote,
-          })}
-          className="font-medium text-foreground hover:underline"
-          target="_blank"
-          rel="noreferrer"
-        >
-          {t('noteLink')}
-        </OutboundLink>
-      </p>
+      {/* What the hosted product adds. A distribution with a site of its own says that itself. */}
+      {!extensions.site && (
+        <p className="rounded-md bg-muted p-3 text-annot text-muted-foreground">
+          {t('note')}{' '}
+          <OutboundLink
+            outboundTarget="propvectorai.com"
+            campaign="propvector"
+            slot={APP_SLOTS.leadsNote}
+            href={withUtm('https://propvectorai.com/', {
+              medium: 'app',
+              campaign: 'propvector',
+              content: APP_SLOTS.leadsNote,
+            })}
+            className="font-medium text-foreground hover:underline"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('noteLink')}
+          </OutboundLink>
+        </p>
+      )}
     </aside>
   );
 }

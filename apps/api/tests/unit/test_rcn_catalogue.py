@@ -243,3 +243,39 @@ def test_a_street_the_catalogue_does_not_know_stays_without_a_district() -> None
     assert listing.district is None
     assert listing.neighborhood is None
     assert "ul. Ulica Nieznana 7" in (listing.address or "")
+
+
+def test_a_polish_deployment_reads_its_listings_in_polish(monkeypatch) -> None:
+    monkeypatch.setenv("CATALOGUE_LANGUAGE", "pl")
+    place = find_place("Warszawa")
+    assert place is not None
+    listing = property_from_deed(_deed(price=1_250_000.0, area_sqm=52.5), place)
+    assert listing is not None
+    assert listing.title == "Mieszkanie, 2 pokoje, ul. Topolowa"
+    assert listing.address == "ul. Topolowa 48, Warszawa, Polska"
+    # The catalogue is still keyed by its own spelling of the city.
+    assert listing.city == "Warsaw"
+    assert listing.description == (
+        "Mieszkanie: 52,5 m², 2 pokoje, piętro 4. Warszawa. "
+        "Sprzedane 27 sierpnia 2026 za 1 250 000 zł (23 810 zł za m²). "
+        "Akt Rep. A 18806/2026. Rynek wtórny. To cena z aktu notarialnego, nie cena ofertowa."
+    )
+
+
+def test_the_rooms_are_counted_the_polish_way(monkeypatch) -> None:
+    monkeypatch.setenv("CATALOGUE_LANGUAGE", "pl")
+    place = find_place("Kraków")
+    assert place is not None
+    titles = [
+        listing_title(
+            _deed(rooms=rooms, address=RCNAddress(city="KRAKÓW", street="", number="")), place
+        )
+        for rooms in (1, 3, 5, 12, None)
+    ]
+    assert titles == [
+        "Mieszkanie, 1 pokój",
+        "Mieszkanie, 3 pokoje",
+        "Mieszkanie, 5 pokoi",
+        "Mieszkanie, 12 pokoi",
+        "Mieszkanie",
+    ]

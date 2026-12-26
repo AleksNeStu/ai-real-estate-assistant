@@ -1,3 +1,4 @@
+import { cityLabel } from '../city-market-stats';
 import {
   CITY_CATALOGUE,
   currencyUnit,
@@ -152,4 +153,10 @@ describe('currencyUnit', () => {
     expect(currencyUnit('CHF')).toBe('CHF');
     expect(currencyUnit(undefined)).toBe('—');
   });
+});
+
+it('writes the capital the Polish way on a Polish page only', () => {
+  expect(cityLabel('Warsaw', 'pl')).toBe('Warszawa');
+  expect(cityLabel('Warsaw', 'en')).toBe('Warsaw');
+  expect(cityLabel('Kraków', 'pl')).toBe('Kraków');
 });

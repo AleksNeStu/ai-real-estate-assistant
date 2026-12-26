@@ -16,6 +16,7 @@ thing - so the listing claims none of them.
 """
 
 import hashlib
+import os
 import re
 from typing import Optional
 
@@ -57,6 +58,28 @@ _MONTHS = (
     "November",
     "December",
 )
+
+
+_MONTHS_PL = (
+    "stycznia",
+    "lutego",
+    "marca",
+    "kwietnia",
+    "maja",
+    "czerwca",
+    "lipca",
+    "sierpnia",
+    "września",
+    "października",
+    "listopada",
+    "grudnia",
+)
+_MARKETS_PL = {"RYNEKWTORNY": "Rynek wtórny", "RYNEKPIERWOTNY": "Rynek pierwotny"}
+
+
+def in_polish() -> bool:
+    """Whether the listings are written in Polish: `CATALOGUE_LANGUAGE=pl`. English without it."""
+    return os.getenv("CATALOGUE_LANGUAGE", "").strip().lower() == "pl"
 
 
 def month_name(month: int) -> str:
@@ -146,9 +169,46 @@ def _street_prefix(street: str) -> str:
     return "ul."
 
 
+def _rooms_pl(rooms: int) -> str:
+    if rooms == 1:
+        return "1 pokój"
+    few = rooms % 10 in (2, 3, 4) and rooms % 100 not in (12, 13, 14)
+    return f"{rooms} {'pokoje' if few else 'pokoi'}"
+
+
+def _grouped(value: float) -> str:
+    """A number the Polish way: 790 000."""
+    return f"{value:,.0f}".replace(",", " ")
+
+
+def _description_pl(deed: RCNTransaction, place: Place, district: Optional[str]) -> str:
+    facts = [f"{deed.area_sqm:g} m²".replace(".", ",")]
+    if deed.rooms:
+        facts.append(_rooms_pl(deed.rooms))
+    if deed.floor is not None and deed.floor >= 0:
+        facts.append("parter" if deed.floor == 0 else f"piętro {deed.floor}")
+    where = f"{place.name}, {district}" if district else place.name
+    day = deed.transaction_date
+    sentences = [
+        f"Mieszkanie: {', '.join(facts)}. {where}.",
+        f"Sprzedane {day.day} {_MONTHS_PL[day.month - 1]} {day.year} za {_grouped(deed.price)} zł "
+        f"({_grouped(deed.price_per_sqm)} zł za m²).",
+    ]
+    if deed.deed_reference:
+        sentences.append(f"Akt {deed.deed_reference}.")
+    market = _MARKETS_PL.get(normalize_text(deed.market).replace(" ", ""))
+    if market:
+        sentences.append(f"{market}.")
+    sentences.append("To cena z aktu notarialnego, nie cena ofertowa.")
+    return " ".join(sentences)
+
+
 def listing_title(deed: RCNTransaction, place: Place) -> str:
     """The title of the listing."""
     street = street_title(deed.address.street)
+    if in_polish():
+        kind = f"Mieszkanie, {_rooms_pl(deed.rooms)}" if deed.rooms else "Mieszkanie"
+        return f"{kind}, {_street_prefix(street)} {street}".replace("  ", " ") if street else kind
     rooms = f"{deed.rooms}-room " if deed.rooms else ""
     if street:
         return f"{rooms}flat on {street}"
@@ -161,6 +221,8 @@ def listing_description(deed: RCNTransaction, place: Place, district: Optional[s
     The price is the price the buyer paid. The listing says so, so that
     nobody reads it as an asking price.
     """
+    if in_polish():
+        return _description_pl(deed, place, district)
     where = district or place.name
     subject = f"A {deed.rooms}-room flat" if deed.rooms else "A flat"
     subject += f" of {deed.area_sqm:g} m²"
@@ -204,8 +266,8 @@ def property_from_deed(deed: RCNTransaction, place: Place) -> Optional[Property]
         address_parts.append(f"{_street_prefix(street)} {street} {deed.address.number}".strip())
     if district is not None:
         address_parts.append(district.name)
-    address_parts.append(place.seed_name)
-    address_parts.append("Poland")
+    address_parts.append(place.name if in_polish() else place.seed_name)
+    address_parts.append("Polska" if in_polish() else "Poland")
 
     return Property(
         id=catalogue_id(deed),
