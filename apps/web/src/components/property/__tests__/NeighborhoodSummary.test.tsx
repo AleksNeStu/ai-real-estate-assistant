@@ -2,10 +2,13 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 import { NeighborhoodSummary } from '../NeighborhoodSummary';
 import { neighborhoodSummaryApi } from '@/lib/api';
+import { hasPage } from '@/lib/distribution';
 
 jest.mock('@/lib/api', () => ({
   neighborhoodSummaryApi: jest.fn(),
 }));
+
+jest.mock('@/lib/distribution', () => ({ hasPage: jest.fn() }));
 
 const mockSummary = neighborhoodSummaryApi as jest.Mock;
 
@@ -19,6 +22,14 @@ async function ask() {
 describe('NeighborhoodSummary', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(hasPage).mockReturnValue(true);
+  });
+
+  it('is not there in a distribution without the assistant', () => {
+    jest.mocked(hasPage).mockReturnValue(false);
+    const { container } = render(<NeighborhoodSummary city="Kraków" />);
+    expect(hasPage).toHaveBeenCalledWith('/chat');
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('labels the summary as the model words, not a source', async () => {

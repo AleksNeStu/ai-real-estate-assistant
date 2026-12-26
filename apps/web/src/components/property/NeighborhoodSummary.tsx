@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { noAnswerOf } from '@/components/model/no-answer';
 import { Button } from '@/components/ui/button';
 import { neighborhoodSummaryApi } from '@/lib/api';
+import { hasPage } from '@/lib/distribution';
 import { cn } from '@/lib/utils';
 
 interface NeighborhoodSummaryProps {
@@ -86,6 +87,9 @@ export function NeighborhoodSummary({
         if (mine === asked.current) setLoading(false);
       });
   };
+
+  // A model writes it. A distribution without the assistant has no model to ask.
+  if (!hasPage('/chat')) return null;
 
   const place = [neighborhood, city].filter(Boolean).join(', ');
 
