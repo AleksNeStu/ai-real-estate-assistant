@@ -78,9 +78,7 @@ export function NeighborhoodSummary({
         if (mine !== asked.current) return;
         const reason = noAnswerOf(err, locale);
         setError(
-          reason
-            ? t(`model.reasons.${reason.message}.title`)
-            : t('neighborhood.summaryUnavailable')
+          reason ? t(`model.reasons.${reason.message}.title`) : t('neighborhood.summaryUnavailable')
         );
       })
       .finally(() => {
