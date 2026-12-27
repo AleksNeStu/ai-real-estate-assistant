@@ -96,10 +96,10 @@ describe('the sitemap', () => {
 
     const origin = 'https://demo.propvectorai.com';
     const locale = routing.defaultLocale;
-    // A city and a district of it: the pages that carry what the register
-    // holds for that place.
+    // The pages that carry what the register holds for a place. A district is
+    // measured on a few streets, so it is not offered to a search engine.
     expect(urls).toContain(`${origin}/${locale}/valuation/krakow`);
-    expect(urls).toContain(`${origin}/${locale}/valuation/krakow/old-town`);
+    expect(urls).not.toContain(`${origin}/${locale}/valuation/krakow/old-town`);
     expect(urls).toContain(`${origin}/${locale}/valuation/powiat-krakowski`);
   });
 
@@ -113,7 +113,6 @@ describe('the sitemap', () => {
     );
 
     expect(changed['/valuation/krakow']).toBe('2099-01-02');
-    expect(changed['/valuation/krakow/old-town']).toBe('2099-01-02');
     expect(changed['/valuation/powiat-krakowski']).toBe(changed['/valuation']);
     expect(changed['/valuation/skawina']).toBe(changed['/valuation']);
   });

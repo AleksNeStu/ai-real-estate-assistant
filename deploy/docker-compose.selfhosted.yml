@@ -152,6 +152,9 @@ services:
       # The public hostname of YOUR deployment. Server-rendered metadata
       # (canonical, og:image, JSON-LD) reads it at runtime.
       - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-}
+      # Another site with the same place pages that is their original (docs/guides/extensions.md).
+      - PLACE_PAGES_ORIGIN=${PLACE_PAGES_ORIGIN:-}
+      - PLACE_PAGES_LOCALES=${PLACE_PAGES_LOCALES:-}
       # The measurement beacon (Cloudflare Web Analytics). Read at RUNTIME -
       # `NEXT_PUBLIC_*` is inlined when the image is built, and this token
       # belongs to the deployment, not to the build. Without it the site has

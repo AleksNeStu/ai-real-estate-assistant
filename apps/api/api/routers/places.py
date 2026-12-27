@@ -141,6 +141,7 @@ async def _figures(city: str, district: str, session: AsyncSession) -> PlaceFigu
         region=place.region,
         district=part.name if part else "",
         district_slug=place_slug(part.name) if part else "",
+        streets=list(part.streets) if part else [],
         median_price_per_sqm=figures.median_price_per_sqm,
         first_quartile_price_per_sqm=figures.first_quartile_price_per_sqm,
         third_quartile_price_per_sqm=figures.third_quartile_price_per_sqm,

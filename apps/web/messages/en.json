@@ -2364,7 +2364,8 @@
     "search": {
       "title": "Find your property",
       "description": "Describe the flat in one sentence. The city, the price and the rooms are read from it, and the matches appear on a map. A demo catalogue, no account needed.",
-      "metaTitle": "Property search in plain language"
+      "metaTitle": "Property search in plain language",
+      "places": "Prices by city"
     },
     "favorites": {
       "title": "My Favorites",
@@ -4085,7 +4086,14 @@
         "lede": "A page needs at least {enough} resales in the last two years: with fewer, a median says little. A county that sells nearly all of its flats in one town has no page beside that town.",
         "towns": "Towns",
         "counties": "Counties"
-      }
+      },
+      "question": "What does a square metre of a flat cost?",
+      "change": {
+        "up": "In the last twelve months the median was {now} per m². That is {percent} more than in the twelve before ({before}).",
+        "down": "In the last twelve months the median was {now} per m². That is {percent} less than in the twelve before ({before}).",
+        "none": "In the last twelve months the median was {now} per m², almost the same as in the twelve before ({before})."
+      },
+      "streets": "The register names streets and no districts. These figures come only from the streets {streets}. They are not the price of the whole district."
     }
   },
   "states": {

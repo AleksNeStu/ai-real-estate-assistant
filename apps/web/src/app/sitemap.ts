@@ -2,9 +2,10 @@ import { MetadataRoute } from 'next';
 
 import { extensions } from '@/extensions';
 import { routing } from '@/i18n/routing';
-import { hasPage } from '@/lib/distribution';
+import { hasPage, isListed } from '@/lib/distribution';
 import { languageAlternates } from '@/lib/metadata';
 import { fetchServerPlaceCatalogue, serverApiUrl } from '@/lib/api/server';
+import { ownsPlacePages } from '@/lib/place-pages';
 import { absoluteUrl } from '@/lib/site';
 
 /**
@@ -30,7 +31,7 @@ const PUBLIC_PATHS = [
   '/cma',
   '/metrics',
   ...extensions.sitemap,
-].filter((path) => hasPage(path || '/'));
+].filter((path) => hasPage(path || '/') && isListed(path || '/'));
 
 /**
  * When the route list itself last changed.
@@ -46,7 +47,7 @@ const PUBLIC_PATHS = [
  * date - the moment their data was scraped - because that is when their
  * content really changed.
  */
-const ROUTES_LASTMOD = new Date('2026-12-25T00:00:00.000Z');
+const ROUTES_LASTMOD = new Date('2026-12-27T00:00:00.000Z');
 
 type CatalogueEntry = {
   id: string;
@@ -66,7 +67,7 @@ type CatalogueEntry = {
  * better than a sitemap that fails.
  */
 async function fetchCatalogue(limit: number): Promise<CatalogueEntry[]> {
-  if (!hasPage('/property')) return [];
+  if (!hasPage('/property') || !isListed('/property')) return [];
   try {
     const response = await fetch(`${serverApiUrl()}/properties?limit=${limit}`, {
       headers: { Accept: 'application/json' },
@@ -95,13 +96,16 @@ async function fetchCatalogue(limit: number): Promise<CatalogueEntry[]> {
 /**
  * The places the register covers.
  *
- * The place pages - a city, a district of it, a county - are the pages that carry
+ * The place pages - a city, a town, a county - are the pages that carry
  * content no other page has: the price a square metre costs there, on how
  * many registered sales, over which period. They are listed here so a
  * crawler that reads a sitemap can find them; the ones the register holds
- * too little for answer 404 and are not listed.
+ * too little for answer 404 and are not listed. Neither are the districts: see
+ * `placeMetadata`.
  */
 async function fetchPlacePages(): Promise<{ path: string; changed: Date }[]> {
+  // Another site has the same pages and is the original.
+  if (!ownsPlacePages()) return [];
   let catalogue;
   try {
     catalogue = await fetchServerPlaceCatalogue();
@@ -114,14 +118,10 @@ async function fetchPlacePages(): Promise<{ path: string; changed: Date }[]> {
   if (!catalogue?.places?.length) return [];
   // A page changed with the last sale that came into it. The texts around it changed with
   // the routes, and whichever was later counts.
-  return catalogue.places.flatMap((place) => {
+  return catalogue.places.map((place) => {
     const sold = new Date(`${place.last_sale}T00:00:00.000Z`);
     const changed = sold > ROUTES_LASTMOD ? sold : ROUTES_LASTMOD;
-    const path = `/valuation/${place.slug}`;
-    return [path, ...place.districts.map((district) => `${path}/${district.slug}`)].map((page) => ({
-      path: page,
-      changed,
-    }));
+    return { path: `/valuation/${place.slug}`, changed };
   });
 }
 
@@ -136,7 +136,12 @@ export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
-  const defaultLocale = routing.defaultLocale;
+  const { defaultLocale, locales } = routing;
+  // A site of its own speaks a language or two, each written for readers of its own, so every
+  // address is named and the site's own language comes first.
+  const named = extensions.site
+    ? [defaultLocale, ...locales.filter((locale) => locale !== defaultLocale)]
+    : [defaultLocale];
 
   /**
    * ONE ENTRY PER PATH.
@@ -158,13 +163,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const changeFrequency = path === '' ? 'daily' : 'weekly';
     const priority = path === '' ? 1.0 : path === '/search' ? 0.9 : 0.7;
 
-    entries.push({
-      url: absoluteUrl(`/${defaultLocale}${path}`),
-      lastModified,
-      changeFrequency,
-      priority,
-      alternates: { languages: alternates },
-    });
+    for (const locale of named) {
+      entries.push({
+        url: absoluteUrl(`/${locale}${path}`),
+        lastModified,
+        changeFrequency,
+        priority,
+        alternates: { languages: alternates },
+      });
+    }
   };
 
   for (const path of PUBLIC_PATHS) {

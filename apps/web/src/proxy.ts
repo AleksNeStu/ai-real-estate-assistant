@@ -1,5 +1,5 @@
 import createMiddleware from 'next-intl/middleware';
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { extensions } from '@/extensions';
 import { hasPage, ownPageAt } from '@/lib/distribution';
 import { applyIndexingGuard } from '@/lib/indexing';
@@ -44,6 +44,25 @@ function requestHeadersOf(response: NextResponse): Headers {
   return headers;
 }
 
+/**
+ * The request without the languages of the browser, for a site that names its own first one.
+ *
+ * A guess sends a crawler, which names none or English, to another page than the readers of
+ * the site. The language a visitor chose is in a cookie and stays.
+ */
+function withoutGuess(request: NextRequest): NextRequest {
+  if (!extensions.defaultLocale) return request;
+  const headers = new Headers(request.headers);
+  headers.delete('accept-language');
+  return new NextRequest(request, { headers });
+}
+
+/** The path as the lists of routes write it: without the language. */
+function pathWithoutLocaleOf(pathname: string): string {
+  const [first, ...rest] = pathname.split('/').filter(Boolean);
+  return routingLocales.some((locale) => locale === first) ? `/${rest.join('/')}` : pathname;
+}
+
 async function handleRequest(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -62,7 +81,7 @@ async function handleRequest(request: NextRequest) {
   }
 
   // First, handle i18n routing
-  const intlResponse = intlMiddleware(request);
+  const intlResponse = intlMiddleware(withoutGuess(request));
 
   // Extract locale from pathname or use default
   const pathSegments = pathname.split('/').filter(Boolean);
@@ -73,7 +92,7 @@ async function handleRequest(request: NextRequest) {
   const currentLocale = hasLocalePrefix ? localeFromPath : defaultLocale;
 
   // Get the path without locale prefix for route checking
-  const pathWithoutLocale = hasLocalePrefix ? '/' + pathSegments.slice(1).join('/') : pathname;
+  const pathWithoutLocale = pathWithoutLocaleOf(pathname);
 
   // No route matches this address, so the answer is a real 404.
   const nothingHere = () =>
@@ -163,7 +182,7 @@ async function handleRequest(request: NextRequest) {
  */
 export async function proxy(request: NextRequest) {
   const response = await handleRequest(request);
-  applyIndexingGuard(response.headers);
+  applyIndexingGuard(response.headers, pathWithoutLocaleOf(request.nextUrl.pathname));
   return response;
 }
 

@@ -442,6 +442,9 @@ class PlaceFiguresResponse(BaseModel):
     region: str = Field("", description="The voivodeship")
     district: str = ""
     district_slug: str = ""
+    streets: List[str] = Field(
+        default_factory=list, description="Of a district: the streets its figures come from"
+    )
     median_price_per_sqm: Optional[float] = None
     first_quartile_price_per_sqm: Optional[float] = None
     third_quartile_price_per_sqm: Optional[float] = None

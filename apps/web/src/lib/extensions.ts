@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 
 import type { Locale } from '@/i18n/config';
 import type { Messages } from '@/i18n/merge';
+import type { PlaceFigures } from '@/lib/api/places';
 import type { AgentProperty, Client, DeedValuation } from '@/lib/types';
 
 /** A link of the bar. The label is a full message key, such as `shell.nav.search`. */
@@ -22,8 +23,15 @@ export interface Framing {
 export interface Site {
   /** The name in link previews and in the data for search engines. */
   name: string;
-  /** Who publishes it. */
-  publisher: { name: string; url: string };
+  /** Who publishes it. What is given beside the name goes into the data for search engines. */
+  publisher: {
+    name: string;
+    url: string;
+    /** A picture in `public`, such as `/pro/logo.png`. */
+    logo?: string;
+    email?: string;
+    address?: { street: string; postalCode: string; city: string; country: string };
+  };
   title: (locale: string) => string;
   description: (locale: string) => string;
   keywords: string[];
@@ -56,6 +64,11 @@ export interface Extensions {
   wording?: (locale: string) => Promise<Messages>;
   /** The languages of the site, when it is not all of them. English is always one. */
   locales?: readonly Locale[];
+  /**
+   * The language a visitor is sent to when the address names none, instead of English. The
+   * browser is not asked then; a language the visitor chose is kept.
+   */
+  defaultLocale?: Locale;
   site?: Site;
   /**
    * Pages of its own at an address of the application: `{ '/terms': '/our-terms' }` answers
@@ -65,6 +78,11 @@ export interface Extensions {
   pages?: Record<string, string>;
   /** Pages of the application this distribution does not have. They answer 404 and nothing links to them. */
   without?: readonly string[];
+  /**
+   * Pages people use and a search engine should not list, such as `['/tools']`, with the pages
+   * under them. They open as before.
+   */
+  unlisted?: readonly string[];
 }
 
 /** The places on the application's own pages where a distribution may put a block. */
@@ -77,4 +95,6 @@ export interface Slots {
   client?: ComponentType<{ client: Client; looksOn: boolean }>;
   /** Under a valuation, for its agent. The page a seller opens from a link does not show it. */
   valuation?: ComponentType<{ valuation: DeedValuation; looksOn: boolean }>;
+  /** On the public page of a town, a district or a county, under its figures. */
+  place?: ComponentType<{ place: PlaceFigures; locale: string }>;
 }

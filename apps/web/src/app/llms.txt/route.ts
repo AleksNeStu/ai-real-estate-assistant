@@ -1,6 +1,7 @@
 import { extensions } from '@/extensions';
 import { serverApiUrl } from '@/lib/api/server';
-import { hasPage, ownPageAt } from '@/lib/distribution';
+import { defaultLocale } from '@/i18n/config';
+import { hasPage, isListed, ownPageAt } from '@/lib/distribution';
 import { LLMS_TXT_BASE } from '@/lib/llms-txt';
 import { LOCALES } from '@/lib/metadata';
 import { absoluteUrl } from '@/lib/site';
@@ -110,7 +111,7 @@ async function catalogueSection(): Promise<string> {
           ? ` — ${property.price.toLocaleString('en-US')} ${property.currency ?? ''}`
           : '';
       const rooms = property.rooms ? `, ${property.rooms} rooms` : '';
-      return `- [${property.title ?? property.id}](${absoluteUrl(`/en/property/${property.id}`)}) — ${where}${rooms}${price}`;
+      return `- [${property.title ?? property.id}](${absoluteUrl(`/${defaultLocale}/property/${property.id}`)}) — ${where}${rooms}${price}`;
     });
 
     return [
@@ -120,7 +121,7 @@ async function catalogueSection(): Promise<string> {
       '',
       ...lines,
       '',
-      `The whole catalogue: ${absoluteUrl('/en/search')}.`,
+      `The whole catalogue: ${absoluteUrl(`/${defaultLocale}/search`)}.`,
       '',
     ].join('\n');
   } catch {
@@ -132,9 +133,9 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(): Promise<Response> {
   // What a distribution shows at an address of ours, it describes in its own half.
-  const ours = (path: string) => hasPage(path) && !ownPageAt(path);
+  const ours = (path: string) => hasPage(path) && isListed(path) && !ownPageAt(path);
   const routes = ROUTES.filter(([path]) => ours(path)).map(([path, description]) => {
-    const line = path === '/' ? '- [The landing page](/)' : `- [${path}](${absoluteUrl(`/en${path}`)})`;
+    const line = path === '/' ? '- [The landing page](/)' : `- [${path}](${absoluteUrl(`/${defaultLocale}${path}`)})`;
     return `${line}: ${description}`;
   });
 
@@ -143,15 +144,12 @@ export async function GET(): Promise<Response> {
   const body = [
     (extensions.site?.llms ?? LLMS_TXT_BASE).trimEnd(),
     '',
-    '## The live routes of this deployment',
-    '',
-    ...routes,
-    '',
+    ...(routes.length ? ['## The live routes of this deployment', '', ...routes, ''] : []),
     '## The languages',
     '',
     languages,
     '',
-    ...(hasPage('/search') ? [await catalogueSection()] : []),
+    ...(hasPage('/search') && isListed('/property') ? [await catalogueSection()] : []),
   ].join('\n');
 
   return new Response(body, {

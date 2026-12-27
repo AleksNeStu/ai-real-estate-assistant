@@ -1,8 +1,8 @@
-import type { Locale } from '@/i18n/config';
+import { defaultLocale, type Locale } from '@/i18n/config';
 import type { Property } from './types';
 import { extensions } from '../extensions';
 import { PLANS } from './plans';
-import { SITE_URL } from './site';
+import { absoluteUrl, SITE_URL } from './site';
 
 /**
  * Localized strings of the JSON-LD document.
@@ -82,13 +82,32 @@ export function buildStructuredData(
     return {
       '@context': 'https://schema.org',
       '@graph': [
-        { '@type': 'Organization', '@id': orgId, name: publisher.name, url: publisher.url },
+        {
+          '@type': 'Organization',
+          '@id': orgId,
+          name: publisher.name,
+          url: publisher.url,
+          ...(publisher.logo ? { logo: absoluteUrl(publisher.logo) } : {}),
+          ...(publisher.email ? { email: publisher.email } : {}),
+          ...(publisher.address
+            ? {
+                address: {
+                  '@type': 'PostalAddress',
+                  streetAddress: publisher.address.street,
+                  postalCode: publisher.address.postalCode,
+                  addressLocality: publisher.address.city,
+                  addressCountry: publisher.address.country,
+                },
+              }
+            : {}),
+        },
         {
           '@type': 'WebSite',
           '@id': siteId,
           name,
           description: description(locale),
-          url: origin,
+          // The root only sends the reader on to a language.
+          url: absoluteUrl(`/${defaultLocale}`),
           inLanguage: locale,
           keywords: keywords.join(','),
           publisher: { '@id': orgId },
@@ -188,6 +207,9 @@ export function breadcrumbNode(url: string, crumbs: Crumb[]): Record<string, unk
   };
 }
 
+/** Where the catalogue's registered sales come from: flats that were sold and are not for sale. */
+const REGISTER_OF_SALES = 'rcn';
+
 /** Which schema.org type a property type of the catalogue is. */
 const ACCOMMODATION_TYPES: Record<string, string> = {
   apartment: 'Apartment',
@@ -218,13 +240,15 @@ const ACCOMMODATION_TYPES: Record<string, string> = {
  *
  * Everything is taken from the listing the page already shows. Nothing is
  * invented: a listing without a price carries no offer, and a listing without
- * a position carries no geo.
+ * a position carries no geo. A flat from the register of sales was sold: it is
+ * no listing and carries no offer, and the day it was read is not a day it was posted.
  */
 export function buildPropertyStructuredData(
   property: Property,
   options: { url: string; locale: string; crumbs: Crumb[] }
 ): Record<string, unknown> {
   const { url, locale, crumbs } = options;
+  const sold = property.source_platform === REGISTER_OF_SALES;
   const home = ACCOMMODATION_TYPES[(property.property_type ?? '').toLowerCase()] ?? 'Accommodation';
 
   const addressParts = [
@@ -243,14 +267,14 @@ export function buildPropertyStructuredData(
     description: property.description || undefined,
   };
   const listingNode: Record<string, unknown> = {
-    '@type': 'RealEstateListing',
+    '@type': sold ? 'WebPage' : 'RealEstateListing',
     '@id': `${url}#listing`,
     name: propertyNode.name,
     url,
     inLanguage: locale,
     mainEntity: { '@id': `${url}#home` },
     ...(property.images?.length ? { image: property.images.slice(0, 4) } : {}),
-    ...(property.scraped_at ? { datePosted: property.scraped_at } : {}),
+    ...(property.scraped_at && !sold ? { datePosted: property.scraped_at } : {}),
   };
 
   if (addressParts.length) {
@@ -294,7 +318,7 @@ export function buildPropertyStructuredData(
     propertyNode.accommodationCategory = property.property_type;
   }
 
-  if (typeof property.price === 'number') {
+  if (typeof property.price === 'number' && !sold) {
     listingNode.offers = {
       '@type': 'Offer',
       price: property.price,

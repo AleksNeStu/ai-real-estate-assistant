@@ -3098,6 +3098,8 @@ export interface PlaceFiguresResponse {
   /** The county of a town, when it has a page */
   county?: PlaceDistrictResponse | null;
   accuracy?: PlaceAccuracyResponse | null;
+  /** Of a district: the streets its figures come from */
+  streets?: string[];
 }
 
 /** What a square metre costs in flats of one size. */

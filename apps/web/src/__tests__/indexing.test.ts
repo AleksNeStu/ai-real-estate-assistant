@@ -52,7 +52,7 @@ describe('the indexing guard', () => {
     delete process.env.SEARCH_INDEXING;
     const headers = fakeHeaders();
 
-    applyIndexingGuard(headers);
+    applyIndexingGuard(headers, '/search');
 
     expect(headers.set).not.toHaveBeenCalled();
     expect(headers.get(ROBOTS_TAG_HEADER)).toBeUndefined();
@@ -62,7 +62,7 @@ describe('the indexing guard', () => {
     process.env.SEARCH_INDEXING = 'false';
     const headers = fakeHeaders();
 
-    applyIndexingGuard(headers);
+    applyIndexingGuard(headers, '/search');
 
     expect(headers.get(ROBOTS_TAG_HEADER)).toBe('noindex, nofollow');
   });

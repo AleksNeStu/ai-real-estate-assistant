@@ -26,7 +26,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { locales } from '@/i18n/config';
+import { defaultLocale, locales } from '@/i18n/config';
 import { extensions } from '@/extensions';
 import { SITE_NAME } from '@/lib/distribution';
 import { absoluteUrl } from '@/lib/site';
@@ -79,7 +79,7 @@ export function languageAlternates(path: string = '/'): Record<string, string> {
   for (const locale of LOCALES) {
     languages[locale] = absoluteUrl(`/${locale}${suffix}`);
   }
-  languages['x-default'] = absoluteUrl(`/en${suffix}`);
+  languages['x-default'] = absoluteUrl(`/${defaultLocale}${suffix}`);
   return languages;
 }
 

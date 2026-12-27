@@ -49,6 +49,8 @@ export interface PlaceFigures {
   region: string;
   district: string;
   district_slug: string;
+  /** The streets a district is measured on: the register names streets and no districts. */
+  streets?: string[];
   median_price_per_sqm: number | null;
   first_quartile_price_per_sqm: number | null;
   third_quartile_price_per_sqm: number | null;

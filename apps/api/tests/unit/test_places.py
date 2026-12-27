@@ -211,6 +211,8 @@ class TestTheEndpoints:
         body = response.json()
         assert body["district"] == "Old Town"
         assert body["district_slug"] == "old-town"
+        # The register knows streets, so the page can say which ones it counted.
+        assert "Floriańska" in body["streets"]
         assert body["sample_size"] == 1
         assert body["comparison_area"] == "Old Town, Kraków"
 

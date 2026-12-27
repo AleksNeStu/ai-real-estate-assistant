@@ -128,8 +128,8 @@ describe('the sitemap holds one entry per path', () => {
     const entries = await sitemap();
 
     const paths = entries.map((entry) => pathOf(entry.url));
-    // 12 public routes + 2 listings + 2 place pages, each of them named once.
-    expect(paths.length).toBe(16);
+    // 12 public routes + 2 listings + 1 place page, each of them named once.
+    expect(paths.length).toBe(15);
     expect(new Set(paths).size).toBe(paths.length);
   });
 

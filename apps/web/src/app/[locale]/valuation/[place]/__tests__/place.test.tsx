@@ -227,6 +227,40 @@ describe('the page of a place', () => {
     expect(document.body).not.toHaveTextContent('Old Town');
   });
 
+  it('answers the question about the price with the change of a year', async () => {
+    await show(krakow);
+    expect(
+      screen.getByRole('heading', { name: 'What does a square metre of a flat cost?' })
+    ).toBeVisible();
+    expect(screen.getByTestId('place-change')).toHaveTextContent(
+      /the median was PLN\s14,806 per m². That is 2.1% more than in the twelve before \(PLN\s14,503\)/
+    );
+  });
+
+  it('says nothing about a year it has no sales for', async () => {
+    await show({ ...krakow, by_year: [] });
+    expect(screen.queryByTestId('place-change')).not.toBeInTheDocument();
+  });
+
+  it('names the streets a district is measured on, and keeps it out of search engines', async () => {
+    const district = {
+      ...krakow,
+      district: 'Old Town',
+      district_slug: 'old-town',
+      streets: ['Floriańska', 'Grodzka'],
+    };
+    await show(district);
+    expect(screen.getByTestId('place-streets')).toHaveTextContent('Floriańska, Grodzka');
+
+    const { placeMetadata } = await import('@/components/valuation/place-page');
+    expect((await placeMetadata('en', 'krakow')).robots).toBeUndefined();
+    (serverApi.fetchServerPlaceFigures as jest.Mock).mockResolvedValue(district);
+    expect((await placeMetadata('en', 'krakow', 'old-town')).robots).toEqual({
+      index: false,
+      follow: true,
+    });
+  });
+
   it('asks for a flat in this city', async () => {
     await show(krakow);
     expect(screen.getByLabelText('City')).toHaveValue('Kraków');

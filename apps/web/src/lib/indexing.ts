@@ -11,6 +11,8 @@
  * "indexable" - the public repository keeps the SEO surface it ships.
  */
 
+import { isListed } from './distribution';
+
 export const ROBOTS_TAG_HEADER = 'X-Robots-Tag';
 
 export function isIndexingEnabled(): boolean {
@@ -22,10 +24,18 @@ export function isIndexingEnabled(): boolean {
  *
  * The header is set on every page the proxy serves, so a crawler that reaches
  * a page by a direct link (a share, a chat message) still learns that the
- * page must not go into an index.
+ * page must not go into an index. A page the distribution keeps unlisted says
+ * the same of itself, and its links still count.
+ *
+ * @param path - the path without the locale
  */
-export function applyIndexingGuard(headers: { set(name: string, value: string): void }): void {
+export function applyIndexingGuard(
+  headers: { set(name: string, value: string): void },
+  path: string
+): void {
   if (!isIndexingEnabled()) {
     headers.set(ROBOTS_TAG_HEADER, 'noindex, nofollow');
+  } else if (!isListed(path)) {
+    headers.set(ROBOTS_TAG_HEADER, 'noindex, follow');
   }
 }

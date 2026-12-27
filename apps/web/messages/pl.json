@@ -2364,7 +2364,8 @@
     "search": {
       "title": "Znajdź nieruchomość",
       "description": "Opisz mieszkanie jednym zdaniem. Miasto, cena i liczba pokoi są z niego odczytywane, a wyniki trafiają na mapę. Katalog demo, konto nie jest potrzebne.",
-      "metaTitle": "Wyszukiwanie nieruchomości zwykłym językiem"
+      "metaTitle": "Wyszukiwanie nieruchomości zwykłym językiem",
+      "places": "Ceny w miastach"
     },
     "favorites": {
       "title": "Moje ulubione",
@@ -4085,7 +4086,14 @@
         "lede": "Strona powstaje, gdy w ostatnich dwóch latach było co najmniej {enough} transakcji na rynku wtórnym. Przy mniejszej liczbie mediana niewiele mówi. Powiat, w którym prawie wszystkie transakcje pochodzą z jednego miasta, nie ma osobnej strony.",
         "towns": "Miasta i miejscowości",
         "counties": "Powiaty"
-      }
+      },
+      "question": "Ile kosztuje metr kwadratowy mieszkania?",
+      "change": {
+        "up": "W ostatnich 12 miesiącach mediana wyniosła {now} za m². To o {percent} więcej niż w 12 wcześniejszych ({before}).",
+        "down": "W ostatnich 12 miesiącach mediana wyniosła {now} za m². To o {percent} mniej niż w 12 wcześniejszych ({before}).",
+        "none": "W ostatnich 12 miesiącach mediana wyniosła {now} za m². To prawie tyle samo co w 12 wcześniejszych ({before})."
+      },
+      "streets": "Rejestr podaje ulice, a nie dzielnice. Te liczby pochodzą tylko z ulic: {streets}. To nie jest cena w całej dzielnicy."
     }
   },
   "states": {

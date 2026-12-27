@@ -12,11 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   languages, shows a page of its own at an address of the application, leaves out pages it
   does not have, says a text differently and brings its own footer. With nothing set, nothing
   changes. See `docs/guides/extensions.md`.
+- **Which pages a search engine sees is a choice of the distribution.** It names its first
+  language and the pages it keeps unlisted, and the place pages can name another site as their
+  original. See `docs/guides/extensions.md`.
+- The page of a town says how its median changed in a year, and the search links the prices of
+  the big cities.
 - `MISTRAL_BASE_URL` sends requests to a regional address of Mistral, where the place of
   processing is promised.
 - `CATALOGUE_LANGUAGE=pl` writes the listings made of registered sales in Polish.
 
 ### Fixed
+- A flat from the register of sales is no longer described to search engines as one for sale.
+- The page of a district names the streets its figures come from, and is not offered to search
+  engines: a few streets are not the price of a district.
 - The agent analytics count in the currency of the deployment, name an agent without a name by the
   address of the account, and show the same person once.
 - An address that is no page, such as `/openapi.json`, answers 404 without an error in the log.

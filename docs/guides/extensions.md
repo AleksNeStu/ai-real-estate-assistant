@@ -102,9 +102,16 @@ A distribution that is a product of its own says so in the same file. Each of th
 |---|---|
 | `site` | The name, the publisher, the title, the description and the `llms.txt` of the site, instead of the demo's; `image` is the picture of a link to it. The link to this repository leaves the bar, the sign-in page shows no plans, and the data for search engines names no licence and no price. An address that is listed nowhere answers 404 and does not ask for a sign-in, so list every page. |
 | `locales` | The languages the site speaks, such as `['pl', 'en']`. English is always one. |
+| `defaultLocale` | The language a visitor is sent to when the address names none, instead of English. The browser is not asked then, and a language the visitor chose is kept. It is also the `x-default` of every page. |
+| `unlisted` | Pages people use and a search engine should not list, such as `['/tools']`. They and the pages under them open as before and answer with `X-Robots-Tag: noindex, follow`; the sitemap and `llms.txt` leave them out. |
 | `pages` | A page of your own at an address of the application: `{ '/': '/welcome', '/terms': '/our-terms' }`. The visitor sees the first address, so the page names that one as its canonical, and the second is listed in `publicRoutes`. |
 | `without` | Pages of the application you do not have, such as `['/search', '/showcase']`. They and the pages under them answer 404, and the bar, the menus, the sitemap and `llms.txt` leave them out. The API behind them stays. |
 | `wording` | Texts of the application you say differently, per language, in the shape of `messages/en.json`. A key the application does not have is ignored, and so is a text with other placeholders. |
+
+The sitemap of a distribution with a `site` names every language of a page. When two sites of
+one owner publish the same place pages, set `PLACE_PAGES_ORIGIN` (`https://example.com`) and
+`PLACE_PAGES_LOCALES` (`pl,en`) in the environment of the one that is the copy: its place pages
+name the other site as the original and leave its sitemap.
 
 Replace `apps/web/src/extensions/slots.tsx` to put blocks on the pages of an agent:
 
@@ -124,6 +131,7 @@ export const slots: Slots = { valuation: SellerReport };
 | `listing` | the dialog of a saved listing, under its photos | `listing` |
 | `client` | the card of a client, after the notes | `client`, `looksOn` |
 | `valuation` | under a valuation, not on the page a seller opens from a link | `valuation`, `looksOn` |
+| `place` | on the public page of a town, a district or a county, under its figures | `place`, `locale` |
 
 `looksOn` is true for a viewer of the agency, who changes nothing. A block that fails while
 it renders disappears, and the page stays.

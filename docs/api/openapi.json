@@ -18727,6 +18727,14 @@
                 "type": "null"
               }
             ]
+          },
+          "streets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Streets",
+            "description": "Of a district: the streets its figures come from"
           }
         },
         "type": "object",
