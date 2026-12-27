@@ -166,8 +166,9 @@ class AuditLogger:
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         self._log_file = self._log_dir / f"audit_{today}.csv"
 
-        # Thread lock for file writing
-        self._lock = threading.Lock()
+        # Re-entrant lock for file writing: log() holds it while rotating and
+        # calls _init_csv(), which takes the same lock.
+        self._lock = threading.RLock()
 
         # Standard logger for real-time alerts
         self._logger = logging.getLogger("audit")

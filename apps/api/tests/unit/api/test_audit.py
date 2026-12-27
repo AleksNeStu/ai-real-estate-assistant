@@ -181,6 +181,25 @@ class TestAuditLogger:
             assert "security.rate_limit" in content
 
 
+def test_daily_rotation_does_not_deadlock_the_event_loop(tmp_path: Path) -> None:
+    """The first write after midnight rotates the CSV while holding the lock."""
+    import threading
+
+    logger = AuditLogger(log_dir=tmp_path, enabled=True)
+    # Simulate a stale day's file so the next log() enters the rotation path.
+    logger._log_file = tmp_path / "audit_old.csv"
+
+    worker = threading.Thread(
+        target=logger.log_auth_success,
+        kwargs={"client_id": "test_client", "request_id": "req-rotation"},
+        daemon=True,
+    )
+    worker.start()
+    worker.join(timeout=5)
+    assert not worker.is_alive(), "audit log rotation deadlocked on its own lock"
+    assert logger._log_file.exists()
+
+
 class TestConvenienceFunctions:
     """Tests for convenience functions."""
 
