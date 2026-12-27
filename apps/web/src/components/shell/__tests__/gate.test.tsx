@@ -81,7 +81,7 @@ describe('the gate on the account routes', () => {
     expect(screen.getByTestId('gate-have')).toHaveTextContent('Official register prices');
     expect(screen.getByTestId('gate-price')).toHaveTextContent('€0');
     expect(
-      screen.getByText(/The hosted plan is planned at €22 a month, €18 when a year is paid\./)
+      screen.getByText(/PropVector AI, run for you, costs €22 a month or €220 a year, plus VAT\./)
     ).toBeInTheDocument();
     const notNow = screen.getByRole('link', { name: 'Not now' });
     expect(notNow).toHaveAttribute('href', '/en/search');

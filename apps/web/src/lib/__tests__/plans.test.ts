@@ -28,9 +28,9 @@ describe('the plans', () => {
     expect(Object.keys(PLANS).sort()).toEqual(['free', 'hosted']);
   });
 
-  it('cost nothing, and 22 euros a month or 18 when a year is paid', () => {
+  it('cost nothing, and 22 euros a month or 220 a year', () => {
     expect(PLANS.free).toMatchObject({ currency: 'EUR', monthly: 0, yearly: 0 });
-    expect(PLANS.hosted).toMatchObject({ currency: 'EUR', monthly: 22, yearly: 18 });
+    expect(PLANS.hosted).toMatchObject({ currency: 'EUR', monthly: 22, yearly: 220 });
     expect(PLANS.hosted).toMatchObject({ people: 3, trialDays: 14 });
   });
 
@@ -50,7 +50,7 @@ describe('the plans', () => {
   it('the README states the price of the plan and no other', () => {
     const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf-8');
     const stated = new Set(amounts(readme));
-    expect([...stated].sort()).toEqual([PLANS.hosted.yearly, PLANS.hosted.monthly]);
+    expect([...stated].sort()).toEqual([PLANS.hosted.monthly, PLANS.hosted.yearly]);
   });
 
   it('the last release of the changelog that names a price states the same', () => {
@@ -60,6 +60,6 @@ describe('the plans', () => {
       .slice(1)
       .map(amounts)
       .find((prices) => prices.length);
-    expect(named?.sort()).toEqual([PLANS.hosted.yearly, PLANS.hosted.monthly]);
+    expect(named?.sort()).toEqual([PLANS.hosted.monthly, PLANS.hosted.yearly]);
   });
 });

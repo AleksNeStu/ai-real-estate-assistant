@@ -3,8 +3,7 @@
  *
  * The landing is the open face of the project: it explains the thing and
  * gets the visitor into it. Its surfaces are the hero that asks for an address,
- * the catalogue numbers that come from the API, the waitlist that notes an
- * address, and the studio strip that records the outbound click.
+ * the catalogue numbers that come from the API, and the studio strip that records the outbound click.
  *
  * Every assertion is on a stable handle - a test id, a route, a request -
  * and never on the shape of the page.
@@ -61,31 +60,6 @@ test.describe('The Landing', () => {
     await expect(page.getByText('Kraków').first()).toBeVisible();
   });
 
-  test('the waitlist posts a visitor', async ({ page }) => {
-    const posted: string[] = [];
-    // The route is registered after the shared mock, so it answers the
-    // request and keeps the body for the assertion.
-    await page.route('**/api/v1/leads/visitor', async (route) => {
-      posted.push(route.request().postData() ?? '');
-      await route.fulfill({
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: 'lead-mock-visitor', visitor_id: 'visitor-mock' }),
-      });
-    });
-
-    await page.goto('/en/');
-
-    const field = page.locator('#waitlist-email');
-    await expect(field).toBeVisible({ timeout: 15000 });
-    await field.fill('visitor@example.com');
-    await field.locator('xpath=..').locator('button[type="submit"]').click();
-
-    await expect.poll(() => posted.length, { timeout: 15000 }).toBeGreaterThan(0);
-    expect(posted.join(' ')).toContain('propvector_waitlist');
-    expect(posted.join(' ')).toContain('visitor@example.com');
-  });
-
   test('the hero walks through five steps of the product without a request', async ({ page }) => {
     // The first screen shows the path from a sentence to the official price
     // in five numbered steps of the real interface. They are drawn from a
@@ -119,14 +93,14 @@ test.describe('The Landing', () => {
     expect(searches).toEqual([]);
   });
 
-  test('the three exits offer the same control', async ({ page }) => {
-    // The strip had three primary controls that were not the same control:
+  test('the exits offer the same control', async ({ page }) => {
+    // The strip had primary controls that were not the same control:
     // one was a bare text link, one was a button whose label sat at the top
     // of its box, and the padding and the focus ring differed between them.
     // The three cards are the same card, so the controls are the same
     // control - that is what this holds.
     //
-    // The landing was rebuilt: the hosted tier (with the waitlist) is its
+    // The landing was rebuilt: the hosted tier is its
     // own section now and the open-source material is another one. The
     // three controls did not become three different controls because they
     // moved - they are still the exits of the same page.
@@ -137,22 +111,21 @@ test.describe('The Landing', () => {
     const open = page.locator('#open');
     const hosted = page.locator('#hosted');
     const fork = open.getByRole('link', { name: 'Fork it on GitHub' });
-    const notify = hosted.getByRole('button', { name: 'Notify me' });
     const talk = open.getByRole('link', { name: 'Talk to the studio' });
 
-    for (const control of [fork, notify, talk]) {
+    for (const control of [fork, talk]) {
       await expect(control).toBeVisible({ timeout: 15000 });
     }
 
     const heights = await Promise.all(
-      [fork, notify, talk].map(async (control) =>
+      [fork, talk].map(async (control) =>
         Math.round((await control.boundingBox())?.height ?? 0)
       )
     );
     expect(new Set(heights).size).toBe(1);
 
     const surfaces = await Promise.all(
-      [fork, notify, talk].map((control) =>
+      [fork, talk].map((control) =>
         control.evaluate((element) => getComputedStyle(element).backgroundColor)
       )
     );

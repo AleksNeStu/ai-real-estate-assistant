@@ -324,9 +324,9 @@ This repository is the free, open-source version of the product. It is complete
 enough to run, to read, to extend and to put in front of your own users, and it
 stays that way.
 
-**PropVector AI** is the same engine, run for you. It is planned: there is no
-checkout. Every line marked *Free* is in the tree today. The six lines marked
-*Planned* are what the hosted plan adds.
+**[PropVector AI](https://propvectorai.com)** is the same engine, run for you. It is
+open and sells its plan on its own site. Every line marked *Free* is in the tree
+today. The five lines marked *Planned* are not built yet.
 
 | Capability | Open source (this repo) | Hosted (PropVector AI) |
 |---|---|---|
@@ -343,19 +343,16 @@ checkout. Every line marked *Free* is in the tree today. The six lines marked
 | A weekly report for the seller | — | Planned |
 | A search and an enquiry form for the agency's own website | — | Planned |
 | An MCP server over the agency's listings and the register | — | Planned |
-| Many agencies on one installation, run for you | — | Planned |
+| Many agencies on one installation, run for you | — | Included |
 
-The hosted plan is planned at `€22` a month, or `€18` a month when a year is paid
-at once, for an agency of up to `3` people, with the first `14` days free. The
-price and the contents may change before it opens.
+The hosted plan costs `€22` a month or `€220` a year, plus VAT, for up to `3` people.
+The first `14` days are free, without a card.
 
 The register is a public record. The state mapping office publishes it every
 week, and since 13 February 2026 it is free of charge for everyone, so nobody
 pays for it here.
 
-The demo's landing page takes an address for one e-mail when
-[PropVector AI](https://propvectorai.com) opens. The fastest way to reach the
-maintainer today is to [open a Discussion](https://github.com/AleksNeStu/ai-real-estate-assistant/discussions)
+The fastest way to reach the maintainer is to [open a Discussion](https://github.com/AleksNeStu/ai-real-estate-assistant/discussions)
 with the `[Commercial]` prefix.
 
 ### More from the studio
@@ -364,7 +361,7 @@ The same team builds these.
 
 | | |
 |---|---|
-| **[PropVector AI](https://propvectorai.com)** | The hosted version of this project, planned: the same engine, run for you. |
+| **[PropVector AI](https://propvectorai.com)** | Live. The hosted version of this project: what flats in Poland were really sold for. 14 days free, no card. |
 | **[EU AIGap](https://euaigap.com)** | Live. EU AI Act self-assessment for teams that ship AI: classify a system, find the gaps, export the documents. |
 | **[NestLab Tech](https://nestlab.tech)** | The studio itself — workflow automation, custom AI software and EU AI Act readiness for clients. |
 | **[EAA Evidence](https://eaaevidence.com)** | Live. Accessibility evidence for web agencies: a statement, a WCAG 2.2 AA conformance report and a dated scan history per client site. |
@@ -405,8 +402,8 @@ a local Ollama — and the app falls back to the next one when a provider fails.
 
 **What is the difference to the hosted version?**
 The engine is the same, and everything in this repository stays free. The hosted
-version is planned: we run it for you, and it adds the six lines at the end of
-[the comparison](#the-hosted-version-and-what-comes-next). It cannot be bought yet.
+version is [PropVector AI](https://propvectorai.com): we run it for you. What it adds is at
+the end of [the comparison](#the-hosted-version-and-what-comes-next).
 
 **Is it an appraisal?**
 No. A price analysis lists what was paid for similar flats and what follows from
@@ -422,7 +419,7 @@ you own, in your country, behind your own authentication.
 
 **Can I use it commercially?**
 Yes. The licence is MIT: fork it, change it, ship it. The hosted version is
-planned for agencies that would rather not run it themselves.
+there for those who would rather not run it themselves.
 
 ## Documentation
 

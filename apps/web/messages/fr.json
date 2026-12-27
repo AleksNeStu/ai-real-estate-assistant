@@ -2349,7 +2349,6 @@
     "consent": "Votre adresse est utilisée uniquement pour cette demande et n’est jamais vendue.",
     "errorInvalidEmail": "Veuillez saisir une adresse e-mail valide.",
     "errorGeneric": "Un problème est survenu. Veuillez réessayer.",
-    "studioNote": "Ceci est la version gratuite et open source. La version hébergée est en cours de développement par NestLab.",
     "studioLink": "Visiter nestlab.tech",
     "demoNotice": "Cette démo n’envoie pas d’e-mail : votre adresse est enregistrée pour qu’un agent puisse vous recontacter."
   },
@@ -4227,17 +4226,7 @@
         "copy": "Copier les commandes",
         "copied": "Copié"
       },
-      "hosted": {
-        "waitlistLabel": "E-mail pour le lancement de PropVector AI",
-        "waitlistPlaceholder": "vous@entreprise.com",
-        "waitlistSubmit": "Me prévenir",
-        "waitlistHint": "Un seul e-mail au lancement. Jamais vendu, jamais partagé.",
-        "waitlistInvalid": "Veuillez saisir une adresse e-mail valide.",
-        "waitlistSuccess": "C’est noté. Un e-mail au lancement de PropVector AI.",
-        "waitlistNote": "Ou en savoir plus sur",
-        "link": "propvectorai.com",
-        "waitlistNoteNoMail": "C’est noté. L’adresse est enregistrée sur cette installation ; aucun e-mail n’est envoyé d’ici."
-      },
+      "hosted": {},
       "studio": {
         "badge": "NestLab Tech",
         "title": "Construisez-le avec le studio",
@@ -4252,7 +4241,6 @@
       "body": "Une collaboration, pas une porte fermée. Le dépôt reste assez complet pour être exécuté, lu, étendu et mis entre les mains de vos propres utilisateurs, et les suggestions sont bienvenues sous forme d’issues."
     },
     "compare": {
-      "title": "Ce que contient ce dépôt, et ce qu’ajoute l’offre hébergée.",
       "legendInRepo": "Dans ce dépôt",
       "legendAccount": "Dans ce dépôt : compte requis",
       "legendKey": "Dans ce dépôt : votre propre clé requise",

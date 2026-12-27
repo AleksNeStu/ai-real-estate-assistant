@@ -2351,7 +2351,7 @@
     "consent": "Adres posłuży tylko do tego zgłoszenia i nigdy go nie sprzedamy.",
     "errorInvalidEmail": "Podaj prawidłowy adres e-mail.",
     "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie.",
-    "studioNote": "To bezpłatna wersja open source. Wersja hostowana powstaje w NestLab.",
+    "studioNote": "To bezpłatna wersja open source. Wersję hostowaną, PropVector AI, prowadzi NestLab.",
     "studioLink": "Odwiedź nestlab.tech",
     "demoNotice": "To demo nie wysyła e-maili: adres zapisujemy, aby agent mógł się z Tobą skontaktować."
   },
@@ -4325,17 +4325,8 @@
         "copied": "Skopiowano"
       },
       "hosted": {
-        "body": "PropVector AI jest w planach i na razie nic nie można kupić.",
-        "waitlistLabel": "E-mail do powiadomienia o starcie PropVector AI",
-        "waitlistPlaceholder": "nazwa@przyklad.pl",
-        "waitlistSubmit": "Powiadom mnie",
-        "waitlistHint": "Jeden e-mail, na start. Adresu nie sprzedamy i nikomu nie udostępnimy.",
-        "waitlistInvalid": "Podaj prawidłowy adres e-mail.",
-        "waitlistSuccess": "Zapisano. Wyślemy jeden e-mail, gdy PropVector AI ruszy.",
-        "waitlistNote": "Albo przeczytaj więcej na",
-        "link": "propvectorai.com",
-        "waitlistNoteNoMail": "Zapisano. Adres zostaje w tej instalacji; nie wysyłamy stąd e-maili.",
-        "waitlistHintNoMail": "Adres zostaje w tej instalacji; nie wysyłamy stąd e-maili."
+        "body": "PropVector AI już działa. Możesz zacząć dziś, bez karty.",
+        "link": "Zobacz na propvectorai.com"
       },
       "studio": {
         "badge": "NestLab Tech",
@@ -4351,17 +4342,17 @@
       "body": "Współpraca zamiast zamkniętych drzwi. Repozytorium pozostaje na tyle kompletne, by je uruchomić, przeczytać, rozbudować i udostępnić własnym użytkownikom, a propozycje chętnie przyjmujemy jako issue."
     },
     "compare": {
-      "title": "Co jest za darmo, a co doda plan hostowany.",
-      "body": "Wszystko z lewej kolumny jest w kodzie już dziś. Plan hostowany ma to samo i sześć ostatnich pozycji, które są w planach.",
+      "title": "Co jest za darmo, a co dodaje plan hostowany.",
+      "body": "Wszystko z lewej kolumny jest w kodzie już dziś. Plan hostowany ma to samo, a my prowadzimy go dla wielu biur. Pięć pozycji przed ostatnią jest w planach.",
       "legendInRepo": "W tym repozytorium",
       "legendAccount": "W tym repozytorium: wymaga konta",
       "legendKey": "W tym repozytorium: wymaga własnego klucza",
-      "legendHosted": "Tylko w PropVector AI, w planach",
+      "legendHosted": "Tylko w PropVector AI",
       "columnCapability": "Funkcja",
       "columnRepo": "To repozytorium",
       "columnHosted": "PropVector AI",
       "caption": "Porównanie funkcji: to repozytorium i PropVector AI",
-      "noteRight": "Plan hostowany jest w planach. Jego zakres i cena mogą się zmienić przed startem.",
+      "noteRight": "Pozycja „W planach” jeszcze nie powstała.",
       "rows": [
         {
           "cap": "Wyszukiwanie, czat, mapy i kalkulatory",
@@ -4445,7 +4436,7 @@
           "cap": "Wiele biur w jednej instalacji, którą prowadzimy za Ciebie",
           "repo": "—",
           "repoState": "hosted",
-          "pv": "W planach"
+          "pv": "W cenie"
         }
       ]
     },
@@ -4480,13 +4471,13 @@
       "q2": "Czy wypróbowanie coś kosztuje?",
       "a2": "Nie. Demo nie wymaga konta ani klucza. We własnej instalacji podajesz klucz jednego z 19 dostawców albo używasz lokalnego Ollama; gdy jeden dostawca zawiedzie, aplikacja przechodzi do następnego.",
       "q3": "Czym to się różni od wersji hostowanej?",
-      "a3": "Silnik jest ten sam, a wszystko w tym repozytorium pozostaje za darmo: analiza cen, panel agenta, biuro, alerty. Wersja hostowana jest w planach. Dojdą w niej opisy ofert tylko z faktów zapisanych na karcie, sprawdzenie oferty przed publikacją, cotygodniowy raport dla sprzedającego, wyszukiwarka i formularz zapytania na stronę biura, serwer MCP oraz wiele biur w jednej instalacji, którą prowadzimy za Ciebie.",
+      "a3": "Silnik jest ten sam, a wszystko w tym repozytorium pozostaje za darmo: analiza cen, panel agenta, biuro, alerty. PropVector AI to wersja, którą prowadzimy za Ciebie, dla wielu biur w jednej instalacji. Działa pod adresem propvectorai.com. W planach jest tam pięć kolejnych rzeczy: opisy ofert tylko z faktów zapisanych na karcie, sprawdzenie oferty przed publikacją, cotygodniowy raport dla sprzedającego, wyszukiwarka i formularz zapytania na stronę biura oraz serwer MCP.",
       "q4": "W jakich językach działa?",
       "a4": "Interfejs działa w dziesięciu językach: angielskim, polskim, rosyjskim, niemieckim, francuskim, hiszpańskim, włoskim, portugalskim, tureckim i ukraińskim. Dokumentacja jest przede wszystkim po angielsku.",
       "q5": "Dokąd trafiają moje dane?",
       "a5": "W instalacji, którą prowadzisz samodzielnie, oferty zostają na Twoim woluminie (SQLite i indeks ChromaDB), za Twoim logowaniem. Pytanie, które wpisujesz, trafia do wybranego dostawcy modelu, a z lokalnym Ollama zostaje na Twoim komputerze. W publicznym demo trafia do hostowanego modelu, który na nie odpowiada.",
       "q6": "Czy mogę używać tego komercyjnie?",
-      "a6": "Tak, licencja MIT: skopiuj, zmień, wydaj. Dla biur, które nie chcą zajmować się tym same, planujemy wersję hostowaną.",
+      "a6": "Tak, licencja MIT: skopiuj, zmień, wydaj. Kto nie chce zajmować się tym sam, ma PropVector AI.",
       "q7": "Czy demo działa naprawdę?",
       "a7": "Tak. Demo odpowiada prawdziwym modelem językowym (możesz wybrać dostawcę spośród dostępnych w tej instalacji), a ceny pochodzą z oficjalnego rejestru cen z aktów notarialnych (Rejestr Cen Nieruchomości), z mocy prawa bezpłatnego od 13 lutego 2026 r.: przy każdym wyniku widać porównywalne transakcje, okres i obszar porównania. Oferty to przykładowy katalog do przeglądania, a nie kanał aktualnych ogłoszeń.",
       "q8": "Czym różni się od portalu z ogłoszeniami?",
@@ -4592,16 +4583,15 @@
       "source": "RCN · Rejestr Cen Nieruchomości"
     },
     "plans": {
-      "title": "Za darmo u siebie. Wersja hostowana w planach.",
-      "body": "Plan bezpłatny to całe to repozytorium. Plan hostowany to ten sam silnik, który prowadzimy za Ciebie, i sześć dodatków. Nie jest jeszcze w sprzedaży.",
+      "title": "Za darmo u siebie albo prowadzone przez nas.",
+      "body": "Plan bezpłatny to całe to repozytorium. PropVector AI to ten sam silnik, który prowadzimy za Ciebie, i już działa: ceny i mieszkania z całej Polski, po polsku i angielsku.",
       "available": "dostępne teraz",
       "free": "Cały silnik na własnym serwerze: wyszukiwanie, czat z własnymi kluczami do modeli, rejestr cen z całej Polski, analiza cen z plikiem PDF, panel agenta, biuro z rolami i alerty.",
       "caption": "Dwa plany",
-      "planned": "w planach",
       "freeName": "Bezpłatny",
       "hostedName": "PropVector AI",
-      "year": "miesięcznie albo {price} miesięcznie przy płatności za rok",
-      "hosted": "To samo, ale prowadzimy to za Ciebie: dla biura do {people} osób. Pierwsze {days} dni za darmo."
+      "year": "miesięcznie albo {price} rocznie, plus VAT",
+      "hosted": "To samo, ale prowadzimy to za Ciebie: do {people} osób. Pierwsze {days} dni za darmo, bez karty."
     }
   },
   "shell": {
@@ -4779,7 +4769,7 @@
     "notNow": "Nie teraz",
     "kept": "Po zalogowaniu wracasz na tę stronę.",
     "plan": "Konto – za darmo",
-    "hostedPrice": "Plan hostowany jest w planach: {monthly} miesięcznie, a przy płatności za rok {yearly}."
+    "hostedPrice": "PropVector AI, które prowadzimy za Ciebie, kosztuje {monthly} miesięcznie albo {yearly} rocznie, plus VAT."
   },
   "designStates": {
     "notFound": {

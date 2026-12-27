@@ -143,7 +143,7 @@ A: Yes. MIT license, Docker Compose, 5-minute quickstart, full source on GitHub.
 A: Yes. The demo answers with a real language model — the deployed instance runs MiniMax. Its valuation comes from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every estimate shows the comparable sales, the period and the comparison area behind it. The listings are a seeded catalogue for browsing, not a live listing feed; its size and its cities are stated at the end of this document.
 
 **Q: What is the difference between this demo and PropVector AI?**
-A: This site runs the free, open-source version: search, chat with your own model keys, the price register of all Poland, price analysis, the agent's workspace, an agency with roles, and alerts. PropVector AI (https://propvectorai.com) is the same engine run for you, and it is planned.
+A: This site runs the free, open-source version: search, chat with your own model keys, the price register of all Poland, price analysis, the agent's workspace, an agency with roles, and alerts. PropVector AI (https://propvectorai.com) is the same engine run for you, and it is open.
 
 **Q: Which languages are supported?**
 A: 10 — English, Polish, Russian, German, French, Spanish, Italian, Portuguese, Turkish, Ukrainian.
@@ -155,7 +155,7 @@ A: 19 — OpenAI, Anthropic, Google, Grok, DeepSeek, OpenRouter, Groq, Mistral, 
 A: 8 — a self-hosted VPS, local Docker Compose, Railway, Fly.io, Google Cloud Run, a self-hosted PaaS panel, Vercel and Kubernetes. Two of them are deployed by the CI on its own; the rest ship as documented recipes.
 
 **Q: What does the hosted version cost?**
-A: It is planned at EUR ${PLANS.hosted.monthly} a month, or EUR ${PLANS.hosted.yearly} a month when a year is paid, for up to ${PLANS.hosted.people} people, with ${PLANS.hosted.trialDays} days free. It cannot be bought yet. The open-source version is free.
+A: EUR ${PLANS.hosted.monthly} a month or EUR ${PLANS.hosted.yearly} a year, plus VAT, for up to ${PLANS.hosted.people} people, with ${PLANS.hosted.trialDays} days free and no card. It is sold on https://propvectorai.com. The open-source version is free.
 
 ## Known limitations
 
@@ -205,16 +205,15 @@ MIT — https://github.com/AleksNeStu/ai-real-estate-assistant/blob/dev/LICENSE
 - **GitHub (canonical):** https://github.com/AleksNeStu/ai-real-estate-assistant
 - **Working branch:** \`dev\` (all PRs target this branch)
 
-## The hosted version (planned)
+## The hosted version
 
-PropVector AI (https://propvectorai.com) is planned as the same engine, run for you. On top of what is here it adds:
+PropVector AI (https://propvectorai.com) is the same engine, run for you, for many agencies on one installation. It is open. Five more things are planned there and cannot be used yet:
 
 - listing descriptions made only of the facts on the card;
 - a check of a listing before it is published;
 - a weekly report for the seller;
 - a search and an enquiry form for the agency's own website;
-- an MCP server over the agency's listings and the register;
-- many agencies on one installation, run for you.
+- an MCP server over the agency's listings and the register.
 
-None of these can be bought or used yet. This demo (${SITE_URL.origin}) runs the open-source version.
+This demo (${SITE_URL.origin}) runs the open-source version.
 `;

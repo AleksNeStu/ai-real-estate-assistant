@@ -119,7 +119,7 @@ const FREE: RegExp[] = [
   /mortgage/i,
 ];
 
-/** Planned for the hosted plan, and the whole of it. */
+/** What only the hosted plan has or will have. The last is there today. */
 const HOSTED: RegExp[] = [
   /descriptions made only of the facts/i,
   /check of a listing before it is published/i,
@@ -137,21 +137,22 @@ describe('the comparison in the README', () => {
     expect(row).toMatchObject({ free: 'Free', hosted: 'Included' });
   });
 
-  it('names the six things the hosted plan adds, each as planned', () => {
+  it('names the six things of the hosted plan, and says which are planned', () => {
     const added = table().filter(({ free }) => free === '—');
     expect(added).toHaveLength(HOSTED.length);
     for (const pattern of HOSTED) {
-      expect(added.find(({ capability }) => pattern.test(capability))?.hosted).toBe('Planned');
+      expect(added.find(({ capability }) => pattern.test(capability))?.hosted).toBe(
+        pattern === HOSTED.at(-1) ? 'Included' : 'Planned'
+      );
     }
   });
 
-  it('says the price with the word planned', () => {
+  it('says the price, the people and the free days', () => {
     const { monthly, yearly, people, trialDays } = PLANS.hosted;
     const line = README.split('\n\n').find((paragraph) => paragraph.includes(`€${monthly}`));
     expect(line).toContain(`€${yearly}`);
     expect(line).toMatch(new RegExp(`up to\\s+\`?${people}\`? people`));
     expect(line).toMatch(new RegExp(`${trialDays}\`? days`));
-    expect(line).toMatch(/planned/i);
   });
 });
 
@@ -163,7 +164,9 @@ describe('the comparison on the landing', () => {
     const added = table('en').filter(({ repoState }) => repoState === 'hosted');
     expect(added).toHaveLength(HOSTED.length);
     for (const pattern of HOSTED) {
-      expect(added.find(({ cap }) => pattern.test(cap))?.pv).toBe('Planned');
+      expect(added.find(({ cap }) => pattern.test(cap))?.pv).toBe(
+        pattern === HOSTED.at(-1) ? 'Included' : 'Planned'
+      );
     }
   });
 
@@ -173,12 +176,12 @@ describe('the comparison on the landing', () => {
     );
   });
 
-  it.each([...maintainedLocales])('says in %s that the hosted plan is planned', (locale) => {
+  it.each([...maintainedLocales])('does not say in %s that the hosted plan is still to come', (locale) => {
     const planned = /planned|w planach|planowan|в планах|планируется/i;
     const copy = catalogue(locale);
-    expect(at(copy, 'landing.plans.planned')).toMatch(planned);
-    expect(at(copy, 'gate.hostedPrice')).toMatch(planned);
-    expect(at(copy, 'landing.faq.a3')).toMatch(planned);
+    for (const path of ['landing.plans', 'landing.exits.hosted', 'gate.hostedPrice', 'landing.faq.a6']) {
+      expect(JSON.stringify(at(copy, path))).not.toMatch(planned);
+    }
   });
 });
 

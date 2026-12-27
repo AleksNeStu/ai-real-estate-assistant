@@ -85,16 +85,16 @@ it('the closing ask is the ask of the first screen', async () => {
 });
 
 describe('the plans on the landing', () => {
-  it('are two, and the paid one is planned', async () => {
+  it('are two, and both can be had today', async () => {
     // The comparison under the plans is an async server component of its own.
     const { container } = render(await withoutComparison());
     const plans = container.querySelectorAll('ul > li[data-plan]');
 
     expect([...plans].map((plan) => plan.getAttribute('data-plan'))).toEqual(['free', 'hosted']);
     expect(plans[0]).toHaveTextContent('€0');
-    expect(plans[1]).toHaveTextContent('planned');
+    expect(plans[1]).toHaveTextContent('available now');
     expect(plans[1]).toHaveTextContent('€22 a month');
-    expect(plans[1]).toHaveTextContent('€18 a month when a year is paid at once');
+    expect(plans[1]).toHaveTextContent('€220 a year, plus VAT');
     expect(plans[1]).toHaveTextContent('3 people');
     expect(plans[1]).toHaveTextContent('14 days');
   });

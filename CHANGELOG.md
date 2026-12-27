@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   processing is promised.
 - `CATALOGUE_LANGUAGE=pl` writes the listings made of registered sales in Polish.
 
+### Changed
+- PropVector AI, the hosted version, is open: the README, the landing and `llms.txt` say so, with its
+  price of €22 a month or €220 a year. The form that took an address for its launch is gone.
+
 ### Fixed
 - A flat from the register of sales is no longer described to search engines as one for sale.
 - The page of a district names the streets its figures come from, and is not offered to search

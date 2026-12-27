@@ -1,7 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
 import { CompareTable } from '@/components/landing/compare-table';
-import { WaitlistForm } from '@/components/landing/waitlist-form';
 import { OutboundLink } from '@/components/shell/outbound-link';
 import { formatPrice } from '@/lib/format';
 import { PLAN_ORDER, PLANS } from '@/lib/plans';
@@ -11,11 +10,9 @@ import { Section } from '@/components/landing/section';
 /**
  * The plans, and what each one holds.
  *
- * One block answers "what does it cost" and "what do I get": two plans, the one
- * field that reaches the studio, and the comparison under them. The free plan is
- * this repository, whole. The hosted one is planned and cannot be bought, so its
- * price stands under the word "planned" and the block offers the only thing it
- * can, an e-mail when it opens.
+ * One block answers "what does it cost" and "what do I get": two plans, the way to
+ * the hosted one, and the comparison under them. The free plan is this repository,
+ * whole. The hosted one is sold on a site of its own.
  */
 export async function HostedTier({ locale }: { locale: string }) {
   const t = await getTranslations('landing.plans');
@@ -32,7 +29,7 @@ export async function HostedTier({ locale }: { locale: string }) {
       name: t(`${id}Name`),
       price: money(plan.monthly),
       yearly: free ? null : t('year', { price: money(plan.yearly) }),
-      state: t(free ? 'available' : 'planned'),
+      state: t('available'),
       text: free ? t('free') : t('hosted', { people: plan.people ?? 0, days: plan.trialDays ?? 0 }),
     };
   });
@@ -56,11 +53,7 @@ export async function HostedTier({ locale }: { locale: string }) {
           >
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="text-h3 font-semibold">{plan.name}</h3>
-              <span
-                className={`text-annot font-medium ${plan.id === 'free' ? 'text-success' : 'text-warning'}`}
-              >
-                {plan.state}
-              </span>
+              <span className="text-annot font-medium text-success">{plan.state}</span>
             </div>
             <p className="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-mono text-title font-semibold">{plan.price}</span>{' '}
@@ -73,7 +66,7 @@ export async function HostedTier({ locale }: { locale: string }) {
         ))}
       </ul>
 
-      <div className="mt-4 grid grid-cols-1 items-end gap-6 rounded-lg border border-border bg-card p-6 lg:grid-cols-2">
+      <div className="mt-4 rounded-lg border border-border bg-card p-6">
         <div className="flex flex-col items-start gap-2">
           <p className="m-0 max-w-measure text-app text-foreground">{tHosted('body')}</p>
           <OutboundLink
@@ -89,9 +82,6 @@ export async function HostedTier({ locale }: { locale: string }) {
           >
             {tHosted('link')} ↗
           </OutboundLink>
-        </div>
-        <div className="flex flex-col gap-3.5">
-          <WaitlistForm />
         </div>
       </div>
 

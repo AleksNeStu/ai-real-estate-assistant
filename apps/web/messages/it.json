@@ -2117,7 +2117,6 @@
     "consent": "Il suo indirizzo serve solo a questa richiesta e non viene mai venduto.",
     "errorInvalidEmail": "Inserisci un indirizzo email valido.",
     "errorGeneric": "Qualcosa è andato storto. Riprova.",
-    "studioNote": "Questa è la versione gratuita e open source. La versione ospitata è in sviluppo presso NestLab.",
     "studioLink": "Visita nestlab.tech",
     "demoNotice": "Questa demo non invia e-mail: il suo indirizzo viene salvato perché un agente possa ricontattarla."
   },
@@ -3327,17 +3326,7 @@
         "copy": "Copia i comandi",
         "copied": "Copiato"
       },
-      "hosted": {
-        "waitlistLabel": "E-mail per il lancio di PropVector AI",
-        "waitlistPlaceholder": "you@company.com",
-        "waitlistSubmit": "Avvisami",
-        "waitlistHint": "Una e-mail al lancio. Mai venduta, mai condivisa.",
-        "waitlistInvalid": "Inserisci un indirizzo e-mail valido.",
-        "waitlistSuccess": "Registrato. Una e-mail quando PropVector AI sarà lanciato.",
-        "waitlistNote": "Oppure leggi di più su",
-        "link": "propvectorai.com",
-        "waitlistNoteNoMail": "Registrato. L'indirizzo resta su questa distribuzione; da qui non viene inviata alcuna e-mail."
-      },
+      "hosted": {},
       "studio": {
         "badge": "NestLab Tech",
         "title": "Costruiscilo con lo studio",
@@ -3348,7 +3337,6 @@
       }
     },
     "compare": {
-      "title": "Cosa c'è in questo repository, e cosa aggiunge il piano ospitato.",
       "legendInRepo": "In questo repo",
       "legendAccount": "In questo repo: richiede un account",
       "legendKey": "In questo repo: richiede la tua chiave",

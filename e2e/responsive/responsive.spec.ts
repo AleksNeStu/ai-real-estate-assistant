@@ -163,7 +163,7 @@ test.describe('The landing', () => {
     const hosted = page.locator('#hosted');
     for (const control of [
       open.getByRole('link', { name: 'Fork it on GitHub' }),
-      hosted.getByRole('button', { name: 'Notify me' }),
+      hosted.getByRole('link', { name: /propvectorai\.com/ }),
       open.getByRole('link', { name: 'Talk to the studio' }),
     ]) {
       await expect(control).toBeVisible({ timeout: 15000 });

@@ -2111,7 +2111,6 @@
     "consent": "Adresiniz yalnızca bu talep için kullanılır ve asla satılmaz.",
     "errorInvalidEmail": "Lütfen geçerli bir e-posta adresi girin.",
     "errorGeneric": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-    "studioNote": "Bu, ücretsiz ve açık kaynaklı sürümdür. Barındırılan sürüm NestLab tarafından geliştiriliyor.",
     "studioLink": "nestlab.tech adresini ziyaret edin",
     "demoNotice": "Bu demo e-posta göndermez: adresiniz, bir danışman sizinle iletişime geçebilsin diye kaydedilir."
   },
@@ -3315,17 +3314,7 @@
         "copy": "Komutları kopyala",
         "copied": "Kopyalandı"
       },
-      "hosted": {
-        "waitlistLabel": "PropVector AI lansmanı için e-posta",
-        "waitlistPlaceholder": "you@company.com",
-        "waitlistSubmit": "Bana haber verin",
-        "waitlistHint": "Lansmanda tek e-posta. Hiçbir zaman satılmaz, paylaşılmaz.",
-        "waitlistInvalid": "Lütfen geçerli bir e-posta adresi girin.",
-        "waitlistSuccess": "Kaydedildi. PropVector AI lansmanında tek e-posta.",
-        "waitlistNote": "Veya şurada daha fazlasını okuyun:",
-        "link": "propvectorai.com",
-        "waitlistNoteNoMail": "Kaydedildi. Adres bu dağıtımda saklanıyor; buradan e-posta gönderilmiyor."
-      },
+      "hosted": {},
       "studio": {
         "badge": "NestLab Tech",
         "title": "Stüdyo ile birlikte geliştirin",
@@ -3336,7 +3325,6 @@
       }
     },
     "compare": {
-      "title": "Bu depoda ne var ve barındırılan paket ne ekliyor.",
       "legendInRepo": "Bu depoda",
       "legendAccount": "Bu depoda: hesap gerekir",
       "legendKey": "Bu depoda: kendi anahtarınız gerekir",

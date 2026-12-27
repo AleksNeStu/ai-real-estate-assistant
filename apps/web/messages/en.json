@@ -2351,7 +2351,7 @@
     "consent": "Your address is used for this request only, and never sold.",
     "errorInvalidEmail": "Please enter a valid email address.",
     "errorGeneric": "Something went wrong. Please try again.",
-    "studioNote": "This is the free, open-source version. The hosted version is in development by NestLab.",
+    "studioNote": "This is the free, open-source version. NestLab runs the hosted one, PropVector AI.",
     "studioLink": "Visit nestlab.tech",
     "demoNotice": "This demo does not send e-mail: your address is recorded so an agent can follow up."
   },
@@ -4325,17 +4325,8 @@
         "copied": "Copied"
       },
       "hosted": {
-        "body": "PropVector AI is planned, and nothing can be bought yet.",
-        "waitlistLabel": "E-mail for the PropVector AI launch",
-        "waitlistPlaceholder": "you@company.com",
-        "waitlistSubmit": "Notify me",
-        "waitlistHint": "One e-mail at launch. Never sold, never shared.",
-        "waitlistInvalid": "Please enter a valid email address.",
-        "waitlistSuccess": "Noted. One e-mail when PropVector AI launches.",
-        "waitlistNote": "Or read more at",
-        "link": "propvectorai.com",
-        "waitlistNoteNoMail": "Noted. The address is stored on this deployment; no e-mail is sent from here.",
-        "waitlistHintNoMail": "The address is stored on this deployment; no e-mail is sent from here."
+        "body": "PropVector AI is open. You can start today, without a card.",
+        "link": "See it on propvectorai.com"
       },
       "studio": {
         "badge": "NestLab Tech",
@@ -4351,17 +4342,17 @@
       "body": "Collaboration, not a locked door. The repository stays complete enough to run, read, extend and put in front of your own users, and suggestions are welcome as issues."
     },
     "compare": {
-      "title": "What is free, and what the hosted plan will add.",
-      "body": "Everything in the left column is in the code today. The hosted plan has all of it, and the six planned lines at the end.",
+      "title": "What is free, and what the hosted plan adds.",
+      "body": "Everything in the left column is in the code today. The hosted plan has all of it, and we run it for many agencies. The five lines before the last are planned.",
       "legendInRepo": "In this repo",
       "legendAccount": "In this repo: needs an account",
       "legendKey": "In this repo: needs your own key",
-      "legendHosted": "PropVector AI only, planned",
+      "legendHosted": "PropVector AI only",
       "columnCapability": "Capability",
       "columnRepo": "This repository",
       "columnHosted": "PropVector AI",
       "caption": "Capability comparison: this repository against PropVector AI",
-      "noteRight": "The hosted plan is planned. What it holds and what it costs may change before it opens.",
+      "noteRight": "A line marked \"Planned\" is not built yet.",
       "rows": [
         {
           "cap": "Search, chat, maps and the calculators",
@@ -4445,7 +4436,7 @@
           "cap": "Many agencies on one installation, run for you",
           "repo": "—",
           "repoState": "hosted",
-          "pv": "Planned"
+          "pv": "Included"
         }
       ]
     },
@@ -4480,13 +4471,13 @@
       "q2": "Does it cost anything to try?",
       "a2": "No. The demo needs no account and no key. To run your own, you bring a key from any of 19 providers, or use a local Ollama; the app falls back to the next provider when one fails.",
       "q3": "What is the difference to the hosted version?",
-      "a3": "The engine is the same, and everything in this repository stays free: the price analysis, the agent's workspace, the agency, the alerts. The hosted version is planned. It adds listing descriptions made only of the facts on the card, a check of a listing before it is published, a weekly report for the seller, a search and an enquiry form for the agency's own website, an MCP server, and many agencies on one installation that we run for you.",
+      "a3": "The engine is the same, and everything in this repository stays free: the price analysis, the agent's workspace, the agency, the alerts. PropVector AI is the version we run for you, for many agencies on one installation. It is open at propvectorai.com. Five more things are planned there: listing descriptions made only of the facts on the card, a check of a listing before it is published, a weekly report for the seller, a search and an enquiry form for the agency's own website, and an MCP server.",
       "q4": "Which languages?",
       "a4": "Ten in the interface: English, Polish, Russian, German, French, Spanish, Italian, Portuguese, Turkish and Ukrainian. The documentation is English-first.",
       "q5": "Where does my data go?",
       "a5": "On a deployment you run, your listings stay on your own volume (SQLite plus a ChromaDB index), behind your own authentication. The question you type goes to the model provider you chose, or stays on your machine with a local Ollama. On the public demo it goes to the hosted model that answers it.",
       "q6": "Can I use it commercially?",
-      "a6": "Yes. The licence is MIT: fork it, change it, ship it. The hosted version is planned for agencies that would rather not run it themselves.",
+      "a6": "Yes. The licence is MIT: fork it, change it, ship it. PropVector AI is there for those who would rather not run it themselves.",
       "q7": "Is the live demo real?",
       "a7": "Yes. A real language model answers (you choose the provider among the ones the deployment offers), and the prices come from the official register of notarial transaction prices (Rejestr Cen Nieruchomości), free by law since 13 February 2026: every answer shows the comparable sales, the period and the area behind it. The listings are a seeded catalogue for browsing, not a live listing feed.",
       "q8": "How is it different from a property portal?",
@@ -4592,16 +4583,15 @@
       "source": "RCN · Rejestr Cen Nieruchomości"
     },
     "plans": {
-      "title": "Free to run yourself. A hosted version is planned.",
-      "body": "The free plan is this whole repository. The hosted plan is the same engine, run for you, with six things on top. It is not on sale yet.",
+      "title": "Free to run yourself, or run for you.",
+      "body": "The free plan is this whole repository. PropVector AI is the same engine, run for you, and it is open: prices and flats of Poland, in Polish and English.",
       "available": "available now",
       "free": "The whole engine on your own server: search, chat with your own model keys, the price register of all Poland, price analysis with a PDF, the agent's workspace, an agency with roles, and alerts.",
       "caption": "The two plans",
-      "planned": "planned",
       "freeName": "Free",
       "hostedName": "PropVector AI",
-      "year": "a month, or {price} a month when a year is paid at once",
-      "hosted": "The same, run for you, for an agency of up to {people} people. The first {days} days are free."
+      "year": "a month, or {price} a year, plus VAT",
+      "hosted": "The same, run for you, for up to {people} people. The first {days} days are free, without a card."
     }
   },
   "shell": {
@@ -4779,7 +4769,7 @@
     "notNow": "Not now",
     "kept": "After you sign in you come back to this page.",
     "plan": "Account - free",
-    "hostedPrice": "The hosted plan is planned at {monthly} a month, {yearly} when a year is paid."
+    "hostedPrice": "PropVector AI, run for you, costs {monthly} a month or {yearly} a year, plus VAT."
   },
   "designStates": {
     "notFound": {

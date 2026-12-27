@@ -24,9 +24,6 @@ jest.mock('@/components/landing/compare-table', () => ({
 }));
 
 // The waitlist posts an address; it is not what this test is about.
-jest.mock('@/components/landing/waitlist-form', () => ({
-  WaitlistForm: () => null,
-}));
 
 jest.mock('@/lib/visitor-tracking', () => ({
   getOrCreateVisitorId: jest.fn(() => 'visitor-uuid-1234'),
