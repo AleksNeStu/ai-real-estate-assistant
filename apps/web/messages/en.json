@@ -4444,7 +4444,7 @@
       "title": "Who is behind it.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "The hosted version of this project, planned: the same engine, run for you.",
+        "body": "The hosted version of this project: the same engine, run for you. Open now.",
         "url": "propvectorai.com"
       },
       "nestlab": {
@@ -4485,7 +4485,7 @@
     },
     "footer": {
       "brand": "PropVector AI Demo",
-      "tagline": "The public demo of PropVector AI: open source, and yours to run. Built by NestLab Tech. The hosted version at propvectorai.com is planned.",
+      "tagline": "The public demo of PropVector AI: open source, and yours to run. Built by NestLab Tech. The hosted version at propvectorai.com is open.",
       "licenceLabel": "licence",
       "licence": "MIT",
       "product": "Product",
