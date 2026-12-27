@@ -179,7 +179,14 @@ describe('the comparison on the landing', () => {
   it.each([...maintainedLocales])('does not say in %s that the hosted plan is still to come', (locale) => {
     const planned = /planned|w planach|planowan|в планах|планируется/i;
     const copy = catalogue(locale);
-    for (const path of ['landing.plans', 'landing.exits.hosted', 'gate.hostedPrice', 'landing.faq.a6']) {
+    for (const path of [
+      'landing.plans',
+      'landing.exits.hosted',
+      'landing.studio.propvector.body',
+      'landing.footer.tagline',
+      'gate.hostedPrice',
+      'landing.faq.a6',
+    ]) {
       expect(JSON.stringify(at(copy, path))).not.toMatch(planned);
     }
   });

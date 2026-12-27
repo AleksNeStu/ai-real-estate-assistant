@@ -4439,7 +4439,7 @@
       "title": "Кто за этим стоит.",
       "propvector": {
         "name": "PropVector AI",
-        "body": "Хостинговая версия этого проекта, в планах: тот же движок, который ведём мы.",
+        "body": "Хостинговая версия этого проекта: тот же движок, который ведём мы. Уже работает.",
         "url": "propvectorai.com"
       },
       "nestlab": {
@@ -4480,7 +4480,7 @@
     },
     "footer": {
       "brand": "PropVector AI Demo",
-      "tagline": "Публичное демо PropVector AI: открытый код, можно запустить у себя. Создано NestLab Tech. Хостинговая версия на propvectorai.com в планах.",
+      "tagline": "Публичное демо PropVector AI: открытый код, можно запустить у себя. Создано NestLab Tech. Хостинговая версия на propvectorai.com уже работает.",
       "licenceLabel": "лицензия",
       "licence": "MIT",
       "product": "Продукт",
