@@ -304,7 +304,7 @@ langchain-ollama==0.3.10
     # via -r requirements.txt
 langchain-openai==1.8.0
     # via -r requirements.txt
-langchain-protocol==0.0.21
+langchain-protocol==0.0.22
     # via
     #   langchain-core
     #   langgraph-sdk
