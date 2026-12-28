@@ -51,7 +51,7 @@ backoff==2.2.1
     # via -r requirements.txt
 bandit==1.9.4
     # via -r requirements.txt
-bcrypt==4.3.0
+bcrypt==5.1.0
     # via
     #   -r requirements.txt
     #   chromadb

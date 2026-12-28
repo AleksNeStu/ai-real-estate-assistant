@@ -176,7 +176,7 @@ greenlet==3.5.6  # Required by sqlalchemy[asyncio]>=2.1; must be pinned explicit
 #
 # They are listed here so this file is the single manifest: CI, the image and
 # the local venv install the same set.
-bcrypt==4.3.0          # passlib backend - also a transitive of passlib[bcrypt]
+bcrypt==5.1.0          # passlib backend - also a transitive of passlib[bcrypt]
 defusedxml==0.7.1     # XXE protection for XML ingestion (pyproject, safe by default)
 beautifulsoup4==4.15.0  # HTML parsing for the web research agent
 lxml==6.2.1           # Fast HTML/XML parser behind the scraping tools
