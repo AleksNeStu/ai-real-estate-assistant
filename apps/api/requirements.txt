@@ -161,7 +161,7 @@ filelock==4.3.0  # high: ReadWriteLock reopens the lock database by name -> syml
 virtualenv==21.17.4  # high: activation scripts execute commands from environment names and paths
 orjson==3.13.0
 anyio==4.16.0  # CVE-2026-63374 (critical IDNA 2003 hostname spoofing) + CVE-2026-63349 (high anyio.run_process extra_groups bypass) + CVE-2026-64847 (medium stderr-wedge DoS)
-soupsieve==4.1.1  # GHSA-6655-6qjp-jx7x (high ReDoS) + GHSA-mmhr-3c5m-f64f (high polynomial-time DoS)
+soupsieve==4.1.6  # GHSA-6655-6qjp-jx7x (high ReDoS) + GHSA-mmhr-3c5m-f64f (high polynomial-time DoS)
 # + GHSA-7g44-g9rc-x53w (medium recursion DoS) - all fixed in 3.0.2 / 4.0.0
 greenlet==3.5.6  # Required by sqlalchemy[asyncio]>=2.1; must be pinned explicitly to avoid orphaned-transitive ImportError on deploy
 
