@@ -218,7 +218,7 @@ async def _run() -> int:
     """Refresh the register from the command line. The exit code says whether all of it was."""
     import argparse
 
-    from db.database import get_db_context
+    from db.database import get_db_context, without_limits
 
     parser = argparse.ArgumentParser(description="Refresh the official price register.")
     parser.add_argument(
@@ -244,6 +244,7 @@ async def _run() -> int:
     since = default_since(arguments.years)
 
     async with get_db_context() as session:
+        await without_limits(session)
         reports = await ingest_voivodeships(
             session,
             voivodeships=arguments.teryt,

@@ -29,8 +29,10 @@ from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from alembic.script import ScriptDirectory
 from sqlalchemy import Column, Connection, inspect, text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from db.database import without_limits
 from db.models import Base
 from extensions import Extension, load, own_tables
 
@@ -49,6 +51,14 @@ OPTIONAL_LINK = "c4d8f2a1b7e9"  # pragma: allowlist secret - a revision id
 _LOCK_ID = 7_201_455
 # How long a process waits for another one to finish the upgrade of a SQLite file.
 _LOCK_SECONDS = 600
+
+
+# A migration that waits for a table makes every later query on it wait too. It
+# lets go after a few seconds (`migrations/env.py`) and tries again; it runs in
+# one transaction, so nothing is half done.
+_LOCK_NOT_AVAILABLE = "55P03"
+_LOCK_TRIES = 6
+_LOCK_PAUSE_SECONDS = 10.0
 
 
 class SchemaIsBehind(RuntimeError):
@@ -80,7 +90,18 @@ async def run(action: str, revision: str, url: str, extension: Extension | None 
     its own. It also opens an engine of its own, which does not enforce
     foreign keys: see `migrations/env.py`.
     """
-    await asyncio.to_thread(getattr(command, action), _config(url, extension), revision)
+    for attempt in range(1, _LOCK_TRIES + 1):
+        try:
+            await asyncio.to_thread(getattr(command, action), _config(url, extension), revision)
+            return
+        except DBAPIError as error:
+            if (
+                getattr(error.orig, "sqlstate", None) != _LOCK_NOT_AVAILABLE
+                or attempt == _LOCK_TRIES
+            ):
+                raise
+            logger.warning("A table is in use, attempt %s of %s.", attempt, _LOCK_TRIES)
+            await asyncio.sleep(_LOCK_PAUSE_SECONDS)
 
 
 def _version(connection: Connection, table: str = "alembic_version") -> str | None:
@@ -181,6 +202,9 @@ async def _one_replica_at_a_time(engine: AsyncEngine) -> AsyncGenerator[None, No
         yield
         return
     async with engine.connect() as connection:
+        # This connection waits for the other replica and then idles while the
+        # migrations run on another one: the limits of a request would end both.
+        await without_limits(connection)
         await connection.execute(text("SELECT pg_advisory_lock(:id)"), {"id": _LOCK_ID})
         try:
             yield

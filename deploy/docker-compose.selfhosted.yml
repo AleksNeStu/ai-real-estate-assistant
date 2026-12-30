@@ -51,6 +51,8 @@ services:
   backend:
     image: ${AIRE_IMAGE_REPO:-ghcr.io/aleksnestu/ai-real-estate-assistant}/backend:${AIRE_IMAGE_TAG:-latest}
     container_name: aire-backend
+    # The open requests are finished before the container goes (the server itself stops after 25 s).
+    stop_grace_period: 30s
     restart: unless-stopped
     # The container writes to its two volumes and to /tmp, and nowhere else.
     read_only: ${AIRE_READ_ONLY:-true}

@@ -54,6 +54,19 @@ class CacheObservabilityFields(BaseModel):
     db_pool_recycle_seconds: int = Field(
         default_factory=lambda: int(os.getenv("DB_POOL_RECYCLE_SECONDS", "3600"))
     )
+    # Limits on a server database (SQLite has none of them). Without them one
+    # query that never ends holds a connection of the pool for ever. A request
+    # keeps its session while the assistant writes, so a transaction may be
+    # idle for minutes.
+    db_statement_timeout_seconds: int = Field(
+        default_factory=lambda: int(os.getenv("DB_STATEMENT_TIMEOUT_SECONDS", "60"))
+    )
+    db_lock_timeout_seconds: int = Field(
+        default_factory=lambda: int(os.getenv("DB_LOCK_TIMEOUT_SECONDS", "10"))
+    )
+    db_idle_transaction_timeout_seconds: int = Field(
+        default_factory=lambda: int(os.getenv("DB_IDLE_TRANSACTION_TIMEOUT_SECONDS", "300"))
+    )
 
     # Sentry Error Tracking & APM
     sentry_dsn: Optional[str] = Field(default_factory=lambda: os.getenv("SENTRY_DSN"))

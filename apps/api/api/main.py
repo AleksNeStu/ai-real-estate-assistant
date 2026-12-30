@@ -255,10 +255,6 @@ if settings.auth_jwt_enabled:
 # Global scheduler instance
 scheduler = None
 
-# Graceful shutdown configuration
-SHUTDOWN_DRAIN_SECONDS = int(os.getenv("SHUTDOWN_DRAIN_SECONDS", "30"))
-SHUTDOWN_MAX_WAIT_SECONDS = int(os.getenv("SHUTDOWN_MAX_WAIT_SECONDS", "60"))
-
 
 def _register_stack_dump_signal() -> bool:
     """Let a signal dump every thread's stack into the log. Was it registered?
@@ -340,14 +336,11 @@ async def startup_event():
     # Set application start time for uptime metrics
     app.state.start_time = time()
 
-    # Setup signal handlers for graceful shutdown (only in main thread)
+    # SIGTERM and SIGINT belong to uvicorn: it takes no new request, finishes the open ones and then runs `shutdown_event`. A handler
+    # of our own replaces its handler, and the server then runs on until it is killed.
     import threading
 
     if threading.current_thread() is threading.main_thread():
-        for sig in (signal.SIGTERM, signal.SIGINT):
-            if hasattr(signal, sig.name):
-                signal.signal(sig, lambda s, f: None)  # Let FastAPI handle
-
         # A stack dump on demand. The demo stopped answering on 2026-12-02
         # and the log could not say what it was waiting for: a request that
         # never completed leaves no line behind. `kill -USR1 <pid>` now dumps
@@ -526,22 +519,16 @@ async def startup_event():
 @app.on_event("shutdown")
 async def shutdown_event():
     """
-    Clean up resources on shutdown with graceful drain period.
+    Clean up resources on shutdown.
 
-    This handler:
-    1. Logs the shutdown initiation
-    2. Waits for a drain period to allow in-flight requests to complete
-    3. Stops background services (scheduler, monitors)
-    4. Closes database/vector store connections
-    5. Logs completion of shutdown
+    uvicorn calls this after the open requests are finished, so there is
+    nothing to wait for: it stops the background services and closes the
+    connections.
     """
     logger.info("Graceful shutdown initiated...")
     shutdown_start_time = asyncio.get_event_loop().time()
 
-    # Step 1: Stop accepting new requests (handled by uvicorn)
-    # We just need to drain in-flight requests during this period
-
-    # Step 2: Stop Uptime Monitor first (doesn't depend on other services)
+    # Step 1: Stop Uptime Monitor first (doesn't depend on other services)
     mon = getattr(app.state, "uptime_monitor", None)
     if mon:
         logger.info("Stopping Uptime Monitor...")
@@ -551,7 +538,7 @@ async def shutdown_event():
         except Exception as e:
             logger.error("Error stopping Uptime Monitor: %s", sanitize_for_log(e))
 
-    # Step 3: Stop Notification Scheduler
+    # Step 2: Stop Notification Scheduler
     if scheduler:
         logger.info("Stopping Notification Scheduler...")
         try:
@@ -560,18 +547,7 @@ async def shutdown_event():
         except Exception as e:
             logger.error("Error stopping Notification Scheduler: %s", sanitize_for_log(e))
 
-    # Step 4: Wait for drain period to allow in-flight requests to complete
-    if SHUTDOWN_DRAIN_SECONDS > 0:
-        logger.info(
-            "Waiting %ss drain period for in-flight requests...",
-            sanitize_for_log(SHUTDOWN_DRAIN_SECONDS),
-        )
-        try:
-            await asyncio.sleep(SHUTDOWN_DRAIN_SECONDS)
-        except Exception as e:
-            logger.warning("Drain period interrupted: %s", sanitize_for_log(e))
-
-    # Step 5: Close vector store connection
+    # Step 3: Close vector store connection
     vector_store = getattr(app.state, "vector_store", None)
     if vector_store:
         logger.info("Closing Vector Store connection...")
@@ -584,7 +560,7 @@ async def shutdown_event():
         except Exception as e:
             logger.error("Error closing Vector Store: %s", sanitize_for_log(e))
 
-    # Step 6: Close rate limiter connections if using Redis
+    # Step 4: Close rate limiter connections if using Redis
     rate_limiter = getattr(app.state, "rate_limiter", None)
     if rate_limiter and hasattr(rate_limiter, "_redis_client"):
         redis_client = rate_limiter._redis_client
@@ -598,7 +574,7 @@ async def shutdown_event():
             except Exception as e:
                 logger.error("Error closing Redis connection: %s", sanitize_for_log(e))
 
-    # Step 7: Clear response cache
+    # Step 5: Clear response cache
     response_cache = getattr(app.state, "response_cache", None)
     if response_cache:
         logger.info("Clearing Response Cache...")
@@ -608,7 +584,7 @@ async def shutdown_event():
         except Exception as e:
             logger.error("Error clearing Response Cache: %s", sanitize_for_log(e))
 
-    # Step 8: Close connection pools
+    # Step 6: Close connection pools
     pool_manager = getattr(app.state, "pool_manager", None)
     if pool_manager:
         logger.info("Closing connection pools...")

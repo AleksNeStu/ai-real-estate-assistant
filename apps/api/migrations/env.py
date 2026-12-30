@@ -6,6 +6,7 @@ for database migrations supporting both SQLite and PostgreSQL.
 """
 
 import asyncio
+import os
 from logging.config import fileConfig
 
 from alembic import context
@@ -96,10 +97,18 @@ async def run_async_migrations() -> None:
     configuration = config.get_section(config.config_ini_section, {})
     configuration["sqlalchemy.url"] = get_url()
 
+    # No limit on the work itself, only on the wait for a table somebody uses:
+    # `db/migrate.py` tries again.
+    connect_args = (
+        {"server_settings": {"lock_timeout": os.getenv("DB_MIGRATE_LOCK_TIMEOUT_MS", "10000")}}
+        if configuration["sqlalchemy.url"].startswith("postgresql+asyncpg")
+        else {}
+    )
     connectable = async_engine_from_config(
         configuration,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=connect_args,
     )
 
     async with connectable.connect() as connection:

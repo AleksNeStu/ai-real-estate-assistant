@@ -309,17 +309,13 @@ CIRCUIT_HALF_OPEN_MAX_CALLS=3 # Test calls in half-open
 **Implementation:** [api/main.py](../../apps/api/api/main.py)
 
 **Process:**
-1. Stop accepting new requests (uvicorn)
-2. Wait for drain period (default: 30s)
-3. Stop background services (scheduler, monitors)
-4. Close connections (vector store, Redis)
-5. Log completion
+1. Stop accepting new requests and finish the open ones (uvicorn; a stream that never ends is cut after 25 s)
+2. Stop background services (scheduler, monitors)
+3. Close connections (vector store, Redis)
+4. Log completion
 
-**Configuration:**
-```bash
-SHUTDOWN_DRAIN_SECONDS=30
-SHUTDOWN_MAX_WAIT_SECONDS=60
-```
+The container needs the time for it: `stop_grace_period: 30s` in the compose files. The application installs no signal handler of its
+own, because that would replace the one of the server.
 
 ### Health Checks
 

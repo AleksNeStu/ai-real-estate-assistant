@@ -8,8 +8,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Request
-from sqlalchemy import MetaData
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+from sqlalchemy import MetaData, text
+from sqlalchemy.ext.asyncio import (
+    AsyncConnection,
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+)
 from sqlalchemy.orm import DeclarativeBase
 
 from config.settings import AppSettings, get_settings
@@ -104,6 +109,40 @@ def _pool_kwargs(db_url: str, settings: AppSettings) -> dict[str, int]:
 SQLITE_BUSY_TIMEOUT_SECONDS = 90
 
 
+def server_limits(db_url: str, settings: AppSettings) -> dict[str, str]:
+    """How long PostgreSQL lets this application hold it up, in its own words (milliseconds).
+
+    PostgreSQL waits for ever by default: one query that never ends, one lock
+    nobody releases or one forgotten transaction then takes a connection of
+    the pool with it, until none is left.
+    """
+    if not db_url.startswith("postgresql+asyncpg"):
+        return {}
+    return {
+        "statement_timeout": str(settings.db_statement_timeout_seconds * 1000),
+        "lock_timeout": str(settings.db_lock_timeout_seconds * 1000),
+        "idle_in_transaction_session_timeout": str(
+            settings.db_idle_transaction_timeout_seconds * 1000
+        ),
+    }
+
+
+async def without_limits(connection: AsyncConnection | AsyncSession) -> None:
+    """Lift the limits for one long job on this connection: an import, or a replica waiting for another one's upgrade.
+
+    For this transaction only, so the connection goes back to the pool as it was.
+    """
+    dialect = (
+        connection.get_bind().dialect
+        if isinstance(connection, AsyncSession)
+        else connection.dialect
+    )
+    if dialect.name != "postgresql":
+        return
+    for name in ("statement_timeout", "lock_timeout", "idle_in_transaction_session_timeout"):
+        await connection.execute(text(f"SET LOCAL {name} = 0"))
+
+
 def get_engine():
     """Get or create the async engine."""
     global _engine
@@ -143,6 +182,11 @@ def create_engine(db_url: str, **kwargs) -> AsyncEngine:
     """
     from sqlalchemy.ext.asyncio import create_async_engine
 
+    limits = server_limits(db_url, get_settings())
+    if limits:
+        connect_args = dict(kwargs.get("connect_args") or {})
+        connect_args["server_settings"] = {**limits, **connect_args.get("server_settings", {})}
+        kwargs["connect_args"] = connect_args
     engine = create_async_engine(db_url, **kwargs)
     enable_sqlite_foreign_keys(engine)
     return engine

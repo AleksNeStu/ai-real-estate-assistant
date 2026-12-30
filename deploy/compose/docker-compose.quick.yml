@@ -12,6 +12,8 @@ services:
   backend:
     image: ghcr.io/aleksnestu/ai-real-estate-assistant/backend:latest
     container_name: ai-re-prod-backend
+    # The open requests are finished before the container goes (the server itself stops after 25 s).
+    stop_grace_period: 30s
     ports:
       - "8082:8000"
     environment:
