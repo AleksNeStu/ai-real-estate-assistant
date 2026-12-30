@@ -89,7 +89,7 @@ export function WantsDialog({
       description={t('hint')}
       closeLabel={tCommon('close')}
     >
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form method="post" onSubmit={submit} className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
           <Field id="wants-offer" label={tFields('listing_type')} className="col-span-2">
             <Choice

@@ -119,7 +119,7 @@ export function StepDialog({
       title={t('planTitle', { name: client.name })}
       closeLabel={tCommon('close')}
     >
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form method="post" onSubmit={submit} className="flex flex-col gap-4">
         <StepFields step={client} disabled={busy} />
         <FailureNote error={failed} />
         <Button type="submit" disabled={busy} className="self-start">

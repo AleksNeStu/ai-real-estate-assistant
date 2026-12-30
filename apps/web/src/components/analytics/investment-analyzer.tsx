@@ -156,7 +156,7 @@ export function InvestmentAnalyzer() {
           <CardDescription>{t('formIntro')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleCalculate} className="space-y-4">
+          <form method="post" onSubmit={handleCalculate} className="space-y-4">
             {/* Basic Property Information */}
             <div className="space-y-3">
               <h4 className="text-app font-semibold">{t('form.propertyInformation')}</h4>

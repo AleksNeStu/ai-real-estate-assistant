@@ -264,7 +264,7 @@ function Notes({
     <section className="mt-10 flex flex-col gap-3" aria-label={t('notes')}>
       <SectionHeader title={t('notes')} />
       {looksOn ? null : (
-        <form onSubmit={write} className="flex flex-col gap-3">
+        <form method="post" onSubmit={write} className="flex flex-col gap-3">
           <Field id="new-note" label={t('fields.note')}>
             <textarea
               id="new-note"

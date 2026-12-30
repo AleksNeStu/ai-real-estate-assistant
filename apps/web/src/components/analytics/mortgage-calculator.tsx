@@ -188,7 +188,7 @@ export function MortgageCalculator() {
           <CardDescription>{t('description')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleCalculate} className="space-y-4">
+          <form method="post" onSubmit={handleCalculate} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="property_price">{t('propertyPrice')}</Label>
               <Input

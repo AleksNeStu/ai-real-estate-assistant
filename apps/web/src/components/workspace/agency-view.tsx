@@ -73,7 +73,7 @@ function Alone({ mayOpen, onOpened }: { mayOpen: boolean; onOpened: (agency: Age
     <>
       <PageHeader title={t('title')} description={t('alone.description')} />
       {mayOpen ? (
-        <form onSubmit={open} className="mt-6 flex max-w-md flex-col gap-4">
+        <form method="post" onSubmit={open} className="mt-6 flex max-w-md flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="agency-name">{t('alone.name')}</Label>
             <Input id="agency-name" name="name" maxLength={200} required disabled={busy} />

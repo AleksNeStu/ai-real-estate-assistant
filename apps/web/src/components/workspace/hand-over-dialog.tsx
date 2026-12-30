@@ -69,7 +69,7 @@ export function HandOverDialog({
           <Button onClick={onClose}>{tCommon('close')}</Button>
         </div>
       ) : receivers.length ? (
-        <form onSubmit={submit} className="flex flex-col items-start gap-4">
+        <form method="post" onSubmit={submit} className="flex flex-col items-start gap-4">
           <Field id="hand-over-to" label={t('to')} className="w-full">
             <Choice
               id="hand-over-to"

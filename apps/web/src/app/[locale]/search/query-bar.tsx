@@ -22,6 +22,7 @@ export function QueryBar({ model }: { model: SearchModel }) {
   } = model;
   return (
     <form
+      method="post"
       onSubmit={handleSearch}
       role="search"
       aria-label={t('searchLabel')}

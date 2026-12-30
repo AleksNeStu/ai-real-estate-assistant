@@ -216,6 +216,7 @@ export default function ValuationPage() {
 
       <div className="grid flex-1 gap-6 px-6 py-6 lg:grid-cols-[380px_minmax(0,1fr)]">
         <form
+          method="post"
           onSubmit={handleSubmit}
           className="flex flex-col gap-4 border-b border-border pb-6 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6"
           data-testid="valuation-form"

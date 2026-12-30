@@ -257,7 +257,7 @@ function ReasonDialog({
       description={deed.address}
       closeLabel={tCommon('close')}
     >
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form method="post" onSubmit={submit} className="flex flex-col gap-4">
         <Field id="reason" label={t('reason')} hint={t('reasonHint')}>
           <Input
             id="reason"

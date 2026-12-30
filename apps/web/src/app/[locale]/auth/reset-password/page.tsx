@@ -96,7 +96,7 @@ function ResetPasswordForm() {
         title={t('resetPassword.title')}
         description={t('resetPassword.description')}
       />
-      <form onSubmit={onSubmit} className="flex flex-col gap-3">
+      <form method="post" onSubmit={onSubmit} className="flex flex-col gap-3">
         {error && (
           <div className="rounded-md bg-destructive/15 p-3 text-app text-destructive" role="alert">
             {error}

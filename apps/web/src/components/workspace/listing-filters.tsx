@@ -72,7 +72,7 @@ export function ListingFilters({
   );
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2" role="search">
+    <form method="post" onSubmit={submit} className="flex flex-col gap-2" role="search">
       <div className="flex gap-2">
         <Label htmlFor={`${id}-q`} className="sr-only">
           {tListings('search')}

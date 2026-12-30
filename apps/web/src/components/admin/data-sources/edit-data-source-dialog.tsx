@@ -79,7 +79,7 @@ export function EditDataSourceDialog({
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-4">
+        <form method="post" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* Basic Info */}
           <div className="space-y-3">
             <h4 className="text-app font-medium text-muted-foreground">

@@ -59,7 +59,7 @@ export function ClientDialog({
       title={client ? t('editTitle') : t('add')}
       closeLabel={tCommon('close')}
     >
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form method="post" onSubmit={submit} className="flex flex-col gap-4">
         <Field id="client-name" label={t('fields.name')}>
           <Input
             id="client-name"

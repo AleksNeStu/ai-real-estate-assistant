@@ -93,7 +93,7 @@ export function AnswerDialog({
       title={t('title', { name: client.name })}
       closeLabel={tCommon('close')}
     >
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form method="post" onSubmit={submit} className="flex flex-col gap-4">
         <blockquote className="m-0 max-h-40 overflow-y-auto whitespace-pre-wrap break-words border-l-2 border-border pl-3 text-app text-muted-foreground">
           {enquiry.message}
         </blockquote>

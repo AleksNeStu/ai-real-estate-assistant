@@ -70,7 +70,7 @@ export function AgencyLinks({
   return (
     <section className="mt-12 flex flex-col gap-4" aria-label={t('links.title')}>
       <SectionHeader title={t('links.title')} description={t('links.description')} />
-      <form onSubmit={invite} className="flex flex-wrap items-end gap-3">
+      <form method="post" onSubmit={invite} className="flex flex-wrap items-end gap-3">
         <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1.5 sm:max-w-xs">
           <Label htmlFor="invited-role">{t('links.role')}</Label>
           <select id="invited-role" name="role" className={FIELD_CLASS} disabled={busy}>

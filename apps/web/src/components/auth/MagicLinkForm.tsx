@@ -72,7 +72,7 @@ export function MagicLinkForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3" aria-label={t('open')}>
+    <form method="post" onSubmit={onSubmit} className="flex flex-col gap-3" aria-label={t('open')}>
       <AuthField label={t('emailLabel')} htmlFor="magic-email">
         <Input
           id="magic-email"

@@ -69,7 +69,7 @@ export default function RegisterPage() {
     <AuthCard>
       <AuthHeading title={t('register.title')} description={t('register.description')} />
       <OAuthButtons isLoading={isLoading} />
-      <form onSubmit={onSubmit} className="flex flex-col gap-3">
+      <form method="post" onSubmit={onSubmit} className="flex flex-col gap-3">
         {error && (
           <div
             className="flex items-center gap-2 rounded-md bg-destructive/15 p-3 text-app text-destructive"

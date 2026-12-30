@@ -113,7 +113,7 @@ export function SiteFooter() {
               {t('success')}
             </p>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-6" noValidate>
+            <form method="post" onSubmit={handleSubmit} className="mt-6" noValidate>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
                 <div className="flex-1 text-left">
                   <label htmlFor="site-footer-email" className="sr-only">

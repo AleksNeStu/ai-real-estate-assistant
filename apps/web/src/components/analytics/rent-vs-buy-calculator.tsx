@@ -157,7 +157,7 @@ export function RentVsBuyCalculator() {
           <CardDescription>{t('description')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleCalculate} className="space-y-4">
+          <form method="post" onSubmit={handleCalculate} className="space-y-4">
             {/* Basic Inputs */}
             <div className="space-y-3">
               <h4 className="text-app font-semibold">{t('form.propertyRent')}</h4>

@@ -567,7 +567,7 @@ export default function ChatPage() {
               {tReason('notConfigured.body')}
             </p>
           ) : null}
-          <form ref={formRef} onSubmit={handleSubmit}>
+          <form method="post" ref={formRef} onSubmit={handleSubmit}>
           <div className="flex gap-2">
             <input
               data-testid="chat-input"

@@ -128,7 +128,7 @@ export function ContactAgentForm({
     'flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-app text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring';
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
+    <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-2.5">
       <span className="text-lede font-semibold text-foreground">
         {t('title', { name: displayName })}
       </span>

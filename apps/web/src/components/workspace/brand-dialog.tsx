@@ -64,7 +64,7 @@ export function BrandDialog({ onClose }: { onClose: () => void }) {
           <LoadingState />
         )
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form method="post" onSubmit={submit} className="flex flex-col gap-4">
           {LINES.map((name) => (
             <Field key={name} id={`brand-${name}`} label={t(name)}>
               <Input

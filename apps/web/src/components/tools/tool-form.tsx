@@ -33,6 +33,7 @@ export function ToolForm({
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <form
+        method="post"
         className="flex flex-col gap-3"
         noValidate
         onSubmit={(event) => {

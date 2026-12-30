@@ -135,7 +135,7 @@ export function PortfolioAnalyzer() {
             <CardDescription>{t('emptyHint')}</CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleAnalyze} className="space-y-6">
+            <form method="post" onSubmit={handleAnalyze} className="space-y-6">
               {properties.map((property, index) => (
                 <div key={property.id} className="p-4 border rounded-lg space-y-4">
                   <div className="flex items-center justify-between">

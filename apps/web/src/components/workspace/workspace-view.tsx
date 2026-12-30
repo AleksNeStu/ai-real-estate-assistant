@@ -258,7 +258,7 @@ function NameDialog({ propertyIds, onClose }: { propertyIds: string[]; onClose: 
 
   return (
     <Modal open onClose={onClose} title={t('create')} closeLabel={tCommon('close')}>
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form method="post" onSubmit={submit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="shortlist-name">{t('name')}</Label>
           <Input

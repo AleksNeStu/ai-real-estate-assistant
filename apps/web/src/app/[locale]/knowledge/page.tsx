@@ -306,6 +306,7 @@ export default function KnowledgePage() {
 
         <main className="flex min-w-0 flex-col gap-5 px-6 py-5 lg:px-8">
           <form
+            method="post"
             onSubmit={(event) => {
               event.preventDefault();
               void onAsk();

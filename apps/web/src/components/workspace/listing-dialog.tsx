@@ -197,7 +197,7 @@ export function ListingDialog({
       className="max-w-2xl"
     >
       <div className="flex flex-col gap-6">
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form method="post" onSubmit={submit} className="flex flex-col gap-4">
           {text('title')}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {choice(

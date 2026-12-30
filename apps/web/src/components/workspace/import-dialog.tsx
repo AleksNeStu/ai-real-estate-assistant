@@ -217,7 +217,7 @@ export function ImportDialog({
           </div>
         </div>
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form method="post" onSubmit={submit} className="flex flex-col gap-4">
           <Field id="sheet" label={t('file')} hint={t('hint')}>
             <Input
               id="sheet"

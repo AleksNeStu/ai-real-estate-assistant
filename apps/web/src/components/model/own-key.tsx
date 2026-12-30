@@ -78,6 +78,7 @@ export function OwnKey({ providers, onSaved, variant = 'ghost' }: OwnKeyProps) {
         closeLabel={t('cancel')}
       >
         <form
+          method="post"
           className="space-y-4"
           onSubmit={(event) => {
             event.preventDefault();

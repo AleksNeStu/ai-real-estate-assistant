@@ -110,6 +110,7 @@ function NewValuation() {
 
   return (
     <form
+      method="post"
       onSubmit={submit}
       className="mt-6 flex flex-col gap-4 border-y border-border py-5"
       aria-label={t('new')}
