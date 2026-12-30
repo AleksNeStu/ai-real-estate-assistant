@@ -343,7 +343,13 @@
       "emailLabel": "E-mail, na który wysłać link",
       "submit": "Wyślij link",
       "sent": "Jeśli na ten adres można się zalogować, link jest już w drodze. Działa raz i wygasa po 15 minutach.",
-      "failed": "Nie udało się wysłać linku. Spróbuj za minutę."
+      "failed": "Nie udało się wysłać linku. Spróbuj za minutę.",
+      "confirmTitle": "Zaloguj się",
+      "confirmText": "Naciśnij przycisk, aby się zalogować. Link działa raz i przez 15 minut.",
+      "confirmFailed": "Nie udało się zalogować. Spróbuj ponownie.",
+      "askAgain": "Poproś o nowy link",
+      "again": "Wyślij ponownie",
+      "againIn": "Wyślij ponownie za {seconds} s"
     },
     "workspace": "Panel agenta"
   },

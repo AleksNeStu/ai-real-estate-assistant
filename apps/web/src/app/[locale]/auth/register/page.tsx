@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthCard, AuthField, AuthHeading, AuthLinks, AuthNote } from '@/components/auth/auth-shell';
+import { useChallenge } from '@/components/auth/challenge';
 import { OAuthButtons } from '@/components/auth/OAuthButtons';
 import { MagicLinkForm } from '@/components/auth/MagicLinkForm';
 import { register } from '@/lib/auth';
@@ -27,6 +28,7 @@ export default function RegisterPage() {
   const { refreshUser } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { challenge, solve } = useChallenge();
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,7 +52,8 @@ export default function RegisterPage() {
     }
 
     try {
-      await register(email, password, fullName, consentGiven, isAgent ? 'agent' : 'user');
+      const role = isAgent ? 'agent' : 'user';
+      await register(email, password, fullName, consentGiven, role, await solve());
       // Refresh user context
       await refreshUser();
 
@@ -136,6 +139,7 @@ export default function RegisterPage() {
             {t('register.consentLabel')}
           </Label>
         </div>
+        {challenge}
         <Button size="lg" className="mt-1 w-full px-4" type="submit" disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {t('register.submit')}

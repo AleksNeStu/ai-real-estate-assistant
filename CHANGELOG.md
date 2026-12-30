@@ -21,11 +21,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   processing is promised.
 - `CATALOGUE_LANGUAGE=pl` writes the listings made of registered sales in Polish.
 
+- An optional challenge against bots on the forms that send a letter: `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Nothing changes without them.
+- The sign-in letter can be sent again after a minute.
+
 ### Changed
 - PropVector AI, the hosted version, is open: the README, the landing and `llms.txt` say so, with its
   price of €22 a month or €220 a year. The form that took an address for its launch is gone.
 
 ### Fixed
+- **The password no longer lands in the address.** On a slow connection the sign-in form was visible before its script ran, and pressing
+  the button put the fields into the address of the page. Every form falls back to POST now.
+- A sign-in link survives a mail scanner: it opens a page with a button, and only the button uses it up. Links of older letters keep working.
+- A stop finishes the open requests; until now the server ignored the signal and was killed.
+- On PostgreSQL a query, a wait for a lock and an idle transaction end by themselves (`DB_STATEMENT_TIMEOUT_SECONDS` and two more), and an
+  upgrade lets go of a table in use and tries again.
+- A tab left open across a release loads itself anew, and a page of ours appears when the whole page fails.
 - A flat from the register of sales is no longer described to search engines as one for sale.
 - The page of a district names the streets its figures come from, and is not offered to search
   engines: a few streets are not the price of a district.

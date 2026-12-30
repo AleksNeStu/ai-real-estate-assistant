@@ -41587,9 +41587,9 @@
         "tags": [
           "JWT Auth"
         ],
-        "summary": "Follow a sign-in link",
-        "description": "Consume a one-time sign-in link, set the session and return to the interface.",
-        "operationId": "verify_magic_link_api_v1_auth_magic_link_verify_get",
+        "summary": "Open an older sign-in link",
+        "description": "Lead a link from an older letter to the page that asks for the click. The link is not used up.",
+        "operationId": "open_magic_link_api_v1_auth_magic_link_verify_get",
         "parameters": [
           {
             "name": "token",
@@ -41614,6 +41614,50 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "JWT Auth"
+        ],
+        "summary": "Sign in with a link",
+        "description": "Consume a one-time sign-in link and set the session.",
+        "operationId": "verify_magic_link_api_v1_auth_magic_link_verify_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
               }
             }
           },

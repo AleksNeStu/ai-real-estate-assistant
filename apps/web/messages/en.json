@@ -207,7 +207,13 @@
       "emailLabel": "E-mail for the link",
       "submit": "Send the link",
       "sent": "If the address can sign in, a link is on its way. It works once and expires in 15 minutes.",
-      "failed": "The link could not be sent. Try again in a minute."
+      "failed": "The link could not be sent. Try again in a minute.",
+      "confirmTitle": "Sign in",
+      "confirmText": "Press the button to sign in. The link works once and for 15 minutes.",
+      "confirmFailed": "You could not be signed in. Try again.",
+      "askAgain": "Ask for a new link",
+      "again": "Send it again",
+      "againIn": "Send it again in {seconds} s"
     },
     "workspace": "Workspace"
   },

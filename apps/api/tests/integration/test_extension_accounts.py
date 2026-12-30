@@ -99,7 +99,7 @@ async def _follow_link(browser: AsyncClient, sessions: Sessions, token: str) -> 
             email="ben@example.com", token=token, expires_seconds=60
         )
         await session.commit()
-    return await browser.get("/api/v1/auth/magic-link/verify", params={"token": token})
+    return await browser.post("/api/v1/auth/magic-link/verify", json={"token": token})
 
 
 async def _all_told() -> None:
@@ -142,7 +142,7 @@ async def test_a_sign_in_link_tells_of_a_new_account_and_not_of_a_returning_one(
     for token in ("first", "second"):
         answer = await _follow_link(browser, sessions, token)
         await _all_told()
-        assert answer.status_code == 302
+        assert answer.status_code == 200
         assert "access_token=" in answer.headers.get("set-cookie", "")
         assert told == ["ben@example.com"]
 

@@ -8,7 +8,8 @@ import os
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("API_ACCESS_KEY", "dev-secret-key")
 os.environ.setdefault("ENABLE_JWT_AUTH", "true")
-# A stopping server waits 30 s for requests in flight. A test has none.
+# A key in the environment of the developer must not switch the challenge on.
+os.environ["TURNSTILE_SITE_KEY"] = os.environ["TURNSTILE_SECRET_KEY"] = ""
 # A test that starts the background thread must not delete the conversations and the
 # questions of the developer whose checkout it runs in.
 os.environ["CHAT_RETENTION_DAYS"] = "0"

@@ -30,6 +30,7 @@ from db.schemas import (
     UserResponse,
 )
 
+from .challenge import ask_challenge
 from .security import (
     _clear_auth_cookies,
     _get_client_info,
@@ -71,7 +72,7 @@ async def _send_verification_letter(session: AsyncSession, user: User, request: 
     status_code=status.HTTP_201_CREATED,
     summary="Register a new user",
     description="Create a new user account with email and password.",
-    dependencies=[auth_rate_limit(max_requests=3, window_seconds=60)],
+    dependencies=[auth_rate_limit(max_requests=3, window_seconds=60), ask_challenge()],
 )
 async def register(
     body: UserCreate,
@@ -510,7 +511,7 @@ async def verify_email(
     response_model=MessageResponse,
     summary="Resend verification email",
     description="Request a new email verification token.",
-    dependencies=[auth_rate_limit(max_requests=3, window_seconds=60)],
+    dependencies=[auth_rate_limit(max_requests=3, window_seconds=60), ask_challenge()],
 )
 async def resend_verification(
     body: dict[str, str],
@@ -549,7 +550,7 @@ async def resend_verification(
     response_model=MessageResponse,
     summary="Request password reset",
     description="Request a password reset email.",
-    dependencies=[auth_rate_limit(max_requests=3, window_seconds=60)],
+    dependencies=[auth_rate_limit(max_requests=3, window_seconds=60), ask_challenge()],
 )
 async def forgot_password(
     body: dict[str, str],

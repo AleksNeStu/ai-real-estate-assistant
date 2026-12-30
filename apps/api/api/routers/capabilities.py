@@ -42,6 +42,7 @@ from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.deps.auth import get_current_user_optional
+from api.routers.auth_jwt.challenge import challenge_site_key
 from config.settings import get_settings
 from core.oauth import registry
 from db.database import get_db
@@ -389,6 +390,8 @@ def build_capabilities(
                 and email_enabled
                 and browser_flow
             ),
+            # Set: the forms that send a letter show a challenge first.
+            "challenge_site_key": challenge_site_key(settings),
         },
         "email": {
             # False means a dummy service is in place: nothing is ever sent.

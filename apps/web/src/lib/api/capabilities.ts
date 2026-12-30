@@ -27,6 +27,8 @@ export interface DeploymentCapabilities {
     };
     /** Passwordless sign-in by an e-mailed link; only with a real mail transport. */
     magic_link?: boolean;
+    /** Set: the forms that send a letter ask for a solved challenge. */
+    challenge_site_key?: string | null;
   };
   email: {
     /** False means a dummy mail service is in place — nothing is ever sent. */

@@ -452,6 +452,7 @@ GET /auth/oauth/callback
 GET /auth/oauth/{provider}
 POST /auth/magic-link
 GET /auth/magic-link/verify
+POST /auth/magic-link/verify
 GET /auth/sessions
 DELETE /auth/sessions
 DELETE /auth/sessions/{session_id}

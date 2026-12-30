@@ -112,7 +112,8 @@ describe('RegisterPage', () => {
       'password123',
       'John Doe',
       true,
-      'user'
+      'user',
+      undefined
     );
   });
 
@@ -149,6 +150,6 @@ describe('RegisterPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/en/workspace'));
-    expect(register).toHaveBeenCalledWith('anna@example.com', 'password123', '', true, 'agent');
+    expect(register).toHaveBeenCalledWith('anna@example.com', 'password123', '', true, 'agent', undefined);
   });
 });

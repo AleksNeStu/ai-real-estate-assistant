@@ -35,6 +35,8 @@ const FORWARDED_REQUEST_HEADERS = [
   // The double-submit half of the CSRF protection: the backend compares
   // this header with the csrf_token cookie, and both have to reach it.
   'x-csrf-token',
+  // The solved challenge of a form that sends a letter.
+  'cf-turnstile-response',
   // A visitor's own provider key and the provider it belongs to. The backend
   // answers on that account and keeps neither.
   'x-model-key',
@@ -215,6 +217,8 @@ async function proxyRequest(request: Request, context: ProxyContext): Promise<Re
     });
   }
 
+  // No limit here: the answer of the assistant is a stream that may write for
+  // minutes, and the API sets the limits of its own work.
   const backendResponse = await fetch(backendUrl, init);
 
   const responseHeaders = new Headers();

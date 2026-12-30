@@ -29,6 +29,16 @@ class AccessAuthFields(BaseModel):
         default_factory=lambda: int(os.getenv("API_RATE_LIMIT_RPM", "600"))
     )
 
+    # An optional challenge against bots (Cloudflare Turnstile) on the routes
+    # that mail a typed address. Both keys or nothing: without them the routes
+    # work as before.
+    turnstile_site_key: str = Field(
+        default_factory=lambda: os.getenv("TURNSTILE_SITE_KEY", "").strip()
+    )
+    turnstile_secret_key: str = Field(
+        default_factory=lambda: os.getenv("TURNSTILE_SECRET_KEY", "").strip()
+    )
+
     # Filter preset limits
     max_filter_presets_per_user: int = Field(
         default=20,

@@ -372,13 +372,23 @@ existing account first.
 
 ### Sign-in by e-mail link
 
-`POST /api/v1/auth/magic-link` e-mails a one-time link; `GET
-/api/v1/auth/magic-link/verify?token=` signs in with it. The link is stored as
+`POST /api/v1/auth/magic-link` e-mails a one-time link to the page
+`/auth/magic-link`. Opening it does nothing, because mail scanners open every
+link of a letter; its button sends the token to `POST
+/api/v1/auth/magic-link/verify`, which signs in. The link is stored as
 a keyed hash (`magic_link_tokens`), works once (one conditional UPDATE),
 expires in 15 minutes, and an address gets at most three links per 15
 minutes. The request answers the same sentence for every address. It exists
 only where a real mail transport is configured, and
 `capabilities.auth.magic_link` says so.
+
+### Challenge against bots
+
+With `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` set (Cloudflare Turnstile),
+registration, the sign-in link, the password reset and a new confirmation letter
+ask for a solved challenge before anything is written or sent. Without both keys
+nothing changes. An outage of the provider lets people in. The widget has to
+allow every domain the deployment serves.
 
 ### OAuth Configuration
 

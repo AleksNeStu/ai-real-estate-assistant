@@ -79,7 +79,7 @@ def _client(db_session, *, email_enabled: bool = True) -> AsyncClient:
 
 def _token(link: str) -> str:
     url = urlparse(link)
-    assert f"{url.scheme}://{url.netloc}{url.path}" == (f"{FRONTEND}/api/v1/auth/magic-link/verify")
+    assert f"{url.scheme}://{url.netloc}{url.path}" == (f"{FRONTEND}/auth/magic-link")
     return parse_qs(url.query)["token"][0]
 
 
@@ -94,17 +94,21 @@ async def test_the_link_signs_in_once_and_creates_a_verified_account(db_session,
         stored = (await db_session.execute(select(MagicLinkToken))).scalar_one()
         assert stored.token_hash != token
 
-        first = await client.get("/api/v1/auth/magic-link/verify", params={"token": token})
-        assert first.status_code == 302
-        assert first.headers["location"] == f"{FRONTEND}/auth/oauth/callback"
+        # A mail scanner opens every link of a letter before the person does.
+        scanner = await client.get("/api/v1/auth/magic-link/verify", params={"token": token})
+        assert scanner.status_code == 302
+        assert scanner.headers["location"] == f"{FRONTEND}/auth/magic-link?token={token}"
+        assert "access_token=" not in scanner.headers.get("set-cookie", "")
+
+        first = await client.post("/api/v1/auth/magic-link/verify", json={"token": token})
+        assert first.status_code == 200
         assert "access_token=" in first.headers.get("set-cookie", "")
 
         user = (await db_session.execute(select(User))).scalar_one()
         assert (user.email, user.is_verified) == ("new@example.com", True)
 
-        again = await client.get("/api/v1/auth/magic-link/verify", params={"token": token})
-        assert again.status_code == 302
-        assert parse_qs(urlparse(again.headers["location"]).query)["error"] == ["link_invalid"]
+        again = await client.post("/api/v1/auth/magic-link/verify", json={"token": token})
+        assert (again.status_code, again.json()["detail"]) == (400, "link_invalid")
         assert "access_token=" not in again.headers.get("set-cookie", "")
 
 
@@ -118,8 +122,8 @@ async def test_an_expired_link_does_not_sign_in(db_session, outbox):
         )
         await db_session.commit()
 
-        response = await client.get("/api/v1/auth/magic-link/verify", params={"token": token})
-        assert parse_qs(urlparse(response.headers["location"]).query)["error"] == ["link_invalid"]
+        response = await client.post("/api/v1/auth/magic-link/verify", json={"token": token})
+        assert (response.status_code, response.json()["detail"]) == (400, "link_invalid")
 
 
 @pytest.mark.asyncio
@@ -147,7 +151,7 @@ async def test_without_a_mail_transport_there_is_no_magic_link(db_session, outbo
 @pytest.mark.asyncio
 async def test_a_forged_token_is_refused(db_session, outbox):
     async with _client(db_session) as client:
-        response = await client.get(
-            "/api/v1/auth/magic-link/verify", params={"token": "not-a-token"}
+        response = await client.post(
+            "/api/v1/auth/magic-link/verify", json={"token": "not-a-token"}
         )
-    assert parse_qs(urlparse(response.headers["location"]).query)["error"] == ["link_invalid"]
+    assert (response.status_code, response.json()["detail"]) == (400, "link_invalid")

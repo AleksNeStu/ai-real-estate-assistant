@@ -8,6 +8,7 @@ import { Loader2, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AuthCard, AuthField, AuthHeading, AuthLinks, AuthNote, AuthStatus } from '@/components/auth/auth-shell';
+import { useChallenge } from '@/components/auth/challenge';
 import { useCapabilities } from '@/hooks/useCapabilities';
 import { forgotPassword } from '@/lib/auth';
 import { useIsDemo } from '@/lib/deployment';
@@ -18,6 +19,7 @@ export default function ForgotPasswordPage() {
   const { capabilities } = useCapabilities();
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
+  const { challenge, solve } = useChallenge();
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +39,7 @@ export default function ForgotPasswordPage() {
     setError(null);
 
     try {
-      await forgotPassword(email);
+      await forgotPassword(email, await solve());
       setIsSuccess(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('errors.resetEmailFailed'));
@@ -110,6 +112,7 @@ export default function ForgotPasswordPage() {
             onChange={(e) => setEmail(e.target.value)}
           />
         </AuthField>
+        {challenge}
         <Button size="lg" className="mt-1 w-full px-4" type="submit" disabled={isLoading || !email}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {t('forgotPassword.submit')}

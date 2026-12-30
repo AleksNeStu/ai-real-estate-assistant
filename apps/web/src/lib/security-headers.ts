@@ -73,6 +73,8 @@ export function securityHeaders({
           // The measurement beacon (Cloudflare Web Analytics). It is
           // cookieless and third-party requests are otherwise not allowed.
           'https://static.cloudflareinsights.com',
+          // The optional challenge on the forms that send a letter.
+          'https://challenges.cloudflare.com',
         ],
         'style-src': ["'self'", "'unsafe-inline'"],
         'img-src': ["'self'", 'data:', 'https:', 'blob:'],
@@ -99,7 +101,7 @@ export function securityHeaders({
         ],
         // MapLibre runs its tile worker from a blob URL.
         'worker-src': ["'self'", 'blob:'],
-        'frame-src': ["'none'"],
+        'frame-src': ['https://challenges.cloudflare.com'],
         'object-src': ["'none'"],
         'base-uri': ["'self'"],
         'form-action': ["'self'"],

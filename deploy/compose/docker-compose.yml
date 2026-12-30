@@ -140,6 +140,9 @@ services:
       - LINKEDIN_CLIENT_SECRET=${LINKEDIN_CLIENT_SECRET:-}
       # Passwordless sign-in; needs a real mail transport (SMTP_*)
       - AUTH_MAGIC_LINK_ENABLED=${AUTH_MAGIC_LINK_ENABLED:-false}
+      # A challenge on the forms that send a letter; both keys or nothing
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
       - FRONTEND_URL=${FRONTEND_URL:-}
       # Auto-seed on startup (set to "true" for fresh dev/demo data)
       - SEED_ON_STARTUP=${SEED_ON_STARTUP:-false}

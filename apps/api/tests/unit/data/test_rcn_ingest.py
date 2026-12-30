@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import func, select
@@ -294,7 +295,7 @@ class TestTheCommandLine:
     async def test_it_refreshes_and_reports(self, monkeypatch, capsys):
         @asynccontextmanager
         async def _db_context():
-            yield object()
+            yield SimpleNamespace(dialect=SimpleNamespace(name="sqlite"))
 
         async def _refresh(
             session, voivodeships=None, since=None, cache_dir=None, force_download=False
@@ -323,7 +324,7 @@ class TestTheCommandLine:
     ):
         @asynccontextmanager
         async def _db_context():
-            yield object()
+            yield SimpleNamespace(dialect=SimpleNamespace(name="sqlite"))
 
         async def _refresh(*args, **kwargs):
             return [rcn_ingest.IngestReport("12", 0, 0, 0, "https://example.invalid", **trouble)]

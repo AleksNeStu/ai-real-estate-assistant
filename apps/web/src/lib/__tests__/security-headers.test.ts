@@ -39,7 +39,7 @@ describe('With no page to be framed', () => {
   it('is the same list in production', () => {
     expect(securityHeaders(PRODUCTION)).toEqual(
       rules(
-        "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https://api.example.org/v1 https://example.org https://fcm.googleapis.com https://updates.push.services.mozilla.com https://*.push.apple.com https://sentry.io https://*.ingest.sentry.io https://cloudflareinsights.com https://tiles.openfreemap.org; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests ",
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https://api.example.org/v1 https://example.org https://fcm.googleapis.com https://updates.push.services.mozilla.com https://*.push.apple.com https://sentry.io https://*.ingest.sentry.io https://cloudflareinsights.com https://tiles.openfreemap.org; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests ",
         {
           key: 'Strict-Transport-Security',
           value: 'max-age=31536000; includeSubDomains; preload',
@@ -51,7 +51,7 @@ describe('With no page to be framed', () => {
   it('is the same list in production over plain HTTP, with the API on the same origin', () => {
     expect(securityHeaders({ ...PRODUCTION, forceHttps: false, apiUrl: '/api/v1' })).toEqual(
       rules(
-        "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https://example.org https://fcm.googleapis.com https://updates.push.services.mozilla.com https://*.push.apple.com https://sentry.io https://*.ingest.sentry.io https://cloudflareinsights.com https://tiles.openfreemap.org; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https://example.org https://fcm.googleapis.com https://updates.push.services.mozilla.com https://*.push.apple.com https://sentry.io https://*.ingest.sentry.io https://cloudflareinsights.com https://tiles.openfreemap.org; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
       )
     );
   });

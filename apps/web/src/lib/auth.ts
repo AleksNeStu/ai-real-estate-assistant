@@ -82,6 +82,11 @@ function buildAuthHeaders(): Record<string, string> {
   };
 }
 
+/** The headers of a request that sends a letter: with the solved challenge, where one is asked for. */
+function letterHeaders(challenge?: string): Record<string, string> {
+  return { ...buildAuthHeaders(), ...(challenge ? { 'cf-turnstile-response': challenge } : {}) };
+}
+
 /**
  * Handle API response with proper error handling.
  */
@@ -159,11 +164,12 @@ export async function register(
   password: string,
   fullName?: string,
   consentGiven = false,
-  role: SignUpRole = 'user'
+  role: SignUpRole = 'user',
+  challenge?: string
 ): Promise<AuthResponse> {
   const response = await fetch(`${getAuthApiUrl()}/auth/register`, {
     method: 'POST',
-    headers: buildAuthHeaders(),
+    headers: letterHeaders(challenge),
     body: JSON.stringify({
       email,
       password,
@@ -235,10 +241,13 @@ export async function getCurrentUser(): Promise<User> {
  * @param email - User email address
  * @returns Message confirming email was sent (or not revealing if user exists)
  */
-export async function forgotPassword(email: string): Promise<MessageResponse> {
+export async function forgotPassword(
+  email: string,
+  challenge?: string
+): Promise<MessageResponse> {
   const response = await fetch(`${getAuthApiUrl()}/auth/forgot-password`, {
     method: 'POST',
-    headers: buildAuthHeaders(),
+    headers: letterHeaders(challenge),
     body: JSON.stringify({ email }),
     credentials: 'include',
   });
@@ -249,15 +258,34 @@ export async function forgotPassword(email: string): Promise<MessageResponse> {
 /**
  * E-mail a one-time sign-in link. The answer is the same for every address.
  */
-export async function requestMagicLink(email: string): Promise<MessageResponse> {
+export async function requestMagicLink(
+  email: string,
+  challenge?: string
+): Promise<MessageResponse> {
   const response = await fetch(`${getAuthApiUrl()}/auth/magic-link`, {
     method: 'POST',
-    headers: buildAuthHeaders(),
+    headers: letterHeaders(challenge),
     body: JSON.stringify({ email }),
     credentials: 'include',
   });
 
   return handleAuthResponse<MessageResponse>(response);
+}
+
+/**
+ * Sign in with the token of an e-mailed link. The session arrives as cookies.
+ */
+export async function signInWithLink(token: string): Promise<MessageResponse> {
+  const response = await fetch(`${getAuthApiUrl()}/auth/magic-link/verify`, {
+    method: 'POST',
+    headers: buildAuthHeaders(),
+    body: JSON.stringify({ token }),
+    credentials: 'include',
+  });
+
+  const answer = await handleAuthResponse<MessageResponse>(response);
+  noteRenewal();
+  return answer;
 }
 
 /**
@@ -304,10 +332,13 @@ export async function verifyEmail(token: string): Promise<MessageResponse> {
  * @param email - User email address
  * @returns Message confirming email was sent (or not revealing if user exists)
  */
-export async function resendVerificationEmail(email: string): Promise<MessageResponse> {
+export async function resendVerificationEmail(
+  email: string,
+  challenge?: string
+): Promise<MessageResponse> {
   const response = await fetch(`${getAuthApiUrl()}/auth/resend-verification`, {
     method: 'POST',
-    headers: buildAuthHeaders(),
+    headers: letterHeaders(challenge),
     body: JSON.stringify({ email }),
     credentials: 'include',
   });
