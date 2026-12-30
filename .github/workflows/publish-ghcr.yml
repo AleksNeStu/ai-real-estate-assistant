@@ -247,6 +247,7 @@ jobs:
           # setting and one release - not an edit in the source tree.
           build-args: |
             NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL }}
+            DEPLOYMENT_ID=${{ github.sha }}
           cache-from: type=gha,scope=frontend-${{ env.PLATFORM_PAIR }}
           cache-to: type=gha,mode=max,scope=frontend-${{ env.PLATFORM_PAIR }}
 

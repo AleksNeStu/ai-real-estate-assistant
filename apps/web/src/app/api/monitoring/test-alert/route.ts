@@ -29,6 +29,7 @@ export async function POST(request: NextRequest) {
   const response = await fetch(url, {
     method: 'POST',
     headers,
+    signal: AbortSignal.timeout(10_000),
   });
 
   const data = await response.json();

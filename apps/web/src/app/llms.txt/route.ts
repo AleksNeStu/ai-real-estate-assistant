@@ -53,6 +53,7 @@ async function catalogueStats(): Promise<
     const response = await fetch(`${serverApiUrl()}/catalogue/stats`, {
       headers: { Accept: 'application/json' },
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) return null;
     const data = (await response.json()) as {
@@ -81,6 +82,7 @@ async function catalogueSection(): Promise<string> {
     const response = await fetch(`${serverApiUrl()}/properties?limit=5`, {
       headers: { Accept: 'application/json' },
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) return empty;
 

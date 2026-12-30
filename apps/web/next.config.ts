@@ -51,6 +51,9 @@ const nextConfig: NextConfig = {
   // pages wait for the same data anyway.
   htmlLimitedBots: /.*/,
   output: 'standalone',
+  // A tab older than the last release loads the page anew on its next
+  // navigation instead of asking for files that are gone.
+  ...(process.env.DEPLOYMENT_ID ? { deploymentId: process.env.DEPLOYMENT_ID } : {}),
   turbopack: {
     root: turbopackRoot,
   },

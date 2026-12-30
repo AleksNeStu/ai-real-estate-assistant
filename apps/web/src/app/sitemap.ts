@@ -72,6 +72,7 @@ async function fetchCatalogue(limit: number): Promise<CatalogueEntry[]> {
     const response = await fetch(`${serverApiUrl()}/properties?limit=${limit}`, {
       headers: { Accept: 'application/json' },
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) return [];
     const data = (await response.json()) as {

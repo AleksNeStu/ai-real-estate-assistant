@@ -62,6 +62,7 @@ export async function readServerProperty(propertyId: string): Promise<ServerProp
         // The catalogue of a deployment changes; a page that names one listing
         // may be asked for again long after it was rendered.
         next: { revalidate: 300 },
+        signal: AbortSignal.timeout(10_000),
       },
     );
     if (response.status === 404) return { status: 'missing' };
@@ -87,6 +88,7 @@ async function readShared<T>(
     const response = await fetch(`${serverApiUrl()}/${what}/shared/${encodeURIComponent(token)}`, {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
+      signal: AbortSignal.timeout(10_000),
     });
     if (response.status === 404) return 'missing';
     return response.ok ? ((await response.json()) as T) : 'unreachable';
@@ -158,7 +160,11 @@ export async function fetchServerRelated(
   try {
     const response = await fetch(
       `${serverApiUrl()}/properties/${encodeURIComponent(propertyId)}/related?limit=${limit}`,
-      { headers: { Accept: 'application/json' }, next: { revalidate: 300 } },
+      {
+        headers: { Accept: 'application/json' },
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(10_000),
+      },
     );
     if (!response.ok) return [];
     const data = (await response.json()) as { properties?: Property[] };
@@ -229,6 +235,7 @@ export async function fetchServerValuation(
   try {
     const response = await fetch(`${serverApiUrl()}/tools/valuation`, {
       method: 'POST',
+      signal: AbortSignal.timeout(30_000),
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
@@ -287,6 +294,7 @@ async function readPlaceCatalogue(): Promise<PlaceCatalogue | null> {
     const response = await fetch(`${serverApiUrl()}/places`, {
       headers: readHeaders(),
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) return null;
     const data = (await response.json()) as PlaceCatalogue;
@@ -324,6 +332,7 @@ export async function fetchServerPlaceFigures(
     // The register moves, but a page that is asked for again a minute
     // later does not need a different answer.
     next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(10_000),
   });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`The register answered ${response.status}`);

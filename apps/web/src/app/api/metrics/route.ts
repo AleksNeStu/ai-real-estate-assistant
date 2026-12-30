@@ -20,7 +20,7 @@ export async function GET(_request: NextRequest) {
     headers.set('X-API-Key', apiKey);
   }
 
-  const response = await fetch(url, { headers });
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
 
   const text = await response.text();
   return new NextResponse(text, {

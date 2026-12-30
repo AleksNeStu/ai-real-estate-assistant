@@ -1,10 +1,12 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { pageShellClass } from '@/components/ui/page-shell';
+import { reloadForNewBuild } from '@/lib/stale-build';
 import { cn } from '@/lib/utils';
 
 /**
@@ -28,6 +30,11 @@ export default function Error({
   reset: () => void;
 }) {
   const t = useTranslations('designStates');
+
+  // A tab from before the last release: load it anew instead of an apology.
+  useEffect(() => {
+    reloadForNewBuild(error);
+  }, [error]);
 
   return (
     <div className={cn(pageShellClass('page', true), 'items-start gap-5 pt-24')}>

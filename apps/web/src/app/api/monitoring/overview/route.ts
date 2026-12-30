@@ -20,7 +20,11 @@ async function proxyRequest(request: NextRequest): Promise<Response> {
   }
 
   try {
-    const response = await fetch(targetUrl, { method: 'GET', headers });
+    const response = await fetch(targetUrl, {
+      method: 'GET',
+      headers,
+      signal: AbortSignal.timeout(10_000),
+    });
 
     return new Response(response.body, {
       status: response.status,
