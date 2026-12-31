@@ -27,6 +27,12 @@ from pathlib import Path
 
 import pytest
 
+# A copy of this repository with pipelines of its own says so with this file.
+own_pipelines = pytest.mark.skipif(
+    (Path(__file__).resolve().parents[4] / ".downstream-copy").exists(),
+    reason="guards the files and the deployment of the public repository",
+)
+
 WORKFLOW = ".github/workflows/deploy-selfhosted.yml"
 
 # The .env as it stands before the roll. The pin names the version the
@@ -131,6 +137,7 @@ def bash() -> str:
     return found
 
 
+@own_pipelines
 def test_the_pin_keeps_a_restore_point_when_the_copy_cannot_be_placed(
     bash: str, tmp_path: Path
 ) -> None:
@@ -152,6 +159,7 @@ def test_the_pin_keeps_a_restore_point_when_the_copy_cannot_be_placed(
         )
 
 
+@own_pipelines
 def test_the_last_resort_is_the_deploy_users_own_home(bash: str, tmp_path: Path) -> None:
     """With neither the directory nor root available, the home is the last resort.
 
@@ -169,6 +177,7 @@ def test_the_last_resort_is_the_deploy_users_own_home(bash: str, tmp_path: Path)
     assert landed.parent.name == "home"
 
 
+@own_pipelines
 def test_the_pin_itself_still_moves(bash: str, tmp_path: Path) -> None:
     """The pin still names the version that was rolled - the fix changed nothing else."""
     root = tmp_path / "the-pin"

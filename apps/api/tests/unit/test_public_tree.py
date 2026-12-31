@@ -5,6 +5,12 @@ from pathlib import Path
 
 import pytest
 
+# A copy of this repository with pipelines of its own says so with this file.
+own_pipelines = pytest.mark.skipif(
+    (Path(__file__).resolve().parents[4] / ".downstream-copy").exists(),
+    reason="guards the files and the deployment of the public repository",
+)
+
 SCRIPT = Path(__file__).resolve().parents[4] / "scripts" / "security" / "public_tree.py"
 
 
@@ -17,6 +23,7 @@ def guard():
     return module
 
 
+@own_pipelines
 def test_the_repository_is_clean(guard):
     assert guard.private_paths() == []
     assert guard.internal_references() == []

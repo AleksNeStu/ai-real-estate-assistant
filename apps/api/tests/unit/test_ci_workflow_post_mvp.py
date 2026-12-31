@@ -24,6 +24,14 @@ import re
 import subprocess
 from pathlib import Path
 
+import pytest
+
+# A copy of this repository with pipelines of its own says so with this file.
+own_pipelines = pytest.mark.skipif(
+    (Path(__file__).resolve().parents[4] / ".downstream-copy").exists(),
+    reason="guards the files and the deployment of the public repository",
+)
+
 # The deployment files that are public on purpose: a server the visitor owns.
 SELFHOSTED_WORKFLOW = ".github/workflows/deploy-selfhosted.yml"
 SELFHOSTED_COMPOSE = "deploy/docker-compose.selfhosted.yml"
@@ -121,18 +129,21 @@ def test_ci_workflow_has_no_mvp_disable_flag() -> None:
     assert "CI disabled notice" not in text
 
 
+@own_pipelines
 def test_public_repo_has_the_deploy_pipeline() -> None:
     """The pipeline a visitor reads about must actually be in the tree."""
     assert (_repo_root() / SELFHOSTED_WORKFLOW).exists()
     assert (_repo_root() / SELFHOSTED_COMPOSE).exists()
 
 
+@own_pipelines
 def test_public_repo_workflow_set_is_the_expected_one() -> None:
     """Exactly the workflows a public demo needs, and the deploy among them."""
     present = {path.name for path in (_repo_root() / ".github" / "workflows").glob("*.yml")}
     assert present == EXPECTED_WORKFLOWS
 
 
+@own_pipelines
 def test_deploy_files_carry_no_credential_value() -> None:
     """The deploy pipeline reads its credentials; it never carries them."""
     for relative in (SELFHOSTED_WORKFLOW, SELFHOSTED_COMPOSE):
@@ -141,6 +152,7 @@ def test_deploy_files_carry_no_credential_value() -> None:
             assert not pattern.search(text), f"{relative} carries a credential value"
 
 
+@own_pipelines
 def test_selfhosted_workflow_is_generic_and_guarded() -> None:
     """The deployment target stays generic.
 
@@ -181,6 +193,7 @@ def test_selfhosted_workflow_is_generic_and_guarded() -> None:
     assert "sha256sum -c -" in text
 
 
+@own_pipelines
 def test_public_tree_names_no_foreign_infrastructure() -> None:
     """This repository deploys its own demo and describes nobody else's fleet."""
     offenders: list[str] = []
@@ -193,6 +206,7 @@ def test_public_tree_names_no_foreign_infrastructure() -> None:
     )
 
 
+@own_pipelines
 def test_public_tree_carries_no_personal_path() -> None:
     """No path from the machine that wrote the repository is published."""
     offenders: list[str] = []

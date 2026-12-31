@@ -109,8 +109,9 @@ class TestMoonshotProvider:
         model = provider.get_model_info("invalid-model-id")
         assert model is None
 
-    def test_create_model_raises_error_without_api_key(self):
+    def test_create_model_raises_error_without_api_key(self, monkeypatch):
         """Test that create_model raises error without API key."""
+        monkeypatch.delenv("MOONSHOT_API_KEY", raising=False)
         provider = MoonshotProvider(config={})
 
         with pytest.raises(RuntimeError) as exc_info:
@@ -127,8 +128,9 @@ class TestMoonshotProvider:
 
         assert "not available" in str(exc_info.value)
 
-    def test_validate_connection_fails_without_api_key(self):
+    def test_validate_connection_fails_without_api_key(self, monkeypatch):
         """Test that validate_connection fails without API key."""
+        monkeypatch.delenv("MOONSHOT_API_KEY", raising=False)
         provider = MoonshotProvider(config={})
         is_valid, error = provider.validate_connection()
 

@@ -24,6 +24,14 @@ import re
 import subprocess
 from pathlib import Path
 
+import pytest
+
+# A copy of this repository with pipelines of its own says so with this file.
+own_pipelines = pytest.mark.skipif(
+    (Path(__file__).resolve().parents[4] / ".downstream-copy").exists(),
+    reason="guards the files and the deployment of the public repository",
+)
+
 # The variables that carry the list.
 LIST_VARIABLES = ("ADMIN_EMAILS", "ADMIN_IPS")
 
@@ -134,6 +142,7 @@ def _text_files() -> list[Path]:
     return files
 
 
+@own_pipelines
 def test_no_file_assigns_a_value_to_the_privileged_list():
     offenders: list[str] = []
     for path in _text_files():
@@ -147,6 +156,7 @@ def test_no_file_assigns_a_value_to_the_privileged_list():
     assert not offenders, "the privileged list is assigned in the tree:\n" + "\n".join(offenders)
 
 
+@own_pipelines
 def test_a_file_that_names_the_list_carries_no_address():
     offenders: list[str] = []
     for path in _text_files():

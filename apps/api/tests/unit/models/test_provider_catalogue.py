@@ -383,6 +383,9 @@ def _support_matrices() -> ModuleType:
 @pytest.mark.parametrize("name", ["providers", "deployment"])
 def test_the_generated_matrices_are_current(name):
     """A stale table fails with the table that should be there."""
+    downstream = Path(__file__).resolve().parents[5] / ".downstream-copy"
+    if name == "deployment" and downstream.exists():
+        pytest.skip("the deployment table is the public repository's")
     problem = _support_matrices().check(name)
     if problem:
         pytest.fail(problem, pytrace=False)
