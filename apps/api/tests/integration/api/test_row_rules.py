@@ -9,8 +9,21 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 
-from db.models import Agency, AgencyMember, AgentProperty, Client, Shortlist, ShortlistItem, User
-from db.row_rules import RULES, act_for, install
+from db.models import (
+    Agency,
+    AgencyMember,
+    AgentAssignment,
+    AgentInquiry,
+    AgentProfile,
+    AgentProperty,
+    AuditLogEntry,
+    Client,
+    Lead,
+    Shortlist,
+    ShortlistItem,
+    User,
+)
+from db.row_rules import RULES, act_for, as_the_system, install
 
 from .whole_site import SERVER, open_database
 
@@ -153,8 +166,84 @@ async def test_an_ordinary_user_who_was_given_the_role_can_install_again(tmp_pat
             await session.execute(text("CREATE ROLE app_plain_probe NOLOGIN"))
             await session.execute(text("GRANT app_rows TO app_plain_probe"))
             await session.execute(text("GRANT ALL ON SCHEMA public TO app_plain_probe"))
-            for table in RULES:
+            for table in (*RULES, "audit_log_entries"):
                 await session.execute(text(f"ALTER TABLE {table} OWNER TO app_plain_probe"))
+            # The migrations of an installation run as this user, so the function is theirs too.
+            await session.execute(
+                text("ALTER FUNCTION audit_log_is_append_only() OWNER TO app_plain_probe")
+            )
             await session.execute(text("SET LOCAL ROLE app_plain_probe"))
             await (await session.connection()).run_sync(install)
             await session.rollback()
+
+
+async def test_a_lead_and_a_message_are_read_by_their_two_sides(tmp_path):
+    async with open_database(tmp_path) as sessions:
+        await _settle(sessions)
+        async with sessions() as session:
+            session.add(AgentProfile(id="profile-anna", user_id="anna"))
+            await session.commit()
+            session.add_all(
+                [
+                    Lead(id="assigned", visitor_id="v1", email="someone@example.com"),
+                    Lead(id="left-by-olaf", visitor_id="v2", email="Olaf@example.com"),
+                ]
+            )
+            session.add(
+                AgentInquiry(
+                    id="question",
+                    agent_id="profile-anna",
+                    user_id="zoe",
+                    name="Zoe",
+                    email="zoe@example.com",
+                    message="Is it free?",
+                    inquiry_type="general",
+                )
+            )
+            await session.commit()
+            session.add(AgentAssignment(lead_id="assigned", agent_id="anna", is_primary=True))
+            await session.commit()
+
+        for person, leads, messages in (
+            ("anna", {"assigned"}, {"question"}),
+            ("ben", set(), {"question"}),
+            ("zoe", set(), {"question"}),
+            ("olaf", {"left-by-olaf"}, set()),
+        ):
+            async with sessions() as session:
+                await act_for(session, person)
+                assert set(await session.scalars(select(Lead.id))) == leads, person
+                assert set(await session.scalars(select(AgentInquiry.id))) == messages, person
+
+
+async def test_the_audit_log_is_written_once(tmp_path):
+    async with open_database(tmp_path) as sessions:
+        async with sessions() as session:
+            session.add(
+                AuditLogEntry(
+                    id="entry", action="login", entry_hash="h", actor_email="a@example.com"
+                )
+            )
+            await session.commit()
+        async with sessions() as session:
+            # What erasing an account does.
+            await session.execute(text("UPDATE audit_log_entries SET actor_email = NULL"))
+            await session.commit()
+        for statement in (
+            "UPDATE audit_log_entries SET action = 'other'",
+            "UPDATE audit_log_entries SET actor_email = 'b@example.com'",
+            "DELETE FROM audit_log_entries",
+        ):
+            async with sessions() as session:
+                with pytest.raises(DBAPIError, match="append-only"):
+                    await session.execute(text(statement))
+
+
+async def test_the_application_may_read_past_a_person_and_then_is_that_person_again(tmp_path):
+    async with open_database(tmp_path) as sessions:
+        await _settle(sessions)
+        async with sessions() as session:
+            await act_for(session, "olaf")
+            async with as_the_system(session):
+                assert await _seen(session, Client) == set(PEOPLE)
+            assert await _seen(session, Client) == {"olaf"}

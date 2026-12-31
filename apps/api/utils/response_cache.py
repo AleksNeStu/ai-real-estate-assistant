@@ -26,6 +26,13 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T")
 
 
+def tenant_key(owner: str, *parts: object) -> str:
+    """The key of anything cached for one person: the owner comes first, so no two of them share an entry."""
+    if not owner:
+        raise ValueError("a cached entry of somebody needs its owner")
+    return ":".join([owner, *map(str, parts)])
+
+
 @dataclass
 class CacheConfig:
     """Configuration for response caching."""

@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from config.settings import get_settings
 from db.models import KnowledgeChunk
+from utils.response_cache import tenant_key
 
 # The cookie that recognises the browser of a visitor.
 VISITOR_COOKIE = "knowledge_visitor"
@@ -103,7 +104,7 @@ class KnowledgeStore:
         """Changes whenever the documents of the owner do."""
         query = select(func.count(), func.max(KnowledgeChunk.created_at)).where(self._mine())
         count, latest = (await self.session.execute(query)).one()
-        return f"{self.user_id or self.visitor}:{count}:{latest}"
+        return tenant_key(str(self.user_id or self.visitor), count, latest)
 
     async def clear(self) -> int:
         """Delete the documents of the owner. Returns how many chunks went."""
