@@ -3170,6 +3170,7 @@
         "noAnswerBody": "Fewer than five registered sales could be found for this address — too few to price it. The sales are listed; the estimate is withheld.",
         "notFoundTitle": "Valuation not found",
         "backToForm": "Value another address",
+        "failedBody": "The register could not be read just now. Try again in a minute.",
         "unknownBody": "The register gave fewer than five comparable sales for this address, so there is no price.",
         "unknownHint": "Check the spelling, with the Polish letters. {silent} of {counties} counties publish their sales without the town, and a flat there cannot be analysed."
       },

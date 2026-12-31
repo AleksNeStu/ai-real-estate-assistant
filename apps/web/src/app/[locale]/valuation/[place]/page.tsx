@@ -73,7 +73,7 @@ async function addressMetadata(locale: string, slug: string): Promise<Metadata> 
     };
   }
 
-  const valuation = await fetchServerValuation(subject);
+  const { valuation } = await readValuation(subject);
   const address = addressOf(subject, valuation);
 
   if (!valuation || typeof valuation.estimated_value !== 'number') {
@@ -122,6 +122,16 @@ async function addressMetadata(locale: string, slug: string): Promise<Metadata> 
   };
 }
 
+/** A register that cannot be read is said so on the page: it is not a place with too few sales. */
+async function readValuation(subject: ValuationSubject) {
+  try {
+    return { valuation: await fetchServerValuation(subject), failed: false };
+  } catch (error) {
+    console.error('The valuation of an address page failed:', error);
+    return { valuation: null, failed: true };
+  }
+}
+
 /** The address the way the register writes it, or the way the answer does. */
 function addressOf(subject: ValuationSubject, valuation: ValuationResponse | null): string {
   const named = valuation?.comparison_area ? [{ address: valuation.comparison_area }] : [];
@@ -156,7 +166,7 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
   if (!subject) notFound();
 
   const t = await getTranslations({ locale, namespace: 'pages.valuation' });
-  const valuation = await fetchServerValuation(subject);
+  const { valuation, failed } = await readValuation(subject);
   const url = absoluteUrl(`/${locale}/valuation/${place}`);
   const address = addressOf(subject, valuation);
 
@@ -199,7 +209,10 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
 
       <PageHeader
         title={t('page.heading', { address })}
-        description={basis ?? t(valuation ? 'page.noAnswerBody' : 'page.unknownBody')}
+        description={
+          basis ??
+          t(failed ? 'page.failedBody' : valuation ? 'page.noAnswerBody' : 'page.unknownBody')
+        }
         actions={<MonoAnnotation>{t('registerSource')}</MonoAnnotation>}
       />
 
@@ -218,12 +231,14 @@ export default async function ValuationRoute({ params }: ValuationRouteProps) {
         </>
       ) : (
         <>
-          <p className="m-0 max-w-measure text-app leading-5 text-muted-foreground">
-            {t('page.unknownHint', {
-              silent: metrics.accuracy.counties_without_town,
-              counties: metrics.accuracy.register_counties,
-            })}
-          </p>
+          {failed ? null : (
+            <p className="m-0 max-w-measure text-app leading-5 text-muted-foreground">
+              {t('page.unknownHint', {
+                silent: metrics.accuracy.counties_without_town,
+                counties: metrics.accuracy.register_counties,
+              })}
+            </p>
+          )}
           <AddressForm
             locale={locale}
             slot="valuation_again"

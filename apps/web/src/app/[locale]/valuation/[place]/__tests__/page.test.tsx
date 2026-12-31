@@ -226,4 +226,20 @@ describe('the page of a valuation', () => {
     const html = renderToStaticMarkup(rendered);
     expect(html).not.toContain('application/ld+json');
   });
+
+  it('says that the register could not be read, not that the sales are too few', async () => {
+    (serverApi.fetchServerValuation as jest.Mock).mockRejectedValue(new Error('503'));
+    const logged = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    const html = renderToStaticMarkup(
+      await ValuationRoute({
+        params: Promise.resolve({ locale: 'en', place: 'krakow~d_luga~55~x' }),
+      })
+    );
+
+    expect(html).toContain('page.failedBody');
+    expect(html).not.toContain('page.unknownHint');
+    expect(html).toContain('action="/en/valuation"');
+    logged.mockRestore();
+  });
 });

@@ -3170,6 +3170,7 @@
         "noAnswerBody": "Dla tego adresu znaleziono mniej niż pięć zarejestrowanych transakcji – za mało, by podać cenę. Transakcje są na liście, wyceny nie podajemy.",
         "notFoundTitle": "Nie znaleziono wyceny",
         "backToForm": "Wyceń inny adres",
+        "failedBody": "Nie udało się teraz odczytać rejestru. Spróbuj ponownie za minutę.",
         "unknownBody": "Rejestr podał dla tego adresu mniej niż pięć porównywalnych transakcji, więc nie podajemy ceny.",
         "unknownHint": "Sprawdź pisownię, z polskimi literami. {silent} z {counties} powiatów publikuje transakcje bez nazwy miejscowości i tam analiza nie jest możliwa."
       },
