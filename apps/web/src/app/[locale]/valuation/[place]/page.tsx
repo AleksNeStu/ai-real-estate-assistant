@@ -146,7 +146,14 @@ function addressOf(subject: ValuationSubject, valuation: ValuationResponse | nul
  */
 function comparedArea(subject: ValuationSubject, valuation: ValuationResponse): string | null {
   const asked = [subject.street, subject.city].filter(Boolean).join(', ');
-  if (valuation.comparison_area !== asked) return valuation.comparison_area ?? null;
+  const area = valuation.comparison_area;
+  if (area !== asked) {
+    // The register's own capitals and the link's lower-case town are spelled like the sales under them.
+    if (!area) return null;
+    const parts = area.split(', ');
+    const town = parts.pop() as string;
+    return addressOf({ city: town, street: parts.join(', ') || null }, valuation);
+  }
   const address = addressOf(subject, valuation);
   const street = address.split(', ')[0].toLowerCase();
   const onStreet = valuation.comparables.some((sale) =>

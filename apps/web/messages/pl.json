@@ -3209,6 +3209,7 @@
         "noCity": "W adresie brakuje miasta.",
         "thin": "Liczba znalezionych transakcji: {count}. To mało, więc cena jest przybliżona.",
         "tooFew": "Liczba znalezionych transakcji: {count}. To za mało, by podać cenę.",
+        "registerStreet": "W rejestrze ta ulica to {street}: liczymy sprzedaże z tej ulicy.",
         "noStreetSales": "W tym okresie nie sprzedano mieszkania przy tej ulicy, dlatego porównujemy z całym miastem.",
         "fewStreetSales": "Liczba transakcji przy tej ulicy: {count}. To za mało, dlatego porównujemy z całym miastem.",
         "similarSize": "Mieszkania o podobnej powierzchni, {band}.",

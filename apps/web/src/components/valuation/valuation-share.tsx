@@ -76,7 +76,7 @@ export function ValuationShare({
     <div className={['flex flex-col gap-2', className].filter(Boolean).join(' ')} data-testid="valuation-share">
       <span className="text-annot font-medium text-foreground">{t('link.title')}</span>
       <p className="text-annot leading-5 text-muted-foreground">{t('link.hint')}</p>
-      <code className="block overflow-x-auto rounded-md border border-border bg-muted/40 px-2.5 py-2 font-mono text-annot text-foreground">
+      <code className="block break-all rounded-md border border-border bg-muted/40 px-2.5 py-2 font-mono text-annot text-foreground">
         {url}
       </code>
       <div className="flex flex-wrap gap-2">

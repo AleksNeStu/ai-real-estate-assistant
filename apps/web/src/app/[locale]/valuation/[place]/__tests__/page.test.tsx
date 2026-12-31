@@ -242,4 +242,21 @@ describe('the page of a valuation', () => {
     expect(html).toContain('action="/en/valuation"');
     logged.mockRestore();
   });
+
+  it('spells a longer street of the register like its sales', async () => {
+    (serverApi.fetchServerValuation as jest.Mock).mockResolvedValue({
+      ...valuation,
+      comparison_area: 'JÓZEFA DIETLA, krakow',
+      comparables: [{ ...valuation.comparables[0], address: 'JÓZEFA DIETLA, 60, KRAKÓW' }],
+    });
+
+    const html = renderToStaticMarkup(
+      await ValuationRoute({
+        params: Promise.resolve({ locale: 'en', place: 'krakow~dietla~55~x' }),
+      })
+    );
+
+    expect(html).toContain('Józefa Dietla, Kraków');
+    expect(html).not.toContain('JÓZEFA DIETLA, krakow');
+  });
 });

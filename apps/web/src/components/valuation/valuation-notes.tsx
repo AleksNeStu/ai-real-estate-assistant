@@ -54,6 +54,11 @@ const NOTES: Array<[shape: RegExp, key: string | null, ...names: string[]]> = [
     'fewStreetSales',
     'count',
   ],
+  [
+    /^The register calls this street (.+): its sales are the ones counted\.$/,
+    'registerStreet',
+    'street',
+  ],
   [/^Flats of a similar size \((.+)\)\.$/, 'similarSize', 'band'],
   [
     /^Not enough flats of a similar size were sold on the comparison area — the comparison widened to every size\.$/,

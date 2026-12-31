@@ -3209,6 +3209,7 @@
         "noCity": "The address does not name a city.",
         "thin": "Only {count, plural, one {# sale was} other {# sales were}} found, so the price is a rough one.",
         "tooFew": "Only {count, plural, one {# registered sale was} other {# registered sales were}} found. That is too few for a price.",
+        "registerStreet": "In the register this street is {street}: its sales are the ones counted.",
         "noStreetSales": "No flat was sold on this street in that time, so the comparison is the whole city.",
         "fewStreetSales": "Only {count, plural, one {# sale} other {# sales}} on this street, so the comparison is the whole city.",
         "similarSize": "Flats of a similar size, {band}.",

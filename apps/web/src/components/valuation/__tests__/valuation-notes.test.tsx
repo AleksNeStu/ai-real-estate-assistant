@@ -69,3 +69,9 @@ describe('the notes under a price', () => {
     ]);
   });
 });
+
+it('translates the note about the name the register has for a street', () => {
+  expect(
+    readNote('The register calls this street JÓZEFA DIETLA: its sales are the ones counted.')
+  ).toEqual({ key: 'registerStreet', values: { street: 'JÓZEFA DIETLA' } });
+});
