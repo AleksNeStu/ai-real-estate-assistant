@@ -95,37 +95,46 @@ def protect(connection: Connection, table: str, rule: str, also_read: str | None
 
 
 def install(connection: Connection) -> None:
-    """Create the role, give it what the application may do, and protect the tables. Safe to run again."""
+    """Create the role, give it what the application may do, and protect the tables. Safe to run again.
+
+    A database user that may not create roles gets the rules without the role. Its administrator creates it
+    once (`CREATE ROLE app_rows NOLOGIN; GRANT app_rows TO <the user>;`) with the same grants as below.
+    """
     if connection.dialect.name != "postgresql":
         return
     may_create = connection.scalar(
         text("SELECT rolsuper OR rolcreaterole FROM pg_roles WHERE rolname = current_user")
     )
-    exists = connection.scalar(text("SELECT 1 FROM pg_roles WHERE rolname = :role"), {"role": ROLE})
-    if not exists and not may_create:
+    if may_create:
+        # The role belongs to the whole server: another database may be creating it right now.
+        connection.execute(
+            text(
+                f"DO $$ BEGIN CREATE ROLE {ROLE} NOLOGIN;"
+                " EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL; END $$"
+            )
+        )
+    member = connection.scalar(
+        text("SELECT pg_has_role(current_user, oid, 'MEMBER') FROM pg_roles WHERE rolname = :role"),
+        {"role": ROLE},
+    )
+    if not member and not may_create:
         logger.warning(
-            "The database user may not create the role %s, so the database does not keep workspaces apart.",
+            "The database user may not create or join the role %s, so the database does not keep"
+            " workspaces apart until its administrator does that.",
             ROLE,
         )
     else:
         schema = connection.scalar(text("SELECT quote_ident(current_schema())"))
-        if not exists:
-            # The role belongs to the whole server: another database may be creating it right now.
-            connection.execute(
-                text(
-                    f"DO $$ BEGIN CREATE ROLE {ROLE} NOLOGIN;"
-                    " EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL; END $$"
-                )
-            )
-        for statement in (
-            f"GRANT {ROLE} TO CURRENT_USER",
+        statements = [] if member else [f"GRANT {ROLE} TO CURRENT_USER"]
+        statements += [
             f"GRANT USAGE ON SCHEMA {schema} TO {ROLE}",
             f"GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {schema} TO {ROLE}",
             f"GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA {schema} TO {ROLE}",
             # What a later migration creates, here or in an extension.
             f"ALTER DEFAULT PRIVILEGES IN SCHEMA {schema} GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {ROLE}",
             f"ALTER DEFAULT PRIVILEGES IN SCHEMA {schema} GRANT USAGE, SELECT ON SEQUENCES TO {ROLE}",
-        ):
+        ]
+        for statement in statements:
             connection.execute(text(statement))
     for table, rule in RULES.items():
         protect(connection, table, rule, ALSO_READ.get(table))

@@ -10,7 +10,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 
 from db.models import Agency, AgencyMember, AgentProperty, Client, Shortlist, ShortlistItem, User
-from db.row_rules import RULES, act_for
+from db.row_rules import RULES, act_for, install
 
 from .whole_site import SERVER, open_database
 
@@ -142,4 +142,19 @@ async def test_an_owner_of_the_tables_that_is_no_superuser_keeps_working(tmp_pat
             ):
                 await session.execute(text(statement))
             assert await _seen(session, Client) == set(PEOPLE)
+            await session.rollback()
+
+
+async def test_an_ordinary_user_who_was_given_the_role_can_install_again(tmp_path):
+    """The application's user may not create roles; an administrator made the role and let it in."""
+    async with open_database(tmp_path) as sessions:
+        async with sessions() as session:
+            await session.execute(text("DROP ROLE IF EXISTS app_plain_probe"))
+            await session.execute(text("CREATE ROLE app_plain_probe NOLOGIN"))
+            await session.execute(text("GRANT app_rows TO app_plain_probe"))
+            await session.execute(text("GRANT ALL ON SCHEMA public TO app_plain_probe"))
+            for table in RULES:
+                await session.execute(text(f"ALTER TABLE {table} OWNER TO app_plain_probe"))
+            await session.execute(text("SET LOCAL ROLE app_plain_probe"))
+            await (await session.connection()).run_sync(install)
             await session.rollback()
