@@ -1,0 +1,20 @@
+# Findings with no fixed version. Each has a reason and a day it stops being ignored.
+vulnerabilities:
+  - id: CVE-2023-45853
+    statement: "zlib: Debian will not fix it; the affected minizip code is not built into the package"
+    expired_at: 2027-03-31
+  - id: CVE-2025-7458
+    statement: "libsqlite3: no fixed version in Debian bookworm"
+    expired_at: 2027-03-31
+  - id: CVE-2026-120506
+    statement: "orjson: no fixed release yet"
+    expired_at: 2027-03-31
+  - id: CVE-2026-143060
+    statement: "linux-libc-dev: kernel headers only, a container runs the kernel of its host"
+    expired_at: 2027-03-31
+  - id: CVE-2026-45829
+    statement: "chromadb: no fixed release; the application runs no ChromaDB server"
+    expired_at: 2027-03-31
+  - id: CVE-2026-45833
+    statement: "chromadb: no fixed release; the application runs no ChromaDB server"
+    expired_at: 2027-03-31
