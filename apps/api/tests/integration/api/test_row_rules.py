@@ -222,7 +222,7 @@ async def test_the_audit_log_is_written_once(tmp_path):
         async with sessions() as session:
             # The way the application writes: inserted, then sealed to the chain.
             for action in ("login", "logout"):
-                await AuditLogRepository(session).create(action=action, actor_email="a@example.com")
+                await AuditLogRepository(session).append(action=action, actor_email="a@example.com")
             await session.commit()
         async with sessions() as session:
             assert all((await session.scalars(select(AuditLogEntry.entry_hash))).all())
