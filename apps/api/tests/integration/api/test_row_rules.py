@@ -124,3 +124,22 @@ async def test_a_listing_on_one_s_own_list_is_read_and_not_written(tmp_path):
                 text("UPDATE agent_properties SET city = 'x' WHERE id = 'flat-anna'")
             )
             assert changed.rowcount == 0
+
+
+async def test_an_owner_of_the_tables_that_is_no_superuser_keeps_working(tmp_path):
+    """A managed database: the application's user owns the tables and FORCE holds for it too."""
+    async with open_database(tmp_path) as sessions:
+        await _settle(sessions)
+        async with sessions() as session:
+            for statement in (
+                "DROP ROLE IF EXISTS app_owner_probe",
+                "CREATE ROLE app_owner_probe NOLOGIN",
+                "GRANT app_rows TO app_owner_probe",
+                "ALTER TABLE clients OWNER TO app_owner_probe",
+                "DROP POLICY system_work ON clients",
+                "CREATE POLICY system_work ON clients TO app_owner_probe USING (true) WITH CHECK (true)",
+                "SET LOCAL ROLE app_owner_probe",
+            ):
+                await session.execute(text(statement))
+            assert await _seen(session, Client) == set(PEOPLE)
+            await session.rollback()

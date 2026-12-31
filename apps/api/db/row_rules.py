@@ -21,23 +21,31 @@ logger = logging.getLogger(__name__)
 ROLE = "app_rows"
 PERSON = "app.user_id"
 
-_ME = f"current_setting('{PERSON}', true)"
+# Nobody named is nobody's row: an empty setting is no person.
+_ME = f"NULLIF(current_setting('{PERSON}', true), '')"
 
-# Mine, and nobody else's.
-MINE = f"user_id = {_ME}"
 
-# Mine, or of somebody in my agency: what colleagues see of each other and an owner hands over.
-OF_MY_AGENCY = (
-    f"({MINE} OR user_id IN (SELECT theirs.user_id FROM agency_members AS mine"
-    " JOIN agency_members AS theirs ON theirs.agency_id = mine.agency_id"
-    f" WHERE mine.user_id = {_ME}))"
-)
+def mine(column: str = "user_id") -> str:
+    """Rows of the signed-in person, and nobody else's."""
+    return f"{column} = {_ME}"
+
+
+def of_my_agency(column: str = "user_id") -> str:
+    """Theirs, or of somebody in their agency: what colleagues see of each other and an owner hands over."""
+    return (
+        f"({mine(column)} OR {column} IN (SELECT theirs.user_id FROM agency_members AS mine"
+        " JOIN agency_members AS theirs ON theirs.agency_id = mine.agency_id"
+        f" WHERE mine.user_id = {_ME}))"
+    )
+
 
 # Which rows of which table a person may read and write. A photo goes with its listing: the subquery is
-# itself held to the rule of the listings.
+# itself held to the rule of the listings. What two sides share (enquiries, viewings, leads) has no rule here.
 RULES: dict[str, str] = {
-    "agent_properties": OF_MY_AGENCY,
+    "agent_properties": of_my_agency(),
     "agent_property_photos": "property_id IN (SELECT id FROM agent_properties)",
+    # A manager's figures are made of the colleagues' rows.
+    **dict.fromkeys(("agent_goals", "commissions", "deals"), of_my_agency("agent_id")),
     **dict.fromkeys(
         (
             "agent_brands",
@@ -50,18 +58,19 @@ RULES: dict[str, str] = {
             "documents",
             "favorites",
             "filter_presets",
+            "knowledge_chunks",
             "saved_searches",
             "shortlist_items",
             "shortlists",
             "signature_requests",
         ),
-        MINE,
+        mine(),
     ),
 }
 
 # Read, but never written: a colleague's listing already put on a list of mine stays on it after I leave the agency.
 ALSO_READ: dict[str, str] = {
-    "agent_properties": f"id IN (SELECT property_id FROM shortlist_items WHERE {MINE})",
+    "agent_properties": f"id IN (SELECT property_id FROM shortlist_items WHERE {mine()})",
 }
 
 
@@ -73,6 +82,10 @@ def protect(connection: Connection, table: str, rule: str, also_read: str | None
         f'ALTER TABLE "{table}" ENABLE ROW LEVEL SECURITY',
         f'DROP POLICY IF EXISTS keep_apart ON "{table}"',
         f'CREATE POLICY keep_apart ON "{table}" USING ({rule}) WITH CHECK ({rule})',
+        # The rules hold for the owner of the table too, so its own work is named and not silent.
+        f'ALTER TABLE "{table}" FORCE ROW LEVEL SECURITY',
+        f'DROP POLICY IF EXISTS system_work ON "{table}"',
+        f'CREATE POLICY system_work ON "{table}" TO CURRENT_USER USING (true) WITH CHECK (true)',
         f'DROP POLICY IF EXISTS also_read ON "{table}"',
     ]
     if also_read:

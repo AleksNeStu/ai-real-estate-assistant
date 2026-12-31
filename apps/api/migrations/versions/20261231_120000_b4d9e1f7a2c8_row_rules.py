@@ -20,7 +20,10 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    """The database keeps the workspaces apart. The previous release keeps working: it never takes the role."""
+    """The database keeps the workspaces apart: ENABLE and FORCE ROW LEVEL SECURITY, USING and WITH CHECK.
+
+    The previous release keeps working on this schema: its connection has a policy of its own.
+    """
     install(op.get_bind())
 
 
@@ -29,6 +32,7 @@ def downgrade() -> None:
     if op.get_bind().dialect.name != "postgresql":
         return
     for table in RULES:
-        op.execute(f'DROP POLICY IF EXISTS also_read ON "{table}"')
-        op.execute(f'DROP POLICY IF EXISTS keep_apart ON "{table}"')
+        for policy in ("also_read", "system_work", "keep_apart"):
+            op.execute(f'DROP POLICY IF EXISTS {policy} ON "{table}"')
+        op.execute(f'ALTER TABLE "{table}" NO FORCE ROW LEVEL SECURITY')
         op.execute(f'ALTER TABLE "{table}" DISABLE ROW LEVEL SECURITY')
