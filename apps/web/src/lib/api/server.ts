@@ -208,6 +208,9 @@ function readHeaders(): Record<string, string> {
  * endpoint answers 404 when it holds too few sales to price anything, and
  * that is a page without an estimate, not an error.
  *
+ * Every other failure throws, and is not remembered. It used to read as "too few
+ * sales" as well, so a refused key looked like an empty market.
+ *
  * The answer is held for a minute. A page reads it twice - once for its
  * metadata, once for its body - and the register does not move that fast;
  * without the hold the register would be read twice for one page view.
@@ -231,33 +234,31 @@ export async function fetchServerValuation(
     return memoised.value;
   }
 
-  let value: ValuationResponse | null = null;
-  try {
-    const response = await fetch(`${serverApiUrl()}/tools/valuation`, {
-      method: 'POST',
-      signal: AbortSignal.timeout(30_000),
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        ...(key ? { 'X-API-Key': key } : {}),
-      },
-      body: JSON.stringify({
-        city,
-        street: street || undefined,
-        area_sqm: subject.area_sqm ?? undefined,
-        rooms: subject.rooms ?? undefined,
-      }),
-      // The register is a moving target, but a page that is asked for again
-      // a minute later does not need a different answer.
-      cache: 'no-store',
-    });
-    if (response.ok) {
-      const data = (await response.json()) as ValuationResponse;
-      value = data && typeof data === 'object' ? data : null;
-    }
-  } catch {
-    value = null;
+  const response = await fetch(`${serverApiUrl()}/tools/valuation`, {
+    method: 'POST',
+    signal: AbortSignal.timeout(30_000),
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      ...(key ? { 'X-API-Key': key } : {}),
+    },
+    body: JSON.stringify({
+      city,
+      street: street || undefined,
+      area_sqm: subject.area_sqm ?? undefined,
+      rooms: subject.rooms ?? undefined,
+    }),
+    // The register is a moving target, but a page that is asked for again
+    // a minute later does not need a different answer.
+    cache: 'no-store',
+  });
+  // 422: the address of the page names an area or rooms no home has, and nothing is comparable to that.
+  const nothingToCompare = response.status === 404 || response.status === 422;
+  if (!response.ok && !nothingToCompare) {
+    throw new Error(`The valuation answered ${response.status}`);
   }
+  const data = nothingToCompare ? null : ((await response.json()) as ValuationResponse);
+  const value = data && typeof data === 'object' ? data : null;
 
   valuationMemo.set(memoKey, { at: Date.now(), value });
   // The memo is bounded: a public site can be asked about any address, and
