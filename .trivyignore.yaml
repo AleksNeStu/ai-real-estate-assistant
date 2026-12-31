@@ -18,3 +18,6 @@ vulnerabilities:
   - id: CVE-2026-45833
     statement: "chromadb: no fixed release; the application runs no ChromaDB server"
     expired_at: 2027-03-31
+  - id: CVE-2025-47273
+    statement: "setuptools 70.3.0 is only named in the list of what pip carries inside: its copy of pkg_resources, without the PackageIndex this is about"
+    expired_at: 2027-03-31
