@@ -18,8 +18,11 @@ export function reloadForNewBuild(
   error: unknown,
   page: Pick<Window, 'performance' | 'location'> = window
 ): boolean {
-  const [visit] = page.performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-  if (!isMissingBuildFile(error) || !visit || visit.type === 'reload') return false;
+  if (!isMissingBuildFile(error)) return false;
+  // An error page must not fail itself: a browser that cannot say how the page was opened shows the error.
+  const [visit] = (page.performance.getEntriesByType?.('navigation') ??
+    []) as PerformanceNavigationTiming[];
+  if (!visit || visit.type === 'reload') return false;
   page.location.reload();
   return true;
 }

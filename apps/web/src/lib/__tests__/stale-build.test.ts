@@ -19,3 +19,7 @@ it('leaves every other error alone', () => {
   expect(reloadForNewBuild(new Error('x is undefined'), tab)).toBe(false);
   expect(tab.location.reload).not.toHaveBeenCalled();
 });
+
+it('does not fail where the browser cannot say how the page was opened', () => {
+  expect(reloadForNewBuild(missing, { performance: {}, location: {} } as never)).toBe(false);
+});
