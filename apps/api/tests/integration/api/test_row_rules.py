@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 
+from db.analytics_repos import AuditLogRepository
 from db.models import (
     Agency,
     AgencyMember,
@@ -219,12 +220,12 @@ async def test_a_lead_and_a_message_are_read_by_their_two_sides(tmp_path):
 async def test_the_audit_log_is_written_once(tmp_path):
     async with open_database(tmp_path) as sessions:
         async with sessions() as session:
-            session.add(
-                AuditLogEntry(
-                    id="entry", action="login", entry_hash="h", actor_email="a@example.com"
-                )
-            )
+            # The way the application writes: inserted, then sealed to the chain.
+            for action in ("login", "logout"):
+                await AuditLogRepository(session).create(action=action, actor_email="a@example.com")
             await session.commit()
+        async with sessions() as session:
+            assert all((await session.scalars(select(AuditLogEntry.entry_hash))).all())
         async with sessions() as session:
             # What erasing an account does.
             await session.execute(text("UPDATE audit_log_entries SET actor_email = NULL"))

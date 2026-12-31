@@ -112,12 +112,19 @@ def protect(connection: Connection, table: str, rule: str, also_read: str | None
         connection.execute(text(statement))
 
 
-# An entry of the audit log is written once. The one change left is the erasure of an account, which may blank
-# the contact fields the hash does not cover.
+# An entry of the audit log is written once. Two changes are left: the writer seals the entry it has just
+# inserted with an empty hash (its link and its time), and the erasure of an account may blank the contact
+# fields the hash does not cover.
 _APPEND_ONLY = (
     """
     CREATE OR REPLACE FUNCTION audit_log_is_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
+        IF TG_OP = 'UPDATE' AND OLD.entry_hash = ''
+           AND (to_jsonb(NEW) - 'prev_hash' - 'entry_hash' - 'created_at')
+             = (to_jsonb(OLD) - 'prev_hash' - 'entry_hash' - 'created_at')
+        THEN
+            RETURN NEW;
+        END IF;
         IF TG_OP = 'UPDATE'
            AND (to_jsonb(NEW) - 'actor_email' - 'ip_address' - 'user_agent')
              = (to_jsonb(OLD) - 'actor_email' - 'ip_address' - 'user_agent')
