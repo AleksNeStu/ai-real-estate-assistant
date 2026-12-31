@@ -111,6 +111,18 @@ class TestRcnValuationProvider:
         assert outcome.estimated_value is not None
         assert any("fell back to the whole city" in note for note in outcome.notes)
 
+    async def test_a_part_of_a_street_name_finds_the_street(self, stored_register):
+        provider = RcnValuationProvider(stored_register)
+
+        full = await provider.outcome({"city": "Kraków", "street": "Stefana Banacha"})
+        short = await provider.outcome({"city": "Kraków", "street": "ul. Banacha"})
+
+        assert short.price_per_sqm_median == full.price_per_sqm_median
+        assert short.sample_size == full.sample_size
+        assert short.comparison_area.casefold() == full.comparison_area.casefold()
+        assert any("The register calls this street STEFANA BANACHA" in n for n in short.notes)
+        assert not any("The register calls" in n for n in full.notes)
+
     async def test_a_city_without_a_name_is_not_valued(self, stored_register):
         provider = RcnValuationProvider(stored_register)
 

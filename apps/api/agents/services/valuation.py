@@ -8,7 +8,7 @@ which period they cover and which area they came from.
 """
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Any, Dict, List, Optional, Protocol, Sequence, runtime_checkable
 
@@ -122,6 +122,21 @@ class RcnValuationProvider:
             f"Several towns are called {city}. This is the one with the most sales: {place}.",
         )
 
+    async def _register_street(self, city: str, street: str, counties: Sequence[str]) -> str:
+        """The register's name for the street that was typed: "Banacha" is "STEFANA BANACHA".
+
+        A name that could be several streets stays as typed, and finds none of them.
+        """
+        from data.rcn.rcn_models import normalize_text
+        from db.property_transaction_repo import streets_of
+        from services.deed_valuation import street_in_register
+
+        if not street:
+            return ""
+        names = await streets_of(self._session, normalize_text(city), counties)
+        found = street_in_register(street, names)
+        return street if found in (None, normalize_text(street)) else found
+
     async def _transactions(
         self, city: str, street: str = "", district: str = "", counties: Sequence[str] = ()
     ) -> List[Any]:
@@ -170,11 +185,15 @@ class RcnValuationProvider:
         city = str(property_data.get("city") or "").strip()
         street = str(property_data.get("street") or "").strip()
         district = str(property_data.get("district") or "").strip()
+        from data.rcn.rcn_models import normalize_text
+
         if not city:
             return ValuationOutcome(source="rcn", notes=["The address does not name a city."])
 
         area = property_data.get("area_sqm", property_data.get("area"))
         rooms = property_data.get("rooms")
+        counties, which = await self._town(city)
+        typed, street = street, await self._register_street(city, street, counties)
         subject = ValuationSubject(
             city=city,
             street=street,
@@ -182,8 +201,18 @@ class RcnValuationProvider:
             rooms=int(rooms) if rooms else None,
         )
 
-        counties, which = await self._town(city)
         transactions = await self._transactions(city, street, district, counties)
+        if street != typed:
+            # The register's own spelling, with its Polish letters.
+            street = next(
+                (
+                    t.address.street
+                    for t in transactions
+                    if normalize_text(t.address.street) == street
+                ),
+                street,
+            )
+            subject = replace(subject, street=street)
 
         result = value_transactions(transactions, subject)
         comparison_area = result.comparison_area
@@ -202,7 +231,15 @@ class RcnValuationProvider:
             period_start=result.period_start,
             period_end=result.period_end,
             confidence=result.confidence,
-            notes=[*result.notes, *([which] if which else [])],
+            notes=[
+                *result.notes,
+                *(
+                    [f"The register calls this street {street}: its sales are the ones counted."]
+                    if street != typed
+                    else []
+                ),
+                *([which] if which else []),
+            ],
             comparables=[
                 {
                     "address": comparable.address,
@@ -234,6 +271,7 @@ class RcnValuationProvider:
         )
 
         counties, _which = await self._town(city)
+        street = await self._register_street(city, street, counties)
         transactions = await self._transactions(city, street, counties=counties)
         subject = ValuationSubject(city=city, street=street)
         result = value_transactions(transactions, subject)
