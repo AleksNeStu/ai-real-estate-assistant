@@ -148,6 +148,8 @@ def _again(session: Session, transaction: Any, connection: Connection) -> None:
 
 async def act_for(session: AsyncSession, person: str) -> None:
     """Hold this session to one person's rows, from the transaction that is open now on."""
+    if not isinstance(session, AsyncSession):
+        return  # a stand-in without a database has nothing to hold
     session.info[PERSON] = person
     if session.in_transaction() and session.get_bind().dialect.name == "postgresql":
         await session.execute(_TAKE_THE_ROLE, {"person": person})

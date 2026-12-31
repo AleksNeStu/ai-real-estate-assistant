@@ -260,7 +260,7 @@ async def get_current_user(
 
         # From here on the database shows this session the rows of this person only. The administrator
         # looks after everybody, so their requests stay with the connection's own role.
-        if user.role not in ("admin", "superuser"):
+        if getattr(user, "role", None) not in ("admin", "superuser"):
             await act_for(session, str(user.id))
 
         return user
