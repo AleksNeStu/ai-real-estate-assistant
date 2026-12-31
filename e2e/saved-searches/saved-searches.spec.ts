@@ -216,22 +216,21 @@ test.describe('Saved Searches', () => {
 
       await page.goto('/saved-searches');
 
-      // Should be redirected to login page (or show auth error). In the demo
-      // mode the page itself is reachable and the API rejects the request, so
-      // the error state counts as well.
-      const url = page.url();
-      const isOnLogin = url.includes('/auth/login');
-      const hasAuthError = await page
-        .locator('text=/log in/i')
-        .isVisible()
-        .catch(() => false);
-      const hasErrorState = await page
-        .locator('[role="alert"]')
-        .first()
-        .isVisible()
-        .catch(() => false);
-
-      expect(isOnLogin || hasAuthError || hasErrorState).toBe(true);
+      // Either a redirect to the sign-in page, the account gate, or the error of the refused request.
+      // All of them appear after the page has loaded, so the test waits instead of looking once.
+      await expect
+        .poll(
+          async () =>
+            page.url().includes('/auth/login') ||
+            (await page
+              .getByTestId('gate-have')
+              .or(page.locator('text=/log in/i'))
+              .or(page.locator('[role="alert"]'))
+              .first()
+              .isVisible()),
+          { timeout: 10000 }
+        )
+        .toBe(true);
     });
   });
 });

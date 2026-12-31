@@ -18,6 +18,7 @@ from db.database import get_db
 from db.lead_repos import AgentAssignmentRepository
 from db.models import AgencyMember, User
 from db.repositories import UserRepository
+from db.row_rules import act_for
 
 # Optional Bearer token security (for API clients)
 bearer_security = HTTPBearer(auto_error=False)
@@ -256,6 +257,11 @@ async def get_current_user(
             set_user_context(user_id=str(user.id), email=user.email)
         except ImportError:
             pass  # Sentry not available
+
+        # From here on the database shows this session the rows of this person only. The administrator
+        # looks after everybody, so their requests stay with the connection's own role.
+        if user.role not in ("admin", "superuser"):
+            await act_for(session, str(user.id))
 
         return user
 

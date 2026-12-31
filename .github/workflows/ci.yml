@@ -186,6 +186,17 @@ jobs:
             path: tests/integration
             coverage-min: 50
 
+    # Row level security is PostgreSQL's: without a server those tests skip.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test # pragma: allowlist secret - a database that lives for one job
+        ports:
+          - 5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+
     defaults:
       run:
         working-directory: apps/api
@@ -206,6 +217,8 @@ jobs:
 
       - name: Run ${{ matrix.test-suite.name }} tests
         timeout-minutes: 15
+        env:
+          TEST_POSTGRES_URL: postgresql+asyncpg://postgres:test@localhost:${{ job.services.postgres.ports['5432'] }}/postgres # pragma: allowlist secret
         run: |
           python -m pytest ${{ matrix.test-suite.path }} \
             -n auto --dist=worksteal \

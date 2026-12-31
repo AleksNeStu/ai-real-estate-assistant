@@ -34,6 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from db.database import without_limits
 from db.models import Base
+from db.row_rules import install as install_row_rules
 from extensions import Extension, load, own_tables
 
 logger = logging.getLogger(__name__)
@@ -224,6 +225,7 @@ async def _upgrade_application(engine: AsyncEngine, url: str) -> None:
     if not has_tables:
         async with engine.begin() as connection:
             await connection.run_sync(_create_tables)
+            await connection.run_sync(install_row_rules)
         await run("stamp", "head", url)
         return
 

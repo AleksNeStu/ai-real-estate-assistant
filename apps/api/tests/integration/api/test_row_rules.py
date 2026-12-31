@@ -1,0 +1,126 @@
+"""The database itself keeps workspaces apart: a query that forgets to ask whose a row is finds nothing else.
+
+Needs a PostgreSQL server the test may create databases on (`TEST_POSTGRES_URL`).
+"""
+
+from datetime import date
+
+import pytest
+from sqlalchemy import select, text
+from sqlalchemy.exc import DBAPIError
+
+from db.models import Agency, AgencyMember, AgentProperty, Client, Shortlist, ShortlistItem, User
+from db.row_rules import RULES, act_for
+
+from .whole_site import SERVER, open_database
+
+pytestmark = pytest.mark.skipif(not SERVER, reason="row level security is PostgreSQL's")
+
+# anna and ben are one agency, zoe is another, olaf works alone.
+PEOPLE = ("anna", "ben", "zoe", "olaf")
+
+
+async def _settle(sessions) -> None:
+    async with sessions() as session:
+        session.add_all(
+            User(id=name, email=f"{name}@example.com", role="agent", is_active=True)
+            for name in PEOPLE
+        )
+        await session.commit()
+        session.add_all([Agency(id="ours", name="Ours"), Agency(id="theirs", name="Theirs")])
+        await session.commit()
+        session.add_all(
+            AgencyMember(agency_id=agency, user_id=name, role="agent")
+            for name, agency in (("anna", "ours"), ("ben", "ours"), ("zoe", "theirs"))
+        )
+        session.add_all(
+            Client(
+                id=f"client-{name}", user_id=name, name=name, next_step="Call", next_on=date.today()
+            )
+            for name in PEOPLE
+        )
+        session.add_all(
+            AgentProperty(
+                id=f"flat-{name}",
+                user_id=name,
+                city="Gdynia",
+                property_type="apartment",
+                listing_type="sale",
+            )
+            for name in PEOPLE
+        )
+        await session.commit()
+
+
+async def _seen(session, model) -> set[str]:
+    return set(await session.scalars(select(model.user_id)))
+
+
+async def test_a_forgetful_query_finds_only_what_is_one_s_own(tmp_path):
+    async with open_database(tmp_path) as sessions:
+        await _settle(sessions)
+        async with sessions() as session:
+            await act_for(session, "anna")
+            assert await _seen(session, Client) == {"anna"}
+            # Listings are what colleagues show each other.
+            assert await _seen(session, AgentProperty) == {"anna", "ben"}
+            # And again after a commit, on whatever connection the pool gives.
+            await session.commit()
+            assert await _seen(session, Client) == {"anna"}
+        async with sessions() as session:
+            # Nobody was named: the jobs and the holder of a link work as before.
+            assert await _seen(session, Client) == set(PEOPLE)
+
+
+async def test_nothing_of_somebody_else_is_written(tmp_path):
+    async with open_database(tmp_path) as sessions:
+        await _settle(sessions)
+        async with sessions() as session:
+            await act_for(session, "zoe")
+            changed = await session.execute(
+                text("UPDATE clients SET name = 'mine' WHERE user_id = 'anna'")
+            )
+            assert changed.rowcount == 0
+            session.add(Client(id="planted", user_id="anna", name="x"))
+            with pytest.raises(DBAPIError, match="row-level security"):
+                await session.flush()
+
+
+async def test_the_role_is_nobody_s_after_the_transaction(tmp_path):
+    async with open_database(tmp_path) as sessions:
+        await _settle(sessions)
+        async with sessions() as session:
+            await act_for(session, "anna")
+            await session.commit()
+        async with sessions() as session:
+            assert await session.scalar(text("SELECT current_user = session_user"))
+
+
+async def test_every_protected_table_has_its_rule_in_the_database(tmp_path):
+    async with open_database(tmp_path) as sessions:
+        async with sessions() as session:
+            protected = set(
+                await session.scalars(
+                    text("SELECT tablename FROM pg_policies WHERE policyname = 'keep_apart'")
+                )
+            )
+        assert protected == set(RULES)
+
+
+async def test_a_listing_on_one_s_own_list_is_read_and_not_written(tmp_path):
+    async with open_database(tmp_path) as sessions:
+        await _settle(sessions)
+        async with sessions() as session:
+            session.add(Shortlist(id="list-olaf", user_id="olaf", name="Ewa"))
+            await session.commit()
+            session.add(
+                ShortlistItem(user_id="olaf", shortlist_id="list-olaf", property_id="flat-anna")
+            )
+            await session.commit()
+        async with sessions() as session:
+            await act_for(session, "olaf")
+            assert await _seen(session, AgentProperty) == {"olaf", "anna"}
+            changed = await session.execute(
+                text("UPDATE agent_properties SET city = 'x' WHERE id = 'flat-anna'")
+            )
+            assert changed.rowcount == 0

@@ -57,7 +57,8 @@ export class RegisterPage {
     // The link to the login - found by its test id, not by its wording: the
     // card names it differently in every locale, and the top bar carries a
     // link of its own to the same route.
-    this.loginLink = page.getByTestId('auth-login-link');
+    // While the page streams in, a hidden copy of the form stands beside the visible one.
+    this.loginLink = page.locator('[data-testid="auth-login-link"]:visible');
   }
 
   /**
