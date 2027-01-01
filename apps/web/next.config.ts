@@ -81,6 +81,7 @@ const nextConfig: NextConfig = {
       apiUrl: process.env.NEXT_PUBLIC_API_URL,
       privateRoutes: PRIVATE_ROUTES,
       framing: extensions.framing,
+      connect: extensions.connect,
     });
   },
 };

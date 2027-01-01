@@ -194,3 +194,31 @@ describe('A framing that cannot be right', () => {
     }
   );
 });
+
+describe('Other origins a page may call', () => {
+  const policy = (options: SecurityHeadersOptions) =>
+    securityHeaders(options)[0].headers.find((h) => h.key === 'Content-Security-Policy')?.value;
+  const calls = (options: SecurityHeadersOptions) =>
+    policy(options)
+      ?.split('; ')
+      .find((directive) => directive.startsWith('connect-src '));
+
+  it.each([
+    ['production', PRODUCTION],
+    ['development', DEVELOPMENT],
+  ])('are named in connect-src in %s, and nowhere else', (_, options) => {
+    const withOne = { ...options, connect: ['https://events.example.com'] };
+
+    expect(calls(withOne)).toBe(`${calls(options)} https://events.example.com`);
+    expect(policy(withOne)?.split('https://events.example.com')).toHaveLength(2);
+  });
+
+  it.each(['*', "'self'", 'events.example.com', 'https://events.example.com; script-src *'])(
+    'stops the build for "%s"',
+    (origin) => {
+      expect(() => securityHeaders({ ...PRODUCTION, connect: [origin] })).toThrow(
+        'is not an origin'
+      );
+    }
+  );
+});

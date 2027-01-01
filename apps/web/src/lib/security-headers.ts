@@ -17,6 +17,8 @@ export interface SecurityHeadersOptions {
   privateRoutes: readonly string[];
   /** Pages another site may show in a frame. */
   framing?: readonly Framing[];
+  /** Other origins a page may send requests to. */
+  connect?: readonly string[];
 }
 
 /** What no page of the site may use. `tools` is added per route below. */
@@ -50,6 +52,15 @@ function checkFraming(framing: readonly Framing[]): void {
   }
 }
 
+/** Stops the build when a page would be allowed to call somebody nobody meant. */
+function checkConnect(connect: readonly string[]): void {
+  for (const origin of connect) {
+    if (!ORIGIN.test(origin)) {
+      throw new Error(`connect: "${origin}" is not an origin. Write "https://api.example.com".`);
+    }
+  }
+}
+
 /** The security headers of every page, as `next.config.ts` hands them to Next.js. */
 export function securityHeaders({
   production,
@@ -58,8 +69,10 @@ export function securityHeaders({
   apiUrl,
   privateRoutes,
   framing = [],
+  connect = [],
 }: SecurityHeadersOptions): HeaderRules {
   checkFraming(framing);
+  checkConnect(connect);
 
   // Content Security Policy
   // Development: More permissive for hot reload and inline scripts
@@ -98,6 +111,7 @@ export function securityHeaders({
           'https://cloudflareinsights.com',
           // The default vector map (OpenFreeMap): style, tiles, glyphs.
           'https://tiles.openfreemap.org',
+          ...connect,
         ],
         // MapLibre runs its tile worker from a blob URL.
         'worker-src': ["'self'", 'blob:'],
@@ -124,6 +138,7 @@ export function securityHeaders({
           'https://*.ingest.sentry.io',
           // The default vector map (OpenFreeMap): style, tiles, glyphs.
           'https://tiles.openfreemap.org',
+          ...connect,
         ],
         // MapLibre runs its tile worker from a blob URL.
         'worker-src': ["'self'", 'blob:'],

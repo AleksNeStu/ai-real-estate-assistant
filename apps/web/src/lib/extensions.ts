@@ -58,6 +58,8 @@ export interface Extensions {
   sitemap: string[];
   /** Pages another site may show in a frame. Without this there is none. */
   framing?: Framing[];
+  /** Other origins the browser may send requests to. The content security policy names them. */
+  connect?: string[];
   /** Words for a locale, in namespaces of their own. */
   messages: (locale: string) => Promise<Messages>;
   /** Words of the application this distribution says differently. A key it does not have is ignored. */
