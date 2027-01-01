@@ -52,6 +52,8 @@ export interface LegalDocument {
   description: string;
   /** The date the text was last changed. */
   updated: string;
+  /** The words before the date, for a document that is not in English. */
+  updatedLabel?: string;
   /** The sections, in the order they are read. */
   sections: LegalSection[];
 }

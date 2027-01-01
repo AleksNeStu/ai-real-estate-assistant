@@ -27,7 +27,9 @@ export function LegalDocumentView({
       <div className="max-w-legal">
         <header className="space-y-2 border-b border-border pb-6">
           <h1 className="text-title font-semibold text-foreground">{document.title}</h1>
-          <p className="text-annot text-muted-foreground">Last changed {document.updated}</p>
+          <p className="text-annot text-muted-foreground">
+            {document.updatedLabel ?? 'Last changed'} {document.updated}
+          </p>
           {children}
         </header>
 
