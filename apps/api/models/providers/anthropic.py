@@ -5,6 +5,7 @@ Supports Claude 3.5 Sonnet, Claude 3 Opus, and other Anthropic models.
 """
 
 import os
+import re
 from typing import Any, List, Optional
 
 from langchain_anthropic import ChatAnthropic
@@ -23,6 +24,9 @@ from .live import anthropic_models
 # provider declares its own so that the model list can be asked for and the
 # endpoint lives in one place.
 ANTHROPIC_BASE_URL = "https://api.anthropic.com"
+
+
+_TAKES_TEMPERATURE = re.compile(r"claude-(3|(opus|sonnet|haiku)-4(-[0-6])?(-\d{8})?$)")
 
 
 class AnthropicProvider(RemoteModelProvider):
@@ -216,15 +220,18 @@ class AnthropicProvider(RemoteModelProvider):
 
             timeout = get_settings().llm_request_timeout_seconds
 
+        # The name goes into the constructor: the library refuses to build a model without one.
+        # Models after 4.6 accept no temperature but their default, so none is sent to them.
+        if _TAKES_TEMPERATURE.match(model_id):
+            kwargs["temperature"] = temperature
         llm = ChatAnthropic(
-            temperature=temperature,
+            model=model_id,  # type: ignore[call-arg]
+            max_tokens=max_tokens,  # type: ignore[call-arg]
             streaming=streaming,
             api_key=SecretStr(api_key),
             default_request_timeout=timeout,  # type: ignore[call-arg]
             **kwargs,
         )
-        llm.model = model_id
-        llm.max_tokens = max_tokens
         return llm
 
     def validate_connection(self) -> tuple[bool, Optional[str]]:

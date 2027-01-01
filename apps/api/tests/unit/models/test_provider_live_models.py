@@ -284,6 +284,16 @@ class TestTheProviderOwnListing:
         assert models == ["claude-opus-5-5"]
         assert listing.call_args.args[0] == provider.base_url
 
+    def test_an_anthropic_model_is_built_and_only_an_old_one_gets_a_temperature(self):
+        from models.providers.anthropic import AnthropicProvider
+
+        provider = AnthropicProvider(config={"api_key": "test-key"})
+        current = provider.create_model("claude-haiku-5-5")
+        older = provider.create_model("claude-sonnet-4-5-20250929", temperature=0.0)
+
+        assert (current.model, current.temperature) == ("claude-haiku-5-5", None)
+        assert (older.model, older.temperature) == ("claude-sonnet-4-5-20250929", 0.0)
+
     def test_google_is_asked_with_its_own_protocol(self):
         from models.providers.google import GoogleProvider
 
