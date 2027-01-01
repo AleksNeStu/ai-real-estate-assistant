@@ -54,7 +54,7 @@ def with_retry(
     Usage:
         @with_retry(max_tries=3)
         def fetch_data():
-            return requests.get("https://api.example.com")
+            return requests.get("https://api.example.com", timeout=10)
     """
 
     def _on_retry_handler(details: Any) -> None:

@@ -16,7 +16,12 @@
   agencies. They run inside the request, before anything of it is written, and
   one at a time: while one person is being asked about, nobody else opens an
   agency, or joins the same one. An error in one is a refusal;
-- `jobs`, a sequence of `Job`, when it has periodic work.
+- `jobs`, a sequence of `Job`, when it has periodic work;
+- `may_mail(address)`, when some addresses are not written to (a letter bounced,
+  or was reported), and `mail_failed(subject)`, when somebody has to hear of a
+  letter that could not be sent;
+- `required_settings`, the names of the environment variables it cannot work
+  without. The start names those that are empty.
 """
 
 from __future__ import annotations
@@ -205,6 +210,46 @@ async def _tell(
             await handler(told)
     except Exception as exc:  # noqa: BLE001 - it is committed, whatever happens here
         _log(name, event, exc)
+
+
+async def may_mail(address: str) -> bool:
+    """False when an extension says this address is not written to. One that cannot answer does not stop mail."""
+    for extension in load():
+        decide = getattr(extension.module, "may_mail", None)
+        if decide is None:
+            continue
+        try:
+            if await decide(address) is False:
+                return False
+        except Exception as exc:  # noqa: BLE001 - a sign-in letter matters more than the list
+            _log(extension.name, "may_mail", exc)
+    return True
+
+
+async def mail_failed(subject: str) -> None:
+    """A letter could not be sent. Said to whoever wants to hear it; the sender does not depend on it."""
+    for extension in load():
+        handler = getattr(extension.module, "mail_failed", None)
+        if handler is None:
+            continue
+        try:
+            async with asyncio.timeout(EVENT_TIMEOUT_SECONDS):
+                await handler(subject)
+        except Exception as exc:  # noqa: BLE001 - the letter is lost already
+            _log(extension.name, "mail_failed", exc)
+
+
+def validate_startup() -> list[str]:
+    """Name the settings an extension needs and does not find, before a customer finds out."""
+    missing = [
+        name
+        for extension in load()
+        for name in getattr(extension.module, "required_settings", ())
+        if not os.getenv(name, "").strip()
+    ]
+    if missing:
+        logger.error("Settings that are empty: %s", ", ".join(missing))
+    return missing
 
 
 def _log(name: str, part: str, exc: Exception) -> None:

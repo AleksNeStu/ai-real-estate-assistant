@@ -1,0 +1,11 @@
+{
+  "apps/web/src/lib/api/admin.ts": 6,
+  "apps/web/src/lib/api/client.ts": 2,
+  "apps/web/src/lib/api/documents.ts": 10,
+  "apps/web/src/lib/api/search.ts": 1,
+  "apps/web/src/lib/api/settings.ts": 15,
+  "apps/web/src/lib/api/tools.ts": 10,
+  "apps/web/src/lib/api/user.ts": 6,
+  "apps/web/src/lib/attribution.ts": 2,
+  "apps/web/src/lib/auth.ts": 10
+}

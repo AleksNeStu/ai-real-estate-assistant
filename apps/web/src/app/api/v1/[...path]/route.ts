@@ -219,6 +219,7 @@ async function proxyRequest(request: Request, context: ProxyContext): Promise<Re
 
   // No limit here: the answer of the assistant is a stream that may write for
   // minutes, and the API sets the limits of its own work.
+  // outbound-timeout: a streamed answer of our own API, which limits its work itself.
   const backendResponse = await fetch(backendUrl, init);
 
   const responseHeaders = new Headers();

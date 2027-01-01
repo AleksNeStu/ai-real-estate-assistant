@@ -335,6 +335,7 @@ async def startup_event():
 
     # Set application start time for uptime metrics
     app.state.start_time = time()
+    extensions.validate_startup()
 
     # SIGTERM and SIGINT belong to uvicorn: it takes no new request, finishes the open ones and then runs `shutdown_event`. A handler
     # of our own replaces its handler, and the server then runs on until it is killed.

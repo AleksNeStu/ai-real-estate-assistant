@@ -123,6 +123,10 @@ jobs:
       # [tool.mypy], and lint a tree it was never meant to lint. The value is
       # the same one the job default names, so what GitHub Actions runs does
       # not change.
+      - name: No call to somebody else waits for ever
+        working-directory: .
+        run: node scripts/ci/outbound-timeout-guard.mjs
+
       - name: Lint (ruff)
         working-directory: ./apps/api
         run: |

@@ -275,7 +275,16 @@ class EmailService:
             html_body=html_body,
             from_address=self.from_address,
         )
-        return await self.provider.send(message)
+        # The extensions are built on the application, so they are read when a letter goes.
+        import extensions
+
+        if not await extensions.may_mail(to):
+            logger.info("email_suppressed", extra={"event": "email_suppressed", "subject": subject})
+            return False
+        sent = await self.provider.send(message)
+        if not sent:
+            await extensions.mail_failed(subject)
+        return sent
 
     async def _send_letter(
         self, to: str, language: str, letter: str, link: str, **facts: int
