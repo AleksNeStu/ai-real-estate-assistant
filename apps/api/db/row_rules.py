@@ -47,9 +47,23 @@ _MY_ADDRESS = f"lower(email) = (SELECT lower(users.email) FROM users WHERE users
 _BETWEEN_TWO = f"({mine()} OR agent_id IN (SELECT id FROM agent_profiles WHERE {of_my_agency()}))"
 _OF_A_LEAD = "lead_id IN (SELECT id FROM leads)"
 
+# The agencies of the signed-in person. The table of the members cannot ask itself (PostgreSQL refuses a rule
+# that reads its own table), so a function that runs as the owner of the tables answers.
+_AGENCIES = (
+    "CREATE OR REPLACE FUNCTION agencies_of_the_person() RETURNS SETOF varchar"
+    " LANGUAGE sql STABLE SECURITY DEFINER SET search_path FROM CURRENT AS"
+    f" $$ SELECT agency_id FROM agency_members WHERE user_id = {_ME} $$"
+)
+_IN_MY_AGENCY = "IN (SELECT agencies_of_the_person())"
+
 # Which rows of which table a person may read and write. A photo goes with its listing: the subquery is
 # itself held to the rule of the listings.
 RULES: dict[str, str] = {
+    # Who belongs to whom. Opening an agency and joining one is the application's own work (`as_the_system`).
+    "agencies": f"id {_IN_MY_AGENCY}",
+    **dict.fromkeys(("agency_members", "agency_invitations"), f"agency_id {_IN_MY_AGENCY}"),
+    # The directory of agents is read by everybody and written by the agent, or a colleague.
+    "agent_profiles": of_my_agency(),
     "agent_properties": of_my_agency(),
     "agent_property_photos": "property_id IN (SELECT id FROM agent_properties)",
     **dict.fromkeys(("agent_inquiries", "viewing_appointments"), _BETWEEN_TWO),
@@ -89,6 +103,9 @@ RULES: dict[str, str] = {
 # Read, but never written: a colleague's listing already put on a list of mine stays on it after I leave the agency.
 ALSO_READ: dict[str, str] = {
     "agent_properties": f"id IN (SELECT property_id FROM shortlist_items WHERE {mine()})",
+    "agent_profiles": "true",
+    # Ids and roles. The application asks who is in another agency, to leave what they took with them.
+    "agency_members": "true",
 }
 
 
@@ -195,6 +212,7 @@ def install(connection: Connection) -> None:
         ]
         for statement in statements:
             connection.execute(text(statement))
+    connection.execute(text(_AGENCIES))
     for table, rule in RULES.items():
         protect(connection, table, rule, ALSO_READ.get(table))
     keep_the_log(connection)
@@ -217,16 +235,20 @@ def _again(session: Session, transaction: Any, connection: Connection) -> None:
 
 @asynccontextmanager
 async def as_the_system(session: AsyncSession) -> AsyncIterator[None]:
-    """Read for the application what is not the person's own, such as the free places of an agency they join.
+    """Do the application's own work on what is not the person's, such as letting them into an agency.
 
-    Inside the block the session has the role of the connection. A failure ends the transaction, and the next one
-    starts as the person again.
+    Inside the block the session has the role of the connection, also after a commit and in a block inside this
+    one. A failure ends the transaction, and the next one starts as the person again.
     """
-    person = session.info.get(PERSON) if isinstance(session, AsyncSession) else None
+    person = session.info.pop(PERSON, None) if isinstance(session, AsyncSession) else None
     held = bool(person) and session.get_bind().dialect.name == "postgresql"
-    if held:
-        await session.execute(text("SELECT set_config('role', 'none', true)"))
-    yield
+    try:
+        if held:
+            await session.execute(text("SELECT set_config('role', 'none', true)"))
+        yield
+    finally:
+        if person:
+            session.info[PERSON] = person
     if held:
         await session.execute(_TAKE_THE_ROLE, {"person": person})
 

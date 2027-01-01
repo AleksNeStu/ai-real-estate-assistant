@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import extensions
 from core.security_utils import hash_fingerprint
 from db.models import Agency, AgencyInvitation, AgencyMember, AgentProperty
+from db.row_rules import as_the_system
 from db.schemas.workspace import ListingQuery
 from db.workspace_repos import FoundListings, find_listings
 
@@ -34,12 +35,14 @@ class AgencyRepository:
         self.session = session
 
     async def exists(self) -> bool:
-        return bool(await self.session.scalar(select(func.count()).select_from(Agency)))
+        async with as_the_system(self.session):
+            return bool(await self.session.scalar(select(func.count()).select_from(Agency)))
 
     async def open(self, name: str, owner_id: str, agency_id: str = THE_AGENCY) -> AgencyMember:
-        self.session.add(Agency(id=agency_id, name=name))
-        await self.session.flush()
-        return await self.add(agency_id, owner_id, OWNER)
+        async with as_the_system(self.session):
+            self.session.add(Agency(id=agency_id, name=name))
+            await self.session.flush()
+            return await self.add(agency_id, owner_id, OWNER)
 
     async def close(self, agency_id: str) -> None:
         """The people and the links go with it. Nobody's listings do."""
@@ -144,15 +147,17 @@ class AgencyRepository:
 
     async def invitation(self, token: str) -> Optional[AgencyInvitation]:
         """The invitation behind a link, while whoever made it is still an owner."""
-        found: Optional[AgencyInvitation] = await self.session.scalar(
-            select(AgencyInvitation)
-            .join(AgencyMember, AgencyMember.id == AgencyInvitation.invited_by)
-            .where(
-                AgencyInvitation.token_hash == _hash(token),
-                AgencyMember.role == OWNER,
-                _open_now(),
+        # Whoever holds the link is not a member yet.
+        async with as_the_system(self.session):
+            found: Optional[AgencyInvitation] = await self.session.scalar(
+                select(AgencyInvitation)
+                .join(AgencyMember, AgencyMember.id == AgencyInvitation.invited_by)
+                .where(
+                    AgencyInvitation.token_hash == _hash(token),
+                    AgencyMember.role == OWNER,
+                    _open_now(),
+                )
             )
-        )
         return found
 
     async def take_back(self, agency_id: str, invitation_id: str) -> bool:

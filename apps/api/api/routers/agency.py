@@ -27,6 +27,7 @@ from db.agency_repos import OWNER, THE_AGENCY, VIEWER, AgencyRepository
 from db.database import get_db
 from db.models import AgencyInvitation, AgencyMember, User
 from db.photo_repos import PhotoRepository
+from db.row_rules import as_the_system
 from db.schemas.agency import (
     AgencyCreate,
     AgencyInvitationCreate,
@@ -100,7 +101,9 @@ async def _owned(user: User, agencies: AgencyRepository) -> AgencyMember:
 async def _refused_to_open(user: User, agencies: AgencyRepository) -> Optional[str]:
     """Why this person opens no agency, or nothing. An extension that decides it has the word."""
     if extensions.answers("may_open_agency"):
-        agreed = await extensions.agree("may_open_agency", agencies.session, user)
+        # What an extension counts is not this person's: the agencies there are.
+        async with as_the_system(agencies.session):
+            agreed = await extensions.agree("may_open_agency", agencies.session, user)
         return None if agreed else "may_not_open"
     if not may_open_an_agency(user):
         return "not_administrator"
@@ -362,17 +365,19 @@ async def join_agency(
         raise _refusal("already_member")
     invitation = await _invitation(body.token, agencies)
     agency_id, role = invitation.agency_id, invitation.role
-    # One person at a time, or two of them take the last place.
-    await agencies.lock(agency_id)
-    if not await extensions.agree("may_join_agency", session, agency_id, user):
-        raise _refusal("may_not_join")
-    start_as_agent(user)
-    # Two people with one link: the one who takes it out is the one who joins.
-    if not await agencies.take_back(agency_id, invitation.id):
-        raise _refusal("no_invitation")
-    try:
-        await agencies.add(agency_id, user.id, role)
-        await session.commit()
-    except IntegrityError as exc:
-        raise _refusal("already_member") from exc
+    # Not a member yet, so the database would hide the agency from them.
+    async with as_the_system(session):
+        # One person at a time, or two of them take the last place.
+        await agencies.lock(agency_id)
+        if not await extensions.agree("may_join_agency", session, agency_id, user):
+            raise _refusal("may_not_join")
+        start_as_agent(user)
+        # Two people with one link: the one who takes it out is the one who joins.
+        if not await agencies.take_back(agency_id, invitation.id):
+            raise _refusal("no_invitation")
+        try:
+            await agencies.add(agency_id, user.id, role)
+            await session.commit()
+        except IntegrityError as exc:
+            raise _refusal("already_member") from exc
     return await _seen_by(user, agencies)

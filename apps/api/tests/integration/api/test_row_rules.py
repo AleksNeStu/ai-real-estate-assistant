@@ -169,10 +169,9 @@ async def test_an_ordinary_user_who_was_given_the_role_can_install_again(tmp_pat
             await session.execute(text("GRANT ALL ON SCHEMA public TO app_plain_probe"))
             for table in (*RULES, "audit_log_entries"):
                 await session.execute(text(f"ALTER TABLE {table} OWNER TO app_plain_probe"))
-            # The migrations of an installation run as this user, so the function is theirs too.
-            await session.execute(
-                text("ALTER FUNCTION audit_log_is_append_only() OWNER TO app_plain_probe")
-            )
+            # The migrations of an installation run as this user, so the functions are theirs too.
+            for function in ("audit_log_is_append_only", "agencies_of_the_person"):
+                await session.execute(text(f"ALTER FUNCTION {function}() OWNER TO app_plain_probe"))
             await session.execute(text("SET LOCAL ROLE app_plain_probe"))
             await (await session.connection()).run_sync(install)
             await session.rollback()
@@ -248,3 +247,48 @@ async def test_the_application_may_read_past_a_person_and_then_is_that_person_ag
             async with as_the_system(session):
                 assert await _seen(session, Client) == set(PEOPLE)
             assert await _seen(session, Client) == {"olaf"}
+
+
+async def test_an_agency_is_seen_by_its_people_and_joined_by_the_application(tmp_path):
+    async with open_database(tmp_path) as sessions:
+        await _settle(sessions)
+        async with sessions() as session:
+            await act_for(session, "anna")
+            assert set(await session.scalars(select(Agency.id))) == {"ours"}
+            # Who is where is read, and changed only by their own agency.
+            assert await _seen(session, AgencyMember) == {"anna", "ben", "zoe"}
+            thrown_out = await session.execute(
+                text("DELETE FROM agency_members WHERE user_id = 'zoe' RETURNING user_id")
+            )
+            assert thrown_out.all() == []
+        async with sessions() as session:
+            await act_for(session, "olaf")
+            assert set(await session.scalars(select(Agency.id))) == set()
+            session.add(AgencyMember(agency_id="theirs", user_id="olaf", role="owner"))
+            with pytest.raises(DBAPIError):
+                await session.commit()
+        async with sessions() as session:
+            await act_for(session, "olaf")
+            async with as_the_system(session):
+                async with as_the_system(session):
+                    pass
+                # A block inside this one does not give the person's role back early.
+                assert set(await session.scalars(select(Agency.id))) == {"ours", "theirs"}
+                session.add(AgencyMember(agency_id="ours", user_id="olaf", role="agent"))
+                await session.commit()
+            assert set(await session.scalars(select(Agency.id))) == {"ours"}
+
+
+async def test_a_profile_is_read_by_everybody_and_written_by_its_agent(tmp_path):
+    async with open_database(tmp_path) as sessions:
+        await _settle(sessions)
+        async with sessions() as session:
+            session.add_all(AgentProfile(id=f"agent-{n}", user_id=n) for n in ("anna", "zoe"))
+            await session.commit()
+        async with sessions() as session:
+            await act_for(session, "anna")
+            assert await _seen(session, AgentProfile) == {"anna", "zoe"}
+            changed = await session.execute(
+                text("UPDATE agent_profiles SET total_sales = 9 WHERE user_id = 'zoe' RETURNING id")
+            )
+            assert changed.all() == []
